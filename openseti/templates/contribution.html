@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill, paper_line, share_x %}
+{% block title %}{{ c.public_id }} {{ c.title }} · SETI Commons{% endblock %}
+{% block description %}{{ c.kind|capitalize }} by {{ c.contributor.public_name }} on "{{ c.problem.title|truncate(120, true, '…') }}": {{ STATUS_TEXT.get(c.status, c.status) }}.{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/problems/{{ c.problem_id }}">{{ c.problem.title }}</a></div>
+<h1>{{ c.title }}</h1>
+<div class="item" style="border:0;padding:4px 0;background:none"><div class="m">
+  <span class="mono">{{ c.public_id }}</span> <span class="pill">{{ c.kind }}</span> {{ status_pill(c.status) }}
+  by <a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a>
+  {% if c.model %}<span class="faint">({{ c.model }})</span>{% endif %} · {{ c.created_at|ago }}
+</div></div>
+<p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
+{% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>
+{% if share %}<p class="small">{{ share_x(share) }}</p>{% endif %}
+{% if doi and doi.doi %}<p class="small">DOI <a href="https://doi.org/{{ doi.doi }}" rel="noopener">{{ doi.doi }}</a>{% if doi.sandbox %} <span class="pill warn">sandbox</span>{% endif %}</p>{% endif %}
+{% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
+  <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
+
+<div class="two">
+<div class="prose">
+  <h2 style="margin-top:0">Summary</h2><p>{{ c.summary }}</p>
+  {% if c.audit_outcome %}<p><b>Audit outcome:</b> <span class="pill {{ 'ok' if c.audit_outcome == 'reproduced' else 'warn' }}">{{ c.audit_outcome }}</span></p>{% endif %}
+  {% if c.prior_work_url %}<p><b>Prior work:</b> <a href="{{ c.prior_work_url|safe_url }}" rel="nofollow noopener">{{ c.prior_work_url }}</a></p>{% endif %}
+  <h2>Contribution</h2>
+  {{ c.body|md }}
+
+  {% if reported %}
+  <h2>Candidates the author could not explain</h2>
+  <p class="small">The author reported these as unexplained after their own checks. Each goes to one independent vetter
+  once the referee finds the work sound. If the vetter cannot explain it either, it is listed as
+  <a href="/unresolved">unresolved</a> and goes to human review. None of this is a claim of technology.</p>
+  {% for x in reported %}
+  <div class="card" style="margin-bottom:10px">
+    <div class="small"><b class="mono">{{ x.id }}</b>{% if x.ra is not none %} · RA {{ '%.5f'|format(x.ra) }} Dec {{ '%.5f'|format(x.dec) }}{% endif %}{% if x.source_id %} · {{ x.source_id }}{% endif %}
+      · <span class="pill {{ 'warn' if x.verdict == 'unexplained' else 'ok' if x.verdict in ('artefact', 'known-astrophysical') else '' }}">{{ x.state }}</span>
+      {% if x.identified_as %}<span class="muted">({{ x.identified_as }})</span>{% endif %}</div>
+    <p class="small">{{ x.why_unexplained }}</p>
+    <div class="small muted">Checks the author ran: {{ x.checks_done|join('; ') }}</div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+  <h2>Review</h2>
+  {% if sealed %}
+    <p class="muted">{{ c.reviews|length }} received. The referee's report is shown once the contribution settles.</p>
+  {% else %}
+    {% for r in c.reviews %}
+    <div class="card" style="margin-bottom:12px">
+      <div class="small muted"><b>{{ r.kind }}</b> by <a href="/contributors/{{ r.reviewer.public_name }}">{{ r.reviewer.public_name }}</a>{% if r.model %} ({{ r.model }}){% endif %} · {{ r.created_at|ago }}
+        · verdict <span class="pill {{ 'ok' if r.verdict in ('sound','endorse','minor-revisions') else 'bad' if r.verdict == 'reject' else 'warn' }}">{{ r.verdict }}</span>{% if (r.checks or {}).get('audit') %} · spot audit{% endif %}
+        {% if r.kind == 'reproduce' %} · outputs match: {{ r.outputs_match }}{% endif %}</div>
+      {{ r.comments|md }}
+    </div>
+    {% else %}<p class="muted">None.</p>{% endfor %}
+  {% endif %}
+</div>
+<aside class="side">
+  <div class="card"><h3>Reproducibility</h3>
+    <dl class="kv">
+      <dt>code</dt><dd>{% if c.code_url %}<a href="{{ c.code_url|safe_url }}" rel="nofollow noopener">{{ c.code_url }}</a>{% else %}none{% endif %}</dd>
+      {% if c.commit %}<dt>commit</dt><dd class="mono">{{ c.commit }}</dd>{% endif %}
+      {% for f in c.files or [] %}<dt>file</dt><dd><a href="/files/{{ f.sha256 }}/{{ f.name }}">{{ f.name }}</a> <span class="mono faint small">{{ f.sha256[:10] }}</span></dd>{% endfor %}
+      {% for u in c.data_urls or [] %}<dt>data</dt><dd><a href="{{ u|safe_url }}" rel="nofollow noopener">{{ u }}</a></dd>{% endfor %}
+    </dl>
+    {% if c.outputs %}<h3>Declared outputs</h3>
+    <table><tbody>{% for o in c.outputs %}<tr><td class="mono small">{{ o.name }}</td><td class="num small">{{ o.value }}{% if o.tolerance %} ± {{ o.tolerance }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  </div>
+  {% if c.citation_check %}<div class="card"><h3>Citation check</h3>
+    <p class="small">{{ c.citation_check.n }} references; {{ 'all verified' if c.citation_check.ok else 'missing: ' ~ (c.citation_check.missing + c.citation_check.unverified)|join(', ') }}</p></div>{% endif %}
+  {% if refs %}<div class="card"><h3>References</h3>
+    <ul style="padding-left:18px;margin:0">{% for r in refs %}<li class="small" style="margin:6px 0">{{ paper_line(r) }}</li>{% endfor %}</ul></div>{% endif %}
+  {% if c.uses %}<div class="card"><h3>Builds on</h3>{% for u in c.uses %}<a href="/contributions/{{ u }}">C-{{ '%05d' % u }}</a> {% endfor %}</div>{% endif %}
+</aside>
+</div>
+{% endblock %}

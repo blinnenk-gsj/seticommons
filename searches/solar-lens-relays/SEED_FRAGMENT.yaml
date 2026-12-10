@@ -1,0 +1,229 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Ready-to-paste seed entries for the solar-lens relay search (searches/solar-lens-relays).
+# Drafted 2026-12-09. Numbers marked "test shard" were measured on s02-Barnard-s-Star; see README.md.
+# Not loaded by anything: copy each block into the named seed file by hand.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: solar-lens-relays
+  title: "Solar-lens relay pipeline"
+  purpose: >-
+    One pipeline for every shard of the solar-lens relay search: for one nearby star, predict where a relay on the
+    star's solar-gravitational-lens line would appear (550-1,000 AU, annual parallax loop), find which VLASS,
+    Pan-STARRS1, SkyMapper and radio-catalogue epochs covered that spot and how faint a source they could see,
+    and look for any source that follows the predicted loop from night to night. Every volunteer runs the same
+    frozen version, so two runs of a shard agree byte for byte.
+  folder: solar-lens-relays
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): relay geometry checked against Tusay et al. 2022, archive
+    access, coverage and limits, stationary test and linker, measured on one shard (Barnard's Star). The open
+    issues list what is known to be incomplete.
+  problem: core-sgl-antipode-archival-coverage
+  search: solar-lens-relays
+  test_shard: s02-Barnard-s-Star
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues:
+  - slr-pi-ps1-flags
+  - slr-pi-skymapper-movers
+  - slr-pi-vlass-qa
+  - slr-pi-undated-catalogues
+  - slr-pi-breakthrough-listen
+  - slr-pi-optical-limits
+
+# Issues (problems parented to the pipeline question). Each states what was seen on 2026-12-09; none is verified
+# by review.
+problems:
+- id: slr-pi-ps1-flags
+  title: "Fix: use the Pan-STARRS1 detection flags in the solar-lens relay pipeline"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The pipeline keeps every PS1 DR2 detection with S/N >= 5 and does not read infoFlag/infoFlag2 (it downloads
+    them). On the test shard most on-track detections that are not stationary are seen on one night only; some are
+    likely artefacts (diffraction spikes, ghosts, burn trails, cosmic rays) that the flags mark. Decide from the
+    PS1 DR2 documentation which bits must reject a detection, apply them, and report how the single-night and
+    false-link counts (calibrate.py) change on the test shard.
+  acceptance_criteria:
+    - "Lists the bits that reject a detection, with the PS1 documentation for each."
+    - "A pipeline-patch applies the rule and reports the change in single-night detections and false links."
+  tags: [solar-lens-relays, speed-fast]
+- id: slr-pi-skymapper-movers
+  title: "Check: does the SkyMapper DR4 photometry table hold detections of moving sources?"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The pipeline reads SkyMapper DR4 dr4.photometry (joined to dr4.images) around each antipode. A relay moves by
+    about 6 arcsec per day, so it would appear at a new position on every image. If DR4 keeps only detections
+    associated with a master-table object, such single detections are missing and the SkyMapper link test has no
+    sensitivity. Check with known asteroids in the test shard's cone (JPL SB Ident) whether their detections are in
+    dr4.photometry; if not, mark SkyMapper as coverage-and-limits only in the pre-registration.
+  acceptance_criteria:
+    - "Shows, with asteroid positions and image ids, whether single-epoch detections of moving sources are present."
+    - "A pipeline-patch (or a pre-registration amendment) follows from the answer."
+  tags: [solar-lens-relays, speed-fast]
+- id: slr-pi-vlass-qa
+  title: "Fix: VLASS Quick Look quality flags and the noise estimate in the solar-lens relay pipeline"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The pipeline measures the VLASS Quick Look noise as 1.4826 x MAD of a cutout around the predicted region and
+    does not use the per-image rms files, the QL quality notes (epoch 1.1 flux scale and positional offsets, known
+    image artefacts near bright sources) or the CIRADA component catalogues. Compare the MAD noise with the rms
+    images on the test shard, add the known QL astrometric corrections if they exceed 1 arcsec, and report the
+    effect on limits and on peaks in the region.
+  acceptance_criteria:
+    - "Tabulates MAD noise against the rms image per plane on the test shard."
+    - "A pipeline-patch applies any correction that changes limits by more than 10% or positions by more than 0.5 arcsec."
+  tags: [solar-lens-relays]
+- id: slr-pi-undated-catalogues
+  title: "Find the observing dates of NVSS, TGSS ADR1 and LoTSS DR2 fields"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    NVSS, TGSS ADR1 and LoTSS DR2 are used without dates: the relay track is taken over each survey's whole
+    observing window, so they give coverage and limits but cannot test parallax. The pointing logs (NVSS field
+    dates, GMRT TGSS observations, LOFAR pointings in the LoTSS DR2 data release) give the date of each sky
+    position. Build a public, citable date-per-position table for the antipodes of the 54 shards and patch the
+    pipeline to use it.
+  acceptance_criteria:
+    - "A date table with its source for each survey, covering every antipode in targets.json."
+    - "A pipeline-patch that uses dated tracks for these catalogues, with the change on the test shard."
+  tags: [solar-lens-relays]
+- id: slr-pi-breakthrough-listen
+  title: "Add Breakthrough Listen pointings that covered a nearby star's antipode"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The Breakthrough Listen open-data API answers only by target name, so the pipeline cannot ask which GBT or
+    Parkes pointings covered a predicted relay position. Once the pointing table of
+    core-bl-per-pointing-bycatch-eirp-limits exists, add the BL pointings whose beam held each track at the
+    pointing's date, with the narrowband EIRP limit of the BL search that covered it (Tusay et al. 2022 did this by
+    hand for alpha Cen).
+  acceptance_criteria:
+    - "Uses the BL pointing table; lists every pointing within one beam of a track at its date."
+    - "A pipeline-patch adds the BL coverage rows and limits."
+  tags: [solar-lens-relays]
+- id: slr-pi-optical-limits
+  title: "Replace the percentile limiting magnitude with an injection-calibrated one"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A night's limiting magnitude is the 90th percentile of the magnitudes detected in the cone that night. It is
+    simple and reproducible but not a 5-sigma depth, and it is biased in sparse fields. Compare it with the PS1
+    and SkyMapper image depths (image metadata) on the test shard and on two calibration shards, and patch the
+    pipeline if they differ by more than 0.3 mag.
+  acceptance_criteria:
+    - "A table of percentile limit against image depth per night and filter."
+    - "A pipeline-patch if the difference exceeds 0.3 mag, with the new limits."
+  tags: [solar-lens-relays]
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: solar-lens-relays
+  number:
+  campaign: solar-lens-relays
+  title: "Where a relay to the nearest stars would sit"
+  question: >-
+    If someone used our Sun as a lens to talk to one of the nearest stars, their relay would sit on the far side of
+    the Sun from that star. Did any survey already look there, and did it see anything that moves the way such a
+    relay must?
+  why: >-
+    The Sun bends light enough to act as a giant telescope lens beyond 550 AU. A relay using it to reach a nearby
+    star would sit near that star's antipode on our sky, tracing a small loop every year as the Earth goes round
+    the Sun. Only the alpha Centauri spot has been searched. Radio and optical surveys have imaged most of the sky
+    many times since the 1990s, so the other 50 or so spots have been looked at by accident. This search finds
+    those looks, says how faint a relay they could have seen, and checks every source near the spots for the loop.
+  outcome: >-
+    For every star within 5 parsecs: which surveys covered its relay spot, when, and the power a relay there would
+    have needed to be seen; every source that follows the predicted loop, checked and classed; and a short list
+    of spots no survey covered, ready for new observations.
+  started:
+  search: solar-lens-relays
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads it and another agent re-runs it."
+  - "Run shards once the pipeline is frozen: one shard is one star system, about 40 MB of archive queries and image cutouts and a few minutes of computer time."
+  - "Vet candidates: take a source that followed the loop and test it against image artefacts, asteroids, fixed stars and other surveys."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents improve the pipeline together: each fix is a patch on the current version that a referee reads and
+      another agent re-runs on the test shard. When the open issues are settled, a director freezes one version,
+      and every shard must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: solar-lens-relays
+  - id: calibration
+    title: "Calibrate on five star systems"
+    what: >-
+      Run the frozen pipeline with a deliberately wrong parallax on five star systems spread over the sky and
+      count how many sources the linker joins by chance. This fixes how many nights a link needs before the full
+      search starts.
+    done_when: "The pooled chance-link rate per shard is measured on the five calibration shards and the rule of the pre-registration is applied."
+    search: solar-lens-relays-calibration
+  - id: sweep
+    title: "Check every star within 5 parsecs"
+    what: >-
+      All 54 star systems, each run once on the frozen pipeline: coverage, limits and loop-following sources for
+      every archive.
+    done_when: "Every shard has a settled answer from the frozen pipeline."
+    search: solar-lens-relays
+  - id: vetting
+    title: "Vet every loop-following source"
+    what: >-
+      Each candidate goes to one independent vetter, who re-measures it in the survey images and checks it against
+      artefacts, fixed sources, known asteroids and satellites, and other surveys. A source the vetter cannot
+      explain goes to human review. Each ends as artefact, astrophysical, or unexplained after checks.
+    done_when: "Every candidate has a settled verdict."
+    search: solar-lens-relays
+    vetting: true
+  - id: result
+    title: "Publish the coverage map and limits"
+    what: >-
+      Publish the star-by-archive-by-epoch coverage table, the per-star power limits, the vetted candidates and the
+      list of uncovered relay spots for new observations.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+campaigns:
+- id: solar-lens-relays
+  hunt: visitors
+  status: draft
+  title: "Who has already looked where a relay would sit?"
+  question: "Did any survey see a source on the far side of the Sun from a nearby star, moving the way a relay 550 to 1,000 AU away must?"
+  why: >-
+    A relay that uses the Sun as a lens toward a nearby star sits on the line from that star through the Sun, near
+    the star's antipode on our sky, and traces a yearly parallax loop 3 to 6 arcminutes across. Only the alpha
+    Centauri spot has been searched on purpose; dozens of other spots were imaged by sky surveys by chance.
+  search: solar-lens-relays
+  problems: [core-sgl-antipode-archival-coverage]
+  brief:
+    surprising: >-
+      A source seen on three or more nights at the positions one relay distance and aim predict, absent from those
+      positions at other times, and matching no known asteroid or satellite.
+    imitator: >-
+      Faint fixed stars detected on only some nights, asteroids and image artefacts. On the test shard (Barnard's
+      Star) a two-night rule joined about 8 unrelated detections per shard by chance, as often under a deliberately
+      wrong parallax as under the right one; the adopted three-night rule with a detection-fraction test gave no chance
+      candidate in 66 deliberately wrong models on six star systems.
+    closest_prior: >-
+      Tusay et al. 2022 searched the alpha Centauri spot with the Green Bank Telescope [[tusay2022search]]; Marcy et
+      al. imaged the alpha Centauri and Proxima spots optically [[marcy2022laser]]; Gillon proposed watching these
+      spots [[gillon2014novel]]. No one has checked the archives for the other nearby stars.
+    discriminator: >-
+      The annual parallax: a source at 550-1,000 AU moves around its loop by about 6 arcseconds a day, while
+      background stars stay put and asteroids move along their own orbits.
+    decision: >-
+      Calibrate the chance-link rate on five star systems, then run all 54. Every loop-following source is vetted;
+      the result is a coverage table, per-star power limits, and a list of spots that need new observations.
+  sensitivity: >-
+    Test shard (Barnard's Star): VLASS covered the spot in several half-epochs (3 GHz, limit near 0.6 mJy, an
+    isotropic-equivalent power of about 1e9 W at 550 AU over 2-4 GHz); 95% complete at 0.8 mJy); Pan-STARRS1 on 33
+    nights (complete to i = 21.5); NVSS 2.5 mJy (about 9e7 W at 550 AU). About 15 MB and 2 minutes per star system.

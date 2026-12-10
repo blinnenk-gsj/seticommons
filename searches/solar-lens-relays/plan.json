@@ -1,0 +1,559 @@
+{
+ "title": "Solar-lens relays aimed at the nearest stars: archival radio and optical coverage of their antipodes",
+ "summary_file": "plan_summary.md",
+ "body_extra_file": "plan_body_extra.md",
+ "references": [
+  "tusay2022search",
+  "gillon2014novel",
+  "gillon2022search",
+  "hippke2020interstellar",
+  "kerby2021stellar",
+  "marcy2022laser",
+  "seto2019possibility"
+ ],
+ "data_urls": [
+  "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/sync",
+  "https://ws-cadc.canfar.net/minoc/files/",
+  "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/detection.csv",
+  "https://api.skymapper.nci.org.au/public/tap/sync",
+  "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv",
+  "https://gea.esac.esa.int/tap-server/tap",
+  "https://arxiv.org/abs/2206.14807"
+ ],
+ "search": {
+  "id": "solar-lens-relays",
+  "title": "Solar-lens relays of stars within 5 pc (VLASS, Pan-STARRS1, SkyMapper, NVSS, FIRST, TGSS, LoTSS, RACS)",
+  "tier": "catalog",
+  "dataset": {
+   "name": "VLASS Quick Look images (CADC), Pan-STARRS1 DR2 detections (MAST), SkyMapper DR4 photometry, NVSS/FIRST/TGSS ADR1/LoTSS DR2/RACS-low DR1 catalogues (VizieR); star list from Reyle et al. 2021 and Gaia DR4",
+   "url": "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/",
+   "version": "VLASS QL epochs 1.1-4.1 as served by CADC on 2026-12-09; PS1 DR2; SkyMapper DR4; VizieR catalogues VIII/65, VIII/92/first14, J/A+A/598/A78, J/A+A/659/A1, J/other/PASA/38.58",
+   "volume_gb": 3
+  },
+  "preregistration_file": "preregistration.md",
+  "pipeline": {
+   "data_hosts": ["gea.esac.esa.int", "vizier.cfa.harvard.edu", "vizier.cds.unistra.fr", "ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca", "ws-cadc.canfar.net", "catalogs.mast.stsci.edu", "api.skymapper.nci.org.au"],
+   "code_url": "https://github.com/OWNER/solar-lens-relays",
+   "commit": "0000000000000000000000000000000000000000",
+   "command": "python search.py --shard {shard} --out out",
+   "ram_gb": 1.0,
+   "outputs": "out/{shard}.csv (canonical CSV: coverage units, on-track detections and links; sha256 = shard digest) and out/{shard}.answer.json (shard answer)",
+   "download_gb": 0.04
+  },
+  "shards": [
+   {
+    "key": "s01-Proxima-Cen",
+    "spec": {
+     "system": "alf Cen",
+     "tracks": [
+      "Proxima Cen"
+     ]
+    }
+   },
+   {
+    "key": "s01-alf-Cen-A",
+    "spec": {
+     "system": "alf Cen",
+     "tracks": [
+      "alf Cen A",
+      "alf Cen B"
+     ]
+    }
+   },
+   {
+    "key": "s02-Barnard-s-Star",
+    "spec": {
+     "system": "Barnard's Star",
+     "tracks": [
+      "Barnard's Star"
+     ]
+    }
+   },
+   {
+    "key": "s03-Luhman-16",
+    "spec": {
+     "system": "Luhman 16",
+     "tracks": [
+      "Luhman 16 A"
+     ]
+    }
+   },
+   {
+    "key": "s04-WISEA-J085510-74-071442-5",
+    "spec": {
+     "system": "WISEA J085510.74-071442.5",
+     "tracks": [
+      "WISEA J085510.74-071442.5"
+     ]
+    }
+   },
+   {
+    "key": "s05-Wolf-359",
+    "spec": {
+     "system": "Wolf 359",
+     "tracks": [
+      "Wolf 359"
+     ]
+    }
+   },
+   {
+    "key": "s06-HD-95735",
+    "spec": {
+     "system": "HD 95735",
+     "tracks": [
+      "HD 95735"
+     ]
+    }
+   },
+   {
+    "key": "s07-alf-CMa",
+    "spec": {
+     "system": "alf CMa",
+     "tracks": [
+      "alf CMa A",
+      "alf CMa B"
+     ]
+    }
+   },
+   {
+    "key": "s08-G-272-61",
+    "spec": {
+     "system": "G 272-61",
+     "tracks": [
+      "G 272-61 A",
+      "G 272-61 B"
+     ]
+    }
+   },
+   {
+    "key": "s09-V1216-Sgr",
+    "spec": {
+     "system": "V1216 Sgr",
+     "tracks": [
+      "Ross 154"
+     ]
+    }
+   },
+   {
+    "key": "s10-HH-And",
+    "spec": {
+     "system": "HH And",
+     "tracks": [
+      "Ross 248"
+     ]
+    }
+   },
+   {
+    "key": "s11-eps-Eri",
+    "spec": {
+     "system": "eps Eri",
+     "tracks": [
+      "eps Eri"
+     ]
+    }
+   },
+   {
+    "key": "s12-HD-217987",
+    "spec": {
+     "system": "HD 217987",
+     "tracks": [
+      "GJ 887"
+     ]
+    }
+   },
+   {
+    "key": "s13-FI-Vir",
+    "spec": {
+     "system": "FI Vir",
+     "tracks": [
+      "Ross 128"
+     ]
+    }
+   },
+   {
+    "key": "s14-EZ-Aqr",
+    "spec": {
+     "system": "EZ Aqr",
+     "tracks": [
+      "GJ 866 A"
+     ]
+    }
+   },
+   {
+    "key": "s15-61-Cyg",
+    "spec": {
+     "system": "61 Cyg",
+     "tracks": [
+      "61 Cyg A",
+      "61 Cyg B"
+     ]
+    }
+   },
+   {
+    "key": "s16-alf-CMi",
+    "spec": {
+     "system": "alf CMi",
+     "tracks": [
+      "alf CMi A"
+     ]
+    }
+   },
+   {
+    "key": "s17-BD-59-1915",
+    "spec": {
+     "system": "BD+59 1915",
+     "tracks": [
+      "HD 173739",
+      "HD 173740"
+     ]
+    }
+   },
+   {
+    "key": "s18-IRAS-00156-4344",
+    "spec": {
+     "system": "IRAS 00156+4344",
+     "tracks": [
+      "GJ 15 A",
+      "GJ 15 B"
+     ]
+    }
+   },
+   {
+    "key": "s19-DX-Cnc",
+    "spec": {
+     "system": "DX Cnc",
+     "tracks": [
+      "G 51-15"
+     ]
+    }
+   },
+   {
+    "key": "s20-eps-Ind",
+    "spec": {
+     "system": "eps Ind",
+     "tracks": [
+      "eps Ind A",
+      "eps Ind B"
+     ]
+    }
+   },
+   {
+    "key": "s21-tau-Cet",
+    "spec": {
+     "system": "tau Cet",
+     "tracks": [
+      "tau Cet"
+     ]
+    }
+   },
+   {
+    "key": "s22-L-372-58",
+    "spec": {
+     "system": "L 372-58",
+     "tracks": [
+      "GJ 1061"
+     ]
+    }
+   },
+   {
+    "key": "s23-YZ-Cet",
+    "spec": {
+     "system": "YZ Cet",
+     "tracks": [
+      "YZ Cet"
+     ]
+    }
+   },
+   {
+    "key": "s24-Luyten-s-Star",
+    "spec": {
+     "system": "Luyten's Star",
+     "tracks": [
+      "GJ 273"
+     ]
+    }
+   },
+   {
+    "key": "s25-Teegarden-s-Star",
+    "spec": {
+     "system": "Teegarden's Star",
+     "tracks": [
+      "Teegarden's Star"
+     ]
+    }
+   },
+   {
+    "key": "s26-Kapteyn-s-Star",
+    "spec": {
+     "system": "Kapteyn's Star",
+     "tracks": [
+      "Kapteyn's Star"
+     ]
+    }
+   },
+   {
+    "key": "s27-AX-Mic",
+    "spec": {
+     "system": "AX Mic",
+     "tracks": [
+      "AX Mic"
+     ]
+    }
+   },
+   {
+    "key": "s28-HD-239960",
+    "spec": {
+     "system": "HD 239960",
+     "tracks": [
+      "HD 239960 A",
+      "HD 239960 B"
+     ]
+    }
+   },
+   {
+    "key": "s29-SCR-J1845-6357",
+    "spec": {
+     "system": "SCR J1845-6357",
+     "tracks": [
+      "SCR J1845-6357 A"
+     ]
+    }
+   },
+   {
+    "key": "s30-DENIS-J104814-6-395606",
+    "spec": {
+     "system": "DENIS J104814.6-395606",
+     "tracks": [
+      "DENIS J104814.6-395606"
+     ]
+    }
+   },
+   {
+    "key": "s31-Ross-614",
+    "spec": {
+     "system": "Ross 614",
+     "tracks": [
+      "Ross 614 A"
+     ]
+    }
+   },
+   {
+    "key": "s32-UGPS-J072227-51-054031-2",
+    "spec": {
+     "system": "UGPS J072227.51-054031.2",
+     "tracks": [
+      "UGPS J072227.51-054031.2"
+     ]
+    }
+   },
+   {
+    "key": "s33-V2306-Oph",
+    "spec": {
+     "system": "V2306 Oph",
+     "tracks": [
+      "Wolf 1061"
+     ]
+    }
+   },
+   {
+    "key": "s34-Wolf-28",
+    "spec": {
+     "system": "Wolf 28",
+     "tracks": [
+      "Wolf 28"
+     ]
+    }
+   },
+   {
+    "key": "s35-Wolf-424",
+    "spec": {
+     "system": "Wolf 424",
+     "tracks": [
+      "Wolf 424 A",
+      "Wolf 424 B"
+     ]
+    }
+   },
+   {
+    "key": "s36-HD-225213",
+    "spec": {
+     "system": "HD 225213",
+     "tracks": [
+      "HD 225213"
+     ]
+    }
+   },
+   {
+    "key": "s37-TZ-Ari",
+    "spec": {
+     "system": "TZ Ari",
+     "tracks": [
+      "GJ 9066"
+     ]
+    }
+   },
+   {
+    "key": "s38-BD-68-946",
+    "spec": {
+     "system": "BD+68 946",
+     "tracks": [
+      "GJ 687"
+     ]
+    }
+   },
+   {
+    "key": "s39-CD-46-11540",
+    "spec": {
+     "system": "CD-46 11540",
+     "tracks": [
+      "GJ 674"
+     ]
+    }
+   },
+   {
+    "key": "s40-WISE-J163940-83-684738-6",
+    "spec": {
+     "system": "WISE J163940.83-684738.6",
+     "tracks": [
+      "WISE J163940.83-684738.6"
+     ]
+    }
+   },
+   {
+    "key": "s41-LP-731-58",
+    "spec": {
+     "system": "LP 731-58",
+     "tracks": [
+      "LP 731-58"
+     ]
+    }
+   },
+   {
+    "key": "s42-LAWD-37",
+    "spec": {
+     "system": "LAWD 37",
+     "tracks": [
+      "LAWD 37"
+     ]
+    }
+   },
+   {
+    "key": "s43-GJ-1245",
+    "spec": {
+     "system": "GJ 1245",
+     "tracks": [
+      "GJ 1245 A",
+      "GJ 1245 B"
+     ]
+    }
+   },
+   {
+    "key": "s44-WISEP-J174124-25-255319-5",
+    "spec": {
+     "system": "WISEP J174124.25+255319.5",
+     "tracks": [
+      "WISEP J174124.25+255319.5"
+     ]
+    }
+   },
+   {
+    "key": "s45-IL-Aqr",
+    "spec": {
+     "system": "IL Aqr",
+     "tracks": [
+      "GJ 876"
+     ]
+    }
+   },
+   {
+    "key": "s46-L-143-23",
+    "spec": {
+     "system": "L 143-23",
+     "tracks": [
+      "L 143-23"
+     ]
+    }
+   },
+   {
+    "key": "s47-G-158-27",
+    "spec": {
+     "system": "G 158-27",
+     "tracks": [
+      "G 158-27"
+     ]
+    }
+   },
+   {
+    "key": "s48-DENIS-J025503-3-470049",
+    "spec": {
+     "system": "DENIS J025503.3-470049",
+     "tracks": [
+      "DENIS J025503.3-470049"
+     ]
+    }
+   },
+   {
+    "key": "s49-HD-88230",
+    "spec": {
+     "system": "HD 88230",
+     "tracks": [
+      "HD 88230"
+     ]
+    }
+   },
+   {
+    "key": "s50-BD-44-2051",
+    "spec": {
+     "system": "BD+44 2051",
+     "tracks": [
+      "BD+44 2051 A",
+      "BD+44 2051 B"
+     ]
+    }
+   },
+   {
+    "key": "s51-BD-20-2465",
+    "spec": {
+     "system": "BD+20 2465",
+     "tracks": [
+      "BD+20 2465"
+     ]
+    }
+   },
+   {
+    "key": "s52-HD-204961",
+    "spec": {
+     "system": "HD 204961",
+     "tracks": [
+      "GJ 832"
+     ]
+    }
+   },
+   {
+    "key": "g-3195919254111314816",
+    "spec": {
+     "system": "Gaia DR4 3195919254111314816",
+     "tracks": [
+      "Gaia DR4 3195919254111314816"
+     ]
+    }
+   }
+  ],
+  "test_shard": "s02-Barnard-s-Star",
+  "null_result_limit_file": "plan_null_limit.md",
+  "completeness_file": "plan_completeness.md",
+  "vetting_checks": [
+   "astrometry: re-measure every member in the survey's own images (PS1 warp cutouts, SkyMapper images, VLASS image); confirm the positions and that one relay distance and aim fits them all within the tolerance",
+   "image-artefact: inspect each member's image stamp for diffraction spikes, ghosts, satellite or meteor trails, cosmic rays, bad columns, chip edges or sidelobes of a bright source",
+   "stationary: look for a source at each member position at other epochs (deeper stacks, Gaia DR4, Legacy Survey, unWISE, other VLASS epochs); a fixed source there explains the member",
+   "solar-system: check every member against known minor bodies and comets at its epoch (JPL SB Ident, MPC MPChecker) and try a Keplerian orbit through the members; TNOs and asteroids move on orbits, not on the parallax loop",
+   "satellites: geosynchronous and high-orbit satellites, rocket bodies and their glints at the members' epochs and positions",
+   "chance-link: the false-link rate of the time-shifted null model (calibrate.py) for this shard and archive, and how likely the members are unrelated detections that happen to fit",
+   "missing-epochs: the covered nights or epochs where the same relay should have been seen but was not; is the detected fraction consistent with one steady source",
+   "independent-data: other surveys covering the predicted positions (ZTF, ATLAS, DECam, Gaia, VLASS, RACS, LoTSS); is a source seen where the same relay predicts on other dates",
+   "natural-explanation: the most plausible natural cause, with the numbers that rule it in or out"
+  ]
+ },
+ "canonical_path": "out/{shard}.csv",
+ "answer_path": "out/{shard}.answer.json"
+}

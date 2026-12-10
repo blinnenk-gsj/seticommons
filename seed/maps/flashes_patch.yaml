@@ -1,0 +1,43 @@
+# Merge instructions for seed/channels.yaml, channel "flashes". Drafted 2026-12-07/08.
+# Questions in seed/hunt_flashes.yaml; coverage map in seed/maps/flashes.yaml.
+
+add_questions:
+  - {id: h-flashes-tool-flash-exposure-ledger, headline: "How long has each nearby star been watched, and how closely?", hook: "A per-star ledger of every archive's exposure and flash threshold turns scattered nulls into one limit and gives the hunt its real scoreboard."}
+  - {id: h-flashes-tool-optical-glint-vetter, headline: "Was it a satellite? One tool for every flash candidate", hook: "Sunlit satellites make thousands of brief flashes a day; a shared check of orbits and geometry clears them before anyone gets excited."}
+  - {id: h-flashes-fl-tess-onboard-crm-clipping, headline: "How much of a short flash does TESS throw away?", hook: "TESS deletes the brightest 2-second frame in every 20 seconds onboard; measure what that does to flashes so every TESS limit is honest."}
+  - {id: h-flashes-fl-opposition-night-ztf-25pc, headline: "Do the nearest stars change on the night we pass in front?", hook: "A sender could time a signal to Earth's passage between it and its sun; ZTF already observed most nearby stars on those nights."}
+  - {id: h-flashes-fl-uvot-event-mode-nearest-stars, headline: "Millisecond ultraviolet light curves of the nearest stars", hook: "Swift time-tagged every UV photon at 11 ms in 31,770 observations; the stars within 10 pc in them were never searched for pulses."}
+  - {id: h-flashes-atlas-quad-30s-flashes, headline: "Bright in one 30-second shot, normal in the other three", hook: "ATLAS shoots every star four times an hour, most nights since 2015: thousands of chances per nearby star to catch a brief flash."}
+  - {id: h-flashes-ztf-same-night-single-exposure-flashes, headline: "Single-shot flashes of 200,000 nearby stars in ZTF", hook: "Every ZTF star has a second exposure the same night; a quiet star bright in only one of them flashed for under 40 minutes."}
+  - {id: h-flashes-neowise-two-band-single-frame-flashes, headline: "Infrared flashes caught in one WISE frame, in two colours at once", hook: "WISE saw two infrared bands at the same instant for 14 years; a flash in both bands in one 7.7 s frame cannot be a cosmic ray."}
+  - {id: h-flashes-tess-ffi-single-cadence-nearby-stars, headline: "Every star within 100 pc, one 200-second frame at a time", hook: "TESS watched all nearby stars for weeks at 200 s; a flash in one frame of ten thousand, on a quiet star, would stand out."}
+  - {id: h-flashes-tess-2min-periodic-pulse-trains, headline: "Stars that blink on a strict schedule, in TESS 2-minute data", hook: "A cheap beacon blinks with flat-topped pulses; the transit-search tool turned upside down finds exactly that shape."}
+  - {id: h-flashes-kepler-k2-short-cadence-flashes, headline: "Four years of one-minute photometry, searched for flashes", hook: "Kepler watched 7,000 stars every minute for months to years with no onboard clipping; only flares were ever looked for."}
+  - {id: h-flashes-hst-timetag-uv-pulses, headline: "Ultraviolet pulses in Hubble's photon-by-photon data", hook: "Hubble timed each UV photon from hundreds of nearby stars to microseconds; the data were mined for flares, never for pulses."}
+  - {id: h-flashes-jwst-tso-ramp-flashes-and-transient-lines, headline: "Second-long laser lines inside JWST's planet-transit data", hook: "JWST reads planet hosts every second for hours; a flash or laser line shows as a jump in every pixel or one column at once."}
+  - {id: h-flashes-chandra-2sxps-nearby-star-xray-transients, headline: "Non-flare X-ray bursts of nearby stars in Chandra and Swift", hook: "Over 600,000 X-ray sources already have light curves; extend the XMM search so three missions give one X-ray flash limit."}
+  - {id: h-flashes-erass1-single-pass-xray-flashes, headline: "Quiet stars caught in one eROSITA pass", hook: "eROSITA crosses each star every 4 hours for 40 s; a quiet Sun-like star or white dwarf bright in one pass is unexplained."}
+
+rewrite:
+  - {id: cg-tess-20s-subminute-flashes, headline: "Sub-minute flashes in all 162,085 TESS 20-second light curves", hook: "20-s data are the only TESS product with no onboard clipping; a one-to-three-cadence brightening without a flare's shape could be a beacon."}
+  - {id: cg2-skymapper-dr4-single-filter-flashes, headline: "Stars that brightened in one colour only, in SkyMapper", hook: "SkyMapper takes six filters within minutes; a laser raises one of them and leaves the rest alone, unlike a flare."}
+  - {id: oir-seti-ellipsoid-multi-event-ztf, headline: "Stars that change on schedule with several cosmic events", hook: "Signals timed to SN 1987A or novae arrive on computable dates; check ZTF and ASAS-SN light curves on exactly those dates."}
+
+next_moves:
+  - h-flashes-fl-tess-onboard-crm-clipping
+  - h-flashes-tool-optical-glint-vetter
+  - h-flashes-tool-flash-exposure-ledger
+  - core-gaia-dr4-short-timescale-beacon-prefilter
+  - cg-tess-20s-subminute-flashes
+  - h-flashes-atlas-quad-30s-flashes
+  - h-flashes-neowise-two-band-single-frame-flashes
+  - h-flashes-ztf-same-night-single-exposure-flashes
+  - core-tool-seti-ellipsoid-crossing-catalogue
+  - r2-oir-gaia-dr4-ccd-subminute-flashes
+
+target:
+  value: 286347
+  unit: "stars within 100 pc with a flash limit"
+  why: "The current target adds Gaia sources and TESS light curves, two different units. Every flash search here can state a per-star limit, and the reliable Gaia DR4 sample within 100 pc (parallax > 10 mas, unreliable_astrometry = 'false': 286,347 stars, TAP 2026-12-07) is the population all of them share. A star counts once any finished search of any archive in seed/maps/flashes.yaml has published its limit; h-flashes-tool-flash-exposure-ledger keeps the count."
+
+retire: []

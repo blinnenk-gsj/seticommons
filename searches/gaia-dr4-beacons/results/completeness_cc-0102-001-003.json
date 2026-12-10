@@ -1,0 +1,1850 @@
+{
+ "shard": "cc-0102-001-003",
+ "seed": 20261209,
+ "n_scored": 2275,
+ "n_sample": 260,
+ "sample_exposure_hours": 200.17,
+ "thresholds": {
+  "Z_SINGLE": 100.0,
+  "Z_REPEAT": 15.0,
+  "ZF_CUT": 6.0
+ },
+ "cells": [
+  {
+   "mode": "single",
+   "amp": 0.02,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     140
+    ],
+    "control": [
+     0,
+     868
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     140
+    ],
+    "control": [
+     0,
+     868
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.02,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     0,
+     876
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     29,
+     876
+    ],
+    "vst": [
+     3,
+     129
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.02,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     0,
+     133
+    ],
+    "control": [
+     0,
+     879
+    ],
+    "vst": [
+     0,
+     125
+    ]
+   },
+   "detected": {
+    "sample": [
+     1,
+     133
+    ],
+    "control": [
+     5,
+     879
+    ],
+    "vst": [
+     2,
+     125
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.05,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     122
+    ],
+    "control": [
+     0,
+     874
+    ],
+    "vst": [
+     0,
+     141
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     122
+    ],
+    "control": [
+     0,
+     874
+    ],
+    "vst": [
+     0,
+     141
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.05,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     0,
+     115
+    ],
+    "control": [
+     0,
+     887
+    ],
+    "vst": [
+     0,
+     135
+    ]
+   },
+   "detected": {
+    "sample": [
+     31,
+     115
+    ],
+    "control": [
+     253,
+     887
+    ],
+    "vst": [
+     43,
+     135
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.05,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     0,
+     123
+    ],
+    "control": [
+     0,
+     895
+    ],
+    "vst": [
+     0,
+     119
+    ]
+   },
+   "detected": {
+    "sample": [
+     26,
+     123
+    ],
+    "control": [
+     181,
+     895
+    ],
+    "vst": [
+     27,
+     119
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.1,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     135
+    ],
+    "control": [
+     0,
+     876
+    ],
+    "vst": [
+     0,
+     126
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     135
+    ],
+    "control": [
+     0,
+     876
+    ],
+    "vst": [
+     0,
+     126
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.1,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     0,
+     142
+    ],
+    "control": [
+     0,
+     855
+    ],
+    "vst": [
+     0,
+     140
+    ]
+   },
+   "detected": {
+    "sample": [
+     85,
+     142
+    ],
+    "control": [
+     601,
+     855
+    ],
+    "vst": [
+     94,
+     140
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.1,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     0,
+     126
+    ],
+    "control": [
+     0,
+     874
+    ],
+    "vst": [
+     0,
+     137
+    ]
+   },
+   "detected": {
+    "sample": [
+     60,
+     126
+    ],
+    "control": [
+     483,
+     874
+    ],
+    "vst": [
+     77,
+     137
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.2,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     130
+    ],
+    "control": [
+     0,
+     885
+    ],
+    "vst": [
+     0,
+     122
+    ]
+   },
+   "detected": {
+    "sample": [
+     1,
+     130
+    ],
+    "control": [
+     3,
+     885
+    ],
+    "vst": [
+     0,
+     122
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.2,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     26,
+     127
+    ],
+    "control": [
+     132,
+     897
+    ],
+    "vst": [
+     17,
+     113
+    ]
+   },
+   "detected": {
+    "sample": [
+     100,
+     127
+    ],
+    "control": [
+     698,
+     897
+    ],
+    "vst": [
+     93,
+     113
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.2,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     13,
+     129
+    ],
+    "control": [
+     82,
+     862
+    ],
+    "vst": [
+     15,
+     146
+    ]
+   },
+   "detected": {
+    "sample": [
+     84,
+     129
+    ],
+    "control": [
+     648,
+     862
+    ],
+    "vst": [
+     106,
+     146
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.5,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     121
+    ],
+    "control": [
+     0,
+     886
+    ],
+    "vst": [
+     0,
+     130
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     121
+    ],
+    "control": [
+     0,
+     886
+    ],
+    "vst": [
+     0,
+     130
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.5,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     67,
+     136
+    ],
+    "control": [
+     536,
+     869
+    ],
+    "vst": [
+     71,
+     132
+    ]
+   },
+   "detected": {
+    "sample": [
+     104,
+     136
+    ],
+    "control": [
+     686,
+     869
+    ],
+    "vst": [
+     104,
+     132
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 0.5,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     57,
+     133
+    ],
+    "control": [
+     403,
+     885
+    ],
+    "vst": [
+     48,
+     119
+    ]
+   },
+   "detected": {
+    "sample": [
+     105,
+     133
+    ],
+    "control": [
+     708,
+     885
+    ],
+    "vst": [
+     87,
+     119
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 1.0,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     0,
+     876
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     0,
+     876
+    ],
+    "vst": [
+     1,
+     129
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 1.0,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     95,
+     132
+    ],
+    "control": [
+     687,
+     862
+    ],
+    "vst": [
+     105,
+     143
+    ]
+   },
+   "detected": {
+    "sample": [
+     100,
+     132
+    ],
+    "control": [
+     691,
+     862
+    ],
+    "vst": [
+     110,
+     143
+    ]
+   }
+  },
+  {
+   "mode": "single",
+   "amp": 1.0,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     82,
+     127
+    ],
+    "control": [
+     667,
+     892
+    ],
+    "vst": [
+     84,
+     118
+    ]
+   },
+   "detected": {
+    "sample": [
+     95,
+     127
+    ],
+    "control": [
+     712,
+     892
+    ],
+    "vst": [
+     91,
+     118
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.02,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     125
+    ],
+    "control": [
+     0,
+     887
+    ],
+    "vst": [
+     0,
+     125
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     125
+    ],
+    "control": [
+     0,
+     887
+    ],
+    "vst": [
+     0,
+     125
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.02,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     2,
+     133
+    ],
+    "control": [
+     10,
+     883
+    ],
+    "vst": [
+     1,
+     121
+    ]
+   },
+   "detected": {
+    "sample": [
+     2,
+     133
+    ],
+    "control": [
+     10,
+     883
+    ],
+    "vst": [
+     1,
+     121
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.02,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     0,
+     128
+    ],
+    "control": [
+     3,
+     880
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     128
+    ],
+    "control": [
+     3,
+     880
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.05,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     116
+    ],
+    "control": [
+     0,
+     889
+    ],
+    "vst": [
+     0,
+     132
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     116
+    ],
+    "control": [
+     0,
+     889
+    ],
+    "vst": [
+     0,
+     132
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.05,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     24,
+     121
+    ],
+    "control": [
+     168,
+     885
+    ],
+    "vst": [
+     30,
+     131
+    ]
+   },
+   "detected": {
+    "sample": [
+     24,
+     121
+    ],
+    "control": [
+     168,
+     885
+    ],
+    "vst": [
+     30,
+     131
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.05,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     15,
+     134
+    ],
+    "control": [
+     92,
+     879
+    ],
+    "vst": [
+     11,
+     124
+    ]
+   },
+   "detected": {
+    "sample": [
+     15,
+     134
+    ],
+    "control": [
+     92,
+     879
+    ],
+    "vst": [
+     11,
+     124
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.1,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     126
+    ],
+    "control": [
+     0,
+     882
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     126
+    ],
+    "control": [
+     0,
+     882
+    ],
+    "vst": [
+     0,
+     129
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.1,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     60,
+     123
+    ],
+    "control": [
+     497,
+     870
+    ],
+    "vst": [
+     62,
+     144
+    ]
+   },
+   "detected": {
+    "sample": [
+     60,
+     123
+    ],
+    "control": [
+     497,
+     870
+    ],
+    "vst": [
+     62,
+     144
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.1,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     33,
+     133
+    ],
+    "control": [
+     296,
+     870
+    ],
+    "vst": [
+     42,
+     134
+    ]
+   },
+   "detected": {
+    "sample": [
+     33,
+     133
+    ],
+    "control": [
+     296,
+     870
+    ],
+    "vst": [
+     42,
+     134
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.2,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     0,
+     884
+    ],
+    "vst": [
+     0,
+     121
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     132
+    ],
+    "control": [
+     0,
+     884
+    ],
+    "vst": [
+     0,
+     121
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.2,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     74,
+     126
+    ],
+    "control": [
+     563,
+     874
+    ],
+    "vst": [
+     78,
+     137
+    ]
+   },
+   "detected": {
+    "sample": [
+     74,
+     126
+    ],
+    "control": [
+     563,
+     874
+    ],
+    "vst": [
+     78,
+     137
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.2,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     72,
+     134
+    ],
+    "control": [
+     510,
+     880
+    ],
+    "vst": [
+     61,
+     123
+    ]
+   },
+   "detected": {
+    "sample": [
+     72,
+     134
+    ],
+    "control": [
+     510,
+     880
+    ],
+    "vst": [
+     61,
+     123
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.5,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     125
+    ],
+    "control": [
+     0,
+     893
+    ],
+    "vst": [
+     0,
+     119
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     125
+    ],
+    "control": [
+     0,
+     893
+    ],
+    "vst": [
+     0,
+     119
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.5,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     72,
+     120
+    ],
+    "control": [
+     586,
+     896
+    ],
+    "vst": [
+     73,
+     121
+    ]
+   },
+   "detected": {
+    "sample": [
+     72,
+     120
+    ],
+    "control": [
+     586,
+     896
+    ],
+    "vst": [
+     73,
+     121
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 0.5,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     68,
+     118
+    ],
+    "control": [
+     543,
+     882
+    ],
+    "vst": [
+     74,
+     137
+    ]
+   },
+   "detected": {
+    "sample": [
+     68,
+     118
+    ],
+    "control": [
+     543,
+     882
+    ],
+    "vst": [
+     74,
+     137
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 1.0,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     135
+    ],
+    "control": [
+     1,
+     868
+    ],
+    "vst": [
+     1,
+     134
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     135
+    ],
+    "control": [
+     1,
+     868
+    ],
+    "vst": [
+     1,
+     134
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 1.0,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     83,
+     134
+    ],
+    "control": [
+     550,
+     880
+    ],
+    "vst": [
+     81,
+     123
+    ]
+   },
+   "detected": {
+    "sample": [
+     83,
+     134
+    ],
+    "control": [
+     550,
+     880
+    ],
+    "vst": [
+     81,
+     123
+    ]
+   }
+  },
+  {
+   "mode": "repeat",
+   "amp": 1.0,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     85,
+     127
+    ],
+    "control": [
+     540,
+     884
+    ],
+    "vst": [
+     78,
+     126
+    ]
+   },
+   "detected": {
+    "sample": [
+     85,
+     127
+    ],
+    "control": [
+     540,
+     884
+    ],
+    "vst": [
+     78,
+     126
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.02,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     64
+    ],
+    "control": [
+     3,
+     599
+    ],
+    "vst": [
+     0,
+     60
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     64
+    ],
+    "control": [
+     3,
+     599
+    ],
+    "vst": [
+     0,
+     60
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.02,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     0,
+     69
+    ],
+    "control": [
+     10,
+     610
+    ],
+    "vst": [
+     1,
+     52
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     69
+    ],
+    "control": [
+     10,
+     610
+    ],
+    "vst": [
+     1,
+     52
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.02,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     1,
+     77
+    ],
+    "control": [
+     5,
+     604
+    ],
+    "vst": [
+     0,
+     67
+    ]
+   },
+   "detected": {
+    "sample": [
+     1,
+     77
+    ],
+    "control": [
+     5,
+     604
+    ],
+    "vst": [
+     0,
+     67
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.05,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     1,
+     72
+    ],
+    "control": [
+     5,
+     571
+    ],
+    "vst": [
+     0,
+     59
+    ]
+   },
+   "detected": {
+    "sample": [
+     1,
+     72
+    ],
+    "control": [
+     5,
+     571
+    ],
+    "vst": [
+     0,
+     59
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.05,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     12,
+     68
+    ],
+    "control": [
+     84,
+     597
+    ],
+    "vst": [
+     3,
+     56
+    ]
+   },
+   "detected": {
+    "sample": [
+     12,
+     68
+    ],
+    "control": [
+     84,
+     597
+    ],
+    "vst": [
+     3,
+     56
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.05,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     9,
+     80
+    ],
+    "control": [
+     45,
+     628
+    ],
+    "vst": [
+     7,
+     43
+    ]
+   },
+   "detected": {
+    "sample": [
+     9,
+     80
+    ],
+    "control": [
+     45,
+     628
+    ],
+    "vst": [
+     7,
+     43
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.1,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     73
+    ],
+    "control": [
+     1,
+     581
+    ],
+    "vst": [
+     0,
+     52
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     73
+    ],
+    "control": [
+     1,
+     581
+    ],
+    "vst": [
+     0,
+     52
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.1,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     24,
+     72
+    ],
+    "control": [
+     191,
+     609
+    ],
+    "vst": [
+     12,
+     55
+    ]
+   },
+   "detected": {
+    "sample": [
+     24,
+     72
+    ],
+    "control": [
+     191,
+     609
+    ],
+    "vst": [
+     12,
+     55
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.1,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     18,
+     74
+    ],
+    "control": [
+     172,
+     613
+    ],
+    "vst": [
+     17,
+     68
+    ]
+   },
+   "detected": {
+    "sample": [
+     18,
+     74
+    ],
+    "control": [
+     172,
+     613
+    ],
+    "vst": [
+     17,
+     68
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.2,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     60
+    ],
+    "control": [
+     3,
+     576
+    ],
+    "vst": [
+     0,
+     52
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     60
+    ],
+    "control": [
+     3,
+     576
+    ],
+    "vst": [
+     0,
+     52
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.2,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     23,
+     60
+    ],
+    "control": [
+     239,
+     641
+    ],
+    "vst": [
+     13,
+     58
+    ]
+   },
+   "detected": {
+    "sample": [
+     23,
+     60
+    ],
+    "control": [
+     239,
+     641
+    ],
+    "vst": [
+     13,
+     58
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.2,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     37,
+     89
+    ],
+    "control": [
+     250,
+     633
+    ],
+    "vst": [
+     13,
+     58
+    ]
+   },
+   "detected": {
+    "sample": [
+     37,
+     89
+    ],
+    "control": [
+     250,
+     633
+    ],
+    "vst": [
+     13,
+     58
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.5,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     1,
+     65
+    ],
+    "control": [
+     4,
+     575
+    ],
+    "vst": [
+     0,
+     46
+    ]
+   },
+   "detected": {
+    "sample": [
+     1,
+     65
+    ],
+    "control": [
+     4,
+     575
+    ],
+    "vst": [
+     0,
+     46
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.5,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     30,
+     74
+    ],
+    "control": [
+     258,
+     616
+    ],
+    "vst": [
+     24,
+     68
+    ]
+   },
+   "detected": {
+    "sample": [
+     30,
+     74
+    ],
+    "control": [
+     258,
+     616
+    ],
+    "vst": [
+     24,
+     68
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 0.5,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     27,
+     79
+    ],
+    "control": [
+     239,
+     630
+    ],
+    "vst": [
+     19,
+     60
+    ]
+   },
+   "detected": {
+    "sample": [
+     27,
+     79
+    ],
+    "control": [
+     239,
+     630
+    ],
+    "vst": [
+     19,
+     60
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 1.0,
+   "len_ccd": 1,
+   "duration_s": 4.9,
+   "recovered": {
+    "sample": [
+     0,
+     65
+    ],
+    "control": [
+     3,
+     604
+    ],
+    "vst": [
+     0,
+     41
+    ]
+   },
+   "detected": {
+    "sample": [
+     0,
+     65
+    ],
+    "control": [
+     3,
+     604
+    ],
+    "vst": [
+     0,
+     41
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 1.0,
+   "len_ccd": 2,
+   "duration_s": 9.7,
+   "recovered": {
+    "sample": [
+     26,
+     78
+    ],
+    "control": [
+     232,
+     598
+    ],
+    "vst": [
+     23,
+     68
+    ]
+   },
+   "detected": {
+    "sample": [
+     26,
+     78
+    ],
+    "control": [
+     232,
+     598
+    ],
+    "vst": [
+     23,
+     68
+    ]
+   }
+  },
+  {
+   "mode": "pulse",
+   "amp": 1.0,
+   "len_ccd": 3,
+   "duration_s": 14.6,
+   "recovered": {
+    "sample": [
+     30,
+     74
+    ],
+    "control": [
+     266,
+     627
+    ],
+    "vst": [
+     21,
+     61
+    ]
+   },
+   "detected": {
+    "sample": [
+     30,
+     74
+    ],
+    "control": [
+     266,
+     627
+    ],
+    "vst": [
+     21,
+     61
+    ]
+   }
+  }
+ ]
+}

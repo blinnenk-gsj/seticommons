@@ -1,0 +1,6 @@
+# runtime (search.py, calibrate.py, completeness.py)
+numpy>=1.26
+h5py>=3.10
+lz4>=4.3
+# tests only
+pytest>=8

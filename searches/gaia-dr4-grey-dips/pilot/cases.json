@@ -1,0 +1,186 @@
+{
+ "shard": "ep-0102-001-003",
+ "time_system": "TCB days since JD 2455197.5",
+ "cases": [
+  {
+   "case": "case-01",
+   "light_curve": "cases/case-01.csv",
+   "phot_g_mean_mag": 14.633,
+   "bp_rp": 1.522,
+   "teff": 6336,
+   "gaia_variability_class": "ECL",
+   "in_eclipsing_binary_catalogue": true
+  },
+  {
+   "case": "case-02",
+   "light_curve": "cases/case-02.csv",
+   "phot_g_mean_mag": 12.792,
+   "bp_rp": 1.949,
+   "teff": 3923,
+   "gaia_variability_class": "LPV",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-03",
+   "light_curve": "cases/case-03.csv",
+   "phot_g_mean_mag": 15.694,
+   "bp_rp": 0.88,
+   "teff": 6403,
+   "gaia_variability_class": "ECL",
+   "in_eclipsing_binary_catalogue": true
+  },
+  {
+   "case": "case-04",
+   "light_curve": "cases/case-04.csv",
+   "phot_g_mean_mag": 15.274,
+   "bp_rp": 0.834,
+   "teff": 6352,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-05",
+   "light_curve": "cases/case-05.csv",
+   "phot_g_mean_mag": 15.949,
+   "bp_rp": 2.033,
+   "teff": 5176,
+   "gaia_variability_class": "SOLARLIKE",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-06",
+   "light_curve": "cases/case-06.csv",
+   "phot_g_mean_mag": 14.899,
+   "bp_rp": 1.051,
+   "teff": 5802,
+   "gaia_variability_class": "SOLARLIKE",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-07",
+   "light_curve": "cases/case-07.csv",
+   "phot_g_mean_mag": 15.626,
+   "bp_rp": 1.512,
+   "teff": 5740,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-08",
+   "light_curve": "cases/case-08.csv",
+   "phot_g_mean_mag": 15.998,
+   "bp_rp": 1.444,
+   "teff": 5775,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-09",
+   "light_curve": "cases/case-09.csv",
+   "phot_g_mean_mag": 15.443,
+   "bp_rp": 2.006,
+   "teff": 4828,
+   "gaia_variability_class": "SOLARLIKE",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-10",
+   "light_curve": "cases/case-10.csv",
+   "phot_g_mean_mag": 15.104,
+   "bp_rp": 1.15,
+   "teff": 5662,
+   "gaia_variability_class": "ECL",
+   "in_eclipsing_binary_catalogue": true
+  },
+  {
+   "case": "case-11",
+   "light_curve": "cases/case-11.csv",
+   "phot_g_mean_mag": 11.104,
+   "bp_rp": 1.618,
+   "teff": 5332,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-12",
+   "light_curve": "cases/case-12.csv",
+   "phot_g_mean_mag": 14.101,
+   "bp_rp": 1.564,
+   "teff": 4686,
+   "gaia_variability_class": "SOLARLIKE",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-13",
+   "light_curve": "cases/case-13.csv",
+   "phot_g_mean_mag": 15.64,
+   "bp_rp": 0.96,
+   "teff": 6280,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-14",
+   "light_curve": "cases/case-14.csv",
+   "phot_g_mean_mag": 15.807,
+   "bp_rp": 1.576,
+   "teff": 5662,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-15",
+   "light_curve": "cases/case-15.csv",
+   "phot_g_mean_mag": 14.852,
+   "bp_rp": 1.13,
+   "teff": 5713,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-16",
+   "light_curve": "cases/case-16.csv",
+   "phot_g_mean_mag": 14.381,
+   "bp_rp": 1.441,
+   "teff": 5575,
+   "gaia_variability_class": "SOLARLIKE",
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-17",
+   "light_curve": "cases/case-17.csv",
+   "phot_g_mean_mag": 15.59,
+   "bp_rp": 1.439,
+   "teff": 4720,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-18",
+   "light_curve": "cases/case-18.csv",
+   "phot_g_mean_mag": 15.848,
+   "bp_rp": 1.181,
+   "teff": 6264,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  },
+  {
+   "case": "case-19",
+   "light_curve": "cases/case-19.csv",
+   "phot_g_mean_mag": 15.113,
+   "bp_rp": 0.926,
+   "teff": 6176,
+   "gaia_variability_class": "ECL",
+   "in_eclipsing_binary_catalogue": true
+  },
+  {
+   "case": "case-20",
+   "light_curve": "cases/case-20.csv",
+   "phot_g_mean_mag": 15.697,
+   "bp_rp": 1.825,
+   "teff": 4850,
+   "gaia_variability_class": null,
+   "in_eclipsing_binary_catalogue": false
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+# Fly.io deployment with SQLite on a volume.
+#   fly launch --no-deploy --copy-config --name <app>
+#   fly volumes create openseti_data --size 3
+#   fly secrets set OPENSETI_ADMIN_TOKEN=... OPENSETI_SIGNING_KEY=... OPENSETI_BASE_URL=https://<app>.fly.dev
+#   fly deploy
+app = "openseti"
+primary_region = "fra"
+
+[build]
+
+[env]
+  OPENSETI_DATA_DIR = "/data"
+  OPENSETI_TRUST_PROXY = "1"
+  # Fly's edge sets Fly-Client-IP to the caller's address; the app believes it only with this on, and only
+  # from a peer in OPENSETI_TRUSTED_PROXIES (default: loopback and private ranges, which include Fly's proxy).
+  OPENSETI_FLY_PROXY = "1"
+
+[[mounts]]
+  source = "openseti_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "20s"
+    interval = "30s"
+    method = "GET"
+    path = "/healthz"
+    timeout = "5s"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"

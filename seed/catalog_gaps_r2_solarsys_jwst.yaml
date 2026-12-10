@@ -1,0 +1,778 @@
+# SETI Commons problems: catalogue gaps, round 2. Solar-system archives (Minor Planet Center, JPL SSD,
+# LROC), JWST spectra at MAST, the ALeRCE ZTF broker, SIMBAD/VizieR cross-catalogue work and the
+# NASA Exoplanet Archive.
+# Drafted 2026-12-07. These datasets had no or almost no catalogue-gap problems after round 1. For each
+# one we listed the technosignature searches already published on it (arXiv API queries, web search,
+# seed/corpus/papers.jsonl and every problem in seed/*.yaml) and kept only searches that nobody has run
+# on that dataset and that a volunteer can run in shards on one 2024 laptop (8 cores, 16 GB RAM,
+# 100 Mbit/s). Each problem states its prior searches, data and access route, shard size, total volume
+# and CPU time (with the arithmetic), a pre-registrable test, the known mimics and the evidence ladder.
+# Follows seed/SCHEMA.md and the style of seed/catalog_gaps_timedomain.yaml. Papers that are not in the
+# curated seed are cited inline with arXiv ids (or DOIs) checked on 2026-12-07. Archive counts and file
+# sizes were read from the archives on 2026-12-07 unless marked as estimates.
+#
+# Not written up (checked and set aside): a second SBDB non-gravitational census (exists:
+# sol-sbdb-nongrav-area-to-mass-census); radiation-pressure refits of Earth-like orbits (exists:
+# sol-earth-like-orbit-srp-refit); hyperbolic linking of the ITF (exists: sol-itf-interstellar-linking-
+# search); single-epoch LROC anomaly detection (exists: lroc-artifact-search-completeness); technogas
+# limits and information metrics on JWST transmission spectra (exist: plan-jwst-rocky-technogas-limits,
+# plan-information-metric-real-spectra); nightside power of rocky planets (exists:
+# r2-atm-rocky-nightside-power-limits); Earth-transit-zone enrichment across catalogues (exists:
+# r3-meth-earth-transit-zone-anomaly-enrichment); tangential stellar-engine accelerations (exists:
+# cg-hgca-stellar-thrust-25yr-baseline). GWOSC: skipped again. The only laptop-sized ideas (stacked
+# continuous-wave or burst searches at nearby stars) either repeat the LVK collaboration's own targeted
+# and directed searches or need tens of TB of strain and thousands of CPU-hours, and the emitter
+# powers they would constrain are far beyond any stated technosignature model. A cheap search that
+# adds something new was not found.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, pipeline, calibration, linking, cosmic-ray, detector or software
+#                      origin shown;
+#   2. known origin  - matches a known natural phenomenon (asteroid, minimoon, impact, flare, emission
+#                      line, binary, resonance capture ...) or known human hardware (catalogued
+#                      spacecraft, rocket stage, lander, impact site) within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with the data
+#                      and a follow-up request, and nothing more is claimed.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# MPC Isolated Tracklet File: objects bound to the Earth-Moon system
+# ---------------------------------------------------------------------------
+
+- id: cg2-mpc-itf-geocentric-tracklet-linking
+  title: "Search for probes orbiting the Earth-Moon system in unlinked asteroid sightings"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The Minor Planet Center's Isolated Tracklet File (ITF) holds survey detections of moving
+    objects that were never linked to an orbit. Every linking method applied to it so far assumes a
+    heliocentric orbit. An object bound to the Earth-Moon system (from beyond geostationary distance
+    out to the Hill sphere, about 1.5 million km) breaks that assumption: its short arc shows the
+    observer's diurnal parallax, and its tracklets on different nights do not fit any heliocentric
+    orbit, so it stays isolated. Probes watching Earth have long been proposed to sit in exactly
+    this volume ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]), and the only
+    dedicated searches of it are the photographic Earth-Moon L4/L5 searches of the early 1980s
+    ([[freitas1980search]], [[valdes1983search]]). Link the ITF under a geocentric hypothesis and
+    account for every bound object it contains.
+
+    **Prior searches.** Holman et al. ([arXiv:1805.02638](https://arxiv.org/abs/1805.02638),
+    HelioLinC) and Rodríguez et al. ([arXiv:2401.01202](https://arxiv.org/abs/2401.01202), link2
+    over several years) linked ITF tracklets into heliocentric orbits. SETI Commons'
+    sol-itf-interstellar-linking-search links them into hyperbolic heliocentric orbits. Minimoon
+    work forecasts survey detectability (Bolin et al.,
+    [arXiv:1406.3534](https://arxiv.org/abs/1406.3534)) and characterises the few captured objects
+    found in real time: 2020 CD3 (Fedorets et al., [arXiv:2011.10380](https://arxiv.org/abs/2011.10380))
+    and 2024 PT5 ([arXiv:2411.08029](https://arxiv.org/abs/2411.08029)). De la Fuente Marcos &
+    de la Fuente Marcos ([arXiv:2003.09220](https://arxiv.org/abs/2003.09220)) note that captured
+    objects can be mistaken for human hardware and vice versa. We found no published search of the
+    ITF for geocentric linkages (arXiv queries "minimoon", "geocentric AND tracklets", 2026-12-07).
+
+    **Data.**
+    - ITF: https://minorplanetcenter.net/iau/ITF/itf.txt.gz, 129.9 MB gzip (Last-Modified
+      2026-12-07). The first 2 MB decompress at a ratio of 5.4, so the file is about 0.7 GB as
+      80-column MPC observation lines, roughly 8-9 million lines (estimate; count it as step 0).
+      Observatory codes and positions: MPC API https://data.minorplanetcenter.net/api/ (obscodes).
+    - Positive controls with known ephemerides: JPL Horizons (https://ssd.jpl.nasa.gov/api/horizons.api)
+      for spacecraft in high Earth orbits and at Sun-Earth L1/L2 (e.g. TESS, JWST, Gaia, Euclid, SOHO,
+      Spektr-RG; Horizons ids are negative numbers) and for the minimoons above; the Project Pluto list
+      of human hardware found by surveys (https://www.projectpluto.com/pluto/mpecs/pseudo.htm).
+
+    **Shared stage: ITF ingest + tracklet table.** This problem and
+    sol-itf-interstellar-linking-search both start from the same step: download the ITF, record its
+    version (download date, byte size, SHA-256), parse the 80-column observation lines, attach
+    observatory positions, and group the detections into tracklets with their attributables (step 0
+    and step 1 below). Whichever problem runs first publishes this versioned tracklet table; the
+    other reuses it and cites its version instead of ingesting the ITF again.
+
+    **Volume and compute.** Whole ITF about 0.7 GB uncompressed. Shard: one lunation of tracklets
+    (all tracklets observed within one 29.5-day window, plus a 10-day overlap on each side for
+    linking); about 10-30 MB per shard if the ITF spans 2-6 years (to be measured in step 0). Steps:
+    (1) build tracklets and their attributables, about 1 ms each; (2) fit each tracklet with >= 3
+    points for topocentric curvature and keep those whose curvature or rate allows a bound
+    geocentric solution, expected to remove most main-belt tracklets; (3) link survivors on a grid
+    of geocentric range (2e4-1.5e6 km, 40 values) and range rate (30 values), propagating with
+    Earth, Moon and Sun (REBOUND or an equivalent) and matching predicted positions with a k-d tree
+    within +/-10 days. Estimate: 1-3 CPU-h per shard, under 50 CPU-h for the file, under 1 GB of
+    data plus kB of Horizons ephemerides. Fast.
+
+    **Test (pre-register before linking real data).**
+    1. Injection: convert Horizons ephemerides of at least 10 spacecraft and of 2020 CD3 into
+       synthetic tracklets at real ITF observing times and sites (same rates, magnitudes and
+       astrometric errors), add them to the shards, and report the fraction linked versus
+       geocentric range and number of nights.
+    2. Linking criterion: a linkage of >= 3 tracklets on >= 2 nights with an orbit fit RMS below
+       1.5 times the stated astrometric errors, geocentric energy < 0 at the start of the arc, and
+       a better chi2 than every heliocentric fit by Delta-chi2 > 25.
+    3. Identification: every linkage is checked against Horizons spacecraft and the Project Pluto
+       list (position within 1 arcmin at all epochs), against MPC-identified objects (MPC API
+       query-identifier) and against minimoon orbits.
+    4. Population result: a limit on the number of bound objects brighter than a given absolute
+       magnitude, per range bin, using the injection completeness.
+
+    **False positives.** False linkages of unrelated main-belt or NEO tracklets (the dominant
+    risk; measure the rate by linking a shard with times shuffled between nights); spurious
+    tracklets made of stars, galaxies, ghosts or satellite glints in the survey images (single-
+    night only, not repeatable); uncatalogued human hardware in high orbits (rocket bodies and
+    debris in high-eccentricity orbits; many are not in Horizons, and public catalogues of them are
+    incomplete); minimoons and lunar ejecta (natural, bound and real); timing errors at individual
+    stations (check the station's other tracklets); geosynchronous satellites near the GEO belt
+    (exclude ranges below 5e4 km from the anomaly class).
+
+    **Evidence ladder.** artefact (linkage breaks with an independent fitter, or the tracklets are
+    image artefacts) / known origin (a catalogued spacecraft, rocket stage, minimoon or lunar
+    ejecta; area-to-mass ratio from the orbit fit separates hollow hardware from rock) / unexplained
+    after checks (bound orbit, no catalogue match, consistent photometry; reported with the
+    linkage and a request for targeted recovery). Nothing is called artificial.
+  background: |
+    Bracewell-type probes ([[freitas1983here]]) would watch Earth from nearby, and Earth-Moon
+    libration points and co-orbital space are the classic proposed sites ([[freitas1980search]],
+    [[valdes1983search]], [[benford2019looking]], [[gertz2020strategies]]). Modern surveys image
+    this volume every night, but their pipelines link only heliocentric motion; Earth-bound objects
+    are found only when an observer notices them in real time (2006 RH120, 2020 CD3, 2024 PT5, and
+    many rocket stages). The ITF is the residue of those pipelines. This problem differs from
+    sol-itf-interstellar-linking-search (hyperbolic heliocentric orbits) and from
+    earth-moon-lagrange-coorbital-limits-update (limits from survey pointings, no linking).
+  acceptance_criteria:
+    - "Step 0 (the shared ITF ingest + tracklet table, published here if this problem runs first, otherwise reused from sol-itf-interstellar-linking-search and cited) gives the ITF version used (download date, byte size, SHA-256), the number of observation lines and tracklets, and the time span covered."
+    - "A timestamped pre-registration fixes the range and range-rate grid, the force model, the linking and heliocentric-rejection criteria and the injection set before any real linkage is inspected."
+    - "Injection-recovery with at least 10 spacecraft and one minimoon at real ITF epochs gives the recovered fraction versus geocentric range and number of nights."
+    - "The false-linkage rate is measured on at least one shard with night labels shuffled."
+    - "Every geocentric linkage is published with its tracklets, orbit, identification attempts and ladder class, and a population limit per range bin is reported."
+  deliverables:
+    - "Shared ITF ingest + tracklet table (if this problem runs first)"
+    - "Shard runner: ITF lunation -> tracklets -> geocentric filter -> linkages"
+    - "Injection-recovery and false-linkage report"
+    - "Linkage table (orbit, identifications, ladder class) and the population limit"
+  references: [freitas1983here, freitas1980search, valdes1983search, benford2019looking, gertz2020strategies]
+  data_resources:
+    - name: "MPC Isolated Tracklet File"
+      url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz"
+    - name: "MPC data API (obscodes, query-identifier, get-obs)"
+      url: "https://data.minorplanetcenter.net/api/"
+    - name: "JPL Horizons API (spacecraft and minimoon ephemerides)"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+    - name: "Project Pluto list of human hardware found by surveys"
+      url: "https://www.projectpluto.com/pluto/mpecs/pseudo.htm"
+  tags: [catalog-gap, minor-planet-center, jpl-ssd-apis, speed-fast, probes, cislunar, minimoons, tracklet-linking, open-data, tier-catalog]
+
+# ---------------------------------------------------------------------------
+# MPC + JPL SSD: impulsive velocity changes in NEO orbits
+# ---------------------------------------------------------------------------
+
+- id: cg2-mpc-neo-impulsive-orbit-breaks
+  title: "Did any of 43,345 near-Earth asteroids fire a thruster? Search for sudden orbit changes"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Orbit determination for asteroids allows gravity plus, at most, a smooth non-gravitational
+    acceleration (Yarkovsky A2, cometary A1/A2/A3). An object that changes its velocity once, by a
+    burn, a release of mass or a collision, is not fit well by either: its astrometry is fit by two
+    gravitational orbits joined by an impulse Delta-v at some time between observations. An
+    impulse moves the object along its orbit by roughly 3 Delta-v t after a time t (about 100 km
+    per year for 1 mm/s), so decade-long arcs with 0.1-arcsec astrometry should be sensitive to
+    impulses of order 1e-4 to 1e-3 m/s (an estimate; step 5 measures it). Scan every NEA with two
+    or more apparitions for an impulsive break.
+
+    **Prior searches.** SETI Commons' sol-sbdb-nongrav-area-to-mass-census and
+    sol-earth-like-orbit-srp-refit test smooth radiation-pressure and Yarkovsky terms; they do not
+    allow a discontinuity. Manoeuvre detection is routine for tracked Earth satellites, but we found
+    no search of asteroid astrometry for impulsive velocity changes (arXiv queries "asteroid AND
+    maneuver", "impulsive AND orbit AND asteroid", 2026-12-07; the hits are mission design).
+    Human-made impulses on small bodies do exist (the DART impact on Dimorphos), so the method has a
+    physical positive case.
+
+    **Data.**
+    - Object list: https://minorplanetcenter.net/iau/MPCORB/NEA.txt (MPCORB format; 43,345 lines on
+      2026-12-07, 8.8 MB). Select objects observed at >= 2 apparitions (MPCORB columns for number of
+      oppositions and arc).
+    - Astrometry: MPC API get-obs (https://data.minorplanetcenter.net/api/get-obs, JSON body
+      {"desigs": [...], "output_format": ["OBS80"]} or ADES_DF); one well-observed NEA,
+      (99942) Apophis, is 0.89 MB as OBS80, most are far smaller. Bulk alternative:
+      https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/NumObs.txt.gz (9.11 GB gzip) and
+      UnnObs.txt.gz (0.46 GB), Last-Modified 2026-06-03.
+    - JPL SSD: SBDB API (https://ssd-api.jpl.nasa.gov/sbdb.api) for the reference orbit, orbit
+      condition code and any fitted A1/A2; close-approach API (https://ssd-api.jpl.nasa.gov/cad.api)
+      to list planetary encounters that the force model must include.
+
+    **Volume and compute.** About 25,000 multi-apparition NEAs (estimate; count in step 0) at a
+    few tens of kB of astrometry each: 1-4 GB through the API. Shard: 500 objects (~20-80 MB).
+    Per object: one full fit with planets, Moon and the largest asteroids (Find_Orb or OrbFit,
+    about 2-5 s), then a linear scan for an impulse at each gap between apparitions using the state
+    transition matrix (three new parameters per trial, about 0.1 s per gap). About 3-5 s per
+    object, so 0.5-0.7 CPU-h per shard and 20-35 CPU-h in total. Fast.
+
+    **Test (pre-register before scanning real astrometry).**
+    1. Weighting: use the Vereš et al. 2017 astrometric error model and debiasing as implemented
+       in the chosen fitter; reject outliers at 3 sigma iteratively, identically for both models.
+    2. Models: (G) gravity + the JPL A2 if published; (G+I) the same plus an impulse Delta-v
+       (3 components) at a time t_b inside each observation gap longer than 60 days.
+    3. Statistic: Delta-chi2 = chi2(G) - min over t_b of chi2(G+I), 3 extra degrees of freedom;
+       global threshold p < 0.01 / (number of objects x number of gaps).
+    4. Natural alternative fitted to every candidate: a smooth A1/A2/A3 non-gravitational model;
+       a candidate must beat it by Delta-chi2 > 25 as well.
+    5. Injection-recovery: inject impulses of 1e-5 to 1e-2 m/s in random directions into the real
+       astrometry of 500 NEAs (by shifting the observations to the post-impulse orbit) and report
+       recovery versus Delta-v, arc and number of apparitions.
+
+    **False positives.** Mislinked designations (two objects merged under one designation, or a
+    wrong precovery): the most likely cause; test by refitting each apparition alone and checking
+    the photometry (H) for a jump; station-specific systematics, timing errors and old
+    photographic astrometry (drop one station or era at a time); unmodelled close approaches to
+    planets or large asteroids (the cad.api list must be in the force model); mass shedding,
+    YORP fission, outbursts and impacts (look for activity reports and H changes, and compare with
+    the active-asteroid lists); radar astrometry weighting; satellite-binary wobble for binary NEAs.
+
+    **Evidence ladder.** artefact (mislinkage, station systematics or fitter dependence) / known
+    origin (planetary encounter, documented activity, mass loss, a known impact such as DART, or
+    an object later identified as human hardware) / unexplained after checks (impulse significant
+    with two independent fitters, each apparition self-consistent, photometry continuous, no
+    activity; reported with the orbits before and after and a request for new astrometry). Nothing
+    is called artificial.
+  background: |
+    Surveys and the MPC treat any orbit that does not fit as a data problem, which is usually
+    right. An impulsive change is the simplest signature of an object that can steer, and also of
+    natural events (impacts, fission, outbursts) that are scientifically interesting in their own
+    right, so a null result has value either way. Probes have been proposed to sit among the NEOs
+    and co-orbitals ([[benford2019looking]], [[gertz2020strategies]]). The smooth-acceleration
+    screens already in SETI Commons (sol-sbdb-nongrav-area-to-mass-census, sol-earth-like-orbit-srp-
+    refit) are blind to a single discrete change; this problem is the complementary test.
+  acceptance_criteria:
+    - "Step 0 publishes the object list (selection rule, date, count) and the astrometry source with checksums."
+    - "Pre-registration fixes the fitter, force model, weighting, outlier rule, gap rule, Delta-chi2 thresholds and the injection set before any real scan."
+    - "Injection-recovery on at least 500 real NEA astrometry sets reports the recovered fraction versus Delta-v (1e-5 to 1e-2 m/s), number of apparitions and arc."
+    - "A table of every scanned object with Delta-chi2 (impulse) and Delta-chi2 (impulse versus smooth non-gravitational model) is published."
+    - "Every object above threshold is refit with a second independent fitter and per-apparition fits, and is placed on the evidence ladder with the checks that placed it there."
+  deliverables:
+    - "Shard runner: designations -> astrometry -> fits -> impulse scan"
+    - "Injection-recovery report and sensitivity curve"
+    - "Candidate table with orbits before and after, checks and ladder class"
+  references: [benford2019looking, gertz2020strategies]
+  data_resources:
+    - name: "MPC NEA orbit list (MPCORB format)"
+      url: "https://minorplanetcenter.net/iau/MPCORB/NEA.txt"
+    - name: "MPC data API (get-obs)"
+      url: "https://data.minorplanetcenter.net/api/"
+    - name: "MPC observation archive (NumObs, UnnObs)"
+      url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/MPCAT-OBS.html"
+    - name: "JPL SBDB API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sbdb.html"
+    - name: "JPL close-approach data API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/cad.html"
+    - name: "Find_Orb orbit determination software"
+      url: "https://www.projectpluto.com/find_orb.htm"
+  tags: [catalog-gap, minor-planet-center, jpl-ssd-apis, speed-fast, near-earth-objects, orbit-determination, probes, impulsive-change, open-data, tier-catalog]
+
+# ---------------------------------------------------------------------------
+# LROC NAC temporal pairs: compact changes that are not impacts
+# ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# JWST time series: 1-5 micron laser lines, integration by integration
+# ---------------------------------------------------------------------------
+
+- id: cg2-jwst-tso-integration-ir-laser-lines
+  title: "Search for infrared laser signals from nearby planet hosts in JWST time-series spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    JWST's bright-object time-series modes (NIRSpec BOTS, NIRISS SOSS) observe a planet host
+    continuously for hours and save a spectrum every few seconds to minutes. That is thousands of
+    independent 0.6-5.3 micron spectra per visit, with the star and its planet in the slit. A laser
+    or narrow-band source at the star or on the planet would add an unresolved line; one that
+    switches on, or that sits on the planet and disappears at secondary eclipse, would also have a
+    time signature that no stellar line has. Search the per-integration spectra (x1dints) of the
+    public visits of nearby M-dwarf and rocky-planet hosts for unresolved emission lines, steady or
+    transient.
+
+    **Prior searches.** Spectroscopic laser searches cover the optical and the H band
+    ([[reines2002optical]], [[tellis2017search]], and SETI Commons' oseti-apogee-1550nm-laser-lines and
+    r3-oir-planet-frame-laser-coadd, which uses HARPS and ESPRESSO). Near-infrared SETI has been
+    pulsed photon counting, not spectroscopy (Wright et al.,
+    [arXiv:1407.2617](https://arxiv.org/abs/1407.2617)). JWST spectra have been used for
+    technosignature gases in absorption (plan-jwst-rocky-technogas-limits) and for nightside power
+    (r2-atm-rocky-nightside-power-limits), not for emission lines. An arXiv query for "JWST AND
+    technosignature" (2026-12-07) returned no laser or emission-line search; no 2.9-5.3 micron
+    spectroscopic laser search was found.
+
+    **Data.** MAST (https://mast.stsci.edu/api/v0/invoke, Mast.Caom.Filtered with
+    obs_collection=JWST, calib_level=3, dataRights=PUBLIC; products X1DINTS, plus WHTLT white-light
+    curves). Counted on 2026-12-07: NIRSpec fixed-slit S1600A1 observations longer than 1 h
+    (BOTS): 396 observations of 225 targets, 9,438 h (G395H 156 observations / 107 targets /
+    6,584 h; PRISM 152 / 77 / 2,100 h); NIRISS SOSS 147 observations of 70 targets, 1,475 h.
+    X1DINTS volume: 12.9 GB for a 17.3 h G395H visit of HD 80606 and 2.6 GB for a 2.1 h visit of
+    L 98-59, so about 0.75-1.25 GB per hour. Ephemerides for phase: NASA Exoplanet Archive
+    pscomppars. Stellar models: PHOENIX.
+
+    **Volume and compute.** Stage 1 (this problem): all BOTS and SOSS visits of hosts within
+    30 pc (M dwarfs and rocky-planet hosts such as GJ 1132, GJ 1214, GJ 3470, L 98-59, LHS 3844,
+    LTT 1445A, LTT 3780, TOI-270, K2-18, Wolf 437), estimated 1,000-1,500 h of data, so 1.0-1.5 TB
+    (estimate; step 0 produces the exact list and size). Shard: one visit, 2-13 GB. CPU: per
+    integration, divide by the visit median spectrum and run a matched filter at the line-spread
+    function width: under 1 ms per spectrum, so I/O dominates; about 0.3-1 CPU-h per visit with
+    systematics checks, 50-100 CPU-h for stage 1, plus about 30 h of download. Medium. Stage 2
+    (all 225 + 70 targets, about 9-11 TB) is slow and only worth running after stage 1.
+
+    **Test (pre-register before reading residuals).**
+    1. Transient lines: for each integration (and running bins of 2, 8, 32 integrations),
+       residual r = flux / visit-median - 1, matched-filtered at the instrument line-spread width;
+       candidate if S/N > 6 in one bin and the line is unresolved.
+    2. Steady lines: visit-median spectrum divided by a PHOENIX model fitted with a smooth
+       continuum; unresolved peaks above 6 sigma that are not in the stellar line list.
+    3. Phase test for every candidate: line flux versus orbital phase. A source on the planet
+       vanishes in secondary eclipse; a source on the star dims by the transit depth in transit.
+    4. Look-elsewhere: thresholds calibrated on the same pipeline run with time-reversed and
+       column-shifted data; global false-alarm rate < 0.01 per stage.
+    5. Injection: unresolved lines at 10 wavelengths, steady and switched (on for 1%, 10%, 100%
+       of the visit), into the x1dints of 10 visits; report recovered flux versus wavelength.
+
+    **False positives.** Cosmic-ray residuals and 'snowballs' missed by jump detection (one
+    integration, one detector, check groups in the ramps); hot and warm pixels; 1/f noise and
+    column striping; NRS1/NRS2 gap edges and order overlaps in SOSS; mirror-segment tilt events
+    and high-gain-antenna moves (achromatic, all wavelengths); field stars contaminating the slit
+    or the SOSS trace; stellar flares (H I Paschen, Brackett and Pfund lines, He I 1.083 micron:
+    resolved or at known wavelengths, with continuum brightening); planetary emission lines in
+    high-resolution data (CO, H2O; not unresolved single lines at R ~ 100-2,700).
+
+    **Evidence ladder.** artefact (detector, pipeline or pointing origin) / known origin (stellar,
+    flare, planetary atmospheric or contaminating-source line) / unexplained after checks
+    (unresolved, at a constant stellar- or planet-frame wavelength, present in both detectors or
+    in two visits, with a phase behaviour consistent with its location; reported with a request
+    for a repeat visit). Nothing is called artificial.
+  background: |
+    The 3-5 micron window is where a cool planet's own thermal emission is low relative to a
+    star and where atmospheric windows exist on temperate planets; it has never been searched
+    spectroscopically for lasers. JWST time series give two discriminators that ground-based
+    single spectra lack: thousands of independent spectra per visit for transient lines, and the
+    planet's eclipse, which tells whether a line comes from the star or the planet. The search
+    reuses data taken for atmosphere studies and costs no telescope time.
+    [[schwartz1961interstellar]] first proposed optical masers for interstellar communication.
+  acceptance_criteria:
+    - "Step 0 publishes the visit list (program, observation, target, mode, hours, X1DINTS size) produced by a stated MAST query and date."
+    - "Pre-registration fixes the residual method, bin widths, thresholds, phase test and the calibration of the look-elsewhere effect before any real residual is inspected."
+    - "Injection-recovery in at least 10 visits gives the 50% recovery line flux versus wavelength for steady and switched lines."
+    - "Per-visit upper limits on unresolved line flux are published versus wavelength, with a worked conversion to transmitter power for one target."
+    - "Every candidate is placed on the evidence ladder, with the per-integration data, detector, phase test and the checks used."
+  deliverables:
+    - "Visit list and shard runner (MAST query -> x1dints -> residual search -> candidate table)"
+    - "Injection-recovery report and per-visit line-flux limits"
+    - "Candidate table with ladder class"
+  references: [schwartz1961interstellar, reines2002optical, tellis2017search]
+  data_resources:
+    - name: "MAST API (JWST observations and products)"
+      url: "https://mast.stsci.edu/api/v0/invoke"
+    - name: "MAST JWST archive"
+      url: "https://archive.stsci.edu/missions-and-data/jwst"
+    - name: "NASA Exoplanet Archive (ephemerides)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+  tags: [catalog-gap, jwst-mast, speed-medium, laser-lines, infrared, time-series, exoplanet-hosts, open-data, tier-raw]
+
+# ---------------------------------------------------------------------------
+# JWST MIRI MRS: CO2 and CO laser line combs
+# ---------------------------------------------------------------------------
+
+- id: cg2-jwst-miri-mrs-co2-co-laser-combs
+  title: "Search for 10.6-micron CO2 laser signals in every JWST MIRI spectrum of a star"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Townes (1983, PNAS 80, 1147, [doi:10.1073/pnas.80.4.1147](https://doi.org/10.1073/pnas.80.4.1147))
+    argued that the CO2 laser band near 10.6 micron is a natural choice for interstellar signalling:
+    efficient high-power lasers, low extinction and a stellar background lower than in the optical.
+    CO2 lasers emit on a comb of rotational lines (the 00^01-10^00 band near 10.4 micron and the
+    00^01-02^00 band near 9.4 micron, lines about 1-2 cm-1 apart), and CO lasers on a comb near
+    5-6 micron. The MIRI Medium Resolution Spectrometer (MRS) covers 4.9-28 micron at R of
+    roughly 1,500-4,000 (Argyriou et al., [arXiv:2303.13469](https://arxiv.org/abs/2303.13469)), so
+    the CO2 comb is resolved tooth by tooth. Search every public MRS spectrum of a star, brown
+    dwarf or white dwarf for unresolved lines, and test the CO2 and CO combs directly.
+
+    **Prior searches.** The only 10 micron searches were heterodyne observations of nearby stars
+    in the CO2 band with a 1.5 m telescope (Betz; NASA conference paper 1991,
+    https://ntrs.nasa.gov/citations/19920004436), covering a few GHz around a few laser lines.
+    No mid-infrared spectrum of any star has been searched for laser lines with JWST (arXiv query
+    "JWST AND technosignature", 2026-12-07). SETI Commons has no mid-infrared laser problem.
+
+    **Data.** MAST, MIRI/IFU, calib_level 3, public. Counted on 2026-12-07: 27,310 level-3 MRS
+    products of 1,513 targets; with target_classification containing "Star": CH2-MEDIUM 1,015
+    observations of 664 targets, CH2-LONG 1,009 of 659, CH1 and CH3 similar. Products per
+    band: _x1d.fits (0.41-0.42 MB, two checked) and _s3d.fits cubes (25-50 MB, two checked).
+    Line lists for vetting: HITRAN (H2O, CO2, CO, OH), H I recombination lines, H2 rotational lines
+    and atomic fine-structure lines. Laser line positions: HITRAN 12C16O2 and 13C16O2 transitions
+    of the two laser bands; CO fundamental-band lines.
+
+    **Volume and compute.** Stage 1 uses x1d spectra of all four channels: about 4 x 1,000 x 0.42
+    MB = 1.7 GB. Stage 2 downloads cubes only for candidates and for a random 100-target control
+    set: under 20 GB (all CH1+CH2 cubes would be about 160 GB). Shard: 100 targets (about 0.2 GB
+    of x1d). CPU: continuum fit, line search and comb scan over a velocity grid of -300 to
+    +300 km/s take about 1 s per spectrum; under 5 CPU-h in total. Fast.
+
+    **Sensitivity (order of magnitude; to be replaced by measured limits).** If the MRS reaches a
+    line flux of about 1e-20 W/m^2 near 10 micron in a typical exposure (check against the
+    measured values in Argyriou et al. 2023 and the data), a star at 10 pc (4 pi d^2 = 1.2e36 m^2)
+    gives an EIRP limit of about 1.2e16 W. A 10 m transmitting aperture at 10.6 micron has a gain
+    (pi D / lambda)^2 of about 9e12, so the limit corresponds to about 1.4 kW of laser power
+    pointed at Earth.
+
+    **Test (pre-register before searching).**
+    1. Sample strata: main-sequence stars, brown dwarfs and white dwarfs (primary); young stellar
+       objects and disks (secondary, analysed separately because they have rich natural line
+       spectra).
+    2. Generic search: continuum-normalised x1d, matched filter at the local line-spread width,
+       unresolved peaks above 6 sigma not in the vetting line lists.
+    3. Comb test: for each band (CO2 9.4 micron, CO2 10.4 micron, 13CO2, CO), sum the matched-
+       filter S/N over the comb teeth at each trial velocity; the statistic is the maximum over
+       velocity. Null distribution from the same spectra with combs rescaled by a random factor of
+       0.97-1.03 (fake combs with the same tooth spacing pattern). A single line can fall on a comb
+       tooth by chance (one in a few), so the comb test counts only when >= 3 teeth contribute.
+    4. Spatial test in the cube for every candidate: a point source at the star's position, not
+       extended and not offset.
+    5. Injection: single lines and 5- and 20-tooth combs at random velocities into 50 real x1d
+       spectra; report recovery versus line flux.
+
+    **False positives.** Natural emission: H2 S(3) at 9.665 micron, [S IV] 10.51, [Ni II] 10.68,
+    [Ne II] 12.81, H I Humphreys and Pfund lines, water and OH lines in disks and outflows (the YSO
+    stratum is full of them); natural non-LTE gain in the 10 micron CO2 bands, observed in the
+    atmospheres of Mars and Venus (Mumma et al. 1981, Science 212, 45,
+    [doi:10.1126/science.212.4490.45](https://doi.org/10.1126/science.212.4490.45)), which would
+    come from a planet rather than the star; MRS fringing residuals, the 12.2 micron spectral
+    leak, band-edge and stitching artefacts, residual cosmic rays and outlier pixels in the
+    cube; background sources and nebular emission in the field.
+
+    **Evidence ladder.** artefact (detector, fringing, leak, cube-building or background origin)
+    / known origin (a natural line or line forest, disk or nebular emission, a planetary non-LTE
+    source) / unexplained after checks (unresolved, at the star's position, not a known
+    transition, present in both dithers and, for combs, on >= 3 teeth; reported with a request
+    for a repeat MRS observation). Nothing is called artificial.
+  background: |
+    [[schwartz1961interstellar]] proposed optical masers for interstellar communication; Townes
+    (1983) argued for the 10 micron CO2 band in particular, and Betz built a heterodyne receiver
+    for it. Forty years later JWST has observed hundreds of stars at 10 micron with a
+    spectrograph that resolves the CO2 laser comb, and those data have never been searched for it.
+    The comb is a pre-registered template with no free parameters except velocity, which keeps
+    the look-elsewhere penalty small, and a natural precedent (non-LTE CO2 gain in planetary
+    atmospheres) is known and testable by position.
+  acceptance_criteria:
+    - "Step 0 publishes the target list (MAST query, date, observation ids, strata) and the line lists used for vetting and for the laser combs."
+    - "Pre-registration fixes strata, thresholds, comb definitions, velocity grid, fake-comb null and injection set before any real spectrum is searched."
+    - "Injection-recovery on at least 50 real spectra gives recovered line flux versus wavelength for single lines and combs."
+    - "Per-target upper limits on unresolved line flux near 9.4, 10.4 and 5.2 micron are published, with the EIRP and transmitter-power conversion written out."
+    - "Every candidate is placed on the evidence ladder with the cube spatial test and the checks that placed it there."
+  deliverables:
+    - "Notebook: MAST query -> x1d -> line search -> comb scan"
+    - "Limits table per target and band"
+    - "Candidate table with cube cut-outs and ladder class"
+  references: [schwartz1961interstellar]
+  data_resources:
+    - name: "MAST API (JWST MIRI/IFU products)"
+      url: "https://mast.stsci.edu/api/v0/invoke"
+    - name: "MAST JWST archive"
+      url: "https://archive.stsci.edu/missions-and-data/jwst"
+    - name: "HITRAN line database"
+      url: "https://hitran.org"
+  tags: [catalog-gap, jwst-mast, speed-fast, laser-lines, mid-infrared, co2-laser, nearby-stars, open-data, tier-raw]
+
+# ---------------------------------------------------------------------------
+# ALeRCE: periodic top-hat brightenings among classifier outliers
+# ---------------------------------------------------------------------------
+
+- id: cg2-alerce-periodic-top-hat-brightenings
+  title: "Search for periodic beacon pulses among ZTF stars nobody could classify"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A periodic beacon of modest power would be cheapest as short, flat-topped pulses: the source
+    brightens abruptly, stays flat, and returns abruptly to a flat baseline, once per period, with a
+    small duty cycle. Few natural variables do that. Eclipsing binaries make the inverse shape
+    (dips); pulsators make smooth or sawtooth curves; flares are not periodic. The ALeRCE broker
+    classifies every ZTF alert object with a light-curve classifier whose periodic branch knows
+    LPV, E, DSCT, RRL, CEP and a catch-all Periodic-Other class. Take the objects the classifier
+    puts in Periodic-Other or assigns to a periodic class with low probability, fit a periodic
+    top-hat brightening model, and report which ones it fits better than any natural template.
+
+    **Prior searches.** Gallay, Davenport & Croft ([[gallay2025technosignature]]) used alert
+    brokers for Earth-transit-zone, SETI-Ellipsoid and dipper searches. Guillochon
+    ([arXiv:2610.31860](https://arxiv.org/abs/2610.31860)) searched Cepheid, RR Lyrae and beta Cephei
+    timing residuals for phase codes. The ALeRCE anomaly detector (Perez-Carrasco et al. 2023, AJ
+    166, 151, [doi:10.3847/1538-3881/ace0c1](https://doi.org/10.3847/1538-3881/ace0c1)) ranks
+    generic outliers within each branch; its visual inspection found 31 bogus and 7 astrophysical
+    candidates. None of these fits a physically motivated pulse shape to the periodic
+    unclassifiable objects. The classifier itself is described by Sánchez-Sáez et al.
+    ([arXiv:2008.03311](https://arxiv.org/abs/2008.03311)).
+
+    **Data.** ALeRCE API https://api.alerce.online/ztf/v1/ :
+    objects/?classifier=lc_classifier&class=<class>&ranking=1&page_size=<n>&page=<k> to list
+    objects (the response 'total' is capped at 50,001, so step 0 counts the sample by paging);
+    objects/<oid>/probabilities (about 45 kB) and objects/<oid>/lightcurve (detections and
+    non-detections; 376 kB and about 3 s for one object checked); objects/<oid>/features gives the
+    classifier features, including Multiband_period, PPE and Harmonics_mag_1-7 /
+    Harmonics_phase_2-7 (147 feature names, checked). Confirmation: ZTF data-release light curves
+    (IRSA; seed dataset ztf) and Gaia DR4 epoch photometry; identification: SIMBAD, VSX and X-ray
+    catalogues.
+
+    **Volume and compute.** Sample: Periodic-Other at ranking 1 plus objects whose top periodic
+    class has probability < 0.4; expected 1e4-1e5 objects (estimate; counted in step 0). Shard:
+    1,000 objects, about 0.4 GB of light curves and, at about 3 s per call with 4 parallel
+    requests, about 15 min of polite API time. CPU: a multiband Lomb-Scargle or BLS-style
+    periodogram plus four model fits per object, about 1 s; 0.3 CPU-h per shard, under 30 CPU-h
+    and under 40 GB for 1e5 objects. Fast.
+
+    **Test (pre-register).**
+    1. Use corrected magnitudes (ALeRCE 'corrected' light curves, i.e. total flux, not
+       difference flux) in g and r.
+    2. Fit four models at the best period and its aliases: (B) top-hat brightening with duty
+       cycle 0.01-0.3, independent rise and fall times, flat baseline; (E) eclipsing-binary
+       template (dips); (F) 7-harmonic Fourier series; (S) sawtooth pulsator template.
+    3. Candidate: Delta-BIC(best of E, F, S minus B) > 30, rise and fall each shorter than 5% of
+       the period, baseline scatter consistent with noise, and the same pulse in g and r
+       (amplitude ratio recorded, since a laser-like source need not be grey).
+    4. Null: the same pipeline on 10,000 objects of the RRL, E and DSCT classes with probability
+       > 0.9 gives the rate at which natural periodic stars pass step 3.
+    5. Injection: top-hat pulses with duty cycles 0.02-0.2 and amplitudes 0.05-1 mag injected
+       into real constant-star light curves at ZTF cadence; report recovery.
+
+    **False positives.** Difference-imaging sign effects (a variable whose reference image was
+    taken in a faint state shows inverted, pulse-like difference flux: always refit total flux and
+    check isdiffpos); eclipsing binaries at twice the true period or blended with a brighter
+    neighbour; polars and intermediate polars (cyclotron beaming humps, X-ray bright); white-dwarf
+    pulsars such as AR Sco; pulsed accretion in young binaries; heartbeat stars; reflection-effect
+    binaries (smooth, not flat-topped); one-day sampling aliases; moving solar-system objects and
+    ghosts passing the position; bad nights or bad CCD quadrants.
+
+    **Evidence ladder.** artefact (difference-flux sign, alias, blend, bad epochs; the pulse
+    vanishes in ZTF DR forced photometry) / known origin (catalogued or newly recognised
+    binary, CV, white-dwarf pulsar, YSO) / unexplained after checks (top-hat pulses confirmed in an
+    independent survey, constant period, no X-ray or spectroscopic counterpart that explains them;
+    reported with a request for time-resolved spectroscopy). Nothing is called artificial.
+  background: |
+    Brokers decide what astronomers look at in the Rubin era, and objects that fit no class are
+    either bogus or interesting. A beacon-shaped template is a cheap, physically motivated filter
+    for that residue, and the same pipeline will run on Rubin alerts. This problem differs from
+    lightcurve-anomaly-detector-benchmark (a detector benchmark on injections, no search) and from
+    cg-asassn-brightness-steps (single persistent steps, not periodic pulses).
+  acceptance_criteria:
+    - "Step 0 publishes the sample definition (API filters, date), the object count obtained by paging, and the light-curve source."
+    - "Pre-registration fixes the four models, period search, alias handling, thresholds, null sample and injection grid before any real candidate is inspected."
+    - "The false-pass rate on at least 10,000 high-probability RRL, E and DSCT objects is reported, together with injection-recovery versus duty cycle and amplitude."
+    - "Every candidate is checked in ZTF data-release forced photometry and at least one other survey, and is placed on the evidence ladder with the checks that placed it there."
+  deliverables:
+    - "Shard runner: ALeRCE pages -> light curves -> period search -> model comparison"
+    - "Null and injection report"
+    - "Candidate table with folded g and r light curves and ladder class"
+  references: [gallay2025technosignature]
+  data_resources:
+    - name: "ALeRCE ZTF API"
+      url: "https://api.alerce.online/ztf/v1/"
+    - name: "ALeRCE Python client"
+      url: "https://alerce.readthedocs.io"
+    - name: "ZTF data-release light curves (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+  tags: [catalog-gap, alerce-ztf, speed-fast, beacons, periodic-pulses, classifier-outliers, ztf, open-data, tier-timedomain]
+
+# ---------------------------------------------------------------------------
+# NASA Exoplanet Archive: integer sequences in resonant chains
+# ---------------------------------------------------------------------------
+
+- id: cg2-exoarchive-resonant-chain-integer-sequences
+  title: "Search for planets arranged to spell number sequences in every multi-planet system"
+  area: communication
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Clement, Raymond, Veras & Kipping ([arXiv:2204.14259](https://arxiv.org/abs/2204.14259)) proposed
+    that a society could arrange planets in a resonant chain whose periods follow an integer sequence
+    (primes, Fibonacci, the lazy caterer sequence) as a durable signpost, and showed that such
+    systems can remain stable for 10 Gyr. They built the systems in simulations; they did not test
+    the known systems. Test every multi-planet system in the NASA Exoplanet Archive, the Kepler KOI
+    table and the TESS TOI list against a pre-registered dictionary of integer sequences, with a
+    null model built from natural resonant chains.
+
+    **Prior searches.** None found for this signature (arXiv query "resonance AND (technosignature
+    OR SETI)", 2026-12-07, returned only the proposal and an unrelated pulsator-timing search).
+    SETI Commons' cg-kepler-tess-transit-sequence-structure tests per-transit timing sequences, not
+    period ratios. Natural period-ratio statistics: Fabrycky et al.
+    ([arXiv:1202.6328](https://arxiv.org/abs/1202.6328)) found pile-ups just wide of first-order
+    resonances; Izidoro et al. ([arXiv:1703.03634](https://arxiv.org/abs/1703.03634)) model the
+    formation and breaking of resonant chains by migration.
+
+    **Data.** NASA Exoplanet Archive TAP (https://exoplanetarchive.ipac.caltech.edu/TAP), counted
+    2026-12-07: pscomppars 6,476 planets, 2,691 of them in systems with >= 2 known planets, 356
+    hosts with >= 3; ps (all parameter sets, 40,432 rows) for alternative period solutions and
+    errors; cumulative (Kepler KOIs, 9,564 rows) and the ExoFOP TOI table for candidates.
+
+    **Volume and compute.** All tables together under 50 MB. One shard is the whole archive. The
+    null model (step 3) draws 1e5 synthetic systems per real system: about 1 ms each, so about
+    2 CPU-h for 356 systems with >= 3 planets plus the KOI and TOI multis. Under 5 CPU-h and
+    under 0.1 GB. Fast.
+
+    **Test (pre-register).**
+    1. Dictionary: a fixed list of sequences written before looking: positive integers,
+       primes, Fibonacci, lazy caterer, squares, triangular numbers, powers of 2, Catalan numbers,
+       and the first 200 OEIS sequences with at least 8 terms below 100 (list frozen with its
+       OEIS ids). Matching allows an arbitrary starting term and a common scale.
+    2. Statistic per system with >= 3 adjacent planets: the best match over the dictionary of
+       the normalised periods P_k / P_1 to s_(j+k) / s_j, measured as the largest fractional
+       deviation in units of the period uncertainties, plus the number of planets matched; and,
+       separately, the offsets Delta = (P_(k+1)/P_k) / (p/q) - 1 from the nearest ratio with
+       p, q <= 7.
+    3. Null: systems drawn from the empirical distribution of adjacent period ratios (and,
+       separately, of Delta near each resonance) of the same catalogue, with the same planet
+       counts and period errors; a system is anomalous if its best-match statistic is below the
+       0.01 / (number of systems) quantile of its own null.
+    4. Report the known resonant chains (TRAPPIST-1, Kepler-223, Kepler-80, TOI-178, K2-138,
+       HD 110067, TOI-1136) explicitly, since natural migration produces them and they set the
+       natural precision of commensurability.
+
+    **False positives.** Resonance capture by disk migration (natural chains are near-integer by
+    physics: the null must use the observed distribution of Delta, not a uniform one); detection
+    bias (transit surveys favour short, compact systems); aliased or wrong periods (single-transit
+    and duo-transit TESS planets; use only planets with >= 3 transits or RV periods); TTV-averaged
+    versus osculating periods; candidate false positives in KOI/TOI lists; the look-elsewhere
+    effect over the dictionary (frozen list, counted trials).
+
+    **Evidence ladder.** artefact (period error, alias or false-positive planet) / known origin
+    (natural resonance capture explains the match within the null) / unexplained after checks (a
+    match to a dictionary sequence over >= 4 planets with precision beyond the natural chains,
+    periods confirmed independently; reported with a request for TTV and RV follow-up). Nothing is
+    called artificial.
+  background: |
+    Encoding a message in planetary orbits is costly but would last for billions of years, which
+    makes it a candidate for a deliberate signpost that does not depend on a transmitter
+    operating now ([arXiv:2204.14259](https://arxiv.org/abs/2204.14259)). The archive already
+    holds every period needed to test it. The test is quick and produces either a short list
+    of systems whose architecture deserves a dynamical explanation or a limit on the fraction of
+    compact multi-planet systems that carry a dictionary sequence. Transit-based signalling more
+    generally is discussed in [[wright2016ghat4]] and [[kipping2016cloaking]].
+  acceptance_criteria:
+    - "The frozen sequence dictionary (with OEIS ids), the match statistic and the null recipe are published with a timestamp before any real system is scored."
+    - "Every multi-planet system used (archive, KOI and TOI) is listed with its periods, errors, period source and statistic, so another agent can reproduce any row from the TAP queries."
+    - "The known resonant chains are scored and their null quantiles reported."
+    - "Every system below the global threshold is placed on the evidence ladder with the period checks and the dynamical (migration) explanation tested."
+  deliverables:
+    - "Notebook from TAP queries to per-system statistics and null quantiles"
+    - "Frozen dictionary and pre-registration"
+    - "Ranked table of systems with ladder class"
+  references: [wright2016ghat4, kipping2016cloaking]
+  data_resources:
+    - name: "NASA Exoplanet Archive TAP (pscomppars, ps, cumulative)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+    - name: "ExoFOP TESS TOI table (CSV)"
+      url: "https://exofop.ipac.caltech.edu/tess/download_toi.php?sort=toi&output=csv"
+    - name: "OEIS (integer sequences)"
+      url: "https://oeis.org"
+  tags: [catalog-gap, nasa-exoplanet-archive, speed-fast, resonant-chains, orbital-architecture, signposts, communication, open-data, tier-catalog]
+
+# ---------------------------------------------------------------------------
+# VizieR + SIMBAD: line-of-sight stellar thrust from 30 years of radial velocities
+# ---------------------------------------------------------------------------
+
+- id: cg2-vizier-rv-line-of-sight-thrust
+  title: "Search for stellar engines pushing 16,682 nearby stars toward or away from us"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A star pushed by a steady force changes its velocity in three dimensions. Astrometric
+    searches (Gaia DR3 accelerations, Huang et al.,
+    [arXiv:2608.16060](https://arxiv.org/abs/2608.16060); SETI Commons'
+    cg-hgca-stellar-thrust-25yr-baseline with the Hipparcos-Gaia accelerations) see only the two
+    components across the sky. A thrust along the line of sight is invisible to them and shows up
+    only as a change in radial velocity. Catalogues of absolute radial velocities from the
+    1980s-2000s, compared with Gaia DR3 (2016 mid-epoch) and DR4, give baselines of 15-35 years.
+    Measure the secular radial-velocity change of every star in common, remove companions and
+    known effects, and set the first line-of-sight limit on stellar thrust.
+
+    **Prior searches.** Line-of-sight thrust has not been searched (the stellar-engine searches
+    above are tangential; arXiv query "radial AND velocity AND stellar AND engine", 2026-12-07,
+    found none). Long-term RV trends in these catalogues are used to find companions (e.g.
+    Nidever et al. 2002, VizieR J/ApJS/141/503, table4 'stars with linear trends'), and Gaia
+    radial velocities have been compared with ground catalogues only to fix zero points (Katz et
+    al., [arXiv:2206.05902](https://arxiv.org/abs/2206.05902)).
+
+    **Data.**
+    - Geneva-Copenhagen Survey, VizieR V/117A/newcat (Holmberg et al. 2007 recalibration of
+      Nordström et al. 2004, [arXiv:astro-ph/0405198](https://arxiv.org/abs/astro-ph/0405198)):
+      16,682 stars (14,955 with a HIP number), columns RVel, e_RVel, o_RVel (number of
+      measurements; >= 2 for 12,524 stars), dT (time span of the measurements), P(chi2), fb/fd
+      binary flags. CfA mirror: https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=V/117A/newcat
+    - Nidever et al. 2002 (VizieR J/ApJS/141/503): precise absolute RVs of 889 late-type stars
+      around 2000, with a stable-star table and a linear-trend table.
+    - Gaia RV standards (Soubiran et al., [arXiv:1804.09370](https://arxiv.org/abs/1804.09370)):
+      stars with long-baseline ground RVs, the stability control set.
+    - Gaia DR3 gaia_source.radial_velocity and DR4 (gaiadr4.gaia_source radial velocity and
+      gaiadr4.vari_rad_vel_statistics) via the Gaia TAP; Hipparcos-Gaia accelerations
+      (VizieR J/ApJS/254/42) for the tangential components.
+    - SIMBAD TAP (CfA mirror, basic.otype and identifiers) to flag known spectroscopic binaries
+      and multiple systems.
+
+    **Volume and compute.** GCS plus Nidever plus the Soubiran table: a few tens of MB through
+    the VizieR mirror; Gaia columns for about 17,000 stars: a few MB through TAP uploads. One
+    shard is the whole sample. Fitting the zero-point model and per-star trends takes seconds;
+    the companion-exclusion grid (as in the HGCA problem, about 0.1 s per star) about 1 CPU-h.
+    Under 0.5 GB and 2 CPU-h. Fast.
+
+    **Sensitivity (derived; to be replaced by measured values).** With catalogue and zero-point
+    uncertainties of about 0.3 km/s and a baseline of about 25 yr (7.9e8 s), a 1-sigma
+    acceleration of about 3.8e-7 m/s^2, independent of distance. The Hipparcos-Gaia tangential
+    limit (about 3.3e-9 m/s^2 per pc, from the HGCA problem) is better within about 100 pc and
+    equal beyond; the two together cover all thrust directions. For a solar-mass star, M a c is
+    about 2.3e32 W at 3.8e-7 m/s^2.
+
+    **Test (pre-register).**
+    1. Epochs: take each catalogue's mean epoch from its description (GCS gives dT but not the
+       mean epoch, so adopt the survey's observing period and propagate +/-5 yr).
+    2. Zero points: model the offset between each ground catalogue and Gaia as a smooth function
+       of colour, [Fe/H], log g, magnitude and vsini, fitted on stars with no expected trend
+       (Soubiran standards, GCS P(chi2) > 0.1 with o_RVel >= 3, no SIMBAD binary type, RUWE < 1.2).
+    3. Per-star secular acceleration a_r = (v_Gaia - v_ground - offset) / Delta-t, minus the
+       perspective acceleration (proper motion squared times distance) computed from Gaia.
+    4. Candidates: |a_r| > 5 sigma; for each, exclude companions allowed by GCS RV scatter, Gaia
+       DR4 RV statistics, HGCA, RUWE and imaging, as in the HGCA problem.
+    5. Population limit on the fraction of stars with |a_r| above a threshold, combined with the
+       tangential limit into one limit on |a| for random thrust directions.
+
+    **False positives.** Unresolved binaries with long periods (the main population: they give
+    trends of km/s per decade); template and gravitational-redshift/convective-blueshift offsets
+    that differ between instruments and depend on spectral type (fit in step 2); epoch
+    uncertainty in old catalogues; cross-match errors in multiple systems; stellar activity cycles
+    (tens of m/s, below the threshold); RV errors underestimated for fast rotators.
+
+    **Evidence ladder.** artefact (zero-point, epoch or cross-match origin) / known origin
+    (companion found or allowed by the exclusion grid, activity, rotation) / unexplained after
+    checks (a constant line-of-sight acceleration confirmed by a new precise RV epoch and not
+    allowed for any companion; reported with a request for RV monitoring). Nothing is called
+    artificial.
+  background: |
+    Stellar engines (SETI Commons theory problem artifacts-stellar-engine-signatures) would change a
+    star's velocity, and the searches so far look only across the sky. Radial velocities measured
+    before Gaia are a 30-year baseline that nobody has used for this purpose, and the comparison
+    needs only catalogue tables. The result completes the three-dimensional limit begun by the
+    Hipparcos-Gaia problem; on its own it covers the line-of-sight direction.
+  acceptance_criteria:
+    - "The cross-matched sample (catalogue, ids, epochs, RVs and errors) is published with the queries and dates."
+    - "The zero-point model is fitted on a pre-registered control set and its residual scatter is reported as a function of colour and magnitude."
+    - "Every star has a_r with its error and the perspective-acceleration correction; the distribution of a_r / sigma is shown and compared with a Gaussian."
+    - "Every |a_r| > 5 sigma star is listed with the companion-exclusion result and ladder class."
+    - "A population limit on line-of-sight thrust is given and combined with the Hipparcos-Gaia tangential limit for random directions."
+  deliverables:
+    - "Notebook: VizieR and Gaia queries -> zero-point model -> a_r table"
+    - "Candidate list with companion exclusion"
+    - "Population-limit figure (line-of-sight and combined)"
+  references: []
+  data_resources:
+    - name: "Geneva-Copenhagen Survey (VizieR V/117A, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V/117A"
+    - name: "Nidever et al. 2002 radial velocities (VizieR J/ApJS/141/503)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/141/503"
+    - name: "Hipparcos-Gaia Catalog of Accelerations (VizieR J/ApJS/254/42)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/254/42"
+    - name: "Gaia archive TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "SIMBAD TAP (CfA mirror)"
+      url: "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+  tags: [catalog-gap, vizier, simbad, speed-fast, stellar-engines, radial-velocity, accelerations, open-data, tier-catalog]

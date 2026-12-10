@@ -1,0 +1,12 @@
+.venv
+.git
+data
+tests
+__pycache__
+*.pyc
+.env
+searches/*/cache
+searches/*/out
+searches/*/dev_cache
+searches/*/dev_out
+searches/*/pilot/key.json

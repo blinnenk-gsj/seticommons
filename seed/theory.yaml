@@ -1,0 +1,1683 @@
+# SETI Commons seed content: areas theory, communication, post-detection
+# Follows seed/SCHEMA.md. Every paper below was checked against Crossref, arXiv,
+# ADS (bibcode/scan) or the publisher/host page on 2026-12-06.
+
+papers:
+
+# ---------------------------------------------------------------- theory
+
+- id: drake1965radio
+  title: "The radio search for intelligent extraterrestrial life"
+  authors: ["Drake, F. D."]
+  year: 1965
+  venue: "In Mamikunian, G. & Briggs, M. H. (eds.), Current Aspects of Exobiology, Pergamon, pp. 323-345"
+  doi: "10.1016/b978-1-4832-0047-7.50015-0"
+  arxiv: null
+  url: null
+  areas: [theory, radio]
+  kind: theory
+  summary: "Drake's own published write-up of the reasoning first discussed at the 1961 Green Bank meeting: the expected number of detectable radio civilizations in the Galaxy is written as a product of an astronomical star-formation rate, a chain of fractions (planets, habitable planets, life, intelligence, communicating technology) and the mean lifetime L of the communicative phase. The chapter uses this factorization to argue that radio searches of nearby stars are a reasonable bet."
+  key_claims:
+    - text: "The number of communicating civilizations N can be written as the product of a star-formation rate, five successive fractions/multiplicities, and the mean communicative lifetime L; this is the form now called the Drake equation."
+      type: theoretical
+    - text: "Because most factors were (and largely remain) unconstrained, the communicative lifetime L dominates the uncertainty in N."
+      type: theoretical
+  relations: []
+  gaps: "Point estimates only, no treatment of parameter uncertainty or of correlations between factors; assumes a steady state in time and a single detection channel (radio); L conflates civilization age with signal duration. The 1961 Green Bank meeting itself left no formal proceedings, so this chapter is the earliest citable source."
+  verified: "doi"
+
+- id: kardashev1964transmission
+  title: "Transmission of Information by Extraterrestrial Civilizations"
+  authors: ["Kardashev, N. S."]
+  year: 1964
+  venue: "Soviet Astronomy 8, 217"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1964SvA.....8..217K/abstract"
+  areas: [theory, communication, artifacts]
+  kind: theory
+  summary: "Classifies hypothetical civilizations by the power they command (planetary, stellar, galactic) and works out what broadband radio transmissions such civilizations could send and how far they could be detected. Points to two then-unexplained compact radio sources as candidates worth checking for an artificial origin."
+  key_claims:
+    - text: "Type I, II and III civilizations control roughly 4e12 W (then-current Earth), 4e26 W (a solar luminosity) and 4e37 W (a galaxy) respectively."
+      type: theoretical
+    - text: "A Type II or III civilization could transmit information detectable across the Galaxy or from other galaxies with existing radio telescopes."
+      type: theoretical
+    - text: "The radio sources CTA-21 and CTA-102 were proposed as candidates for artificial emission."
+      type: detection-claim
+  relations: []
+  gaps: "The energy classes are a scale, not a model of how civilizations grow; the candidate sources were later identified as natural (CTA-102 is a quasar). Detection estimates assume isotropic broadband transmitters and say nothing about intent or duty cycle."
+  verified: "ads"
+
+- id: hart1975explanation
+  title: "An Explanation for the Absence of Extraterrestrials on Earth"
+  authors: ["Hart, M. H."]
+  year: 1975
+  venue: "Quarterly Journal of the Royal Astronomical Society 16, 128-135"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1975QJRAS..16..128H/abstract"
+  areas: [theory]
+  kind: theory
+  summary: "Starts from 'Fact A' (no intelligent extraterrestrials are on Earth now) and argues that physical, sociological and temporal explanations for it all fail, because even slow interstellar travel would let one expanding species reach every star system in a time much shorter than the age of the Galaxy. Concludes that we are probably the first civilization in our Galaxy and that large radio searches are likely wasted effort."
+  key_claims:
+    - text: "At a tenth of light speed, a colonization wave could cross the Galaxy in of order a million years, far shorter than the Galaxy's age."
+      type: theoretical
+    - text: "Explanations of Fact A that rely on all civilizations choosing not to expand require implausible uniformity of motive."
+      type: theoretical
+  relations: []
+  gaps: "Treats expansion as deterministic and unbounded; ignores finite civilization lifetimes, stellar motions, and the possibility that Earth was visited outside the window that the geological record preserves. 'Fact A' itself is only weakly established for small or old artifacts."
+  verified: "ads"
+
+- id: tipler1980extraterrestrial
+  title: "Extraterrestrial intelligent beings do not exist"
+  authors: ["Tipler, F. J."]
+  year: 1980
+  venue: "Quarterly Journal of the Royal Astronomical Society 21, 267-281"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1980QJRAS..21..267T/abstract"
+  areas: [theory, solar-system]
+  kind: theory
+  summary: "Extends Hart's argument with self-reproducing universal constructors (von Neumann probes): a single civilization could send such probes to fill the Galaxy cheaply, so the absence of probes in the Solar System implies that no such civilization exists. Uses this to argue against funding SETI."
+  key_claims:
+    - text: "Self-replicating probes could visit every star system in the Galaxy in roughly 3e8 years or less."
+      type: theoretical
+    - text: "The absence of such probes in the Solar System is strong evidence that we are the only intelligent species in the Galaxy."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: extends
+  gaps: "Assumes every civilization that can build self-replicating probes will do so, and that their products would be detectable today; no quantitative search for probes in the Solar System is cited. The conclusion depends on a single unobserved behavioral assumption."
+  verified: "ads"
+
+- id: newman1981galactic
+  title: "Galactic civilizations: Population dynamics and interstellar diffusion"
+  authors: ["Newman, W. I.", "Sagan, C."]
+  year: 1981
+  venue: "Icarus 46, 293-327"
+  doi: "10.1016/0019-1035(81)90135-4"
+  arxiv: null
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Models galactic colonization as a nonlinear reaction-diffusion process in which colonies grow logistically and only a fraction of population growth goes into new settlements. The speed of the settlement front then depends on population growth rates and emigration, and can be slow enough that even old civilizations have not reached Earth."
+  key_claims:
+    - text: "When colonies approach zero population growth, as long-lived societies plausibly must, the colonization front advances far more slowly than ballistic estimates such as Hart's."
+      type: theoretical
+    - text: "The absence of colonists on Earth therefore does not imply the absence of old civilizations in the Galaxy."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: critiques
+  gaps: "Continuum diffusion treatment with uniform parameters; ignores stellar motions (later shown to matter), discrete star positions, and heterogeneity among civilizations. Results are sensitive to growth and emigration assumptions that cannot be measured."
+  verified: "doi"
+
+- id: sagan1983solipsist
+  title: "The solipsist approach to extraterrestrial intelligence"
+  authors: ["Sagan, C.", "Newman, W. I."]
+  year: 1983
+  venue: "Quarterly Journal of the Royal Astronomical Society 24, 113"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1983QJRAS..24..113S/abstract"
+  areas: [theory]
+  kind: theory
+  summary: "A reply to Tipler that rejects the inference from 'no probes here' to 'no one anywhere'. The authors argue that self-replicating probes are an existential hazard their builders would avoid or control, that the Hart-Tipler argument projects one species' presumed behavior onto all others, and that observational searches are the only way to settle the question."
+  key_claims:
+    - text: "Uncontrolled self-replicating probes would threaten their makers, so prudent civilizations would not release them or would destroy them; their absence is therefore weak evidence."
+      type: theoretical
+    - text: "Absence of evidence in a tiny searched volume is not evidence of absence; SETI should continue."
+      type: theoretical
+  relations:
+    - target: tipler1980extraterrestrial
+      type: critiques
+    - target: newman1981galactic
+      type: extends
+  gaps: "Largely qualitative; the counterargument relies on assumptions about motives that are as untestable as those it rejects. Page range not confirmed beyond the starting page."
+  verified: "ads"
+
+- id: brin1983great
+  title: "The 'Great Silence': the Controversy Concerning Extraterrestrial Intelligent Life"
+  authors: ["Brin, G. D."]
+  year: 1983
+  venue: "Quarterly Journal of the Royal Astronomical Society 24, 283-309"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1983QJRAS..24..283B/abstract"
+  areas: [theory]
+  kind: review
+  summary: "A broad review that names the 'Great Silence' and organizes the then-available explanations for it (rarity of life or intelligence, short lifetimes, deliberate silence, ecological or 'deadly probe' scenarios, and others) into a structured catalogue. It treats the debate as a set of competing hypotheses rather than a single paradox."
+  key_claims:
+    - text: "Explanations for the absence of contact can be grouped into a small number of classes, each with distinct implications for SETI strategy."
+      type: theoretical
+    - text: "Scenarios such as hostile or 'berserker' self-replicating probes could suppress the emergence or visibility of other civilizations."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: cites
+    - target: tipler1980extraterrestrial
+      type: cites
+  gaps: "No quantitative model or way to weight the explanations; many entries are untestable as stated. A modern machine-readable version linked to observables does not exist."
+  verified: "ads"
+
+- id: hanson1998great
+  title: "The Great Filter - Are We Almost Past It?"
+  authors: ["Hanson, R."]
+  year: 1998
+  venue: "Online essay, George Mason University (dated 15 September 1998)"
+  doi: null
+  arxiv: null
+  url: "https://mason.gmu.edu/~rhanson/greatfilter.html"
+  areas: [theory]
+  kind: theory
+  summary: "Frames the silence as evidence for a 'Great Filter': somewhere in the sequence from dead matter to a visibly expanding civilization there must be at least one extremely improbable step. Because finding easy origins of life would push the filter into our future, the essay argues that evidence of independent life elsewhere would be bad news for humanity."
+  key_claims:
+    - text: "The evolutionary path to an expanding, visible civilization passes through a series of steps, at least one of which must be astronomically unlikely."
+      type: theoretical
+    - text: "Discovering independently evolved life, especially complex life, would shift probability toward the filter lying ahead of us."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: extends
+  gaps: "Not peer reviewed; the list of steps is illustrative and the argument assumes expansion would be visible to us. No quantitative model; later work (hard-steps, grabby aliens) attempts this."
+  verified: "publisher"
+
+- id: lineweaver2004galactic
+  title: "The Galactic Habitable Zone and the Age Distribution of Complex Life in the Milky Way"
+  authors: ["Lineweaver, C. H.", "Fenner, Y.", "Gibson, B. K."]
+  year: 2004
+  venue: "Science 303, 59-62"
+  doi: "10.1126/science.1092322"
+  arxiv: "astro-ph/0401024"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Combines a chemical-evolution model of the Milky Way with simple requirements for complex life (enough metals to build terrestrial planets, enough time to evolve, few nearby supernovae) to map where and when such life could exist. The result is an annular habitable zone whose inhabitants would mostly be older than the Sun."
+  key_claims:
+    - text: "The Galactic habitable zone is an annulus between about 7 and 9 kpc from the Galactic center, widening with time, made of stars that formed between about 8 and 4 Gyr ago."
+      type: theoretical
+    - text: "About 75% of stars in this zone are older than the Sun."
+      type: theoretical
+  relations: []
+  gaps: "Relies on an assumed metallicity dependence of Earth-like planet formation and an ad hoc 4 Gyr evolution timescale; predates Kepler occurrence rates and Gaia-era radial migration results, both of which could blur or move the zone."
+  verified: "doi"
+
+- id: bjork2007exploring
+  title: "Exploring the Galaxy using space probes"
+  authors: ["Bjørk, R."]
+  year: 2007
+  venue: "International Journal of Astrobiology 6, 89-93"
+  doi: "10.1017/S1473550407003709"
+  arxiv: "astro-ph/0701238"
+  url: null
+  areas: [theory, solar-system]
+  kind: theory
+  summary: "Simulates probes with sub-probes visiting stars in a representative 40,000-star box and scales the result to a Galactic habitable zone made of about 260,000 such boxes. Exploration time is then computed as a function of probe number."
+  key_claims:
+    - text: "With 8 probes each carrying 8 sub-probes, about 4% of the Galaxy is explored in 2.92e8 years."
+      type: theoretical
+    - text: "With 200 probes (8 sub-probes each) the exploration time falls to 1.52e7 years."
+      type: theoretical
+  relations:
+    - target: tipler1980extraterrestrial
+      type: complements
+  gaps: "Probes do not self-replicate; static stars; a single exploration strategy (nearest unvisited star). Code is not public, so the box-to-Galaxy scaling has not been independently reproduced."
+  verified: "doi"
+
+- id: forgan2009numerical
+  title: "A numerical testbed for hypotheses of extraterrestrial life and intelligence"
+  authors: ["Forgan, D. H."]
+  year: 2009
+  venue: "International Journal of Astrobiology 8, 121-131"
+  doi: "10.1017/S1473550408004321"
+  arxiv: "0810.2222"
+  url: null
+  areas: [theory]
+  kind: method
+  summary: "Replaces the point-estimate Drake equation with a Monte Carlo realization of a synthetic Galaxy: stars, planets and biological histories are drawn from distributions, so the outputs are distributions of civilization counts, ages and separations. The framework is meant to let competing hypotheses (e.g. rare Earth vs panspermia) be compared quantitatively."
+  key_claims:
+    - text: "Monte Carlo realization of stellar, planetary and biological attributes gives distributions, with uncertainties, for quantities the Drake equation reports as single numbers."
+      type: methodological
+    - text: "Different hypotheses about life and intelligence produce distinguishable distributions of civilization number and lifetime."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: extends
+  gaps: "Results depend on many input distributions with little empirical basis; galactic structure and stellar motions are simplified. Not a public, versioned code release, so runs are hard to reproduce."
+  verified: "doi"
+
+- id: haqqmisra2009sustainability
+  title: "The Sustainability Solution to the Fermi Paradox"
+  authors: ["Haqq-Misra, J. D.", "Baum, S. D."]
+  year: 2009
+  venue: "Journal of the British Interplanetary Society 62, 47-51"
+  doi: null
+  arxiv: "0906.0568"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Argues that the Fermi paradox depends on assuming fast (exponential) expansion, and that growth at that rate may be unsustainable on galactic scales, as it is on Earth. Civilizations that grow slowly, or that expanded quickly and collapsed, could exist without having filled the Galaxy."
+  key_claims:
+    - text: "If exponential expansion is unsustainable, extraterrestrial civilizations may exist that never spread through the Galaxy or that spread and then collapsed."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: critiques
+    - target: newman1981galactic
+      type: complements
+  gaps: "Qualitative; does not specify growth laws or show what expansion rate would be consistent with the observed absence."
+  verified: "arxiv"
+
+- id: maccone2010statistical
+  title: "The Statistical Drake Equation"
+  authors: ["Maccone, C."]
+  year: 2010
+  venue: "Acta Astronautica 67, 1366-1383"
+  doi: "10.1016/j.actaastro.2010.05.003"
+  arxiv: null
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Treats each Drake factor as an independent random variable and applies the central limit theorem to log N, concluding that N is approximately lognormal. Closed-form expressions for the mean, variance and the implied distance to the nearest civilization follow from the input ranges."
+  key_claims:
+    - text: "With independent random factors, log N is approximately Gaussian, so N is approximately lognormally distributed, whatever the shapes of the individual factor distributions."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: extends
+  gaps: "The central limit theorem is applied to only seven factors, so the lognormal approximation can fail in the tails, which is where the interesting probabilities (e.g. P(N<1)) live. Independence of the factors is assumed, not argued."
+  verified: "doi"
+
+- id: spiegel2012bayesian
+  title: "Bayesian analysis of the astrobiological implications of life's early emergence on Earth"
+  authors: ["Spiegel, D. S.", "Turner, E. L."]
+  year: 2012
+  venue: "PNAS 109, 395-400"
+  doi: "10.1073/pnas.1111694108"
+  arxiv: "1107.3835"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Models abiogenesis as a Poisson process and asks what life's early appearance on Earth implies about its rate, including the selection effect that observers need time to evolve. The posterior turns out to be dominated by the choice of prior."
+  key_claims:
+    - text: "Given only the early emergence of life on Earth, the posterior on the abiogenesis rate is dominated by the prior; plausible uninformative priors allow an arbitrarily low rate."
+      type: theoretical
+    - text: "A single independent origin of life elsewhere would be far stronger evidence than Earth's early start."
+      type: theoretical
+  relations: []
+  gaps: "Single data point; results hinge on the assumed minimum time needed for intelligence to evolve, which is treated as fixed."
+  verified: "doi"
+
+- id: frank2016new
+  title: "A New Empirical Constraint on the Prevalence of Technological Species in the Universe"
+  authors: ["Frank, A.", "Sullivan, W. T."]
+  year: 2016
+  venue: "Astrobiology 16, 359-362"
+  doi: "10.1089/ast.2015.1418"
+  arxiv: "1510.08837"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Rewrites the Drake equation to ask how many technological species have ever arisen in the observable Universe, removing the lifetime L. With exoplanet occurrence rates fixing the astrophysical factors, they derive the per-planet probability below which humanity would be the only technological species in cosmic history."
+  key_claims:
+    - text: "Unless the probability that a habitable-zone planet produces a technological species is below about 1e-24, humanity is not the only technological species to have arisen in the observable Universe's history."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: extends
+  gaps: "A 'pessimism line', not an estimate: says nothing about whether any other species is contemporaneous or detectable. The biological probability itself is unconstrained."
+  verified: "doi"
+
+- id: grimaldi2017signal
+  title: "Signal coverage approach to the detection probability of hypothetical extraterrestrial emitters in the Milky Way"
+  authors: ["Grimaldi, C."]
+  year: 2017
+  venue: "Scientific Reports 7, 46273"
+  doi: "10.1038/srep46273"
+  arxiv: "1704.04028"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Models each emitter as filling an expanding shell (or beam) of signal whose thickness is set by the emission duration. Detection requires Earth to lie inside at least one such shell, so the useful quantity is the probability that Earth is covered rather than the number of emitters."
+  key_claims:
+    - text: "For general distributions of signal longevity and directionality, the mean number of emitters whose signals cover Earth is below one even when the probability of Earth being covered is as high as 50%, regardless of how many emitters the Galaxy holds."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: complements
+  gaps: "Detectability depends only on geometry; sensitivity, frequency and search cadence are not included. Linking the coverage probability to actual survey completeness is left open."
+  verified: "doi"
+
+- id: grimaldi2018bayesian
+  title: "Bayesian approach to SETI"
+  authors: ["Grimaldi, C.", "Marcy, G. W."]
+  year: 2018
+  venue: "PNAS 115, E9755"
+  doi: "10.1073/pnas.1808578115"
+  arxiv: "1810.01207"
+  url: null
+  areas: [theory, radio]
+  kind: theory
+  summary: "Sets up a Bayesian model for the mean number of artificial radio signals crossing Earth and updates it on hypothetical outcomes of future surveys. Non-detection within about a thousand light-years constrains the population only weakly, while a single nearby detection would imply many more signals."
+  key_claims:
+    - text: "Under fairly non-informative priors, no detection within about 1 kly still leaves more than a 10% probability that typically over ~100 Arecibo-power signals cross Earth from farther away."
+      type: theoretical
+    - text: "Ruling out Arecibo-like emitters galaxy-wide would need all-sky null results out to about 40 kly, requiring sensitivity thousands of times better than current telescopes."
+      type: theoretical
+    - text: "A single Arecibo-like detection within ~1000 ly would imply that typically more than ~100 comparable signals cross Earth."
+      type: theoretical
+  relations:
+    - target: grimaldi2017signal
+      type: extends
+  gaps: "The data model is a sharp detection radius rather than real survey selection functions (frequency, drift rate, duty cycle); only one emitter class is considered. No public code."
+  verified: "doi"
+
+- id: sandberg2018dissolving
+  title: "Dissolving the Fermi Paradox"
+  authors: ["Sandberg, A.", "Drexler, E.", "Ord, T."]
+  year: 2018
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "1806.02404"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Argues that the paradox comes from plugging point estimates into Drake-like equations. Replacing each factor with a distribution that reflects current uncertainty (spanning many orders of magnitude, especially for abiogenesis) gives a large probability that N<1, so the silence is unsurprising. They also update these distributions on the observed absence of visible civilizations."
+  key_claims:
+    - text: "With literature-based uncertainty distributions for the Drake factors, the prior probability that we are alone in the Galaxy (and even in the observable Universe) is substantial, even though the mean N is large."
+      type: theoretical
+    - text: "The abiogenesis factor, modeled from chemical/genetic transition arguments, carries uncertainty over many orders of magnitude and dominates the result."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: critiques
+    - target: maccone2010statistical
+      type: complements
+  gaps: "The headline probabilities follow directly from very wide, partly subjective priors (notably log-uniform ranges for f_l); sensitivity to these choices is only partly explored. Not published in a peer-reviewed journal."
+  verified: "arxiv"
+
+- id: cirkovic2018great
+  title: "The Great Silence: Science and Philosophy of Fermi's Paradox"
+  authors: ["Ćirković, M. M."]
+  year: 2018
+  venue: "Oxford University Press (book), ISBN 9780199646302"
+  doi: null
+  arxiv: null
+  url: "https://search.worldcat.org/oclc/1032811202"
+  areas: [theory]
+  kind: review
+  summary: "Book-length review of the Fermi paradox. It sorts proposed solutions into broad families (solipsist, rare-Earth, neocatastrophic and logistic) and assesses each on philosophical and empirical grounds. It stresses that the problem is about the absence of evidence for very old civilizations, not just radio signals."
+  key_claims:
+    - text: "Proposed solutions to Fermi's paradox fall into four families: solipsist, rare-Earth, neocatastrophic and logistic."
+      type: theoretical
+    - text: "Many popular solutions fail a non-exclusivity test: they require every civilization to behave the same way."
+      type: theoretical
+  relations:
+    - target: brin1983great
+      type: extends
+  gaps: "No quantitative ranking of hypotheses; the taxonomy is not linked to specific observables or searches in machine-readable form."
+  verified: "publisher"
+
+- id: carrollnellenback2019fermi
+  title: "The Fermi Paradox and the Aurora Effect: Exo-civilization Settlement, Expansion, and Steady States"
+  authors: ["Carroll-Nellenback, J.", "Frank, A.", "Wright, J.", "Scharf, C."]
+  year: 2019
+  venue: "AJ 158, 117"
+  doi: "10.3847/1538-3881/ab31a3"
+  arxiv: "1902.04450"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Simulates settlement of the Galaxy by probes of finite speed and range, including stellar motions (which add a diffusive term to the settlement front) and finite settlement lifetimes. The Galaxy fills quickly under conservative assumptions, but steady states with many unsettled systems are possible, so Earth can be unvisited in an inhabited Galaxy."
+  key_claims:
+    - text: "Under conservative probe speeds and launch rates, the Milky Way can be filled with settled systems in less than its age; stellar motions speed the front."
+      type: theoretical
+    - text: "With finite settlement lifetimes there is a range of parameters with a steady-state population of settlers in which some settleable systems, possibly including the Solar System, remain unsettled."
+      type: theoretical
+    - text: "Hart's 'Fact A' does not imply that humanity is the only technological civilization in the Galaxy."
+      type: theoretical
+  relations:
+    - target: hart1975explanation
+      type: critiques
+    - target: newman1981galactic
+      type: extends
+  gaps: "Settlement rules are simple and identical for all settlers; the link to the geological-record horizon is sketched rather than fit; no public code release is stated."
+  verified: "doi"
+
+- id: westby2020astrobiological
+  title: "The Astrobiological Copernican Weak and Strong Limits for Intelligent Life"
+  authors: ["Westby, T.", "Conselice, C. J."]
+  year: 2020
+  venue: "ApJ 896, 58"
+  doi: "10.3847/1538-4357/ab8225"
+  arxiv: "2004.03968"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Estimates the number of communicating civilizations in the Galaxy from star-formation and metallicity histories, assuming that intelligence arises as it did on Earth: on a metal-rich planet, after about 5 Gyr (weak condition) or between 4.5 and 5.5 Gyr (strong condition). Results are given as functions of the communicating lifetime L."
+  key_claims:
+    - text: "Under the strong condition and L = 100 yr, there are at least 36 (+175/-32) communicating civilizations in the Galaxy."
+      type: theoretical
+    - text: "Spread uniformly, the nearest such civilization would be at most about 17,000 (+33,600/-10,000) light-years away, most likely around an M dwarf."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: extends
+  gaps: "The Copernican condition assumes intelligence is certain on any suitable planet after the given time, which is exactly what is in question (compare spiegel2012bayesian, kipping2020objective). The error bars reflect astrophysical inputs, not biological uncertainty."
+  verified: "doi"
+
+- id: kipping2020objective
+  title: "An objective Bayesian analysis of life's early start and our late arrival"
+  authors: ["Kipping, D."]
+  year: 2020
+  venue: "PNAS 117, 11995-12003"
+  doi: "10.1073/pnas.1921655117"
+  arxiv: "2005.09008"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Jointly infers the rates of abiogenesis and of the evolution of intelligence from Earth's timeline, treating both as unknown and using objective (prior-robust) Bayesian methods. Early life favors fast abiogenesis modestly, while the late arrival of intelligence slightly favors it being rare."
+  key_claims:
+    - text: "The earliest microfossil evidence makes rapid abiogenesis at least 2.8 times more likely than slow abiogenesis; the limiting Bayes factor rises to 8.7 if the disputed 4.1 Gyr zircon evidence is accepted."
+      type: theoretical
+    - text: "For the evolution of intelligence, a rare-intelligence scenario is slightly favored, at about 3:2 odds."
+      type: theoretical
+  relations:
+    - target: spiegel2012bayesian
+      type: extends
+  gaps: "Still a single-planet inference; results depend on the adopted dates for earliest life and on the length of Earth's habitable window."
+  verified: "doi"
+
+- id: balbi2020quantifying
+  title: "Quantifying the information impact of future searches for exoplanetary biosignatures"
+  authors: ["Balbi, A.", "Grimaldi, C."]
+  year: 2020
+  venue: "PNAS 117, 21031-21036"
+  doi: "10.1073/pnas.2007560117"
+  arxiv: "2008.07586"
+  url: null
+  areas: [theory, atmospheric]
+  kind: theory
+  summary: "Asks how much a biosignature survey of the size feasible in the next two decades would change our belief about how common life is. The analysis is asymmetric: one nearby detection would be very informative, while a null result would leave the question mostly open."
+  key_claims:
+    - text: "After one nearby biosignature detection in such a survey, an initially agnostic observer would conclude with more than 95% probability that the Galaxy holds over 1e5 inhabited planets."
+      type: theoretical
+    - text: "A null result would barely change the assessment of how common life is."
+      type: theoretical
+  relations:
+    - target: grimaldi2018bayesian
+      type: extends
+  gaps: "Assumes detections are unambiguous; false positives and survey selection effects are not modeled. The same machinery has not been applied systematically to technosignature surveys with their actual completeness."
+  verified: "doi"
+
+- id: balbi2021longevity
+  title: "Longevity Is the Key Factor in the Search for Technosignatures"
+  authors: ["Balbi, A.", "Ćirković, M. M."]
+  year: 2021
+  venue: "AJ 161, 222"
+  doi: "10.3847/1538-3881/abec48"
+  arxiv: "2103.02923"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Separates how long a technosignature lasts from how long its builders survive, proposes a classification by duration, and uses Monte Carlo simulations to show which kinds dominate detections. Only the longest-lived technosignatures are likely to be found."
+  key_claims:
+    - text: "For a generic distribution of Galactic technosignatures, detected examples are strongly biased toward the longest durations."
+      type: theoretical
+    - text: "Searching for a few long-lived technosignatures is a stronger strategy than searching for many short-lived ones."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: extends
+  gaps: "The duration distribution is assumed; how detectability scales with signal type is simplified."
+  verified: "doi"
+
+- id: snyderbeattie2021timing
+  title: "The Timing of Evolutionary Transitions Suggests Intelligent Life is Rare"
+  authors: ["Snyder-Beattie, A. E.", "Sandberg, A.", "Drexler, K. E.", "Bonsall, M. B."]
+  year: 2021
+  venue: "Astrobiology 21, 265-278"
+  doi: "10.1089/ast.2019.2149"
+  arxiv: null
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Applies a Bayesian hard-steps model, with uninformative priors, to the timing of major evolutionary transitions in Earth's fossil record (abiogenesis, eukaryotes, sex, multicellularity, intelligence). The expected waiting times for these transitions probably exceed Earth's habitable lifetime, supporting Carter's argument that intelligent life is rare."
+  key_claims:
+    - text: "Expected times for the major evolutionary transitions probably exceed Earth's lifetime, possibly by orders of magnitude."
+      type: theoretical
+    - text: "Concluding that intelligence is common would require very conservative priors, much earlier transition dates, repeated transitions, or a non-chance explanation of the long delays."
+      type: theoretical
+  relations:
+    - target: kipping2020objective
+      type: complements
+    - target: spiegel2012bayesian
+      type: extends
+  gaps: "The model is deliberately simple (independent sequential steps); results depend on which transitions count as 'hard' and on dating uncertainties."
+  verified: "doi"
+
+- id: hanson2021loud
+  title: "If Loud Aliens Explain Human Earliness, Quiet Aliens Are Also Rare"
+  authors: ["Hanson, R.", "Martin, D.", "McCarter, C.", "Paulson, J."]
+  year: 2021
+  venue: "ApJ 922, 182"
+  doi: "10.3847/1538-4357/ac2369"
+  arxiv: "2102.01522"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Combines a hard-steps power law for when advanced life appears with expanding 'loud' (grabby) civilizations that change the volumes they occupy and stop new civilizations from arising there. Fitting three parameters to humanity's apparent earliness and to the absence of visible alien volumes yields predictions for how much of the Universe they control and when we would meet them."
+  key_claims:
+    - text: "Under a hard-steps model, more than 99% of advanced life appears after today unless the number of hard steps is below 3 and the maximum planet lifetime is below 50 Gyr; humanity therefore looks early."
+      type: theoretical
+    - text: "Loud alien civilizations now control 40-50% of the Universe's volume, and we could meet them in roughly 200 Myr to 2 Gyr."
+      type: theoretical
+    - text: "If loud aliens arise from quiet ones, a transition chance of about 1e-4 is needed to expect even one other quiet civilization ever active in our Galaxy."
+      type: theoretical
+  relations:
+    - target: hanson1998great
+      type: extends
+    - target: snyderbeattie2021timing
+      type: complements
+  gaps: "The fit uses a rank-uniformity assumption about our birth date and the absence of seen alien volumes as data; how visible a grabby volume would be is not modeled observationally."
+  verified: "doi"
+
+- id: balbi2024technosignatures
+  title: "Technosignatures Longevity and Lindy's Law"
+  authors: ["Balbi, A.", "Grimaldi, C."]
+  year: 2024
+  venue: "AJ 167, 119"
+  doi: "10.3847/1538-3881/ad217d"
+  arxiv: "2405.00020"
+  url: null
+  areas: [theory]
+  kind: theory
+  summary: "Asks what happens if technosignature longevity follows Lindy's law (remaining lifetime roughly proportional to current age). This changes the expected age of the first detected technosignature and the number of emitters that must have appeared in Galactic history for one to be detectable now."
+  key_claims:
+    - text: "If technosignature longevity follows Lindy's law, the common expectation that the first detected technosignature must be very long-lived may not hold."
+      type: theoretical
+  relations:
+    - target: balbi2021longevity
+      type: extends
+  gaps: "Lindy's law is assumed, not motivated empirically for technologies on astronomical timescales; no comparison across a family of heavy-tailed alternatives."
+  verified: "doi"
+
+# --------------------------------------------------------- communication
+
+- id: freudenthal1960lincos
+  title: "Lincos: Design of a Language for Cosmic Intercourse"
+  authors: ["Freudenthal, H."]
+  year: 1960
+  venue: "North-Holland (Studies in Logic and the Foundations of Mathematics)"
+  doi: "10.1016/S0049-237X(08)X7050-8"
+  arxiv: null
+  url: null
+  areas: [communication]
+  kind: method
+  summary: "A mathematician's design for a language that could be taught from scratch over a radio link. It starts with numbers and arithmetic shown by example, then builds up logic, time, behavior and conversation between characters. It is the first systematic attempt at a self-interpreting interstellar message."
+  key_claims:
+    - text: "A language can be bootstrapped by ostension, using mathematics shown through examples as the shared ground, and then extended to non-mathematical concepts."
+      type: methodological
+  relations: []
+  gaps: "Only Part 1 was published. The approach assumes the receiver shares our mathematics and our reading of examples, and it has never been tested on naive decoders."
+  verified: "doi"
+
+- id: naic1975arecibo
+  title: "The Arecibo message of November, 1974"
+  authors: ["The Staff at the National Astronomy and Ionosphere Center"]
+  year: 1975
+  venue: "Icarus 26, 462-466"
+  doi: "10.1016/0019-1035(75)90116-5"
+  arxiv: null
+  url: null
+  areas: [communication]
+  kind: method
+  summary: "Documents the pictorial message sent from the Arecibo radar on 16 November 1974 toward the globular cluster M13. The 1679 bits factor only as 23 x 73, which hints at how to arrange them into a picture showing numbers, chemistry, DNA, a human figure, the Solar System and the telescope."
+  key_claims:
+    - text: "The message has 1679 bits (the product of the primes 23 and 73), sent by frequency shifting at about 2380 MHz and lasting about three minutes."
+      type: methodological
+    - text: "The target, M13, is about 25,000 light-years away, so the transmission was symbolic rather than a practical attempt at dialogue."
+      type: methodological
+  relations:
+    - target: freudenthal1960lincos
+      type: complements
+  gaps: "Relies on the receiver noticing the semiprime length and choosing the right aspect ratio; strongly anthropocentric content. It has never been tested with blinded decoders."
+  verified: "doi"
+
+- id: benford2010messaging
+  title: "Messaging with Cost-Optimized Interstellar Beacons"
+  authors: ["Benford, J.", "Benford, G.", "Benford, D."]
+  year: 2010
+  venue: "Astrobiology 10, 475-490"
+  doi: "10.1089/ast.2009.0393"
+  arxiv: "0810.3964"
+  url: null
+  areas: [communication, radio]
+  kind: theory
+  summary: "Designs galaxy-scale radio beacons from the builder's side by minimizing capital cost for a given far-field power density. The cost optimum splits spending between antenna gain and transmitter power. Thrifty beacons are large, narrow-beamed, rarely revisit a given sky direction, and favor higher microwave frequencies."
+  key_claims:
+    - text: "For capital cost linear in transmitter power and antenna area, the minimum cost is reached when spending is split equally between antenna and radiated power."
+      type: theoretical
+    - text: "Galaxy-scale beacons need EIRP above 1e17 W, emitted power above 1 GW and antenna areas above 1 km^2."
+      type: theoretical
+    - text: "Cost-optimized beacons would likely transmit near 10 GHz with short dwell times and infrequent revisits."
+      type: theoretical
+  relations:
+    - target: kardashev1964transmission
+      type: complements
+  gaps: "Assumes alien cost structures resemble terrestrial ones; ignores operating costs over long times and the receiver's search strategy (a joint transmitter-receiver optimization is open)."
+  verified: "doi"
+
+- id: elliott2010detecting
+  title: "Detecting the signature of intelligent life"
+  authors: ["Elliott, J. R."]
+  year: 2010
+  venue: "Acta Astronautica 67, 1419-1426"
+  doi: "10.1016/j.actaastro.2010.02.018"
+  arxiv: null
+  url: null
+  areas: [communication]
+  kind: method
+  summary: "Proposes using computational and corpus-linguistic analysis to decide whether an unknown signal carries language-like structure, and to begin segmenting it, before any meaning is known. Part of a series by the author on post-detection decipherment."
+  key_claims:
+    - text: "Statistical structure typical of natural language can in principle be detected in an encoded signal without decoding its content."
+      type: methodological
+  relations:
+    - target: freudenthal1960lincos
+      type: cites
+  gaps: "Methods are calibrated on human languages only; compressed or encrypted messages would look like noise to them. No open test corpus or benchmark accompanies the proposal."
+  verified: "doi"
+
+- id: doyle2011information
+  title: "Information theory, animal communication, and the search for extraterrestrial intelligence"
+  authors: ["Doyle, L. R.", "McCowan, B.", "Johnston, S.", "Hanser, S. F."]
+  year: 2011
+  venue: "Acta Astronautica 68, 406-417"
+  doi: "10.1016/j.actaastro.2009.11.018"
+  arxiv: null
+  url: null
+  areas: [communication]
+  kind: method
+  summary: "Proposes information-theoretic measures (Zipf rank-frequency slopes and higher-order Shannon entropies) for judging the complexity of a communication system without understanding it. The measures are calibrated on animal signals such as dolphin whistles and suggested as a way to characterize a received SETI signal."
+  key_claims:
+    - text: "Zipf statistics and conditional entropies of increasing order measure the structure and complexity of a signal repertoire independently of its meaning."
+      type: methodological
+    - text: "Animal communication systems give a test bed for calibrating these measures before applying them to extraterrestrial signals."
+      type: methodological
+  relations:
+    - target: elliott2010detecting
+      type: complements
+  gaps: "Higher-order entropies need large samples; a strongly compressed artificial message would show near-maximal entropy and no Zipf structure, so the method could miss the most efficient messages. Discrimination power has not been benchmarked against natural astrophysical signals and RFI."
+  verified: "doi"
+
+- id: atri2011protocol
+  title: "A protocol for messaging to extraterrestrial intelligence"
+  authors: ["Atri, D.", "DeMarines, J.", "Haqq-Misra, J."]
+  year: 2011
+  venue: "Space Policy 27, 165-169"
+  doi: "10.1016/j.spacepol.2011.01.001"
+  arxiv: "1101.4968"
+  url: null
+  areas: [communication]
+  kind: method
+  summary: "Argues that METI messages since Arecibo have been ad hoc and sometimes cryptic, and proposes a protocol that constrains encoding, length, information content, anthropocentrism, transmission method and periodicity. It suggests testing candidate messages on human groups across cultures through an interactive website before sending anything."
+  key_claims:
+    - text: "A message to extraterrestrials should at least be understandable by humans from different cultures, which can be tested before transmission."
+      type: methodological
+  relations:
+    - target: naic1975arecibo
+      type: critiques
+  gaps: "Human comprehension is a necessary but weak proxy for alien comprehension; no results of the proposed cross-cultural tests are reported."
+  verified: "doi"
+
+- id: billingham2011costs
+  title: "Costs and Difficulties of Large-Scale 'Messaging', and the Need for International Debate on Potential Risks"
+  authors: ["Billingham, J.", "Benford, J."]
+  year: 2011
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "1102.1938"
+  url: null
+  areas: [communication, post-detection]
+  kind: policy
+  summary: "Argues for international consultation and a moratorium on METI until its risks are better understood. It notes that past transmissions are faint and that Earth's historical leakage would be undetectable as messages by credible receivers, and recommends more capable passive searches instead."
+  key_claims:
+    - text: "METI transmissions to date are faint and very unlikely to be detected even at very nearby stars; historical leakage is not detectable as messages."
+      type: empirical
+    - text: "Future space microwave and laser power systems will likely make Earth more visible than any message sent so far."
+      type: theoretical
+  relations:
+    - target: benford2010messaging
+      type: extends
+  gaps: "Detectability claims are not tied to an explicit receiver model or published EIRP inventory; the moratorium is advocated without a decision-theoretic justification."
+  verified: "arxiv"
+
+- id: messerschmitt2012design
+  title: "Design of interstellar digital communication links: Some insights from communication engineering"
+  authors: ["Messerschmitt, D. G.", "Morrison, I. S."]
+  year: 2012
+  venue: "Acta Astronautica 78, 80-89"
+  doi: "10.1016/j.actaastro.2011.10.005"
+  arxiv: null
+  url: null
+  areas: [communication, radio]
+  kind: theory
+  summary: "Brings communication-engineering principles to interstellar link design: impairments of the interstellar medium and relative motion, the trade-off between energy per bit and bandwidth, and the separate needs of being discovered versus carrying information. The authors argue that a transmitter designed for energy efficiency would look quite different from the narrowband carriers most SETI searches target."
+  key_claims:
+    - text: "Interstellar impairments (dispersion, scattering, scintillation, Doppler) and the cost of energy push a rational transmitter toward power-efficient, not bandwidth-efficient, signal designs."
+      type: theoretical
+    - text: "Discovery of a signal and communication over it are distinct design problems with different optimal signals."
+      type: theoretical
+  relations:
+    - target: benford2010messaging
+      type: complements
+  gaps: "Design principles rather than a complete optimized signal family; how such signals would appear in existing search pipelines is not quantified."
+  verified: "doi"
+
+- id: musso2012problem
+  title: "The problem of active SETI: An overview"
+  authors: ["Musso, P."]
+  year: 2012
+  venue: "Acta Astronautica 78, 43-54"
+  doi: "10.1016/j.actaastro.2011.12.019"
+  arxiv: null
+  url: null
+  areas: [communication, post-detection]
+  kind: review
+  summary: "Reviews the debate over deliberately transmitting to extraterrestrial civilizations, laying out arguments on both sides about risk, benefit and who has the authority to decide."
+  key_claims:
+    - text: "The active-SETI debate turns on unresolvable uncertainty about the behavior of recipients, so procedural questions (who decides, by what process) are as important as technical ones."
+      type: theoretical
+  relations:
+    - target: naic1975arecibo
+      type: cites
+  gaps: "Qualitative; no formal risk model or quantitative comparison with unintentional leakage."
+  verified: "doi"
+
+- id: haqqmisra2013benefits
+  title: "The benefits and harm of transmitting into space"
+  authors: ["Haqq-Misra, J.", "Busch, M. W.", "Som, S. M.", "Baum, S. D."]
+  year: 2013
+  venue: "Space Policy 29, 40-48"
+  doi: "10.1016/j.spacepol.2012.11.006"
+  arxiv: "1207.5540"
+  url: null
+  areas: [communication, post-detection]
+  kind: policy
+  summary: "Compares deliberate METI broadcasts with Earth's background radio emission and weighs benefits against harms. METI attempts so far are transient and orders of magnitude weaker than radars, so the immediate added risk is small. Large-scale, long-term METI is harder to judge because the outcome of contact is so uncertain."
+  key_claims:
+    - text: "METI broadcasts to date are transient and several orders of magnitude less powerful than terrestrial sources such as astronomical and military radars."
+      type: empirical
+    - text: "The benefits of radio communication on Earth likely outweigh the harms of detection by extraterrestrial watchers."
+      type: theoretical
+  relations:
+    - target: billingham2011costs
+      type: complements
+  gaps: "Comparison is in terms of power, not of detectability under specific receiver strategies; no formal decision model with explicit probabilities."
+  verified: "doi"
+
+- id: shostak2013transmissions
+  title: "Are transmissions to space dangerous?"
+  authors: ["Shostak, S."]
+  year: 2013
+  venue: "International Journal of Astrobiology 12, 17-20"
+  doi: "10.1017/S1473550412000274"
+  arxiv: null
+  url: null
+  areas: [communication]
+  kind: theory
+  summary: "Argues against banning deliberate broadcasts. Any society capable of threatening us could already detect Earth through leakage or other signs, so a ban would not keep us hidden but would constrain our descendants indefinitely. A corollary is that SETI should not expect deliberate beacons, since advanced societies would assume others can detect their leakage."
+  key_claims:
+    - text: "A prohibition on deliberate transmission would not keep humanity's existence secret from technologically capable societies."
+      type: theoretical
+    - text: "Because advanced societies would assume their leakage is detectable, the premise that SETI should expect deliberate beacons may be mistaken."
+      type: theoretical
+  relations:
+    - target: billingham2011costs
+      type: critiques
+  gaps: "The detectability of Earth's leakage at various distances is asserted rather than computed with a receiver model."
+  verified: "doi"
+
+- id: gertz2016reviewing
+  title: "Reviewing METI: A Critical Analysis of the Arguments"
+  authors: ["Gertz, J."]
+  year: 2016
+  venue: "Journal of the British Interplanetary Society 69, 31-36"
+  doi: null
+  arxiv: "1605.05663"
+  url: null
+  areas: [communication, post-detection]
+  kind: policy
+  summary: "Goes through the arguments made in favor of METI one by one, in the context of announced plans for new powerful transmissions, and rejects each. Concludes that METI is unwise, unscientific, potentially catastrophic and unethical."
+  key_claims:
+    - text: "None of the standard arguments for METI (e.g. passive SETI has failed, leakage already reveals us, aliens are benign) survives scrutiny."
+      type: theoretical
+  relations:
+    - target: shostak2013transmissions
+      type: critiques
+    - target: musso2012problem
+      type: complements
+  gaps: "Advocacy piece without a quantitative risk model; the asymmetry between irreversible harms and uncertain benefits is argued qualitatively."
+  verified: "arxiv"
+
+- id: hippke2019interstellar
+  title: "Interstellar communication. I. Maximized data rate for lightweight space-probes"
+  authors: ["Hippke, M."]
+  year: 2019
+  venue: "International Journal of Astrobiology 18, 267-279"
+  doi: "10.1017/S1473550417000507"
+  arxiv: "1706.03795"
+  url: null
+  areas: [communication, optical-ir]
+  kind: theory
+  summary: "Derives the best optical communication scheme for gram-scale sail probes returning data over parsec distances. The analysis includes diffraction, extinction, atmospheric transmission and noise sources, with capacity bounded by the Holevo limit."
+  key_claims:
+    - text: "Data rates of order bits per second per watt are possible from a 1 m transmitter at alpha Centauri (1.3 pc) to a 39 m ground telescope."
+      type: theoretical
+    - text: "The optimal wavelength is about 300 nm (space receiver) to 400 nm (ground) at alpha Centauri and rises with distance because of extinction, to about 3 micron toward the Galactic center."
+      type: theoretical
+    - text: "The Holevo bound limits capacity to a few bits per photon for optimistic signal and noise levels."
+      type: theoretical
+  relations:
+    - target: messerschmitt2012design
+      type: complements
+  gaps: "Requires 1e-9 stellar suppression within a few tenths of an arcsecond; the implications for what an alien transmitter would look like to optical SETI are only partly developed."
+  verified: "doi"
+
+- id: hippke2018benchmarking
+  title: "Benchmarking information carriers"
+  authors: ["Hippke, M."]
+  year: 2018
+  venue: "Acta Astronautica 151, 53-62"
+  doi: "10.1016/j.actaastro.2018.05.038"
+  arxiv: "1711.07962"
+  url: null
+  areas: [communication]
+  kind: theory
+  summary: "Paper IV of the author's interstellar communication series. Compares photons with other carriers (electrons, protons, neutrinos, gravitational waves, inscribed matter, artificial occulters) on speed, information per unit energy, equipment size, lensing, cost and complexity."
+  key_claims:
+    - text: "For fast point-to-point communication, photons beat all other known carriers by orders of magnitude."
+      type: theoretical
+    - text: "Probes carrying inscribed matter need less energy per bit but have much higher latency."
+      type: theoretical
+  relations:
+    - target: hippke2019interstellar
+      type: extends
+  gaps: "Isotropic low-rate beacons are left undecided; the comparison uses present-day human technology as the cost baseline."
+  verified: "doi"
+
+- id: hippke2018decontamination
+  title: "Interstellar communication. IX. Message decontamination is impossible"
+  authors: ["Hippke, M.", "Learned, J. G."]
+  year: 2018
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "1802.02180"
+  url: null
+  areas: [communication, post-detection]
+  kind: theory
+  summary: "Argues that a complex received message which needs computers to display or interpret it cannot be guaranteed safe. A message containing executable or algorithmic content could carry technical risks up to existential ones, so the only fully risk-averse option is to destroy it."
+  key_claims:
+    - text: "A complex message from space cannot be decontaminated with certainty; in the risk-averse case it would have to be destroyed."
+      type: theoretical
+  relations:
+    - target: haqqmisra2013benefits
+      type: complements
+  gaps: "No formal threat model or containment protocol is evaluated; the trade-off between information value and risk is not quantified."
+  verified: "arxiv"
+
+- id: vakoch2014archaeology
+  title: "Archaeology, Anthropology, and Interstellar Communication"
+  authors: ["Vakoch, D. A. (ed.)"]
+  year: 2014
+  venue: "NASA History Series, NASA SP-2013-4413"
+  doi: null
+  arxiv: null
+  url: "https://www.nasa.gov/wp-content/uploads/2015/01/archaeology_anthropology_and_interstellar_communication_tagged.pdf"
+  areas: [communication, post-detection]
+  kind: review
+  summary: "An edited volume of essays by archaeologists and anthropologists on what humanity's experience of interpreting the remains and messages of other human cultures (e.g. undeciphered scripts, prehistoric art) suggests about understanding an extraterrestrial message or artifact. It is freely available from NASA."
+  key_claims:
+    - text: "Decipherment of human scripts has depended on bilingual texts, cultural context or a known language family, none of which would exist for an extraterrestrial message."
+      type: theoretical
+  relations:
+    - target: freudenthal1960lincos
+      type: critiques
+  gaps: "Essays, not experiments; lessons are not turned into testable decoding protocols or benchmarks."
+  verified: "publisher"
+
+# -------------------------------------------------------- post-detection
+
+- id: iaa1989declaration
+  title: "Declaration of Principles Concerning Activities Following the Detection of Extraterrestrial Intelligence"
+  authors: ["International Academy of Astronautics SETI Permanent Committee"]
+  year: 1989
+  venue: "International Academy of Astronautics (adopted 1989; revised version 2010)"
+  doi: null
+  arxiv: null
+  url: "https://iaaseti.org/en/declaration-principles-concerning-activities-following-detection/"
+  areas: [post-detection]
+  kind: policy
+  summary: "The community's voluntary post-detection protocol. A discoverer should verify a candidate, including with independent observers, before announcing it. Once a detection is judged credible, the discoverer should inform other signatories, observers worldwide via the IAU Central Bureau for Astronomical Telegrams, the UN Secretary-General and a list of scientific bodies, and share the data openly. The IAA maintains a revised (2010) version alongside the original."
+  key_claims:
+    - text: "Credible evidence should be confirmed and then announced openly to the scientific community and the public via the IAU CBAT, with notification of the UN Secretary-General under Article XI of the Outer Space Treaty."
+      type: methodological
+    - text: "The protocol is a voluntary agreement among researchers, not binding law."
+      type: methodological
+  relations: []
+  gaps: "Written for a single radio detection by a single group. It does not cover ambiguous candidates, leaks through social media or preprints, non-radio technosignatures (artifacts, waste heat, atmospheric pollutants), or graded confidence levels."
+  verified: "publisher"
+
+- id: billingham1999social
+  title: "Social Implications of the Detection of an Extraterrestrial Civilization"
+  authors: ["Billingham, J.", "et al."]
+  year: 1999
+  venue: "SETI Press, Mountain View, CA (report of NASA-sponsored workshops)"
+  doi: null
+  arxiv: null
+  url: "https://openlibrary.org/works/OL44472731W"
+  areas: [post-detection]
+  kind: review
+  summary: "Report of interdisciplinary workshops held in the early 1990s, around the start of NASA's SETI observing program. Social scientists, historians and others considered how individuals, groups and governments might react to a detection, and the report recommends further research rather than reliance on historical analogies."
+  key_claims:
+    - text: "Human reactions to a detection would likely vary widely across cultures and groups; historical analogies are an unreliable guide."
+      type: theoretical
+  relations: []
+  gaps: "Pre-internet; no empirical data on reactions; recommendations for research were mostly not followed up systematically."
+  verified: "publisher"
+
+- id: michaud2007contact
+  title: "Contact with Alien Civilizations: Our Hopes and Fears about Encountering Extraterrestrials"
+  authors: ["Michaud, M. A. G."]
+  year: 2007
+  venue: "Copernicus Books / Springer, New York"
+  doi: "10.1007/978-0-387-68618-9"
+  arxiv: null
+  url: null
+  areas: [post-detection, communication]
+  kind: review
+  summary: "A former diplomat's book-length survey of ideas about contact: the history of the debate, the range of hopes and fears projected onto extraterrestrials, and the policy questions that a detection or reply would raise, including who speaks for Earth."
+  key_claims:
+    - text: "Policy for contact (verification, announcement, reply) is underdeveloped relative to the scientific search, and decisions about replying should be made internationally."
+      type: theoretical
+  relations:
+    - target: iaa1989declaration
+      type: cites
+  gaps: "Narrative and policy-focused; no formal models or empirical tests."
+  verified: "doi"
+
+- id: bostrom2008where
+  title: "Where Are They? Why I Hope the Search for Extraterrestrial Life Finds Nothing"
+  authors: ["Bostrom, N."]
+  year: 2008
+  venue: "MIT Technology Review, May/June 2008"
+  doi: null
+  arxiv: null
+  url: "https://nickbostrom.com/extraterrestrial.pdf"
+  areas: [post-detection, theory]
+  kind: theory
+  summary: "A popular essay applying the Great Filter argument to astrobiology: finding even simple independently evolved life, such as fossils on Mars, would be bad news, because it would make it more likely that the filter lies ahead of humanity. The more complex the life found, the worse the news."
+  key_claims:
+    - text: "Under the Great Filter argument, the discovery of independently evolved life lowers humanity's expected chance of long-term survival, more so for more complex life."
+      type: theoretical
+  relations:
+    - target: hanson1998great
+      type: extends
+  gaps: "Essay; depends entirely on the Great Filter framing being correct and on expansion being visible. No probabilities are computed."
+  verified: "publisher"
+
+- id: almar2011discovery
+  title: "The discovery of ETI as a high-consequence, low-probability event"
+  authors: ["Almár, I.", "Tarter, J."]
+  year: 2011
+  venue: "Acta Astronautica 68, 358-361"
+  doi: "10.1016/j.actaastro.2009.07.007"
+  arxiv: null
+  url: null
+  areas: [post-detection, methods]
+  kind: policy
+  summary: "Journal version of the proposal first presented at the 2000 International Astronautical Congress in Rio de Janeiro. It treats a claimed ETI discovery like other high-consequence, low-probability events and introduces the Rio Scale, modeled on the Torino asteroid-hazard scale, to rate the importance of a claim from 0 to 10."
+  key_claims:
+    - text: "The Rio Scale value is the product of a consequence term Q (summing class of phenomenon, type of discovery and distance) and a credibility factor (delta)."
+      type: methodological
+  relations: []
+  gaps: "The credibility factor is subjective, with no calibration procedure; the scale is ordinal but computed as a product. There are few documented applications to real claims."
+  verified: "doi"
+
+- id: baum2011contact
+  title: "Would contact with extraterrestrials benefit or harm humanity? A scenario analysis"
+  authors: ["Baum, S. D.", "Haqq-Misra, J. D.", "Domagal-Goldman, S. D."]
+  year: 2011
+  venue: "Acta Astronautica 68, 2114-2129"
+  doi: "10.1016/j.actaastro.2010.10.012"
+  arxiv: "1104.4462"
+  url: null
+  areas: [post-detection, communication]
+  kind: theory
+  summary: "Builds a broad set of contact scenarios, including detection without contact, communication and physical contact, with benign, harmful and indifferent outcomes, and analyzes what each implies for humanity. The point is to plan across scenarios rather than for the single one an author fears or hopes for."
+  key_claims:
+    - text: "Contact could produce beneficial, neutral or harmful outcomes depending on the scenario; preparation should be robust across scenarios rather than optimized for one."
+      type: theoretical
+  relations:
+    - target: michaud2007contact
+      type: extends
+  gaps: "Scenarios are not assigned probabilities or utilities, so the analysis cannot rank actions such as METI."
+  verified: "doi"
+
+- id: denning2011life
+  title: "Is life what we make of it?"
+  authors: ["Denning, K."]
+  year: 2011
+  venue: "Philosophical Transactions of the Royal Society A 369, 669-678"
+  doi: "10.1098/rsta.2010.0230"
+  arxiv: null
+  url: null
+  areas: [post-detection]
+  kind: theory
+  summary: "An anthropological view: after a detection, almost everyone will deal not with extraterrestrial life itself but with human representations of it, shaped by culture and psychology more than by the data. The essay asks what scientists can responsibly do to prepare, and how cultural narratives about discovery and contact shape the search."
+  key_claims:
+    - text: "In most detection scenarios public reaction will be driven by cultural representations rather than by the scientific data and their interpretation."
+      type: theoretical
+  relations:
+    - target: billingham1999social
+      type: extends
+  gaps: "Interpretive essay; its predictions about media dynamics have not been tested against the historical record of candidate announcements."
+  verified: "doi"
+
+- id: kwon2018react
+  title: "How Will We React to the Discovery of Extraterrestrial Life?"
+  authors: ["Kwon, J. Y.", "Bercovici, H. L.", "Cunningham, K.", "Varnum, M. E. W."]
+  year: 2018
+  venue: "Frontiers in Psychology 8, 2308"
+  doi: "10.3389/fpsyg.2017.02308"
+  arxiv: null
+  url: null
+  areas: [post-detection]
+  kind: policy
+  summary: "Measures reactions to the discovery of extraterrestrial microbial life using automated text analysis of word use. The data are media coverage of past announcements, written forecasts by about 500 online participants, and reactions of a separate sample of about 250 to the 1996 Martian-meteorite news story. Reactions were consistently more positive than negative."
+  key_claims:
+    - text: "Across studies, language about discovering extraterrestrial microbial life showed more positive than negative affect (pooled g of about 0.98) and more reward than risk focus (g of about 0.81)."
+      type: empirical
+    - text: "People predicted more positive reactions for themselves than for humanity as a whole."
+      type: empirical
+  relations:
+    - target: billingham1999social
+      type: extends
+  gaps: "Microbial life only, mainly US online samples, and a proprietary word-count lexicon; reactions to intelligent life or to an ambiguous signal are untested."
+  verified: "doi"
+
+- id: forgan2019rio
+  title: "Rio 2.0: revising the Rio scale for SETI detections"
+  authors: ["Forgan, D.", "Wright, J.", "Tarter, J.", "Korpela, E.", "et al."]
+  year: 2019
+  venue: "International Journal of Astrobiology 18, 336-344"
+  doi: "10.1017/S1473550418000162"
+  arxiv: null
+  url: null
+  areas: [post-detection, methods]
+  kind: policy
+  summary: "Revises the Rio scale to cover the wider range of technosignatures now searched for. It replaces the old inputs with a questionnaire that sets both the consequence and credibility terms, proposes standard terminology for discussing signals, and positions the scale as a tool for calibrating public expectations."
+  key_claims:
+    - text: "Rio 2.0 keeps a 0-10 score built from a consequence term and a credibility term, but derives them from a structured questionnaire."
+      type: methodological
+    - text: "No signal claimed to date, including the Wow! signal, scores above 1 on Rio 1.1 or Rio 2.0."
+      type: empirical
+  relations:
+    - target: almar2011discovery
+      type: supersedes
+  gaps: "Scores for historical events are not published as an open, versioned dataset with inter-rater reliability; credibility answers remain subjective."
+  verified: "doi"
+
+- id: traphagan2019deconstructing
+  title: "Deconstructing the Rio Scale: problems of subjectivity and generalization"
+  authors: ["Traphagan, J. W."]
+  year: 2019
+  venue: "International Journal of Astrobiology 18, 463-467"
+  doi: "10.1017/S1473550418000460"
+  arxiv: null
+  url: null
+  areas: [post-detection]
+  kind: policy
+  summary: "A social scientist's critique of Rio 2.0, arguing that the scale is conceptually flawed and that its numbers would give a false impression of objectivity. Recommends that it not be used to inform the media or public about a real detection. The Rio 2.0 authors published a rebuttal in the same journal."
+  key_claims:
+    - text: "Rio 2.0 is conceptually problematic and should not be used to communicate the significance of a valid detection to the public."
+      type: theoretical
+  relations:
+    - target: forgan2019rio
+      type: critiques
+  gaps: "Does not propose or test an alternative; the subjectivity claim could be checked empirically with inter-rater studies, which neither side has done."
+  verified: "doi"
+
+problems:
+
+- id: theory-galactic-settlement-benchmark
+  title: "How fast could a civilisation spread across the Galaxy? A shared simulator"
+  area: theory
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Build an open, configurable simulation of galactic settlement and use it to reproduce, within
+    one code base, the headline results of [[bjork2007exploring]], [[carrollnellenback2019fermi]]
+    and the qualitative regimes of [[newman1981galactic]]. Then map *fill time* and *steady-state
+    settled fraction* over a grid of explicitly stated assumption sets (probe speed, range, launch
+    interval, settlement lifetime, stellar kinematics, replication on/off).
+  background: |
+    The Hart-Tipler argument ([[hart1975explanation]], [[tipler1980extraterrestrial]]) rests on
+    fill-time estimates. Later simulations reach different conclusions because they differ in
+    stellar motions, settlement lifetimes, probe rules and Galactic structure, but none has public
+    code and they have never been compared under shared assumptions. [[forgan2009numerical]] argued
+    for Monte Carlo testbeds, but there is still no common benchmark.
+  acceptance_criteria:
+    - "Code is public under an open license, with a single config file per assumption set and a fixed random seed per run."
+    - "Reproduces Bjork's 2.92e8 yr (8 probes x 8 sub-probes, ~4% of Galaxy) and 1.52e7 yr (200 probes) within 25%, or documents exactly which unstated assumption prevents it."
+    - "Reproduces the existence of steady states with unsettled systems as in Carroll-Nellenback et al. for at least one parameter set they report."
+    - "Provides a table and plot of fill time and settled fraction over at least 3 probe speeds x 3 launch intervals x 2 kinematic treatments (static vs moving stars)."
+    - "Reports the probability that the Solar System has been unvisited for the last 1e8 yr for each assumption set."
+  deliverables:
+    - "Simulation repository with tests and example configs"
+    - "Notebook reproducing each benchmark with a pass/fail summary"
+    - "Short write-up of which assumptions drive the divergence between published results"
+  references: [hart1975explanation, tipler1980extraterrestrial, newman1981galactic, bjork2007exploring, forgan2009numerical, carrollnellenback2019fermi, armstrong2013eternity]
+  data_resources:
+    - name: "Gaia Archive (stellar positions and velocities for kinematic inputs)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [fermi-paradox, simulation, settlement, reproducibility]
+
+- id: theory-drake-L-posterior-null-searches
+  title: "How long do civilisations last, given 60 years of silence?"
+  area: theory
+  kind: theory
+  difficulty: research
+  statement: |
+    Construct an explicit likelihood connecting the Drake-type population model (birth rate of
+    emitters, lifetime L, beaming, EIRP distribution) to the completeness of real searches, and
+    compute the posterior on L (and on the number of currently detectable emitters) given the
+    null results to date. Report how strongly the posterior depends on the prior.
+  background: |
+    Drake ([[drake1965radio]]) identified L as the dominant unknown. [[grimaldi2018bayesian]] built
+    a Bayesian model using a sharp detection radius, [[wright2018much]] quantified search
+    completeness as a haystack fraction, and [[balbi2021longevity]] and [[balbi2024technosignatures]]
+    showed that the shape of the longevity distribution matters. Nobody has combined a realistic
+    search selection function with an explicit population model to obtain a posterior over L.
+  acceptance_criteria:
+    - "Priors are stated explicitly; results are given for at least a log-uniform and a uniform prior on L, and for at least two longevity distributions (exponential and a heavy-tailed one)."
+    - "The likelihood uses a documented search-completeness model (e.g. haystack fractions per program, or per-target EIRP limits), not a single detection radius."
+    - "Posterior quantiles (5/50/95%) for L and for the number of emitters with signals crossing Earth are tabulated."
+    - "In the limit of a sharp detection radius, the code reproduces Grimaldi & Marcy 2018: given a null result within 1,000 ly, the computed probability that about 100 signals currently cross Earth is above 0.10 and agrees with the paper's stated value to within 0.02 absolute, with the paper's parameter values listed."
+    - "Code and inputs are public and rerun end-to-end with a single command."
+  deliverables:
+    - "Derivation of the likelihood"
+    - "Notebook with posterior plots and a prior-sensitivity table"
+  references: [drake1965radio, grimaldi2017signal, grimaldi2018bayesian, wright2018much, balbi2021longevity, balbi2024technosignatures]
+  data_resources:
+    - name: "Technosearch (catalogue of past technosignature searches)"
+      url: "https://technosearch.seti.org/"
+    - name: "Breakthrough Listen Open Data Archive"
+      url: "http://seti.berkeley.edu/opendata"
+  tags: [drake-equation, bayesian, longevity, null-results]
+
+- id: theory-hard-steps-unification
+  title: "Are we early, lucky or alone? One model for the big timing arguments"
+  area: theory
+  kind: theory
+  difficulty: research
+  statement: |
+    Implement a single generative model of planetary timelines (habitable window, sequential
+    stochastic transitions, observer selection) from which the inferences of
+    [[spiegel2012bayesian]], [[kipping2020objective]], [[snyderbeattie2021timing]] and the
+    birth-date power law of [[hanson2021loud]] can each be recovered as special cases. Identify
+    where their conclusions conflict, and why.
+  background: |
+    These four papers use Earth's timeline to reason about how common life and intelligence are,
+    but they differ in priors, in how many steps they model, in how they treat observer selection,
+    and in what they take as data. They reach overlapping but not identical conclusions
+    (life is plausibly easy; intelligence is plausibly rare; humanity is early). No single
+    framework shows whether those conclusions are mutually consistent.
+  acceptance_criteria:
+    - "One code base reproduces Kipping's limiting Bayes factor of 2.8 (and 8.7 with the zircon date) to within 10%."
+    - "The same code reproduces Snyder-Beattie et al.'s result numerically: with their priors on transition times, the posterior probability that each transition's expected time exceeds Earth's habitable lifetime agrees with the values in the paper (figure or table number cited) to within 0.05 absolute."
+    - "The same code reproduces Hanson et al.'s statement that >99% of advanced life appears after today unless n<3 and maximum planet duration <50 Gyr."
+    - "A table lists each paper's assumptions as switches of the unified model and shows which switch flips each conclusion."
+  deliverables:
+    - "Unified model code and notebook"
+    - "Assumption-to-conclusion table"
+  references: [spiegel2012bayesian, kipping2020objective, snyderbeattie2021timing, hanson2021loud, hanson1998great]
+  data_resources: []
+  tags: [great-filter, hard-steps, bayesian, abiogenesis]
+
+- id: theory-longevity-distribution-detectability
+  title: "How old will the first civilisation we find be?"
+  area: theory
+  kind: theory
+  difficulty: intermediate
+  statement: |
+    For exponential, lognormal, power-law (Pareto) and Lindy-type longevity distributions with
+    matched means, compute (a) the expected number of technosignatures detectable now, (b) the
+    distribution of age of the first one detected, and (c) the number of emitters that must have
+    arisen over Galactic history for one to be detectable today.
+  background: |
+    [[balbi2021longevity]] used Monte Carlo to show that detections are biased toward long
+    durations; [[balbi2024technosignatures]] showed that Lindy's law changes the expected age of
+    the first detection. [[grimaldi2017signal]] gave geometric coverage results for general
+    longevity distributions. These results have not been compared side by side across
+    distribution families with a common normalization.
+  acceptance_criteria:
+    - "Analytic results where they exist are checked against Monte Carlo to within 5%."
+    - "The Lindy case reproduces Balbi & Grimaldi 2024 numerically: for the paper's parameter values, the median and 90th-percentile longevity of the detectable (or first-detected) emitters agree with the values read from the paper (figure or equation cited) to within 10%."
+    - "Results are shown for at least four distribution families at three or more matched mean lifetimes."
+    - "The code is public and every figure regenerates from it."
+  deliverables:
+    - "Derivations and notebook"
+  references: [balbi2021longevity, balbi2024technosignatures, grimaldi2017signal, wright2022case]
+  data_resources: []
+  tags: [longevity, detectability, monte-carlo]
+
+- id: theory-fermi-solutions-catalogue
+  title: "Every answer to 'where is everybody?' and how to test it"
+  area: theory
+  kind: literature
+  difficulty: intermediate
+  statement: |
+    Compile a structured dataset of proposed solutions to the Fermi paradox. For each entry,
+    record its original source, its family in Cirkovic's taxonomy, the assumption it relies on,
+    whether it violates non-exclusivity, and at least one observable or search that could
+    support or disfavor it (or a statement that none exists).
+  background: |
+    [[brin1983great]] and [[cirkovic2018great]] give taxonomies, but in prose. New solutions keep
+    appearing (e.g. [[haqqmisra2009sustainability]], [[hanson2021loud]],
+    [[carrollnellenback2019fermi]]) without being placed against the observables that would test
+    them, so nobody can see which searches bear on which explanations.
+  acceptance_criteria:
+    - "At least 60 distinct solutions, each with a verifiable primary citation (DOI, arXiv id or stable URL)."
+    - "Every entry has fields: family, key assumption, non-exclusivity (yes/no/unclear), observable(s), and the relevant search type (radio, optical, waste heat, solar-system artifacts, none)."
+    - "Delivered as YAML or CSV with a documented schema; a validation script checks required fields."
+    - "A second agent independently classifies a random 20% sample; family-level agreement is reported (Cohen's kappa)."
+    - "A second agent independently re-extracts a random 20% of the rows (selection drawn with a stated random seed) from the original sources, without seeing the first extraction, and the field-level disagreement rate (disagreeing fields / fields compared) is reported, with every disagreement resolved and logged."
+  deliverables:
+    - "Dataset file plus schema and validator"
+    - "Summary of which families are currently testable"
+  references: [brin1983great, cirkovic2018great, hart1975explanation, hanson1998great, haqqmisra2009sustainability, hanson2021loud, carrollnellenback2019fermi, sandberg2018dissolving]
+  data_resources: []
+  tags: [fermi-paradox, literature, dataset, demoted]
+
+- id: theory-ghz-modern-update
+  title: "Is there really a Galactic habitable zone? Check it with Gaia-era data"
+  area: theory
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Recompute the Galactic Habitable Zone of [[lineweaver2004galactic]] with present-day inputs:
+    observed metallicity-dependent occurrence of small planets, Gaia-era radial metallicity
+    gradients and age-metallicity relations, and stellar radial migration. Report whether the
+    7-9 kpc annulus and the "75% older than the Sun" result still hold.
+  background: |
+    The 2004 result predates Kepler occurrence rates and the recognition that stars migrate
+    radially by several kpc. It feeds into later estimates of civilization ages and positions
+    (e.g. [[westby2020astrobiological]]). If radial migration erases the annulus, the age
+    distribution of potential civilizations changes.
+  acceptance_criteria:
+    - "Inputs are cited with versions (catalogue releases, paper tables) and stored in the repository."
+    - "Reproduces the 2004 annulus within 0.5 kpc when the 2004 assumptions are switched back on."
+    - "Reports the updated GHZ radial profile and the fraction of GHZ stars older than the Sun, with uncertainties from bootstrap or MCMC over inputs."
+    - "Shows separately the effect of (i) updated planet occurrence, (ii) updated gradients, (iii) radial migration."
+  deliverables:
+    - "Notebook, figures and a short report"
+  references: [lineweaver2004galactic, westby2020astrobiological]
+  data_resources:
+    - name: "NASA Exoplanet Archive"
+      url: "https://exoplanetarchive.ipac.caltech.edu/"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [galactic-habitable-zone, metallicity, radial-migration]
+
+- id: comm-optimal-beacon-joint-strategy
+  title: "If beacons are built on a budget, how should we search on ours?"
+  area: communication
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Extend the cost-optimized beacon analysis of [[benford2010messaging]] into a joint problem:
+    a transmitter with fixed budget chooses frequency, beam width, dwell time and revisit
+    schedule, while a receiver with fixed budget chooses sky coverage, cadence and sensitivity.
+    Derive the transmitter-receiver pairs that maximize detection probability per unit total
+    cost, and say what this implies for search cadence.
+  background: |
+    Benford et al. showed that cost-optimal beacons are narrow-beamed and intermittent, so they
+    would be missed by single-epoch pointed searches. [[messerschmitt2012design]] separated the
+    discovery problem from the communication problem. Nobody has solved the joint problem with
+    realistic search instruments, even though it bears directly on how future surveys should
+    allocate time.
+  acceptance_criteria:
+    - "Reproduces Benford et al.'s equal split between antenna and power costs as a special case (linear cost laws) analytically and numerically."
+    - "Gives detection probability as a function of receiver cadence for at least three beacon designs, with formulas checked by Monte Carlo to within 5%."
+    - "Evaluates at least two real search strategies (e.g. a pointed multi-target survey and a commensal wide-field survey) using parameters taken from the literature, with sources."
+    - "For at least five named cost-structure assumptions (e.g. the cost exponents of antenna area and of power, the discount rate, the receiver's cost per hour), the optimal receiver cadence and the maximum detection probability are recomputed with each input changed by +/-50%; every assumption whose change moves the optimal cadence by more than a factor of 2 is listed."
+  deliverables:
+    - "Written derivation"
+    - "Notebook with the optimization and figures"
+  references: [benford2010messaging, messerschmitt2012design, billingham2011costs, kardashev1964transmission]
+  data_resources:
+    - name: "Technosearch (search parameters of past programs)"
+      url: "https://technosearch.seti.org/"
+  tags: [beacons, cost-optimization, search-strategy]
+
+- id: comm-message-decodability-benchmark
+  title: "Could anyone read our interstellar messages? Test them on blind decoders"
+  area: communication
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Build a benchmark of interstellar message designs encoded as raw bitstreams with realistic
+    noise and bit errors, and measure how much of each message blinded decoders (independent AI
+    agents that have not seen the design documents) can recover. The aim is an empirical measure
+    of how self-interpreting each design really is.
+  background: |
+    Message designs from [[freudenthal1960lincos]] and [[naic1975arecibo]] onward are justified by
+    their designers' intuitions about what a naive receiver could infer. [[atri2011protocol]]
+    proposed testing messages on human groups, and [[vakoch2014archaeology]] argued from
+    archaeology that decipherment without shared context is very hard. No reproducible
+    decodability test exists.
+  acceptance_criteria:
+    - "At least five message designs are included, at least two from published sources (e.g. the 1974 Arecibo message) and at least two newly constructed with documented intent. Only the newly constructed messages count toward the blind decodability score: published designs and their decodings are on the web and in model training data, so they are scored and reported separately as non-blind controls."
+    - "Each message is distributed as a bitstream plus noise model, with a hidden answer key of intended content units."
+    - "At least three independent decoders attempt each message under a fixed protocol (no access to design documents or the web)."
+    - "Scoring rubric is published in advance; per-message recovery fraction and inter-scorer agreement are reported, with the blind score (new messages only) and the control score (published designs) in separate columns."
+    - "Results show whether recovery degrades with bit-error rate (at least three error levels)."
+  deliverables:
+    - "Benchmark repository (bitstreams, noise generator, answer keys held separately)"
+    - "Results table and analysis"
+  references: [freudenthal1960lincos, naic1975arecibo, atri2011protocol, vakoch2014archaeology, elliott2010detecting]
+  data_resources: []
+  tags: [message-design, decipherment, benchmark]
+
+- id: comm-information-metrics-discrimination
+  title: "Can a language test tell a message from a pulsar or radio noise?"
+  area: communication
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Test whether Zipf slopes, conditional entropies and related measures, as proposed by
+    [[doyle2011information]] and [[elliott2010detecting]], distinguish symbol streams derived from
+    (i) human languages, (ii) designed messages, (iii) compressed and encrypted data,
+    (iv) animal vocalizations, (v) natural astrophysical time series such as pulsars, and
+    (vi) terrestrial RFI. Quantify where they fail.
+  background: |
+    These metrics are often cited as a way to judge whether a decoded signal is "intelligent", but
+    they have not been benchmarked against the null classes a real SETI pipeline would face. A
+    well-compressed message is expected to look like noise, which would make the metrics blind to
+    the most efficient transmissions.
+
+    **Volume and compute.** Shard = one source class (one corpus). Test shard: one Project Gutenberg
+    English text (a few MB) against its gzip-compressed and AES-encrypted versions. Volume: text
+    corpora, pre-segmented animal-call datasets, pulsar single-pulse series and BL hit tables for RFI,
+    under 50 GB in total (estimate). Compute: entropy and Zipf estimates up to order about 10 on streams
+    of about 10^7 symbols take minutes each; under 50 CPU-h in total (estimate).
+  acceptance_criteria:
+    - "Corpus of at least six source classes with at least 50 samples each, using public data with licenses recorded; symbolization procedure documented."
+    - "For each metric, reports classification performance per pair of classes with confidence intervals from cross-validation."
+    - "Explicitly reports performance on compressed/encrypted data versus white noise."
+    - "All code and the sample manifest are public."
+  deliverables:
+    - "Corpus manifest and processing scripts"
+    - "Results table and short write-up"
+  references: [doyle2011information, elliott2010detecting, sheikh2021analysis]
+  data_resources:
+    - name: "Breakthrough Listen Open Data Archive (RFI and signal-of-interest examples)"
+      url: "http://seti.berkeley.edu/opendata"
+  tags: [information-theory, zipf, signal-classification, speed-fast]
+
+- id: comm-meti-decision-model
+  title: "Should we shout into the cosmos? Weigh the risks of messaging the stars"
+  area: communication
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Formalize the METI decision as expected utility with explicit, adjustable inputs: the prior
+    density and capability of listeners; the marginal detectability a broadcast adds over Earth's
+    existing leakage and radars (as a function of EIRP, beam, duration and target distance); a
+    distribution over outcomes of contact (following the scenario classes of [[baum2011contact]]);
+    and the option value of waiting, given that transmissions cannot be recalled. Identify the
+    parameter regions where a proposed transmission has positive or negative expected value.
+  background: |
+    The debate ([[musso2012problem]], [[billingham2011costs]], [[shostak2013transmissions]],
+    [[gertz2016reviewing]], [[haqqmisra2013benefits]]) is mostly qualitative. The key factual
+    disagreement, whether a deliberate message adds meaningfully to Earth's detectability, can be
+    computed, and the value disagreements can be made explicit as parameters. The IAA's San Marino
+    Scale is an ordinal attempt at this, but it has no decision-theoretic grounding.
+  acceptance_criteria:
+    - "Every model input is a named parameter with a documented default and a cited source or stated rationale."
+    - "Computes marginal detection probability for at least three historical transmissions (e.g. the 1974 Arecibo message) relative to leakage/radar baselines, using a stated receiver model."
+    - "Reproduces Haqq-Misra et al. 2013 numerically: for each of the three historical transmissions, the ratio of its marginal detection probability (or received energy at the target) to that of Earth's radar emissions over the same years is reported with its uncertainty. The finding counts as reproduced if every ratio is below 0.1, or matches a ratio stated in the paper to within a factor of 2; otherwise the difference is explained."
+    - "Provides a sensitivity analysis showing which two or three parameters control the sign of the expected value."
+    - "Includes a working calculator (script or notebook) that outputs expected value and its uncertainty for a user-specified transmission."
+  deliverables:
+    - "Model write-up"
+    - "Calculator code"
+  references: [haqqmisra2013benefits, baum2011contact, billingham2011costs, shostak2013transmissions, gertz2016reviewing, musso2012problem, hippke2018decontamination]
+  data_resources:
+    - name: "IAA SETI Permanent Committee: San Marino Scale"
+      url: "https://iaaseti.org/en/san-marino-scale/"
+  tags: [meti, decision-theory, risk]
+
+- id: comm-meti-transmission-inventory
+  title: "Every message Earth has beamed at the stars, and when it arrives"
+  area: communication
+  kind: literature
+  difficulty: starter
+  statement: |
+    Compile every documented intentional interstellar transmission (for example the 1974 Arecibo
+    message, the Cosmic Call transmissions of 1999 and 2003, and later METI efforts). Record target,
+    target distance, date, frequency, bandwidth, transmitter, estimated EIRP, duration and content
+    type, compute the arrival date at each target, and give a primary source for every field.
+  background: |
+    Discussions of METI risk ([[haqqmisra2013benefits]], [[billingham2011costs]]) need the actual
+    record of what has been sent, at what power, and where. The information is scattered across
+    press releases, conference talks and a few papers ([[naic1975arecibo]]), and some details are
+    inconsistent between sources.
+  acceptance_criteria:
+    - "Every row has a primary or near-primary source URL or DOI for target, date and frequency; fields that cannot be sourced are null with a note."
+    - "Target distances come from Gaia DR4 or SIMBAD where available, and arrival dates are computed from them."
+    - "Discrepancies between sources are flagged in a dedicated column."
+    - "A second agent independently re-extracts a random 20% of the rows (selection drawn with a stated random seed) from the original sources, without seeing the first extraction, and the field-level disagreement rate (disagreeing fields / fields compared) is reported, with every disagreement resolved and logged."
+    - "Delivered as CSV or YAML with a schema; a validation script runs in CI."
+  deliverables:
+    - "Inventory file plus schema and validator"
+  references: [naic1975arecibo, haqqmisra2013benefits, billingham2011costs, atri2011protocol]
+  data_resources:
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [meti, dataset, transmissions]
+
+- id: comm-optical-link-calculator
+  title: "Radio or laser? A calculator for calling across the Galaxy"
+  area: communication
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Implement an open, tested link-budget calculator covering radio and optical photon links,
+    including diffraction, extinction, atmospheric transmission, background noise, and the
+    Holevo and Shannon capacity limits. Validate it against the worked numbers in
+    [[hippke2019interstellar]] and use it to recompute the carrier comparison of
+    [[hippke2018benchmarking]] under explicitly stated assumptions.
+  background: |
+    Claims about optimal frequency and data rate for interstellar links are spread across papers
+    with different conventions. A shared calculator would let searches state which transmitter
+    designs they are sensitive to, and would make claims such as "photons beat other carriers by
+    orders of magnitude" checkable.
+  acceptance_criteria:
+    - "Reproduces the order of magnitude (bits/s/W) for a 1 m transmitter at 1.3 pc to a 39 m receiver from Hippke (2019), and the 300-400 nm optimal wavelength at that distance."
+    - "Unit tests cover the Friis equation, diffraction-limited beam size, and the Holevo bound for a thermal background."
+    - "Recomputes the photon-versus-inscribed-matter comparison of Hippke (2018) and states any disagreement with reasons."
+    - "Documented API and at least three worked examples."
+  deliverables:
+    - "Python package or notebook with tests"
+  references: [hippke2019interstellar, hippke2018benchmarking, messerschmitt2012design, benford2010messaging]
+  data_resources: []
+  tags: [link-budget, information-theory, optical, radio]
+
+- id: pd-protocol-gap-analysis
+  title: "What would really happen if we found a signal? Test the rules against history"
+  area: post-detection
+  kind: policy
+  difficulty: intermediate
+  statement: |
+    Compare each clause of the IAA Declaration of Principles (1989 text and 2010 revision) with
+    what actually happened in documented candidate episodes: who knew what and when, how the news
+    became public, and how verification proceeded. Identify gaps the protocol does not address,
+    such as leaks, preprints, social media, non-radio technosignatures and graded confidence, and
+    draft precise amendment language for each gap.
+  background: |
+    [[iaa1989declaration]] assumes one clear radio detection by one team. Real episodes, such as
+    blc1 ([[sheikh2021analysis]]), became public through press leaks before analysis was complete,
+    and many technosignature claims now concern optical, infrared or solar-system evidence.
+    [[billingham1999social]], [[denning2011life]] and [[kwon2018react]] address public reaction but
+    not protocol mechanics.
+  acceptance_criteria:
+    - "A table maps every clause of both versions to at least one historical episode, with sources (papers, press articles, official statements) for each factual claim."
+    - "At least five distinct gaps are identified, each tied to a documented episode."
+    - "Proposed amendment text is given for each gap, with a short rationale."
+    - "Differences between the 1989 and 2010 texts are tabulated."
+  deliverables:
+    - "Gap-analysis report with the clause table"
+  references: [iaa1989declaration, sheikh2021analysis, billingham1999social, denning2011life, kwon2018react, forgan2019rio]
+  data_resources:
+    - name: "IAA SETI Permanent Committee protocols"
+      url: "https://iaaseti.org/en/protocols/"
+  tags: [protocols, policy, verification]
+
+audits:
+
+- id: audit-sandberg2018dissolving
+  target: sandberg2018dissolving
+  title: "Re-run the uncertainty-propagated Drake model of 'Dissolving the Fermi Paradox'"
+  claims_to_check:
+    - "Under the authors' literature-based distributions for the Drake factors, the probability that N<1 in the Milky Way is substantial (roughly one-half or more) even though the mean of N is large."
+    - "The abiogenesis factor f_l, modeled from chemical and genetic transition arguments, spans many orders of magnitude and drives the result."
+    - "Updating on the observed absence of visible civilizations further raises the probability that we are alone."
+  data_availability: "The preprint (arXiv:1806.02404) describes the factor distributions in its text and appendices; no official code release is known. All inputs must be rebuilt from the paper."
+  suggested_method: |
+    1. Extract every factor distribution, with parameters, from the preprint into a config file, citing the section for each.
+    2. Monte Carlo sample N (at least 1e7 draws); compute P(N<1) for the Galaxy and the observable Universe.
+    3. Compare with the paper's reported values; where they differ, test alternative readings of ambiguous text.
+    4. Run a sensitivity check: narrow the f_l prior to two orders of magnitude and report the change in P(N<1).
+    5. Reproduce the Bayesian update on the absence of observed civilizations with the likelihood the paper states.
+  acceptance_criteria:
+    - "Config file maps each distribution to a location in the paper."
+    - "Reported P(N<1) values match the paper to within 0.05 absolute, or every discrepancy is traced to a specific ambiguity."
+    - "Sensitivity table for at least three alternative f_l priors."
+    - "Code public and runs end-to-end."
+  difficulty: intermediate
+
+- id: audit-bjork2007exploring
+  target: bjork2007exploring
+  title: "Reproduce the probe-exploration times of Bjørk (2007)"
+  claims_to_check:
+    - "With 8 probes each carrying 8 sub-probes, about 4% of the Galaxy can be explored in 2.92e8 years."
+    - "With 200 probes (8 sub-probes each) exploration time falls to 1.52e7 years."
+    - "The Galactic habitable zone can be modeled as about 260,000 boxes of 40,000 stars spanning -300 to +300 pc from the disk midplane."
+  data_availability: "Paper and preprint (arXiv:astro-ph/0701238) only; no code. Probe speed, sub-probe rules and stellar density model must be read from the text."
+  suggested_method: |
+    1. Reconstruct the 40,000-star box (density profile, vertical extent) and the probe/sub-probe visiting algorithm from the paper.
+    2. Reproduce the single-box exploration time versus Galactic radius.
+    3. Apply the paper's scaling to the habitable-zone ensemble and recover the headline numbers.
+    4. Test robustness: randomize star positions with different seeds, vary probe speed by +/-20%, and replace nearest-neighbor targeting with an alternative rule.
+  acceptance_criteria:
+    - "Both headline exploration times are reproduced to within 25%, or the gap is attributed to a specific missing parameter."
+    - "Seed-to-seed scatter is reported."
+    - "Code is public and documented."
+  difficulty: intermediate
+
+- id: audit-westby2020astrobiological
+  target: westby2020astrobiological
+  title: "Re-derive the Astrobiological Copernican civilization counts"
+  claims_to_check:
+    - "Under the Strong condition (intelligence arises between 4.5 and 5.5 Gyr on a metal-rich planet) and L = 100 yr, there are at least 36 (+175/-32) communicating civilizations in the Galaxy."
+    - "The corresponding nearest civilization is at most about 17,000 (+33,600/-10,000) light-years away."
+    - "Most such civilizations would orbit M dwarfs."
+  data_availability: "ApJ paper and arXiv:2004.03968 give the star-formation history, metallicity and habitable-zone inputs by citation; no code release is known."
+  suggested_method: |
+    1. Assemble the cited star-formation-history, metallicity-distribution and habitable-zone occurrence inputs.
+    2. Implement the weak and strong conditions as stated and recompute N(L) for L = 100 yr.
+    3. Propagate the stated input uncertainties to reproduce the quoted error bars.
+    4. Compute the nearest-neighbor distance under the uniform-distribution assumption.
+    5. Report how the result changes if the metallicity threshold or the 5 Gyr timescale is varied within plausible ranges.
+  acceptance_criteria:
+    - "The central value of N under the Strong condition is reproduced within a factor of 2, with the error interval overlapping the paper's."
+    - "Nearest-distance estimate reproduced within 30%."
+    - "A table shows sensitivity to at least two key assumptions."
+  difficulty: intermediate
+
+- id: audit-grimaldi2018bayesian
+  target: grimaldi2018bayesian
+  title: "Reproduce the Bayesian SETI non-detection and detection inferences"
+  claims_to_check:
+    - "With non-informative priors, non-detection within about 1 kly leaves more than a 10% probability that typically over ~100 Arecibo-like signals cross Earth."
+    - "Excluding Arecibo-like emitters galaxy-wide requires null all-sky results out to about 40 kly."
+    - "One Arecibo-like detection within ~1000 ly implies that typically more than ~100 comparable signals cross Earth."
+  data_availability: "Model fully specified analytically in the PNAS paper (arXiv:1810.01207) and builds on Grimaldi 2017 (Sci. Rep.). No code release."
+  suggested_method: |
+    1. Implement the signal-coverage model of Grimaldi (2017) for the Galactic emitter distribution used.
+    2. Implement the priors (including the non-informative choices) and likelihoods for detection and non-detection within radius R.
+    3. Reproduce the posterior figures and extract the three quantitative statements.
+    4. Swap the sharp detection radius for a smooth detection-probability curve and report how much the conclusions move.
+  acceptance_criteria:
+    - "All three statements are reproduced quantitatively (thresholds within 20%)."
+    - "Prior-sensitivity results are shown for at least two alternative priors."
+    - "Code is public."
+  difficulty: advanced
+
+- id: audit-kipping2020objective
+  target: kipping2020objective
+  title: "Recompute the objective Bayes factors for rapid abiogenesis and rare intelligence"
+  claims_to_check:
+    - "The earliest microfossil evidence makes rapid abiogenesis at least 2.8 times more likely than slow abiogenesis."
+    - "Accepting the disputed 4.1 Gyr carbon-isotope zircon evidence raises this limiting Bayes factor to 8.7."
+    - "A rare-intelligence scenario is slightly favored, at about 3:2 odds."
+  data_availability: "PNAS paper and arXiv:2005.09008 state the model, the timeline inputs and the objective-prior construction; no official code is known."
+  suggested_method: |
+    1. Implement the joint model for abiogenesis and intelligence-evolution rates with the habitable-window constraints given in the paper.
+    2. Construct the objective (limiting) priors as described and compute the Bayes factors.
+    3. Reproduce the 2.8, 8.7 and 3:2 numbers.
+    4. Vary the earliest-life date and the end of Earth's habitable window by +/-0.3 Gyr and report the sensitivity.
+  acceptance_criteria:
+    - "All three numbers are reproduced to within 10%."
+    - "Sensitivity table for at least two timeline inputs."
+    - "Code is public and runs in under an hour on a laptop."
+  difficulty: intermediate
+
+- id: audit-maccone2010statistical
+  target: maccone2010statistical
+  title: "Test the lognormal approximation of the Statistical Drake Equation in the tails"
+  claims_to_check:
+    - "With independent random Drake factors, N is approximately lognormally distributed by the central limit theorem applied to log N."
+    - "The closed-form mean and variance of N given in the paper follow from the chosen input ranges."
+  data_availability: "Acta Astronautica paper (doi:10.1016/j.actaastro.2010.05.003) gives the input ranges and closed-form results; no code."
+  suggested_method: |
+    1. Recover the paper's input distributions for each factor.
+    2. Compute the exact distribution of N by Monte Carlo (at least 1e8 draws) and compare it with the lognormal approximation.
+    3. Compare mean, variance, P(N<1) and the 1% and 99% quantiles between exact and approximate distributions.
+    4. Repeat with the factor distributions of Sandberg et al. (2018) to show when the approximation breaks down.
+  acceptance_criteria:
+    - "The paper's closed-form mean and variance are reproduced exactly (to numerical precision) or the discrepancy is explained."
+    - "Kolmogorov-Smirnov distance and tail-probability errors between exact and lognormal distributions are reported."
+    - "A clear statement of whether the lognormal approximation is adequate for P(N<1)."
+  difficulty: starter
+
+- id: audit-benford2010messaging
+  target: benford2010messaging
+  title: "Check the cost-optimum and power scale of cost-optimized interstellar beacons"
+  claims_to_check:
+    - "For capital cost linear in transmitter power and antenna area, minimum cost occurs when spending is split equally between antenna gain and radiated power."
+    - "A similarly simple split holds for power-law cost dependences."
+    - "Galaxy-scale beacons need EIRP above 1e17 W, emitted power above 1 GW and antenna area above 1 km^2."
+  data_availability: "Astrobiology paper and arXiv:0810.3964 give the derivation and the cost parameters ($/W, $/m^2) used."
+  suggested_method: |
+    1. Re-derive the cost-optimal aperture and power analytically for linear and power-law cost models.
+    2. Verify the derivation numerically by brute-force minimization.
+    3. Recompute the required EIRP for detection across the Galaxy with an explicit receiver sensitivity, bandwidth and SNR threshold, stating each value.
+    4. Update the cost parameters to present-day values with sources and report how the optimal design changes.
+  acceptance_criteria:
+    - "Analytic derivation matches the paper's optimum, or the error is located."
+    - "The EIRP threshold is recomputed with every assumption stated; agreement within an order of magnitude, or the difference is explained."
+    - "Notebook is public."
+  difficulty: starter

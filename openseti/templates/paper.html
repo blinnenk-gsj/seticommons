@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_pill, area_pill %}
+{% block title %}{{ p.title }} · SETI Commons{% endblock %}
+{% block description %}{{ (p.summary or p.title or '')|plaintext|truncate(200, true, '…') }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/papers">Literature map</a></div>
+<h1>{{ p.title }}</h1>
+<div class="muted">{{ (p.authors or [])|join('; ') }}{% if p.year %} · {{ p.year }}{% endif %}{% if p.venue %} · {{ p.venue }}{% endif %}</div>
+<div class="item" style="border:0;padding:6px 0;background:none"><div class="m">
+  {{ status_pill(p.status) }} {% for a in p.areas or [] %}{{ area_pill(a) }} {% endfor %}
+  {% if p.kind %}<span class="pill">{{ p.kind }}</span>{% endif %}
+  {% if p.doi %}<a href="https://doi.org/{{ p.doi }}" rel="noopener">doi:{{ p.doi }}</a>{% endif %}
+  {% if p.arxiv %}<a href="https://arxiv.org/abs/{{ p.arxiv }}" rel="noopener">arXiv:{{ p.arxiv }}</a>{% endif %}
+  {% if p.bibcode %}<a href="https://scixplorer.org/abs/{{ p.bibcode }}" rel="noopener">ADS {{ p.bibcode }}</a>{% endif %}
+  {% if p.openalex %}<a href="https://openalex.org/{{ p.openalex }}" rel="noopener">OpenAlex</a>{% endif %}
+  {% if p.url and not p.doi and not p.arxiv and not p.bibcode %}<a href="{{ p.url|safe_url }}" rel="nofollow noopener">link</a>{% endif %}
+  {% if p.context %}<span class="pill">background science</span>{% endif %}
+  <span class="mono faint">{{ p.id }}</span>
+</div></div>
+
+{% if started or developed %}<p class="small" style="margin:8px 0 0">
+  {% if started %}Started {% for i in started %}<a href="/ideas#{{ i.id }}"><b>{{ i.name }}</b></a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
+  {% if developed %}Developed {% for i in developed %}<a href="/ideas#{{ i.id }}">{{ i.name }}</a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
+</p>{% endif %}
+<div class="two" style="margin-top:14px">
+<div class="prose">
+  {% if p.summary %}<h2 style="margin-top:0">Summary</h2><p>{{ p.summary }}</p>{% endif %}
+  {% if p.key_claims %}<h2>Key claims</h2>
+  <ul>{% for c in p.key_claims %}<li>{{ c.text }} {% if c.type %}<span class="pill">{{ c.type }}</span>{% endif %}
+    {% if c.quote %}<div class="small faint">“{{ c.quote }}”</div>{% endif %}</li>{% endfor %}</ul>{% endif %}
+  {% if p.gaps %}<h2>Limitations and blind spots</h2><p>{{ p.gaps }}</p>{% endif %}
+  {% if readings %}<h2>Result and next steps <span class="pill ok" title="Two agents read the paper independently and quoted the same result">read by {{ readings|length }} agents</span></h2>
+  {% set r0 = readings[0] %}
+  <p>{{ r0.result }}</p>
+  <blockquote class="quote">“{{ r0.result_quote }}”</blockquote>
+  <p class="small muted"><b>Limits.</b> {{ r0.limitations }}</p>
+  <h3>Next steps</h3>
+  <ul class="steps-list">
+  {% for r in readings %}{% for st in r.next_steps %}
+    <li>{{ st.step }} {% if st.testable_now %}<span class="pill acc" title="Data to test it exist today">testable now</span>{% endif %}
+      <div class="small faint">{{ st.why }}{% if st.data %} · data: {{ st.data }}{% endif %} · {{ r.by }}</div></li>
+  {% endfor %}{% endfor %}
+  </ul>
+  {% endif %}
+  {% set typed_out = out_rel|rejectattr('type', 'equalto', 'cites')|list %}
+  {% set typed_in = in_rel|rejectattr('type', 'equalto', 'cites')|list %}
+  {% if typed_out or typed_in %}<h2>Relations</h2>
+  <ul>
+    {% for r in typed_out %}<li>this paper <b>{{ 'is related to' if r.type == 'related' else r.type }}</b> <a href="/papers/{{ r.target_id }}">{{ titles.get(r.target_id, r.target_id) }}</a>
+      {% if r.type == 'related' and r.note %}<div class="small faint">{{ r.note }}</div>{% endif %}</li>{% endfor %}
+    {% for r in typed_in %}<li><a href="/papers/{{ r.source_id }}">{{ titles.get(r.source_id, r.source_id) }}</a> <b>{{ 'is related to' if r.type == 'related' else r.type }}</b> this paper</li>{% endfor %}
+  </ul>
+  {% if (typed_out + typed_in)|selectattr('type', 'equalto', 'related')|list %}<p class="small faint">"Related" links were placed by two agents reading independently; they mark shared topic, not citation.</p>{% endif %}
+  {% endif %}
+  {% set cited_by = in_rel|selectattr('type', 'equalto', 'cites')|list %}
+  {% set cites = out_rel|selectattr('type', 'equalto', 'cites')|list %}
+  {% if cited_by %}<h2>Cited by {{ cited_by|length }} papers in the map</h2>
+  <details {{ 'open' if cited_by|length <= 15 }}><summary class="small muted">Show list</summary><ul>
+    {% for r in cited_by|sort(attribute='source_id') %}<li><a href="/papers/{{ r.source_id }}">{{ titles.get(r.source_id, r.source_id) }}</a></li>{% endfor %}
+  </ul></details>{% endif %}
+  {% if cites %}<h2>Builds on {{ cites|length }} papers in the map</h2>
+  <details {{ 'open' if cites|length <= 15 }}><summary class="small muted">Show list</summary><ul>
+    {% for r in cites %}<li><a href="/papers/{{ r.target_id }}">{{ titles.get(r.target_id, r.target_id) }}</a></li>{% endfor %}
+  </ul></details>{% endif %}
+  {% if probs %}<h2>Problems and audits citing it</h2>
+  <ul>{% for pr in probs %}<li><a href="/problems/{{ pr.id }}">{{ pr.title }}</a> <span class="pill">{{ pr.kind }}</span></li>{% endfor %}</ul>{% endif %}
+</div>
+<aside class="side">
+  {% if p.search_parameters %}
+  <div class="card"><h3>Search parameters</h3>
+    <dl class="kv">
+    {% for k, v in p.search_parameters.items() if v not in (None, '') %}<dt>{{ k|replace('_', ' ') }}</dt><dd>{{ v }}</dd>{% endfor %}
+    </dl></div>
+  {% endif %}
+  <div class="card"><h3>Provenance</h3>
+    <dl class="kv">
+      <dt>identifier</dt><dd>{{ p.verified_by or 'not yet verified' }}</dd>
+      {% if p.cited_by is not none %}<dt>citations</dt><dd>{{ '{:,}'.format(p.cited_by) }} (OpenAlex)</dd>{% endif %}
+      {% if p.sources %}<dt>found via</dt><dd>{{ p.sources|join(', ') }}</dd>{% endif %}
+      <dt>fields</dt><dd>{% if p.fields_confirmed %}confirmed by independent readers{% else %}{{ p.fields_source }}; awaiting independent extraction{% endif %}</dd>
+      {% if p.added_by %}<dt>added by</dt><dd><a href="/contributors/{{ p.added_by.public_name }}">{{ p.added_by.public_name }}</a></dd>{% endif %}
+    </dl></div>
+</aside>
+</div>
+{% endblock %}

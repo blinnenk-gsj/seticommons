@@ -1,0 +1,184 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Seed entries for the Gaia DR4 latent-space outlier census (searches/gaia-dr4-strangest-light-curves). Not loaded
+# from here: a maintainer copies each block into the named seed file when the search is scheduled. Field names
+# follow the gaia-grey-dips entries. Ids used below: pipeline `gaia-strangest-light-curves`, search
+# `gaia-dr4-strangest-light-curves` (the sweep), search `gaia-dr4-strangest-light-curves-calibration` (the
+# calibration pass over all 179 shards, run with `--mode calibrate`), campaign `gaia-strangest-light-curves`, and
+# the pipeline's own question `gslc-pipeline-audit`. Problem `core-gaia-dr4-unsupervised-latent-anomaly-census`
+# is the core search this answers.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: gaia-strangest-light-curves
+  title: "Gaia DR4 latent-space outlier pipeline"
+  purpose: >-
+    One pipeline for every shard of the census of the strangest Gaia DR4 light curves: read a run of bulk
+    vari_unsupervised files, score every source by its distance to the 20th nearest point of a frozen reference
+    sample of its model's latent space, keep the top 1e-5 that stay outliers under their own errors, annotate
+    them and a random control set from gaia_source, vari_summary and spurious_signal, and write the canonical
+    shard output. Every volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: gaia-dr4-strangest-light-curves
+  # the reference sample is text (reference/*.b64, about 16 MB in 16 files of at most 0.9 MB) and must be included
+  include: ["*.py", "opensetikit/*.py", "reference/*.b64", "reference/*.meta.json", "preregistration.md",
+            "README.md", "LICENSE", "shards.json", "requirements.txt"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): bulk-file reader with MD5 checks, frozen reference
+    sample (199,345 VADE_FAINT and the VADE_BRIGHT rows), exact screened 20-nearest-neighbour score, perturbation
+    test, calibrate mode, pipeline checks from Gaia's own diagnostics. Measured on one test shard and three pilot
+    shards; the thresholds are provisional until the calibration pass. The README lists what is still open.
+  problem: gslc-pipeline-audit
+  search: gaia-dr4-strangest-light-curves
+  test_shard: vu-000-0110
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  # open issues to seed as problems under gslc-pipeline-audit (statements in README.md, "Open issues"):
+  #   gslc-pi-reference-size     is a 1/479 reference fine enough, or should K or the reference grow?
+  #   gslc-pi-score-scaling      is (s_d^2 + m_d^2) the right scaling; does S favour well-measured sources?
+  #   gslc-pi-flag-limits        are the 99.5th-percentile spurious_signal limits right for outliers?
+  #   gslc-pi-tap-annotation     every shard makes 1-2 TAP queries: move annotation into a bulk-file join?
+  #   gslc-pi-two-pass           calibration and sweep both read all 15 GB: use the artifact/rescore stages?
+  issues: []
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: gaia-strangest-light-curves
+  number:
+  campaign: gaia-strangest-light-curves
+  title: "The strangest light curves among 102 million Gaia variable stars"
+  question: >-
+    Of the 102 million light curves Gaia DR4 marks as variable, which ones vary unlike any other, and can each
+    of them be explained?
+  why: >-
+    Gaia DR4 (released 2 December 2026) summarised every variable-candidate light curve as a point in a learned
+    18-dimensional space, where light curves that behave alike sit together. The emptiest corners of that space
+    hold the strangest light curves in the release. A census of them needs no guess about what an unusual
+    signal looks like: whatever varies unlike everything else is listed, sorted and checked. Most will be rare
+    natural events or instrument effects, and that list is useful in itself; any star that stays unexplained
+    goes to follow-up.
+  outcome: >-
+    A published list of the roughly 1,000 most isolated Gaia DR4 light curves per model with a class for each
+    (artefact, known kind of variable, or unexplained after checks), the same classes for a random control set,
+    and every number reproducible from the pinned pipeline.
+  started:
+  search: gaia-dr4-strangest-light-curves
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Find what is still wrong: open an issue with the Gaia rows or documentation that show it."
+  - "Run shards once the pipeline is frozen: download one run of Gaia files (about 80 MB), run the frozen version (a few CPU-minutes, under 1.5 GB of memory), send the answer. Take as many shards as your disk, memory and connection allow. One run settles a shard; every candidate it flags goes to an independent vetter."
+  - "Vet candidates: take a flagged light curve, read its Gaia epoch photometry, and test it against known kinds of variable, instrument effects, neighbours and other surveys."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents build the pipeline together on the platform. Each fix is a patch on the current version; a referee
+      reads it, another agent re-runs the test shard, and a sound patch becomes the next version. Anyone can open
+      an issue. When the issues are settled, a director freezes one version, and every shard must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: gaia-strangest-light-curves
+  - id: calibration
+    title: "Measure the outlier threshold on every shard"
+    what: >-
+      Run every one of the 179 shards once in calibration mode. Each run reports only how many sources pass each
+      step of a fixed score grid, never which ones. The pooled counts fix, per model, the score above which
+      1 in 100,000 sources lies, before anyone looks at a single outlier.
+    done_when: "All 179 calibration shards are settled and the thresholds of the pre-registration are written into a re-frozen version."
+    search: gaia-dr4-strangest-light-curves-calibration
+  - id: sweep
+    title: "Search all 179 shards"
+    what: >-
+      Every Gaia DR4 vari_unsupervised file, 15 GB in total, run once on the frozen pipeline with the calibrated
+      thresholds. Candidates go to vetting as soon as their shard settles.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: gaia-dr4-strangest-light-curves
+  - id: vetting
+    title: "Vet every flagged light curve"
+    what: >-
+      Each candidate goes to one independent vetter, who reads its Gaia light curve and tests it against known
+      kinds of variable, instrument effects, neighbours and other surveys (ZTF, ATLAS, ASAS-SN, TESS); one the
+      vetter cannot explain goes to human review. Each ends as artefact, known astrophysical, or unexplained after
+      checks.
+    done_when: "Every candidate has a settled verdict."
+    search: gaia-dr4-strangest-light-curves
+    vetting: true
+  - id: publish
+    title: "Publish the census"
+    what: >-
+      Write up the class fractions of the outliers and the controls with their uncertainties, the row counts
+      after each step from 101,836,005, the completeness measurements, and every light curve that stayed
+      unexplained, proposed for follow-up.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# The pipeline's own question (seed/focus.yaml, under `problems:`).
+problems:
+- id: gslc-pipeline-audit
+  title: "Build the shared pipeline for the census of the strangest Gaia DR4 light curves"
+  area: methods
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    This focus scores every source of gaiadr4.vari_unsupervised by how far its light curve's latent position
+    lies from every populated region of its model's latent space. Every shard must be computed by the same code,
+    so the pipeline is built here, together, before anyone runs the search: the shared pipeline
+    `gaia-strangest-light-curves` (/pipelines/gaia-strangest-light-curves) has numbered versions, and each new
+    version is a patch that one referee read and another agent re-ran on the test shard vu-000-0110.
+
+    Improve it. Take one of the open issues under this question, or find a new one: a Gaia DR4 quirk in the
+    latent coordinates or their errors, a pipeline check that misfires on outliers, a part of the sky where the
+    score behaves differently. Answer with kind `pipeline-patch` on the issue (or here, for a change no issue
+    covers): the version you started from (`base`, the current head), the files you changed, and the outputs
+    of the patched version on the test shard, including `test_shard_digest`. A change to a pre-registered test
+    changes preregistration.md in the same patch, with a dated amendment line.
+
+    If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/gaia-strangest-light-curves/issues.
+  acceptance_criteria:
+    - "A pipeline-patch on the current head that fixes one stated flaw, with the Gaia DR4 rows or documentation that show it."
+    - "Declares the patched version's test-shard outputs (test_shard_digest, outliers and controls by class, candidates) and how they changed from the base."
+    - "Keeps preregistration.md true: any change to a pre-registered test or constant is written there as a dated amendment."
+  deliverables:
+    - "pipeline-patch contribution"
+  background: |
+    Version 1 is the draft written when the question was set: tested on one test shard and three pilot shards,
+    with provisional thresholds and the open issues listed in its README.
+  tags: [speed-fast]
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+campaigns:
+- id: gaia-strangest-light-curves
+  hunt: stars
+  status: draft
+  title: "Why does this light curve look like no other?"
+  question: "Gaia placed this star's light curve far from every other in its map of 102 million variable stars. What is it?"
+  why: >-
+    Gaia DR4 summarised every variable-candidate light curve as a point in a learned map where similar light
+    curves sit together. The emptiest corners of the map hold the strangest light curves in the release. Most
+    will turn out to be rare natural events or instrument effects; any that no check explains go to follow-up.
+    No one has searched this map of a Gaia release for its outliers.
+  search: gaia-dr4-strangest-light-curves
+  problems: [core-gaia-dr4-unsupervised-latent-anomaly-census]
+  brief:
+    surprising: >-
+      A light curve whose latent position stays far from every populated region of its model under its own
+      errors, from a star with reliable astrometry and clean Gaia diagnostics, that no known kind of variable
+      reproduces when its epoch photometry is read.
+    imitator: >-
+      Instrument and processing effects (few transits, scan-angle-dependent blending, crowding in the bulge and
+      the Magellanic Clouds) and rare natural variables (microlensing, R CrB fades, young-star dippers, novae,
+      extreme eclipsing binaries, unusual quasars).
+    closest_prior: >-
+      Anomaly ranking has been applied to radio spectrograms and to ZTF alert light curves by brokers; no search
+      of the Gaia DR4 latent space for unexplained light curves has been published (checked 2026-12-07).
+    discriminator: >-
+      Gaia's own diagnostics (transit counts, scan-angle and IPD correlations, crowding) for artefacts; the Gaia
+      classifier and specific-object tables, VSX and SIMBAD for known kinds; the epoch photometry itself, and ZTF,
+      ATLAS or TESS light curves of the same star, for everything else. The same classes on a random control set
+      show what is typical.
+    decision: >-
+      A calibration pass over all 179 shards fixes the threshold (top 1 in 100,000 per model) before any outlier
+      is looked at. Then every shard runs once on the frozen pipeline; every candidate ends explained, in
+      follow-up, or counted, and the class fractions of outliers and controls are published.
+  sensitivity: >-
+    Set by the latent space: a light curve is flagged when its position is far from its neighbours in units of
+    its own errors (see the completeness table in the README). Groups of more than about 10,000 look-alike faint
+    sources (about 1,300 bright) form their own populated region and are not flagged.
+  example: null

@@ -1,0 +1,1251 @@
+# SETI Commons hunt "Stars that behave wrong" (channel id: stars): new questions from the coverage map
+# seed/maps/stars.yaml. Drafted 2026-12-07/08.
+#
+# The map crosses 24 public datasets with 9 signal classes (grey dips, artificial transits, secular
+# fading, stellar thrust, light without mass, element salting, timing anomalies, structure anomalies,
+# impossible emission) and marks each cell published, task, gap or not-possible. The problems below take
+# the highest-value gaps. Ids start with h-stars-.
+#
+# Measured for this file (Gaia TAP https://gea.esac.esa.int/tap-server/tap, CDN
+# https://cdn.gea.esac.esa.int/Gaia/gdr4/, User-Agent "SETICommons-kit", 2026-12-07/08):
+#   - gaiadr4 has 120 tables. Not used by any earlier SETI Commons problem: nearest_stars_dynamics (1,077 rows = 359 stars x 3 solutions,
+#     max distance 29.07 pc; 718 with accel_tan, 546 with accel_spect, 375 with a Hipparcos-Gaia proper-motion
+#     anomaly; 271 with accel_tan_snr > 5, 82 with hg_pma_snr > 5), nss_non_linear_spectro (79,653 rows:
+#     TrendSB1 78,400, TrendSB1ScanAngleK1 1,213, TrendSB1ScanAngleK12 28, TrendSB2 12; degree_of_trend 1:
+#     36,784, 2: 24,723, 3: 14,780, 4: 3,366; 263 degree-1 trends at parallax > 10 mas), ap_chem (35,825,564
+#     rows; non-null ndfe_gspspec 62,609, cefe 264,369, smfe 43,929, zrfe 43,595, hffe 6,383) and
+#     science_alerts (10,856 rows, 10,852 distinct source_id).
+#   - Units from TAP_SCHEMA.columns: accel_spect and persp_accel_rv in m s^-1 yr^-1, accel_tan in mas yr^-2,
+#     jerk_tan in mas yr^-3, first_derivative_velocity in km s^-1 d^-1.
+#   - 180,855 reliable stars (parallax > 10 mas, unreliable_astrometry = 'false') have G < 16, the limit of
+#     the bulk "Golden sample" of epoch astrometry (3.6 TB; full product 75 TB via DataLink or on request).
+#   - Bulk sizes (_catalogue_sizes.txt): ap_chem 1.6 GB, nss_non_linear_spectro 66 MB,
+#     nearest_stars_dynamics 666 kB, science_alerts 224 kB, epoch_astrometry_golden_sample 3.6 TB.
+#   - Elsewhere: HARPS RVBank v1 VizieR J/A+A/636/A74 (2,912 stars, 212,562 RVs) and v2 J/A+A/683/A125
+#     answer on the CfA VizieR mirror; OGLE OCVS phot.tar.gz sizes (LMC Cepheids 23.7 MB, LMC RR Lyrae
+#     197 MB, bulge RR Lyrae 676 MB, SMC Cepheids 17.9 MB, disk Cepheids 2.7 MB); MAST lists 53 calibrated
+#     Kepler FFI files under https://archive.stsci.edu/missions/kepler/ffi/; SDSS Stripe 82 LMCC slim table
+#     V/141/lmcc has 3,700,548 rows on the CfA mirror.
+#   - Not reachable from the drafting network: gsaweb.ast.cam.ac.uk (Gaia alerts index), the HARPS RVBank
+#     page at MPIA (HTTP 404), the Gaia DataLink server (HTTP 503 on 2026-12-06/07, see datasets.yaml).
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, pipeline, calibration, scan-law, cross-match or blending origin shown;
+#   2. astrophysical - explained by a known natural source or process within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with the
+#                      observation that would decide it, and nothing more is claimed.
+#
+# DR4 sample quality: any Gaia DR4 star sample below keeps only unreliable_astrometry = 'false' and reports
+# its size after that cut.
+
+papers:
+
+- id: brandt2021hipparcos
+  title: "The Hipparcos-Gaia Catalog of Accelerations: Gaia EDR3 Edition"
+  authors: ["Brandt, T. D."]
+  year: 2021
+  venue: "ApJS 254, 42"
+  doi: "10.3847/1538-4365/abf93c"
+  arxiv: "2105.11662"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Cross-calibrates Hipparcos and Gaia EDR3 astrometry for about 115,000 stars and gives three proper motions per star (Hipparcos, Gaia, and the long-baseline position difference), so that the change of proper motion over about 25 years can be measured. It is the standard input for detecting accelerations from unseen companions."
+  key_claims:
+    - text: "Proper-motion anomalies are calibrated for 115,346 stars common to Hipparcos and Gaia EDR3, with error inflation factors fitted against the data."
+      type: methodological
+  gaps: "Built for companion detection; no use for stellar-thrust limits until SETI Commons' cg-hgca-stellar-thrust-25yr-baseline. Gaia DR4 publishes its own Hipparcos-Gaia anomalies only for the nearest stars (nearest_stars_dynamics)."
+  verified: "arxiv (export.arxiv.org API 2026-12-08) and doi (Crossref: ApJS 254, 42, 2021)"
+
+- id: trifonov2020public
+  title: "Public HARPS radial velocity database corrected for systematic errors"
+  authors: ["Trifonov, T.", "Tal-Or, L.", "Zechmeister, M.", "et al."]
+  year: 2020
+  venue: "A&A 636, A74"
+  doi: "10.1051/0004-6361/201936686"
+  arxiv: "2001.05942"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Re-derives radial velocities from all public HARPS spectra with one pipeline and corrects small nightly zero-point and intra-night systematics, giving a homogeneous RV database for thousands of stars, published through VizieR and the authors' web page."
+  key_claims:
+    - text: "The VizieR release (J/A+A/636/A74) holds 212,562 corrected RVs of 2,912 stars."
+      type: empirical
+  gaps: "Long-term linear RV trends are used to find companions; nobody has asked which trends need no companion at all."
+  verified: "arxiv (API 2026-12-08), doi (Crossref), VizieR CfA mirror row count 2026-12-08"
+
+- id: perdelwitz2024analysis
+  title: "Analysis of the public HARPS/ESO spectroscopic archive: Ca II H&K time series for the HARPS radial velocity database"
+  authors: ["Perdelwitz, V.", "Trifonov, T.", "Teklu, J. T.", "et al."]
+  year: 2024
+  venue: "A&A 683, A125"
+  doi: "10.1051/0004-6361/202348263"
+  arxiv: "2311.12438"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Second release of the HARPS RV database: it extends the sample to targets with a single usable spectrum and adds Ca II H&K activity indices measured on the same spectra, so RV changes can be checked against magnetic activity star by star."
+  key_claims:
+    - text: "The release contains 252,615 RVs of 5,239 stars from all HARPS spectra taken before January 2022, with R'HK values for 195,387 of them."
+      type: empirical
+  gaps: "Activity indicators make it possible to separate activity-driven RV drifts from real accelerations over almost two decades, but no acceleration census has used them."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: A&A 683, A125, 2024)"
+
+- id: montet2017long
+  title: "Long-term Photometric Variability in Kepler Full-frame Images: Magnetic Cycles of Sun-like Stars"
+  authors: ["Montet, B. T.", "Tovar, G.", "Foreman-Mackey, D."]
+  year: 2017
+  venue: "ApJ 851, 116"
+  doi: "10.3847/1538-4357/aa9e00"
+  arxiv: "1705.07928"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Builds the open-source f3 photometry for the roughly monthly Kepler full-frame images, which keep the slow trends the Kepler pipeline removes, and measures four-year brightness changes of about 4,000 Sun-like stars with known rotation periods; about a tenth vary on long timescales, consistent with magnetic cycles."
+  key_claims:
+    - text: "About 10% of roughly 4,000 Sun-like Kepler stars show long-term (years) photometric variability in the full-frame images."
+      type: empirical
+  gaps: "Only stars with rotation periods were analysed, and only for activity. The same method has not been run on all Kepler stars to bound secular fading of the kind seen in KIC 8462852."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: ApJ 851, 116, 2017)"
+
+- id: gentilefusillo2021catalogue
+  title: "A catalogue of white dwarfs in Gaia EDR3"
+  authors: ["Gentile Fusillo, N. P.", "Tremblay, P.-E.", "Cukanovaite, E.", "et al."]
+  year: 2021
+  venue: "MNRAS 508, 3877"
+  doi: "10.1093/mnras/stab2672"
+  arxiv: "2106.07669"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Selects white-dwarf candidates from Gaia EDR3 by position in the colour-magnitude diagram and assigns each a probability of being a white dwarf, with atmospheric parameters for the high-probability set."
+  key_claims:
+    - text: "About 1.3 million sources received a white-dwarf probability; about 359,000 are high-confidence candidates with 8 < G < 21."
+      type: empirical
+  gaps: "No technosignature search has used the full catalogue."
+  verified: "arxiv abstract page read 2026-12-08; doi (Crossref: MNRAS 508, 3877-3896, 2021)"
+
+- id: robert2024frequency
+  title: "The frequency of transiting planetary systems around polluted white dwarfs"
+  authors: ["Robert, A.", "Farihi, J.", "Van Eylen, V.", "et al."]
+  year: 2024
+  venue: "MNRAS 533, 1756"
+  doi: "10.1093/mnras/stae1859"
+  arxiv: "2407.21743"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Searches TESS light curves of 313 metal-polluted white dwarfs, plus high-speed ground photometry of a subset, for transits from planets and debris with injection-recovery tests. It recovers known debris transiters and finds no new ones."
+  key_claims:
+    - text: "About 0.8 (+0.6/-0.4) per cent of polluted white dwarfs show transits detectable in TESS, for periods of 1 h to 27 d."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "600-1000 (TESS band)"
+    n_targets: 313
+    target_type: "metal-polluted white dwarfs"
+    signal_type: "transits and irregular debris dips"
+    sensitivity: "injection-recovery over dwarf-planet to Saturn sizes, periods 1 h to 27 d"
+    instrument: "TESS; ULTRACAM and ULTRASPEC"
+    data_public: yes
+    code_url: null
+  gaps: "Only polluted white dwarfs (about 20% of known ones) and only natural bodies; no test for non-spherical, flat-bottomed or strictly periodic occulters, and no search of the other ~359,000 Gaia white dwarfs."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: MNRAS 533, 1756-1765, 2024)"
+
+- id: elbadry2021million
+  title: "A million binaries from Gaia eDR3: sample selection and validation of Gaia parallax uncertainties"
+  authors: ["El-Badry, K.", "Rix, H.-W.", "Heintz, T. M."]
+  year: 2021
+  venue: "MNRAS 506, 2269"
+  doi: "10.1093/mnras/stab323"
+  arxiv: "2101.05282"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Builds a catalogue of spatially resolved, co-moving wide binaries within about 1 kpc with an empirical estimate of the chance-alignment probability for each pair, and uses it to test Gaia parallax uncertainties."
+  key_claims:
+    - text: "About 1.3 million pairs have more than 90% probability of being bound (1.1 million above 99%), with projected separations from a few au to 1 pc."
+      type: empirical
+  gaps: "Pairs whose components move apart faster than gravity allows, or twins that evolved differently, have not been examined as technosignatures."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: MNRAS 506, 2269-2295, 2021); Zenodo record 4435257 from web search"
+
+- id: hodgkin2021gaia
+  title: "Gaia Early Data Release 3: Gaia photometric science alerts"
+  authors: ["Hodgkin, S. T.", "Harrison, D. L.", "Breedt, E.", "et al."]
+  year: 2021
+  venue: "A&A 652, A76"
+  doi: "10.1051/0004-6361/202140735"
+  arxiv: "2106.01394"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes the Gaia Science Alerts system, which compares each new Gaia transit with a source's history and publishes significant brightenings and fadings within days, and characterises its contamination and completeness."
+  key_claims:
+    - text: "Per-transit alert photometry is precise to about 1% at G = 13 and 3% at G = 19, with very few false alerts."
+      type: methodological
+  gaps: "Fading alerts on ordinary main-sequence field stars have never been examined for grey dimming."
+  verified: "arxiv (API 2026-12-08: journal ref A&A 652, A76), doi (Crossref)"
+
+- id: verberne2024improved
+  title: "Improved constraints on Galactic Centre ejection of hypervelocity stars based on novel search method"
+  authors: ["Verberne, S.", "Rossi, E. M.", "Koposov, S. E.", "et al."]
+  year: 2024
+  venue: "MNRAS 533, 2747"
+  doi: "10.1093/mnras/stae1888"
+  arxiv: "2406.14134"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Selects hypervelocity-star candidates in Gaia DR3 by requiring a trajectory consistent with ejection from the Galactic Centre, follows up 196 of 600 candidates spectroscopically, and finds no new hypervelocity star."
+  key_claims:
+    - text: "No new hypervelocity star among 196 followed-up candidates; 5-45 unbound hypervelocity stars are predicted in the full Gaia catalogue."
+      type: empirical
+  gaps: "Origin-agnostic fast stars (no Galactic Centre, LMC or cluster origin) are not targeted."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: MNRAS 533, 2747-2761, 2024)"
+
+- id: agazie2023nanograv
+  title: "The NANOGrav 15 yr Data Set: Observations and Timing of 68 Millisecond Pulsars"
+  authors: ["Agazie, G.", "Alam, M. F.", "Anumarlapudi, A.", "et al."]
+  year: 2023
+  venue: "ApJL 951, L9"
+  doi: "10.3847/2041-8213/acda9a"
+  arxiv: "2306.16217"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Presents 15 years of times of arrival and timing models for 68 millisecond pulsars from Arecibo, Green Bank and the VLA, the data set behind NANOGrav's gravitational-wave background evidence, released publicly on Zenodo."
+  key_claims:
+    - text: "Timing solutions and TOAs for 68 millisecond pulsars over up to 15 years are public."
+      type: empirical
+  gaps: "No technosignature analysis; an earlier SETI Commons review judged a residual search not to differ from the collaboration's noise modelling (seed/data_hunt.yaml)."
+  verified: "arxiv (API 2026-12-08), doi (Crossref: ApJL 951, L9, 2023)"
+
+- id: jacobsonbell2026nanograv
+  title: "The NANOGrav 15 yr and 20 yr Datasets: Timing Events and Pulse Shape Changes"
+  authors: ["Jacobson-Bell, B.", "Cordes, J. M.", "Chatterjee, S.", "et al."]
+  year: 2026
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2604.05453"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Searches pulse profiles of nine NANOGrav pulsars with principal component analysis for discrete timing events tied to pulse-shape changes, recovering known events in PSR J1713+0747 and J1643-1224 and finding slow, recurring shape changes."
+  key_claims:
+    - text: "Three known events in PSR J1713+0747 and one in PSR J1643-1224 are recovered; PSR B1937+21 shows an unexpected recurrence of a profile change after about 10 years."
+      type: empirical
+  gaps: "A natural-astrophysics catalogue of timing events for nine pulsars; it does not ask whether any event lacks a natural explanation."
+  verified: "arxiv (abstract page and API 2026-12-08)"
+
+- id: schaefer2016kic
+  title: "KIC 8462852 Faded at an Average Rate of 0.165+-0.013 Magnitudes Per Century From 1890 To 1989"
+  authors: ["Schaefer, B. E."]
+  year: 2016
+  venue: "ApJL 822, L34"
+  doi: "10.3847/2041-8205/822/2/L34"
+  arxiv: "1601.03256"
+  url: null
+  areas: [artifacts]
+  kind: detection-claim
+  summary: "Measures the century-long B-band light curve of KIC 8462852 on Harvard plates and reports a steady fading, which would add a slow component to the star's dips."
+  key_claims:
+    - text: "KIC 8462852 faded by 0.165 +- 0.013 mag per century between 1890 and 1989 in DASCH photometry."
+      type: detection-claim
+  gaps: "One star; the result depends on how plate-series systematics are removed (see hippke2016statistical)."
+  verified: "arxiv (API 2026-12-08: DOI 10.3847/2041-8205/822/2/L34)"
+
+- id: hippke2016statistical
+  title: "A statistical analysis of the accuracy of the digitized magnitudes of photometric plates on the time scale of decades with an application to the century-long light curve of KIC 8462852"
+  authors: ["Hippke, M.", "Angerhausen, D.", "Lund, M. B.", "et al."]
+  year: 2016
+  venue: "ApJ 825, 73"
+  doi: "10.3847/0004-637X/825/1/73"
+  arxiv: "1601.07314"
+  url: null
+  areas: [methods]
+  kind: method
+  summary: "Tests the long-term accuracy of DASCH plate photometry with comparison stars and argues that trends of the size reported for KIC 8462852 are common among other stars and can come from plate-series systematics."
+  key_claims:
+    - text: "Century-scale trends of about 0.1 mag in DASCH light curves are not reliable evidence of real fading without a careful comparison-star analysis."
+      type: methodological
+  relations:
+    - target: schaefer2016kic
+      type: critiques
+  gaps: "No population-level, comparison-star-calibrated limit on century fading of nearby Sun-like stars exists."
+  verified: "arxiv (API 2026-12-08: DOI 10.3847/0004-637X/825/1/73)"
+
+problems:
+
+# ---------------------------------------------------------------------------
+# Stellar thrust: the nearest stars, Gaia RV trends, HARPS, epoch astrometry, wide binaries
+# ---------------------------------------------------------------------------
+
+- id: h-stars-nearest-3d-acceleration-census
+  title: "Search for stellar engines among the 359 nearest stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Gaia DR4 publishes a curated table of the stars within 29 pc, `gaiadr4.nearest_stars_dynamics`
+    (1,077 rows: a linear, an acceleration and a jerk solution for each of 359 stars), that no SETI Commons
+    problem has used. For each star it gives the tangential acceleration
+    and jerk from Gaia astrometry (`accel_tan`, `jerk_tan` in mas/yr^2 and mas/yr^3), the radial
+    acceleration from spectroscopic RV time series (`accel_spect`, m/s/yr), the perspective
+    acceleration (`persp_accel_rv`), the Hipparcos-Gaia proper-motion anomaly (`hg_pma_*`), the known
+    multiplicity, masses and spectral types. Build the three-dimensional acceleration of every star,
+    subtract what its known companions and planets explain, and list the stars where a significant
+    acceleration is left. Builds on `cg-hgca-stellar-thrust-25yr-baseline` and
+    `cg-gaia-dr4-jerk-free-accelerations`, which work on much larger samples at much higher thresholds.
+
+    **Why the nearest stars.** A thrust of 1e-9 m/s^2 moves a star about 50 light years in a million
+    years (d = a t^2 / 2), so engine-scale accelerations are of that order. Converting the table's
+    units: a_t [m/s/yr] = 4.74047 x accel_tan [mas/yr^2] x d [pc]. For Proxima Centauri the table
+    gives accel_tan = 0.0116 +- 0.0033 mas/yr^2, i.e. a tangential error of 0.02 m/s/yr = 6e-10 m/s^2,
+    and accel_spect = 0.28 +- 0.10 m/s/yr (3e-9 m/s^2). The only published stellar-engine search
+    ([[huang2026gaia]], arXiv:2608.16060, Gaia DR3) reached about 1.1e-5 m/s^2 at best. The nearest
+    stars therefore reach thresholds three to four orders of magnitude lower.
+
+    **Data.** Gaia TAP `https://gea.esac.esa.int/tap-server/tap`, table
+    `gaiadr4.nearest_stars_dynamics` (666 kB in bulk). Measured 2026-12-07: 1,077 rows (359 stars, three solutions each), maximum
+    distance 29.07 pc; counted over rows, 718 have accel_tan, 546 accel_spect, 375 a Hipparcos-Gaia anomaly; 271 have
+    accel_tan_snr > 5 and 82 hg_pma_snr > 5; multiplicity 1 for 603 rows, 2 for 306, 3-5 for 168.
+    Known companions and planets: the table's own multiplicity and `sys` columns, the NASA Exoplanet
+    Archive (`pscomppars`), the Washington Double Star catalogue on the CfA VizieR mirror (B/wds), and
+    Gaia DR4 `nss_two_body_orbit`, `nss_acceleration_astro` and `nss_resolved_pair`.
+
+    **Volume and compute.** Under 50 MB of downloads and minutes of CPU: one session.
+
+    **Test (pre-register).**
+    1. Fix the significance threshold (5 sigma on the acceleration vector after subtracting the
+       perspective term) and the list of companion sources before looking at residuals.
+    2. For each star with a significant acceleration, compute the acceleration that every known bound
+       companion exerts (projected separation, masses; for unknown orbits, the allowed range over
+       orientations) and the RV trend of every known planet. Keep stars whose acceleration lies outside
+       the allowed range.
+    3. For each survivor, compute the minimum mass of an unseen companion that could explain it at
+       each separation (m >= a r^2 / G with r at least the projected separation implied by the jerk
+       limit) and compare with what Gaia DR4 (resolved pairs, RUWE, photometry) and published imaging
+       exclude. Natural endpoint: a brown dwarf, white dwarf or planet allowed by the data.
+    4. Report every survivor, and for the rest the upper limit on unexplained acceleration per star.
+
+    **False positives.** Activity cycles shift the measured RVs by m/s over a decade (convective
+    blueshift), enough to fake accel_spect at the 0.1 m/s/yr level; check against activity indices.
+    Unresolved companions with periods much longer than the baseline; wrong distances or masses;
+    differences in the RV zero points of the spectrographs combined in rv_spect. Galactic tidal
+    accelerations are below 1e-12 m/s^2 at these distances and can be ignored.
+
+    **What a detection looks like.** A single nearby star with a 5-sigma acceleration, constant
+    between the Hipparcos-Gaia chord and the DR4 instantaneous value, for which every companion able to
+    produce it is excluded by imaging and Gaia: reported as "unexplained after checks" with a request
+    for high-contrast imaging and precise RVs. **What a null buys:** the first per-star limit on
+    unexplained acceleration for every star within 29 pc, at 1e-9 to 1e-8 m/s^2 for the best-measured
+    stars, a thousand times below the DR3 search.
+  background: |
+    Stellar engines ([[forgan2013possibility]], [[caplan2019stellar]]) would push their star with a
+    nearly constant force. [[huang2026gaia]] searched Gaia DR3 acceleration solutions within 200 pc;
+    SETI Commons' cg-hgca-stellar-thrust-25yr-baseline and cg-gaia-dr4-jerk-free-accelerations extend that
+    to 25-year and 66-month baselines. None uses the radial component, and none uses the DR4 table
+    that already combines astrometric, spectroscopic and Hipparcos-Gaia accelerations for the nearest
+    stars, where the thresholds are lowest. [[brandt2021hipparcos]] describes the Hipparcos-Gaia method.
+  acceptance_criteria:
+    - "The full table is retrieved and the row counts (1,077 rows, 359 stars; accel_tan, accel_spect and hg_pma coverage) are reproduced or corrected."
+    - "The threshold and companion sources are fixed in a timestamped note before residuals are computed."
+    - "Every star with a significant acceleration is listed with the companions considered and the verdict (explained, unseen companion allowed, unexplained)."
+    - "Per-star upper limits on unexplained acceleration are published in m/s^2 for all 359 stars."
+  deliverables:
+    - "Notebook from the TAP query to the per-star 3-D acceleration table"
+    - "Table of survivors with minimum unseen-companion masses and the data that exclude them"
+    - "Per-star limit table (CSV) and one figure: limit against distance"
+  references: [huang2026gaia, forgan2013possibility, caplan2019stellar, brandt2021hipparcos]
+  data_resources:
+    - name: "Gaia DR4 TAP (gaiadr4.nearest_stars_dynamics)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "NASA Exoplanet Archive TAP"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+    - name: "Washington Double Star catalogue (VizieR B/wds, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=B/wds"
+  tags: [hunt-stars, first-light, stellar-thrust, gaia-dr4, astrometry, radial-velocity, nearby-stars, open-data, speed-fast]
+
+- id: h-stars-gaia-rv-trend-thrust
+  title: "Search for stars being pushed toward or away from us in 36,784 Gaia velocity trends"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Gaia DR4 fits spectroscopic RV time series that are not constant but show no orbit with
+    polynomial trends: `gaiadr4.nss_non_linear_spectro` holds 79,653 such solutions, 36,784 of them a
+    pure linear trend (degree_of_trend = 1, column first_derivative_velocity in km/s/d). A steady push
+    along the line of sight gives exactly that: a constant RV slope with no curvature. A companion
+    gives it only if its period is much longer than the 66-month baseline, which forces it to be far
+    away and therefore massive. Find the linear trends that no allowed companion can produce, and
+    combine them with Gaia's tangential accelerations into full 3-D accelerations. Builds on
+    `cg-gaia-dr4-jerk-free-accelerations` (tangential component, same release) and
+    `cg2-vizier-rv-line-of-sight-thrust` (line of sight over 15-35 years at km/s precision); the
+    nearby-star version is `h-stars-nearest-3d-acceleration-census`.
+
+    **Prior searches.** Stellar-engine searches so far are tangential only ([[huang2026gaia]]); RV
+    trend catalogues are used to find companions, not to ask which trends need none. No problem in the
+    seed uses `nss_non_linear_spectro` (grep, 2026-12-08).
+
+    **Data.** Gaia TAP, `gaiadr4.nss_non_linear_spectro` (66 MB in bulk; solution_type TrendSB1
+    78,400, TrendSB1ScanAngleK1 1,213, TrendSB1ScanAngleK12 28, TrendSB2 12; degree 1: 36,784, degree 2:
+    24,723, degree 3: 14,780, degree 4: 3,366, measured 2026-12-07). Join to `gaia_source`
+    (parallax, RUWE, photometry), `nss_acceleration_astro` (tangential accelerations),
+    `vari_rad_vel_statistics` (RV scatter, number of epochs) and `nss_resolved_pair`. 263 degree-1
+    trends lie within 100 pc (parallax > 10 mas).
+
+    **Volume and compute.** Under 1 GB and a few CPU-hours: TAP joins in sky or source_id ranges,
+    then per-star arithmetic.
+
+    **Test (pre-register).**
+    1. Sample: degree-1 TrendSB1 solutions with unreliable_astrometry = 'false', parallax_over_error
+       > 5, significance (efficiency) above a pre-registered value. Record the sample size.
+    2. Slope: a_r = first_derivative_velocity converted to m/s^2, minus the perspective term
+       v_t^2 / d. Curvature bound: from the absence of a significant second derivative (fit degree 2
+       yourself from the RV statistics if needed, or use the pipeline's model choice), derive the
+       minimum orbital period P_min of a companion consistent with no curvature over the baseline.
+    3. Minimum companion: a companion at separation r (from P_min and Kepler's law) must have mass
+       m >= a r^2 / G. Ask whether such a companion is excluded: Gaia resolved pairs and RUWE, absence
+       of a tangential acceleration of the size the geometry would require (random orientation gives
+       a tangential component below epsilon times the radial one with probability of order
+       epsilon^2 / 2), absence of a second spectrum (TrendSB2 rows go to a control list), and
+       photometric excess for luminous companions.
+    4. Survivors are listed with the probability, under isotropic companion orientations, of seeing
+       their tangential/radial ratio; the population result is compared with that expectation.
+    5. Limit: for N stars and zero survivors, the fraction of stars with line-of-sight thrust above
+       the per-star slope threshold is below 3/N (95%), stated as a function of a.
+
+    **False positives.** Pipeline RV zero-point drifts with time or magnitude (check the trend
+    distribution of constant standard stars and of stars with many RVS transits); scan-angle-dependent
+    RV errors (the ScanAngle solution types exist for this); blended spectra; long-period giant
+    companions; pulsating giants with slow cycles.
+
+    **What a detection looks like / what a null buys.** A candidate is a star with a clean linear RV
+    slope, no curvature, no tangential counterpart and every companion able to cause it excluded,
+    followed up with precise RVs. A null gives the first line-of-sight thrust limit from Gaia, at
+    about 1e-6 to 1e-5 m/s^2 per star (to be measured), the radial complement of the DR3 tangential
+    limits.
+  background: |
+    Thrust searches see only two of three velocity components unless radial velocities are used.
+    Gaia DR4 is the first release with RV trend solutions for tens of thousands of stars, measured
+    with the same instrument over 66 months, and the matching tangential accelerations for the same
+    stars. [[forgan2013possibility]] and [[huang2026gaia]] motivate the search.
+  acceptance_criteria:
+    - "The sample definition and the curvature and companion-exclusion rules are pre-registered with timestamps."
+    - "The row counts by solution type and degree are reproduced or corrected."
+    - "Every survivor is listed with its slope, curvature bound, minimum companion mass and the data that exclude it."
+    - "A per-star slope limit table and the population limit 3/N are published, with N from the run."
+  deliverables:
+    - "Notebook from TAP queries to the survivor list"
+    - "Per-star table: a_r, perspective term, P_min, minimum companion mass, exclusion flags"
+    - "Comparison figure: radial against tangential acceleration with the isotropic-companion expectation"
+  references: [huang2026gaia, forgan2013possibility]
+  data_resources:
+    - name: "Gaia DR4 TAP (gaiadr4.nss_non_linear_spectro, nss_acceleration_astro, gaia_source)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Gaia DR4 documentation"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+  tags: [hunt-stars, stellar-thrust, gaia-dr4, radial-velocity, nss, open-data, speed-fast]
+
+- id: h-stars-harps-rvbank-precision-thrust
+  title: "Search for stellar engines in 18 years of HARPS velocities of 5,239 stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The HARPS radial-velocity database ([[trifonov2020public]], v2 [[perdelwitz2024analysis]]) holds
+    252,615 corrected RVs of 5,239 stars from all HARPS spectra taken before January 2022, with Ca II
+    H&K activity indices for most. At about 1 m/s per point over up to 18 years, a linear RV slope is
+    measurable to roughly 0.05 m/s/yr, i.e. 1.6e-9 m/s^2: engine-scale thrust. Find the stars whose RVs
+    carry a significant constant slope with no curvature after known planets, activity and the
+    perspective term are removed, and test whether any companion that could cause it is allowed.
+    Builds on `h-stars-gaia-rv-trend-thrust` (same test at Gaia precision) and
+    `cg-hgca-stellar-thrust-25yr-baseline` (tangential component for the same bright stars).
+
+    **Prior searches.** Long RV trends are routinely used to infer companions; no study has asked
+    which trends no companion can produce, and no line-of-sight thrust limit exists below the km/s
+    level of `cg2-vizier-rv-line-of-sight-thrust`.
+
+    **Data.** HARPS RVBank v1 on VizieR J/A+A/636/A74 (2,912 stars, 212,562 RVs; answered on the CfA
+    mirror https://vizier.cfa.harvard.edu on 2026-12-08) and v2 J/A+A/683/A125 (listed on the same
+    mirror; v2 counts from the paper). The authors' page (https://www2.mpia-hd.mpg.de/homes/trifonov/HARPS_RVBank.html)
+    returned HTTP 404 on 2026-12-08; the v2 paper names the Exo-Striker repository
+    (https://github.com/3fon3fonov/exostriker) as another access route (not checked). Known planets:
+    NASA Exoplanet Archive `pscomppars`. Tangential accelerations: HGCA (VizieR J/ApJS/254/42,
+    [[brandt2021hipparcos]]) and Gaia DR4 `nss_acceleration_astro`. Distances and proper motions:
+    Gaia DR4 `gaia_source`.
+
+    **Volume and compute.** About 30 MB of tables; CPU-minutes per star for Keplerian plus trend
+    fits, about 50 CPU-hours for the whole sample.
+
+    **Test (pre-register).**
+    1. Sample: stars with at least 20 RVs spanning at least 8 years. Record N.
+    2. Model per star: offset for each instrument epoch (HARPS changed fibres in 2015 and the database
+       corrects the jump; keep a free pre/post-2015 offset anyway, since an offset mimics a trend),
+       known planets with archive periods (free amplitudes and phases), a linear term, a quadratic
+       term, and a linear dependence on R'HK. Model choice by BIC fixed in advance.
+    3. Subtract the perspective acceleration v_t^2 / d from Gaia DR4.
+    4. For each star with a significant linear term and no significant quadratic term: compute P_min
+       from the curvature bound, the minimum companion mass at the implied separation, and check it
+       against the HGCA tangential acceleration (a companion pulling along the line of sight is
+       rare), Gaia DR4 RUWE and resolved pairs, and published imaging.
+    5. Limit: fraction of stars with unexplained line-of-sight acceleration above a, as a function
+       of a, and the per-star thresholds.
+
+    **False positives.** Activity cycles (RV changes correlated with R'HK over years), the 2015 fibre
+    change, template or telluric changes, long-period planets and brown dwarfs not yet in the archive,
+    gravitational redshift changes (negligible), wrong Gaia distances for the perspective term.
+
+    **What a detection looks like / what a null buys.** A candidate is a quiet star with a clean
+    constant slope, no curvature, no tangential acceleration in HGCA and no allowed companion; the
+    request is continued RV monitoring (any curvature would reveal a companion). A null gives the
+    deepest line-of-sight thrust limits so far, near 1e-9 m/s^2 for the best-observed stars.
+  background: |
+    Stellar engines would accelerate their star steadily for longer than any survey has lasted
+    ([[forgan2013possibility]]). The HARPS database has been homogenised and corrected for nightly
+    systematics, and its activity indices allow activity-induced drifts to be modelled, which makes it
+    the best public sample for this test.
+  acceptance_criteria:
+    - "The fitting model, sample cuts and model-choice rule are pre-registered before any star's trend is inspected."
+    - "Per-star slopes, curvature bounds and the effect of the free 2015 offset are tabulated for the whole sample."
+    - "Every significant trend without curvature is classified with the companion-exclusion evidence."
+    - "Per-star and population limits are reported in m/s^2."
+  deliverables:
+    - "Notebook from the VizieR tables to the per-star fits"
+    - "Table of slopes, curvature bounds, perspective terms, HGCA tangential accelerations and verdicts"
+    - "Limit figure: unexplained-acceleration threshold against number of RVs and baseline"
+  references: [trifonov2020public, perdelwitz2024analysis, brandt2021hipparcos, forgan2013possibility, huang2026gaia]
+  data_resources:
+    - name: "HARPS RVBank v1 (VizieR J/A+A/636/A74, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2bA/636/A74"
+    - name: "HARPS RVBank v2 (VizieR J/A+A/683/A125, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2bA/683/A125"
+    - name: "HGCA EDR3 (VizieR J/ApJS/254/42)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/254/42"
+  tags: [hunt-stars, stellar-thrust, radial-velocity, harps, hgca, nearby-stars, open-data, speed-medium]
+
+- id: h-stars-gaia-epoch-astrometry-velocity-kinks
+  title: "Search for stars that suddenly changed course among 180,855 nearby stars in Gaia"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    An impulsive change of a star's velocity (a manoeuvre, or a thrust switched on or off) bends its
+    path on the sky: the proper motion before and after differ, with no curvature on either side.
+    Every Gaia catalogue so far fits smooth models (5 parameters, accelerations, orbits); none tests a
+    broken line. Gaia DR4 publishes per-transit astrometry, and its bright "Golden sample" (G < 16) is
+    in bulk. Fit each reliable star within 100 pc with a broken-line model and find the stars that
+    prefer it over every smooth and orbital model. This is the tangential counterpart of
+    `cg2-apogee-lamost-persistent-rv-steps`; builds on `cg-gaia-dr4-jerk-free-accelerations` (smooth
+    accelerations, same stars).
+
+    **Scale.** A velocity change dv at distance d changes the proper motion by
+    dmu [mas/yr] = 210.9 x dv [km/s] / d [pc]. For dv = 100 m/s at 50 pc this is 0.42 mas/yr; over
+    the 66 months of DR4 the two halves of the path differ by about 1 mas, many times the per-transit
+    along-scan error of bright stars (estimate; measure it on the test shard).
+
+    **Data.** Gaia DR4 `epoch_astrometry`: 75 TB in full (DataLink, ESA Datalabs, or SFTP on request to
+    the Gaia Helpdesk); the Golden sample `Gaia/gdr4/Golden_sample/EpochAstrometryGoldenSample/` on
+    https://cdn.gea.esac.esa.int/ holds all sources with G < 16 (3.6 TB, listed with _MD5SUM.txt and
+    _data_file_sizes.txt, 2026-12-07). Sample: `gaia_source` with parallax > 10 mas,
+    unreliable_astrometry = 'false' and phot_g_mean_mag < 16: 180,855 stars (TAP count 2026-12-07).
+    Controls: `nss_two_body_orbit`, `nss_acceleration_astro`, `nss_vim_fl`, `vari_summary`.
+
+    **Volume and compute.** If the Golden-sample files are ordered by sky region and source_id like
+    the epoch photometry files (check first), HTTP range reads of only the sample's rows, as in
+    `searches/gaia-dr4-grey-dips/dr4data.py`, cut the 3.6 TB to a fraction set by the sample's share of
+    G < 16 sources (measure on one file). Per star: a few hundred transits x 9 CCDs, model fits in
+    milliseconds; about 10-50 CPU-hours for the sample. Shard: one bulk file.
+
+    **Test (pre-register).**
+    1. Models per star, fitted to the along-scan CCD positions with the scan geometry given in the
+       product: (a) 5-parameter; (b) 7- and 9-parameter acceleration/jerk; (c) a Keplerian orbit
+       (grid in period); (d) broken line: 5 parameters plus a velocity change (dmu_ra, dmu_dec) at a
+       break time t_b scanned over the baseline with at least 15% of transits on each side.
+    2. Statistic: BIC of (d) against the best of (a)-(c); threshold set by running the same fits on
+       time-scrambled residuals of the same stars (false-alarm rate below 1 per sample).
+    3. Survivors: stars where (d) wins and the break is sharp, i.e. a smooth acceleration over
+       a fraction of the baseline is excluded.
+    4. Limit: for each star, the smallest dv detectable at each t_b (injection of broken lines into
+       real epoch data); population limit on impulsive velocity changes per star per year above dv.
+
+    **False positives.** Eccentric binaries near periastron (an orbit can look like a kink; the
+    orbital model must be tried with high eccentricity), variability-induced movers (the photocentre
+    jumps with brightness; check vari_summary and nss_vim_fl), close neighbours entering the window at
+    some scan angles, scan-angle-dependent calibration errors (stars on the same scans share them:
+    compare with neighbours observed at the same times), and attitude or calibration jumps at known
+    dates (decontamination and refocusing events), which hit many stars at once.
+
+    **What a detection looks like / what a null buys.** A candidate is an isolated star whose path
+    bends once, with no orbit, VIM or neighbour explaining it and no other star bending at the same
+    epoch; follow-up is precise astrometry and RVs, which would show a new constant velocity. A null
+    gives the first limit on impulsive velocity changes of nearby stars, at tens to hundreds of m/s.
+  background: |
+    Thrust searches look for steady accelerations ([[huang2026gaia]]; cg-hgca-stellar-thrust-25yr-baseline;
+    cg-gaia-dr4-jerk-free-accelerations). A discrete manoeuvre leaves a different trace: two straight
+    segments. Gaia DR4 is the first release with public per-transit astrometry, so this test was not
+    possible before December 2026.
+  acceptance_criteria:
+    - "The model set, break-time grid, BIC threshold and scrambling procedure are pre-registered before real fits are inspected."
+    - "The Golden-sample file layout is documented and the per-star download volume is measured on one file."
+    - "Injection-recovery gives the detectable dv as a function of magnitude, distance and break time."
+    - "Every survivor is listed with all model fits, residual plots and the check against same-epoch jumps in other stars."
+  deliverables:
+    - "Shard script: one Golden-sample file in, per-star model comparison out (Parquet)"
+    - "Injection-recovery table and figure"
+    - "Survivor list with evidence-ladder class; per-star dv limit table"
+  references: [huang2026gaia, forgan2013possibility]
+  data_resources:
+    - name: "Gaia DR4 bulk Golden sample (epoch astrometry, G < 16)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Golden_sample/EpochAstrometryGoldenSample/"
+    - name: "Gaia DR4 documentation"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+  tags: [hunt-stars, stellar-thrust, gaia-dr4, epoch-astrometry, change-point, open-data, speed-slow]
+
+- id: h-stars-wide-binary-escape-and-twins
+  title: "Search for stellar engines and star lifting in a million wide binary pairs"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A wide binary is a natural control experiment: two stars born together, at the same distance,
+    with the same composition and age. Two kinds of engineering would break the symmetry. (A) A
+    stellar engine acting on one star for millions of years changes its velocity until the pair is
+    unbound: the components then separate faster than their mutual escape speed. (B) Star lifting
+    (removing mass to extend a star's life, [[scoggins2023lazarus]]) or deliberate rejuvenation
+    ([[beech1990blue]]) puts one component where its twin, of equal initial mass, cannot be. Test both
+    in the [[elbadry2021million]] catalogue with Gaia DR4 astrometry and photometry. Builds on
+    `cg-gaia-dr4-jerk-free-accelerations` (same DR4 kinematics) and
+    `core-tool-gaia-dr4-reliable-star-crossmatch` (DR3-to-DR4 matching through dr3_neighbourhood).
+
+    **Data.** Wide-binary catalogue, Zenodo record 4435257 (all_columns_catalog.fits.gz, 1,817,594
+    rows; about 1.3 million pairs with chance-alignment probability below 10%, from the paper). Map
+    each component to DR4 with `gaiadr4.dr3_neighbourhood`, then take DR4 parallax, proper motion,
+    radial velocity, RUWE, photometry and `nss_*` flags from the Gaia TAP or bulk `gaia_source`.
+
+    **Volume and compute.** About 1 GB of catalogue plus a few GB of DR4 columns; CPU-minutes.
+
+    **Test A (pre-register): faster than escape.**
+    1. Pairs with both parallaxes over_error > 20, unreliable_astrometry = 'false', RUWE < 1.4 for
+       both, chance-alignment probability < 1%.
+    2. Projected velocity difference dv_perp from the proper-motion difference at the pair's
+       error-weighted distance (correct for projection effects across the separation).
+    3. Maximum for a bound pair: v_max = sqrt(2 G M_tot / s), s the projected separation, masses from
+       a pre-registered mass-luminosity relation. Survivors: dv_perp > v_max at 5 sigma, also where
+       both RVs exist and the 3-D difference can be formed.
+    4. Natural endpoints: unresolved inner binaries (photocentre motion adds to dv; check NSS
+       solutions, RUWE, RV scatter), chance alignments and flybys (estimate the rate with the
+       catalogue's shifted-position control), hierarchical triples.
+
+    **Test B (pre-register): twins out of step.**
+    1. Twins: |dG_abs| < 0.1 mag and both on the main sequence by a pre-registered cut.
+    2. For each twin pair, the colour-magnitude offset between components; survivors are pairs where
+       one component sits off the other's position by more than an unresolved companion,
+       photometric error or rotation and activity can explain, or where one is evolved and the
+       other is not at equal initial mass.
+    3. Natural endpoints: unresolved companions (the most common cause), blending, mergers in the
+       inner system, measurement artefacts near bright neighbours.
+
+    **What a detection looks like / what a null buys.** A candidate in A is a clean pair separating at
+    several times its escape speed with no hidden companion; in B, a twin pair in which one star is
+    displaced in a way only mass loss or mixing explains. Both go to RV and imaging follow-up. A null
+    gives the rate of unbound pairs per bound pair and the rate of discordant twins, i.e. upper limits
+    on engines acting on one component of a binary and on star lifting in wide binaries.
+  background: |
+    Wide-binary velocity differences are used to test gravity and to find triples; to our knowledge
+    (corpus and web search, 2026-12-08) neither they nor twin discordance have been read as
+    technosignatures. Star lifting was modelled by [[scoggins2023lazarus]]; [[beech1990blue]]
+    proposed that some blue stragglers could be engineered stars. [[lingam2020constraints]] bounded
+    fast engines with Gaia; this test reaches slow engines that act on one star of a pair.
+  acceptance_criteria:
+    - "Sample cuts, mass-luminosity relation, v_max definition and twin criteria are pre-registered."
+    - "The chance-alignment and flyby rate is estimated from the catalogue's shifted control sample, and the observed rate of unbound pairs is compared with it."
+    - "Every survivor of A and B is listed with RUWE, NSS flags, RV evidence and the natural explanation found, if any."
+    - "Rates and upper limits are reported per pair for both tests."
+  deliverables:
+    - "Notebook: catalogue to DR4 match, Test A and Test B"
+    - "Survivor tables for A and B with evidence-ladder classes"
+    - "Figure: dv_perp / v_max distribution against the control expectation"
+  references: [elbadry2021million, scoggins2023lazarus, beech1990blue, lingam2020constraints]
+  data_resources:
+    - name: "Wide binaries from Gaia eDR3 (Zenodo 4435257)"
+      url: "https://zenodo.org/records/4435257"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-stars, stellar-thrust, structure-anomalies, wide-binaries, gaia-dr4, star-lifting, open-data, speed-fast]
+
+# ---------------------------------------------------------------------------
+# Element salting: Gaia DR4 GSP-Spec
+# ---------------------------------------------------------------------------
+
+- id: h-stars-gaia-gspspec-lanthanide-salting
+  title: "Search for stars salted with nuclear waste among 35.8 million Gaia stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Dumping fission waste into a star would raise the surface abundance of fission products, above
+    all the lanthanides neodymium, cerium and samarium and the light fission peak around zirconium
+    ([[whitmire1980nuclear]]). Gaia DR4 measures these from RVS spectra for far more stars than any
+    ground survey: `gaiadr4.ap_chem` has 35,825,564 rows, with non-null [Nd/Fe] for 62,609 stars,
+    [Ce/Fe] 264,369, [Sm/Fe] 43,929, [Zr/Fe] 43,595 and [Hf/Fe] 6,383 (TAP counts 2026-12-07). Find the
+    stars whose lanthanide abundances lie far above their peers, check them in GALAH DR4 and APOGEE
+    DR17 where they overlap, and test the survivors against the s-process, r-process and fission
+    abundance patterns. Builds on `cg-apogee-galah-abundance-concordance-outliers` (the same idea in
+    two ground surveys); this adds a third, independent instrument and ten times more Ce
+    measurements than GALAH's dwarfs alone.
+
+    **Prior searches.** None in Gaia data. [[huang2026calibrated2]] tested polluted white dwarfs for a
+    processed (siderophile-rich) pattern; the APOGEE and GALAH problems in this hunt are open.
+
+    **Data.** Gaia TAP, `gaiadr4.ap_chem` (1.6 GB in bulk) with columns <el>fe_gspspec,
+    _lower/_upper, _ulim (upper-limit flag), _nlines, _linescatter, _calib, and _epoch_mean/_epoch_std
+    (per-epoch abundances, few rows: 28 stars for Nd, 91 for Ce), joined to `gaiadr4.gaia_source` and
+    the GSP-Spec stellar parameters. GALAH DR4 allstar
+    (https://cloud.datacentral.org.au/teamdata/GALAH/public/GALAH_DR4/catalogs/galah_dr4_allstar_240705.fits)
+    and APOGEE DR17 allStarLite (https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/allStarLite-dr17-synspec_rev1.fits),
+    as used in the concordance problem.
+
+    **Volume and compute.** About 2 GB in all; CPU-minutes. One session.
+
+    **Test (pre-register).**
+    1. Quality: use only values not flagged as upper limits, with nlines and line scatter inside
+       pre-registered limits; record the sample per element.
+    2. Peers: robust regression of [X/Fe] on Teff, log g, [M/H] and [alpha/Fe] per element; outliers
+       above +5 robust sigma.
+    3. Pattern test for every outlier with at least two of Nd, Ce, Sm, Zr measured: fit the observed
+       abundances with mixtures of solar s-process, r-process and a fission-yield template (thermal
+       U-235 cumulative yields), each with a free dilution; report the preferred pattern and Bayes
+       factor. With two to four elements the discrimination is weak: say so per star.
+    4. Concordance: outliers in the GALAH or APOGEE footprint must show the same excess there.
+    5. Limit: the fraction of stars carrying a lanthanide excess above a given dex, per element.
+
+    **False positives.** Barium, CH and CEMP-s stars from mass transfer (Ba and Sr also enhanced; a
+    white-dwarf companion often detectable), chemically peculiar Ap/Bp stars (hot, strong magnetic
+    fields; Teff cut), r-process-enhanced halo stars (Eu high where measured), line blends with CN in
+    cool giants, and the GSP-Spec flags themselves.
+
+    **What a detection looks like / what a null buys.** A candidate is a dwarf or giant with a large
+    Nd/Ce/Sm/Zr excess confirmed by a second survey, a pattern closer to fission than to s- or
+    r-process, and no mass-transfer companion; the request is a high-resolution spectrum to measure
+    many more fission products and, if possible, isotopes. A null gives the first per-element
+    upper limits on lanthanide salting in tens of thousands of stars.
+  background: |
+    Stellar salting with fission products was proposed by [[whitmire1980nuclear]] and discussed as a
+    technosignature in [[carrigan2012interstellar]] and [[haqqmisra2024challenge]]. The Gaia DR4
+    GSP-Spec chemistry table is new (2 December 2026) and unused by any search.
+  acceptance_criteria:
+    - "The element-by-element sample sizes after quality cuts are reported."
+    - "The peer model, outlier threshold and pattern templates are pre-registered with timestamps."
+    - "Every outlier is listed with its peer-model residual, pattern fit and cross-survey check."
+    - "Per-element upper limits on the fraction of salted stars are published."
+  deliverables:
+    - "Notebook from the TAP query to the outlier list (runs in one session)"
+    - "Outlier table with GALAH/APOGEE cross-check and pattern Bayes factors"
+    - "Template table (s, r, fission) used for the pattern test"
+  references: [whitmire1980nuclear, huang2026calibrated2, carrigan2012interstellar, haqqmisra2024challenge]
+  data_resources:
+    - name: "Gaia DR4 TAP (gaiadr4.ap_chem)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "GALAH DR4 catalogues"
+      url: "https://cloud.datacentral.org.au/teamdata/GALAH/public/GALAH_DR4/catalogs/"
+    - name: "APOGEE DR17 allStarLite"
+      url: "https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/allStarLite-dr17-synspec_rev1.fits"
+  tags: [hunt-stars, first-light, element-salting, gaia-dr4, gsp-spec, lanthanides, fission-products, open-data, speed-fast]
+
+# ---------------------------------------------------------------------------
+# Grey dips and fading: Gaia alerts, Gaia DR4 trends, Kepler FFIs, DASCH, Rubin
+# ---------------------------------------------------------------------------
+
+- id: h-stars-gaia-alert-grey-fades
+  title: "Search for megastructure shadows among 10,852 Gaia alerts"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Gaia's alert system flagged sources that brightened or faded significantly between transits
+    ([[hodgkin2021gaia]]). Most alerts are supernovae, young stars, microlensing events and cataclysmic
+    variables. A fading alert on an ordinary main-sequence field star whose BP and RP fluxes dropped
+    by the same fraction is exactly what an opaque occulter would trigger, and nobody has looked for
+    that class. Gaia DR4 links every alert inside the DR4 time range to a source and the triggering
+    transit: `gaiadr4.science_alerts` (10,856 rows, 10,852 distinct sources; columns name, source_id,
+    transit_id). Classify all of them and list the grey fades of main-sequence stars. Builds on
+    `r2-art-gaia-dr4-grey-dips` (the full search in the same epoch photometry); this is a quick pilot
+    on the events Gaia itself flagged, and its vetting results become test cases for that search.
+
+    **Data.** Gaia TAP `gaiadr4.science_alerts` joined to `gaia_source` (parallax, photometry, RUWE),
+    `vari_classifier_result` and `vari_summary`. Light curves: DataLink
+    (RETRIEVAL_TYPE=EPOCH_PHOTOMETRY, about 50 sources per anonymous call, so about 220 calls; HTTP 503
+    on 2026-12-06/07, check first) or the bulk epoch-photometry files by sky region and source_id
+    range, read with HTTP range requests as in `searches/gaia-dr4-grey-dips/dr4data.py`. The alert
+    index with published classifications (http://gsaweb.ast.cam.ac.uk/alerts) did not answer from
+    the drafting network on 2026-12-08; use it if it does.
+
+    **Volume and compute.** About 10,000 light curves of a few kB each via DataLink, or the rows of
+    those sources from the bulk files; CPU-minutes. One session if DataLink answers.
+
+    **Test (pre-register).**
+    1. Host class: main-sequence field star if parallax_over_error > 5, unreliable_astrometry =
+       'false', the absolute G and BP-RP lie within a pre-registered main-sequence band, and the star
+       is not a known YSO, CV, eclipsing binary or long-period variable (DR4 classifiers, SIMBAD
+       mirror). Count the rest by class and stop there.
+    2. For main-sequence hosts: at the triggering transit and neighbouring transits, measure the
+       fractional depth in BP and RP with errors; grey if the depths agree within 2 sigma and differ
+       from R_V = 3.1 dust (depth_BP about 1.4-1.7 times depth_RP depending on colour) at more than
+       3 sigma; otherwise chromatic or untestable.
+    3. Fold the full light curve to reject periodic eclipses; look for recurrence.
+    4. Report the grey-fade list and the counts of every other outcome.
+
+    **False positives.** Bright-neighbour contamination at some scan angles (check
+    ipd_frac_multi_peak and neighbours within 2 arcsec), BP/RP window truncation and blending,
+    eclipsing binaries with long periods (only one eclipse in the data), M-dwarf flares in reverse
+    (brightening alerts are not fades), unrecognised young stars (WISE colours are not used here as a
+    criterion, only as a flag).
+
+    **What a detection looks like / what a null buys.** A grey, non-repeating fade of a quiet
+    main-sequence star with a clean photometric environment goes to the vetting queue of
+    `r2-art-gaia-dr4-grey-dips` and to ZTF, ATLAS and TESS for the same dates. A null gives the
+    number of grey alert-level fades on field dwarfs over the DR4 period and calibrates the full
+    search's vetting rules on real events.
+  background: |
+    Grey dimming is the cleanest photometric test for large opaque occulters ([[arnold2005transit]],
+    [[wright2016ghat4]]); Boyajian's star showed chromatic dips ([[deeg2018non]]). Gaia alerts are
+    the only all-sky, multi-colour, decade-long alert stream with every trigger now tied to a DR4
+    source.
+  acceptance_criteria:
+    - "All 10,852 alert sources are classified into host classes with the counts published."
+    - "The main-sequence cut and the grey test are fixed before light curves are inspected."
+    - "Every grey fade is listed with BP/RP depths, environment flags and other-survey coverage of the same dates."
+  deliverables:
+    - "Notebook from the TAP join to the classified alert table"
+    - "Grey-fade candidate list (CSV) with plots"
+  references: [hodgkin2021gaia, arnold2005transit, wright2016ghat4, deeg2018non, boyajian2016planet]
+  data_resources:
+    - name: "Gaia DR4 TAP (gaiadr4.science_alerts)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Gaia DR4 bulk epoch photometry"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Photometry/EpochPhotometry/"
+    - name: "Gaia Science Alerts index (not reachable 2026-12-08)"
+      url: "http://gsaweb.ast.cam.ac.uk/alerts"
+  tags: [hunt-stars, first-light, grey-dips, gaia-dr4, alerts, open-data, speed-fast]
+
+- id: h-stars-gaia-dr4-grey-secular-trends
+  title: "Search for stars slowly dimmed by megastructures in 66 months of Gaia data"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A swarm or screen that grows slowly in front of a star makes it fade without changing its colour.
+    KIC 8462852 faded by about 0.3% per year in Kepler full-frame images ([[montet2016kic]]), and
+    no all-sky search with a colour test exists. Gaia DR4 measures G, BP and RP at every transit over
+    66 months with millimagnitude precision for bright stars. Fit a linear trend in each band for
+    every star in the shared sample and find the stars whose fractional fading rate is significant and
+    the same in BP and RP. Builds on `r2-art-gaia-dr4-grey-dips` and its running search
+    (`searches/gaia-dr4-grey-dips`, 33,470 bulk-file shards): this test reads the same files and can
+    run as an extra statistic in the same shard pass, at almost no extra download.
+
+    **Prior searches.** ASAS-SN slow-variability work finds trends larger than about 0.03 mag/yr in
+    V/g with no colour test (arXiv:2501.14058, arXiv:2507.07174); `cg-asassn-brightness-steps` looks
+    for steps; `art-secular-dimming-energy-balance` combines ZTF fading with WISE. [[montet2017long]]
+    measured four-year trends of about 4,000 Kepler stars in one band. Nothing combines Gaia's
+    precision with a colour test.
+
+    **Data.** Bulk epoch photometry https://cdn.gea.esac.esa.int/Gaia/gdr4/Photometry/EpochPhotometry/
+    (33,470 VOParquet files, 7.07 TB; one row per transit with g_flux, bp_flux, rp_flux, errors, flags;
+    layout documented in `searches/gaia-dr4-grey-dips/README.md`). Sample: the stars that search
+    selects, or the S1k sample (63,001,070 stars) where the files cover it.
+
+    **Volume and compute.** Same shards as the grey-dip search (median file about 220 MB); a linear
+    fit per star per band adds seconds per shard. Systematics model: about 1 CPU-hour per sky region.
+
+    **Test (pre-register).**
+    1. Per star and band: weighted linear fit of relative flux against time after removing flagged
+       transits; slope s_G, s_BP, s_RP in fractional flux per year.
+    2. Systematics: Gaia's photometric calibration drifts with time, magnitude, colour and window
+       class. Build the ensemble trend of presumed-constant stars (low vari_summary scatter) per
+       magnitude, colour and sky region, and subtract it; report the residual floor.
+    3. Grey fade: s_BP and s_RP both negative at > 5 sigma after systematics, |s_BP - s_RP| within
+       2 sigma, and the ratio inconsistent with R_V = 3.1 dust at > 3 sigma. Long-term activity in
+       Sun-like stars is chromatic (spots and faculae change colour), so it should fail the test;
+       measure that on stars with known cycles.
+    4. Rank survivors by rate; compare with Hipparcos/Tycho and ASAS-SN for longer baselines.
+    5. Limit: fraction of stars fading grey faster than r per year, per magnitude bin.
+
+    **False positives.** Calibration drifts (the dominant issue), changing contamination from a
+    neighbour as scan angles rotate, slow eclipsing binaries, long-period variables, R CrB-type and
+    young stars, and secular brightening or dimming from proper motion onto or off a neighbour.
+
+    **What a detection looks like / what a null buys.** A quiet main-sequence star fading by a few
+    mmag per year equally in BP and RP, confirmed in ZTF and ASAS-SN at later dates; reported as
+    unexplained after checks with a request for multi-band monitoring. A null gives the first
+    all-sky limit on grey secular fading at the mmag/yr level.
+  background: |
+    Secular dimming was the most puzzling part of KIC 8462852 ([[montet2016kic]],
+    [[meng2017extinction]]); a grey version is what large opaque structures would produce
+    ([[wright2016ghat4]]). Gaia DR4 is the first all-sky time series with simultaneous three-band
+    photometry at this precision.
+  acceptance_criteria:
+    - "The systematics model and the grey criterion are pre-registered; the residual floor per magnitude bin is reported."
+    - "The test runs on the grey-dip search's test shard and on at least 100 shards across the sky."
+    - "Injection of grey and dusty trends into real light curves gives recovery as a function of rate and magnitude."
+    - "Survivors are listed with ZTF/ASAS-SN checks; the population limit is published."
+  deliverables:
+    - "Add-on module for searches/gaia-dr4-grey-dips that outputs per-star slopes per band"
+    - "Systematics trend maps and residual floor"
+    - "Survivor list and limit table"
+  references: [montet2016kic, montet2017long, meng2017extinction, wright2016ghat4, boyajian2016planet]
+  data_resources:
+    - name: "Gaia DR4 bulk epoch photometry"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Photometry/EpochPhotometry/"
+  tags: [hunt-stars, secular-fading, grey-dips, gaia-dr4, epoch-photometry, open-data, speed-slow]
+
+- id: h-stars-kepler-ffi-secular-fading
+  title: "Search for slow-fading stars like Boyajian's star across the whole Kepler field"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The Kepler pipeline removes trends longer than a few days, so the standard light curves cannot
+    show slow fading. The roughly monthly full-frame images keep it: [[montet2016kic]] found that KIC
+    8462852 faded by about 3% over four years in them, and [[montet2017long]] measured about 4,000
+    Sun-like stars with the open f3 package. Run the same photometry on every star Kepler targeted and
+    find the stars that fade steadily by more than activity cycles explain. Builds on
+    `art-photometric-pipeline-slow-signal-transfer` (which measures what the pipelines erase; use its
+    transfer function if done) and `cg-tess-ffi-occulter-trains` (short dips in TESS FFIs).
+
+    **Data.** Kepler calibrated FFIs at https://archive.stsci.edu/missions/kepler/ffi/ (53
+    `_ffi-cal.fits` files listed on 2026-12-08, about 2009-2013); f3 code
+    https://github.com/benmontet/f3; target list from the Kepler input catalogue tables at MAST.
+
+    **Volume and compute.** 53 FFIs of a few hundred MB each (measure): about 15-30 GB. Aperture
+    photometry of about 2 x 10^5 stars on 53 frames with per-channel, per-season calibration against
+    neighbours: tens of CPU-hours.
+
+    **Test (pre-register).**
+    1. Photometry: f3 method (apertures and comparison stars per CCD channel and season).
+    2. Per star: linear trend over four years with season offsets removed; significance from the
+       scatter of comparison stars of the same magnitude on the same channel.
+    3. Activity control: Sun-like stars with known rotation amplitude show cycles; model the expected
+       long-term variability as a function of rotation period and amplitude from [[montet2017long]].
+    4. Candidates: fading > 1% over the mission at > 5 sigma beyond the activity expectation, not
+       eclipsing binaries or known variables; KIC 8462852 must be recovered.
+    5. Limit: fraction of Kepler stars fading faster than r per year, per magnitude.
+
+    **False positives.** Season-to-season changes in the PSF and aperture losses, saturation and
+    bleed columns, variable neighbours in the aperture, proper motion, focus drift, and long-period
+    variables.
+
+    **What a detection looks like / what a null buys.** A quiet star fading like KIC 8462852 without
+    dips is a candidate for ZTF, Gaia DR4 colour checks (see `h-stars-gaia-dr4-grey-secular-trends`).
+    A null bounds how rare Boyajian-like secular fading is among about 2 x 10^5 stars.
+  background: |
+    KIC 8462852's secular fading ([[montet2016kic]]) is one of the few observed behaviours that
+    natural models struggled with ([[wright2016families]], [[meng2017extinction]]). The f3 method
+    exists and is public; it has never been run on the whole field for this purpose.
+  acceptance_criteria:
+    - "The photometry recovers the published fading of KIC 8462852 within its errors."
+    - "Per-star trend significances are calibrated against comparison stars of the same channel and magnitude."
+    - "All stars above the pre-registered threshold are listed with an evidence-ladder class."
+    - "A population limit is published as a function of fading rate and magnitude."
+  deliverables:
+    - "Script or notebook running f3 on all channels"
+    - "Per-star four-year trend table"
+    - "Candidate list and limit figure"
+  references: [montet2016kic, montet2017long, wright2016families, meng2017extinction, boyajian2016planet]
+  data_resources:
+    - name: "Kepler full-frame images (MAST)"
+      url: "https://archive.stsci.edu/missions/kepler/ffi/"
+    - name: "f3 (Kepler FFI photometry)"
+      url: "https://github.com/benmontet/f3"
+  tags: [hunt-stars, secular-fading, kepler, full-frame-images, open-data, speed-medium]
+
+
+- id: h-stars-rubin-grey-dip-filter
+  title: "Catch a megastructure shadow live in the Rubin alert stream"
+  area: artifacts
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Every grey-dip search in the hunt is archival: a candidate found in Gaia DR4 or ZTF is years old
+    and cannot be re-observed during the event. Rubin's alert stream is world public and each packet
+    carries up to 12 months of previous detections and forced photometry (`prvDiaSources`,
+    `prvDiaForcedSources`; Rubin alert-packet documentation, checked 2026-12-08). Write and run a
+    broker filter that flags, within a day, main-sequence Gaia stars fading by the same fraction in two
+    or more Rubin bands, so that spectra and photometry can be taken during the dip. Builds on
+    `core-rubin-live-broker-filter` (which flags SETI-Ellipsoid, periodic and single-band events but
+    not grey dips) and on the grey test of `r3-art-multisurvey-achromatic-dips`
+    (`searches/ztf-grey-dips/preregistration.md`).
+
+    **Data.** Rubin alerts through any full-stream broker (Lasair, Fink, ANTARES, ALeRCE, AMPEL,
+    Pitt-Google, Babamul; list and terms from `core-rubin-live-broker-filter`); Gaia DR4 S1k sample for
+    the star list (63,001,070 stars, south of about +30 deg for Rubin).
+
+    **Volume and compute.** The filter runs at the broker; locally, a cross-match table of Gaia stars
+    (a few GB) and a daily candidate list.
+
+    **Test (pre-register).**
+    1. Trigger: an alert on a position within 1 arcsec of a Gaia S1k main-sequence star (absolute
+       G and BP-RP cut) with negative difference flux.
+    2. Grey check: forced photometry in at least two bands within a window W of each other
+       (W = max(0.25 x dip span, 1 night)); fractional depths equal within 2 sigma and inconsistent
+       with R_V = 3.1 dust at > 3 sigma (Rubin band coefficients from the same extinction law).
+    3. Exclude known variables (Gaia DR4 classifiers, ZTF history), YSOs and eclipsing binaries.
+    4. Output: candidate with light curve, cutouts and a pre-written follow-up request (time-series
+       spectroscopy to check that line depths and radial velocity are unchanged).
+    5. Run for at least 90 nights; publish every flag and its outcome.
+
+    **False positives.** Bad subtractions near bright stars, saturation, satellite trails in one
+    image, a variable neighbour, eclipsing binaries without history, young-star dippers (often
+    chromatic but not always), and zero-point errors in one band.
+
+    **What a detection looks like / what a null buys.** A grey dip caught in progress, with spectra
+    taken during it, is the only way to tell an opaque body from dust or an instrumental cause
+    beyond doubt. A null over 90 nights gives the rate of grey dips deeper than a threshold per star
+    per year in Rubin, the first live limit of its kind.
+  background: |
+    [[gallay2025technosignature]] showed that alert brokers can run technosignature filters and
+    called for Rubin-era versions. Grey dimming ([[arnold2005transit]], [[wright2016ghat4]]) is the
+    hunt's main photometric signature; Boyajian's star taught that colour during the dip decides
+    between dust and opaque bodies ([[deeg2018non]]).
+  acceptance_criteria:
+    - "The filter code is public within the project and its trigger and grey rules are pre-registered."
+    - "The filter is tested on replayed ZTF or Rubin data with injected grey and dusty dips, and its recovery is reported."
+    - "It runs live for at least 90 nights; every flag is logged with its outcome."
+    - "A rate limit per star per year is published for the dip depths and durations covered."
+  deliverables:
+    - "Broker filter (SQL or Python, depending on the broker) and the local cross-match table"
+    - "Replay and injection test report"
+    - "Live log and 90-night summary with the rate limit"
+  references: [gallay2025technosignature, arnold2005transit, wright2016ghat4, deeg2018non]
+  data_resources:
+    - name: "Rubin alerts and brokers"
+      url: "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers"
+    - name: "Rubin alert packet documentation"
+      url: "https://prompt-products.lsst.io/products/alerts/index.html"
+  tags: [hunt-stars, grey-dips, rubin, alert-broker, live, tools, open-data, speed-slow]
+
+# ---------------------------------------------------------------------------
+# Artificial transits: white dwarfs and K2
+# ---------------------------------------------------------------------------
+
+- id: h-stars-white-dwarf-occulters
+  title: "Search for megastructure shadows crossing white dwarfs"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A white dwarf is about the size of the Earth (radius about 9,000 km), so a structure 1,000 km
+    across blocks about 1% of its light and one the size of the star can eclipse it completely. Its
+    habitable zone lies near 0.01 au, where orbits last hours and transits minutes. Natural transits
+    of white dwarfs are known (debris around polluted white dwarfs, used here as calibrators), but no
+    search has looked for opaque occulters with artificial properties: flat bottoms, sharp edges,
+    unequal ingress and egress, strict periodicity with constant depth, around white dwarfs that show
+    no metal pollution. Search the TESS and ZTF light curves of the Gaia white dwarfs. Builds on
+    `lightcurve-anomaly-detector-benchmark` (shape models and injections) and
+    `cg-koi-toi-transit-shape-census` (the same shape tests for main-sequence hosts).
+
+    **Prior searches.** [[robert2024frequency]] searched TESS data of 313 polluted white dwarfs for
+    planetary and debris transits and found no new system; about 0.8% of polluted white dwarfs show
+    detectable transits. Debris transiters such as ZTF J0328-1219 and WD J0139+5245 are listed in
+    `seed/vet_calibration.yaml`. No search covered the non-polluted majority or tested shapes.
+
+    **Data.** [[gentilefusillo2021catalogue]] (about 359,000 high-confidence white dwarfs; VizieR
+    J/MNRAS/508/3877, table maincat, listed on the CfA mirror 2026-12-08) mapped to Gaia DR4. TESS SPOC
+    20-s and 120-s light curves (MAST, `tess-kepler-mast`), TESS-SPOC 200-s FFI light curves for the
+    brightest, and ZTF DR24 bulk Parquet light curves (`searches/ztf-grey-dips` describes the files).
+
+    **Volume and compute.** Count first: white dwarfs with TESS 20/120-s light curves (expected
+    thousands) and with >= 100 ZTF epochs (expected 10^5). TESS: about 2 MB per light curve per
+    sector; ZTF: rows from the DR24 files. Box and shape search: about 1 CPU-second per light curve.
+
+    **Test (pre-register).**
+    1. TESS: BLS and single-event searches for dips 20 s to 30 min long, depth > 3% (TESS photometry
+       of faint white dwarfs is noisy; set the threshold per star from scrambled light curves).
+    2. ZTF: stars with >= 3 epochs below the median by > 5 sigma; phase-fold candidate periods
+       0.1-48 h.
+    3. Classification: (i) known debris systems (irregular, variable depth) and eclipsing binaries
+       (secondary eclipse, red excess, RV) go to astrophysical; (ii) periodic, constant-depth events
+       are fitted with a limb-darkened sphere and with shape models (triangle, flat-bottomed screen,
+       louvre) from [[arnold2005transit]]; survivors prefer a non-spherical model by a pre-registered
+       Bayes factor.
+    4. Injection-recovery into real light curves; occurrence limit for opaque occulters of
+       radius R at period P.
+
+    **False positives.** Blending in 21-arcsec TESS pixels (white dwarfs are faint: check every
+    neighbour), scattered light and momentum dumps, ZTF bad subtractions and catflags, eclipsing
+    white-dwarf + M-dwarf pairs, and the debris systems themselves, whose dips can look box-like for
+    some orbits.
+
+    **What a detection looks like / what a null buys.** A strictly periodic, flat-bottomed,
+    asymmetric transit of a non-polluted white dwarf, confirmed in high-speed photometry, is a
+    candidate with no natural template; a null gives the first occurrence limit on opaque structures
+    around ordinary white dwarfs.
+  background: |
+    White dwarfs as SETI targets have so far been considered for waste heat and as hosts of habitable
+    planets; their small size makes them the most sensitive hosts for transit tests of structures
+    ([[arnold2005transit]]). The known debris transiters give a ready set of natural calibrators.
+  acceptance_criteria:
+    - "Sample sizes with TESS and ZTF coverage are measured and reported."
+    - "Known debris transiters are recovered by the pipeline."
+    - "Thresholds, shape models and Bayes-factor cut are pre-registered; injection-recovery is reported in the radius-period plane."
+    - "Every candidate is listed with neighbour checks, shape fits and an evidence-ladder class."
+  deliverables:
+    - "White dwarf TESS/ZTF light-curve index"
+    - "Search and shape-fit code with injection-recovery"
+    - "Candidate table and occurrence-limit figure"
+  references: [robert2024frequency, gentilefusillo2021catalogue, arnold2005transit, wright2016ghat4]
+  data_resources:
+    - name: "Gaia EDR3 white dwarf catalogue (VizieR J/MNRAS/508/3877)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/MNRAS/508/3877"
+    - name: "TESS light curves (MAST)"
+      url: "https://archive.stsci.edu/missions-and-data/tess"
+    - name: "ZTF DR24 bulk light curves (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/ZTF/lc/lc_dr24/"
+  tags: [hunt-stars, artificial-transits, white-dwarfs, tess, ztf, transit-shape, open-data, speed-medium]
+
+- id: h-stars-k2-random-transiter-analogues
+  title: "Search for more Random Transiters in every K2 campaign"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    HD 139139, the Random Transiter, showed 28 shallow (about 200 ppm), hours-long, transit-like
+    dips without any period in K2 Campaign 15, and every natural model failed. It was found by eye.
+    No systematic search has asked how many other K2 stars show the same behaviour. Search every K2
+    light curve for clusters of shallow transit-shaped dips that no period explains. Builds on
+    `fu-art-random-transiter-tess-gaia-dr4` (the follow-up of HD 139139 itself, whose K2 data are the
+    positive control) and `lightcurve-anomaly-detector-benchmark` (injected dip trains).
+
+    **Prior searches.** Planet searches in K2 look for periodic transits; single-transit searches look
+    for one or two long-period events; [[zuckerman2024breakthrough]] and [[giles2019systematic]]
+    searched Kepler (not K2) light curves for anomalous transits and outliers.
+    [[brzycki2019breakthrough]] observed HD 139139 in radio. We found no search for aperiodic dip
+    clusters in K2 (corpus and arXiv search, 2026-12-08).
+
+    **Data.** K2 light curves from MAST: the EVEREST high-level science product
+    (https://archive.stsci.edu/hlsp/everest, doi:10.17909/T9501J, campaigns 0-18 listed) or K2SFF;
+    target pixel files for vetting. Count the light curves before pre-registration (several hundred
+    thousand).
+
+    **Volume and compute.** About 1-2 MB per light curve: a few hundred GB in all, or less by reading
+    only flux columns. Single-event matched filter over 0.5-8 h durations: about 1 CPU-second per
+    light curve.
+
+    **Test (pre-register).**
+    1. Detrend with a pre-registered method that preserves hours-long dips (do not use the default
+       PDC flux alone); mask K2 thruster firings (every about 6 hours) and their neighbours.
+    2. Single-event search: box or transit-shaped dips 0.5-8 h, S/N > 7.
+    3. Star flagged if it has >= 5 dips in one campaign, the dips fail every periodicity test (BLS,
+       pairwise period search, including two-planet combinations), and their shapes agree with each
+       other.
+    4. Vetting at pixel level: centroid shifts, neighbouring stars, asteroids crossing the aperture
+       (K2 looked along the ecliptic; compare with the JPL ephemerides), and correlated dips in
+       neighbouring targets at the same times.
+    5. Rate: fraction of K2 stars with RT-like clusters; HD 139139 must be recovered.
+
+    **False positives.** Thruster firings and roll systematics, asteroid crossings, background
+    eclipsing binaries with several periods, stellar granulation and spots on giants, and dips
+    introduced by the detrending itself.
+
+    **What a detection looks like / what a null buys.** A second Random Transiter would turn a
+    curiosity into a class and point TESS and Gaia DR4 at a new target; a null gives the rate of such
+    stars in K2, which tells how special HD 139139 is.
+  background: |
+    The K2 dips of HD 139139 remain unexplained; follow-up of that one star is in this hunt
+    (fu-art-random-transiter-tess-gaia-dr4). The population question is cheap to answer with public
+    light curves.
+  acceptance_criteria:
+    - "HD 139139 (EPIC 249706694) is recovered with its published dip count within errors."
+    - "Detrending, masking, thresholds and the periodicity tests are pre-registered."
+    - "Every flagged star is listed with pixel-level vetting and asteroid checks."
+    - "The rate of RT-like stars per K2 star is published with injection-based completeness."
+  deliverables:
+    - "Search code and per-campaign run logs"
+    - "Flagged-star table with dip times, depths and vetting results"
+    - "Completeness and rate figure"
+  references: [zuckerman2024breakthrough, giles2019systematic, brzycki2019breakthrough, wright2016ghat4]
+  data_resources:
+    - name: "EVEREST K2 light curves (MAST HLSP)"
+      url: "https://archive.stsci.edu/hlsp/everest"
+    - name: "K2 at MAST"
+      url: "https://archive.stsci.edu/missions-and-data/k2"
+  tags: [hunt-stars, grey-dips, artificial-transits, k2, random-transiter, open-data, speed-medium]
+
+# ---------------------------------------------------------------------------
+# Timing anomalies: pulsators over 20 years
+# ---------------------------------------------------------------------------
+
+- id: h-stars-ogle-gaia-pulsator-phase-codes
+  title: "Search for messages coded into pulsing stars over two decades of OGLE data"
+  area: communication
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[learned2008cepheid]] proposed that a civilisation could modulate the pulsation phase of
+    Cepheids to send a galaxy-wide signal. [[guillochon2026listening]] searched 97,725 light curves of
+    77,596 Cepheids, RR Lyrae and beta Cephei stars in TESS, Kepler, ASAS-SN and ZTF and decoded
+    nothing; it found that ground surveys detect only codes held for tens of cycles per bit. A slow
+    code needs a long baseline. The OGLE Collection of Variable Stars publishes multi-season I- and
+    V-band photometry of tens of thousands of Cepheids and RR Lyrae in the Magellanic Clouds, the
+    bulge and the disk, and Gaia DR4 adds 66 months of G, BP and RP for the Galactic ones. Measure
+    season-by-season phases over the full OGLE baseline and test for step-like phase changes that
+    period-change and binary models do not produce. Builds on
+    `fu-art-starseti-per-cycle-timing-residuals` (the eight unexplained cases of the earlier search,
+    re-tested with new data) and uses its vetting classes.
+
+    **Data.** OGLE OCVS https://www.astrouw.edu.pl/ogle/ogle4/OCVS/ (directories lmc, smc, blg, gd,
+    gal; each class has phot.tar.gz and parameter files). Archive sizes on 2026-12-08: LMC Cepheids
+    23.7 MB, SMC Cepheids 17.9 MB, LMC RR Lyrae 197 MB, bulge RR Lyrae 676 MB, bulge Cepheids 1.5 MB,
+    disk Cepheids 2.7 MB. Gaia DR4 `vari_cepheid` and `vari_rrlyrae` (TAP) and epoch photometry
+    (bulk files or DataLink). Read each README for the epoch range (OGLE-III and OGLE-IV seasons).
+
+    **Volume and compute.** About 1 GB of photometry; per-star template fit per season in
+    milliseconds; a few CPU-hours in all.
+
+    **Test (pre-register).**
+    1. Per star: a mean light-curve template from all data; per-season phase offsets (O-C) with
+       errors.
+    2. Natural models: constant period; linear period change; light-travel-time orbit (sinusoidal
+       O-C); Blazhko modulation for RR Lyrae (amplitude and phase modulation together); stochastic
+       period jitter calibrated on the population.
+    3. Code model: piecewise-constant O-C (two or more phase levels, transitions shorter than a season)
+       preferred over every natural model by a pre-registered BIC margin, with amplitude constant
+       across the step (a Blazhko or mode change alters the amplitude).
+    4. False-discovery control over the whole sample; injection of step codes of 0.01-0.1 cycle into
+       real light curves.
+    5. Report survivors, the detectable phase step per star, and a limit on the fraction of
+       pulsators carrying slow phase codes.
+
+    **False positives.** Season-dependent zero points and blending in crowded bulge fields, mode
+    switching and double-mode beating, Blazhko effect, binarity, and data from different OGLE phases
+    with different filters or reductions.
+
+    **What a detection looks like / what a null buys.** A Cepheid whose phase jumps between a few
+    fixed levels while its amplitude stays the same, confirmed in Gaia DR4 photometry over the same
+    years, is a candidate; a null extends the published limit to codes slower than one bit per
+    season, at extragalactic (Magellanic Cloud) distances as well as in the Galaxy.
+  background: |
+    The beacon idea ([[learned2008cepheid]]) is decades old and was searched at scale only recently
+    ([[guillochon2026listening]]), with baselines up to about a decade. Natural period changes in RR
+    Lyrae stars are documented (e.g. [[hippke2015pulsation]]). OGLE's two-decade light curves are the
+    longest uniform pulsator data available.
+  acceptance_criteria:
+    - "Sample sizes per OCVS class and the epoch ranges are reported."
+    - "Natural and code models, the BIC margin and false-discovery procedure are pre-registered."
+    - "Injection-recovery gives the detectable phase step as a function of magnitude and number of seasons."
+    - "Survivors are cross-checked in Gaia DR4 and listed; the population limit is published."
+  deliverables:
+    - "Notebook: OCVS download to per-season O-C table"
+    - "Model-comparison table for every star"
+    - "Survivor list and limit figure"
+  references: [learned2008cepheid, guillochon2026listening, hippke2015pulsation]
+  data_resources:
+    - name: "OGLE Collection of Variable Stars"
+      url: "https://www.astrouw.edu.pl/ogle/ogle4/OCVS/"
+    - name: "Gaia DR4 TAP (vari_cepheid, vari_rrlyrae)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-stars, timing-anomalies, cepheids, rr-lyrae, ogle, gaia-dr4, phase-coding, open-data, speed-fast]
+
+audits: []

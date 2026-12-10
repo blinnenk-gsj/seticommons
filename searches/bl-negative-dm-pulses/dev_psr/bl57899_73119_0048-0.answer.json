@@ -1,0 +1,39 @@
+{
+ "digest": "557ae631d706bfcef4a59ca07cc8191dfa6dadeaff578f350c70e8f7c434bfa4",
+ "n_input_rows": 429056,
+ "n_candidates": 1,
+ "candidates": [
+  {
+   "id": "57899_73119_0048-95977",
+   "score": 98.4283,
+   "ra": 53.247,
+   "dec": 54.57861,
+   "epoch": 2000.0,
+   "source_id": "bl_target:PSR_J0332+5434",
+   "target": "PSR_J0332+5434",
+   "band": "L",
+   "scan": "57899_73119_0048",
+   "cls": "excess",
+   "dm": 29.3337,
+   "sigma_dm": 2.6667,
+   "width_ms": 5.59241,
+   "mjd_c": 57899.8,
+   "f_c_mhz": 1500.18,
+   "snr_check": 98.4684,
+   "snr_mirror": 0.731808,
+   "storm_count": 42,
+   "url": "https://bldata.berkeley.edu/pipeline/AGBT17A_999_70/holding/spliced_blc0001020304050607_guppi_57899_73119_DIAG_PSR_J0332+5434_0048.gpuspec.8.0001.h5"
+  }
+ ],
+ "environment": "OS: Windows 11 (AMD64); Python 3.13.5 (CPython); packages: numpy 2.5.5, h5py 3.16.0, lz4 4.4.5; opensetikit 0.2.0; data: Breakthrough Listen open data, GBT 0001 product (bldata.berkeley.edu; API seti.berkeley.edu/opendata); file https://bldata.berkeley.edu/pipeline/AGBT17A_999_70/holding/spliced_blc0001020304050607_guppi_57899_73119_DIAG_PSR_J0332+5434_0048.gpuspec.8.0001.h5 (md5 of the whole file c708d0898a690a4f40be007a58089187; segment 0 of 2 read by HTTP range); local inputs dev_cache/bl57899_73119_0048-0.*",
+ "runtime_s": 634.458,
+ "summary": {
+  "n_clusters": 712,
+  "n_negative": 42,
+  "n_excess": 47,
+  "n_plasma": 623,
+  "n_tested": 69,
+  "n_candidates": 1,
+  "masked_permille": 640
+ }
+}

@@ -1,0 +1,11 @@
+out/
+cache/
+__pycache__/
+*.pyc
+plan_answer.json
+.pytest_cache/
+*.log
+cache_live/
+pilot_out/
+pilot_search/
+out_offline/

@@ -1,0 +1,9 @@
+astrometry: re-measure every member in the survey's own images (PS1 warp cutouts, SkyMapper images, VLASS image); confirm the positions and that one relay distance and aim fits them all within the tolerance
+image-artefact: inspect each member's image stamp for diffraction spikes, ghosts, satellite or meteor trails, cosmic rays, bad columns, chip edges or sidelobes of a bright source
+stationary: look for a source at each member position at other epochs (deeper stacks, Gaia DR4, Legacy Survey, unWISE, other VLASS epochs); a fixed source there explains the member
+solar-system: check every member against known minor bodies and comets at its epoch (JPL SB Ident, MPC MPChecker) and try a Keplerian orbit through the members; TNOs and asteroids move on orbits, not on the parallax loop
+satellites: geosynchronous and high-orbit satellites, rocket bodies and their glints at the members' epochs and positions
+chance-link: the false-link rate of the time-shifted null model (calibrate.py) for this shard and archive, and how likely the members are unrelated detections that happen to fit
+missing-epochs: the covered nights or epochs where the same relay should have been seen but was not; is the detected fraction consistent with one steady source
+independent-data: other surveys covering the predicted positions (ZTF, ATLAS, DECam, Gaia, VLASS, RACS, LoTSS); is a source seen where the same relay predicts on other dates
+natural-explanation: the most plausible natural cause, with the numbers that rule it in or out

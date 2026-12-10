@@ -1,0 +1,195 @@
+{
+ "shard": "s15-61-Cyg",
+ "shifts_days": [
+  30,
+  60,
+  91,
+  122,
+  152,
+  183,
+  213,
+  244,
+  274,
+  305,
+  335
+ ],
+ "per_shift": [
+  {
+   "shift_days": 30,
+   "seconds": 5.7,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "vlass": 2,
+    "skymapper": 1494,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "vlass": 2,
+    "skymapper": 10,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 60,
+   "seconds": 5.2,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1483,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 6,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 91,
+   "seconds": 4.2,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1593,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 10,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 122,
+   "seconds": 3.8,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1595,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 16,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 152,
+   "seconds": 4.1,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1796,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 19,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 183,
+   "seconds": 11.6,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1781,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 28,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 213,
+   "seconds": 9.1,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1446,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 3,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 244,
+   "seconds": 3.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1358,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "skymapper": 3,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 274,
+   "seconds": 3.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1457,
+    "nvss": 4,
+    "tgss": 2,
+    "racs_low": 1
+   },
+   "single": {
+    "skymapper": 14,
+    "nvss": 2,
+    "racs_low": 1
+   }
+  },
+  {
+   "shift_days": 305,
+   "seconds": 4.0,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 1761,
+    "nvss": 4,
+    "tgss": 2,
+    "racs_low": 1
+   },
+   "single": {
+    "skymapper": 16,
+    "nvss": 2
+   }
+  },
+  {
+   "shift_days": 335,
+   "seconds": 5.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "vlass": 2,
+    "skymapper": 1754,
+    "nvss": 4,
+    "tgss": 2
+   },
+   "single": {
+    "vlass": 2,
+    "skymapper": 15,
+    "nvss": 2
+   }
+  }
+ ],
+ "false_links_per_null": {},
+ "false_links_total": 0,
+ "false_candidates_per_null": {},
+ "false_candidates_total": 0,
+ "upper95_false_links_per_shard_if_zero": 0.2727
+}

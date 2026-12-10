@@ -1,0 +1,153 @@
+# Coverage map of the "Laser lines" hunt (HUNT_ID lasers), drafted 2026-12-07/08.
+# Rows: public datasets that could hold a laser line. Columns: signal shapes. One cell per pair that is not
+# trivially impossible. Status: published (a paper with a limit exists), task (a SETI Commons question covers it),
+# gap (nobody covers it), not-possible (a physical or instrumental reason). Counts, sizes and URLs were
+# measured on 2026-12-07 unless the text says otherwise (see the header of seed/hunt_lasers.yaml).
+# Conference abstracts without a stated limit (ALIAS on APOGEE, HPF M-dwarf searches) are not "published".
+hunt: lasers
+
+signal_classes:
+  - {id: steady-line, label: "Steady laser line at a star", looks_like: "An emission line as narrow as the instrument allows, at a fixed wavelength in the star's frame, in every epoch."}
+  - {id: transient-line, label: "Line that comes and goes", looks_like: "The same unresolved line in one or a few epochs of a star and absent in its other epochs."}
+  - {id: planet-doppler-line, label: "Line that moves with a planet", looks_like: "An unresolved line whose wavelength follows a known planet's orbital velocity, visible only after co-adding in the planet's frame."}
+  - {id: line-comb, label: "Comb of laser lines", looks_like: "Several unresolved lines at a regular spacing, such as the rotational lines of a CO2 or CO laser or a frequency comb."}
+  - {id: spectral-modulation, label: "Periodic ripple across the spectrum", looks_like: "A modulation periodic in frequency over the whole spectrum, as a regular pulse train would make."}
+  - {id: polarised-line, label: "Polarised narrow line", looks_like: "A narrow feature in circular or linear polarisation (Stokes V, Q, U) with no Zeeman shape and no stellar line under it."}
+  - {id: offset-point, label: "Single-colour point next to a star", looks_like: "A point source spatially resolved from its host star, bright in one wavelength channel only, or a line in a resolved companion's spectrum."}
+  - {id: line-only-point, label: "Single-colour point with no star", looks_like: "A point source with one unresolved line and no continuum, anywhere in the field."}
+  - {id: galaxy-line, label: "Unresolved line in a galaxy spectrum", looks_like: "A line narrower than the galaxy's velocity dispersion at a wavelength no known line has at the galaxy's redshift."}
+
+datasets:
+  - {id: gaia-dr4, label: "Gaia DR4 RVS mean and epoch spectra (846-870 nm, R 11,500)", url: "https://www.cosmos.esa.int/web/gaia/dr4", in_datasets_yaml: true, volume: "rvs_mean_spectrum 250,022,127 rows, 1.8 TB; rvs_epoch_spectrum 49 TB (Golden sample G_RVS < 14 in bulk, 9.0 TB)", access: "Bulk VOParquet at https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/; DataLink EPOCH_SPECTRUM_RVS (HTTP 503 on 2026-12-06/07)"}
+  - {id: gaia-dr4-xp, label: "Gaia DR4 BP/RP mean and epoch spectra (330-1050 nm, R 30-100)", url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/", in_datasets_yaml: false, volume: "xp_continuous_mean_spectrum 22 TB; xp_epoch_spectrum 119 TB (Golden sample G < 16 in bulk, 7.3 TB)", access: "Bulk CDN folders Spectroscopy/ and Golden_sample/XpEpochSpectrumGoldenSample/ (listing read 2026-12-07); DataLink for the rest"}
+  - {id: gaia-dr3-xp-spectra, label: "Gaia DR3 sampled XP mean spectra", url: "https://cdn.gea.esac.esa.int/Gaia/gdr3/Spectroscopy/xp_sampled_mean_spectrum/", in_datasets_yaml: true, volume: "34,468,373 sources, 114.4 GB", access: "Bulk CSV.gz (as measured in cg-gaia-xp-sampled-unresolved-line-census)"}
+  - {id: desi-dr1, label: "DESI DR1 (360-982 nm, R 2,000-5,500)", url: "https://data.desi.lbl.gov/public/dr1/", in_datasets_yaml: true, volume: "18,659,804 useful main-survey spectra: 13.0 M galaxies, 1.55 M quasars, 4.06 M stars; hundreds of TB", access: "HTTPS bulk by healpix; Data Lab SQL API for catalogues"}
+  - {id: lamost, label: "LAMOST DR12 v2.0 LRS (R 1,800) and MRS (R 7,500)", url: "https://www.lamost.org/dr12/v2.0/", in_datasets_yaml: true, volume: "12,602,862 LRS and 15,471,446 MRS spectra (12,110,228 time-domain)", access: "TAP and per-obsid FITS download (datasets.yaml)"}
+  - {id: sdss, label: "SDSS optical spectra (SDSS/BOSS/eBOSS, SDSS-V BOSS; MaNGA and MaStar)", url: "https://data.sdss.org/sas/", in_datasets_yaml: true, volume: "DR17: 1,021,843 stellar and 2,863,635 galaxy spectra; MaNGA 10,010 galaxies; MaStar 59,266 spectra of 24,130 stars (DR17 scope page)", access: "SAS bulk FITS by plate/MJD/fibre; SkyServer and Data Lab SQL"}
+  - {id: sdss-apogee, label: "SDSS APOGEE DR17 and SDSS-V APOGEE (1.51-1.70 micron, R 22,500)", url: "https://data.sdss.org/sas/dr17/apogee/", in_datasets_yaml: false, volume: "733,901 allStar entries in DR17 plus DR19 SDSS-V spectra", access: "SAS apStar/apVisit FITS; Data Lab table sdss_dr17.apogee2_allstar"}
+  - {id: rave-dr6, label: "RAVE DR6 (841-879 nm, R 7,500, 2003-2013)", url: "https://arxiv.org/abs/2002.04377", in_datasets_yaml: false, volume: "518,387 spectra of 451,783 stars", access: "VizieR III/283 spectra directory (CDS mirror; CDS degraded in late 2026)"}
+  - {id: galah-dr4, label: "GALAH DR4, AAT HERMES (four windows 471-789 nm, R about 28,000)", url: "https://www.galah-survey.org/dr4/the_spectra/", in_datasets_yaml: false, volume: "917,588 stars; over 3.5 million per-camera FITS files, about 385 GB unpacked", access: "Data Central SSA and bulk download by sobject_id (page read 2026-12-07)"}
+  - {id: eso-giraffe, label: "ESO VLT FLAMES-GIRAFFE reduced spectra, including Gaia-ESO", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: false, volume: "GIRAFFE collection 1,183,071 spectra of 288,203 targets (306 GB); GAIAESO 179,592 GIRAFFE + 14,830 UVES spectra", access: "ESO TAP ivoa.ObsCore, obs_collection GIRAFFE / GAIAESO (counted 2026-12-07)"}
+  - {id: eso-archive-harps-espresso, label: "ESO HARPS (378-691 nm, R 115,000) and ESPRESSO", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: true, volume: "HARPS 356,361 products of 9,713 targets, 1,962 GB; ESPRESSO 28,029 products", access: "ESO TAP ivoa.ObsCore (counted 2026-12-07)"}
+  - {id: eso-feros-uves, label: "ESO FEROS (353-922 nm) and UVES (299-1094 nm)", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: false, volume: "FEROS 99,781 and UVES 105,902 products (all collections), about 690 GB", access: "ESO TAP ivoa.ObsCore (counted 2026-12-07)"}
+  - {id: eso-xshooter, label: "ESO X-shooter (299-2479 nm, mean R about 6,800)", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: false, volume: "189,286 spectra of 14,874 targets, 216 GB; XSL 2,634 spectra of 902 stars", access: "ESO TAP ivoa.ObsCore, obs_collection XSHOOTER and XSL (counted 2026-12-07)"}
+  - {id: nirps-spirou, label: "NIRPS at ESO (966-1923 nm, R 80,000) and SPIRou at CFHT (0.98-2.35 micron, R about 70,000)", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: false, volume: "NIRPS 37,122 spectra of 918 targets; SPIRou 303,519 public calibrated planes of 1,266 targets", access: "ESO TAP (NIRPS); CADC TAP https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus (SPIRou), counted 2026-12-07"}
+  - {id: carmenes-dr1, label: "CARMENES DR1 VIS (514-1063 nm, R about 94,600)", url: "https://dc.g-vo.org/browse/carmenes/q", in_datasets_yaml: false, volume: "18,267 spectra of 345 M dwarfs, about 18 GB", access: "GAVO TAP https://dc.g-vo.org/tap, table carmenes.data (counted 2026-12-07)"}
+  - {id: tng-harpsn, label: "TNG HARPS-N (383-693 nm, R 115,000)", url: "http://archives.ia2.inaf.it/tng/", in_datasets_yaml: false, volume: "Not counted; expected a large fraction of HARPS", access: "IA2 TNG archive web query (reachable 2026-12-07); reduced DRS products public after proprietary period"}
+  - {id: keck-koa-hires, label: "Keck HIRES in KOA (300-1000 nm, R up to about 85,000)", url: "https://koa.ipac.caltech.edu", in_datasets_yaml: false, volume: "Not counted; about 136,000 HIRES science files by 2014 (KOA design paper)", access: "KOA TAP/PyKOA; MAKEE-extracted browse spectra plus raw frames"}
+  - {id: cfht-espadons, label: "CFHT ESPaDOnS spectropolarimetry (370-1050 nm, R about 65,000), mirrored in PolarBase", url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus", in_datasets_yaml: false, volume: "125,472 public calibrated planes of 6,708 targets", access: "CADC TAP caom2 (counted 2026-12-07); PolarBase http://polarbase.irap.omp.eu refused connections on 2026-12-07"}
+  - {id: eso-muse, label: "ESO VLT MUSE integral-field cubes (465-930 nm, R 1,800-3,600)", url: "https://archive.eso.org/tap_obs", in_datasets_yaml: false, volume: "24,209 MUSE and 1,805 MUSE-DEEP cubes of about 8,200 targets; about 100 TB", access: "ESO TAP ivoa.ObsCore (counted 2026-12-07)"}
+  - {id: eso-sphere-gpi, label: "VLT SPHERE IFS (0.95-1.65 micron, 39 channels) and Gemini GPI cubes", url: "https://archive.eso.org/", in_datasets_yaml: false, volume: "78,336 raw SPHERE IFS frames, about 4.6 TB (as measured in hunt-sphere-ifs-single-channel-sources)", access: "ESO raw archive; Gemini archive for GPI"}
+  - {id: mast-uv-spectra, label: "IUE and HST STIS/COS ultraviolet spectra (115-320 nm)", url: "https://mast.stsci.edu/vo-tap/api/v0.1/caom", in_datasets_yaml: false, volume: "IUE over 104,000 spectra; HST COS/STIS spectral products of a few thousand targets each", access: "MAST CAOM TAP ivoa.obscore (counted 2026-12-07); IUE pages at https://archive.stsci.edu/iue/"}
+  - {id: jwst-mast, label: "JWST NIRSpec, NIRISS and MIRI spectra (0.6-28 micron)", url: "https://mast.stsci.edu/", in_datasets_yaml: true, volume: "MIRI MRS 27,310 level-3 products of 1,513 targets (as measured in cg2-jwst-miri-mrs-co2-co-laser-combs); TSO and IFU data tens of TB", access: "MAST API and CAOM TAP"}
+  - {id: euclid-q1, label: "Euclid NISP slitless spectra (1.2-1.9 micron), Q1 and DR1", url: "https://irsa.ipac.caltech.edu/", in_datasets_yaml: true, volume: "Q1 4,307,177 objects with 1-D spectra; DR1 over 160 million sources", access: "IRSA TAP and file paths (as measured in cg2-euclid-nisp-stellar-laser-lines)"}
+  - {id: spherex, label: "SPHEREx all-sky 102-channel spectral images (0.75-5 micron, R 35-130)", url: "https://irsa.ipac.caltech.edu/", in_datasets_yaml: true, volume: "All-sky spectral images and deep ecliptic-pole fields", access: "IRSA (see cg3-spherex-deep-field-line-only-point-sources)"}
+  - {id: erosita-de-dr1, label: "eROSITA eRASS1/eRASS:3 X-ray catalogues and spectra", url: "https://erosita.mpe.mpg.de/dr1/", in_datasets_yaml: true, volume: "About 930,000 eRASS1 X-ray sources (main catalogue 643 MB)", access: "Bulk catalogues at https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/Catalogues_dr1/ (datasets.yaml); spectra per cg2-erass1-band-confined-xray-sources"}
+
+cells:
+  # ---- Gaia DR4 RVS
+  - {dataset: gaia-dr4, signal: steady-line, status: task, task: oir-gaia-rvs-laser-lines, value: high}
+  - {dataset: gaia-dr4, signal: transient-line, status: task, task: oir-gaia-rvs-laser-lines, value: high}
+  - {dataset: gaia-dr4, signal: planet-doppler-line, status: gap, value: low, why: "RVS epoch spectra (26 km/s per element, tens of transits) could be co-added in the frame of DR4 orbital companions; core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz uses HARPS/ESPRESSO instead."}
+  - {dataset: gaia-dr4, signal: line-comb, status: gap, value: low, why: "The 24 nm window holds at most a few comb teeth; residuals from oir-gaia-rvs-laser-lines could be autocorrelated at little cost."}
+  - {dataset: gaia-dr4, signal: spectral-modulation, status: not-possible, why: "A 24 nm window at R 11,500 cannot measure a frequency-periodic modulation over enough cycles to separate it from stellar line spacing."}
+  # ---- Gaia DR4 XP
+  - {dataset: gaia-dr4-xp, signal: steady-line, status: gap, value: medium, why: "cg-gaia-xp-sampled-unresolved-line-census uses DR3 mean spectra (34.5 M); DR4 mean XP covers far more sources with 66 months of data and is not posed."}
+  - {dataset: gaia-dr4-xp, signal: transient-line, status: task, task: h-lasers-gaia-dr4-epoch-xp-transient-bumps, value: high}
+  - {dataset: gaia-dr4-xp, signal: line-comb, status: not-possible, why: "At R 30-100 adjacent comb lines blend into the continuum."}
+  - {dataset: gaia-dr4-xp, signal: spectral-modulation, status: not-possible, why: "Resolution far too coarse to resolve any modulation period of interest."}
+  # ---- Gaia DR3 XP
+  - {dataset: gaia-dr3-xp-spectra, signal: steady-line, status: task, task: cg-gaia-xp-sampled-unresolved-line-census, value: medium}
+  - {dataset: gaia-dr3-xp-spectra, signal: transient-line, status: not-possible, why: "DR3 published mean XP spectra only; per-transit spectra are in DR4 (row gaia-dr4-xp)."}
+  # ---- DESI DR1
+  - {dataset: desi-dr1, signal: steady-line, status: task, task: oir-desi-dr1-laser-coincidence-search, value: high}
+  - {dataset: desi-dr1, signal: transient-line, status: task, task: oir-desi-dr1-laser-coincidence-search, value: medium, why: "Per-exposure frames are part of its vetting; a dedicated one-exposure-only class is not yet stated."}
+  - {dataset: desi-dr1, signal: planet-doppler-line, status: not-possible, why: "55-150 km/s per resolution element and few epochs: planet orbital motion is not resolved."}
+  - {dataset: desi-dr1, signal: line-comb, status: task, task: cg-desi-dr1-residual-spectral-comb, value: low}
+  - {dataset: desi-dr1, signal: spectral-modulation, status: task, task: cg-desi-dr1-residual-spectral-comb, value: medium}
+  - {dataset: desi-dr1, signal: line-only-point, status: gap, value: low, why: "Sky fibres sample blank sky; a line in one sky fibre only is cheap to test inside the DESI coincidence frames but the prior chance of a beacon in a fibre is tiny."}
+  - {dataset: desi-dr1, signal: galaxy-line, status: task, task: h-lasers-desi-galaxy-unresolved-lines, value: medium}
+  # ---- LAMOST
+  - {dataset: lamost, signal: steady-line, status: task, task: r2-oir-lamost-mrs-timedomain-laser-lines, value: high}
+  - {dataset: lamost, signal: transient-line, status: task, task: r2-oir-lamost-mrs-timedomain-laser-lines, value: high}
+  - {dataset: lamost, signal: planet-doppler-line, status: gap, value: low, why: "MRS (40 km/s per element) with many epochs could follow hot-planet velocities of 100-200 km/s; no question does it."}
+  - {dataset: lamost, signal: spectral-modulation, status: task, task: fu-oir-borra-modulation-independent-spectra, value: low, why: "Only for the 234 Borra stars; a blind LAMOST modulation search is not posed."}
+  - {dataset: lamost, signal: galaxy-line, status: gap, value: low, why: "LAMOST galaxy spectra (public.galaxy table) are a smaller, lower-S/N version of the DESI galaxy search."}
+  # ---- SDSS
+  - {dataset: sdss, signal: steady-line, status: task, task: h-lasers-sdss-optical-stellar-lines, value: high, why: "White dwarfs and ultracool dwarfs are covered by r3-oir-white-dwarf-ultracool-laser-lines."}
+  - {dataset: sdss, signal: transient-line, status: task, task: h-lasers-sdss-optical-stellar-lines, value: medium}
+  - {dataset: sdss, signal: planet-doppler-line, status: not-possible, why: "R about 2,000 and few epochs per star."}
+  - {dataset: sdss, signal: spectral-modulation, status: published, papers: [borra2016discovery, isaacson2019breakthrough, hippke2019periodic], limit: "About 2.5 million SDSS spectra Fourier-analysed; a common modulation period reported in 234 F2-K1 stars, not confirmed in high-resolution spectra of the three brightest and reproduced by line spacing in synthetic spectra.", task: fu-oir-borra-modulation-independent-spectra, value: medium}
+  - {dataset: sdss, signal: line-only-point, status: gap, value: low, why: "MaNGA cubes (10,010 galaxies) could be searched like MUSE for line-only point sources, at lower spatial resolution."}
+  - {dataset: sdss, signal: galaxy-line, status: task, task: h-lasers-desi-galaxy-unresolved-lines, value: low, why: "SDSS galaxies are the natural second sample once the DESI pipeline exists."}
+  # ---- APOGEE
+  - {dataset: sdss-apogee, signal: steady-line, status: task, task: oseti-apogee-1550nm-laser-lines, value: high, why: "ALIAS conference abstracts (isaacson2023breakthrough, hand2024identifying) report anomalous-line work but no published limit."}
+  - {dataset: sdss-apogee, signal: transient-line, status: gap, value: medium, why: "Per-visit apVisit spectra (typically several visits per star) are not used by any question."}
+  - {dataset: sdss-apogee, signal: planet-doppler-line, status: gap, value: low, why: "13 km/s per element and a few visits; feasible only for hot planets with many visits."}
+  # ---- RAVE
+  - {dataset: rave-dr6, signal: steady-line, status: task, task: cg-rave-dr6-laser-lines-fibre-coincidence, value: medium}
+  - {dataset: rave-dr6, signal: transient-line, status: task, task: cg-rave-dr6-laser-lines-fibre-coincidence, value: medium, why: "Epoch before Gaia; on/off comparison with Gaia RVS."}
+  # ---- GALAH
+  - {dataset: galah-dr4, signal: steady-line, status: task, task: h-lasers-galah-dr4-hermes-lines, value: high}
+  - {dataset: galah-dr4, signal: transient-line, status: gap, value: low, why: "Most stars have one epoch; repeats exist for a minority and are checked only for candidates."}
+  # ---- GIRAFFE / Gaia-ESO
+  - {dataset: eso-giraffe, signal: steady-line, status: task, task: h-lasers-eso-giraffe-gaia-eso-lines, value: high}
+  - {dataset: eso-giraffe, signal: transient-line, status: task, task: h-lasers-eso-giraffe-gaia-eso-lines, value: medium}
+  # ---- HARPS / ESPRESSO
+  - {dataset: eso-archive-harps-espresso, signal: steady-line, status: published, papers: [fields2025star], limit: "One HARPS spectrum of each of 2,821 stars searched; 285 peaks found, three spikes (GJ 317, HIP 87607, CD-31 2415) still unexplained.", task: fu-oir-harps-tier5-laser-spikes, value: high}
+  - {dataset: eso-archive-harps-espresso, signal: transient-line, status: task, task: h-lasers-harps-all-epochs-transient-lines, value: high}
+  - {dataset: eso-archive-harps-espresso, signal: planet-doppler-line, status: task, task: r3-oir-planet-frame-laser-coadd, value: high}
+  - {dataset: eso-archive-harps-espresso, signal: line-comb, status: gap, value: low, why: "Residual autocorrelation at fixed spacings in R 115,000 spectra would test frequency combs; no question does it."}
+  - {dataset: eso-archive-harps-espresso, signal: spectral-modulation, status: gap, value: low, why: "The Borra-type test at high resolution was done with APF and Levy spectra (isaacson2019breakthrough), not on the HARPS archive."}
+  # ---- FEROS / UVES
+  - {dataset: eso-feros-uves, signal: steady-line, status: task, task: cg-eso-feros-uves-laser-lines, value: high}
+  - {dataset: eso-feros-uves, signal: transient-line, status: task, task: cg-eso-feros-uves-laser-lines, value: medium}
+  # ---- X-shooter
+  - {dataset: eso-xshooter, signal: steady-line, status: task, task: h-lasers-xshooter-archive-lines, value: high}
+  - {dataset: eso-xshooter, signal: offset-point, status: gap, value: low, why: "Slit spectra of close binaries and companions could hold a line offset along the slit; the 2-D products are not searched."}
+  # ---- NIRPS / SPIRou
+  - {dataset: nirps-spirou, signal: steady-line, status: task, task: h-lasers-nirps-spirou-telecom-lines, value: high}
+  - {dataset: nirps-spirou, signal: transient-line, status: task, task: h-lasers-nirps-spirou-telecom-lines, value: high}
+  - {dataset: nirps-spirou, signal: planet-doppler-line, status: gap, value: medium, why: "Many M-dwarf planet hosts with tens to hundreds of epochs at R 70,000-80,000; r3-oir-planet-frame-laser-coadd uses optical HARPS/ESPRESSO only."}
+  - {dataset: nirps-spirou, signal: polarised-line, status: gap, value: low, why: "SPIRou records circular polarisation for many targets; the polarised-line test of h-lasers-espadons-polarised-lines could be repeated in the near-infrared."}
+  # ---- CARMENES
+  - {dataset: carmenes-dr1, signal: steady-line, status: task, task: h-lasers-carmenes-dr1-m-dwarf-lines, value: high}
+  - {dataset: carmenes-dr1, signal: transient-line, status: task, task: h-lasers-carmenes-dr1-m-dwarf-lines, value: high}
+  - {dataset: carmenes-dr1, signal: planet-doppler-line, status: gap, value: medium, why: "Tens of epochs per nearby M dwarf with known planets; the planet-frame co-add has not been applied to CARMENES."}
+  # ---- HARPS-N
+  - {dataset: tng-harpsn, signal: steady-line, status: task, task: h-lasers-harpsn-northern-echelle-lines, value: medium}
+  - {dataset: tng-harpsn, signal: transient-line, status: task, task: h-lasers-harpsn-northern-echelle-lines, value: medium}
+  - {dataset: tng-harpsn, signal: planet-doppler-line, status: gap, value: medium, why: "Northern planet hosts (Kepler, K2 fields) with dense RV series; the planet-frame co-add uses ESO data only."}
+  # ---- Keck HIRES
+  - {dataset: keck-koa-hires, signal: steady-line, status: published, papers: [reines2002optical, tellis2015search, tellis2017search], limit: "577 stars (about 50 kW for a 10 m launcher) and 5,600 FGKM planet-search stars (3 kW to 13 MW); no candidates. Other HIRES programmes not searched.", task: h-lasers-koa-hires-beyond-cps, value: medium}
+  - {dataset: keck-koa-hires, signal: transient-line, status: gap, value: medium, why: "The published searches used combined or single spectra of planet-search stars; an all-epoch search like h-lasers-harps-all-epochs-transient-lines is not posed for HIRES."}
+  - {dataset: keck-koa-hires, signal: planet-doppler-line, status: gap, value: medium, why: "Decades of HIRES RV spectra of planet hosts; planet-frame co-adds are posed for ESO data only."}
+  # ---- ESPaDOnS
+  - {dataset: cfht-espadons, signal: steady-line, status: task, task: h-lasers-espadons-polarised-lines, value: medium}
+  - {dataset: cfht-espadons, signal: polarised-line, status: task, task: h-lasers-espadons-polarised-lines, value: medium}
+  # ---- MUSE
+  - {dataset: eso-muse, signal: steady-line, status: task, task: r2-oir-muse-globular-cluster-lasers, value: medium}
+  - {dataset: eso-muse, signal: offset-point, status: task, task: r2-oir-muse-globular-cluster-lasers, value: medium}
+  - {dataset: eso-muse, signal: line-only-point, status: task, task: h-lasers-muse-archive-line-only-sources, value: medium}
+  - {dataset: eso-muse, signal: galaxy-line, status: gap, value: low, why: "Spatially resolved nearby galaxies (e.g. PHANGS, Fornax3D cubes) could show an unresolved line at one point; covered only partly by the line-only search."}
+  # ---- SPHERE / GPI
+  - {dataset: eso-sphere-gpi, signal: offset-point, status: task, task: hunt-sphere-ifs-single-channel-sources, value: high}
+  - {dataset: eso-sphere-gpi, signal: steady-line, status: not-possible, why: "The star is behind the coronagraph; its own line is not measured."}
+  # ---- UV
+  - {dataset: mast-uv-spectra, signal: steady-line, status: task, task: h-lasers-hst-uv-cool-star-lines, value: medium, why: "IUE pilot is h-lasers-iue-nearby-star-uv-lines."}
+  - {dataset: mast-uv-spectra, signal: transient-line, status: gap, value: low, why: "IUE monitored some stars for years; an epoch comparison is a cheap extension once the steady search runs."}
+  # ---- JWST
+  - {dataset: jwst-mast, signal: steady-line, status: task, task: cg2-jwst-tso-integration-ir-laser-lines, value: medium}
+  - {dataset: jwst-mast, signal: transient-line, status: task, task: cg2-jwst-tso-integration-ir-laser-lines, value: medium}
+  - {dataset: jwst-mast, signal: line-comb, status: task, task: cg2-jwst-miri-mrs-co2-co-laser-combs, value: medium}
+  - {dataset: jwst-mast, signal: offset-point, status: task, task: h-lasers-imaged-companion-spectra, value: high}
+  - {dataset: jwst-mast, signal: planet-doppler-line, status: gap, value: low, why: "NIRSpec G395H (R about 2,700) TSO spectra of hot planets could be co-added in the planet frame; resolution is marginal."}
+  # ---- Euclid
+  - {dataset: euclid-q1, signal: steady-line, status: task, task: cg2-euclid-nisp-stellar-laser-lines, value: medium}
+  - {dataset: euclid-q1, signal: line-only-point, status: gap, value: medium, why: "Slitless spectra detect continuum-free line emitters; separating instrument-width single lines from H alpha emitters in the Deep Fields is untested."}
+  # ---- SPHEREx
+  - {dataset: spherex, signal: steady-line, status: not-possible, why: "At R 35-130 a laser line must exceed about 1% of a channel's stellar continuum (docs/research/concepts.md); per-star limits are not competitive."}
+  - {dataset: spherex, signal: line-only-point, status: task, task: cg3-spherex-deep-field-line-only-point-sources, value: medium}
+  # ---- eROSITA
+  - {dataset: erosita-de-dr1, signal: steady-line, status: task, task: cg2-erass1-band-confined-xray-sources, value: low, why: "Archival pointed X-ray spectra were searched by hippke2017interstellar4 (24,247 spectra, 19 features, likely natural); eROSITA is not."}
+  - {dataset: erosita-de-dr1, signal: line-only-point, status: task, task: cg2-erass1-band-confined-xray-sources, value: low}

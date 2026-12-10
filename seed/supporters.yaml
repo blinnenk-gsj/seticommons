@@ -1,0 +1,35 @@
+# SETI Commons supporters and sponsor tiers, shown at /support.
+# Payment links come from the environment (OPENSETI_DONATE_URL, OPENSETI_SPONSOR_URL), never from this file.
+# Add a supporter only with their permission. Amounts paid are never shown.
+#
+# supporters:
+#   - name: "Example Observatory"
+#     url: "https://example.org"
+#     logo: "/static/sponsors/example.svg"   # optional, monochrome, one height
+#     tier: "Array"                            # one of the tier names below, or omit for an individual supporter
+#     since: "2027-01"
+#     note: "Optional one-line reason they support the work"
+
+tiers:
+  - name: "Listener"
+    price: "$25"
+    benefits:
+      - "Your name on the supporters wall, if you want it there"
+  - name: "Antenna"
+    price: "$150"
+    benefits:
+      - "Name or small logo on this page"
+      - "Thanks in the next programme round report"
+  - name: "Array"
+    price: "$1,500"
+    benefits:
+      - "Logo on this page"
+      - "Credited on the round report your gift helped fund"
+  - name: "Observatory"
+    price: "$10,000"
+    benefits:
+      - "Larger logo on this page and the home page"
+      - "Funds the compute for one raw-data search in phase 2, credited on its results page"
+      - "A written account of what your gift paid for"
+
+supporters: []

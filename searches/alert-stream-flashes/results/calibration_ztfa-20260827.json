@@ -1,0 +1,33 @@
+{
+ "shard": "ztfa-20260827",
+ "seed": 20261209,
+ "scrambles_per_object_band": 200,
+ "object_bands": 1943,
+ "scrambled_light_curves": 388600,
+ "scrambled_reaching_fit": 139200,
+ "rule_b": {
+  "dbic>30": {
+   "false_flags": 0,
+   "rate_per_scramble": 0.0,
+   "upper95_per_scramble": 7.70972722593927e-06,
+   "real_flags_on_this_night": 0
+  },
+  "dbic>50": {
+   "false_flags": 0,
+   "rate_per_scramble": 0.0,
+   "upper95_per_scramble": 7.70972722593927e-06,
+   "real_flags_on_this_night": 0
+  },
+  "dbic>80": {
+   "false_flags": 0,
+   "rate_per_scramble": 0.0,
+   "upper95_per_scramble": 7.70972722593927e-06,
+   "real_flags_on_this_night": 0
+  }
+ },
+ "rule_c": {
+  "eligible_object_bands": 1047,
+  "other_band_null_and_ratio>=10": 0,
+  "other_band_null_and_ratio>=30": 0
+ }
+}

@@ -1,0 +1,631 @@
+# SETI Commons problems: technosignature searches that optical and near-infrared STELLAR SURVEYS allow and that
+# nobody has run (catalog-gap round 2, optical/near-IR group). Drafted 2026-12-07.
+#
+# Catalogues reviewed: SkyMapper DR4, Pan-STARRS1 DR2 (detection table), LAMOST DR10-DR12 (LRS, MRS),
+# SDSS DR17 APOGEE and SDSS-V DR19/DR20 (Milky Way Mapper, Astra summaries), Kepler long and short
+# cadence, TESScut, ATLAS forced photometry, VVV/VVVX, Rubin DP1, Euclid Q1 and DR1-Foundation, Gaia DR4
+# per-epoch spectra (RVS and XP Golden samples, DataLink).
+# Facts checked on 2026-12-07: Gaia DR4 _catalogue_sizes.txt and _readme.txt on the ESA CDN (RVS epoch
+# spectra Golden sample 9.0 TB for G_RVS < 14, XP epoch spectra Golden sample 7.3 TB for G < 16, DataLink
+# retrieval types EPOCH_SPECTRUM_RVS / EPOCH_SPECTRUM_XP / EPOCH_PARAMETERS_RVS_SINGLE); Gaia DR4 TAP counts;
+# SDSS SAS listings (dr17 allVisit 2.8 GB, dr19 astra 0.6.0 mwmAllVisit 0.93 GB); LAMOST release page
+# (DR12 v2.0 public 2026-09-11) and catalogue download headers; SkyMapper TAP schema; IRSA Euclid TAP
+# counts and the public S3 bucket listing; MAST TESScut sector service; Exoplanet Archive KOI counts.
+#
+# Searches deliberately NOT proposed here, and why: laser lines in LAMOST LRS/MRS, DESI, APOGEE (1550 nm),
+# Gaia DR3 RVS mean spectra and white dwarfs (all exist in SETI Commons); spectral combs (cg-desi-dr1-residual-
+# spectral-comb and the Borra follow-up exist; Hippke 2019 already explains the SDSS signal); secular
+# line-of-sight drifts (cg2-vizier-rv-line-of-sight-thrust exists) and astrometric thrust (cg-hgca-*,
+# cg-gaia-dr4-jerk-free-accelerations); dips, steps and achromatic dimming in ZTF/ATLAS/ASAS-SN/Gaia (exist);
+# Kepler transit shapes, timing structure and slow-rotator tests (exist or published, arXiv:2607.07781).
+# Rubin DP1 is left out: on 2026-12-07 it is open only to Rubin data-rights holders through the Rubin
+# Science Platform (https://dp1.lsst.io/). VVV/VVVX is left out: it is essentially single-band Ks time series
+# whose dip, flash and step searches are already posed for optical surveys with colour information, and no
+# technosignature hypothesis specific to the obscured bulge was strong enough to justify the TB-scale
+# epoch catalogues. K2 is left out for this round: its ecliptic fields are already used by the Earth Transit
+# Zone problems.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, pipeline, cross-match, cosmic-ray, satellite-glint, contamination or
+#                      calibration origin shown;
+#   2. astrophysical - explained by a natural source (flare, stellar emission line, binary or multiple star,
+#                      blended neighbour or background galaxy, asteroid, spot crossing) within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with the follow-up
+#                      observation that would decide it, and nothing more is claimed.
+# Follows seed/SCHEMA.md and the style of seed/catalog_gaps_astrometric.yaml. Papers not in the seed are
+# cited inline with arXiv ids that were opened on arxiv.org on 2026-12-07. Speed tags: speed-fast = whole
+# search under ~50 CPU-hours and ~200 GB on one 2024 laptop (8 cores, 16 GB RAM, 100 Mbit/s).
+
+problems:
+
+# 1. The Gaia DR4 per-transit RVS search of the 50-pc sample is stage 2 of oir-gaia-rvs-laser-lines.
+
+# ---------------------------------------------------------------------------
+# 2. APOGEE DR17 + SDSS-V DR19 + LAMOST MRS: persistent RV steps (~10 GB)
+# ---------------------------------------------------------------------------
+
+- id: cg2-apogee-lamost-persistent-rv-steps
+  title: "Find stars that suddenly changed speed in 12 years of APOGEE visits"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A bound orbit cannot change a star's mean velocity: the radial velocity returns to its earlier
+    values every period. A **persistent step** - a radial velocity that is flat at v1 over many epochs,
+    then flat at a different v2 over many later epochs - needs an impulsive change of the star's
+    momentum, or an instrument change. Find every star in the APOGEE visit archive (2011-2023) and the
+    LAMOST medium-resolution multi-epoch catalogue whose RV history prefers a step over every
+    Keplerian orbit, test each step against instrument and pipeline changes, and convert the null
+    result into a limit on the rate of impulsive velocity changes per star per year as a function of
+    the step size.
+
+    **Prior searches.** Thrust searches so far look for steady accelerations: Gaia DR3 astrometric
+    accelerations ([arXiv:2608.16060](https://arxiv.org/abs/2608.16060), transverse only), the
+    Hipparcos-Gaia and Gaia DR4 problems here (cg-hgca-stellar-thrust-25yr-baseline,
+    cg-gaia-dr4-jerk-free-accelerations) and the line-of-sight drift between old catalogues and Gaia
+    (cg2-vizier-rv-line-of-sight-thrust). Signatures of stellar engines were discussed by
+    [[forgan2013possibility]] (transit curves). APOGEE and LAMOST multi-epoch RVs have been mined for
+    binaries (e.g. Price-Whelan et al. 2020, [arXiv:2002.00014](https://arxiv.org/abs/2002.00014), with
+    The Joker sampler, [arXiv:1610.07602](https://arxiv.org/abs/1610.07602)), and stars that fit no
+    orbit are discarded as bad data. Nobody has asked whether any of them fit a step. An arXiv search on
+    2026-12-07 ("technosignature" with "radial velocity") found no such study.
+
+    **Data.**
+    - APOGEE DR17 visits (SDSS-III/IV, 2011-2020): `allVisit-dr17-synspec_rev1.fits` (2.8 GB) from
+      https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/ (columns include APOGEE_ID,
+      MJD, VHELIO, VRELERR, TELESCOPE, FIELD, FIBERID, SNR, STARFLAG).
+    - SDSS-V DR19 (Milky Way Mapper, new APO spectra to MJD 60130 = 5 July 2023; about 1.2 million APOGEE
+      spectra of about 390,000 stars per the DR19 paper, [arXiv:2507.07093](https://arxiv.org/abs/2507.07093)):
+      `mwmAllVisit-0.6.0.fits.gz` (0.93 GB) from https://data.sdss.org/sas/dr20/spectro/astra/0.6.0/summary/
+      (the current DR20 path; DR20, released 30 Jul 2026, has no new APOGEE spectra and carries the DR19
+      APOGEE files unchanged, so DR19 is still the latest APOGEE content; DR20 adds BOSS optical spectra
+      only. New APOGEE epochs are expected in DR21).
+      Its first table holds 895,756 BOSS visits (xcsao_v_rad, xcsao_e_v_rad, mjd, telescope, fieldid,
+      gaia_dr3_source_id); the APOGEE visits are in the following HDU (check its RV column names first).
+      DR17 visits are included in DR19 but were not re-reduced; treat DR17 and SDSS-V RVs as two
+      instruments with a free offset. The DR19 paper quotes a best-case APOGEE RV scatter of about
+      41 m/s.
+    - LAMOST MRS (R about 7,500), DR12 v2.0 (public 2026-09-11): multiple-epoch catalogue
+      `dr12_v2.0_MRS_mec.fits.gz` (355 MB; in DR10 it lists 572,020 targets with more than one epoch, with
+      per-epoch calibrated RVs `rv_br1_list` and times `lmjm_list`) and the General Catalogue
+      `dr12_v2.0_MRS_catalogue.fits.gz` (5.7 GB; per-exposure RV errors), from
+      https://www.lamost.org/dr12/v2.0/medcas/catdl?name=<file>. DR10 notes that the calibration removes
+      spectrograph-to-spectrograph offsets but not fibre-to-fibre or exposure-to-exposure ones.
+    - Third instrument for candidates: Gaia DR4 per-transit RVs (DataLink EPOCH_PARAMETERS_RVS_SINGLE,
+      2014-2020) and gaiadr4.nss_acceleration_astro / nss_two_body_orbit for companions.
+
+    **Volume and compute.** One shard is the whole download: 2.8 + 0.93 + 0.36 + 5.7 GB, about 10 GB
+    (about 15 minutes at 100 Mbit/s); read only the needed columns. Step scan over all multi-epoch stars:
+    seconds per thousand stars. Orbit comparison (rejection sampling with 2^18 prior samples, about 10 s
+    per star) only for the stars that pass the step scan, expected under 10,000: under 30 CPU-hours.
+    Whole problem under 40 CPU-hours and under 15 GB.
+
+    **Test (thresholds fixed before inspection).**
+    1. Per survey, keep stars with >= 6 RV epochs spanning >= 1 year. Fit four models: constant;
+       linear; step (v1 before t0, v2 after, t0 free between epochs); Keplerian orbits with periods
+       from 1 d to 10 times the baseline (The Joker-style rejection sampling).
+    2. A step candidate needs: >= 3 epochs spanning >= 30 d on each side; |v2 - v1| >= 5 sigma
+       (including the survey offset uncertainty) and >= 1 km/s (APOGEE) or >= 5 km/s (LAMOST); chi2 per
+       degree of freedom < 2 within each segment; and BIC(step) lower than the best Keplerian solution by
+       >= 10.
+    3. Instrument test: compare the step epochs t0 of all candidates with the dates of telescope,
+       pipeline and fibre changes (DR17 to SDSS-V, APO to LCO, LAMOST spectrograph maintenance). Steps
+       that cluster at those dates across many stars are artefacts; measure the offsets with RV-stable
+       stars (scatter < 0.2 km/s) and re-test after correcting.
+    4. Identity test: stellar parameters (Teff, log g, [Fe/H]), S/N and fibre position must be continuous
+       across the step; a change means a different star in the fibre.
+    5. Independent confirmation: the step must be consistent with Gaia DR4 per-transit RVs and, for
+       stars observed by both, between APOGEE and LAMOST.
+    6. Null: shuffle epoch times within each star 1,000 times and rerun steps 1-2 on 10,000 RV-stable
+       stars to get the false-step rate; inject steps of 0.5-20 km/s at random epochs into real RV series
+       to measure completeness. Report the limit on impulsive velocity changes per star per year versus
+       |dv|, and the corresponding momentum change M dv for the stellar mass.
+
+    **False positives.** Eccentric binaries with periastron in a gap (handled by the orbit comparison
+    but checked by eye for long-period cases); hierarchical triples; double-lined binaries where the
+    cross-correlation peak switches between components; pulsating giants and Cepheids (periodic, large
+    amplitude); fibre misassignment; pipeline zero-point shifts; template mismatch when spots or
+    temperature change.
+
+    **Evidence ladder.** artefact (step at an instrument or pipeline date; identity break; not seen by a
+    second instrument) / astrophysical (any Keplerian or triple model within BIC 10; SB2 switching;
+    pulsation) / unexplained after checks (persistent step confirmed by two instruments; reported with
+    dv, t0, the orbit exclusion and a request for new RV epochs, which would show whether the velocity
+    stays at v2).
+  background: |
+    Most technosignature work on stellar motion assumes slow, steady thrust. Impulsive changes are a
+    different, untested corner: anything that changes a star's velocity in less than the gap between two
+    spectra would leave a step that no orbit can mimic over many epochs. The two largest public
+    multi-epoch spectroscopic archives make the test cheap, and the cleanest outcome - a calibrated
+    false-step rate and an upper limit per star per year - is useful even if no candidate survives.
+  acceptance_criteria:
+    - "The number of stars searched per survey (with >= 6 epochs spanning >= 1 yr) is reported, with the file versions used."
+    - "Survey and instrument offsets are measured from RV-stable stars and published with their uncertainties."
+    - "Every step candidate is listed with the step, linear and best Keplerian fits, the BIC difference, the identity test and the instrument-date test."
+    - "The false-step rate from time shuffles and the completeness from injected steps are reported, and a limit on step rate per star per year versus |dv| is derived."
+    - "Candidates that survive are checked against Gaia DR4 per-transit RVs."
+  deliverables:
+    - "Candidate table (survey ids, Gaia DR3 source_id, t0, v1, v2, dv, BIC differences, ladder rung)"
+    - "Offset table for DR17/SDSS-V/APO/LCO and LAMOST spectrographs"
+    - "Notebook from the summary files to the rate limit, with shuffles and injections"
+  references: [forgan2013possibility]
+  data_resources:
+    - name: "APOGEE DR17 allVisit (SDSS SAS)"
+      url: "https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/"
+    - name: "SDSS DR20 Astra summary files (mwmAllVisit-0.6.0; APOGEE content identical to DR19)"
+      url: "https://data.sdss.org/sas/dr20/spectro/astra/0.6.0/summary/"
+    - name: "LAMOST DR12 v2.0 catalogues"
+      url: "https://www.lamost.org/dr12/v2.0/"
+    - name: "LAMOST MRS data description (DR12 v2.0)"
+      url: "https://www.lamost.org/dr12/v2.0/doc/mr-data-production-description"
+    - name: "Gaia DataLink products (EPOCH_PARAMETERS_RVS_SINGLE)"
+      url: "https://www.cosmos.esa.int/web/gaia-users/archive/datalink-products"
+  tags: [catalog-gap, sdss, apogee, lamost, gaia-dr4, radial-velocity, stellar-engines, impulsive-thrust, change-point, speed-fast]
+
+# ---------------------------------------------------------------------------
+# 3. SkyMapper DR4: one filter bright in a six-filter sequence (~5 GB)
+# ---------------------------------------------------------------------------
+
+- id: cg2-skymapper-dr4-single-filter-flashes
+  title: "Search for one-colour laser flashes from stars within 200 pc in SkyMapper"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    SkyMapper observes the southern sky in six filters (u, v, g, r, i, z) taken in quick succession:
+    the Shallow Survey takes a six-colour sequence in under five minutes and the Main Survey takes six-
+    colour sequences within 20-minute intervals (Wolf et al. 2018,
+    [arXiv:1801.07834](https://arxiv.org/abs/1801.07834)). A monochromatic source - a laser - raises the
+    flux in exactly one filter, while flares, eclipses and most instrumental effects change several.
+    Search all DR4 detections of Gaia stars within 200 pc for sequences in which one filter is
+    significantly brighter than the star's norm while the other filters, taken minutes before and after,
+    are normal, and turn the null result into per-star limits on in-band narrowband power.
+
+    **Prior searches.** Optical flash searches have targeted single stars at high time resolution
+    ([[abeysekara2016search]], [[schuetz2016optical]]); alert-stream technosignature work uses ZTF
+    (Gallay et al. 2025, [arXiv:2506.14744](https://arxiv.org/abs/2506.14744)). No SETI study has used
+    SkyMapper (arXiv searches on 2026-12-07 for "technosignature" with SkyMapper, and web searches,
+    returned none), and no survey search has used the near-simultaneous multi-filter sequence as a
+    chromatic discriminator.
+
+    **Data.** SkyMapper DR4 (Onken et al. 2024, [arXiv:2402.02015](https://arxiv.org/abs/2402.02015):
+    over 400,000 images, nearly 13 billion detections, about 700 million objects, March 2014 to
+    September 2021, dec < +16 deg).
+    - TAP: https://api.skymapper.nci.org.au/public/tap/ . Tables: dr4.master (object_id, raj2000,
+      dej2000, gaia_dr3_id1, gaia_dr3_dist1, flags, per-band nclip/ngood), dr4.photometry (object_id,
+      image_id, filter, flux_psf, e_flux_psf, mag_psf, e_mag_psf, chi2_psf, flags, nimaflags, fwhm,
+      elong, x_img, y_img), dr4.images (image_id, date, exp_time, filter, image_type, field_id,
+      night_mjd, airmass, zp_rms; image_type counts on 2026-12-07: fs 194,795 Shallow, ms 122,754 Main,
+      3ps 32,086, std 47,012, bad 20,576), and ext.gaia_dr3 for a server-side join.
+    - Sample: `ext.gaia_dr3` sources with parallax > 5 mas joined to dr4.master on gaia_dr3_id1
+      (expected 1-1.5 million stars; the count is the first deliverable), then their dr4.photometry rows
+      joined to dr4.images.
+    - Checks: ATLAS forced photometry for candidates (https://fallingstar-data.com/forcedphot/, free
+      registration, 4 x 30 s exposures per night in c and o), SkyBoT for asteroids
+      (https://vo.imcce.fr/webservices/skybot/), Gaia DR4 neighbours within 10 arcsec (gaiadr4.gaia_source).
+
+    **Volume and compute.** DR4 averages about 18 detections per object; for about 1.5 million stars
+    with 20-40 detections each, the extract is 30-60 million rows, about 3-6 GB with the listed columns.
+    One shard is a 10 x 10 deg sky box (tens of thousands of stars, 0.1-0.3 GB, one async TAP job).
+    Sequence building and the test run at millions of rows per CPU-minute: under 5 CPU-hours for the
+    whole sample, plus about 2 CPU-hours for controls and injections. Whole problem under 10 GB and
+    under 10 CPU-hours.
+
+    **Test (thresholds fixed before inspection).**
+    1. Group each star's detections into sequences: same field_id and night, all images within
+       5 minutes (fs) or 20 minutes (ms). Keep sequences with >= 4 filters.
+    2. Per filter, the star's reference flux is the median of its detections in that filter; the error
+       is e_flux_psf plus the image zp_rms plus a magnitude-dependent floor measured from the scatter of
+       Gaia stars with phot_variable_flag not VARIABLE.
+    3. Single-filter event: one filter at >= 6 sigma and >= 5% above its reference; every other filter
+       in the sequence within 2 sigma of its reference; chi2_psf, fwhm, elong and flags normal; no
+       other Gaia source within 6 arcsec.
+    4. Image test: within the same image, the fraction of comparison stars (same CCD, +-1 mag) flagged
+       at >= 3 sigma must be consistent with the control rate; events on images with excess flagging
+       are artefacts.
+    5. Order test: the filter order within a sequence is known from the image dates. Flares decay over
+       minutes and brighten u and v first; an excess confined to the first filter of a sequence with
+       declining excesses in the next is flare-like. Report the excess band against its position in the
+       sequence.
+    6. Null: (a) the same pipeline on 200,000 random non-variable field stars beyond 1 kpc of the same
+       magnitudes (expected rate of chance events); (b) the event rate as a function of declination
+       relative to the geostationary belt, which from Siding Spring appears near dec +5 deg (compute
+       exactly from the site latitude); (c) injections of single-filter excesses of 2-50% into real
+       sequences for completeness.
+    7. Limits: in-band power for each star and filter, P_lim = 4 pi d^2 dF_lim, where dF_lim is the
+       excess flux limit integrated over the filter; report the time coverage (number of exposures
+       times exposure time) per filter.
+
+    **False positives.** Geostationary and high-orbit satellite glints (sub-second, point-like in 5-100 s
+    exposures; Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497)); flares (multi-band
+    and order-dependent); asteroids passing a star; cosmic rays (shape, chi2_psf); the u- and v-band red
+    leak near 700-750 nm (Wolf et al. 2018), which makes very red stars brighter in u at high airmass and
+    can make a red line appear in u and r/i together; calibration errors of single images.
+
+    **Evidence ladder.** artefact (image-level excess, flags, red-leak airmass trend, glint statistics) /
+    astrophysical (flare pattern, asteroid, neighbour) / unexplained after checks (single-filter excess
+    in a clean image, not flare-like, no asteroid; reported with the filter, epoch, amplitude, and a
+    request for simultaneous multi-band monitoring of the star).
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    Wide-field surveys rarely have colour information at the moment of a short event: a flash is seen in
+    one exposure and its spectrum is unknown. SkyMapper is different: its six filters were exposed
+    minutes apart, so a narrowband event can be told from a broadband one directly in the archive. The
+    200-pc sample keeps the query small, the per-star limits are new, and the chance-event rate
+    measured here is useful to any later single-exposure flash search.
+  acceptance_criteria:
+    - "The sample definition, the star count and the number of sequences searched (by image_type and filter set) are reported."
+    - "The control-star event rate, the GEO-belt declination dependence and the injection completeness are published."
+    - "Every event has its image test, order test, asteroid check and ATLAS forced-photometry check, with its ladder rung."
+    - "Per-star, per-filter in-band power limits and time coverage are tabulated."
+    - "Queries and code reproduce the tables from the public TAP service."
+  deliverables:
+    - "Event table (Gaia source_id, object_id, image_id, filter, excess, sigma, position in sequence, ladder rung)"
+    - "Per-star limits and coverage table"
+    - "Notebook with the TAP queries, controls and injections"
+  references: [abeysekara2016search, schuetz2016optical]
+  data_resources:
+    - name: "SkyMapper DR4 TAP"
+      url: "https://api.skymapper.nci.org.au/public/tap/"
+    - name: "SkyMapper DR4 paper"
+      url: "https://arxiv.org/abs/2402.02015"
+    - name: "ATLAS forced photometry server"
+      url: "https://fallingstar-data.com/forcedphot/"
+    - name: "SkyBoT (asteroid positions at an epoch)"
+      url: "https://vo.imcce.fr/webservices/skybot/"
+  tags: [catalog-gap, skymapper-dr4, atlas-forced-photometry, optical-flashes, narrowband-optical, multi-filter, nearby-stars, speed-fast]
+
+# ---------------------------------------------------------------------------
+# 4. Pan-STARRS1 DR2 detection table: flashes in one exposure of a TTI pair or quad (~7 GB)
+# ---------------------------------------------------------------------------
+
+- id: cg2-panstarrs-dr2-intranight-single-exposure-flashes
+  title: "Search for optical flashes shorter than 15 minutes from quiet stars in Pan-STARRS"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Pan-STARRS1 took its 3pi survey exposures in same-filter pairs separated by a transient time interval
+    of 12-24 minutes, and about half of the g, r, i exposures in quads spaced about 15 minutes apart
+    (Chambers et al. 2016, [arXiv:1612.05560](https://arxiv.org/abs/1612.05560)). Every star therefore
+    has built-in short-baseline repeats: a brightening seen in one exposure and absent in its partner
+    lasted less than about 15-24 minutes. Search the DR2 detection table of non-flaring Gaia stars (FGK
+    dwarfs and white dwarfs) for such single-exposure brightenings, measure the chance rate, and test
+    the survivors for recurrence in ATLAS and ZTF.
+
+    **Prior searches.** Optical pulse and flash searches with dedicated instruments are summarised in
+    [[abeysekara2016search]] and [[schuetz2016optical]]; ZTF alert brokers are used for technosignature
+    selection (Gallay et al. 2025, [arXiv:2506.14744](https://arxiv.org/abs/2506.14744)); SETI Commons poses
+    sub-minute flashes in TESS 20-s data (cg-tess-20s-subminute-flashes) and Gaia per-CCD photometry
+    (r2-oir-gaia-dr4-ccd-subminute-flashes). Pan-STARRS1 has been used in SETI only for a Solar System
+    reflectance test (sol-tno-alpha-slope-calibration-test). No study has searched its single-epoch
+    detections of stars for short flashes (arXiv and web searches on 2026-12-07).
+
+    **Data.** Pan-STARRS1 DR2 at MAST.
+    - Detection table: MAST CasJobs (https://mastweb.stsci.edu/ps1casjobs/, free MAST account; context
+      PanSTARRS_DR2, table Detection: objID, detectID, obsTime, filterID, imageID, expTime, zp, psfFlux,
+      psfFluxErr, psfQfPerfect, psfChiSq, psfMajorFWHM, psfMinorFWHM, infoFlag, infoFlag2, infoFlag3,
+      ra, dec) or, for small target lists, the
+      catalogs API https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/detection (cone radius up to
+      1 deg; crossmatch lists up to 5,000 positions).
+    - Sample: Gaia DR4 (https://gea.esac.esa.int/tap-server/tap, gaiadr4.gaia_source, ref_epoch
+      2017.5) stars with parallax > 2 mas, dec > -30 deg and 14.5 < G < 20, restricted to (a)
+      main-sequence FGK stars (gaiadr4.ap_xp teff_gspphot 4,500-7,000 K, logg_gspphot > 4) and (b)
+      white dwarfs (a published Gaia EDR3/DR3 white-dwarf candidate catalogue, e.g. Gentile Fusillo
+      et al. 2021 on VizieR, mapped to DR4 source_id with gaiadr4.dr3_neighbourhood). DR4 also
+      returns many spurious faint sources with large parallaxes, so add astrometric quality cuts
+      (e.g. ruwe not null and < 1.4; check the DR4 quality columns). M dwarfs
+      are excluded because they flare. Match to PS1 objID with the MAST crossmatch service or a
+      positional join in CasJobs.
+    - Checks: ATLAS forced photometry (https://fallingstar-data.com/forcedphot/), ZTF light curves (IRSA,
+      seed dataset ztf), SkyBoT for asteroids (https://vo.imcce.fr/webservices/skybot/).
+
+    **Volume and compute.** Expect about 1-2 million stars and about 60 detections each (12 per filter
+    over 3.5 years), 60-120 million rows, about 5-10 GB of CSV from CasJobs in 50-100 jobs, each a
+    declination strip (one shard = one strip, 50-150 MB). Grouping by night and the
+    statistics run at millions of rows per CPU-minute: under 10 CPU-hours with controls; ATLAS checks
+    for at most a few hundred candidates take queue time, not CPU. Whole problem under 15 GB and under
+    15 CPU-hours.
+
+    **Test (thresholds fixed before inspection).**
+    1. Group detections by star, filter and night. Keep nights with >= 2 exposures in the same filter
+       within 60 minutes.
+    2. Reference flux and error per star and filter: median and robust scatter of all its detections,
+       plus psfFluxErr; add a floor from the scatter of all sample stars of the same magnitude.
+    3. Event: one exposure >= 6 sigma and >= 10% above the reference, its same-night partner(s) within
+       2 sigma, psfQfPerfect > 0.95, psfChiSq and PSF widths normal for the exposure, no saturation,
+       defect or blend bits in infoFlag/infoFlag2/infoFlag3, and no other Gaia source within 5 arcsec.
+    4. Exposure test: if more than one sample or control star on the same imageID has an event, all are
+       set aside as exposure-level systematics.
+    5. Null: (a) the same pipeline on matched control stars (same magnitude, colour and sky region,
+       beyond 2 kpc) gives the chance rate per exposure; (b) the event rate versus declination relative
+       to the geostationary belt as seen from Haleakala (near dec -4 deg; compute from the site latitude);
+       (c) injected single-exposure excesses of 5-100% give completeness.
+    6. Recurrence: for every surviving event, retrieve the star's full ATLAS forced photometry (c, o;
+       2015 onward) and ZTF light curve; count further single-exposure events at the same threshold
+       and test whether their times share a period (pre-registered: Lomb-Scargle on event times and a
+       Rayleigh test for 0.1 d-1,000 d).
+    7. Limits: for each star, an in-band flash power limit, 4 pi d^2 times the excess flux limit
+       integrated over the filter, for flashes of any duration up to the pair interval, and the number of
+       exposures (time coverage) per filter.
+
+    **False positives.** Satellite and debris glints ([arXiv:2011.03497](https://arxiv.org/abs/2011.03497));
+    asteroids crossing the star; cosmic rays and detector defects (PSF quality); flares from unresolved
+    M-dwarf companions of FGK stars (rate set by the control sample; check the Gaia RUWE and colour);
+    white-dwarf eclipsing binaries out of eclipse are normal, so they do not mimic brightenings, but
+    cataclysmic variables do (check SIMBAD and the Gaia variability tables).
+
+    **Evidence ladder.** artefact (exposure-level, flags, glint statistics) / astrophysical (asteroid,
+    companion flare, cataclysmic variable) / unexplained after checks (clean single-exposure flash on a
+    non-flaring star; recurrence status reported; a request for high-cadence monitoring).
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    The pairs and quads were designed to find moving objects, but they also turn the PS1 detection table
+    into a sub-hour time-domain archive for about a billion stars. Short, isolated brightenings of quiet
+    stars are one of the simplest beacon signatures, and the chance rate (glints, defects) has never
+    been measured for this archive. Restricting the sample to stars that do not flare keeps the
+    astrophysical background low; the ATLAS and ZTF recurrence step adds a second instrument.
+  acceptance_criteria:
+    - "The sample, the PS1 match rate and the number of same-night pairs and quads searched are reported."
+    - "The control chance rate per exposure, the GEO-belt test and the completeness curve are published."
+    - "Every event has its exposure test, asteroid check and ATLAS/ZTF recurrence result, with its ladder rung."
+    - "Per-star flash power limits and time coverage are tabulated."
+    - "All CasJobs queries and code are published and reproduce the event table."
+  deliverables:
+    - "Event table (Gaia source_id, objID, detectID, obsTime, filter, excess, sigma, partner fluxes, ladder rung)"
+    - "Chance-rate and completeness tables"
+    - "Per-star limits table and notebook"
+  references: [abeysekara2016search, schuetz2016optical]
+  data_resources:
+    - name: "Pan-STARRS1 DR2 at MAST (catalogs API documentation)"
+      url: "https://catalogs.mast.stsci.edu/docs/panstarrs.html"
+    - name: "MAST PS1 CasJobs"
+      url: "https://mastweb.stsci.edu/ps1casjobs/"
+    - name: "ATLAS forced photometry server"
+      url: "https://fallingstar-data.com/forcedphot/"
+    - name: "Gaia DR4 TAP (gaiadr4.gaia_source, gaiadr4.ap_xp, gaiadr4.dr3_neighbourhood)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [catalog-gap, panstarrs-dr2, gaia-dr4, atlas-forced-photometry, ztf, optical-flashes, single-exposure, time-domain, speed-fast]
+
+# ---------------------------------------------------------------------------
+# 5. Kepler: flashes synchronised to the transit of the host's own planet (~110 GB)
+# ---------------------------------------------------------------------------
+
+- id: cg2-kepler-transit-synchronised-flashes
+  title: "Search for signals timed to planet transits in Kepler data of 9,564 planet candidates"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A society on a transiting planet knows that anyone who studies its star sees the planet cross the
+    star at predictable times. Those times are a natural schedule for a signal, and the receiver needs no
+    extra knowledge to fold the data. Search the Kepler light curves of every Kepler Object of Interest
+    for short positive excursions locked to the transit ephemeris - at mid-transit, at the two
+    quadratures and at the occultation (phase 0.5, when a transmitter on a planet on a near-circular
+    orbit is hidden behind the star) - stack them over the 4-year mission, and compare with the same
+    statistic at random phases.
+
+    **Prior searches.** Radio searches have been timed to Kepler transits (Sheikh et al.,
+    [arXiv:2212.05137](https://arxiv.org/abs/2212.05137), 12 transits with the Green Bank Telescope).
+    Kepler photometry has been searched for anomalous transits (Zuckerman et al.,
+    [arXiv:2312.07903](https://arxiv.org/abs/2312.07903)), arbitrary periodic shapes ([[wheeler2019weird]]),
+    and transit-shape anomalies (cg-koi-toi-transit-shape-census); lasers that reshape a transit were
+    proposed by [[kipping2016cloaking]]. Phase-locked optical brightenings have been searched only as
+    natural self-lensing pulses at the companion's own period (Kruse & Agol 2014,
+    [arXiv:1404.4379](https://arxiv.org/abs/1404.4379); Kawahara et al. 2018,
+    [arXiv:1801.07874](https://arxiv.org/abs/1801.07874)). No study has stacked brief positive excursions
+    at mid-transit and at the occultation as a technosignature test (arXiv search on 2026-12-07).
+
+    **Data.**
+    - KOI list: NASA Exoplanet Archive TAP, table `cumulative` (9,564 KOIs on 2026-12-07: 2,748
+      CONFIRMED, 1,977 CANDIDATE, 4,839 FALSE POSITIVE; columns kepid, kepoi_name, koi_period,
+      koi_time0bk, koi_duration, koi_depth, koi_disposition), https://exoplanetarchive.ipac.caltech.edu/TAP.
+    - Light curves (seed dataset tess-kepler-mast): long cadence (29.4 min, `_llc.fits`) and short
+      cadence (58.85 s, `_slc.fits`, monthly files of about 4.7 MB) from
+      https://archive.stsci.edu/missions/kepler/lightcurves/<kic[:4]>/<kic>/ ; target pixel files for
+      candidates from https://archive.stsci.edu/missions/kepler/target_pixel_files/ .
+    - Transit times: Holczer et al. or Rowe et al. TTV tables where available (use measured transit
+      times, not a linear ephemeris, for systems with TTVs).
+    - Optional TESS leg for candidates only: TESScut (seed dataset tesscut;
+      https://mast.stsci.edu/tesscut/api/v0.1/astrocut?ra=..&dec=..&x=15&y=15). The Kepler field centre
+      was observed in TESS sectors 14, 15, 40, 41, 54, 55, 74, 75, 81 and 82 (TESScut sector service,
+      2026-12-07).
+
+    **Volume and compute.** Long cadence: a 17-quarter host is about 8 MB, so the 8,214 KOI hosts need
+    about 66 GB (measured for cg-koi-toi-transit-shape-census). Short cadence: Kepler had about 512 short-
+    cadence slots per month, so the whole short-cadence archive is under about 110 GB and the KOI subset
+    (the first deliverable counts it) is a fraction of that. One shard is 100 hosts (about 0.8 GB long
+    cadence plus their short-cadence files). Detrending and windowed statistics take a few CPU-seconds per
+    host per cadence type, the 200 random-phase controls about 10 times more: under 15 CPU-hours for
+    everything. TESS leg: at most 100 candidate hosts x 10 sectors of 31 x 31-pixel cutouts, under 20 GB.
+    Whole problem under 130 GB and under 20 CPU-hours.
+
+    **Test (thresholds fixed before inspection).**
+    1. Detrend each light curve with a robust spline that masks the transits (1.5 durations), fit the
+       transit with a limb-darkened model, and take residuals.
+    2. Windows per KOI: mid-transit W_T = |t - T_c| < max(0.5 T14, 30 min); quadratures at phases 0.25
+       and 0.75 and occultation at phase 0.5, each of width 2 W_T. Controls: 200 windows of the same
+       width at random phases avoiding the four target windows.
+    3. Statistics per window type: (a) the stacked mean residual (persistent emission synchronised to
+       phase); (b) the number of flash cadences, defined as >= 5 sigma positive excursions confined to
+       <= 2 consecutive cadences with neighbours within 2 sigma (short cadence) or a single cadence (long
+       cadence). The p-value of each KOI is the rank of its target-window statistic among its 200
+       controls; correct for the number of KOIs and window types (Benjamini-Hochberg at 5%).
+    4. Physical control: a transmitter on the transiting planet is hidden at occultation for circular
+       orbits; a signal present at mid-transit and quadrature but also at full strength at phase 0.5
+       must be on the star or instrumental.
+    5. Pixel test for every flash cadence of a surviving KOI: the excess must follow the PSF of the
+       target in the target pixel file (a cosmic ray or a moving object hits one or a few pixels or moves
+       across the aperture), and other stars on the same module must not brighten at the same cadence.
+    6. Completeness: inject flashes of 20-2,000 ppm and 1-30 min duration at mid-transit into real
+       light curves and report recovery versus amplitude, duration and Kepler magnitude.
+    7. Limits: express each KOI's flash limit as a fraction of the stellar flux in the Kepler band and as
+       an isotropic-equivalent power, fraction x 4 pi d^2 F_star (Gaia DR4 distance).
+
+    **False positives.** Starspot-crossing bumps during transit (positive, minutes to tens of minutes,
+    multi-cadence; they occur at mid-transit, so the short-cadence width cut and an asymmetry test
+    matter); limb-darkening misfit and TTV-driven ingress/egress residuals (symmetric shape, scale with
+    impact parameter); gravity darkening; self-lensing in false positives with compact companions; flares
+    (random phase, rate from controls); cosmic rays, sudden pixel-sensitivity dropouts, momentum dumps
+    and field-wide brightening events (pixel and module tests); background eclipsing binaries in
+    false-positive KOIs.
+
+    **Evidence ladder.** artefact (pixel test fails, module-wide event, phase-0.5 symmetry) /
+    astrophysical (spot crossing, limb-darkening or TTV misfit, flare, self-lensing) / unexplained after
+    checks (phase-locked flash excess significant after correction; reported with phases, amplitudes
+    and a request for transit-timed high-cadence photometry and spectroscopy at the next transits).
+  background: |
+    Timing is the cheapest coordination a transmitter can offer: if the transit is the one event both
+    sides know, signals at mid-transit concentrate the receiver's attention for free. Kepler gives four
+    years of continuous 1-minute and 30-minute photometry of thousands of transiting systems, enough to
+    stack tens to hundreds of transits per planet. The occultation window provides a physical control
+    that is specific to this hypothesis. The search is cheap and produces per-system limits even if
+    nothing survives.
+  acceptance_criteria:
+    - "All 9,564 KOIs are processed; the numbers with long- and short-cadence data and the number of transits stacked per KOI are reported."
+    - "Per-KOI p-values for the four window types against 200 random-phase controls are published, with the multiple-testing correction."
+    - "The injection completeness versus amplitude, duration and magnitude is reported for both cadences."
+    - "Every surviving KOI has the pixel test, the module test and the phase-0.5 control, with its ladder rung."
+    - "Code reproduces the result from MAST files on a laptop."
+  deliverables:
+    - "Per-KOI table (window statistics, p-values, flash limits as fractions and powers)"
+    - "Candidate dossiers with pixel-level checks"
+    - "Notebook and window definitions published before the run"
+  references: [kipping2016cloaking, wheeler2019weird]
+  data_resources:
+    - name: "NASA Exoplanet Archive TAP (cumulative KOI table)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+    - name: "Kepler light curves at MAST"
+      url: "https://archive.stsci.edu/missions/kepler/lightcurves/"
+    - name: "Kepler target pixel files at MAST"
+      url: "https://archive.stsci.edu/missions/kepler/target_pixel_files/"
+    - name: "TESScut API"
+      url: "https://mast.stsci.edu/tesscut/"
+  tags: [catalog-gap, tess-kepler-mast, tesscut, gaia-dr4, kepler, transits, synchronised-signals, optical-flashes, beacons, speed-fast]
+
+# ---------------------------------------------------------------------------
+# 6. Euclid DR1 (Q1 pilot) slitless near-infrared spectra of stars (~25 GB pilot, ~1 TB DR1)
+# ---------------------------------------------------------------------------
+
+- id: cg2-euclid-nisp-stellar-laser-lines
+  title: "Search for infrared laser signals in Euclid's space-based spectra of stars"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Euclid's NISP red grism records a 1,200-1,900 nm spectrum of every source in its field, from space,
+    with no telluric lines (resolving power requirement > 480; Euclid Collaboration 2025,
+    [arXiv:2503.15307](https://arxiv.org/abs/2503.15307)). Each pointing is observed in four dithers
+    with the dispersion direction flipped between them (RGS000+0, RGS180+4, RGS000-4, RGS180+0). Search
+    the Q1 one-dimensional spectra of all stars for unresolved emission lines, use the opposite-dispersion
+    dithers to reject contamination by overlapping spectra, and give per-star line-flux and power limits.
+    Develop and validate the pipeline on Q1 (63 deg2), then run it on Euclid DR1-Foundation
+    (released 12 Nov 2026; about 1,900 deg2 of the Wide Survey plus the Deep Fields, combined 1-D
+    spectra of more than 160 million sources), which is the main search.
+
+    **Prior searches.** Near-infrared laser searches exist for APOGEE H-band ground-based spectra
+    (SETI Commons problem oseti-apogee-1550nm-laser-lines); optical laser searches use echelle spectra
+    ([[tellis2017search]], [[marcy2022laser]]). Euclid Q1 spectra have been used for ultracool dwarfs
+    (Dominguez-Tagle et al. 2025, [arXiv:2503.22442](https://arxiv.org/abs/2503.22442)) and quasars, not
+    for technosignatures; arXiv and web searches on 2026-12-07 found no SETI use of Euclid.
+
+    **Data.**
+    - Euclid Q1 at IRSA: 4,307,177 objects with a combined 1-D spectrum (IRSA TAP,
+      `euclid.objectid_spectrafile_association_q1` rows with a file path, 2026-12-07; columns objectid,
+      tileid, path, hdu); 711,304 Q1 objects classified as stars (`euclid_q1_phz_classification`,
+      phz_classification = 1). Join on object_id; `euclid_q1_mer_catalogue` gives gaia_id,
+      point_like_prob and H_E fluxes. TAP: https://irsa.ipac.caltech.edu/TAP .
+    - Spectra files: 29,871 COMBSPEC FITS files, 537 GB in all (about 125 kB per object), in the public
+      bucket s3://nasa-irsa-euclid-q1/q1/SIR/<tileid>/ and at
+      https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/SIR/<tileid>/ ; read only the star HDUs with
+      HTTP range requests (astropy with fsspec) instead of whole files.
+    - Two-dimensional dispersed frames for candidates: EUC_SIR_W-SCIFRM_BKGSUB files (467 frames,
+      373 GB in all, about 0.76 GB each) in the same directories; VIS and NIR images for neighbours.
+    - Main run: Euclid DR1-Foundation at IRSA (`euclid.objectid_spectrafile_association_dr1`,
+      309,035,358 rows; columns objectid, tileid, path, hdu; files under
+      euclid/dr1/SIR_COMBINED_SPECTRA/<tileid>/ in the public bucket s3://nasa-irsa-euclid-dr1/).
+      Stars: `euclid_dr1_phz_classification_wide` (phz_classification = 1, phz_star_prob) and
+      `euclid_dr1_spectro_z_spe_classification_wide_survey` (spe_class, spe_star_prob); MER
+      catalogue `euclid_dr1_mer_catalogue_wide_survey`. No account is needed (IRSA TAP and bucket
+      checked 2026-12-07). IRSA adds DR1 catalogues incrementally, so list the tables with
+      `TAP_SCHEMA.tables WHERE table_name LIKE 'euclid_dr1%'` first. DR1 is about 30 times Q1:
+      expect millions of star spectra and of order 1 TB of star HDUs, so shard by tile and run
+      close to the data (IRSA recommends its Fornax platform for large jobs).
+
+    **Volume and compute.** If 100,000-200,000 of the Q1 stars have spectra (the first deliverable
+    counts them), the star spectra are 12-25 GB. One shard is one MER tile's stars (hundreds of spectra,
+    tens of MB). The line search is milliseconds per spectrum and the 1,000-per-tile injection test
+    dominates: under 10 CPU-hours. Two-dimensional checks for up to 20 candidates need at most
+    80 frames (up to 60 GB, often fewer because candidates share pointings) and about 5 CPU-hours.
+    The Q1 pilot is under 90 GB and under 20 CPU-hours. The DR1 run scales with area (about 30 times
+    Q1): of order 1 TB read by range requests and several hundred CPU-hours, split by tile among
+    volunteers (estimate).
+
+    **Test (thresholds fixed before inspection).**
+    1. Model each star's continuum (running median over 30 nm plus a stellar template from the PHZ
+       star SED fit) and search the residual with a matched filter of the NISP line-spread function.
+    2. Candidate: S/N >= 6, width consistent with the LSF (unresolved), not within 2 resolution elements
+       of Pa-beta (1282 nm), Brackett 10-20 lines in the H band or [Fe II] 1257/1644 nm, and quality
+       mask clean.
+    3. Opposite-dispersion test in the four dithers: a line emitted by the star appears at the same
+       wavelength in every dither and on the star's trace; contamination from a neighbour's spectrum
+       or zero-order image lands at different wavelengths, or vanishes, when the dispersion direction
+       flips. Require the line in >= 3 of 4 dithers, consistent in wavelength within one resolution
+       element and in flux within 3 sigma.
+    4. Spatial test: the line's cross-dispersion centroid must match the star's within 0.1 arcsec. A
+       background emission-line galaxy within an arcsecond (Euclid's main targets are H-alpha emitters at
+       z = 0.9-1.8) is offset or extended in VIS; a second line at the same redshift ([O III], H-beta)
+       marks it as a galaxy.
+    5. Null and completeness: inject LSF-shaped lines into real star spectra (1,000 per tile) for the
+       line-flux limit versus H_E; measure the false-alarm rate per spectrum by running the identical
+       search for negative (absorption-like) LSF features above the same threshold, which noise and
+       artefacts produce at a comparable rate.
+    6. Limits: per star, line-flux limit F_lim and EIRP_lim = 4 pi d^2 F_lim for stars with a Gaia
+       parallax; for fainter stars, the limit in W m^-2 only.
+
+    **False positives.** Cosmic rays and hot pixels (single dither); detector persistence after bright
+    sources; overlapping spectra and zero-order images (dispersion-flip test); background emission-line
+    galaxies (spatial and second-line tests); natural stellar emission (Paschen and Brackett lines in
+    active M dwarfs, young stars and cataclysmic variables; [Fe II] in young stellar objects); spurious
+    features at the ends of the grism range.
+
+    **Evidence ladder.** artefact (single dither, wavelength moves with dispersion direction,
+    persistence) / astrophysical (stellar emission line, background galaxy, contamination) /
+    unexplained after checks (unresolved line on the star in >= 3 dithers; reported with wavelength,
+    flux and a request for ground-based near-infrared spectroscopy).
+  background: |
+    The 1.2-1.9 micron range includes the telecom bands that human optical links use, and from the
+    ground it is cut by water and OH lines that space data avoid. Slitless spectroscopy gives a spectrum
+    for every star without target selection, so Euclid provides unbiased near-infrared spectra of
+    hundreds of thousands of stars at high Galactic latitude in Q1 and many millions in later releases.
+    The opposite-dispersion dithers are a built-in test that turns the main weakness of slitless data,
+    contamination by neighbours, into a clean veto.
+  acceptance_criteria:
+    - "The number of Q1 and DR1 stars with 1-D spectra (by PHZ class and Gaia match) and the number searched are reported; the Q1 pilot results are reported separately from the DR1 run."
+    - "The injection completeness and false-alarm rate per spectrum are published, with the line-flux limit versus H_E magnitude."
+    - "Every candidate has the four-dither test, the spatial test and the natural-line check, with its ladder rung."
+    - "Per-star line-flux limits (and EIRP limits where a parallax exists) are tabulated."
+    - "Code reads spectra by range requests from IRSA or the public bucket and reproduces the results on a laptop."
+  deliverables:
+    - "Candidate table (objectid, Gaia id, wavelength, flux, S/N, dither results, ladder rung)"
+    - "Per-star limits table"
+    - "Notebook from IRSA TAP to limits, run on Q1 (pilot) and DR1-Foundation (main search)"
+  references: [tellis2017search, marcy2022laser]
+  data_resources:
+    - name: "IRSA Euclid Q1 overview"
+      url: "https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_q1.html"
+    - name: "IRSA TAP (Euclid tables)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Euclid Q1 files over HTTPS (SIR)"
+      url: "https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/SIR/"
+    - name: "Euclid Q1 public S3 bucket"
+      url: "https://nasa-irsa-euclid-q1.s3.amazonaws.com/index.html"
+    - name: "Euclid Q1 SIR processing paper"
+      url: "https://arxiv.org/abs/2503.15307"
+    - name: "IRSA Euclid DR1 overview (DR1-Foundation, 12 Nov 2026)"
+      url: "https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_dr1.html"
+    - name: "Euclid DR1 public S3 bucket"
+      url: "https://nasa-irsa-euclid-dr1.s3.amazonaws.com/index.html"
+  tags: [catalog-gap, euclid-q1, euclid-dr1, laser, near-infrared, slitless-spectroscopy, narrowband, speed-fast]

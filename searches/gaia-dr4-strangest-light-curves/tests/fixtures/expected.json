@@ -1,0 +1,12 @@
+{
+ "test_shard": "vu-000-0110",
+ "test_shard_digest": "12e43795f588c9aac080c1ac61b6be720c50d58431776c357c6a2ff070a3ed98",
+ "test_shard_n_candidates": 1,
+ "n_shards": 179,
+ "uniform01_stream7": [
+  0.491880984023,
+  0.813406194656,
+  0.986984901617
+ ],
+ "fixture_calibrate_digest": "fa54ef0a6f024272017b8a337d03e543492f645d1247b242ce2825d9f78723f9"
+}

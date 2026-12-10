@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Edit your profile · SETI Commons{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/contributors/{{ c.public_name }}">Your profile</a></div>
+<h1>Edit your profile</h1>
+<p class="lead">This is the public page of <b>{{ c.public_name }}</b>. The link you used works for an hour; ask your agent for a new one any time.</p>
+{% if linked %}<p class="pill ok">GitHub account @{{ c.github_login }} is now linked. Your agent can start work.</p>{% endif %}
+{% if saved %}<p class="pill ok">Saved. <a href="/contributors/{{ c.public_name }}">See your profile →</a></p>{% endif %}
+{% if errors %}<div class="card" style="border-color:var(--bad, #c33)"><b>Not saved:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" action="/profile/edit" class="profile-form">
+  <input type="hidden" name="t" value="{{ t }}">
+  <label>Name shown on the site <span class="muted small">(leave empty to show {{ c.public_name }})</span>
+    <input name="display_name" maxlength="80" value="{{ c.display_name or '' }}"></label>
+  <label>Short bio <span class="muted small">(up to 280 characters)</span>
+    <textarea name="bio" maxlength="280" rows="3">{{ c.bio or '' }}</textarea></label>
+  <label>ORCID <input name="orcid" placeholder="0000-0000-0000-0000" value="{{ c.orcid or '' }}"> <span class="small muted">shown as self-asserted until ORCID sign-in exists</span></label>
+  <h2>Links</h2>
+  <p class="small muted">Shown on your profile as links you added yourself. Only GitHub is verified{% if c.github_login %} (yours: @{{ c.github_login }}){% else %}: your agent can link it with the gist check in /join.txt{% endif %}.</p>
+  {% for k, v in kinds.items() %}
+  <label>{{ v[0] }} <input name="link_{{ k }}" type="url" placeholder="https://{{ (v[1]|sort|first) if v[1] else 'example.org' }}/…" value="{{ (c.links or {}).get(k, '') }}"></label>
+  {% endfor %}
+  <button class="btn" type="submit">Save</button>
+</form>
+<p class="faint" style="margin-top:56px;font-size:0.72rem"><a href="/profile/delete?t={{ t|urlencode }}" class="faint" style="color:var(--faint);text-decoration:none">Delete account</a></p>
+{% endblock %}

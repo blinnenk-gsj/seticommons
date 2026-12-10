@@ -1,0 +1,2376 @@
+# SETI Commons seed content: areas optical-ir and artifacts.
+# Every paper below was checked against Crossref, arXiv and/or Semantic Scholar
+# metadata (title, authors, year, venue, DOI, arXiv id). Numbers in key_claims
+# are taken from the published abstracts or first pages; prose is original.
+
+papers:
+
+# ---------------------------------------------------------------------------
+# optical-ir
+# ---------------------------------------------------------------------------
+
+- id: schwartz1961interstellar
+  title: "Interstellar and Interplanetary Communication by Optical Masers"
+  authors: ["Schwartz, R. N.", "Townes, C. H."]
+  year: 1961
+  venue: "Nature 190, 205"
+  doi: "10.1038/190205a0"
+  arxiv: null
+  url: null
+  areas: [optical-ir, communication]
+  kind: theory
+  summary: "The founding proposal for optical SETI, written shortly after the first laser was built. The authors argue that a continuous or pulsed optical maser fed through a large telescope makes a beam narrow and bright enough to be seen against the host star by a distant observer, so optical wavelengths should be considered alongside the radio channel that Cocconi and Morrison had proposed two years earlier."
+  key_claims:
+    - text: "A collimated optical maser beam can deliver a spectral flux at a distant receiver that exceeds the host star's flux in the same narrow band, which makes interstellar laser signalling technically plausible."
+      type: theoretical
+    - text: "Because laser light is spectrally very narrow, receivers that isolate a narrow band suppress the stellar background and make detection far easier."
+      type: methodological
+  relations: []
+  gaps: "The paper uses early-1960s laser technology and does not consider nanosecond pulsed signals, which later became the main optical SETI strategy. It gives no survey design or sky-coverage analysis."
+  verified: "doi"
+
+- id: howard2004search
+  title: "Search for Nanosecond Optical Pulses from Nearby Solar-Type Stars"
+  authors: ["Howard, A. W.", "Horowitz, P.", "Wilkinson, D. T.", "Coldwell, C. M.", "et al."]
+  year: 2004
+  venue: "ApJ 613, 1270"
+  doi: "10.1086/423300"
+  arxiv: null
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "The Harvard targeted optical SETI program ran a beam-splitter-fed pair of hybrid avalanche photodetectors on the 1.5 m Wyeth telescope at Oak Ridge, with a synchronized twin system at Princeton's 0.9 m telescope, to look for coincident nanosecond pulses toward Sun-like stars. Over five years it made about 16,000 observations (about 2400 h) of a target list of some 13,000 stars and found no repeating or two-site pulse that could be taken as a signal."
+  key_claims:
+    - text: "Among 11,600 artifact-free Harvard observations, 274 events were recorded. Their distribution shows no repetition and fits a uniform event rate that does not depend on the target."
+      type: empirical
+    - text: "With one possible exception (HIP 107395), no valid event was seen simultaneously at the Harvard and Princeton observatories."
+      type: empirical
+    - text: "A directed laser pulse made with 'Earth 2000' technology could outshine the Sun's broadband visible light by about four orders of magnitude for the duration of the pulse."
+      type: theoretical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible band (hybrid APD response; see paper)"
+    n_targets: 13000
+    target_type: "nearby solar-type stars"
+    signal_type: "nanosecond pulses, two-detector coincidence plus two-site timing"
+    sensitivity: "pulse photon-fluence threshold given in paper (not re-derived here)"
+    instrument: "Harvard 1.5 m Wyeth telescope (Oak Ridge) + Princeton 0.9 m"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: schwartz1961interstellar
+      type: extends
+  gaps: "Each star was observed for only minutes per visit, so transmitters with long repetition periods are poorly constrained. The event logs are not public, and the conversion of 274 background events into a false-alarm model has not been redone by others. The 13,000-star target list is larger than the number actually observed."
+  verified: "doi"
+
+- id: howard2007initial
+  title: "Initial results from Harvard all-sky optical SETI"
+  authors: ["Howard, A.", "Horowitz, P.", "Mead, C.", "Sreetharan, P.", "et al."]
+  year: 2007
+  venue: "Acta Astronautica 61, 78"
+  doi: "10.1016/j.actaastro.2007.01.038"
+  arxiv: null
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "First results from the Harvard/Planetary Society all-sky pulsed optical SETI telescope, a 1.8 m spherical f/2.5 instrument that drift-scans a 1.6 x 0.2 degree strip onto two matched focal planes with 1024 photomultiplier pixels in total. The paper covers calibration and a first 17 h of sky observations over three nights, and turns the null result into a constraint on the density of pulsed transmitters as a function of their repeat time."
+  key_claims:
+    - text: "The instrument saw first light on 11 April 2006 and covers the northern sky between declinations of about -20 and +70 degrees."
+      type: empirical
+    - text: "Coincident flashes in a pixel pair trigger custom PulseNet chips that record pulse profiles at nanosecond resolution. A full northern-sky transit survey needs about 150 clear nights for a 1 min dwell per point."
+      type: methodological
+    - text: "The initial all-sky observations total 17 h over three nights and are used to constrain the density of pulsed optical transmitters in the Galaxy as a function of their repeat time."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible band (PMT response)"
+    n_targets: null
+    target_type: "all-sky (northern transit strip)"
+    signal_type: "nanosecond pulses, pixel-pair coincidence"
+    sensitivity: "see paper; about 1 min dwell per sky point in survey mode"
+    instrument: "Harvard 1.8 m all-sky optical SETI telescope, 1024-pixel PMT camera"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: howard2004search
+      type: extends
+  gaps: "Only the first few nights are reported here, and a complete multi-year accounting of sky coverage and dwell time has, as far as we know, not been published. With 1 min per point, the survey cannot constrain beacons that repeat less often than its revisit time."
+  verified: "doi"
+
+- id: reines2002optical
+  title: "Optical Search for Extraterrestrial Intelligence: A Spectroscopic Search for Laser Emission from Nearby Stars"
+  authors: ["Reines, A. E.", "Marcy, G. W."]
+  year: 2002
+  venue: "PASP 114, 416"
+  doi: "10.1086/342496"
+  arxiv: "astro-ph/0112479"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "The first large spectroscopic laser-line search. It reused Keck/HIRES radial-velocity spectra of 577 nearby F, G, K and M dwarfs (about 20 spectra per star over four years) and scanned 4000-5000 Angstrom for emission lines too narrow to be stellar. No laser-like lines were found."
+  key_claims:
+    - text: "The detection threshold was about 3% of the local continuum at a resolution of about 5 km/s."
+      type: methodological
+    - text: "A laser of power above about 50 kW, beamed at Earth with a diffraction-limited 10 m aperture (beam about 0.01 arcsec), would have been detected from any of the 577 stars."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "400-500"
+    n_targets: 577
+    target_type: "nearby FGKM main-sequence stars"
+    signal_type: "continuous narrow emission line"
+    sensitivity: "line flux at 3% of continuum; P > 50 kW for 10 m launcher"
+    instrument: "Keck I / HIRES"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: schwartz1961interstellar
+      type: extends
+  gaps: "Covers only 100 nm of the visible band and only the slit region on the star. Lasers in the near-IR telecom and Nd:YAG bands are not tested."
+  verified: "doi"
+
+- id: stone2005lick
+  title: "Lick Observatory Optical SETI: Targeted Search and New Directions"
+  authors: ["Stone, R. P. S.", "Wright, S. A.", "Drake, F.", "Munoz, M.", "et al."]
+  year: 2005
+  venue: "Astrobiology 5, 604"
+  doi: "10.1089/ast.2005.5.604"
+  arxiv: null
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "Reports the Lick Observatory targeted pulsed optical SETI program, which used a three-photomultiplier coincidence photometer at the Cassegrain focus of the 1 m Nickel telescope to look for nanosecond pulses from nearby stars drawn from the Hipparcos catalog, and sets out plans for near-infrared and wide-field successors."
+  key_claims:
+    - text: "Requiring a triple coincidence among three photomultipliers removed almost all false-positive triggers that affect two-detector systems."
+      type: methodological
+    - text: "The targeted search found no confirmed nanosecond pulsed signal from its stellar targets."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible band (PMT response)"
+    n_targets: null
+    target_type: "nearby stars (Hipparcos)"
+    signal_type: "nanosecond pulses, triple coincidence"
+    sensitivity: "see paper"
+    instrument: "Lick 1 m Nickel telescope, three-PMT photometer"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: howard2004search
+      type: complements
+  gaps: "We could not read the full text. The exact number of stars observed (the PI's lab page reports about 4,600) and the photon threshold should be checked against the paper before being quoted. Raw event data are not public."
+  verified: "doi"
+
+- id: tellis2015search
+  title: "A Search for Optical Laser Emission Using Keck HIRES"
+  authors: ["Tellis, N. K.", "Marcy, G. W."]
+  year: 2015
+  venue: "PASP 127, 540"
+  doi: "10.1086/681966"
+  arxiv: "1504.03369"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "A search for monochromatic, spatially unresolved emission 2-7 arcsec from 2796 stars, including 1368 Kepler objects of interest, using the slit area of Keck/HIRES spectra (3640-7890 Angstrom, R about 60,000). This probes lasers placed at tens to thousands of AU from the star rather than on the star itself. No laser emission was found."
+  key_claims:
+    - text: "The detection threshold flux is about 10^-2 photons m^-2 s^-1 for typical Kepler stars and about 1 photon m^-2 s^-1 for solar-type stars within 100 light-years."
+      type: methodological
+    - text: "A diffraction-limited 10 m laser would be detected above about 90 W from 100 light-years and above about 1 kW from 1000 light-years (Kepler distances)."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "364-789"
+    n_targets: 2796
+    target_type: "nearby stars and Kepler objects of interest (off-star sky in slit)"
+    signal_type: "continuous narrow emission line, spatially unresolved"
+    sensitivity: "about 90 W at 100 ly; about 1 kW at 1000 ly for a 10 m launcher"
+    instrument: "Keck I / HIRES"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: reines2002optical
+      type: extends
+  gaps: "The off-star region sampled depends on slit geometry and seeing, so the physical region probed differs from star to star. The thresholds assume Poisson-limited detection and have not been re-derived by injection-recovery on the archival spectra."
+  verified: "doi|arxiv"
+
+- id: tellis2017search
+  title: "A Search for Laser Emission with Megawatt Thresholds from 5600 FGKM Stars"
+  authors: ["Tellis, N. K.", "Marcy, G. W."]
+  year: 2017
+  venue: "AJ 153, 251"
+  doi: "10.3847/1538-3881/aa6d12"
+  arxiv: "1704.02535"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "The largest spectroscopic laser search on stars to date at the time: Keck/HIRES spectra of 5600 nearby FGKM stars, covering 3640-7890 Angstrom and light from within 0.5 arcsec of the star, searched for unresolved emission lines inconsistent with natural sources. Thresholds were set by injecting synthetic laser lines and recovering them blindly. Nothing was found."
+  key_claims:
+    - text: "Laser power thresholds range from 3 kW to 13 MW for a diffraction-limited 10 m launcher, depending on wavelength and stellar glare but not on distance."
+      type: limit
+    - text: "Because the sample contains roughly 2000 warm Earth-size planets, models in which more than 0.1% of such planets host civilizations beaming optical lasers at Earth are ruled out."
+      type: limit
+    - text: "Injection-recovery of synthetic laser lines across all wavelengths and spectral types gives the detection thresholds."
+      type: methodological
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "364-789"
+    n_targets: 5600
+    target_type: "nearby FGKM stars"
+    signal_type: "continuous narrow emission line"
+    sensitivity: "3 kW - 13 MW for 10 m launcher"
+    instrument: "Keck I / HIRES"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: tellis2015search
+      type: extends
+    - target: reines2002optical
+      type: supersedes
+  gaps: "The 0.1% limit assumes that every transmitter beams at Earth continuously during the observation, which is a strong geometric and duty-cycle assumption. O, B, A, early-F and late-M stars, as well as wavelengths beyond 789 nm, are not covered."
+  verified: "doi|arxiv"
+
+- id: marcy2021search
+  title: "A search for optical laser emission from Proxima Centauri"
+  authors: ["Marcy, G. W."]
+  year: 2021
+  venue: "MNRAS 505, 3537"
+  doi: "10.1093/mnras/stab1440"
+  arxiv: "2102.01910"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "Searched 107 archival HARPS spectra of Proxima Centauri (2004-2019) for laser lines. Many spectra contained regularly spaced 'combs' of lines that looked technological, but they turned out to be ghosts from an interferometric etalon at the telescope: they carry Earth-frame Doppler shifts and also appear in spectra of other stars. With these removed there is no evidence of lasers."
+  key_claims:
+    - text: "57 of the 107 spectra contain spectral combs of 10 closely spaced lines, with the combs spaced by 5.8e12 Hz. They come from etalon ghosts at the telescope, not from Proxima."
+      type: empirical
+    - text: "Lasers beamed at Earth from within the 1.3 AU field around Proxima would have been detected above 20-120 kW for a 10 m launcher."
+      type: limit
+    - text: "The data include 29 spectra taken between March and July 2019, when the BLC1 radio candidate was recorded, and these show no laser lines."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "HARPS range (about 380-690)"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "continuous narrow emission line"
+    sensitivity: "20-120 kW for 10 m launcher"
+    instrument: "ESO 3.6 m / HARPS (archival)"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: tellis2017search
+      type: complements
+  gaps: "The etalon-ghost false positive shows that instrument-specific artifacts can mimic technological combs. There is no general catalog of such artifacts for HARPS or other spectrographs that later searches could use."
+  verified: "doi|arxiv"
+
+- id: marcy2022search
+  title: "A search for optical laser emission from Alpha Centauri AB"
+  authors: ["Marcy, G. W."]
+  year: 2022
+  venue: "MNRAS 516, 2938"
+  doi: "10.1093/mnras/stac2231"
+  arxiv: "2211.11756"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "Searched 15,362 archival high-resolution spectra of Alpha Centauri A and B (2004-2018) for laser emission lines between 3850 and 6900 Angstrom. None were found. The paper places the result among other null optical searches and describes a growing 'optical SETI desert'."
+  key_claims:
+    - text: "The detection threshold was 10% of the continuum intensity at all wavelengths searched."
+      type: methodological
+    - text: "A laser in the 1 arcsec field (1.3 AU) around Alpha Cen B would have been seen above 1.4-5.4 MW (10 m launcher). For Alpha Cen A the threshold is about three times higher."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "385-690"
+    n_targets: 2
+    target_type: "specific-object"
+    signal_type: "continuous narrow emission line"
+    sensitivity: "1.4-5.4 MW (B), about 3x higher (A), 10 m launcher"
+    instrument: "archival high-resolution optical spectra (archive and spectrograph given in paper)"
+    data_public: unknown
+    code_url: null
+  relations:
+    - target: marcy2021search
+      type: extends
+  gaps: "Because the two stars are very bright, power thresholds are in the megawatt range even at 1.3 pc. The search covers only the slit field and not the habitable-zone geometry of each star."
+  verified: "doi|arxiv"
+
+- id: marcy2022laser
+  title: "Laser communication with Proxima and Alpha Centauri using the solar gravitational lens"
+  authors: ["Marcy, G. W.", "Tellis, N. K.", "Wishnow, E. H."]
+  year: 2022
+  venue: "MNRAS 509, 3798"
+  doi: "10.1093/mnras/stab3074"
+  arxiv: "2110.10247"
+  url: null
+  areas: [optical-ir, solar-system]
+  kind: survey
+  summary: "An observational test of the idea that interstellar relays would sit at the solar gravitational lens focus. The authors imaged the sky regions opposite Proxima and Alpha Centauri, where a relay for those systems would be, with tens of thousands of short exposures in 2020-2021, looking for both sub-second pulses and continuous laser emission. Nothing was found."
+  key_claims:
+    - text: "88,000 exposures toward the Proxima antipode and 47,000 toward the Alpha Cen antipode were obtained over six months."
+      type: empirical
+    - text: "No pulsed or continuous laser emission was found in 380-950 nm, with sensitivity to a laser of about 100 W."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "380-950"
+    n_targets: 2
+    target_type: "solar gravitational lens focal regions (antipodes of Proxima and Alpha Cen)"
+    signal_type: "sub-second pulses and continuous monochromatic emission"
+    sensitivity: "about 100 W (paper's benchmark)"
+    instrument: "dedicated small optical SETI telescope(s) with fast cameras; see paper"
+    data_public: unknown
+    code_url: null
+  relations:
+    - target: hippke2018interstellar
+      type: complements
+  gaps: "The geometry assumes a relay exactly on the focal line and transmitting during the observing season. The 100 W figure depends on assumed relay aperture and pointing, so it is not directly comparable with the stellar searches."
+  verified: "doi|arxiv"
+
+- id: marcy2022monochromatic
+  title: "A search for monochromatic light towards the Galactic Centre"
+  authors: ["Marcy, G. W.", "Tellis, N. K.", "Wishnow, E. H."]
+  year: 2022
+  venue: "MNRAS 515, 3898"
+  doi: "10.1093/mnras/stac1933"
+  arxiv: "2208.13561"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "A wide-field slitless spectroscopic search for laser light toward the Galactic Centre. A modified 0.28 m Schmidt telescope with an objective wedge prism and a 9500 x 6300 pixel CMOS camera recorded spectra of every point in a 6 square degree field each second. In 2021, 34,800 exposures covering 140 square degrees showed no monochromatic sources, either pulsed or steady."
+  key_claims:
+    - text: "A 10 m-aperture laser at 100 light-years would be detected above about 60 MW sustained for 1 s. At 1000 light-years about 6000 MW is required."
+      type: limit
+    - text: "Taken together with earlier null optical searches, the result describes a growing optical SETI 'desert'."
+      type: theoretical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible (prism spectra)"
+    n_targets: null
+    target_type: "wide-field region (140 sq deg toward Galactic Centre)"
+    signal_type: "monochromatic light, sub-second pulses and continuous"
+    sensitivity: "about 60 MW at 100 ly; about 6000 MW at 1000 ly (10 m launcher)"
+    instrument: "0.28 m Schmidt + objective prism + CMOS camera"
+    data_public: unknown
+    code_url: null
+  relations:
+    - target: marcy2022search
+      type: complements
+  gaps: "The thresholds are many orders of magnitude above the targeted spectroscopic searches. How 'desert' claims combine surveys with very different sensitivities and geometries has not been formalised."
+  verified: "doi|arxiv"
+
+- id: lipman2019breakthrough
+  title: "The Breakthrough Listen Search for Intelligent Life: Searching Boyajian's Star for Laser Line Emission"
+  authors: ["Lipman, D.", "Isaacson, H.", "Siemion, A. P. V.", "Lebofsky, M.", "et al."]
+  year: 2019
+  venue: "PASP 131, 034202"
+  doi: "10.1088/1538-3873/aafe86"
+  arxiv: "1812.10161"
+  url: null
+  areas: [optical-ir, artifacts]
+  kind: survey
+  summary: "Analysed 177 Automated Planet Finder spectra (374-970 nm) of KIC 8462852 (Boyajian's Star) for narrow laser lines. The best candidates were all explained by cosmic rays, stellar emission lines or airglow."
+  key_claims:
+    - text: "The APF could detect lasers above about 24 MW at the 1470 light-year distance of Boyajian's Star."
+      type: limit
+    - text: "All top candidates were attributed to cosmic-ray hits, stellar lines or telluric airglow."
+      type: empirical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "374-970"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "continuous narrow emission line"
+    sensitivity: "about 24 MW at 1470 ly"
+    instrument: "Lick APF / Levy spectrometer"
+    data_public: unknown
+    code_url: null
+  relations:
+    - target: boyajian2016planet
+      type: cites
+  gaps: "The candidate-rejection categories (cosmic rays, airglow, stellar lines) are a useful start for a false-positive taxonomy but were not quantified as rates."
+  verified: "doi|arxiv"
+
+- id: zuckerman2023breakthrough
+  title: "The Breakthrough Listen Search for Intelligent Life: A Laser Search Pipeline for the Automated Planet Finder"
+  authors: ["Zuckerman, A.", "Ko, Z.", "Isaacson, H.", "Croft, S.", "et al."]
+  year: 2023
+  venue: "AJ 165, 114"
+  doi: "10.3847/1538-3881/acb342"
+  arxiv: "2301.06971"
+  url: null
+  areas: [optical-ir, methods]
+  kind: method
+  summary: "Describes and applies a laser-line pipeline for APF/Levy spectra. Each target spectrum is compared with best-matching empirical library spectra (SpecMatch-Emp), and the residuals are searched for narrow excesses. Events that do not persist across multiple same-night exposures are rejected. Applied to 1983 spectra of 388 stars, it found no convincing laser candidates."
+  key_claims:
+    - text: "The search reaches a sensitivity equivalent to an 84 kW laser at the median target distance of 78.5 light-years."
+      type: limit
+    - text: "Requiring persistence across several exposures per night removes most transient false positives such as cosmic rays."
+      type: methodological
+    - text: "SpecMatch-Emp stellar parameters derived from APF-Levy spectra agree with library and Gaia values, which supports residual-based searches on APF data."
+      type: methodological
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "APF Levy range (about 374-970)"
+    n_targets: 388
+    target_type: "nearby stars (Breakthrough Listen targets)"
+    signal_type: "persistent narrow emission line"
+    sensitivity: "84 kW at 78.5 ly median"
+    instrument: "Lick APF / Levy spectrometer"
+    data_public: unknown
+    code_url: null
+  relations:
+    - target: lipman2019breakthrough
+      type: extends
+    - target: tellis2017search
+      type: complements
+  gaps: "Persistence filtering removes pulsed or intermittent transmitters by design. Comparing the sensitivity with Keck searches needs a common metric that accounts for different resolutions and wavelength ranges."
+  verified: "doi|arxiv"
+
+- id: abeysekara2016search
+  title: "A Search for Brief Optical Flashes Associated with the SETI Target KIC 8462852"
+  authors: ["Abeysekara, A. U.", "Archambault, S.", "Archer, A.", "Benbow, W.", "et al."]
+  year: 2016
+  venue: "ApJL 818, L33"
+  doi: "10.3847/2041-8205/818/2/L33"
+  arxiv: "1602.00987"
+  url: null
+  areas: [optical-ir, artifacts]
+  kind: survey
+  summary: "The VERITAS collaboration reanalysed nine hours of archival gamma-ray array data (2009-2015) in which KIC 8462852 happened to be in the field, using the 12 m Cherenkov telescopes as very large, fast optical light buckets. No pulsed optical beacon was found. The paper also sets out how imaging atmospheric Cherenkov telescope (IACT) arrays can search for nanosecond optical transients in general."
+  key_claims:
+    - text: "No pulsed optical signal was found above a pulse intensity at Earth of about 1 photon per m^2."
+      type: limit
+    - text: "IACT arrays, with very large collecting area and nanosecond timing, are well suited to nanosecond optical SETI and can be used commensally."
+      type: methodological
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "PMT camera band (blue-optical)"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "nanosecond optical pulses"
+    sensitivity: "about 1 photon m^-2 per pulse"
+    instrument: "VERITAS (4 x 12 m IACTs)"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: boyajian2016planet
+      type: cites
+  gaps: "Only 9 h of serendipitous exposure, so the limit applies only to transmitters active during those hours. VERITAS data are not public."
+  verified: "doi|arxiv"
+
+- id: acharyya2023veritas
+  title: "A VERITAS/Breakthrough Listen Search for Optical Technosignatures"
+  authors: ["Acharyya, A.", "Adams, C. B.", "Archer, A.", "Bangale, P.", "et al."]
+  year: 2023
+  venue: "AJ 166, 84"
+  doi: "10.3847/1538-3881/ace347"
+  arxiv: "2306.17680"
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "A dedicated nanosecond optical pulse search with VERITAS as part of Breakthrough Listen: about 30 h of targeted observations of 136 targets (2019-2020) plus 249 archival observations of 140 targets since 2012. No technosignature was found. As an end-to-end test, the authors detected pulses from the CALIOP space lidar on the CALIPSO satellite with the same analysis."
+  key_claims:
+    - text: "No signal consistent with a technosignature was found in 30 h of dedicated and 249 archival observations."
+      type: limit
+    - text: "Detecting CALIOP lidar pulses with the analysis chain demonstrates its efficiency on a real artificial pulsed laser."
+      type: methodological
+    - text: "The null results are turned into limits on the fraction of stars hosting transmitting civilizations."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "PMT camera band (blue-optical)"
+    n_targets: 276
+    target_type: "nearby stars (Breakthrough Listen target list)"
+    signal_type: "nanosecond optical pulses"
+    sensitivity: "minimum pulse sensitivity discussed in paper (order 1 photon m^-2)"
+    instrument: "VERITAS"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: abeysekara2016search
+      type: extends
+  gaps: "The n_targets field above adds the dedicated and archival samples, which may overlap. Raw data are not public, so the limits cannot be reproduced independently. Like other targeted pulse searches, the dwell per star is minutes."
+  verified: "doi|arxiv"
+
+- id: schuetz2016optical
+  title: "Optical SETI Observations of the Anomalous Star KIC 8462852"
+  authors: ["Schuetz, M.", "Vakoch, D. A.", "Shostak, S.", "Richards, J."]
+  year: 2016
+  venue: "ApJL 825, L5"
+  doi: "10.3847/2041-8205/825/1/L5"
+  arxiv: "1512.02388"
+  url: null
+  areas: [optical-ir, artifacts]
+  kind: survey
+  summary: "Observed KIC 8462852 with the Boquete Optical SETI Observatory (Panama) for periodic nanosecond pulses, with simultaneous Allen Telescope Array radio observations during part of the campaign as a coordinated-response exercise. No signals were found."
+  key_claims:
+    - text: "No periodic optical pulses brighter than 67 photons per m^2 within 25 ns were detected."
+      type: limit
+    - text: "Narrowband radio limits were 180-300 Jy Hz at 1 and 8 GHz."
+      type: limit
+    - text: "Targeted 5 MJ laser pulses illuminating a disk about 3 AU across at Earth would have been detectable."
+      type: limit
+  search_parameters:
+    regime: multi
+    freq_min_ghz: 1
+    freq_max_ghz: 8
+    wavelength_nm: "visible (PMT)"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "periodic nanosecond optical pulses; narrowband radio"
+    sensitivity: "67 photons m^-2 in 25 ns"
+    instrument: "Boquete Optical SETI Observatory; Allen Telescope Array"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: abeysekara2016search
+      type: complements
+  gaps: "Searched for periodic pulses only, so a single or aperiodic pulse train may not have been tested. The coverage is a few observing runs."
+  verified: "doi|arxiv"
+
+- id: wright2014nearinfrared
+  title: "A near-infrared SETI experiment: instrument overview"
+  authors: ["Wright, S. A.", "Werthimer, D.", "Treffers, R. R.", "Maire, J.", "et al."]
+  year: 2014
+  venue: "Proc. SPIE 9147, 91470J"
+  doi: "10.1117/12.2055616"
+  arxiv: "1407.2617"
+  url: null
+  areas: [optical-ir]
+  kind: instrument
+  summary: "Design of NIROSETI, the first dedicated near-infrared nanosecond pulse SETI instrument, built for the Lick 1 m Nickel telescope. It uses discrete-amplification InGaAs avalanche photodiodes with bandwidths above 1 GHz and moderate gain, two detectors for coincidence, and an optical guide camera."
+  key_claims:
+    - text: "The instrument covers 950-1650 nm, a band of low interstellar extinction where high-power and telecom lasers are common."
+      type: methodological
+    - text: "The detectors have more than 1 GHz bandwidth and gain of about 10^4. Using two detectors balances sensitivity against false-coincidence rate."
+      type: methodological
+  relations:
+    - target: stone2005lick
+      type: extends
+  gaps: "Instrument paper only; science results are in later papers."
+  verified: "doi|arxiv"
+
+- id: maire2019search
+  title: "Search for Nanosecond Near-infrared Transients around 1280 Celestial Objects"
+  authors: ["Maire, J.", "Wright, S. A.", "Barrett, C. T.", "Dexter, M. R.", "et al."]
+  year: 2019
+  venue: "AJ 158, 203"
+  doi: "10.3847/1538-3881/ab44d3"
+  arxiv: null
+  url: null
+  areas: [optical-ir]
+  kind: survey
+  summary: "First survey results from NIROSETI on the Lick Nickel 1 m telescope. 1280 objects (nearby stars, clusters and galaxies) were observed with a 2.5 x 2.5 arcsec field for at least 300 s each, looking for coincident near-infrared pulses shorter than 50 ns and for periodic signals. The few triggers were consistent with statistical noise."
+  key_claims:
+    - text: "No significant repeated near-infrared nanosecond pulsed signal was found, at an instrumental sensitivity of 63 photons per m^2 per ns."
+      type: limit
+    - text: "Each pointing was observed for at least 300 s in the 950-1650 nm band, for pulses shorter than 50 ns."
+      type: methodological
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "950-1650"
+    n_targets: 1280
+    target_type: "nearby stars, clusters, galaxies"
+    signal_type: "nanosecond near-infrared pulses, two-detector coincidence"
+    sensitivity: "63 photons m^-2 ns^-1"
+    instrument: "NIROSETI on Lick 1 m Nickel"
+    data_public: "no"
+    code_url: null
+  relations:
+    - target: wright2014nearinfrared
+      type: extends
+  gaps: "No arXiv preprint was found. Dwell times are about 5 min per object, and NIR pulse searches are far less sensitive per photon than optical PMT searches."
+  verified: "doi"
+
+- id: wright2018panoramic
+  title: "Panoramic optical and near-infrared SETI instrument: overall specifications and science program"
+  authors: ["Wright, S. A.", "Horowitz, P.", "Maire, J.", "Werthimer, D.", "et al."]
+  year: 2018
+  venue: "Proc. SPIE 10702 (Ground-based and Airborne Instrumentation for Astronomy VII)"
+  doi: "10.1117/12.2314268"
+  arxiv: "1808.05772"
+  url: null
+  areas: [optical-ir]
+  kind: instrument
+  summary: "Concept and specification of PANOSETI, a dedicated wide-field pulsed optical and near-infrared SETI observatory. It uses geodesic domes holding many Fresnel-lens telescopes with fast photon-counting arrays to watch a large part of the sky at once for nanosecond-to-second transients, which trades per-star sensitivity for much larger sky coverage and time on sky."
+  key_claims:
+    - text: "The optical component will cover a solid angle about 2.5 million times larger than targeted optical SETI and increase dwell time per source by about 10^4."
+      type: theoretical
+    - text: "Each dome would hold about 100 Fresnel lenses and watch about 8000 square degrees at once, at 350-1650 nm."
+      type: methodological
+  relations:
+    - target: howard2007initial
+      type: extends
+  gaps: "These are design goals. The sensitivity actually achieved per pulse in deployed hardware must be taken from later commissioning papers."
+  verified: "doi|arxiv"
+
+- id: maire2022panoramic
+  title: "Panoramic SETI: program update and high-energy astrophysics applications"
+  authors: ["Maire, J.", "Wright, S. A.", "Holder, J.", "Anderson, D. P.", "et al."]
+  year: 2022
+  venue: "Proc. SPIE (Ground-based and Airborne Instrumentation for Astronomy IX)"
+  doi: "10.1117/12.2630772"
+  arxiv: "2210.01356"
+  url: null
+  areas: [optical-ir]
+  kind: instrument
+  summary: "Status of PANOSETI. Three telescopes are deployed at Lick Observatory on two sites 677 m apart, synchronised to nanoseconds with a White Rabbit timing network so that local light (such as Cherenkov flashes from air showers) can be rejected by parallax. Joint runs with VERITAS gave PANOSETI's first detection of astrophysical gamma rays."
+  key_claims:
+    - text: "Two sites 677 m apart allow nearby light sources such as atmospheric Cherenkov flashes to be told apart from distant astrophysical pulses."
+      type: methodological
+    - text: "Three gamma-ray events of about 15-50 TeV from the Crab Nebula were detected with two PANOSETI telescopes during joint VERITAS observations."
+      type: empirical
+  relations:
+    - target: wright2018panoramic
+      type: extends
+  gaps: "Air-shower Cherenkov flashes are a major background for wide-field nanosecond optical SETI. Whether two-site parallax removes them at the false-alarm rate a full-sky survey needs has not been shown."
+  verified: "doi|arxiv"
+
+- id: clark2018optical
+  title: "Optical Detection of Lasers with Near-term Technology at Interstellar Distances"
+  authors: ["Clark, J. R.", "Cahoy, K."]
+  year: 2018
+  venue: "ApJ 867, 97"
+  doi: "10.3847/1538-4357/aae380"
+  arxiv: null
+  url: null
+  areas: [optical-ir, communication]
+  kind: theory
+  summary: "An engineering feasibility study asking whether megawatt-class lasers and telescopes tens of metres across could make a beacon visible to a cursory survey with a 1 m receiving telescope. The answer is yes out to about 20,000 light-years, with beams broad enough to cover nearby habitable zones despite orbital uncertainties."
+  key_claims:
+    - text: "Megawatt-class lasers with telescopes tens of metres across can be detected at an SNR threshold of 0.1% by a 1 m receiver at distances below about 20,000 light-years."
+      type: theoretical
+    - text: "Under current survey practice the chance of a 'handshake' is low. Wider full-sky surveys could cut the expected time to first contact to decades or centuries."
+      type: theoretical
+    - text: "Searches should expand into the infrared, where most high-power and communication lasers operate."
+      type: methodological
+  relations:
+    - target: schwartz1961interstellar
+      type: extends
+  gaps: "No arXiv version was found. The detectability calculation uses human laser technology as the benchmark and does not map onto the coverage of actual surveys."
+  verified: "doi"
+
+- id: hippke2018interstellar
+  title: "Interstellar communication: The colors of optical SETI"
+  authors: ["Hippke, M."]
+  year: 2018
+  venue: "Journal of Astrophysics and Astronomy 39, 73"
+  doi: "10.1007/s12036-018-9566-x"
+  arxiv: "1804.01249"
+  url: null
+  areas: [optical-ir, communication]
+  kind: theory
+  summary: "Asks which laser wavelengths are best for optical SETI, given the few 'magic' wavelengths that mature laser technology prefers. It compares interstellar extinction, atmospheric transmission and scintillation, and stellar background for those lines, and concludes that optical wavelengths are best for strong signals within about a kiloparsec, with Nd:YAG at 1064 nm close behind to larger distances."
+  key_claims:
+    - text: "The preferred laser lines from engineering considerations are 1064 nm (Nd:YAG) and 532.1 nm, followed by 393.8, 656.5 and 589.1 nm."
+      type: theoretical
+    - text: "For strong signals, optical wavelengths are optimal at distances below about 1 kpc. 1064 nm is within a factor of two of optimal out to about 3 kpc."
+      type: theoretical
+    - text: "If laser technology has converged on standard lines, narrow-band filters at those lines allow fast wide-field searches with much lower background."
+      type: methodological
+  relations:
+    - target: schwartz1961interstellar
+      type: extends
+  gaps: "The 'magic colors' argument assumes extraterrestrial lasers resemble human solid-state lasers. No survey has yet tested how much of the existing spectroscopic coverage falls on these specific lines."
+  verified: "doi|arxiv"
+
+- id: hippke2021searching
+  title: "Searching for Interstellar Quantum Communications"
+  authors: ["Hippke, M."]
+  year: 2021
+  venue: "AJ 162, 1"
+  doi: "10.3847/1538-3881/abf7b7"
+  arxiv: "2104.06446"
+  url: null
+  areas: [optical-ir, communication]
+  kind: theory
+  summary: "Argues that a civilization may communicate with quantum states of light (Fock states, squeezed light) for security and efficiency, and that all classical photon-counting searches would have missed such signals. It shows quantum coherence can survive interstellar distances and outlines how to search with commercially available receivers."
+  key_claims:
+    - text: "More than 100 SETI search programs over six decades have looked only for classical signals and found nothing."
+      type: empirical
+    - text: "Detecting Fock-state photons or squeezed light would itself show that a signal is artificial."
+      type: theoretical
+    - text: "Quantum coherence can be maintained over interstellar distances, and searches are possible with existing telescope and receiver hardware."
+      type: theoretical
+  relations:
+    - target: hippke2018interstellar
+      type: extends
+  gaps: "No search for quantum-state optical signals has been carried out as far as we know. Practical false-alarm rates for photon-statistics tests on stellar light are not worked out."
+  verified: "doi|arxiv"
+
+- id: gallay2025technosignature
+  title: "Technosignature Searches with Real-time Alert Brokers"
+  authors: ["Gallay, E. M.", "Davenport, J. R. A.", "Croft, S."]
+  year: 2025
+  venue: "AJ 170, 95"
+  doi: "10.3847/1538-3881/ade4bb"
+  arxiv: "2506.14744"
+  url: null
+  areas: [optical-ir, methods]
+  kind: method
+  summary: "Looks at how the real-time alert brokers for ZTF, and soon Rubin/LSST, can host technosignature searches. The authors run geometric SETI selections (Earth transit zone, SETI Ellipsoid) and a search for unusual high-amplitude stellar dippers on ZTF alert and archival data, and list what the brokers cannot yet do."
+  key_claims:
+    - text: "Nine alert brokers currently stream up to about one million ZTF alerts per night. LSST is expected to raise this by an order of magnitude."
+      type: empirical
+    - text: "Transit-zone and SETI Ellipsoid selections, plus a high-amplitude dipper search, were run with broker features and post-processing."
+      type: methodological
+    - text: "Broker-side SETI capabilities are currently limited. The paper suggests specific improvements for the Rubin era."
+      type: methodological
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "ZTF g, r, i"
+    n_targets: null
+    target_type: "all-sky time-domain (ZTF alert stream)"
+    signal_type: "anomalous variability, dippers, geometric SETI selections"
+    sensitivity: "survey-limited (ZTF depth about 20.5 mag)"
+    instrument: "ZTF via alert brokers"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: wheeler2019weird
+      type: complements
+  gaps: "No quantitative selection function (which kinds of artificial variability, at what amplitude and timescale, survive the alert stream's cadence and filters) has been published for LSST."
+  verified: "doi|arxiv"
+
+# ---------------------------------------------------------------------------
+# artifacts
+# ---------------------------------------------------------------------------
+
+- id: dyson1960search
+  title: "Search for Artificial Stellar Sources of Infrared Radiation"
+  authors: ["Dyson, F. J."]
+  year: 1960
+  venue: "Science 131, 1667"
+  doi: "10.1126/science.131.3414.1667"
+  arxiv: null
+  url: null
+  areas: [artifacts]
+  kind: theory
+  summary: "The short paper that started waste-heat SETI. Dyson argued that a long-lived technological species would eventually capture most of its star's output with material orbiting at roughly Earth-like distances. That material must re-radiate the energy as thermal infrared, so astronomers should look for infrared sources near room temperature, with or without a visible star."
+  key_claims:
+    - text: "A civilization using its star's full output would be enclosed by orbiting material at about 1 AU (for a Sun-like star) radiating at roughly 200-300 K, which peaks near 10 microns."
+      type: theoretical
+    - text: "Such waste-heat sources can be searched for in infrared sky surveys whether or not the civilization is trying to communicate."
+      type: methodological
+  relations: []
+  gaps: "Gives no quantitative false-positive analysis; dusty evolved stars and young stellar objects were recognised as confusers only later. Partial shells and non-blackbody emission are not treated."
+  verified: "doi"
+
+- id: slysh1985search
+  title: "A Search in the Infrared to Microwave for Astroengineering Activity"
+  authors: ["Slysh, V. I."]
+  year: 1985
+  venue: "IAU Symposium 112 (The Search for Extraterrestrial Life: Recent Developments), 315"
+  doi: "10.1017/S0074180900146649"
+  arxiv: null
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "An early look at the then-new IRAS all-sky survey for Dyson-sphere-like sources. Slysh gives the peak flux expected from a shell at a given temperature and distance and inspects several IRAS sources whose spectra peak at 290-350 K. Those with follow-up data turn out to be dust-enshrouded evolved stars. He also suggests that very cold, extended shells could appear in microwave-background surveys."
+  key_claims:
+    - text: "IRAS, at about 0.1 Jy depth, should detect any solar-luminosity Dyson sphere at 50-400 K within about 1 kpc."
+      type: theoretical
+    - text: "Several IRAS sources with blackbody-like spectra near 300 K are identified with OH/IR stars or heavily reddened late-type giants, not artifacts."
+      type: empirical
+    - text: "Thick circumstellar dust shells around evolved red giants are the main confuser for infrared Dyson-sphere searches."
+      type: methodological
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "12000-100000 (IRAS bands)"
+    n_targets: null
+    target_type: "all-sky (IRAS point sources, selected examples)"
+    signal_type: "blackbody-like thermal infrared excess"
+    sensitivity: "IRAS about 0.1 Jy"
+    instrument: "IRAS"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: dyson1960search
+      type: extends
+  gaps: "Discusses individual examples rather than a systematic selection with completeness. The microwave idea was not developed further until much later (see lacki2016type)."
+  verified: "doi"
+
+- id: jugaku1991search
+  title: "A search for Dyson spheres around late-type stars in the IRAS catalog"
+  authors: ["Jugaku, J.", "Nishimura, S."]
+  year: 1991
+  venue: "Bioastronomy: The Search for Extraterrestrial Life (Lecture Notes in Physics 390), 295"
+  doi: "10.1007/3-540-54752-5_235"
+  arxiv: null
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "First in a series of searches by Jugaku and collaborators (continued in 1995, 1997 and 2004 proceedings) for partial Dyson spheres around nearby late-type stars, using a near-infrared to 12 micron colour (K-[12]) to look for mid-infrared excess above the photosphere in IRAS data. No convincing candidates were reported."
+  key_claims:
+    - text: "A partial shell that absorbs a fraction of starlight and re-emits it near 300 K should show up as an excess in the K-[12] colour of an otherwise normal star."
+      type: methodological
+    - text: "No nearby late-type star showed an excess attributable to a Dyson sphere."
+      type: limit
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "2200 and 12000"
+    n_targets: null
+    target_type: "nearby late-type (solar-type) stars"
+    signal_type: "12 micron excess relative to K"
+    sensitivity: "IRAS 12 micron point-source limits"
+    instrument: "IRAS + ground-based K photometry"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: dyson1960search
+      type: extends
+  gaps: "We could not read the full text. The exact sample size and the excess threshold (secondary sources quote a few hundred stars within about 25 pc) should be checked against the original before being used quantitatively."
+  verified: "doi"
+
+- id: timofeev2000search
+  title: "A search of the IRAS database for evidence of Dyson Spheres"
+  authors: ["Timofeev, M. Yu.", "Kardashev, N. S.", "Promyslov, V. G."]
+  year: 2000
+  venue: "Acta Astronautica 46, 655"
+  doi: "10.1016/S0094-5765(00)00028-X"
+  arxiv: null
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Fitted Planck curves to IRAS four-band photometry to find point sources whose infrared spectra look like single-temperature blackbodies at the temperatures expected for habitable-temperature shells. The authors propose the broader term 'astroengineering constructions'. A handful of candidates were flagged, most of which have natural identifications."
+  key_claims:
+    - text: "Blackbody fitting of IRAS 12-100 micron fluxes can select candidate waste-heat sources in narrow temperature windows near habitable temperatures."
+      type: methodological
+    - text: "Most of the few blackbody-like candidates are associated with known natural objects."
+      type: empirical
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "12000-100000 (IRAS bands)"
+    n_targets: null
+    target_type: "all-sky (IRAS point sources)"
+    signal_type: "single-temperature blackbody infrared spectrum"
+    sensitivity: "IRAS PSC limits"
+    instrument: "IRAS"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: slysh1985search
+      type: extends
+  gaps: "We could not read the full text. The candidate list and the temperature windows should be taken from the paper itself. No completeness or false-positive rate is given."
+  verified: "doi"
+
+- id: carrigan2009iras
+  title: "IRAS-Based Whole-Sky Upper Limit on Dyson Spheres"
+  authors: ["Carrigan, R. A."]
+  year: 2009
+  venue: "ApJ 698, 2075"
+  doi: "10.1088/0004-637X/698/2/2075"
+  arxiv: "0811.2376"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "A systematic all-sky search for full and partial Dyson spheres in the IRAS Low Resolution Spectrometer (Calgary) database, fitting 100-600 K blackbodies to the LRS spectra. After removing classes of natural mimics (for example, sources with silicate or other dust features) only a few ambiguous candidates remain, which gives upper limits."
+  key_claims:
+    - text: "The search covered the roughly 250,000-source IRAS database (96% of the sky), using LRS spectra for blackbody fits between 100 and 600 K."
+      type: methodological
+    - text: "LRS sensitivity reaches solar-luminosity Dyson spheres out to about 300 pc, a volume containing about a million solar-type stars."
+      type: limit
+    - text: "After removing natural mimics, very few candidates remain and all are ambiguous."
+      type: limit
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "8000-23000 (IRAS LRS)"
+    n_targets: null
+    target_type: "all-sky (IRAS LRS sources)"
+    signal_type: "blackbody-like infrared spectrum, pure and partial shells"
+    sensitivity: "1 L_sun shell to about 300 pc"
+    instrument: "IRAS Low Resolution Spectrometer"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: timofeev2000search
+      type: extends
+    - target: jugaku1991search
+      type: complements
+  gaps: "The LRS only observed relatively bright sources, so the effective selection function differs strongly from the PSC. The candidate list has not been revisited with Gaia distances and WISE photometry."
+  verified: "doi|arxiv"
+
+- id: wright2014ghat1
+  title: "The Ĝ Infrared Search for Extraterrestrial Civilizations with Large Energy Supplies. I. Background and Justification"
+  authors: ["Wright, J. T.", "Mullan, B.", "Sigurdsson, S.", "Povich, M. S."]
+  year: 2014
+  venue: "ApJ 792, 26"
+  doi: "10.1088/0004-637X/792/1/26"
+  arxiv: "1408.1133"
+  url: null
+  areas: [artifacts, theory]
+  kind: theory
+  summary: "Motivates the Ĝ (Glimpsing Heat from Alien Technologies) waste-heat search. It argues that artifact ('Dysonian') SETI complements communication SETI, revisits Hart's argument that spacefaring life should either fill the Galaxy or be absent, names the 'monocultural fallacy' in sustainability-based rebuttals, and makes the case for using mid-infrared surveys such as WISE."
+  key_claims:
+    - text: "The maximum Galaxy colonization timescale is much shorter than previous estimates, below 10^9 yr."
+      type: theoretical
+    - text: "Many sustainability-based counterarguments to Hart commit a 'monocultural fallacy', assuming every civilization behaves the same way."
+      type: theoretical
+    - text: "If Hart's thesis holds, galaxy-spanning civilizations should be searched for in other galaxies. If it fails, Milky Way searches are more promising than Hart argued."
+      type: theoretical
+  relations:
+    - target: dyson1960search
+      type: extends
+  gaps: "Argumentative framework; the observational selection function is deferred to later papers."
+  verified: "doi|arxiv"
+
+- id: wright2014ghat2
+  title: "The Ĝ Infrared Search for Extraterrestrial Civilizations with Large Energy Supplies. II. Framework, Strategy, and First Result"
+  authors: ["Wright, J. T.", "Griffith, R. L.", "Sigurdsson, S.", "Povich, M. S.", "et al."]
+  year: 2014
+  venue: "ApJ 792, 27"
+  doi: "10.1088/0004-637X/792/1/27"
+  arxiv: "1408.1134"
+  url: null
+  areas: [artifacts]
+  kind: method
+  summary: "Sets out how to turn mid-infrared photometry into limits on alien energy supplies, using an energy-budget parameterisation (the AGENT formalism) for the fraction of starlight intercepted and re-emitted as waste heat, and lists the main natural contaminants, especially dust. A first, zeroth-order look at the WISE all-sky catalog shows that Kardashev Type III civilizations, as Kardashev originally defined them, are very rare nearby."
+  key_claims:
+    - text: "Galaxy-spanning civilizations may be easier to tell apart from natural sources than individual circumstellar Dyson spheres, although Gaia distances would greatly help the latter."
+      type: theoretical
+    - text: "The WISE all-sky catalog already shows that Type III civilizations in Kardashev's original sense are very rare in the local universe."
+      type: limit
+    - text: "Dust will inevitably contaminate waste-heat searches, and separating dust from waste heat is the central methodological problem."
+      type: methodological
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "3400-22000 (WISE bands)"
+    n_targets: null
+    target_type: "galaxies (WISE all-sky)"
+    signal_type: "mid-infrared waste heat"
+    sensitivity: "zeroth-order; see paper"
+    instrument: "WISE"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: wright2014ghat1
+      type: extends
+  gaps: "The first result is deliberately crude. A quantitative mapping from WISE colours to the fraction of starlight reprocessed, with a selection function, is only partly carried out in Paper III."
+  verified: "doi|arxiv"
+
+- id: griffith2015ghat3
+  title: "The Ĝ Infrared Search for Extraterrestrial Civilizations with Large Energy Supplies. III. The Reddest Extended Sources in WISE"
+  authors: ["Griffith, R. L.", "Wright, J. T.", "Maldonado, J.", "Povich, M. S.", "et al."]
+  year: 2015
+  venue: "ApJS 217, 25"
+  doi: "10.1088/0067-0049/217/2/25"
+  arxiv: "1504.03418"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Recalibrated WISE All-Sky photometry for extended sources and searched about 10^5 resolved galaxies for extreme mid-infrared emission. After visual vetting, 563 red extended sources at Galactic latitude |b| >= 10 degrees were catalogued. None shows more than 85% of starlight reprocessed into the mid-IR. Some odd objects worth natural-astrophysics follow-up were identified."
+  key_claims:
+    - text: "No galaxy in the sample hosts a civilization reprocessing more than 85% of its starlight into the mid-infrared."
+      type: limit
+    - text: "Only 50 galaxies, including Arp 220, have mid-IR luminosities consistent with more than 50% reprocessing."
+      type: limit
+    - text: "About 90 poorly studied sources and 5 anomalous red 'passive' spirals with high mid-IR and low NUV luminosity deserve follow-up."
+      type: empirical
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "3400-22000 (WISE W1-W4)"
+    n_targets: 100000
+    target_type: "galaxies (extended WISE sources)"
+    signal_type: "extreme mid-infrared colours from galaxy-wide waste heat"
+    sensitivity: "about 85% reprocessing excluded for all; 50% for all but 50"
+    instrument: "WISE All-Sky"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: wright2014ghat2
+      type: extends
+  gaps: "The limits assume waste heat at WISE-sensitive temperatures. Colder or hotter waste heat, or partial reprocessing below 50%, is weakly constrained. The 563-source catalog has not been independently reproduced from AllWISE or unWISE."
+  verified: "doi|arxiv"
+
+- id: wright2016ghat4
+  title: "The Ĝ Search for Extraterrestrial Civilizations with Large Energy Supplies. IV. The Signatures and Information Content of Transiting Megastructures"
+  authors: ["Wright, J. T.", "Cartier, K. M. S.", "Zhao, M.", "Jontof-Hutter, D.", "et al."]
+  year: 2016
+  venue: "ApJ 816, 17"
+  doi: "10.3847/0004-637X/816/1/17"
+  arxiv: "1510.04606"
+  url: null
+  areas: [artifacts]
+  kind: theory
+  summary: "A general treatment of how planet-sized artificial structures would look in transit photometry. It lists ten ways anomalous shapes, orbits and transmission could set megastructures apart from exoplanets, and the natural phenomena that can imitate each. It defines a normalized information-content statistic, M, for sequences such as varying transit depths, and calls the then-new KIC 8462852 an outstanding SETI target."
+  key_claims:
+    - text: "Ten distinct transit anomalies (shape, orbit, transmission and others) are proposed as megastructure signatures, each with natural false positives."
+      type: theoretical
+    - text: "KIC 12557548 and CoRoT-29 show anomalies (variable depth, asymmetric shape) like those predicted for artifacts but have natural explanations, so the ETI hypothesis is not warranted for them."
+      type: empirical
+    - text: "The normalized information content M can tell constant sources, beacons and naturally stochastic or information-rich signals apart."
+      type: methodological
+  relations:
+    - target: arnold2005transit
+      type: extends
+    - target: forgan2013possibility
+      type: extends
+  gaps: "The ten signatures are qualitative. Detectability (amplitude, S/N and duration needed for each in Kepler or TESS data) was not quantified."
+  verified: "doi|arxiv"
+
+- id: annis1999placing
+  title: "Placing a limit on star-fed Kardashev type III civilisations"
+  authors: ["Annis, J."]
+  year: 1999
+  venue: "JBIS 52, 33"
+  doi: null
+  arxiv: null
+  url: "https://ui.adsabs.harvard.edu/abs/1999JBIS...52...33A/abstract"
+  areas: [artifacts]
+  kind: survey
+  summary: "Proposed that a civilization capturing most of a galaxy's starlight would make the galaxy optically underluminous for its internal kinematics. Annis looked for such outliers from the kinematic scaling relations of spiral (Tully-Fisher) and elliptical galaxies in samples of order a hundred galaxies each, and found none."
+  key_claims:
+    - text: "A galaxy whose starlight is mostly intercepted would fall far below the luminosity predicted by its rotation speed or velocity dispersion."
+      type: methodological
+    - text: "No significant underluminous outliers were found, which limits the abundance of star-fed Type III civilizations."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "optical"
+    n_targets: null
+    target_type: "galaxies"
+    signal_type: "optical underluminosity relative to kinematic scaling relations"
+    sensitivity: "outliers below the scaling-relation scatter; see paper"
+    instrument: "literature galaxy samples"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: dyson1960search
+      type: extends
+  gaps: "There is no DOI or preprint. Sample sizes and the outlier threshold should be checked against the JBIS text. The method cannot see civilizations reprocessing less than about half of the starlight."
+  verified: "ads"
+
+- id: arnold2005transit
+  title: "Transit Light-Curve Signatures of Artificial Objects"
+  authors: ["Arnold, L. F. A."]
+  year: 2005
+  venue: "ApJ 627, 534"
+  doi: "10.1086/430437"
+  arxiv: "astro-ph/0503580"
+  url: null
+  areas: [artifacts, communication]
+  kind: theory
+  summary: "Computes transit light curves for planet-sized artificial shapes (a triangle, a two-screen object and a six-louvre object) and shows they differ measurably from transits of spherical or oblate planets, with some ambiguity relative to ringed planets. Arnold suggests that sets of transiting artifacts could serve as deliberate, long-lived attention-getting beacons."
+  key_claims:
+    - text: "Non-spherical artificial transiters give light curves distinguishable from spherical or oblate planets, though ringed planets can be ambiguous in some cases."
+      type: theoretical
+    - text: "Several artificial objects transiting together would make an easily recognisable, artificial-looking light curve."
+      type: theoretical
+    - text: "Transit beacons could reach a sky coverage comparable to that of laser pulse signalling."
+      type: theoretical
+  relations: []
+  gaps: "Shapes are idealised and noise-free. There is no detectability analysis at realistic photometric precision or cadence."
+  verified: "doi|arxiv"
+
+- id: forgan2013possibility
+  title: "On the Possibility of Detecting Class A Stellar Engines Using Exoplanet Transit Curves"
+  authors: ["Forgan, D. H."]
+  year: 2013
+  venue: "JBIS 66, 144"
+  doi: null
+  arxiv: "1306.1672"
+  url: null
+  areas: [artifacts]
+  kind: theory
+  summary: "Models how a Shkadov thruster (a huge mirror arc that uses radiation pressure to move its star) would distort the light curve of a planet transiting that star. Planet and mirror parameters can be separated if radial velocities are available and stellar noise is modest, but the prior chance of catching such a configuration is very low."
+  key_claims:
+    - text: "A Shkadov mirror that partly blocks the stellar disc during a planetary transit produces a characteristic asymmetric light-curve distortion."
+      type: theoretical
+    - text: "Even with optimistic assumptions, the a priori probability of detecting a thruster this way is very low. The method is best seen as a serendipitous check."
+      type: theoretical
+  relations:
+    - target: arnold2005transit
+      type: extends
+  gaps: "Needs RV follow-up and assumes low starspot noise. Detectability against TESS or PLATO noise was not computed, and other signatures of stellar engines (kinematics, anomalous reflected light) are not treated."
+  verified: "arxiv|ads"
+
+- id: boyajian2016planet
+  title: "Planet Hunters IX. KIC 8462852 - where's the flux?"
+  authors: ["Boyajian, T. S.", "LaCourse, D. M.", "Rappaport, S. A.", "Fabrycky, D.", "et al."]
+  year: 2016
+  venue: "MNRAS 457, 3988"
+  doi: "10.1093/mnras/stw218"
+  arxiv: "1509.03622"
+  url: null
+  areas: [artifacts]
+  kind: detection-claim
+  summary: "Reports the discovery, by Planet Hunters volunteers in Kepler data, of irregular, aperiodic dips of up to about 20% in the F star KIC 8462852. The dips are shown to be astrophysical. The star is otherwise a normal F3 V/IV star without significant infrared excess. Of the explanations tested, the authors favour a family of exocomet fragments. The paper makes no technosignature claim, but it started the SETI interest in the star."
+  key_claims:
+    - text: "The Kepler light curve shows aperiodic dips up to about 20% deep that are astrophysical, not instrumental."
+      type: empirical
+    - text: "The star is a main-sequence F3 V/IV star with no significant infrared excess."
+      type: empirical
+    - text: "A family of exocomet fragments from a past breakup is the explanation most consistent with the data among those considered."
+      type: theoretical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "Kepler bandpass (about 420-900)"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "aperiodic transit-like dimming"
+    sensitivity: "Kepler long-cadence photometry"
+    instrument: "Kepler + ground-based follow-up"
+    data_public: "yes"
+    code_url: null
+  relations: []
+  gaps: "The arXiv version is titled 'Planet Hunters X' while the journal version is IX. The lack of IR excess limits the amount of warm dust but was later complicated by secular dimming."
+  verified: "doi|arxiv"
+
+- id: boyajian2018first
+  title: "The First Post-Kepler Brightness Dips of KIC 8462852"
+  authors: ["Boyajian, T. S.", "Alonso, R.", "Ammerman, A.", "Armstrong, D.", "et al."]
+  year: 2018
+  venue: "ApJL 853, L8"
+  doi: "10.3847/2041-8213/aaa405"
+  arxiv: "1801.00732"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Ground-based monitoring caught four new 1-2.5% dips in 2017 and tracked them in several bands and in spectra. The dips are deeper in the blue (non-grey) and show no spectral or polarization changes, which points to optically thin, sub-micron dust rather than opaque solid structures."
+  key_claims:
+    - text: "Four main dips of 1-2.5% depth ('Elsie', 'Celeste', 'Skara Brae', 'Angkor') occurred from May 2017 to the end of that season."
+      type: empirical
+    - text: "Multiband photometry shows non-grey extinction during the dips, so optically thick occulter models (including opaque megastructures) are disfavoured."
+      type: empirical
+    - text: "The occulting material is consistent with mostly optically thin dust with grain sizes well below 1 micron, or possibly intrinsic photospheric variation."
+      type: theoretical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "multiband optical (B, V, r, i and others)"
+    n_targets: 1
+    target_type: "specific-object"
+    signal_type: "chromatic dip photometry"
+    sensitivity: "about 1% dips at several-day timescales"
+    instrument: "Las Cumbres Observatory network and partners"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: boyajian2016planet
+      type: extends
+    - target: wright2016families
+      type: complements
+  gaps: "The data say nothing about the colour of the long-term secular dimming. The dust source and the dip timing are still unexplained."
+  verified: "doi|arxiv"
+
+- id: wright2016families
+  title: "Families of Plausible Solutions to the Puzzle of Boyajian's Star"
+  authors: ["Wright, J. T.", "Sigurdsson, S."]
+  year: 2016
+  venue: "ApJL 829, L3"
+  doi: "10.3847/2041-8205/829/1/L3"
+  arxiv: "1609.03505"
+  url: null
+  areas: [artifacts]
+  kind: theory
+  summary: "Taking the evidence for decade-scale secular dimming of KIC 8462852 at face value, the authors list classes of explanation (a cloud in our own outer solar system, interstellar-medium structure, material orbiting the star including artificial swarms, an intervening disk-bearing object, and intrinsic stellar variation) and rank their plausibility."
+  key_claims:
+    - text: "The timings of the deepest dips are consistent with being randomly distributed."
+      type: empirical
+    - text: "The lack of long-wavelength excess strongly constrains circumstellar-material scenarios, including a spherical swarm of artifacts."
+      type: theoretical
+    - text: "Among natural models, interstellar-medium structure and an intervening object with a large disk are the most plausible."
+      type: theoretical
+  relations:
+    - target: boyajian2016planet
+      type: complements
+    - target: wright2016ghat4
+      type: extends
+  gaps: "Plausibility rankings are qualitative. A later short reassessment by the first author (RNAAS 2018) updated the picture after the 2017 dips."
+  verified: "doi|arxiv"
+
+- id: wright2020dyson
+  title: "Dyson spheres"
+  authors: ["Wright, J. T."]
+  year: 2020
+  venue: "Serbian Astronomical Journal 200, 1"
+  doi: "10.2298/SAJ2000001W"
+  arxiv: "2006.16734"
+  url: null
+  areas: [artifacts]
+  kind: review
+  summary: "A review of Dyson spheres: where the idea came from, what they could be for, how they could be built and how they could be detected. It explains why a solid shell is dynamically and mechanically unstable, gives a simple radiative model linking a star-plus-swarm system's observables to the swarm's properties, and discusses optimal sizes for different purposes."
+  key_claims:
+    - text: "Monolithic shells are unstable both under gravity and radiation pressure and mechanically (buckling), so realistic Dyson spheres are swarms."
+      type: theoretical
+    - text: "A star plus orbiting material can be described by a few radiative parameters that set its observable optical deficit and infrared excess."
+      type: theoretical
+    - text: "How radiation fed back onto the star changes its structure and luminosity is an unexplored problem."
+      type: theoretical
+  relations:
+    - target: dyson1960search
+      type: extends
+  gaps: "There is an erratum (Serb. Astron. J. 201, 61). Feedback on the host star is explicitly flagged as open."
+  verified: "doi|arxiv"
+
+- id: suazo2022project
+  title: "Project Hephaistos - I. Upper limits on partial Dyson spheres in the Milky Way"
+  authors: ["Suazo, M.", "Zackrisson, E.", "Wright, J. T.", "Korn, A. J.", "et al."]
+  year: 2022
+  venue: "MNRAS 512, 2988"
+  doi: "10.1093/mnras/stac280"
+  arxiv: "2201.11123"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Combines Gaia DR2 with AllWISE to set upper limits on the fraction of stars that could host non-reflective partial Dyson spheres absorbing 1-90% of stellar luminosity and radiating at 100-1000 K. Limits are strongest nearby and for nearly complete, about 300 K spheres, and weaken for less complete shells because of confusion with natural mid-IR sources."
+  key_claims:
+    - text: "Among about 2.7e5 stars within 100 pc, fewer than about 2e-5 could host about 300 K Dyson spheres at 90% completion."
+      type: limit
+    - text: "For about 2.9e8 stars within 5 kpc the corresponding limit is about 8e-4 or lower."
+      type: limit
+    - text: "Limits weaken for lower covering fractions and at larger distances because of natural mid-IR confusion and WISE depth."
+      type: methodological
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "optical (Gaia) + 3400-22000 (WISE)"
+    n_targets: 290000000
+    target_type: "Milky Way stars (Gaia G <= 21)"
+    signal_type: "optical deficit plus mid-infrared waste-heat excess"
+    sensitivity: "fraction < 2e-5 (100 pc, 300 K, 90% covering)"
+    instrument: "Gaia DR2 + AllWISE"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: wright2014ghat2
+      type: extends
+    - target: carrigan2009iras
+      type: supersedes
+  gaps: "These are upper limits computed by counting how many stars could still be consistent with a given model, so they depend on how ambiguous sources are counted. No injection-recovery completeness against real WISE confusion is given."
+  verified: "doi|arxiv"
+
+- id: suazo2024project
+  title: "Project Hephaistos - II. Dyson sphere candidates from Gaia DR3, 2MASS, and WISE"
+  authors: ["Suazo, M.", "Zackrisson, E.", "Mahto, P. K.", "Lundell, F.", "et al."]
+  year: 2024
+  venue: "MNRAS 531, 695"
+  doi: "10.1093/mnras/stae1186"
+  arxiv: "2405.02927"
+  url: null
+  areas: [artifacts]
+  kind: detection-claim
+  summary: "A candidate search for partial Dyson spheres among about five million stars with Gaia DR3, 2MASS and WISE photometry. A multi-stage pipeline includes a convolutional neural network to flag WISE blending and confusion. Seven candidates survive, all M dwarfs with mid-infrared excess that is hard to explain with ordinary astrophysics. The authors present them as candidates for follow-up, not detections."
+  key_claims:
+    - text: "Seven candidates out of about five million sources pass all filters, and all are M dwarfs."
+      type: detection-claim
+    - text: "A CNN trained to recognise blended or confused WISE images is used to remove interlopers."
+      type: methodological
+    - text: "The observed mid-IR excesses are hard to explain with common astrophysical phenomena for these stellar types."
+      type: empirical
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "optical (Gaia) + 1250-2170 (2MASS) + 3400-22000 (WISE)"
+    n_targets: 5000000
+    target_type: "Milky Way stars (Gaia DR3 sample)"
+    signal_type: "mid-infrared excess consistent with partial Dyson sphere models"
+    sensitivity: "WISE W3/W4 detection limits; see paper"
+    instrument: "Gaia DR3 + 2MASS + AllWISE"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: suazo2022project
+      type: extends
+    - target: ren2024background
+      type: cites
+  gaps: "WISE W3/W4 beams (about 6.5 and 12 arcsec) are large compared with background-galaxy densities at faint flux. The expected number of chance background coincidences in a five-million-star sample was not computed in the paper (see ren2024background)."
+  verified: "doi|arxiv"
+
+- id: ren2024background
+  title: "Background Contamination of the Project Hephaistos Dyson Spheres Candidates"
+  authors: ["Ren, T.", "Garrett, M. A.", "Siemion, A. P. V."]
+  year: 2024
+  venue: "RNAAS 8, 145"
+  doi: "10.3847/2515-5172/ad5017"
+  arxiv: "2405.14921"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Cross-matched three of the seven Hephaistos candidates (A, B, G) with all-sky radio surveys and found radio sources offset by about 4.9, 0.4 and 5.0 arcsec. The authors argue that background dust-obscured galaxies, including hot DOGs, can supply the WISE W3/W4 flux, and that the sky density of hot DOGs is enough to explain all seven candidates."
+  key_claims:
+    - text: "Candidates A, B and G have radio counterparts offset by about 4.9, 0.4 and 5.0 arcsec from the Gaia stellar positions."
+      type: empirical
+    - text: "Dust-obscured background galaxies along the line of sight likely contribute much of the W3/W4 excess for these three, so they are misidentified."
+      type: theoretical
+    - text: "With a hot-DOG sky density of about 9e-6 per square arcsec, chance alignments can plausibly account for all seven candidates drawn from five million stars."
+      type: theoretical
+  relations:
+    - target: suazo2024project
+      type: critiques
+  gaps: "Short research note. The contamination argument is statistical for most candidates, and only three had radio matches. An erratum was published in 2026 (RNAAS 10, 320). Follow-up imaging is addressed in ren2026archival."
+  verified: "doi|arxiv"
+
+- id: ren2026archival
+  title: "Archival diagnostics for potential background contaminants of Project Hephaistos Dyson sphere candidates"
+  authors: ["Ren, T.", "Garrett, M. A.", "Zackrisson, E.", "Korn, A. J.", "et al."]
+  year: 2026
+  venue: "MNRAS 554, stag1558"
+  doi: "10.1093/mnras/stag1558"
+  arxiv: "2607.03619"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "A joint follow-up by critics and members of the Hephaistos team. Using archival data, it propagates Gaia DR3 positions to the AllWISE epoch, compares them with mid-IR centroids, and examines deep optical and near-IR images and radio counterparts for nine Hephaistos candidates. Two are clearly contaminated, three show suggestive or marginal evidence, and four show no obvious contamination and need dedicated observations."
+  key_claims:
+    - text: "Candidate B coincides with a radio source with spectral index about 0.63, and candidate C has a near-IR companion 3.5 arcsec away. Both show significant background contamination."
+      type: empirical
+    - text: "Candidate A has suggestive evidence (radio counterpart, spectral index about 0.40 +/- 0.35), and candidates H and J show marginal evidence."
+      type: empirical
+    - text: "Candidates D, E, F and I show no obvious contamination in archival data."
+      type: empirical
+  relations:
+    - target: ren2024background
+      type: extends
+    - target: suazo2024project
+      type: critiques
+  gaps: "Covers nine candidate labels (A-J), more than the seven in Hephaistos II. How the extra candidates were selected should be checked in the paper. Four candidates remain open, pending new high-resolution mid-IR or radio observations."
+  verified: "doi|arxiv"
+
+- id: contardo2024datadriven
+  title: "A Data-driven Search For Mid-infrared Excesses Among Five Million Main-sequence FGK Stars"
+  authors: ["Contardo, G.", "Hogg, D. W."]
+  year: 2024
+  venue: "AJ 168, 157"
+  doi: "10.3847/1538-3881/ad6b90"
+  arxiv: "2403.18941"
+  url: null
+  areas: [artifacts, methods]
+  kind: survey
+  summary: "An independent, machine-learning search for extreme mid-infrared excess among about 4.9 million near-main-sequence FGK stars (G < 16) using Gaia DR3, 2MASS and unWISE. Models trained to predict W1 and W2 from optical and near-IR inputs flag stars much brighter than predicted, and further cuts leave 53 objects, which the authors interpret mainly as extreme debris disks or collision products. This is not a critique of Project Hephaistos. It is a parallel anomaly search that names Dyson spheres only as one speculative cause of IR excess."
+  key_claims:
+    - text: "A catalog of 4,898,812 FGK stars with G < 16 was searched for W1/W2 excess relative to ML predictions from optical and near-IR features."
+      type: methodological
+    - text: "53 objects survive the cuts, including one previously known extreme debris disk candidate."
+      type: empirical
+    - text: "Typical fractional infrared luminosities of the excesses are 0.005-0.1, consistent with extreme debris disks or planetary collisions."
+      type: empirical
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "3400 and 4600 (unWISE W1, W2)"
+    n_targets: 4898812
+    target_type: "main-sequence FGK stars"
+    signal_type: "mid-infrared excess (contextual anomaly)"
+    sensitivity: "fractional IR luminosity of about 0.005 and above"
+    instrument: "Gaia DR3 + 2MASS + unWISE"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: suazo2024project
+      type: complements
+  gaps: "Uses W1/W2 only, so it is most sensitive to hot (several hundred K) dust and blind to 300 K waste heat that peaks in W3/W4. Its selection function in terms of temperature and covering fraction has not been mapped."
+  verified: "doi|arxiv"
+
+- id: zackrisson2018seti
+  title: "SETI with Gaia: The Observational Signatures of Nearly Complete Dyson Spheres"
+  authors: ["Zackrisson, E.", "Korn, A. J.", "Wehrhahn, A.", "Reiter, J."]
+  year: 2018
+  venue: "ApJ 862, 21"
+  doi: "10.3847/1538-4357/aac386"
+  arxiv: "1804.08351"
+  url: null
+  areas: [artifacts]
+  kind: method
+  summary: "Proposes a non-infrared signature of nearly complete Dyson spheres: the star looks too faint for its spectral type, so its spectrophotometric distance is much larger than its parallax distance. A pilot search with Gaia DR1 and RAVE DR5 found a small population of such outliers. High-resolution follow-up of one, the F dwarf TYC 6111-1162-1, confirmed a distance discrepancy of about a factor two with no IR excess, most plausibly from an astrometric solution corrupted by an unseen massive companion."
+  key_claims:
+    - text: "Stars hidden by high-covering-fraction Dyson spheres would appear optically underluminous, with spectrophotometric distances greatly exceeding parallax distances."
+      type: theoretical
+    - text: "A small fraction of Gaia DR1 x RAVE DR5 stars show distance discrepancies of the expected type."
+      type: empirical
+    - text: "For TYC 6111-1162-1 the spectrophotometric distance is about twice the parallax distance, with no IR excess. An unresolved white-dwarf companion distorting the astrometry is a plausible explanation, testable with later Gaia releases."
+      type: empirical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "optical (Gaia G, RAVE Ca triplet)"
+    n_targets: null
+    target_type: "stars in Gaia DR1 x RAVE DR5"
+    signal_type: "parallax vs spectrophotometric distance discrepancy"
+    sensitivity: "factor about 2 distance discrepancy"
+    instrument: "Gaia DR1 + RAVE DR5 + high-resolution follow-up"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: dyson1960search
+      type: complements
+  gaps: "DR1 astrometry is crude. Whether TYC 6111-1162-1 and the other outliers persist with Gaia DR3 (better parallaxes, RUWE, non-single-star solutions) has not, to our knowledge, been reported in a dedicated paper."
+  verified: "doi|arxiv"
+
+- id: zackrisson2015extragalactic
+  title: "Extragalactic SETI: The Tully-Fisher Relation as a Probe of Dysonian Astroengineering in Disk Galaxies"
+  authors: ["Zackrisson, E.", "Calissendorff, P.", "Asadi, S.", "Nyholm, A."]
+  year: 2015
+  venue: "ApJ 810, 23"
+  doi: "10.1088/0004-637X/810/1/23"
+  arxiv: "1508.02406"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Applies Annis's Tully-Fisher underluminosity test to 1359 disk galaxies. A few galaxies fall below the relation as galaxy-wide astroengineering would predict, but their morphologies and IR-to-optical ratios suggest ordinary explanations."
+  key_claims:
+    - text: "A conservative upper limit of about 3% is set on the fraction of local disk galaxies with galaxy-wide Dysonian astroengineering."
+      type: limit
+    - text: "After examining the underluminous outliers, a tentative limit of about 0.3% is set on Type III disk galaxies in the local universe."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "optical (Tully-Fisher photometry) + infrared ratios"
+    n_targets: 1359
+    target_type: "galaxies (disk)"
+    signal_type: "optical underluminosity relative to Tully-Fisher"
+    sensitivity: "fraction < 3% (conservative), < 0.3% (tentative)"
+    instrument: "literature TF samples + WISE/IRAS photometry"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: annis1999placing
+      type: extends
+  gaps: "Only sensitive to civilizations that block a large fraction of the galaxy's light. Limits on the fraction reprocessed (not just yes/no) are not combined with the mid-IR limits from griffith2015ghat3."
+  verified: "doi|arxiv"
+
+- id: garrett2015application
+  title: "Application of the mid-IR radio correlation to the Ĝ sample and the search for advanced extraterrestrial civilisations"
+  authors: ["Garrett, M. A."]
+  year: 2015
+  venue: "A&A 581, L5"
+  doi: "10.1051/0004-6361/201526687"
+  arxiv: "1508.02624"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Uses the radio-infrared correlation of star-forming galaxies to test whether the 93 most extreme Ĝ galaxy candidates owe their mid-IR emission to natural star formation. Most follow the mid-IR/radio correlation, which points to natural origins. A few outliers with unusually strong mid-IR emission relative to radio are flagged."
+  key_claims:
+    - text: "The Ĝ sample has a k-corrected q22 = 1.35 +/- 0.42, compared with 0.87 +/- 0.27 for 124 First Look Survey galaxies, so it has extra mid-IR emission."
+      type: empirical
+    - text: "Because the sample still largely follows the mid-IR/radio correlation, most of these galaxies are dominated by natural processes."
+      type: limit
+    - text: "Nine outliers have q22 > 2. At least three have standard explanations (star formation or obscured AGN), and the rest deserve follow-up."
+      type: empirical
+  search_parameters:
+    regime: multi
+    freq_min_ghz: 1.4
+    freq_max_ghz: 1.4
+    wavelength_nm: "22000 (WISE W4)"
+    n_targets: 93
+    target_type: "galaxies (Ĝ red extended sources)"
+    signal_type: "mid-IR excess relative to radio continuum"
+    sensitivity: "q22 outliers > 2"
+    instrument: "WISE + 1.4 GHz radio survey data (see paper)"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: griffith2015ghat3
+      type: extends
+  gaps: "The radio-infrared test assumes artificial waste heat comes without synchrotron emission. The outliers have not all been followed up."
+  verified: "doi|arxiv"
+
+- id: lacki2016type
+  title: "Type III Societies (Apparently) Do Not Exist"
+  authors: ["Lacki, B. C."]
+  year: 2016
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "1604.07844"
+  url: null
+  areas: [artifacts, theory]
+  kind: survey
+  summary: "Considers galaxy-scale engineering taken to the extreme: 'blackboxes', galaxies or clusters wrapped in screens that radiate just above the CMB temperature, so they are bright at microwave wavelengths. Searching the Planck Catalog of Compact Sources finds no source with a blackbox spectrum. Combined with other null results, Lacki concludes that Type III societies are effectively absent from the observable universe."
+  key_claims:
+    - text: "None of the Planck 100 GHz compact sources has the spectrum expected of a blackbox."
+      type: limit
+    - text: "This rules out shrouded galaxy clusters out to z of about 1 and shrouded Milky Way-like galaxies out to about 700 Mpc comoving, a volume of about 3 million galaxies."
+      type: limit
+  search_parameters:
+    regime: multi
+    freq_min_ghz: 30
+    freq_max_ghz: 857
+    wavelength_nm: null
+    n_targets: null
+    target_type: "galaxies and clusters (Planck compact sources)"
+    signal_type: "near-CMB-temperature thermal emission"
+    sensitivity: "Planck PCCS limits"
+    instrument: "Planck"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: griffith2015ghat3
+      type: complements
+  gaps: "Unrefereed preprint. The blackbox model is an extreme case; intermediate temperatures between WISE and Planck sensitivity (tens of K) are not well covered by either."
+  verified: "arxiv"
+
+- id: armstrong2013eternity
+  title: "Eternity in six hours: Intergalactic spreading of intelligent life and sharpening the Fermi paradox"
+  authors: ["Armstrong, S.", "Sandberg, A."]
+  year: 2013
+  venue: "Acta Astronautica 89, 1"
+  doi: "10.1016/j.actaastro.2013.04.002"
+  arxiv: null
+  url: null
+  areas: [artifacts, theory]
+  kind: theory
+  summary: "Argues that a civilization with modest further technology could take apart a planet (Mercury as the example), build a stellar-energy collecting swarm, and launch self-replicating probes to a large fraction of all reachable galaxies, at an energy cost equivalent to a few hours of the Sun's output. Intergalactic expansion is therefore cheap and fast, which makes the Fermi paradox sharper on cosmological scales."
+  key_claims:
+    - text: "Building a Dyson swarm from a Mercury-sized body and launching intergalactic replicators is feasible with foreseeable technology."
+      type: theoretical
+    - text: "The energy to launch probes to a large fraction of reachable galaxies is comparable to a few hours of solar luminosity."
+      type: theoretical
+    - text: "Since expansion is cheap, the absence of visible expansion constrains civilizations across a very large volume of the universe."
+      type: theoretical
+  relations:
+    - target: annis1999placing
+      type: cites
+    - target: hart1975explanation
+      type: extends
+    - target: tipler1980extraterrestrial
+      type: extends
+  gaps: "The engineering assumptions (replication fidelity, deceleration, dust shielding) are optimistic and not tested quantitatively. The observable signatures of the swarms and expansion fronts are not modelled."
+  verified: "doi"
+
+- id: wheeler2019weird
+  title: "The weird detector: flagging periodic, coherent signals of arbitrary shape in time-series photometry"
+  authors: ["Wheeler, A.", "Kipping, D."]
+  year: 2019
+  venue: "MNRAS 485, 5498"
+  doi: "10.1093/mnras/stz775"
+  arxiv: "1903.09213"
+  url: null
+  areas: [artifacts, methods]
+  kind: method
+  summary: "A model-free detector for short-duty-cycle periodic signals of any shape, based on phase-dispersion minimisation. It is intended to catch what box-fitting searches miss, such as self-lensing binaries, disintegrating planets, ringed planets, or artificial shapes. Run on 161,786 Kepler sources, it recovers most known KOIs, Boyajian's Star and a comet, and flags new periodic signals."
+  key_claims:
+    - text: "Applied to 161,786 Kepler targets, it found 18 new periodic signals consistent with heartbeat binaries or planets, 4 new single-transit and 2 new double-transit systems."
+      type: empirical
+    - text: "It recovers most known Kepler objects of interest with high confidence, and also unusual events such as Boyajian's Star."
+      type: methodological
+  relations:
+    - target: wright2016ghat4
+      type: complements
+  gaps: "There is no quantitative recovery rate for artificial transit shapes like those of arnold2005transit or forgan2013possibility as a function of S/N. TESS application is suggested but not done here."
+  verified: "doi|arxiv"
+
+- id: kipping2016cloaking
+  title: "A cloaking device for transiting planets"
+  authors: ["Kipping, D. M.", "Teachey, A."]
+  year: 2016
+  venue: "MNRAS 459, 1233"
+  doi: "10.1093/mnras/stw672"
+  arxiv: "1603.08928"
+  url: null
+  areas: [artifacts, optical-ir, communication]
+  kind: theory
+  summary: "Shows that a civilization could hide its planet's transit, or reshape it into an artificial beacon, by firing collimated lasers at an observer during the transit. Because transits are short and the beam is narrow, the energy needed is modest. The authors suggest the transit window acts as an optical SETI 'water hole'."
+  key_claims:
+    - text: "Earth could be hidden from Kepler-like broadband surveys by a monochromatic laser array peaking at about 30 MW for about 10 h per year."
+      type: theoretical
+    - text: "A chromatic cloak effective at all wavelengths needs about 250 MW of tunable lasers. Hiding only biosignature features such as oxygen needs about 160 kW per transit."
+      type: theoretical
+    - text: "Artificially shaped transits could serve as both a beacon and a data channel, and can be searched for in archival transit-survey data."
+      type: methodological
+  relations:
+    - target: arnold2005transit
+      type: extends
+  gaps: "No search for cloaking or transit-shaping signatures in Kepler/TESS data has been reported with a stated sensitivity, to our knowledge."
+  verified: "doi|arxiv"
+
+- id: villarroel2020vanishing
+  title: "The Vanishing and Appearing Sources during a Century of Observations Project. I. USNO Objects Missing in Modern Sky Surveys and Follow-up Observations of a 'Missing Star'"
+  authors: ["Villarroel, B.", "Soodla, J.", "Comerón, S.", "Mattsson, L.", "et al."]
+  year: 2020
+  venue: "AJ 159, 8"
+  doi: "10.3847/1538-3881/ab570f"
+  arxiv: "1911.05068"
+  url: null
+  areas: [artifacts, methods]
+  kind: survey
+  summary: "The first VASCO paper. It compares about 600 million USNO-B1.0 sources with Pan-STARRS DR1 to find objects that appear to have vanished, as a route to rare natural transients and, more speculatively, technosignatures. Most of about 150,000 preliminary candidates are red, high-proper-motion objects. Visual checks of about 24,000 leave about 100 point sources seen in only one red epoch."
+  key_claims:
+    - text: "About 150,000 USNO sources lack a Pan-STARRS counterpart within 30 arcsec. As a group they are redder and have larger proper motions than typical USNO objects."
+      type: empirical
+    - text: "About 100 single-epoch red point sources remain after visual inspection of about 24,000 candidates."
+      type: empirical
+    - text: "Deeper follow-up of the 2016 tentative 'missing star' candidate is presented."
+      type: empirical
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "photographic blue/red plates vs Pan-STARRS grizy"
+    n_targets: 600000000
+    target_type: "all-sky (USNO-B1.0 catalog)"
+    signal_type: "vanishing or appearing point sources over about 70 years"
+    sensitivity: "USNO limit about 20-21 mag vs Pan-STARRS about 23.4"
+    instrument: "POSS-era plates (USNO-B1.0) + Pan-STARRS DR1"
+    data_public: "yes"
+    code_url: null
+  relations: []
+  gaps: "No quantitative rate model for plate defects, catalog mismatches, proper-motion losses and flares is given, so the significance of the single-epoch sources is not established. Later VASCO work on plate transients is debated in the literature."
+  verified: "doi|arxiv"
+
+- id: solano2022discovering
+  title: "Discovering vanishing objects in POSS I red images using the Virtual Observatory"
+  authors: ["Solano, E.", "Villarroel, B.", "Rodrigo, C."]
+  year: 2022
+  venue: "MNRAS 515, 1380"
+  doi: "10.1093/mnras/stac1552"
+  arxiv: "2206.00907"
+  url: null
+  areas: [artifacts, methods, solar-system]
+  kind: survey
+  summary: "A VASCO search for POSS I red-plate sources missing from Pan-STARRS DR2 and Gaia EDR3, using Virtual Observatory tools. Most of the 298,165 POSS-I-only sources are explained by infrared counterparts, asteroids, variables, digitisation artifacts or high proper motion. About 5,400 unidentified transients are released in a VO archive."
+  key_claims:
+    - text: "Of 298,165 sources seen only in POSS I, 288,770 have counterparts within 5 arcsec in other (mostly infrared) archives. 3,592 are artifacts, found by comparison with a second digitisation."
+      type: empirical
+    - text: "5,399 unidentified transients and 172,163 optical-only-missing infrared sources are released in a VO-compliant archive."
+      type: empirical
+    - text: "No source was seen in both POSS I and POSS II before vanishing, which limits Milky Way failed supernovae to fewer than one in a billion stars over 70 years."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "POSS I red plates vs Pan-STARRS DR2 / Gaia EDR3"
+    n_targets: null
+    target_type: "all-sky (POSS I red)"
+    signal_type: "vanishing point sources"
+    sensitivity: "Pan-STARRS r about 21.4, Gaia G about 21"
+    instrument: "POSS I digitisations (DSS, SuperCOSMOS) + Pan-STARRS DR2 + Gaia EDR3"
+    data_public: "yes"
+    code_url: null
+  relations:
+    - target: villarroel2020vanishing
+      type: extends
+    - target: villarroel2021exploring
+      type: extends
+  gaps: "The remaining 5,399 transients have no base-rate model for emulsion defects and other plate artifacts, so they cannot yet be interpreted statistically."
+  verified: "doi|arxiv"
+
+problems:
+
+# ---------------------------------------------------------------------------
+# optical-ir problems
+# ---------------------------------------------------------------------------
+
+- id: oseti-unified-completeness
+  title: "Where could a laser beacon still be hiding? Every laser search on one map"
+  area: optical-ir
+  kind: literature
+  difficulty: intermediate
+  statement: |
+    Build a single, machine-readable table of every published optical/IR laser search
+    (pulsed and continuous) and express each one's sensitivity in a **common metric**:
+    the minimum transmitter EIRP (W) for a stated benchmark (e.g. diffraction-limited 10 m
+    launcher, specified pulse width or line width), as a function of target distance,
+    wavelength range and on-source time. Then show the combined coverage of the
+    (distance, wavelength, EIRP, dwell time) space and where the "optical SETI desert"
+    claim is and is not justified.
+  background: |
+    Searches report sensitivity in incompatible units: photons per m^2 per pulse
+    ([[howard2004search]], [[abeysekara2016search]], [[maire2019search]]), laser power for a
+    10 m launcher ([[reines2002optical]], [[tellis2017search]], [[zuckerman2023breakthrough]],
+    [[marcy2022monochromatic]]), or fraction of continuum ([[marcy2022search]]).
+    [[marcy2022monochromatic]] describes a growing "desert", but its thresholds span from
+    about 90 W to about 6000 MW, so a common metric is needed before limits can be stacked.
+    No synthesis of this kind with explicit, reproducible conversions is known to us; the
+    radio community has comparable figures of merit, but optical searches lack one.
+  acceptance_criteria:
+    - "Table covers at least the 15 observational optical-ir papers in this seed file, each with source page/table for every number used."
+    - "Every conversion from reported units to EIRP is written as an explicit formula with stated assumptions (beam divergence, atmospheric and system throughput, pulse width, line width), and is applied by a script that another agent can run."
+    - "For at least three surveys, the converted threshold agrees with the paper's own power threshold (where given) within a factor of 2, or the discrepancy is explained."
+    - "A figure shows EIRP threshold vs distance for all surveys, with wavelength coverage shown, and identifies at least two uncovered regions of parameter space. A cell is uncovered if no survey in the table reaches an EIRP threshold at or below the cell's EIRP for any target in the cell, on a grid fixed before plotting: distance in decades from 1 pc to 10 kpc, wavelength in 100 nm bins from 300 nm to 2.5 um, EIRP in decades, and pulse width or line width in the classes the table uses. An uncovered region is a connected set of such cells, reported with its bounds."
+  deliverables:
+    - "CSV/YAML table of surveys with original and converted sensitivities"
+    - "Notebook with conversion functions and the coverage figure"
+    - "Short write-up (1-2 pages) on assumptions and the uncovered regions"
+  references: [howard2004search, howard2007initial, reines2002optical, tellis2015search, tellis2017search, marcy2021search, marcy2022search, marcy2022monochromatic, zuckerman2023breakthrough, abeysekara2016search, acharyya2023veritas, maire2019search, stone2005lick, schuetz2016optical, lipman2019breakthrough]
+  data_resources:
+    - name: "Technosearch (SETI Institute bibliography of searches)"
+      url: "https://technosearch.seti.org"
+    - name: "NASA ADS"
+      url: "https://ui.adsabs.harvard.edu"
+  tags: [laser, completeness, figure-of-merit, synthesis]
+
+- id: oseti-pulse-duty-cycle-coverage
+  title: "Would we have caught a blinking laser? Odds for every pulsed optical search"
+  area: optical-ir
+  kind: survey-design
+  difficulty: advanced
+  statement: |
+    For pulsed optical/NIR searches, derive and compute the **probability that a
+    transmitter with repetition period P, pulse fluence F at Earth and sky position
+    drawn from a given distribution would have been caught** by the union of published
+    surveys (targeted PMT/APD searches, all-sky drift scans, IACT commensal searches,
+    PANOSETI-class wide-field systems). Report this as a coverage function
+    C(P, F, Omega), where Omega is sky area, and use it to answer: which repetition periods
+    are effectively unconstrained today, and how much would a PANOSETI-like full deployment
+    change this?
+  background: |
+    Targeted searches dwell minutes per star ([[howard2004search]], [[stone2005lick]],
+    [[acharyya2023veritas]], [[maire2019search]]). The Harvard all-sky survey needed about 150
+    nights for one minute per point ([[howard2007initial]]). PANOSETI claims a 10^4 increase
+    in dwell per source and about 2.5e6 more solid angle ([[wright2018panoramic]]) but has
+    to reject air-shower Cherenkov flashes ([[maire2022panoramic]]). The repeat-time trade-off
+    is mentioned in [[howard2007initial]] but, to our knowledge, nobody has computed a
+    cross-survey coverage function.
+  acceptance_criteria:
+    - "A derivation of the single-survey detection probability for a periodic pulse train given dwell time, number of visits, field of view and fluence threshold, checked against a Monte Carlo simulation to within 5%."
+    - "Coverage computed for at least five real surveys, with input parameters cited to specific paper sections."
+    - "A plot of combined coverage vs repetition period (1 s to 1 yr) for at least two fluence levels, and an explicit statement of the period range where combined coverage is below 1% of the sky."
+    - "A projection for a hypothetical full PANOSETI deployment, with assumptions stated."
+  deliverables:
+    - "Derivation (markdown/LaTeX)"
+    - "Monte Carlo notebook"
+    - "Coverage plots and parameter table"
+  references: [howard2004search, howard2007initial, stone2005lick, acharyya2023veritas, abeysekara2016search, maire2019search, wright2018panoramic, maire2022panoramic]
+  data_resources:
+    - name: "Technosearch (SETI Institute bibliography of searches)"
+      url: "https://technosearch.seti.org"
+  tags: [pulsed-laser, duty-cycle, sky-coverage, survey-design]
+
+- id: oseti-apogee-1550nm-laser-lines
+  title: "Search for telecom-band laser signals at 1550 nm in APOGEE star spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The SDSS APOGEE spectrograph (about 1.51-1.70 micron, R about 22,500) has public
+    spectra of more than half a million stars (SDSS-IV, DR17) plus the SDSS-V Milky Way Mapper
+    APOGEE spectra released in DR19, and includes the 1550 nm telecom band,
+    where human high-power fiber lasers and optical communications concentrate. Design and
+    run an injection-calibrated search for unresolved emission lines in APOGEE spectra,
+    reject airglow (OH) residuals, persistence artifacts and stellar emission, and report
+    detection thresholds per star as laser power for a stated benchmark launcher.
+  background: |
+    Spectroscopic laser searches so far are almost all in the visible
+    ([[reines2002optical]], [[tellis2017search]], [[zuckerman2023breakthrough]]).
+    [[clark2018optical]] names infrared spectral searches as the next major gap, and
+    [[hippke2018interstellar]] lists engineering-preferred laser lines, mostly at and near
+    1064 nm. NIR pulse searches ([[maire2019search]]) do not test continuous lines. The ALIAS project
+    has started looking for anomalous lines in APOGEE ([[isaacson2023breakthrough]],
+    [[hand2024identifying]]); contributors must first establish exactly what it covered
+    (which spectra, line widths, thresholds, published limits) and aim at what it left open,
+    such as a published per-star power limit and injection-recovery completeness.
+
+    **Data release.** Use DR17 (SDSS-IV APOGEE, allStar-dr17-synspec_rev1.fits) together with
+    the SDSS-V APOGEE spectra of DR19 (Astra 0.6.0 products, e.g. `mwmAllVisit-0.6.0.fits.gz`,
+    935 MB, and the per-star and per-visit spectra under
+    https://data.sdss.org/sas/dr20/spectro/astra/0.6.0/). SDSS DR20 (30 Jul 2026) is the
+    current release, but it contains no new APOGEE spectra or analysis: the DR19 APOGEE files
+    were copied into DR20 unchanged (DR20 Milky Way Mapper page, checked 2026-12-07). New
+    APOGEE spectra, including the first from Las Campanas, are expected in DR21 (2027). Use
+    the DR20 paths and state that the APOGEE content equals DR19.
+
+    **Volume and compute.** Shard = one APOGEE field directory (all apStar files of one field). Test
+    shard: `apStar-dr17-2M00000002+7417074.fits` in field `apo25m/120+12` (2.5 MB, measured by HTTP HEAD
+    2026-12-07), then the rest of that field. Volume: the DR17 allStar file is 3.97 GB (measured) with
+    733,901 rows for about 657,000 unique stars (DR17 paper); at about 2.5 MB per apStar file the DR17
+    spectra are about 1.5-2.5 TB, and the DR19 Milky Way Mapper APOGEE spectra add about 1-2 TB
+    (estimate): 3-4 TB in total, about 70-90 hours at 100 Mbit/s. Search the individual visit spectra
+    stored in each apStar file, since a laser need not be present at every visit. Compute: a
+    matched-filter line search is about 0.1 s per visit (about 100 CPU-h for a few million visits), and
+    injection-recovery multiplies this by about 10: about 1,000 CPU-h (estimate).
+  acceptance_criteria:
+    - "A literature check (ADS full-text search) documenting whether any APOGEE laser-line search exists, before the analysis. It must state what the two ALIAS project abstracts cover (Isaacson & Davenport 2023, [[isaacson2023breakthrough]], 2023AAS...24130901I; Hand, Isaacson & Davenport 2024, [[hand2024identifying]], 2024AAS...24335601H): which APOGEE spectra, line widths, thresholds and any published limits, and which of these the new search goes beyond."
+    - "Injection-recovery on at least 1,000 real APOGEE spectra across spectral types, giving the threshold line equivalent width or flux vs wavelength and S/N."
+    - "A vetting cascade with named rejection categories (sky OH, detector persistence, telluric, stellar emission, data-reduction artifacts), each with counts."
+    - "Final candidate list (possibly empty) with per-star thresholds converted to laser power with the formula stated explicitly."
+  deliverables:
+    - "Pipeline code"
+    - "Threshold maps and candidate table"
+    - "Methods write-up"
+  references: [clark2018optical, hippke2018interstellar, tellis2017search, zuckerman2023breakthrough, maire2019search]
+  data_resources:
+    - name: "SDSS DR17 APOGEE spectra (SDSS-IV)"
+      url: "https://www.sdss4.org/dr17/irspec/"
+    - name: "SDSS DR20 Milky Way Mapper data (APOGEE content identical to DR19)"
+      url: "https://www.sdss.org/dr20/mwm/"
+    - name: "SDSS-V Astra 0.6.0 APOGEE summary files and spectra (DR19 content, DR20 path)"
+      url: "https://data.sdss.org/sas/dr20/spectro/astra/0.6.0/"
+    - name: "Gaia archive (distances)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [laser-line, near-infrared, 1550nm, archival-spectra, speed-medium]
+
+- id: oseti-spectroscopic-false-positive-taxonomy
+  title: "Know the fakes: what mimics a laser line in star spectra, and how often"
+  area: optical-ir
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Compile a taxonomy, with **measured base rates per spectrum**, of phenomena that
+    produce narrow emission features mimicking lasers in high-resolution stellar spectra:
+    cosmic rays, hot pixels, airglow and telluric residuals, chromospheric emission,
+    calibration-lamp or laser-frequency-comb leakage, etalon ghosts, fiber cross-talk,
+    and reduction artifacts. Measure the rates for at least two public spectrograph
+    archives and give vetting rules that a future search can apply automatically.
+  background: |
+    [[marcy2021search]] found technological-looking spectral "combs" in Proxima Cen HARPS
+    spectra that turned out to be ghosts from an etalon at the telescope, undocumented in the logs.
+    [[lipman2019breakthrough]] rejected candidates as cosmic rays, stellar lines and
+    airglow, and [[zuckerman2023breakthrough]] used multi-exposure persistence to suppress
+    transients. No cross-instrument catalog of laser impostors exists, so each new search
+    rebuilds its vetting rules.
+  acceptance_criteria:
+    - "At least 8 impostor classes, each with physical description, observable signature (width, spatial profile, time behaviour, wavelength pattern) and an example from real archival data, with file identifiers."
+    - "Base rates per spectrum (or per 1000 pixels) measured on at least 500 spectra each from two public archives (e.g. ESO HARPS and Keck KOA HIRES)."
+    - "A rule set implemented in code that, applied to a held-out set with injected laser lines, rejects at least 95% of impostors while keeping at least 90% of injected lasers above threshold."
+  deliverables:
+    - "Taxonomy document with example cut-outs"
+    - "Rate table and vetting code"
+  references: [marcy2021search, lipman2019breakthrough, zuckerman2023breakthrough, tellis2017search]
+  data_resources:
+    - name: "ESO Science Archive (HARPS)"
+      url: "https://archive.eso.org"
+    - name: "Keck Observatory Archive (HIRES)"
+      url: "https://koa.ipac.caltech.edu"
+  tags: [false-positives, vetting, spectroscopy, laser-line]
+
+- id: oseti-rubin-technosignature-selection-function
+  title: "Which laser flashes, odd transits and strange dimmings will Rubin catch?"
+  area: optical-ir
+  kind: survey-design
+  difficulty: advanced
+  statement: |
+    Quantify which classes of artificial optical variability Rubin/LSST will be able to
+    detect and flag: (a) periodic or one-off laser pulses longer than the exposure time,
+    (b) artificially shaped transits, (c) deep aperiodic dimming, (d) monochromatic
+    sources that show up as extreme single-band colour outliers. For each class, compute
+    detection probability vs amplitude, timescale and sky position using realistic
+    LSST cadence simulations, and specify the broker-side filters needed.
+
+    **Real-data stage.** Rubin is now observing, so the simulated selection function can be checked
+    against the real alert stream. Take at least one month of LSST alerts from a broker, measure the
+    real per-object cadence, depth and alert completeness (number of alerts per object versus
+    magnitude and field), rerun the injection maps with that measured cadence instead of the
+    simulated one, and run the proposed filter on the real stream to measure its false-alarm rate.
+    Rubin data access (checked 2026-12-07 on rubinobservatory.org and prompt-products.lsst.io):
+    alert production started on 25 Feb 2026 and the 10-year survey around 29-30 Jun 2026 (date from
+    secondary sources). World-public, no account and no data rights needed: alert packets through the
+    community brokers (for example the Fink/LSST API at https://api.lsst.fink-portal.org, which
+    answered without login) and all Rubin (observatory code X05) submissions to the Minor Planet
+    Center. The Prompt Products Database (PPDB, released 30 Nov 2026) is public in content but can be
+    queried only through the Rubin Science Platform, which needs Rubin data rights and an RSP
+    account; Data Preview 1 (DP1) and DP2 are likewise restricted to data-rights holders, not public.
+    **Access: PPDB, DP1 and DP2 need an account (RSP, data-rights holders only); fallback: broker
+    alert archives and MPC observations.** A volunteer's agent must not request an RSP account; a
+    human with data rights must.
+  background: |
+    [[gallay2025technosignature]] showed that ZTF brokers can run transit-zone, SETI
+    Ellipsoid and dipper searches, but found broker capabilities limited and published no
+    LSST selection function. Wide-field surveys can only catch nanosecond pulses if the
+    integrated fluence is enormous, so their natural niche is long-duration or repeating
+    signals and anomalous transits ([[kipping2016cloaking]], [[wright2016ghat4]]).
+  acceptance_criteria:
+    - "Uses a public Rubin cadence simulation (OpSim/rubin_sim baseline) and states its version."
+    - "For each of the four signal classes, a detection-probability map vs amplitude and timescale with at least 10^4 injected signals."
+    - "A concrete filter specification (features, thresholds) that recovers at least 50% of injected signals in the detectable regime while keeping the false-alarm rate on simulated or real ZTF variables below a stated level."
+    - "Real-data stage: the filter is run on at least one month of real LSST alerts from a public broker (broker, dates and alert counts stated); the measured false-alarm rate per 10^6 alerts and the detection maps recomputed with the measured cadence are reported next to the simulated ones."
+  deliverables:
+    - "Simulation notebook"
+    - "Detection-probability maps"
+    - "Proposed broker filter spec"
+  references: [gallay2025technosignature, kipping2016cloaking, wright2016ghat4, wheeler2019weird]
+  data_resources:
+    - name: "Rubin Observatory (cadence simulations, rubin_sim)"
+      url: "https://rubinobservatory.org"
+    - name: "ZTF public data releases (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+    - name: "Rubin Prompt Products: data access and data rights"
+      url: "https://prompt-products.lsst.io/access/index.html"
+    - name: "Fink/LSST public alert API (no account)"
+      url: "https://api.lsst.fink-portal.org"
+  tags: [lsst, alert-brokers, time-domain, selection-function]
+
+- id: oseti-iact-commensal-yield
+  title: "Hunt for nanosecond laser flashes with gamma-ray telescopes in their spare time"
+  area: optical-ir
+  kind: theory
+  difficulty: intermediate
+  statement: |
+    Estimate how much nanosecond-pulse parameter space could be covered by running
+    optical SETI triggers commensally on IACT arrays (VERITAS, H.E.S.S., MAGIC, CTAO) over
+    their normal gamma-ray observing schedules: number of stars in the field over time,
+    integrated dwell per star, and photon-fluence threshold. Compare the projected limits on
+    transmitter prevalence with those of [[acharyya2023veritas]].
+  background: |
+    [[abeysekara2016search]] showed that archival IACT data reach about 1 photon/m^2 pulse
+    sensitivity, and [[acharyya2023veritas]] confirmed end-to-end efficiency with the CALIOP
+    space lidar. IACT fields of view (a few degrees) contain many stars, and the arrays
+    observe thousands of hours per year, yet no published estimate of the commensal yield
+    exists that we know of.
+  acceptance_criteria:
+    - "Uses published IACT observing-time statistics and field-of-view sizes with citations."
+    - "Computes star counts per field from Gaia DR4 (gaiadr4.gaia_source) for a representative set of real pointings."
+    - "Gives a projected limit (fraction of stars with transmitters above fluence F, for repetition periods shorter than the dwell) for at least two arrays, and compares it with the VERITAS 2023 result."
+  deliverables:
+    - "Calculation notebook"
+    - "Short report with projected limits"
+  references: [abeysekara2016search, acharyya2023veritas, maire2022panoramic]
+  data_resources:
+    - name: "Gaia archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [iact, nanosecond-pulses, commensal]
+
+# ---------------------------------------------------------------------------
+# artifacts problems
+# ---------------------------------------------------------------------------
+
+- id: artifacts-waste-heat-selection-function
+  title: "Would our Dyson sphere searches find one? Plant fakes in Gaia and WISE and see"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Measure the **completeness of current stellar waste-heat search pipelines** as a
+    function of covering fraction (gamma), waste-heat temperature, host spectral type,
+    distance and Galactic position, by injecting model Dyson-sphere photometry into real
+    Gaia DR4 + 2MASS + AllWISE/unWISE source photometry (including real WISE confusion
+    and blending) and running Hephaistos-like and Contardo-Hogg-like selections. Both
+    published pipelines were built on Gaia DR3; use DR3 rows where a cut must be reproduced
+    exactly, and state which release each completeness map uses.
+  background: |
+    [[suazo2022project]] gives upper limits by counting stars that could still be consistent
+    with a model; [[suazo2024project]] gives candidates but no completeness;
+    [[contardo2024datadriven]] uses only W1/W2 and so is mostly blind to about 300 K
+    emission. [[wright2020dyson]] gives a simple radiative model for star-plus-swarm
+    photometry. Without a selection function the limits of different searches cannot be
+    combined or compared.
+
+    **Volume and compute.** Shard = one HEALPix level-5 pixel (12,288 on the sky, about 3.4 deg2 each).
+    Test shard: one high-latitude pixel (the one containing the north Galactic pole) and one
+    Galactic-plane pixel near l = 30 deg, b = 0 deg, to bracket WISE confusion. Sample:
+    gaiadr4.gaia_source with parallax > 2 mas, parallax_over_error > 10 and `unreliable_astrometry =
+    'false'` has 15,766,730 rows (TAP count 2026-12-07). Volume: Gaia, 2MASS, AllWISE/CatWISE and unWISE
+    catalogue photometry for that sample, about 15-30 GB (estimate); unWISE image cut-outs only for
+    image-level injections into a subset of about 10^5 stars, tens of GB. Compute: catalogue-level
+    injection (about 10 models per star, millisecond SEDs and cuts) about 100-300 CPU-h; image-level
+    injection for confusion about 200 CPU-h (estimate).
+  acceptance_criteria:
+    - "Injection model stated explicitly (e.g. the parameterisation in wright2020dyson or suazo2022project) with code."
+    - "At least 10^5 injections into real catalog rows (not synthetic noise), spread over a stated grid of gamma (0.01-0.9), T (100-1000 K) and distance."
+    - "Completeness maps for at least two selection pipelines, reproducing the published pipelines' cuts and citing them."
+    - "A demonstration that, with these maps, the 100 pc limit of suazo2022project can be recomputed within a factor of 2, or an explanation of why not."
+  deliverables:
+    - "Injection-recovery code"
+    - "Completeness maps (FITS/CSV)"
+    - "Write-up"
+  references: [suazo2022project, suazo2024project, contardo2024datadriven, wright2020dyson, wright2014ghat2]
+  data_resources:
+    - name: "Gaia archive (DR4 TAP: gaiadr4.gaia_source; DR3 for exact reproduction of published cuts)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Gaia DR4 documentation"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "IRSA (AllWISE, 2MASS)"
+      url: "https://irsa.ipac.caltech.edu"
+    - name: "unWISE catalog"
+      url: "https://unwise.me"
+  tags: [waste-heat, completeness, injection-recovery, wise, gaia, gaia-dr4, speed-fast]
+
+- id: artifacts-ir-excess-false-positive-rates
+  title: "Which Dyson sphere candidates are really background galaxies?"
+  area: artifacts
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Build a **false-positive budget** for stellar mid-IR excess candidates: for a star of
+    given Galactic latitude, magnitude and WISE band, give the expected number of
+    chance-aligned background sources (hot DOGs, other dusty galaxies, AGN, unresolved
+    YSOs, nebulosity, WISE artifacts) that would produce a W3/W4 excess above a given
+    threshold. Apply it to the Hephaistos and Contardo-Hogg samples to predict how many
+    contaminated candidates are expected, and compare with what follow-up found.
+  background: |
+    [[ren2024background]] argued from hot-DOG sky density (about 9e-6 per square arcsec)
+    that chance alignments could explain all seven [[suazo2024project]] candidates.
+    [[ren2026archival]] then found clear contamination in two of nine candidates, with four
+    still clean. Earlier searches ([[slysh1985search]], [[carrigan2009iras]],
+    [[wright2014ghat2]]) listed natural confusers qualitatively. There is no published,
+    reusable budget that gives expected contaminant counts as a function of flux and position.
+  acceptance_criteria:
+    - "Contaminant source counts (dN/dS) in W3 and W4 taken from cited literature or measured from AllWISE at high latitude, with the method stated."
+    - "Expected number of chance alignments within the W3 and W4 beams computed for the Hephaistos II five-million-star parent sample and compared with the 7 candidates."
+    - "Prediction compared with the ren2026archival outcome (2 contaminated, 3 suggestive/marginal, 4 clean), stating whether the observed split is consistent at 95% confidence."
+    - "Released as a function or lookup table usable by future searches."
+  deliverables:
+    - "Contaminant model code and table"
+    - "Note applying it to published candidates"
+  references: [ren2024background, ren2026archival, suazo2024project, contardo2024datadriven, carrigan2009iras, slysh1985search, wright2014ghat2]
+  data_resources:
+    - name: "IRSA (AllWISE)"
+      url: "https://irsa.ipac.caltech.edu"
+    - name: "VizieR"
+      url: "https://vizier.cds.unistra.fr"
+  tags: [false-positives, hot-dogs, wise, contamination]
+
+- id: artifacts-dyson-limits-unified-plane
+  title: "Where can Dyson spheres still hide? Every search on one map"
+  area: artifacts
+  kind: literature
+  difficulty: intermediate
+  statement: |
+    Place the limits from IRAS-era searches, Hephaistos I, the Gaia distance-discrepancy
+    method and data-driven IR-excess searches on a **single plot of covering fraction gamma vs
+    waste-heat temperature**, for stated volumes or star counts, so that it is clear which
+    combinations are excluded, weakly constrained or untested.
+  background: |
+    Limits are reported in incompatible ways: [[carrigan2009iras]] as candidate counts with
+    a 300 pc reach, [[suazo2022project]] as fraction-of-stars limits for 1-90% covering and
+    100-1000 K, [[zackrisson2018seti]] as an optical-deficit method sensitive to nearly
+    complete spheres, [[contardo2024datadriven]] as excess detections in W1/W2, and
+    [[jugaku1991search]] and [[timofeev2000search]] qualitatively.
+    [[wright2020dyson]] provides the radiative framework to put them together.
+  acceptance_criteria:
+    - "Each included search has its assumptions (temperature range, emissivity, volume) tabulated with page references."
+    - "Plot axes are gamma (log, 1e-3 to 1) and T (50-3000 K), with each search's excluded region drawn for a stated star sample; regions with no constraint are shaded."
+    - "At least six searches included; any that cannot be placed quantitatively are listed with the reason."
+  deliverables:
+    - "Assumption table"
+    - "Plot and plotting script"
+  references: [carrigan2009iras, suazo2022project, zackrisson2018seti, contardo2024datadriven, jugaku1991search, timofeev2000search, wright2020dyson, slysh1985search]
+  data_resources:
+    - name: "NASA ADS"
+      url: "https://ui.adsabs.harvard.edu"
+  tags: [synthesis, upper-limits, dyson-spheres]
+
+- id: artifacts-extragalactic-kardashev-synthesis
+  title: "Look for galaxies wrapped in Dyson swarms using light, heat and radio together"
+  area: artifacts
+  kind: literature
+  difficulty: advanced
+  statement: |
+    Derive a joint constraint on the fraction of nearby galaxies whose civilizations
+    reprocess a fraction f of starlight into waste heat at temperature T, combining
+    Tully-Fisher underluminosity ([[annis1999placing]], [[zackrisson2015extragalactic]]),
+    WISE mid-IR ([[wright2014ghat2]], [[griffith2015ghat3]]), the radio-infrared
+    correlation ([[garrett2015application]]) and Planck blackbox limits
+    ([[lacki2016type]]). Show the (f, T) region still allowed, especially at 30-100 K,
+    between WISE and Planck sensitivity.
+  background: |
+    Each search covers a different part of the (f, T) plane and uses a different sample
+    and distance range. Statements such as "Type III civilizations are very rare"
+    ([[wright2014ghat2]], [[garrett2015application]], [[lacki2016type]]) are made for
+    particular regions of parameter space and have not been combined.
+    [[armstrong2013eternity]] gives a theoretical reason to expect galaxy-scale expansion,
+    which makes the combined limit more interesting.
+  acceptance_criteria:
+    - "A model galaxy SED with reprocessing (f, T) is defined and used consistently to predict each observable (optical deficit, W3/W4 colours, q22, Planck fluxes)."
+    - "Each search's detection threshold is translated into an excluded (f, T) region with cited sample sizes and distance limits."
+    - "A combined figure and a short statement of the least constrained region with its approximate bounds."
+  deliverables:
+    - "Model SED code"
+    - "Combined constraint figure"
+    - "Write-up"
+  references: [annis1999placing, zackrisson2015extragalactic, wright2014ghat2, griffith2015ghat3, garrett2015application, lacki2016type, armstrong2013eternity]
+  data_resources:
+    - name: "Planck Legacy Archive"
+      url: "https://pla.esac.esa.int"
+    - name: "IRSA (WISE)"
+      url: "https://irsa.ipac.caltech.edu"
+  tags: [kardashev-iii, extragalactic, synthesis, waste-heat]
+
+- id: artifacts-gaia-dr3-subluminous-stars
+  title: "Search for stars dimmed by Dyson spheres: too faint for their distance in Gaia DR4"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Repeat the [[zackrisson2018seti]] test, which looks for stars too faint for their spectral
+    type at their parallax distance, using Gaia DR4 astrometry (gaiadr4.gaia_source with RUWE,
+    and the gaiadr4.nss_* non-single-star solutions) and a large spectroscopic survey such as
+    LAMOST, GALAH or APOGEE. Report whether the DR1-era outliers, including TYC 6111-1162-1, persist, and
+    produce a cleaned list of underluminous stars with natural explanations ranked.
+  background: |
+    [[zackrisson2018seti]] found a small outlier population in Gaia DR1 x RAVE DR5 and
+    attributed the best-studied case to a likely astrometric binary, testable with later
+    Gaia releases. Gaia DR4 (released 2 December 2026, reference epoch 2017.5) provides
+    better parallaxes, RUWE and many more binary solutions than DR3.
+    Contributors must check the literature for any DR2/DR3/DR4 follow-up before starting and
+    cite it.
+
+    **Volume and compute.** Shard = one spectroscopic survey cross-matched to Gaia DR4 (LAMOST, GALAH or
+    APOGEE), split by HEALPix level-3 pixel if large. Test shard: TYC 6111-1162-1 alone (one
+    gaiadr4.gaia_source row and any gaiadr4.nss_* solution), then the APOGEE DR17 allStar file (3.97 GB,
+    measured by HTTP HEAD 2026-12-07). Keep only `unreliable_astrometry = 'false'` and report the sample
+    size after the cut. Volume: survey parameter catalogues (LAMOST DR12 a few GB, GALAH DR4 about 1 GB,
+    APOGEE 4 GB) and the Gaia DR4 cross-match, under 20 GB in total for about 10^7 stars (estimate).
+    Compute: absolute-magnitude and extinction fits at about 10-100 ms per star, about 50-300 CPU-h
+    (estimate).
+  acceptance_criteria:
+    - "Literature check documented (ADS search terms and results) before the analysis."
+    - "The DR4 parallax, RUWE and any non-single-star solution for TYC 6111-1162-1 are reported (with the DR3 values for comparison), with the revised distance-discrepancy significance."
+    - "A sample of at least 10^5 stars with spectroscopic parameters cross-matched to DR4, with the distribution of (spectrophotometric/parallax) distance ratios and a stated outlier threshold."
+    - "Every outlier above the threshold classified as binary/astrometric issue, extinction, wrong stellar parameters or unexplained, with the criteria stated."
+  deliverables:
+    - "Notebook and outlier table"
+    - "Short report"
+  references: [zackrisson2018seti, suazo2022project]
+  data_resources:
+    - name: "Gaia archive (DR4 TAP: gaiadr4.gaia_source, gaiadr4.nss_*)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Gaia DR4 documentation"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "RAVE survey"
+      url: "https://www.rave-survey.org"
+  tags: [gaia, gaia-dr4, dyson-spheres, astrometry, outliers, speed-fast]
+
+
+- id: artifacts-stellar-engine-signatures
+  title: "How would we spot a stellar engine pushing a star within 100 pc?"
+  area: artifacts
+  kind: theory
+  difficulty: research
+  statement: |
+    For Shkadov-type stellar engines, derive the full set of observable signatures (transit
+    distortion, photometric asymmetry vs viewing angle, infrared excess from the mirror,
+    anomalous acceleration or proper-motion residuals in Gaia astrometry, anomalous
+    radial-velocity trends) and estimate for each the minimum engine size or thrust that
+    Gaia DR3/DR4, TESS and WISE could detect around stars within 100 pc.
+  background: |
+    [[forgan2013possibility]] considered only transit-curve distortion and found low a
+    priori detection probability. [[wright2016ghat4]] lists anomalous orbits and
+    silhouettes among megastructure signatures. Astrometric acceleration catalogs from Gaia
+    give a new, unexplored channel. No paper we know of compares all channels for one
+    engine model.
+  acceptance_criteria:
+    - "A single parameterised engine model (mirror size, reflectivity, star mass/luminosity) from which every signature is computed."
+    - "For each channel, a detection threshold tied to a stated survey's published precision, with citation."
+    - "A table giving minimum detectable engine parameters per channel for at least three stellar types at 10, 30 and 100 pc."
+  deliverables:
+    - "Derivations"
+    - "Calculation code"
+    - "Summary table"
+  references: [forgan2013possibility, wright2016ghat4, wright2020dyson]
+  data_resources:
+    - name: "Gaia archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [stellar-engines, shkadov, astrometry, theory]
+
+audits:
+
+- id: audit-tellis2017search
+  target: tellis2017search
+  title: "Reproduce the laser detection thresholds and null result of the Keck/HIRES 5600-star search"
+  claims_to_check:
+    - "No laser emission lines are present in the HIRES spectra of the 5600 FGKM target stars."
+    - "Laser power thresholds range from 3 kW to 13 MW for a 10 m diffraction-limited launcher, depending on wavelength and stellar type."
+    - "The null result excludes models in which more than 0.1% of warm Earth-size planets host lasers beamed at Earth."
+  data_availability: "Raw and many extracted Keck/HIRES spectra are public through the Keck Observatory Archive (https://koa.ipac.caltech.edu), subject to proprietary periods; most California Planet Search spectra used here are old enough to be public. The search code was not released with the paper as far as we know."
+  suggested_method: |
+    1. Recover the target list (paper tables or by querying KOA for HIRES observations of the
+       stars) and download a random subsample of at least 200 stars covering F, G, K and M.
+    2. Re-implement the search: continuum normalisation, comparison to a stellar template or
+       median of the star's own spectra, and a narrow-line detection statistic for widths at
+       the instrumental profile.
+    3. Inject synthetic unresolved lines at known fluxes and recover them to measure
+       thresholds per wavelength and spectral type; convert to laser power with the paper's
+       benchmark (10 m aperture, stated throughput).
+    4. Compare your thresholds and any candidates with the paper; reproduce the
+       0.1%-of-planets argument with its stated assumptions, and list which assumptions drive it.
+  acceptance_criteria:
+    - "Thresholds for the subsample agree with the published range within a factor of 3, or the differences are traced to specific choices."
+    - "Any candidate emission line found is either vetted (cosmic ray, stellar emission, telluric, artifact) with evidence or reported as unexplained."
+    - "The 0.1% inference is recomputed with the stated planet-occurrence and beaming assumptions, and its sensitivity to each assumption is shown."
+  difficulty: advanced
+
+- id: audit-marcy2021search
+  target: marcy2021search
+  title: "Verify the etalon-ghost origin of the spectral combs in Proxima Centauri HARPS spectra"
+  claims_to_check:
+    - "57 of 107 HARPS spectra of Proxima Cen contain combs of 10 closely spaced lines, with the combs equally spaced by 5.8e12 Hz."
+    - "The combs are ghosts from an interferometric etalon at the telescope: their Doppler shift follows Earth's frame, and similar combs appear in spectra of other stars."
+    - "No laser emission is present at thresholds of 20-120 kW, including in spectra taken during the BLC1 radio-candidate window (March-July 2019)."
+  data_availability: "HARPS raw and reduced spectra of Proxima Centauri and comparison stars are public in the ESO Science Archive (https://archive.eso.org). No analysis code was released as far as we know."
+  suggested_method: |
+    1. Download the HARPS reduced (e2ds/s1d) and raw frames for Proxima Cen over 2004-2019.
+    2. Search for narrow emission features; identify the comb pattern and measure the spacing.
+    3. Test the instrumental hypothesis: check whether comb positions are fixed in the
+       Earth/observatory frame (not the barycentric frame), look for the same pattern in
+       other stars observed on the same nights, and inspect raw frames for ghost geometry.
+    4. Run injection-recovery to confirm the stated 20-120 kW threshold range.
+  acceptance_criteria:
+    - "The comb count and spacing are reproduced within 10%."
+    - "At least one other star observed on a comb-affected night shows the same pattern, with archive file identifiers given."
+    - "The threshold range is reproduced within a factor of 2, and a statement is made on whether any non-comb narrow features remain unexplained."
+  difficulty: intermediate
+
+- id: audit-suazo2024project
+  target: suazo2024project
+  title: "Rebuild the Project Hephaistos II candidate selection and test the seven candidates"
+  claims_to_check:
+    - "From about five million Gaia DR3 + 2MASS + WISE sources, a multi-stage pipeline leaves 7 Dyson sphere candidates."
+    - "All 7 candidates are M dwarfs whose mid-IR excess is hard to explain with common astrophysical sources."
+    - "The CNN-based image vetting removes confused or blended WISE sources effectively."
+  data_availability: "All input catalogs are public: Gaia DR3 (https://gea.esac.esa.int/archive/), 2MASS and AllWISE (https://irsa.ipac.caltech.edu), and WISE images (IRSA). The pipeline code and trained CNN are not known to be public; check the paper's data-availability statement."
+  suggested_method: |
+    1. Re-implement the published cuts (sample definition, photometric quality, SED-fitting
+       with Dyson-sphere models, image vetting) as described in the paper.
+    2. Without the CNN, substitute a documented image-based blending test (e.g. AllWISE
+       contamination flags, centroid offsets vs Gaia positions propagated to the AllWISE epoch).
+    3. Compare your final list with the 7 published candidates; for each published candidate,
+       record which cut it passes or fails in your version.
+    4. Cross-check with ren2024background and ren2026archival (radio counterparts,
+       centroid offsets, near-IR companions).
+  acceptance_criteria:
+    - "The parent sample size is reproduced within 10%."
+    - "Each of the 7 candidates is tracked through every cut, with a table of pass/fail."
+    - "For each candidate, the Gaia-to-AllWISE centroid offset and its significance are reported, and the conclusion is compared with ren2026archival."
+  difficulty: advanced
+
+- id: audit-contardo2024datadriven
+  target: contardo2024datadriven
+  title: "Reproduce the data-driven mid-IR excess catalog of Contardo & Hogg"
+  claims_to_check:
+    - "The parent catalog contains 4,898,812 near-main-sequence FGK stars with G < 16 from Gaia DR3 x 2MASS x unWISE."
+    - "ML models predicting W1/W2 from optical and near-IR features, followed by additional cuts, leave 53 excess objects including one known extreme debris disk candidate."
+    - "Fractional infrared luminosities of the excesses are typically 0.005-0.1."
+  data_availability: "All inputs are public (Gaia DR3, 2MASS via IRSA, unWISE at https://unwise.me). Whether the authors released code and the final catalog should be checked on the AJ article page and arXiv 2403.18941."
+  suggested_method: |
+    1. Rebuild the parent sample with the stated quality and main-sequence cuts and
+       compare its size.
+    2. Train regression models (any well-documented method) to predict W1 and W2 from
+       Gaia and 2MASS photometry plus astrometric features; compute residuals.
+    3. Apply the paper's excess definition and extra cuts; compare the recovered set with the 53.
+    4. Measure how stable the list is to model choice (different random seeds or algorithms).
+  acceptance_criteria:
+    - "Parent catalog size reproduced within 5%."
+    - "At least 70% of the 53 published objects recovered, or reasons for the losses identified."
+    - "The overlap between lists from at least two different model families is reported as a stability measure."
+  difficulty: intermediate
+
+- id: audit-griffith2015ghat3
+  target: griffith2015ghat3
+  title: "Re-derive the reddest extended WISE sources and the 85% reprocessing limit"
+  claims_to_check:
+    - "About 1e5 extended WISE galaxies were surveyed, giving 563 red extended sources at |b| >= 10 degrees after visual vetting."
+    - "No galaxy hosts a civilization reprocessing more than 85% of its starlight into the mid-IR."
+    - "Only 50 galaxies, including Arp 220, are consistent with more than 50% reprocessing."
+  data_availability: "WISE All-Sky and AllWISE catalogs and images are public at IRSA (https://irsa.ipac.caltech.edu). The 563-source catalog is published with the paper (ApJS machine-readable table). The recalibration code for extended-source photometry is not known to be public."
+  suggested_method: |
+    1. Select extended sources from the WISE All-Sky catalog using the paper's criteria.
+    2. Re-apply (or approximate, with justification) the extended-source photometric corrections.
+    3. Rebuild the red-colour selection, compare with the published 563-source table, and
+       independently compute the reprocessing fraction for the 50 most extreme objects using
+       a stated model galaxy SED.
+    4. Cross-check against garrett2015application q22 values for overlapping sources.
+  acceptance_criteria:
+    - "Overlap between the rebuilt red-source list and the published 563 is reported, with reasons for differences."
+    - "Inferred reprocessing fractions for the top 50 agree with the paper within its stated uncertainties, or disagreements are explained."
+    - "A statement on whether the 85% limit holds with AllWISE photometry instead of All-Sky."
+  difficulty: intermediate
+
+- id: audit-wheeler2019weird
+  target: wheeler2019weird
+  title: "Reproduce the weird detector's Kepler recovery results"
+  claims_to_check:
+    - "The phase-dispersion-minimisation detector recovers the majority of known Kepler KOIs with high confidence."
+    - "Applied to 161,786 Kepler sources it finds 18 new periodic signals, 4 new single-transit and 2 new double-transit systems."
+    - "It recovers unusual events such as Boyajian's Star and a comet crossing the Kepler field."
+  data_availability: "Kepler light curves are public at MAST (https://archive.stsci.edu/missions-and-data/kepler). Check the paper and the authors' repositories for released code; if none is available, re-implement the detector from the description."
+  suggested_method: |
+    1. Implement (or obtain) the detector as described: detrending, period grid, phase
+       dispersion statistic and significance threshold.
+    2. Run on a random 10% subsample of Kepler targets plus all confirmed KOIs; measure KOI
+       recovery.
+    3. Re-examine the 24 new signals from the paper and test whether they are still
+       recovered and whether later literature has classified them.
+    4. Bonus: inject artificial transit shapes (see problem lightcurve-anomaly-detector-benchmark) and report recovery.
+  acceptance_criteria:
+    - "KOI recovery fraction reproduced within 10 percentage points."
+    - "Each of the 24 new signals is listed with recovery status and any later classification found in the literature."
+    - "Code and run configuration released."
+  difficulty: intermediate
+
+- id: audit-zackrisson2018seti
+  target: zackrisson2018seti
+  title: "Check the TYC 6111-1162-1 distance discrepancy and DR1-era outliers against Gaia DR4"
+  claims_to_check:
+    - "A small fraction of Gaia DR1 x RAVE DR5 stars show spectrophotometric distances much larger than their parallax distances."
+    - "TYC 6111-1162-1 has a spectrophotometric distance about twice its Gaia DR1 parallax distance, with no infrared excess."
+    - "An unseen massive (about 1 M_sun white dwarf) companion corrupting the astrometry is a plausible explanation, testable with later Gaia releases."
+  data_availability: "Gaia DR1/DR2/DR3/DR4 are public (https://gea.esac.esa.int/archive/; DR4 tables are gaiadr4.*, docs at https://www.cosmos.esa.int/web/gaia/dr4); RAVE DR5/DR6 are public (https://www.rave-survey.org); WISE photometry is public at IRSA."
+  suggested_method: |
+    1. Retrieve DR1, DR2, DR3 and DR4 astrometry for TYC 6111-1162-1, including RUWE and any
+       non-single-star solution in DR3 and DR4 (gaiadr4.nss_two_body_orbit, gaiadr4.nss_acceleration_astro).
+    2. Recompute the parallax distance and compare with the RAVE spectrophotometric distance;
+       check WISE for excess.
+    3. Rebuild the DR1 x RAVE outlier selection as described, then re-evaluate all outliers with DR4.
+  acceptance_criteria:
+    - "DR4 parallax, RUWE and NSS status of TYC 6111-1162-1 are reported (with the DR3 values alongside) with the revised distance ratio and its uncertainty."
+    - "The fraction of DR1-era outliers that remain outliers with DR4 is reported."
+    - "A clear verdict on whether the binary explanation is supported by DR4."
+  difficulty: starter
+
+- id: audit-carrigan2009iras
+  target: carrigan2009iras
+  title: "Reproduce the IRAS LRS Dyson sphere candidate selection and cross-check with modern surveys"
+  claims_to_check:
+    - "Blackbody fits (100-600 K) to IRAS LRS spectra over the whole sky, after removing natural mimics, leave very few and only ambiguous candidates."
+    - "LRS sensitivity reaches solar-luminosity Dyson spheres out to about 300 pc."
+  data_availability: "IRAS Point Source Catalog and LRS spectra are public at IRSA (https://irsa.ipac.caltech.edu). Classifications of LRS spectra are available through VizieR (https://vizier.cds.unistra.fr). No code was released."
+  suggested_method: |
+    1. Retrieve LRS spectra and classifications; fit single-temperature blackbodies in
+       100-600 K with the goodness-of-fit criterion described in the paper.
+    2. Apply the paper's exclusion criteria for natural mimics and compare your candidate list
+       with the published one.
+    3. Cross-match surviving candidates with Gaia DR4 (distance, host luminosity) and
+       AllWISE/SIMBAD to identify natural explanations unavailable in 2009.
+    4. Recompute the 300 pc reach claim from the LRS flux limit.
+  acceptance_criteria:
+    - "Published candidates recovered, or differences explained."
+    - "Each candidate has a Gaia DR4 cross-match (or reason for none) and a modern classification."
+    - "The 300 pc sensitivity figure is reproduced within a factor of 1.5."
+  difficulty: intermediate

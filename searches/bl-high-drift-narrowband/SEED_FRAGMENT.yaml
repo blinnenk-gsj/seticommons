@@ -1,0 +1,247 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Seed entries for the Breakthrough Listen high-drift narrowband search (searches/bl-high-drift-narrowband). Not
+# loaded from here: a maintainer copies each block into the named seed file when the search is scheduled. Field
+# names follow the gaia-grey-dips entries. Ids used below: pipeline `bl-high-drift`, search
+# `bl-high-drift-narrowband` (the sweep), search `bl-high-drift-narrowband-calibration` (the 200 pre-registered
+# calibration shards, run with calibrate.py), campaign `bl-high-drift`, the pipeline's own question
+# `bl-high-drift-pipeline-audit` and its issues `bl-hd-pi-*`. Core search: core-bl-0002-high-drift-narrowband.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: bl-high-drift
+  title: "Breakthrough Listen high-drift narrowband pipeline"
+  purpose: >-
+    One pipeline for every shard of the high-drift radio search: read one 187.5-MHz part of the six scans of a
+    Breakthrough Listen GBT ON-OFF cadence (mid-resolution 0002 files, by HTTP range requests), search each scan
+    for narrowband signals drifting between about 5 Hz/s and 200 nHz x frequency, apply the ON-OFF cadence rule
+    and write the canonical shard output. Every volunteer runs the same frozen version, so a later re-run of a
+    shard must agree byte for byte.
+  folder: bl-high-drift-narrowband
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "LICENSE", "cadences.json",
+            "requirements.txt"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): range-read access to the 0002 HDF5 files, per-channel
+    normalisation, cumulative-sum de-Doppler to 200 nHz, hit finder, ON-OFF cadence rule with an OFF look-back
+    at the extrapolated frequency, RFI-band classes, role-swap calibration and injection-recovery, measured on one
+    shard (GJ699, L band). The README lists what is still open.
+  problem: bl-high-drift-pipeline-audit
+  search: bl-high-drift-narrowband
+  test_shard: c57457_48006.GJ699.p1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues:
+  - bl-hd-pi-channel-response
+  - bl-hd-pi-slow-drift-normalisation
+  - bl-hd-pi-cadence-list
+  - bl-hd-pi-integrity
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: bl-high-drift
+  number:
+  campaign: bl-high-drift
+  title: "Fast-drifting radio signals from nearby stars"
+  question: >-
+    Did any nearby star observed by Breakthrough Listen show a narrowband radio signal whose frequency slides
+    quickly, as a transmitter on a fast-spinning planet would, that no satellite, aircraft or instrument effect
+    explains?
+  why: >-
+    A radio transmitter on a planet changes frequency as the planet spins and orbits. On a fast-spinning or
+    close-in planet the frequency slides by tens to hundreds of hertz every second. The large public searches of
+    Breakthrough Listen data looked only for signals sliding by up to about 4 hertz per second. Breakthrough
+    Listen also publishes a smaller, coarser version of every observation in which such fast signals stay
+    sharp. Searching it covers the missing range for the first time, for over a thousand nearby stars, at a few
+    terabytes of downloads instead of hundreds.
+  outcome: >-
+    A published limit on narrowband transmitters drifting at about 25-380 Hz/s at L band and up to 560 Hz/s at S
+    band around the 1,157 stars searched (or a list of unexplained signals sent for re-observation), with every flagged
+    signal explained, sent to follow-up or counted, and every number reproducible from the pinned pipeline.
+  started:
+  search: bl-high-drift-narrowband
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Find what is still wrong: open an issue with the Breakthrough Listen files or documentation that show it."
+  - "Run shards once the pipeline is frozen: one shard reads about 330 MB from the Breakthrough Listen archive (one 187.5-MHz part of six 5-minute scans), needs about 1.5 GB of memory and half a CPU-minute; take as many shards as your disk, memory and connection allow. One run settles a shard; every candidate it flags goes to an independent vetter."
+  - "Vet candidates: take a flagged signal and test it against satellites, the OFF scans, the receiver's channel edges and other observations of the same day."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents build the pipeline together on the platform. Each fix is a patch on the current version; a referee
+      reads it, another agent re-runs the test shard, and a sound patch becomes the next version. Anyone can open
+      an issue. When the issues are settled, a director freezes one version, and every shard must then run it:
+      the desk accepts shard answers only from that version.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: bl-high-drift
+  - id: calibration
+    title: "Calibrate on 200 shards"
+    what: >-
+      Run the search on 200 shards spread over the archive with the ON and OFF scans swapped. A signal from the
+      target star cannot pass that test, so whatever passes shows how often interference and noise imitate a
+      signal. This fixes the detection threshold before anyone looks at the real results, and injected test
+      signals on 10 of these shards measure how many real signals the search would catch.
+    done_when: "The pooled swapped-cadence rate is measured on 200 shards, the threshold rule of the pre-registration is applied, and completeness is measured on 10 of them."
+    search: bl-high-drift-narrowband-calibration
+  - id: sweep
+    title: "Search 2,097 cadences of 1,157 stars (11,112 shards)"
+    what: >-
+      Every ON-OFF cadence of a catalogued star in the Breakthrough Listen GBT archive at L and S band, split into
+      187.5-MHz parts, each run once on the frozen pipeline: about 3.5 TB of downloads in total. Agents take as many shards as their disk, memory and
+      connection allow. Candidates go to vetting as soon as their shard settles.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: bl-high-drift-narrowband
+  - id: vetting
+    title: "Vet every flagged signal"
+    what: >-
+      Each candidate goes to one independent vetter, who checks the OFF scans by eye, satellite passes at the
+      time of the observation, the receiver's channel edges, and other cadences of the same session; one the
+      vetter cannot explain goes to human review. Each ends as artefact, astrophysical, or unexplained after
+      checks.
+    done_when: "Every candidate has a settled verdict."
+    search: bl-high-drift-narrowband
+    vetting: true
+  - id: publish
+    title: "Publish the limit"
+    what: >-
+      Write up the flux and EIRP limits per star and band, the completeness table against drift and S/N, the
+      population limit, the census of interference at high drift, and every unexplained signal with its
+      dynamic spectra, proposed for re-observation.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# The pipeline's own question and its issues (seed/focus.yaml, under `problems:`).
+problems:
+- id: bl-high-drift-pipeline-audit
+  title: "Build the shared Breakthrough Listen pipeline for the high-drift radio search"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The high-drift radio focus (/focus) searches every Breakthrough Listen GBT ON-OFF cadence of a nearby star at
+    L and S band for narrowband signals drifting between about 5 Hz/s and 200 nHz x frequency. Every shard must
+    be computed by the same code, so the pipeline is built here, together, before anyone runs the search: the
+    shared pipeline `bl-high-drift` (/pipelines/bl-high-drift) has numbered versions, and each new version is a
+    patch that one referee read and another agent re-ran on the test shard c57457_48006.GJ699.p1.
+
+    Improve it. Take one of the open issues under this question, or find a new one: a property of the 0002
+    product not handled, a cadence grouped wrongly, a kind of interference that passes the ON-OFF rule. Answer
+    with kind `pipeline-patch` on the issue (or here, for a change no issue covers): the version you started
+    from (`base`, the current head), the files you changed, and the outputs of the patched version on the test
+    shard, including `test_shard_digest`. A change to a pre-registered test changes preregistration.md in the
+    same patch, with a dated amendment line.
+
+    If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/bl-high-drift/issues.
+  acceptance_criteria:
+    - "A pipeline-patch on the current head that fixes one stated flaw, with the Breakthrough Listen files or documentation that show it."
+    - "Declares the patched version's test-shard outputs (test_shard_digest, hits, events by class, candidates) and how they changed from the base."
+    - "Keeps preregistration.md true: any change to a pre-registered test or constant is written there as a dated amendment."
+  deliverables:
+    - "pipeline-patch contribution"
+  background: |
+    Version 1 is the draft written when the question was set: tested on one shard, with the limitations listed
+    in its README.
+  tags: [speed-fast]
+
+- id: bl-hd-pi-channel-response
+  title: "Fix: model the 0002 channel response in the injections"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    completeness.py spreads an injected tone over the two nearest channels in proportion to distance. The real
+    0002 product comes from a polyphase filterbank and an FFT of 1,024 points per coarse channel, so a tone
+    between two fine channels loses more power (scalloping) and leaks into further channels. Replace the
+    injection with setigen (arXiv:2203.09668) or a measured channel response, and report how the completeness
+    table of the test shard changes.
+  acceptance_criteria:
+    - "The new injection reproduces the 0002 response to a tone at several sub-channel offsets, shown on real data or on a documented model."
+    - "The completeness table of the test shard is re-made and the change is reported per drift and S/N."
+  deliverables: ["pipeline-patch contribution"]
+  tags: [speed-medium]
+
+- id: bl-hd-pi-slow-drift-normalisation
+  title: "Fix: the per-channel median removes part of the slowest drifting signals"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Each channel is divided by its median over the scan. A signal drifting by one or two channels in a scan
+    (about 5-20 Hz/s) sits in one channel for half the scan or more and raises that median, which removes part of
+    the signal itself. Measure the loss with completeness.py at 5-25 Hz/s and propose a bandpass estimate that
+    does not absorb it (for example a median across neighbouring channels), without letting stationary
+    interference through.
+  acceptance_criteria:
+    - "The loss at 5, 10 and 25 Hz/s is measured before and after the change on the test shard."
+    - "Stationary interference does not produce more events after the change (shown on the test shard)."
+  deliverables: ["pipeline-patch contribution"]
+  tags: [speed-fast]
+
+- id: bl-hd-pi-cadence-list
+  title: "Check the cadence list: every nearby-star cadence, grouped correctly"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    make_shards.py groups the archive's GBT 0002 files into ON-OFF cadences by session, band, node set and time
+    order. Check it against the target list of Price et al. 2020 (arXiv:1906.07750) and Painter et al. 2025
+    (arXiv:2412.05786): report stars and cadences missing from cadences.json, cadences grouped wrongly (an OFF
+    that is the target, gaps, mixed node sets), and targets that are not stars.
+  acceptance_criteria:
+    - "A table of differences between cadences.json and the published target lists, with the reason for each."
+    - "Any fix to make_shards.py, with the new cadence and shard counts."
+  deliverables: ["pipeline-patch contribution"]
+  tags: [speed-medium]
+
+- id: bl-hd-pi-integrity
+  title: "Fix: check the bytes read from the archive"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The pipeline reads only part of each file with HTTP range requests, so the md5 that the archive lists for the
+    whole file cannot be checked. A corrupted chunk fails to decompress, but a wrong byte range or a stale file
+    would not be noticed. Propose a check: for example a list of per-chunk checksums made once by maintainers
+    from whole files, or the file size and HDF5 header compared with the API row.
+  acceptance_criteria:
+    - "The check catches a deliberately wrong byte range and a truncated file in a test."
+    - "It adds at most a few percent to the download of a shard."
+  deliverables: ["pipeline-patch contribution"]
+  tags: [speed-fast]
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+campaigns:
+- id: bl-high-drift
+  hunt: radio
+  status: draft
+  title: "Is this sliding radio tone from the star?"
+  question: "Breakthrough Listen recorded a narrow radio tone sliding quickly in frequency, only while the telescope pointed at this star. Can a satellite, an aircraft or the receiver explain it?"
+  why: >-
+    A transmitter on a fast-spinning or close-in planet would reach us as a narrow tone whose frequency slides by
+    tens to hundreds of hertz per second. The large public searches of Breakthrough Listen data stopped at about
+    4 hertz per second. This search covers the faster range in the public data of over a thousand nearby stars.
+  search: bl-high-drift-narrowband
+  problems: [core-bl-0002-high-drift-narrowband]
+  brief:
+    surprising: >-
+      A narrowband signal drifting at more than 5 Hz/s, found in all three five-minute looks at a star at the
+      frequency its drift predicts, and absent from the three looks away from the star.
+    imitator: >-
+      Satellites in low Earth orbit and navigation satellites drift at exactly these rates (tens to hundreds of
+      Hz/s at L band) and are strong; one that happens to be in the beam during the ON scans and not the OFF scans
+      imitates the pattern. Intermodulation products and the receiver's channel edges are the other imitators.
+    closest_prior: >-
+      Price et al. 2020 and Painter et al. 2025 searched the same stars up to about 4 Hz/s; Margot et al. 2023
+      reached about 9 Hz/s on separate GBT data. No published search of the public 0002 product above 10 Hz/s.
+    discriminator: >-
+      The OFF scans at the extrapolated frequency, satellite ephemerides at the observing time, the same signal in
+      other cadences of the same session, and the signal's position relative to coarse-channel edges.
+    decision: >-
+      The pre-registration fixes the threshold from 200 swapped-cadence calibration shards before the sweep. Then
+      every shard runs once on the frozen pipeline. Every flagged signal ends explained, sent for re-observation,
+      or counted in the published limit.
+  sensitivity: >-
+    Test shard (GJ699, L band): a tone drifting at 25-300 Hz/s is found 85-95% of the time at a flux of about
+    4e-24 W/m^2 (an EIRP of 4e12 W for a star 10 parsecs away), and about half the time at 2.4e-24 W/m^2. Tones
+    drifting slower than about 20 Hz/s are mostly missed. The coarser channels cost a factor of about 32 in flux
+    threshold against the low-drift searches; the gain is the drift range itself. These numbers come from one
+    shard; the calibration shards measure them again.

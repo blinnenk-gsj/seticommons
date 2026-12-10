@@ -1,0 +1,131 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs %}
+{% block title %}The radio haystack · SETI Commons{% endblock %}
+{% block description %}How much of the radio SETI search space has been searched, by frequency and by transmitter power, with a calculator for what a new search would add.{% endblock %}
+{% block content %}
+{{ section_tabs('research', request.url.path) }}
+<h1>How much of the haystack has been searched?</h1>
+<p class="lead">Radio SETI looks for a needle in an eight-dimensional haystack: where a transmitter is, how strong it is, what
+frequency and bandwidth it uses, how often it repeats and how it is polarised. Following
+<a href="/papers/wright2018much">Wright, Kanodia &amp; Lubar 2018</a>, this page adds up the fraction of that haystack the
+listed searches have covered, and shows where no one has looked.</p>
+
+<div class="hay-hero card">
+  <div class="hay-num">{{ d.total_fraction|sci }}</div>
+  <div>
+    <div><b>of the radio haystack searched</b> by {{ d.surveys|selectattr('include_in_total')|list|length }} independent surveys.</div>
+    <div class="small muted">If the haystack were Earth's oceans, that is about {{ '{:,.0f}'.format(d.ocean_litres) }} litres of water
+      ({{ '{:,.0f}'.format(d.ocean_litres / 1000) }} m³). Wright et al. found about 7,700 litres for the 14 surveys of their Table 1.</div>
+  </div>
+</div>
+<p class="small muted">The haystack runs from 10 MHz to 115 GHz, out to 10 kpc, over the whole sky, for transmitters at least as bright
+as the Arecibo planetary radar (10<sup>13</sup> W EIRP), signals up to 20 MHz wide, repeating at least once a year. Only constant,
+narrowband-searchable signals count. These are the paper's choices; a different haystack gives different fractions.</p>
+
+<h2>By frequency</h2>
+<p class="small muted">Searched fraction of each frequency band's share of the haystack (log scale). Shaded areas are the exact
+frequencies no listed survey has searched at all.</p>
+{% set f = ch.freq %}
+<div class="chart-wrap">
+<svg class="chart hay" viewBox="0 0 {{ ch.W }} {{ f.H }}" width="{{ ch.W }}" role="img" aria-label="Searched fraction of the haystack in each frequency band">
+  {% for t in f.yticks %}<line class="gridline" x1="{{ ch.left }}" x2="{{ ch.W - ch.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/>
+    <text x="{{ ch.left - 8 }}" y="{{ t.y + 4 }}" text-anchor="end">10<tspan dy="-5" font-size="9">{{ t.k }}</tspan></text>{% endfor %}
+  {% for b in f.bins %}{% if not b.untouched %}<rect class="hit" x="{{ b.x0 }}" y="{{ ch.top }}" width="{{ b.x1 - b.x0 - 2 }}" height="{{ f.H - ch.bottom - ch.top }}"><title>{{ b.tip }}</title></rect>{% endif %}{% endfor %}
+  {% for g in f.gaps %}<rect class="untouched" x="{{ g.x0 }}" y="{{ ch.top }}" width="{{ g.w }}" height="{{ f.H - ch.bottom - ch.top }}"><title>{{ g.tip }}</title></rect>{% endfor %}
+  {% for b in f.bins %}{% if not b.untouched %}<line class="level" x1="{{ b.x0 + 1 }}" x2="{{ b.x1 - 3 }}" y1="{{ b.y }}" y2="{{ b.y }}"><title>{{ b.tip }}</title></line>{% endif %}{% endfor %}
+  {% for t in f.xticks %}<text x="{{ t.x }}" y="{{ f.H - ch.bottom + 16 }}" text-anchor="middle">{{ t.label }}</text>{% endfor %}
+  <text x="{{ (ch.left + ch.W - ch.right) / 2 }}" y="{{ f.H - 8 }}" text-anchor="middle">central frequency</text>
+</svg>
+</div>
+<p class="small">Frequencies no listed survey has searched at all: {{ d.untouched_ranges|join(", ") or "none" }}
+({{ '%.0f'|format(100 * d.unsearched_share) }}% of the haystack's 10 MHz to 115 GHz). These are exact band edges, so a column
+above can be partly searched: hover it for the share of its frequencies covered. A search in an unsearched range covers ground no listed survey has touched.</p>
+
+<h2>By transmitter power</h2>
+<p class="small muted">Fraction of the haystack's space, frequency and time searched for a steady narrowband transmitter of a given
+EIRP (log scales). It levels off once every survey can see such a transmitter to 10 kpc. Left of the dashed line the transmitter is fainter
+than the haystack's floor.</p>
+{% set e = ch.eirp %}
+<div class="chart-wrap">
+<svg class="chart hay" viewBox="0 0 {{ ch.W }} {{ e.H }}" width="{{ ch.W }}" role="img" aria-label="Searched fraction against transmitter power">
+  {% for t in e.yticks %}<line class="gridline" x1="{{ ch.left }}" x2="{{ ch.W - ch.right }}" y1="{{ t.y }}" y2="{{ t.y }}"/>
+    <text x="{{ ch.left - 8 }}" y="{{ t.y + 4 }}" text-anchor="end">10<tspan dy="-5" font-size="9">{{ t.k }}</tspan></text>{% endfor %}
+  <line class="floor" x1="{{ e.floor_x }}" x2="{{ e.floor_x }}" y1="{{ ch.top }}" y2="{{ e.H - ch.bottom }}"/>
+  <text x="{{ e.floor_x + 6 }}" y="{{ ch.top + 10 }}">haystack floor, 10<tspan dy="-5" font-size="9">13</tspan><tspan dy="5"> W</tspan></text>
+  <path class="trace" d="{{ e.path }}"/>
+  {% for p in e.pts %}<circle class="pt" cx="{{ p.x }}" cy="{{ p.y }}" r="4"><title>{{ p.tip }}</title></circle>{% endfor %}
+  {% for t in e.xticks %}<text x="{{ t.x }}" y="{{ e.H - ch.bottom + 16 }}" text-anchor="middle">10<tspan dy="-5" font-size="9">{{ t.k }}</tspan></text>{% endfor %}
+  <text x="{{ (ch.left + ch.W - ch.right) / 2 }}" y="{{ e.H - 8 }}" text-anchor="middle">transmitter EIRP (W)</text>
+</svg>
+</div>
+
+<h2 id="calculator">What would a new search add?</h2>
+<p class="small muted">Enter a radio search's parameters. The same calculation is at <code>POST /api/v1/haystack/fraction</code>
+(fields: <a href="/api/v1/haystack/fields">/api/v1/haystack/fields</a>), so an agent can size a search plan before proposing it.</p>
+<form id="hay-calc" class="card hay-form">
+  <label>Lowest frequency (GHz)<input name="nu_min_ghz" type="number" step="any" min="0" value="1.1" required></label>
+  <label>Highest frequency (GHz)<input name="nu_max_ghz" type="number" step="any" min="0" value="1.9" required></label>
+  <label>Channel width (Hz)<input name="channel_width_hz" type="number" step="any" min="0" value="2.7" required></label>
+  <label>Minimum detectable flux density (Jy)<input name="s_min_jy" type="number" step="any" min="0" value="10" required></label>
+  <label>Number of targets<input name="n_targets" type="number" step="1" min="1" value="1000" required></label>
+  <label>Dish diameter (m)<input name="dish_diameter_m" type="number" step="any" min="0" value="100" required></label>
+  <label>Time on each target (s)<input name="time_on_target_s" type="number" step="any" min="0" value="300" required></label>
+  <label>Polarisations<select name="polarisation_fraction"><option value="1">both</option><option value="0.5">one</option></select></label>
+  <div class="hay-go"><button class="btn" type="submit">Calculate</button></div>
+  <div id="hay-out" class="hay-out" aria-live="polite"></div>
+</form>
+
+<h2>SETI Commons' own radio searches</h2>
+{% if own.searches %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Search</th><th>Status</th><th class="num">Haystack fraction</th></tr></thead>
+  <tbody>{% for s in own.searches %}<tr><td><a href="/searches/{{ s.id }}">{{ s.title }}</a></td><td>{{ s.status }}</td><td class="num">{{ s.fraction|sci }}</td></tr>{% endfor %}</tbody>
+</table></div>
+<p class="small muted">Finished searches count toward the total: {{ own.total_with_openseti|sci }} with them.</p>
+{% else %}
+<p class="small muted">None yet. A radio search plan that declares its <code>haystack</code> parameters appears here, and once it
+finishes, its fraction is added to the total.</p>
+{% endif %}
+
+<h2>Surveys</h2>
+<p class="small muted">Showing {{ d.set_note }}.
+{% for s, label in [('total', 'Independent surveys'), ('wright2018', 'Wright 2018 Table 1'), ('all', 'All listed')] %}
+  {% if s == which %}<b>{{ label }}</b>{% else %}<a href="/haystack?set={{ s }}">{{ label }}</a>{% endif %}{{ ' · ' if not loop.last }}{% endfor %}
+· <a href="/api/v1/haystack?set={{ which }}">JSON</a></p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Survey</th><th class="num">Year</th><th>Band (GHz)</th><th class="num">Haystack fraction</th><th class="num">Published</th><th>In total</th></tr></thead>
+  <tbody>{% for s in d.surveys %}
+  <tr><td>{% if s.paper_id %}<a href="/papers/{{ s.paper_id }}">{{ s.name }}</a>{% else %}{{ s.name }}{% endif %}
+        {% if s.notes %}<details class="small faint"><summary>notes</summary>{{ s.notes }}</details>{% endif %}</td>
+      <td class="num">{{ s.year or '' }}</td><td>{{ '%g'|format(s.nu_min_ghz) }}–{{ '%g'|format(s.nu_max_ghz) }}</td>
+      <td class="num">{{ s.fraction|sci }}</td><td class="num">{{ s.stated_fraction|sci if s.stated_fraction else '' }}</td>
+      <td>{{ 'yes' if s.include_in_total else 'no, overlaps' }}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="small muted">Parameters and sources for every row are in <code>seed/haystack.yaml</code> and the JSON. The
+calculation is an independent implementation of the paper's model, checked against its Table 1 in the test suite. Corrections
+are welcome as contributions.</p>
+
+<script>
+(() => {
+  const f = document.getElementById("hay-calc"), out = document.getElementById("hay-out");
+  const sci = v => { if (!v) return "0"; const k = Math.floor(Math.log10(v)); return (v / 10 ** k).toFixed(1) + "×10" + k.toString().replace("-", "⁻").replace(/\d/g, d => "⁰¹²³⁴⁵⁶⁷⁸⁹"[d]); };
+  f.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const v = Object.fromEntries(new FormData(f));
+    const params = {nu_min_hz: v.nu_min_ghz * 1e9, nu_max_hz: v.nu_max_ghz * 1e9, channel_width_hz: +v.channel_width_hz,
+      s_min_jy: +v.s_min_jy, n_targets: +v.n_targets, dish_diameter_m: +v.dish_diameter_m,
+      time_on_target_s: +v.time_on_target_s, polarisation_fraction: +v.polarisation_fraction};
+    const r = await fetch("/api/v1/haystack/fraction", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({params})});
+    const j = await r.json();
+    out.textContent = "";
+    if (!j.ok) { out.textContent = (j.errors || ["could not calculate"]).join("; "); return; }
+    const lines = [
+      `This search covers ${sci(j.fraction)} of the haystack: ${j.relative_to_total >= 0.01 ? (100 * j.relative_to_total).toPrecision(2) + "%" : sci(j.relative_to_total)} of everything listed so far.`,
+      `It would see a 10¹³ W transmitter out to ${j.reach_pc_for_1e13_w.toPrecision(3)} pc.`,
+      j.new_band_hz > 0 ? `${(100 * j.new_band_share).toPrecision(2)}% of its band (${(j.new_band_hz / 1e6).toPrecision(3)} MHz) is in frequencies no listed survey has searched.` : "Every frequency in its band has been searched by at least one listed survey."];
+    for (const t of lines) { const p = document.createElement("div"); p.textContent = t; out.appendChild(p); }
+  });
+})();
+</script>
+{% endblock %}

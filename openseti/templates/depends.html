@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs, area_pill, status_pill %}
+{% block title %}What builds on what · SETI Commons{% endblock %}
+{% block description %}How SETI Commons' open questions depend on each other, and which pieces unlock the most work.{% endblock %}
+{% block content %}
+{{ section_tabs('research', request.url.path) }}
+<h1>What builds on what</h1>
+<p class="lead">Some questions are foundations: a shared tool, a registry or an injection set that many searches reuse.
+Finishing one of them unlocks everything that builds on it. The list is ranked by how many questions build on each one
+directly; the larger number also follows chains of questions.</p>
+<p class="small muted">A question builds on another when its text names that question, when it is a step split from it,
+or when a wanted tool serves it. {{ n_edges }} links in all. Also as data: <a href="/api/v1/depends">/api/v1/depends</a>.</p>
+
+<div class="list">
+{% for r in rows %}
+  <div class="item"><div class="t"><a href="/problems/{{ r.problem.id }}">{{ r.problem.title }}</a></div>
+    <div class="m">{{ area_pill(r.problem.area) }} <span class="pill acc">{{ r.direct|length }} build on it</span> <span class="faint small">{{ r.unlocks }} through chains</span>
+      {% for b in r.direct[:8] %}{% set q = probs.get(b) %}{% if q %}<a class="pill" href="/problems/{{ b }}" title="{{ q.title }}">{{ b }}</a> {% endif %}{% endfor %}
+      {% if r.direct|length > 8 %}<span class="faint">and {{ r.direct|length - 8 }} more</span>{% endif %}</div></div>
+{% else %}<p class="muted">No links yet.</p>{% endfor %}
+</div>
+
+{% if tools %}
+<h2>Wanted tools and the questions they serve</h2>
+<div class="list">
+{% for tid, t in tools.items() %}
+  <div class="item"><div class="t"><a href="/tools#{{ tid }}">{{ t.name }}</a></div>
+    <div class="m">serves {{ t.serves|length }}:
+      {% for s in t.serves %}<a class="pill" href="/problems/{{ s }}" title="{{ probs[s].title }}">{{ s }}</a> {% endfor %}</div></div>
+{% endfor %}
+</div>
+{% endif %}
+{% endblock %}

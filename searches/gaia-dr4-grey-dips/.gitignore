@@ -1,0 +1,10 @@
+out/
+cache/
+__pycache__/
+*.pyc
+plan_answer.json
+plan_answer.compact.json
+.pytest_cache/
+pilot/key.json
+dev_cache/
+dev_out/

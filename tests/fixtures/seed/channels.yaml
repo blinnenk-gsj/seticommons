@@ -1,0 +1,18 @@
+channels:
+- id: radio
+  number: 1
+  title: "Radio beacons"
+  hunt: "Re-search public radio data for beacons the old pipelines could not see."
+  why_now: "Test channel."
+  unit: "star-bands"
+  target: 100
+  datasets: []
+  next_moves: [radio-test-problem]
+  questions:
+  - id: radio-test-problem
+    headline: "A radio test hunt"
+    hook: "Could find a beacon in test data."
+background:
+- id: theory-test-problem
+  why: "theory"
+retire_candidates: []

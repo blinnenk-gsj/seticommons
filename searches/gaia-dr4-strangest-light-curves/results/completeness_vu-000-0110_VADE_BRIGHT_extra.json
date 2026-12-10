@@ -1,0 +1,41 @@
+{
+ "shard": "vu-000-0110",
+ "distances": [
+  40.0,
+  50.0,
+  60.0
+ ],
+ "models": {
+  "VADE_BRIGHT": {
+   "n": 500,
+   "active_dims": 12,
+   "recovery": [
+    {
+     "D": 40.0,
+     "recovered": 0.296,
+     "median_score": 32.79290315815234
+    },
+    {
+     "D": 50.0,
+     "recovered": 0.888,
+     "median_score": 41.6580452507713
+    },
+    {
+     "D": 60.0,
+     "recovered": 0.984,
+     "median_score": 50.50384348161049
+    }
+   ]
+  }
+ },
+ "thresholds": {
+  "S_CUT": {
+   "VADE_FAINT": 15.8114,
+   "VADE_BRIGHT": 34.5915
+  },
+  "S_CUT_PERT": {
+   "VADE_FAINT": 15.9945,
+   "VADE_BRIGHT": 33.8041
+  }
+ }
+}

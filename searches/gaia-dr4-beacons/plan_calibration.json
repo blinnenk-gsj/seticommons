@@ -1,0 +1,1641 @@
+{
+ "title": "Calibration of the Gaia DR4 flash and beacon search on 200 shards",
+ "summary": "Calibration phase of the pre-registered Gaia DR4 flash and pulsing-beacon search: the frozen pipeline runs with --calibration on 200 fixed shards (every 26th of the 5225 Golden-sample per-CCD files) and lists no candidates. calibrate.py then sets Z_REPEAT, Z_SINGLE and ZF_CUT by the rule in the pre-registration, from the mirror (dimming) events and the control stars, before the full search is run.",
+ "body_extra": "Data access (checked 2026-12-09): per-CCD photometry (epoch_photometry_ccd, 23-29 TB) is not a TAP table; its G < 16 part is the bulk Golden sample, 5225 VOParquet files (1.303 TB) on cdn.gea.esac.esa.int, one row per transit with the SM flux and nine AF CCD fluxes. The pipeline reads 10 of 19 columns (af_obs_time is skipped; CCD times are sm_obs_time plus fixed offsets) and runs one asynchronous TAP job for the shard's short-timescale rows. On the test shard: 72 MB downloaded, about 2 min wall, 25 s CPU, 1.7 GB peak RAM. The 8.4 million short-timescale rows are split across shards by source_id interval; sources fainter than G = 16 get only the catalogue score. Needs Python 3.10+, numpy and pyarrow. Gaia data are CC BY-NC 3.0 IGO. code_url is a placeholder (launch uses the platform-hosted pipeline route, openseti:pipeline) and commit is a fixed placeholder. Calibration phase: the 200 shards are every 26th key of the sorted list; the shard answers list no candidates; calibrate.py sets the thresholds.",
+ "references": [
+  "nilipour2023signal"
+ ],
+ "data_urls": [
+  "https://cdn.gea.esac.esa.int/Gaia/gdr4/Golden_sample/EpochPhotometryCcdGoldenSample/",
+  "https://gea.esac.esa.int/tap-server/tap",
+  "https://gea.esac.esa.int/archive/documentation/GDR4/Gaia_archive/chap_datamodel/sec_dm_photometry/ssec_dm_epoch_photometry_ccd.html"
+ ],
+ "search": {
+  "id": "gaia-dr4-beacons-calibration",
+  "title": "Gaia DR4 flashes and pulsing beacons: calibration (200 shards)",
+  "tier": "timedomain",
+  "dataset": {
+   "name": "Gaia DR4 per-CCD epoch photometry, Golden sample (G < 16), with vari_short_timescale and gaia_source",
+   "url": "https://www.cosmos.esa.int/web/gaia/dr4",
+   "version": "Gaia DR4 (released 2026-12-02); bulk Golden_sample/EpochPhotometryCcdGoldenSample VOParquet files and gaiadr4 TAP tables",
+   "volume_gb": 1303
+  },
+  "preregistration_file": "preregistration.md",
+  "pipeline": {
+   "data_hosts": ["cdn.gea.esac.esa.int", "gea.esac.esa.int"],
+   "code_url": "https://github.com/OWNER/gaia-dr4-beacons",
+   "commit": "0000000000000000000000000000000000000000",
+   "command": "python search.py --shard {shard} --out out --calibration",
+   "ram_gb": 3,
+   "outputs": "out/{shard}.csv (canonical CSV, one row per short-timescale source of the shard interval and per control source; sha256 = shard digest) and out/{shard}.answer.json (shard answer with summary counts)",
+   "download_gb": 0.09
+  },
+  "shards": [
+   {
+    "key": "cc-000-001-001",
+    "spec": {
+     "next": "cc-000-001-002",
+     "file_bytes": 309044638
+    },
+    "size_mb": 85.6
+   },
+   {
+    "key": "cc-0033-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 71995394
+    },
+    "size_mb": 19.9
+   },
+   {
+    "key": "cc-0111-001-007",
+    "spec": {
+     "next": null,
+     "file_bytes": 166058257
+    },
+    "size_mb": 46.0
+   },
+   {
+    "key": "cc-0122-001-002",
+    "spec": {
+     "next": "cc-0122-001-003",
+     "file_bytes": 302776101
+    },
+    "size_mb": 83.9
+   },
+   {
+    "key": "cc-0132-001-005",
+    "spec": {
+     "next": "cc-0132-001-006",
+     "file_bytes": 302069955
+    },
+    "size_mb": 83.7
+   },
+   {
+    "key": "cc-0213-001-001",
+    "spec": {
+     "next": "cc-0213-001-002",
+     "file_bytes": 302570157
+    },
+    "size_mb": 83.8
+   },
+   {
+    "key": "cc-0223-001-007",
+    "spec": {
+     "next": "cc-0223-001-008",
+     "file_bytes": 301643950
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-02320-001-001",
+    "spec": {
+     "next": "cc-02320-001-002",
+     "file_bytes": 301898704
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-02331-001-004",
+    "spec": {
+     "next": "cc-02331-001-005",
+     "file_bytes": 300130375
+    },
+    "size_mb": 83.1
+   },
+   {
+    "key": "cc-03020-001-002",
+    "spec": {
+     "next": "cc-03020-001-003",
+     "file_bytes": 301009268
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-0310-001-001",
+    "spec": {
+     "next": "cc-0310-001-002",
+     "file_bytes": 301356129
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-0313-001-005",
+    "spec": {
+     "next": "cc-0313-001-006",
+     "file_bytes": 303436437
+    },
+    "size_mb": 84.1
+   },
+   {
+    "key": "cc-03211-001-001",
+    "spec": {
+     "next": "cc-03211-001-002",
+     "file_bytes": 301772199
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-0330-001-002",
+    "spec": {
+     "next": "cc-0330-001-003",
+     "file_bytes": 303490897
+    },
+    "size_mb": 84.1
+   },
+   {
+    "key": "cc-101-001-003",
+    "spec": {
+     "next": "cc-101-001-004",
+     "file_bytes": 308233989
+    },
+    "size_mb": 85.4
+   },
+   {
+    "key": "cc-112-001-004",
+    "spec": {
+     "next": "cc-112-001-005",
+     "file_bytes": 309487963
+    },
+    "size_mb": 85.7
+   },
+   {
+    "key": "cc-121-001-003",
+    "spec": {
+     "next": "cc-121-001-004",
+     "file_bytes": 307462266
+    },
+    "size_mb": 85.2
+   },
+   {
+    "key": "cc-1231-001-001",
+    "spec": {
+     "next": "cc-1231-001-002",
+     "file_bytes": 305909297
+    },
+    "size_mb": 84.7
+   },
+   {
+    "key": "cc-1320-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 203881750
+    },
+    "size_mb": 56.5
+   },
+   {
+    "key": "cc-200-001-003",
+    "spec": {
+     "next": "cc-200-001-004",
+     "file_bytes": 307803594
+    },
+    "size_mb": 85.3
+   },
+   {
+    "key": "cc-2100-001-002",
+    "spec": {
+     "next": "cc-2100-001-003",
+     "file_bytes": 306409818
+    },
+    "size_mb": 84.9
+   },
+   {
+    "key": "cc-2122-001-001",
+    "spec": {
+     "next": "cc-2122-001-002",
+     "file_bytes": 308284922
+    },
+    "size_mb": 85.4
+   },
+   {
+    "key": "cc-2221-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 113129488
+    },
+    "size_mb": 31.3
+   },
+   {
+    "key": "cc-232-001-005",
+    "spec": {
+     "next": null,
+     "file_bytes": 148677060
+    },
+    "size_mb": 41.2
+   },
+   {
+    "key": "cc-3003-001-005",
+    "spec": {
+     "next": "cc-3003-001-006",
+     "file_bytes": 301525452
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-30202-001-002",
+    "spec": {
+     "next": "cc-30202-001-003",
+     "file_bytes": 299533011
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-302201-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 125909542
+    },
+    "size_mb": 34.9
+   },
+   {
+    "key": "cc-302231-001-001",
+    "spec": {
+     "next": "cc-302231-001-002",
+     "file_bytes": 297505503
+    },
+    "size_mb": 82.4
+   },
+   {
+    "key": "cc-30233-001-001",
+    "spec": {
+     "next": "cc-30233-001-002",
+     "file_bytes": 299485157
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-30312-001-003",
+    "spec": {
+     "next": "cc-30312-001-004",
+     "file_bytes": 300620525
+    },
+    "size_mb": 83.3
+   },
+   {
+    "key": "cc-30322-001-006",
+    "spec": {
+     "next": null,
+     "file_bytes": 192681730
+    },
+    "size_mb": 53.4
+   },
+   {
+    "key": "cc-30333-001-002",
+    "spec": {
+     "next": "cc-30333-001-003",
+     "file_bytes": 299375016
+    },
+    "size_mb": 82.9
+   },
+   {
+    "key": "cc-3103-001-007",
+    "spec": {
+     "next": "cc-3103-001-008",
+     "file_bytes": 301914010
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-3113-001-003",
+    "spec": {
+     "next": "cc-3113-001-004",
+     "file_bytes": 303220021
+    },
+    "size_mb": 84.0
+   },
+   {
+    "key": "cc-31210-001-002",
+    "spec": {
+     "next": "cc-31210-001-003",
+     "file_bytes": 302138463
+    },
+    "size_mb": 83.7
+   },
+   {
+    "key": "cc-31222-001-003",
+    "spec": {
+     "next": "cc-31222-001-004",
+     "file_bytes": 299326231
+    },
+    "size_mb": 82.9
+   },
+   {
+    "key": "cc-31233-001-001",
+    "spec": {
+     "next": "cc-31233-001-002",
+     "file_bytes": 296965081
+    },
+    "size_mb": 82.3
+   },
+   {
+    "key": "cc-31310-001-002",
+    "spec": {
+     "next": "cc-31310-001-003",
+     "file_bytes": 301192526
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-31321-001-003",
+    "spec": {
+     "next": "cc-31321-001-004",
+     "file_bytes": 299534757
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-31332-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 266638144
+    },
+    "size_mb": 73.9
+   },
+   {
+    "key": "cc-320021-001-002",
+    "spec": {
+     "next": "cc-320021-001-003",
+     "file_bytes": 297656347
+    },
+    "size_mb": 82.5
+   },
+   {
+    "key": "cc-320103-001-002",
+    "spec": {
+     "next": "cc-320103-001-003",
+     "file_bytes": 296815768
+    },
+    "size_mb": 82.2
+   },
+   {
+    "key": "cc-320130-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 117736386
+    },
+    "size_mb": 32.6
+   },
+   {
+    "key": "cc-32023-001-002",
+    "spec": {
+     "next": "cc-32023-001-003",
+     "file_bytes": 299729172
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-32100-001-002",
+    "spec": {
+     "next": "cc-32100-001-003",
+     "file_bytes": 300342068
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-32111-001-001",
+    "spec": {
+     "next": "cc-32111-001-002",
+     "file_bytes": 301236024
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-32123-001-003",
+    "spec": {
+     "next": "cc-32123-001-004",
+     "file_bytes": 299537778
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-3221-001-004",
+    "spec": {
+     "next": "cc-3221-001-005",
+     "file_bytes": 300375829
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-3231-001-005",
+    "spec": {
+     "next": "cc-3231-001-006",
+     "file_bytes": 302040370
+    },
+    "size_mb": 83.7
+   },
+   {
+    "key": "cc-33003-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 206068679
+    },
+    "size_mb": 57.1
+   },
+   {
+    "key": "cc-33022-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 110631899
+    },
+    "size_mb": 30.6
+   },
+   {
+    "key": "cc-33110-001-001",
+    "spec": {
+     "next": "cc-33110-001-002",
+     "file_bytes": 302487797
+    },
+    "size_mb": 83.8
+   },
+   {
+    "key": "cc-3320-001-006",
+    "spec": {
+     "next": "cc-3320-001-007",
+     "file_bytes": 302105164
+    },
+    "size_mb": 83.7
+   },
+   {
+    "key": "cc-3333-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 173174615
+    },
+    "size_mb": 48.0
+   },
+   {
+    "key": "cc-413-001-002",
+    "spec": {
+     "next": "cc-413-001-003",
+     "file_bytes": 309244768
+    },
+    "size_mb": 85.7
+   },
+   {
+    "key": "cc-423-001-005",
+    "spec": {
+     "next": "cc-423-001-006",
+     "file_bytes": 305563384
+    },
+    "size_mb": 84.6
+   },
+   {
+    "key": "cc-4332-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 131535727
+    },
+    "size_mb": 36.4
+   },
+   {
+    "key": "cc-5010-001-003",
+    "spec": {
+     "next": "cc-5010-001-004",
+     "file_bytes": 301619766
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-50112-001-002",
+    "spec": {
+     "next": "cc-50112-001-003",
+     "file_bytes": 300357247
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-50132-001-002",
+    "spec": {
+     "next": "cc-50132-001-003",
+     "file_bytes": 301825471
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-5031-001-002",
+    "spec": {
+     "next": "cc-5031-001-003",
+     "file_bytes": 302573300
+    },
+    "size_mb": 83.8
+   },
+   {
+    "key": "cc-51003-001-001",
+    "spec": {
+     "next": "cc-51003-001-002",
+     "file_bytes": 299095874
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-51023-001-002",
+    "spec": {
+     "next": "cc-51023-001-003",
+     "file_bytes": 299996604
+    },
+    "size_mb": 83.1
+   },
+   {
+    "key": "cc-5112-001-003",
+    "spec": {
+     "next": "cc-5112-001-004",
+     "file_bytes": 303110164
+    },
+    "size_mb": 84.0
+   },
+   {
+    "key": "cc-51212-001-001",
+    "spec": {
+     "next": "cc-51212-001-002",
+     "file_bytes": 299491274
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-5130-001-002",
+    "spec": {
+     "next": "cc-5130-001-003",
+     "file_bytes": 302052396
+    },
+    "size_mb": 83.7
+   },
+   {
+    "key": "cc-520-001-002",
+    "spec": {
+     "next": "cc-520-001-003",
+     "file_bytes": 307816311
+    },
+    "size_mb": 85.3
+   },
+   {
+    "key": "cc-5231-001-002",
+    "spec": {
+     "next": "cc-5231-001-003",
+     "file_bytes": 305348129
+    },
+    "size_mb": 84.6
+   },
+   {
+    "key": "cc-5302-001-005",
+    "spec": {
+     "next": null,
+     "file_bytes": 126658278
+    },
+    "size_mb": 35.1
+   },
+   {
+    "key": "cc-5312-001-006",
+    "spec": {
+     "next": "cc-5312-001-007",
+     "file_bytes": 301597270
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-5330-001-002",
+    "spec": {
+     "next": "cc-5330-001-003",
+     "file_bytes": 301017298
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-6000-001-002",
+    "spec": {
+     "next": "cc-6000-001-003",
+     "file_bytes": 304298227
+    },
+    "size_mb": 84.3
+   },
+   {
+    "key": "cc-603-001-003",
+    "spec": {
+     "next": "cc-603-001-004",
+     "file_bytes": 308715308
+    },
+    "size_mb": 85.5
+   },
+   {
+    "key": "cc-621-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 164684486
+    },
+    "size_mb": 45.6
+   },
+   {
+    "key": "cc-700001-001-002",
+    "spec": {
+     "next": "cc-700001-001-003",
+     "file_bytes": 294683635
+    },
+    "size_mb": 81.6
+   },
+   {
+    "key": "cc-7000132-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 29305588
+    },
+    "size_mb": 8.1
+   },
+   {
+    "key": "cc-7000233-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 266207997
+    },
+    "size_mb": 73.7
+   },
+   {
+    "key": "cc-7000331-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 51753213
+    },
+    "size_mb": 14.3
+   },
+   {
+    "key": "cc-7001200-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 32685645
+    },
+    "size_mb": 9.1
+   },
+   {
+    "key": "cc-7001232-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 160643938
+    },
+    "size_mb": 44.5
+   },
+   {
+    "key": "cc-700200-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 101145730
+    },
+    "size_mb": 28.0
+   },
+   {
+    "key": "cc-7002222-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 152426074
+    },
+    "size_mb": 42.2
+   },
+   {
+    "key": "cc-7003012-001-001",
+    "spec": {
+     "next": "cc-7003012-001-002",
+     "file_bytes": 291681626
+    },
+    "size_mb": 80.8
+   },
+   {
+    "key": "cc-700320-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 21501428
+    },
+    "size_mb": 6.0
+   },
+   {
+    "key": "cc-701011-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 240432725
+    },
+    "size_mb": 66.6
+   },
+   {
+    "key": "cc-70110-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 49837195
+    },
+    "size_mb": 13.8
+   },
+   {
+    "key": "cc-7012022-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 190136381
+    },
+    "size_mb": 52.7
+   },
+   {
+    "key": "cc-701230-001-002",
+    "spec": {
+     "next": "cc-701230-001-003",
+     "file_bytes": 294782973
+    },
+    "size_mb": 81.7
+   },
+   {
+    "key": "cc-701320-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 32652783
+    },
+    "size_mb": 9.0
+   },
+   {
+    "key": "cc-702003-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 62143397
+    },
+    "size_mb": 17.2
+   },
+   {
+    "key": "cc-7021012-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 170475856
+    },
+    "size_mb": 47.2
+   },
+   {
+    "key": "cc-702121-001-001",
+    "spec": {
+     "next": "cc-702121-001-002",
+     "file_bytes": 295478691
+    },
+    "size_mb": 81.8
+   },
+   {
+    "key": "cc-702301-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 203199
+    },
+    "size_mb": 0.1
+   },
+   {
+    "key": "cc-703023-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 249048914
+    },
+    "size_mb": 69.0
+   },
+   {
+    "key": "cc-70321-001-001",
+    "spec": {
+     "next": "cc-70321-001-002",
+     "file_bytes": 299439560
+    },
+    "size_mb": 82.9
+   },
+   {
+    "key": "cc-71010-001-001",
+    "spec": {
+     "next": "cc-71010-001-002",
+     "file_bytes": 301310535
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-710222-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 243400430
+    },
+    "size_mb": 67.4
+   },
+   {
+    "key": "cc-7110-001-002",
+    "spec": {
+     "next": "cc-7110-001-003",
+     "file_bytes": 301974107
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-71133-001-001",
+    "spec": {
+     "next": "cc-71133-001-002",
+     "file_bytes": 300198666
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-712021-001-001",
+    "spec": {
+     "next": "cc-712021-001-002",
+     "file_bytes": 295844811
+    },
+    "size_mb": 81.9
+   },
+   {
+    "key": "cc-712120-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 87870576
+    },
+    "size_mb": 24.3
+   },
+   {
+    "key": "cc-712321-001-001",
+    "spec": {
+     "next": "cc-712321-001-002",
+     "file_bytes": 298330216
+    },
+    "size_mb": 82.6
+   },
+   {
+    "key": "cc-713023-001-001",
+    "spec": {
+     "next": "cc-713023-001-002",
+     "file_bytes": 297297719
+    },
+    "size_mb": 82.4
+   },
+   {
+    "key": "cc-71313-001-001",
+    "spec": {
+     "next": "cc-71313-001-002",
+     "file_bytes": 299001758
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-713300-001-002",
+    "spec": {
+     "next": "cc-713300-001-003",
+     "file_bytes": 297246435
+    },
+    "size_mb": 82.3
+   },
+   {
+    "key": "cc-7200-001-001",
+    "spec": {
+     "next": "cc-7200-001-002",
+     "file_bytes": 303009432
+    },
+    "size_mb": 83.9
+   },
+   {
+    "key": "cc-7212-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 23392213
+    },
+    "size_mb": 6.5
+   },
+   {
+    "key": "cc-73000-001-001",
+    "spec": {
+     "next": "cc-73000-001-002",
+     "file_bytes": 298917511
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-73013-001-001",
+    "spec": {
+     "next": "cc-73013-001-002",
+     "file_bytes": 298974923
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-731002-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 49623308
+    },
+    "size_mb": 13.7
+   },
+   {
+    "key": "cc-731103-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 201231089
+    },
+    "size_mb": 55.7
+   },
+   {
+    "key": "cc-73121-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 229000035
+    },
+    "size_mb": 63.4
+   },
+   {
+    "key": "cc-73133-001-003",
+    "spec": {
+     "next": "cc-73133-001-004",
+     "file_bytes": 300843524
+    },
+    "size_mb": 83.3
+   },
+   {
+    "key": "cc-7330-001-003",
+    "spec": {
+     "next": "cc-7330-001-004",
+     "file_bytes": 302842898
+    },
+    "size_mb": 83.9
+   },
+   {
+    "key": "cc-8000-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 180306831
+    },
+    "size_mb": 49.9
+   },
+   {
+    "key": "cc-801110-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 127322432
+    },
+    "size_mb": 35.3
+   },
+   {
+    "key": "cc-803-001-004",
+    "spec": {
+     "next": "cc-803-001-005",
+     "file_bytes": 308523519
+    },
+    "size_mb": 85.5
+   },
+   {
+    "key": "cc-812-001-004",
+    "spec": {
+     "next": "cc-812-001-005",
+     "file_bytes": 308753322
+    },
+    "size_mb": 85.5
+   },
+   {
+    "key": "cc-8213-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 156831268
+    },
+    "size_mb": 43.4
+   },
+   {
+    "key": "cc-832-001-001",
+    "spec": {
+     "next": "cc-832-001-002",
+     "file_bytes": 310909801
+    },
+    "size_mb": 86.1
+   },
+   {
+    "key": "cc-9003-001-006",
+    "spec": {
+     "next": "cc-9003-001-007",
+     "file_bytes": 300552238
+    },
+    "size_mb": 83.3
+   },
+   {
+    "key": "cc-901113-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 117152798
+    },
+    "size_mb": 32.5
+   },
+   {
+    "key": "cc-90122-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 165181712
+    },
+    "size_mb": 45.8
+   },
+   {
+    "key": "cc-901313-001-002",
+    "spec": {
+     "next": "cc-901313-001-003",
+     "file_bytes": 297367068
+    },
+    "size_mb": 82.4
+   },
+   {
+    "key": "cc-9021-001-006",
+    "spec": {
+     "next": "cc-9021-001-007",
+     "file_bytes": 301101673
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-90303-001-003",
+    "spec": {
+     "next": "cc-90303-001-004",
+     "file_bytes": 297277601
+    },
+    "size_mb": 82.3
+   },
+   {
+    "key": "cc-90313-001-003",
+    "spec": {
+     "next": "cc-90313-001-004",
+     "file_bytes": 298421511
+    },
+    "size_mb": 82.7
+   },
+   {
+    "key": "cc-90333-001-001",
+    "spec": {
+     "next": "cc-90333-001-002",
+     "file_bytes": 301009860
+    },
+    "size_mb": 83.4
+   },
+   {
+    "key": "cc-910020-001-001",
+    "spec": {
+     "next": "cc-910020-001-002",
+     "file_bytes": 297596604
+    },
+    "size_mb": 82.4
+   },
+   {
+    "key": "cc-910100-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 51267357
+    },
+    "size_mb": 14.2
+   },
+   {
+    "key": "cc-91020-001-002",
+    "spec": {
+     "next": "cc-91020-001-003",
+     "file_bytes": 298235157
+    },
+    "size_mb": 82.6
+   },
+   {
+    "key": "cc-91023-001-006",
+    "spec": {
+     "next": null,
+     "file_bytes": 261349661
+    },
+    "size_mb": 72.4
+   },
+   {
+    "key": "cc-91102-001-001",
+    "spec": {
+     "next": "cc-91102-001-002",
+     "file_bytes": 300259210
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-9113-001-002",
+    "spec": {
+     "next": "cc-9113-001-003",
+     "file_bytes": 305002225
+    },
+    "size_mb": 84.5
+   },
+   {
+    "key": "cc-91210-001-001",
+    "spec": {
+     "next": "cc-91210-001-002",
+     "file_bytes": 298781555
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-91223-001-001",
+    "spec": {
+     "next": "cc-91223-001-002",
+     "file_bytes": 300012781
+    },
+    "size_mb": 83.1
+   },
+   {
+    "key": "cc-9131-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 222326670
+    },
+    "size_mb": 61.6
+   },
+   {
+    "key": "cc-9203-001-003",
+    "spec": {
+     "next": "cc-9203-001-004",
+     "file_bytes": 301683821
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-92113-001-002",
+    "spec": {
+     "next": "cc-92113-001-003",
+     "file_bytes": 300457173
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-92132-001-001",
+    "spec": {
+     "next": "cc-92132-001-002",
+     "file_bytes": 299665406
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-9223-001-001",
+    "spec": {
+     "next": "cc-9223-001-002",
+     "file_bytes": 302668596
+    },
+    "size_mb": 83.8
+   },
+   {
+    "key": "cc-92311-001-002",
+    "spec": {
+     "next": "cc-92311-001-003",
+     "file_bytes": 298258440
+    },
+    "size_mb": 82.6
+   },
+   {
+    "key": "cc-92321-001-002",
+    "spec": {
+     "next": "cc-92321-001-003",
+     "file_bytes": 298808680
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-92331-001-009",
+    "spec": {
+     "next": "cc-92331-001-010",
+     "file_bytes": 298620204
+    },
+    "size_mb": 82.7
+   },
+   {
+    "key": "cc-93002-001-003",
+    "spec": {
+     "next": "cc-93002-001-004",
+     "file_bytes": 299751663
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-93021-001-005",
+    "spec": {
+     "next": null,
+     "file_bytes": 265518351
+    },
+    "size_mb": 73.5
+   },
+   {
+    "key": "cc-9311-001-001",
+    "spec": {
+     "next": "cc-9311-001-002",
+     "file_bytes": 304940225
+    },
+    "size_mb": 84.5
+   },
+   {
+    "key": "cc-93202-001-003",
+    "spec": {
+     "next": "cc-93202-001-004",
+     "file_bytes": 298927016
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-93220-001-007",
+    "spec": {
+     "next": "cc-93220-001-008",
+     "file_bytes": 298993501
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-9330-001-002",
+    "spec": {
+     "next": "cc-9330-001-003",
+     "file_bytes": 303752863
+    },
+    "size_mb": 84.1
+   },
+   {
+    "key": "cc-A0020-001-001",
+    "spec": {
+     "next": "cc-A0020-001-002",
+     "file_bytes": 301853779
+    },
+    "size_mb": 83.6
+   },
+   {
+    "key": "cc-A0033-001-003",
+    "spec": {
+     "next": "cc-A0033-001-004",
+     "file_bytes": 297884870
+    },
+    "size_mb": 82.5
+   },
+   {
+    "key": "cc-A0111-001-003",
+    "spec": {
+     "next": "cc-A0111-001-004",
+     "file_bytes": 300222087
+    },
+    "size_mb": 83.2
+   },
+   {
+    "key": "cc-A0121-001-007",
+    "spec": {
+     "next": "cc-A0121-001-008",
+     "file_bytes": 297819668
+    },
+    "size_mb": 82.5
+   },
+   {
+    "key": "cc-A01232-001-002",
+    "spec": {
+     "next": "cc-A01232-001-003",
+     "file_bytes": 296836476
+    },
+    "size_mb": 82.2
+   },
+   {
+    "key": "cc-A01313-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 115006241
+    },
+    "size_mb": 31.9
+   },
+   {
+    "key": "cc-A01333-001-003",
+    "spec": {
+     "next": "cc-A01333-001-004",
+     "file_bytes": 295514224
+    },
+    "size_mb": 81.9
+   },
+   {
+    "key": "cc-A02102-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 253679884
+    },
+    "size_mb": 70.3
+   },
+   {
+    "key": "cc-A02123-001-003",
+    "spec": {
+     "next": "cc-A02123-001-004",
+     "file_bytes": 295524235
+    },
+    "size_mb": 81.9
+   },
+   {
+    "key": "cc-A02203-001-002",
+    "spec": {
+     "next": "cc-A02203-001-003",
+     "file_bytes": 296434325
+    },
+    "size_mb": 82.1
+   },
+   {
+    "key": "cc-A02223-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 155774087
+    },
+    "size_mb": 43.1
+   },
+   {
+    "key": "cc-A02303-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 239635301
+    },
+    "size_mb": 66.4
+   },
+   {
+    "key": "cc-A02322-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 51364491
+    },
+    "size_mb": 14.2
+   },
+   {
+    "key": "cc-A03003-001-001",
+    "spec": {
+     "next": "cc-A03003-001-002",
+     "file_bytes": 297043221
+    },
+    "size_mb": 82.3
+   },
+   {
+    "key": "cc-A03022-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 254935615
+    },
+    "size_mb": 70.6
+   },
+   {
+    "key": "cc-A03113-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 43593870
+    },
+    "size_mb": 12.1
+   },
+   {
+    "key": "cc-A03203-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 148148018
+    },
+    "size_mb": 41.0
+   },
+   {
+    "key": "cc-A03302-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 79754869
+    },
+    "size_mb": 22.1
+   },
+   {
+    "key": "cc-A1002-001-003",
+    "spec": {
+     "next": "cc-A1002-001-004",
+     "file_bytes": 298250523
+    },
+    "size_mb": 82.6
+   },
+   {
+    "key": "cc-A10130-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 103618689
+    },
+    "size_mb": 28.7
+   },
+   {
+    "key": "cc-A10220-001-002",
+    "spec": {
+     "next": "cc-A10220-001-003",
+     "file_bytes": 296487636
+    },
+    "size_mb": 82.1
+   },
+   {
+    "key": "cc-A10300-001-001",
+    "spec": {
+     "next": "cc-A10300-001-002",
+     "file_bytes": 296919116
+    },
+    "size_mb": 82.2
+   },
+   {
+    "key": "cc-A10331-001-001",
+    "spec": {
+     "next": "cc-A10331-001-002",
+     "file_bytes": 296159799
+    },
+    "size_mb": 82.0
+   },
+   {
+    "key": "cc-A11031-001-001",
+    "spec": {
+     "next": "cc-A11031-001-002",
+     "file_bytes": 295990026
+    },
+    "size_mb": 82.0
+   },
+   {
+    "key": "cc-A11120-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 291793668
+    },
+    "size_mb": 80.8
+   },
+   {
+    "key": "cc-A1121-001-003",
+    "spec": {
+     "next": "cc-A1121-001-004",
+     "file_bytes": 298810128
+    },
+    "size_mb": 82.8
+   },
+   {
+    "key": "cc-A11320-001-001",
+    "spec": {
+     "next": "cc-A11320-001-002",
+     "file_bytes": 296799453
+    },
+    "size_mb": 82.2
+   },
+   {
+    "key": "cc-A12003-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 291758225
+    },
+    "size_mb": 80.8
+   },
+   {
+    "key": "cc-A12112-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 176344125
+    },
+    "size_mb": 48.8
+   },
+   {
+    "key": "cc-A1232-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 9267063
+    },
+    "size_mb": 2.6
+   },
+   {
+    "key": "cc-A131102-001-001",
+    "spec": {
+     "next": null,
+     "file_bytes": 189453116
+    },
+    "size_mb": 52.5
+   },
+   {
+    "key": "cc-A1320-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 68548787
+    },
+    "size_mb": 19.0
+   },
+   {
+    "key": "cc-A20011-001-001",
+    "spec": {
+     "next": "cc-A20011-001-002",
+     "file_bytes": 297417228
+    },
+    "size_mb": 82.4
+   },
+   {
+    "key": "cc-A20032-001-001",
+    "spec": {
+     "next": "cc-A20032-001-002",
+     "file_bytes": 298067500
+    },
+    "size_mb": 82.6
+   },
+   {
+    "key": "cc-A2013-001-001",
+    "spec": {
+     "next": "cc-A2013-001-002",
+     "file_bytes": 299948168
+    },
+    "size_mb": 83.1
+   },
+   {
+    "key": "cc-A2023-001-002",
+    "spec": {
+     "next": "cc-A2023-001-003",
+     "file_bytes": 299788657
+    },
+    "size_mb": 83.0
+   },
+   {
+    "key": "cc-A2102-001-004",
+    "spec": {
+     "next": null,
+     "file_bytes": 81302563
+    },
+    "size_mb": 22.5
+   },
+   {
+    "key": "cc-A2200-001-005",
+    "spec": {
+     "next": null,
+     "file_bytes": 225856291
+    },
+    "size_mb": 62.6
+   },
+   {
+    "key": "cc-A231-001-001",
+    "spec": {
+     "next": "cc-A231-001-002",
+     "file_bytes": 303992448
+    },
+    "size_mb": 84.2
+   },
+   {
+    "key": "cc-A310-001-002",
+    "spec": {
+     "next": "cc-A310-001-003",
+     "file_bytes": 303297055
+    },
+    "size_mb": 84.0
+   },
+   {
+    "key": "cc-A332-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 37159814
+    },
+    "size_mb": 10.3
+   },
+   {
+    "key": "cc-B013-001-001",
+    "spec": {
+     "next": "cc-B013-001-002",
+     "file_bytes": 306550155
+    },
+    "size_mb": 84.9
+   },
+   {
+    "key": "cc-B023-001-001",
+    "spec": {
+     "next": "cc-B023-001-002",
+     "file_bytes": 303424815
+    },
+    "size_mb": 84.0
+   },
+   {
+    "key": "cc-B103-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 200900981
+    },
+    "size_mb": 55.6
+   },
+   {
+    "key": "cc-B200-001-006",
+    "spec": {
+     "next": "cc-B200-001-007",
+     "file_bytes": 301470974
+    },
+    "size_mb": 83.5
+   },
+   {
+    "key": "cc-B210-001-002",
+    "spec": {
+     "next": "cc-B210-001-003",
+     "file_bytes": 303572020
+    },
+    "size_mb": 84.1
+   },
+   {
+    "key": "cc-B2203-001-003",
+    "spec": {
+     "next": null,
+     "file_bytes": 200698319
+    },
+    "size_mb": 55.6
+   },
+   {
+    "key": "cc-B22230-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 7491546
+    },
+    "size_mb": 2.1
+   },
+   {
+    "key": "cc-B22333-001-002",
+    "spec": {
+     "next": null,
+     "file_bytes": 55836146
+    },
+    "size_mb": 15.5
+   },
+   {
+    "key": "cc-B2331-001-001",
+    "spec": {
+     "next": "cc-B2331-001-002",
+     "file_bytes": 301013441
+    },
+    "size_mb": 83.4
+   }
+  ],
+  "test_shard": "cc-000-001-001",
+  "null_result_limit": "The calibration phase makes no detection claim. Its output is the set of thresholds (Z_REPEAT, Z_SINGLE, ZF_CUT) chosen by the pre-registered rule from the mirror (dimming) events and the control stars of 200 shards, with the projected false-event counts for the full search of 5225 shards (about 1.4 million sample stars).",
+  "completeness": "Not measured in this phase: the calibration phase lists no candidates. Completeness of the full search comes from completeness.py (injected flashes, repeated flashes and pulse trains in real per-CCD light curves) on the test shard cc-0102-001-003 and on calibration shards, re-scored with the unchanged pipeline."
+ },
+ "canonical_path": "out/{shard}.csv",
+ "answer_path": "out/{shard}.answer.json"
+}

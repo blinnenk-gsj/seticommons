@@ -1,0 +1,76 @@
+papers:
+  - id: alpha2017search
+    title: "A Search for Narrowband Signals Toward Nearby Stars"
+    authors: ["Alpha, A.", "Beta, B."]
+    year: 2017
+    venue: "ApJ 1, 1"
+    doi: "10.1000/alpha"
+    arxiv: "1701.00001"
+    areas: [radio]
+    kind: survey
+    summary: "A test radio survey."
+    key_claims:
+      - text: "No signals above threshold"
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 1.9
+      n_targets: 692
+      data_public: yes
+    gaps: "Only one band."
+    relations:
+      - target: gamma2020followup
+        type: complements
+    verified: doi
+  - id: gamma2020followup
+    title: "A Follow-up Search at Higher Frequencies"
+    authors: ["Gamma, G."]
+    year: 2020
+    doi: "10.1000/gamma"
+    areas: [radio, methods]
+    kind: survey
+    summary: "Another test survey."
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 4.0
+      freq_max_ghz: 8.0
+      n_targets: 1327
+    verified: doi
+  - id: delta1961equation
+    title: "On Estimating the Number of Communicating Civilizations"
+    authors: ["Delta, D."]
+    year: 1961
+    url: "https://example.org/delta"
+    areas: [theory]
+    kind: theory
+    summary: "A test theory paper."
+    verified: publisher
+problems:
+  - id: radio-test-problem
+    title: "Unified search volume across radio surveys"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: "Compute the combined search volume of all radio surveys in the map."
+    background: "See [[alpha2017search]]."
+    acceptance_criteria: ["A table of per-survey volume", "A combined figure of merit with code"]
+    deliverables: ["notebook"]
+    references: [alpha2017search, gamma2020followup, does-not-exist]
+  - id: theory-test-problem
+    title: "Posterior on L given null searches"
+    area: theory
+    kind: theory
+    difficulty: research
+    statement: "Derive the posterior on civilization lifetime given null results."
+    acceptance_criteria: ["A derivation with explicit priors"]
+    references: [delta1961equation]
+audits:
+  - id: audit-alpha2017search
+    target: alpha2017search
+    title: "Reproduce the limits of the Alpha survey"
+    claims_to_check: ["No signals above threshold"]
+    data_availability: "Public at example.org"
+    suggested_method: "Re-run the pipeline."
+    acceptance_criteria: ["Reproduced EIRP limit within 10%"]
+    difficulty: advanced

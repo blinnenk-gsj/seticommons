@@ -1,0 +1,38 @@
+{
+ "title": "Gaia DR4 stars with photometric scatter anomalous for their place on the HR diagram",
+ "summary": "A distributed catalogue-level search of Gaia DR4 for stars whose G-band photometric scatter is far above that of stars with the same colour, absolute magnitude and apparent magnitude. 12288 HEALPix sky shards; candidates are vetted against data-quality flags, neighbours and known variable classes before anything is called unexplained.",
+ "body_extra": "This plan was built with the SETI Commons search kit (example/search.py). Edit preregistration.md, the thresholds in search.py and this file before proposing a real search.",
+ "references": [],
+ "search": {
+  "title": "Gaia DR4 HR-diagram photometric scatter outliers",
+  "tier": "catalog",
+  "dataset": {
+   "name": "Gaia DR4 gaia_source",
+   "url": "https://gea.esac.esa.int/archive/",
+   "version": "Gaia DR4 (released 2026-12-02), table gaiadr4.gaia_source",
+   "volume_gb": 4.5
+  },
+  "preregistration_file": "preregistration.md",
+  "pipeline": {
+   "code_url": "https://github.com/YOUR-ACCOUNT/YOUR-SEARCH-REPO",
+   "commit": "auto",
+   "command": "python example/search.py --shard {shard} --out out",
+   "outputs": "out/{shard}.csv (canonical CSV, sha256 = shard digest) and out/{shard}.answer.json (shard answer)"
+  },
+  "shards": {
+   "sky_level": 5
+  },
+  "test_shard": "hpx5-4000",
+  "vetting_checks": [
+   "data-quality: phot_g_n_obs, RUWE, ipd_frac_multi_peak, ipd_gof_harmonic_amplitude and unreliable_astrometry in Gaia DR4",
+   "neighbours: Gaia sources within 10 arcsec bright enough to contaminate the G photometry, and scan-angle dependent blending",
+   "known-variable: Gaia DR4 vari_* tables, VSX, ASAS-SN and ZTF variable catalogues, SIMBAD object type, within 2 arcsec",
+   "independent-data: whether the excess scatter is seen in a second public light curve (ZTF, ASAS-SN, TESS, Gaia DR4 epoch photometry)",
+   "natural-explanation: the most plausible natural cause (eclipsing or ellipsoidal binary, pulsation, rotation, young stellar object, flares) with the numbers that rule it in or out"
+  ],
+  "null_result_limit": "If no candidate stays unexplained after vetting: among the up to 24.6 million Gaia DR4 stars searched (at most 2000 per level-5 pixel, parallax_over_error > 10, RUWE <= 1.4, reliable DR4 astrometry, not flagged VARIABLE), none has unexplained extra G-band variability of 0.2 fractional RMS or more over the DR3 34-month baseline, at the 87% recovery measured on the test shard (50% recovery at 0.025 fractional RMS). Stars outside the cuts, stars in sparse HR bins, and variability that leaves the G-band scatter unchanged are not covered.",
+  "completeness": "Injection-recovery on the test shard hpx5-4000 with example/completeness.py: extra fractional RMS variability at 7 amplitudes from 0.002 to 0.2, added in quadrature to the G-band scatter of 100 stars per amplitude that the search does not already flag, fixed seed; recovered when the star gets z > 5 in its HR bin. Measured: 50% recovery at 0.025 fractional RMS, 87% at 0.2 (Wilson 95% interval 79-92%); stars in HR bins with fewer than 15 stars cannot be flagged."
+ },
+ "canonical_path": "out/{shard}.csv",
+ "answer_path": "out/{shard}.answer.json"
+}

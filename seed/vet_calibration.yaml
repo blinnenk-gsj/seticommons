@@ -1,0 +1,871 @@
+# SETI Commons blind-calibration pool for candidate vetting (read by openseti/calibration.py).
+# Each entry is a known-answer candidate mixed, unmarked, into a matching search's vetting queue.
+# Compiled 2026-12-07. Every identifier and position was checked against the live services
+# (Gaia DR3 via VizieR, GAVO gedr3spur/gcns, SIMBAD, IRSA AllWISE/NEOWISE/ZTF DR24, MAST TIC and PS1,
+# NASA Exoplanet Archive, ExoFOP, VSX). Obscure but documented objects only: no well-known stars.
+# Epochs: gaia_dr3 = J2016.0; tic, kic, sdss = J2000; allwise ~2010.5; ztf = objects-table (reference image);
+# neowise_l1b = the single exposure; lamost_dr9 and ps1_dr2 = survey positions.
+# 'accept' lists every verdict counted as correct; asteroids and TIC phantoms accept both
+# artefact and known-astrophysical because either description of the signal is defensible.
+#
+# Schema of an entry
+#   id             unique name (never shown to vetters)
+#   match          list of words; the entry is used for searches whose dataset name/url/version, title or tier
+#                  contains one of them
+#   candidate      identity of the source: ra, dec (degrees) and catalogue identifiers (source_id, tic, ...)
+#   accept         verdicts counted as correct (artefact, known-astrophysical, unexplained)
+#   identified_as  what the source is; ref, note: provenance
+#   measurements   OPTIONAL. The real measured event of THIS source in THIS data, keyed by the field names the
+#                  search's candidates use (event time, depth, duration, colour, score...).
+#   injected       OPTIONAL, true/false. See 'injected' below.
+#
+# Three kinds of case (calibration.py, case_kind and usable):
+#   WARNING for injected cases: vetters check the public archive themselves, and a planted event is not in it,
+#   so a careful vetter can rightly call it an artefact. Use injected cases only where the vet brief supplies the
+#   data and the archive cannot contradict it; otherwise use the closed-world pilot (docs/PILOT.md).
+#   intact         has 'measurements'. Every measurement field of the dressed candidate comes from the entry;
+#                  nothing is borrowed from another candidate. The entry is used only for searches whose
+#                  candidates' measurement fields it covers.
+#   identity-only  no 'measurements'. Used only for searches whose candidates carry nothing but identity fields
+#                  (id, ra/dec, catalogue identifiers, shard, galactic l/b). Skipped for every other search:
+#                  pairing a known star's position with another star's event would let a vetter answer
+#                  "known-astrophysical" from the catalogue alone, so measurements are never borrowed.
+#   injected       'injected: true' with 'accept: [unexplained]': a known variable with an extra event planted
+#                  in its real light curve; 'measurements' describe the planted event. The known variability
+#                  does not explain it, so only 'unexplained' is right, even when identified_as names the star.
+#                  GET /api/v1/calibration reports how often vetters dismissed it as known-astrophysical or
+#                  artefact.
+#
+# The first 96 entries are identity-only until someone measures their events in the relevant data and adds
+# 'measurements'. The last 4 (cal-gaia-dr4-pilot-eb-*) are intact: measured by the Gaia DR4 grey-dip pipeline. They are therefore used only by searches whose candidates carry no measurement fields.
+# No measurement values have been invented; the two templates below are commented out for that reason.
+#
+# Template, intact case (fill in values measured from this source's own light curve, then uncomment):
+#  - id: cal-ztf-ea-example
+#    match: [ztf]
+#    candidate: {ra: <deg>, dec: <deg>, source_id: 'ztf:<oid>'}
+#    measurements: {t0: <mid-eclipse time, the search's time system>, depth: <fraction>, duration: <days>,
+#                   g_minus_r: <mag>, score: <the search's statistic computed on this light curve>}
+#    accept: [known-astrophysical]
+#    identified_as: Detached eclipsing binary, VSX period <P> d; the measured dip is a primary eclipse
+#    ref: <VSX or paper URL>
+#    note: How and from which data release the measurements were made.
+#
+# Template, injected case (plant the event in the real light curve, run the search's pipeline, record its output):
+#  - id: cal-ztf-rrab-injected-example
+#    match: [ztf]
+#    candidate: {ra: <deg>, dec: <deg>, source_id: 'ztf:<oid>'}
+#    injected: true
+#    measurements: {t0: <time of the planted dip>, depth: <fraction>, duration: <days>, score: <pipeline output>}
+#    accept: [unexplained]
+#    identified_as: RRab pulsator (VSX period <P> d) with a planted <depth> dip at <t0>; the pulsation does not explain it
+#    ref: <VSX URL of the host star>
+#    note: Injection recipe (shape, depth, duration, seed) and the light-curve version it was planted in.
+calibration:
+
+  - id: cal-gaia-rrab-0874112
+    match: [gaia]
+    candidate: {ra: 74.924224, dec: 20.596957, source_id: 'gaia_dr3:3409017526834874112'}
+    accept: [known-astrophysical]
+    identified_as: RRab pulsator, VSX period 0.58149 d (G 19.8-20.6)
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=8727376
+    note: Position J2016.0. VSX and SIMBAD (RR*) list it under its Gaia DR3 name; the ZTF light curve (oid 560210100002411, r rms 0.25 mag) shows the pulsation.
+
+  - id: cal-gaia-ell-7597056
+    match: [gaia]
+    candidate: {ra: 299.740952, dec: 14.491927, source_id: 'gaia_dr3:1807301832787597056'}
+    accept: [known-astrophysical]
+    identified_as: Ellipsoidal variable, VSX period 0.350897 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=9927844
+    note: Position J2016.0. VSX entry (type ELL) under its Gaia DR3 name; SIMBAD type El*.
+
+  - id: cal-gaia-sdbv-0608637
+    match: [gaia]
+    candidate: {ra: 209.705747, dec: -4.963441, source_id: 'gaia_dr3:3644661010608637440'}
+    accept: [known-astrophysical]
+    identified_as: Hot subdwarf (PG 1356-047), VSX type V1093 Her (slow sdB pulsator), low-amplitude variable
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=5242118
+    note: Position J2016.0. SIMBAD gives PG 1356-047, a Palomar-Green hot subdwarf in the Geier hot-subdwarf catalogues; small multi-periodic variability is expected.
+
+  - id: cal-gaia-ea-6126208
+    match: [gaia]
+    candidate: {ra: 75.022891, dec: 19.522867, source_id: 'gaia_dr3:3408326621216126208'}
+    accept: [known-astrophysical]
+    identified_as: Detached eclipsing binary (EA), VSX period 1.51872 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=1503119
+    note: Position J2016.0. VSX lists ASASSN-V J050005.49+193122.4 (EA); SIMBAD EB* under its ZTF name.
+
+  - id: cal-gaia-cwb-3100570
+    match: [gaia]
+    candidate: {ra: 120.213308, dec: 39.555099, source_id: 'gaia_dr3:921268943100570240'}
+    accept: [known-astrophysical]
+    identified_as: Type II Cepheid (BL Her, CWB), VSX period 1.88394 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=375518
+    note: Position J2016.0. VSX CSS_J080051.1+393318 (CWB); SIMBAD type WV*; VSX period from the Catalina survey.
+
+  - id: cal-gaia-wd-debris-0413696
+    match: [gaia]
+    candidate: {ra: 24.776355, dec: 52.76027, source_id: 'gaia_dr3:407197396840413696'}
+    accept: [known-astrophysical]
+    identified_as: White dwarf with transiting circumstellar debris (WD J0139+5245), deep irregular dips recurring ~107 d
+    ref: https://ui.adsabs.harvard.edu/abs/2020ApJ...897..171V/abstract
+    note: 'Position J2016.0 (pm ~87 mas/yr). SIMBAD: SDSS J013906.22+524536.9 (WD*); Vanderbosch et al. 2020 report the transiting debris.'
+
+  - id: cal-gaia-qso-2129440
+    match: [gaia]
+    candidate: {ra: 235.695896, dec: 38.895092, source_id: 'gaia_dr3:1377225072129440768'}
+    accept: [known-astrophysical]
+    identified_as: Quasar at z = 2.23 (SDSS J154247.01+385342.3) catalogued as a point source; parallax and proper motion consistent with zero
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS+J154247.01%2B385342.3
+    note: Position J2016.0. SIMBAD type QSO, z 2.234; Gaia flags it VARIABLE (quasar variability).
+
+  - id: cal-gaia-hpm-esd-0677296
+    match: [gaia]
+    candidate: {ra: 279.013094, dec: 10.665141, source_id: 'gaia_dr3:4480691719240677376'}
+    accept: [known-astrophysical]
+    identified_as: High-proper-motion halo subdwarf (LSPM J1836+1040, esdM0.5), pm ~914 mas/yr, parallax 10.8 mas
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=LSPM+J1836%2B1040
+    note: Position J2016.0, 14.6 arcsec from its J2000 SIMBAD position because of the proper motion; tangential velocity ~400 km/s marks a halo star.
+
+  - id: cal-gaia-hpm-esd-3540951
+    match: [gaia]
+    candidate: {ra: 328.47391, dec: -37.186634, source_id: 'gaia_dr3:6586853933540951680'}
+    accept: [known-astrophysical]
+    identified_as: High-proper-motion extreme subdwarf (LP 983-23, esdM3.5), pm ~911 mas/yr, parallax 12.2 mas
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=LP+983-23
+    note: Position J2016.0; SIMBAD PM* with spectral type esdM3.5. Large motion and halo kinematics are natural, not anomalous.
+
+  - id: cal-gaia-spurious-4625024
+    match: [gaia]
+    candidate: {ra: 224.976653, dec: -18.537756, source_id: 'gaia_dr3:6305165514134625024'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 174.0 +/- 1.9 mas for a G=20.44 source; astrometric fidelity_v2 = 1.1e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.082)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; a G=20.4 object at 5.7 pc would be an uncatalogued nearby brown dwarf; instead it is a blend with a neighbour 0.9 arcsec away.
+
+  - id: cal-gaia-spurious-3967744
+    match: [gaia]
+    candidate: {ra: 160.530923, dec: 57.525488, source_id: 'gaia_dr3:854386612853967744'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 44.0 +/- 2.6 mas for a G=20.63 source; astrometric fidelity_v2 = 5.4e-6 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.016)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; neighbour within 0.6 arcsec; nothing in SIMBAD at the position.
+
+  - id: cal-gaia-spurious-7569408
+    match: [gaia]
+    candidate: {ra: 111.471394, dec: -37.284212, source_id: 'gaia_dr3:5586511451367569408'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 56.4 +/- 2.4 mas for a G=20.55 source; astrometric fidelity_v2 = 3.3e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.014)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; crowded southern field, neighbour within 0.5 arcsec; RUWE 1.84.
+
+  - id: cal-gaia-spurious-8468352
+    match: [gaia]
+    candidate: {ra: 296.466764, dec: 52.491625, source_id: 'gaia_dr3:2137255376658468352'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 31.9 +/- 1.6 mas for a G=20.17 source; astrometric fidelity_v2 = 1.5e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.034)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; neighbour within 0.3 arcsec; parallax is an artefact of the blend.
+
+  - id: cal-gaia-spurious-3987072
+    match: [gaia]
+    candidate: {ra: 95.784548, dec: 10.30154, source_id: 'gaia_dr3:3330473222213987072'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 50.8 +/- 1.6 mas for a G=20.02 source; astrometric fidelity_v2 = 6.8e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.022)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; Galactic-plane field, neighbour within 0.7 arcsec; no nearby-star counterpart in any catalogue.
+
+  - id: cal-gaia-spurious-8756736
+    match: [gaia]
+    candidate: {ra: 106.328154, dec: -15.584722, source_id: 'gaia_dr3:2936126887218756736'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 51.8 +/- 2.9 mas for a G=20.34 source; astrometric fidelity_v2 = 9.3e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.018)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; neighbour within 0.9 arcsec; RUWE 1.92.
+
+  - id: cal-gaia-spurious-7543168
+    match: [gaia]
+    candidate: {ra: 261.824053, dec: -40.895927, source_id: 'gaia_dr3:5960017131937543168'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 39.0 +/- 2.0 mas for a G=20.05 source; astrometric fidelity_v2 = 3.6e-6 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.006)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; dense bulge-direction field, neighbour within 0.8 arcsec.
+
+  - id: cal-gaia-spurious-4056576
+    match: [gaia]
+    candidate: {ra: 23.064888, dec: 1.886183, source_id: 'gaia_dr3:2558518413434056576'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 34.9 +/- 1.7 mas for a G=18.98 source; astrometric fidelity_v2 = 6.9e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.036)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; gaia_source also has duplicated_source = true and RUWE 3.63.
+
+  - id: cal-gaia-spurious-9368960
+    match: [gaia]
+    candidate: {ra: 266.753565, dec: -37.698153, source_id: 'gaia_dr3:4039831777499368960'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 81.8 +/- 2.9 mas for a G=20.04 source; astrometric fidelity_v2 = 2.6e-5 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.242)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; also shows a spurious proper motion of ~218 mas/yr; neighbour within 1.8 arcsec in a crowded bulge field.
+
+  - id: cal-gaia-spurious-6572160
+    match: [gaia]
+    candidate: {ra: 286.950388, dec: 4.287781, source_id: 'gaia_dr3:4269379774976572160'}
+    accept: [artefact]
+    identified_as: 'Spurious Gaia (E)DR3 astrometric solution: apparent parallax 84.4 +/- 2.5 mas for a G=20.03 source; astrometric fidelity_v2 = 4.8e-7 (Rybizki et al. 2022) and rejected from the Gaia Catalogue of Nearby Stars (GCNS prob 0.044)'
+    ref: https://ui.adsabs.harvard.edu/abs/2022MNRAS.510.2597R/abstract
+    note: Position J2016.0. Join external.gaiaedr3_spurious (fidelity_v2 < 0.5 = spurious) and external.gaiaedr3_gcns_rejected_1 in the Gaia archive; Galactic-plane field, neighbour within 0.7 arcsec; RUWE 2.21.
+
+  - id: cal-ztf-ea-35935
+    match: [ztf, zwicky]
+    candidate: {ra: 299.725123, dec: 14.862147, source_id: 'ztf:541214200035935'}
+    accept: [known-astrophysical]
+    identified_as: Detached eclipsing binary (EA), VSX period 2.6369814 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=1999864
+    note: Position from the ZTF DR24 objects table. VSX ZTF J195854.03+145143.6; SIMBAD EB* (ATO J299.7251+14.8621). Dips repeat at the period.
+
+  - id: cal-ztf-ew-03803
+    match: [ztf, zwicky]
+    candidate: {ra: 29.931585, dec: 34.779313, source_id: 'ztf:652211200003803'}
+    accept: [known-astrophysical]
+    identified_as: W UMa contact binary (EW), VSX period 0.25051 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=363050
+    note: Position from the ZTF DR24 objects table. VSX CSS_J015943.5+344645; SIMBAD EB* (CRTS J015943.5+344645).
+
+  - id: cal-ztf-rrab-01182
+    match: [ztf, zwicky]
+    candidate: {ra: 210.139986, dec: -5.60707, source_id: 'ztf:426204300001182'}
+    accept: [known-astrophysical]
+    identified_as: RRab pulsator, VSX period 0.5561123 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=292633
+    note: Position from the ZTF DR24 objects table. VSX CSS_J140033.5-053624 (CSS position 1 arcsec off); SIMBAD RR* ATO J210.1400-05.6070 at the ZTF position.
+
+  - id: cal-ztf-rrc-07469
+    match: [ztf, zwicky]
+    candidate: {ra: 164.61275, dec: 9.944685, source_id: 'ztf:522207400007469'}
+    accept: [known-astrophysical]
+    identified_as: RRc pulsator, VSX period 0.339229 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=322593
+    note: Position from the ZTF DR24 objects table. VSX LINEAR 23836065; SIMBAD RR* (CRTS J105827.0+095640).
+
+  - id: cal-ztf-mira-33062
+    match: [ztf, zwicky]
+    candidate: {ra: 299.808002, dec: 15.512309, source_id: 'ztf:592204300033062'}
+    accept: [known-astrophysical]
+    identified_as: Mira variable, VSX period ~300.5 d (r amplitude 1.4 mag)
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=130993
+    note: Position from the ZTF DR24 objects table. VSX Mis V0357; SIMBAD Mi* (ZTF J195913.93+153044.2). Slow, large-amplitude, red variability.
+
+  - id: cal-ztf-flare-21856
+    match: [ztf, zwicky]
+    candidate: {ra: 299.865857, dec: 15.11052, source_id: 'ztf:541214200021856'}
+    accept: [known-astrophysical]
+    identified_as: 'M-dwarf flare star (VSX type UV): optical outburst to g = 16.9 from quiescence near g = 19.6'
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=10867621
+    note: Position from the ZTF DR24 objects table. VSX TCP J19592780+1506378 (UV, spectral type M); Gaia DR3 1807553208636281984 parallax 5.0 mas. Single-epoch brightenings are flares.
+
+  - id: cal-ztf-by-07383
+    match: [ztf, zwicky]
+    candidate: {ra: 250.585896, dec: 25.39248, source_id: 'ztf:633205200007383'}
+    accept: [known-astrophysical]
+    identified_as: BY Dra spotted rotator, VSX period 2.4714018 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=1706701
+    note: Position from the ZTF DR24 objects table. VSX and SIMBAD (BY*) ZTF J164220.61+252332.9; low-amplitude quasi-sinusoidal modulation.
+
+  - id: cal-ztf-hads-29831
+    match: [ztf, zwicky]
+    candidate: {ra: 299.811916, dec: 14.96685, source_id: 'ztf:541214200029831'}
+    accept: [known-astrophysical]
+    identified_as: High-amplitude delta Scuti (HADS), VSX period 0.1052639 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=2000930
+    note: Position from the ZTF DR24 objects table. VSX ZTF J195914.86+145800.6; SIMBAD dS* (ATO J299.8119+14.9668).
+
+  - id: cal-ztf-ea-longp-08221
+    match: [ztf, zwicky]
+    candidate: {ra: 75.557584, dec: 20.174353, source_id: 'ztf:560210100008221'}
+    accept: [known-astrophysical]
+    identified_as: 'Long-period eclipsing binary (EA), VSX period 38.3796 d: isolated eclipses weeks apart'
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=1634470
+    note: Position from the ZTF DR24 objects table. VSX and SIMBAD (EB*) ZTF J050213.81+201027.6; dips weeks apart follow the 38.38 d VSX period.
+
+  - id: cal-ztf-eb-01774
+    match: [ztf, zwicky]
+    candidate: {ra: 209.997246, dec: -5.659237, source_id: 'ztf:426204300001774'}
+    accept: [known-astrophysical]
+    identified_as: Beta Lyrae-type eclipsing binary (EB), VSX period 0.52607 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=2276425
+    note: Position from the ZTF DR24 objects table. VSX ASASSN-V J135959.34-053933.3, an ASAS-SN variable; period 0.52607 d.
+
+  - id: cal-ztf-wd-debris-02813
+    match: [ztf, zwicky]
+    candidate: {ra: 52.140219, dec: -12.329277, source_id: 'ztf:352104100002813'}
+    accept: [known-astrophysical]
+    identified_as: White dwarf with recurring planetary-debris transits (ZTF J0328-1219), dips at 9.94 h and 11.2 h
+    ref: https://ui.adsabs.harvard.edu/abs/2021ApJ...917...41V/abstract
+    note: Position from the ZTF DR24 objects table. SIMBAD 2MASS J03283351-1219439 (WD*); Vanderbosch et al. 2021. High proper motion (~112 mas/yr) shifts it from J2000 catalogue positions.
+
+  - id: cal-ztf-wd-debris-05225
+    match: [ztf, zwicky]
+    candidate: {ra: 140.797472, dec: 42.609349, source_id: 'ztf:710214300005225'}
+    accept: [known-astrophysical]
+    identified_as: White dwarf with transiting debris (ZTF J0923+4236), irregular dips
+    ref: https://ui.adsabs.harvard.edu/abs/2024MNRAS.530..117A/abstract
+    note: Position from the ZTF DR24 objects table. SIMBAD GALEX J092311.4+423634 (WD*); studied in Aungwerojwit et al. 2024 (long-term variability in debris-transiting white dwarfs).
+
+  - id: cal-ztf-qso-00826
+    match: [ztf, zwicky]
+    candidate: {ra: 220.058214, dec: 50.433854, source_id: 'ztf:759216400000826'}
+    accept: [known-astrophysical]
+    identified_as: Quasar at z = 1.57 (SDSS J144013.96+502601.8) with stochastic optical variability
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS+J144013.96%2B502601.8
+    note: Position from the ZTF DR24 objects table. SIMBAD type QSO; Gaia DR3 1603901763700954496 has parallax/pm consistent with zero. Aperiodic variability is normal for quasars.
+
+  - id: cal-ztf-halo-011596
+    match: [ztf, zwicky]
+    candidate: {ra: 228.014589, dec: 18.981602, source_id: 'ztf:1627203400011596'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 134943 (V=5.9), 23 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zr reference magnitude is 16.8
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; a real r=16.8 star would certainly be in Gaia DR3. All epochs are flagged (ngoodobs = 0).
+
+  - id: cal-ztf-halo-020155
+    match: [ztf, zwicky]
+    candidate: {ra: 353.496794, dec: 20.840917, source_id: 'ztf:1644207400020155'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 221662 (V=6.1), 52 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zr reference magnitude is 18.2
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; the same halo also produces AllWISE spike/halo detections. ngoodobs = 0.
+
+  - id: cal-ztf-halo-006780
+    match: [ztf, zwicky]
+    candidate: {ra: 144.306551, dec: 81.326019, source_id: 'ztf:872102200006780'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 81817 (V=4.3), 19 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zg reference magnitude is 15.3
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; a g=15.3 star 19 arcsec from a 4th-magnitude giant with no Gaia entry is a halo detection.
+
+  - id: cal-ztf-halo-011198
+    match: [ztf, zwicky]
+    candidate: {ra: 46.625281, dec: -6.084513, source_id: 'ztf:402301300011198'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 19349 (V=5.3), 53 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zi reference magnitude is 17.2
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; i-band only; ngoodobs = 0.
+
+  - id: cal-ztf-halo-022285
+    match: [ztf, zwicky]
+    candidate: {ra: 303.228918, dec: 66.240263, source_id: 'ztf:850202400022285'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 192848 (V=8.9; an M7 giant with K=0.7), 22 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zr reference magnitude is 18.9
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; unlike most halo objects it has many unflagged epochs (ngoodobs = 831), so the light curve looks normal; the missing Gaia/PS1 counterpart and the bright neighbour are the tell.
+
+  - id: cal-ztf-halo-029797
+    match: [ztf, zwicky]
+    candidate: {ra: 19.01772, dec: 71.745006, source_id: 'ztf:1863205300029797'}
+    accept: [artefact]
+    identified_as: Spurious ZTF reference-image object in the scattered light of HD 7389 (V=5.9), 36 arcsec away; no Gaia DR3 or Pan-STARRS1 DR2 source within 3 arcsec although its zr reference magnitude is 16.9
+    ref: https://irsa.ipac.caltech.edu/data/ZTF/docs/releases/ztf_release_notes_latest
+    note: Position from the ZTF DR24 objects table. DR24 release notes (sec. 10, item 2) warn of bright-source scattering artifacts; a real r=16.9 star would be in Gaia DR3. ngoodobs = 0.
+
+  - id: cal-tess-ea-310637
+    match: [tess]
+    candidate: {ra: 30.088154, dec: 35.287013, source_id: 'tic:63310637'}
+    accept: [known-astrophysical]
+    identified_as: Algol-type eclipsing binary (EA), VSX period 3.26818 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=36606
+    note: TIC v8.2 position (epoch J2000). SIMBAD V* RU Tri (EB*). Eclipses recur at the VSX period.
+
+  - id: cal-tess-tts-750684
+    match: [tess]
+    candidate: {ra: 74.377731, dec: 20.241551, source_id: 'tic:68750684'}
+    accept: [known-astrophysical]
+    identified_as: Weak-lined T Tauri star with spot modulation, VSX period 1.461 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=172785
+    note: TIC v8.2 position (epoch J2000). SIMBAD V* V1354 Tau (TT*). Young star in the Taurus direction; quasi-periodic variability is rotational.
+
+  - id: cal-tess-dcep-454562
+    match: [tess]
+    candidate: {ra: 59.593662, dec: 59.468775, source_id: 'tic:72454562'}
+    accept: [known-astrophysical]
+    identified_as: Classical Cepheid (DCEP), VSX period 3.9329454 d
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=227887
+    note: TIC v8.2 position (epoch J2000). VSX NSVS 2048899; SIMBAD cC* (ATO J059.5936+59.4687). Smooth sawtooth pulsation.
+
+  - id: cal-tess-flare-144504
+    match: [tess]
+    candidate: {ra: 209.96602, dec: -5.382144, source_id: 'tic:119144504'}
+    accept: [known-astrophysical]
+    identified_as: UV Ceti-type flare star (M dwarf); sudden brightenings are stellar flares
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=38034
+    note: TIC v8.2 position (epoch J2000). SIMBAD V* HZ Vir (PM*); VSX type UV.
+
+  - id: cal-tess-eb-074315
+    match: [tess]
+    candidate: {ra: 192.959229, dec: -42.822252, source_id: 'tic:248074315'}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in the TESS EB catalogue, period 15.7235 d, primary depth ~0.27
+    ref: https://ui.adsabs.harvard.edu/abs/2022ApJS..258...16P/abstract
+    note: TIC v8.2 position (epoch J2000). Listed in Prsa et al. 2022 (VizieR J/ApJS/258/16); SIMBAD ASAS J125150-4249.4. Deep dips every 15.7 d.
+
+  - id: cal-tess-eb-031569
+    match: [tess]
+    candidate: {ra: 135.631843, dec: -56.889554, source_id: 'tic:384031569'}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in the TESS EB catalogue, period 20.8220 d, primary depth ~0.45
+    ref: https://ui.adsabs.harvard.edu/abs/2022ApJS..258...16P/abstract
+    note: TIC v8.2 position (epoch J2000). Prsa et al. 2022 (J/ApJS/258/16); SIMBAD EB* ASAS J090232-5653.4.
+
+  - id: cal-tess-eb-410793
+    match: [tess]
+    candidate: {ra: 212.03061, dec: -39.596895, source_id: 'tic:179410793'}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in the TESS EB catalogue, period 7.8327 d, primary depth ~0.42
+    ref: https://ui.adsabs.harvard.edu/abs/2022ApJS..258...16P/abstract
+    note: TIC v8.2 position (epoch J2000). Prsa et al. 2022 (J/ApJS/258/16); SIMBAD EB* CD-39 8717.
+
+  - id: cal-tess-flare-761472
+    match: [tess]
+    candidate: {ra: 356.580086, dec: -11.945359, source_id: 'tic:2761472'}
+    accept: [known-astrophysical]
+    identified_as: 'Flaring M4-M10 dwarf (G 273-133): 22 flares in TESS sector 1'
+    ref: https://ui.adsabs.harvard.edu/abs/2020AJ....159...60G/abstract
+    note: TIC v8.2 position (epoch J2000). Günther et al. 2020 TESS flare catalogue (VizieR J/AJ/159/60); SIMBAD PM* G 273-133.
+
+  - id: cal-tess-fa-scatter-074939
+    match: [tess]
+    candidate: {ra: 346.31909, dec: -36.945532, source_id: 'tic:160074939'}
+    accept: [artefact]
+    identified_as: 'Instrumental false alarm: TOI-230.01 (13.34 d, sector 2), TFOPWG disposition FA; ExoFOP comment says the transit signal may be caused by scattered light'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=160074939
+    note: 'TIC v8.2 position (epoch J2000). Look up the TIC on ExoFOP: TOI-230.01 is dispositioned FA. Events coincide with scattered-light structure in the background flux.'
+
+  - id: cal-tess-fa-noise-690646
+    match: [tess]
+    candidate: {ra: 81.543264, dec: 6.912348, source_id: 'tic:365690646'}
+    accept: [artefact]
+    identified_as: 'Instrumental false alarm: TOI-524.01 (12.98 d, sector 6), retired as TFOPWG FA, ''potentially instrument noise'''
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=365690646
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-524.01, TFOPWG FA; the signal does not recur in later data.
+
+  - id: cal-tess-fa-column-589703
+    match: [tess]
+    candidate: {ra: 124.275247, dec: 8.248564, source_id: 'tic:458589703'}
+    accept: [artefact]
+    identified_as: 'Processing artefact: TOI-693.01 single event, ExoFOP comment ''column effect introduced during calibration; not a real transit'' (TFOPWG FA)'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=458589703
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-693.01. The dip comes from a CCD column artefact introduced in calibration, not from the star.
+
+  - id: cal-tess-fa-dump-108272
+    match: [tess]
+    candidate: {ra: 257.13923, dec: 78.586992, source_id: 'tic:237108272'}
+    accept: [artefact]
+    identified_as: 'Momentum-dump false alarm: TOI-1816.01 (22.79 d, sector 22), TFOPWG FA ''caused by momentum dump and gap'''
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=237108272
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-1816.01; the events fall on a reaction-wheel momentum dump next to a data gap (check the quality flags).
+
+  - id: cal-tess-fa-dump-607434
+    match: [tess]
+    candidate: {ra: 348.875009, dec: 46.575988, source_id: 'tic:367607434'}
+    accept: [artefact]
+    identified_as: 'Momentum-dump false alarm: TOI-1542.01 (8.29 d, sectors 16-17), TFOPWG FA'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=367607434
+    note: 'TIC v8.2 position (epoch J2000). ExoFOP comment: ''momentum dump according to astronet''. The dip times match momentum-dump cadences.'
+
+  - id: cal-tess-fa-dump-807066
+    match: [tess]
+    candidate: {ra: 53.178263, dec: -51.789012, source_id: 'tic:200807066'}
+    accept: [artefact]
+    identified_as: 'Systematics false alarm: TOI-869.01, TFOPWG FA; second event is on a momentum dump and the first may be systematic'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=200807066
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-869.01. Not confirmed in later sectors.
+
+  - id: cal-tess-fa-noise-384844
+    match: [tess]
+    candidate: {ra: 162.964978, dec: -5.788657, source_id: 'tic:47384844'}
+    accept: [artefact]
+    identified_as: 'Instrumental false alarm: TOI-1022.01 (3.10 d, sector 9), TFOPWG FA, ''low SNR; could be instrument noise'''
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=47384844
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-1022.01.
+
+  - id: cal-tess-asteroid-138509
+    match: [tess]
+    candidate: {ra: 176.035578, dec: -9.948881, source_id: 'tic:144138509'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'Asteroid crossing the aperture: TOI-729.01 single event, ''likely asteroid based on difference image in s9'', retired as TFOPWG FA'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=144138509
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-729.01. The difference image shows a moving source; the star itself does not dim.
+
+  - id: cal-tess-asteroid-086776
+    match: [tess]
+    candidate: {ra: 37.547907, dec: -3.404904, source_id: 'tic:251086776'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'Asteroid crossing events: TOI-4312.01 (two events), TFOPWG FA; identified as asteroid crossings from correlated peaks in the SAP background'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=251086776
+    note: TIC v8.2 position (epoch J2000). ExoFOP TOI-4312.01 comment cites arXiv:2310.17268; the background flux spikes at the event times.
+
+  - id: cal-tess-phantom-184773
+    match: [tess]
+    candidate: {ra: 283.489782, dec: 37.380636, source_id: 'tic:237184773'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'TIC phantom: TIC 237184773 has TIC disposition SPLIT; TOI-1152.01 was retired as FA (''this star is a phantom'') and re-released on TIC 1715469662 as TOI-2183.01'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=237184773
+    note: TIC v8.2 position (epoch J2000). The MAST TIC row has disposition = SPLIT (Stassun et al. 2019 define the flag); the signal belongs to another TIC entry.
+
+  - id: cal-tess-ticartifact-035558
+    match: [tess]
+    candidate: {ra: 219.734394, dec: 37.027878, source_id: 'tic:68035558'}
+    accept: [artefact]
+    identified_as: 'TIC catalogue artefact: TIC 68035558 has TIC disposition ARTIFACT (2MASS-only source, no Gaia match); TOI-3917.01 was ''demoted as artifact in TICv8.2'' (FA)'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=68035558
+    note: TIC v8.2 position (epoch J2000). MAST TIC query returns disposition = ARTIFACT; ExoFOP TOI-3917.01 is FA.
+
+  - id: cal-tess-duplicate-936227
+    match: [tess]
+    candidate: {ra: 62.378395, dec: -62.851371, source_id: 'tic:684936227'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'TIC duplicate: TIC 684936227 has TIC disposition DUPLICATE (of TIC 38509907); TOI-2412.01 is a FA, ''phantom target with TOI 722'''
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=684936227
+    note: TIC v8.2 position (epoch J2000). The TIC row carries duplicate_id = 38509907; the signal is TOI-722's, not a new star's.
+
+  - id: cal-tess-phantom-976631
+    match: [tess]
+    candidate: {ra: 290.108465, dec: 61.085051, source_id: 'tic:229976631'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'TIC phantom: TIC 229976631 has TIC disposition SPLIT; TOI-4112.01 retired as FA, same signal as TOI-1697.01'
+    ref: https://exofop.ipac.caltech.edu/tess/target.php?id=229976631
+    note: 'TIC v8.2 position (epoch J2000). ExoFOP comment: ''Same signal as TOI-1697.01 but this star is a phantom''.'
+
+  - id: cal-kepler-eb-798259
+    match: [kepler]
+    candidate: {ra: 280.34384, dec: 43.596142, source_id: 'kic:7798259'}
+    accept: [known-astrophysical]
+    identified_as: Detached eclipsing binary in the Kepler EB catalogue, period 1.7342 d (KOI-6917, false positive)
+    ref: https://keplerebs.villanova.edu/overview/?k=7798259
+    note: KIC position (J2000). Kirk et al. 2016 catalogue (J/AJ/151/68); SIMBAD EB*.
+
+  - id: cal-kepler-eb-380283
+    match: [kepler]
+    candidate: {ra: 295.319, dec: 39.480049, source_id: 'kic:4380283'}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in the Kepler EB catalogue, period 1.7447 d (KOI-6412, false positive)
+    ref: https://keplerebs.villanova.edu/overview/?k=4380283
+    note: KIC position (J2000). Kirk et al. 2016 catalogue; SIMBAD EB*.
+
+  - id: cal-kepler-eb-longp-722276
+    match: [kepler]
+    candidate: {ra: 291.69672, dec: 37.238041, source_id: 'kic:1722276'}
+    accept: [known-astrophysical]
+    identified_as: 'Long-period eclipsing binary in the Kepler EB catalogue, period ~570 d: isolated deep dips (KOI-1008, false positive)'
+    ref: https://keplerebs.villanova.edu/overview/?k=1722276
+    note: KIC position (J2000). Kirk et al. 2016 catalogue; SIMBAD EB*. Only two or three eclipses fall in the Kepler baseline.
+
+  - id: cal-kepler-skye-090867
+    match: [kepler]
+    candidate: {ra: 280.99176, dec: 42.610538, source_id: 'kic:7090867'}
+    accept: [artefact]
+    identified_as: 'Kepler instrumental false alarm: transit events fail the Skye metric (they coincide with times of excess instrument-induced detections)'
+    ref: https://ui.adsabs.harvard.edu/abs/2018ApJS..235...38T/abstract
+    note: 'KIC position (J2000). NASA Exoplanet Archive cumulative KOI table: K07810.01 (P = 308.26 d) is FALSE POSITIVE with koi_fpflag_nt = 1 and koi_comment ''INDIV_TRANS_SKYE''; the DR25 Robovetter metrics are defined in Thompson et al. 2018.'
+
+  - id: cal-kepler-skye-377200
+    match: [kepler]
+    candidate: {ra: 295.87747, dec: 42.983631, source_id: 'kic:7377200'}
+    accept: [artefact]
+    identified_as: 'Kepler instrumental false alarm: individual events fail the Skye metric and the signal is not unique'
+    ref: https://ui.adsabs.harvard.edu/abs/2018ApJS..235...38T/abstract
+    note: 'KIC position (J2000). NASA Exoplanet Archive cumulative KOI table: K07836.01 (P = 471.65 d) is FALSE POSITIVE with koi_fpflag_nt = 1 and koi_comment ''INDIV_TRANS_SKYE---MOD_NONUNIQ_ALT''; the DR25 Robovetter metrics are defined in Thompson et al. 2018.'
+
+  - id: cal-kepler-skye-545603
+    match: [kepler]
+    candidate: {ra: 285.1973, dec: 44.64661, source_id: 'kic:8545603'}
+    accept: [artefact]
+    identified_as: 'Kepler instrumental false alarm: events fail the Skye metric and the signal is not unique'
+    ref: https://ui.adsabs.harvard.edu/abs/2018ApJS..235...38T/abstract
+    note: 'KIC position (J2000). NASA Exoplanet Archive cumulative KOI table: K07893.01 (P = 55.88 d) is FALSE POSITIVE with koi_fpflag_nt = 1 and koi_comment ''INDIV_TRANS_SKYE---MOD_NONUNIQ_ALT''; the DR25 Robovetter metrics are defined in Thompson et al. 2018.'
+
+  - id: cal-kepler-marshall-538450
+    match: [kepler]
+    candidate: {ra: 294.80457, dec: 43.138699, source_id: 'kic:7538450'}
+    accept: [artefact]
+    identified_as: 'Kepler instrumental false alarm: individual events are better fit by systematic (e.g. sudden pixel sensitivity dropout) shapes than by transits (Marshall test)'
+    ref: https://ui.adsabs.harvard.edu/abs/2018ApJS..235...38T/abstract
+    note: 'KIC position (J2000). NASA Exoplanet Archive cumulative KOI table: K05396.01 (P = 344.06 d) is FALSE POSITIVE with koi_fpflag_nt = 1 and koi_comment ''INDIV_TRANS_MARSHALL---ALL_TRANS_CHASES---INCONSISTENT_TRANS''; the DR25 Robovetter metrics are defined in Thompson et al. 2018.'
+
+  - id: cal-wise-pn-0603269
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 281.120982, dec: -6.057499, source_id: 'allwise:J184429.03-060326.9'}
+    accept: [known-astrophysical]
+    identified_as: 'Planetary nebula PN G026.7-01.2 (MASH): strong W3/W4 excess from warm dust and line emission'
+    ref: https://ui.adsabs.harvard.edu/abs/2006MNRAS.373...79P/abstract
+    note: AllWISE position (epoch ~2010.5). SIMBAD type PN, in the MASH catalogue; W1-W4 = 5.7 mag. Natural mid-IR excess, not waste heat.
+
+  - id: cal-wise-tdwarf-1029237
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 326.778325, dec: -10.489943, source_id: 'allwise:J214706.79-102923.7'}
+    accept: [known-astrophysical]
+    identified_as: 'T7.5 brown dwarf (WISE J214706.78-102924.0): very red W1-W2 = 2.8, faint in the optical'
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=WISE+J214706.78-102924.0
+    note: AllWISE position (epoch ~2010.5). SIMBAD BD* with spectral type T7.5 and proper motion ~173 mas/yr.
+
+  - id: cal-wise-tdwarf-1327117
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 265.304708, dec: 13.453257, source_id: 'allwise:J174113.12+132711.7'}
+    accept: [known-astrophysical]
+    identified_as: 'T5 brown dwarf (WISE J174113.12+132711.9): W1-W2 = 2.1'
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=WISE+J174113.12%2B132711.9
+    note: AllWISE position (epoch ~2010.5). SIMBAD BD* with spectral type T5.
+
+  - id: cal-wise-yso-3136325
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 62.307487, dec: 31.609029, source_id: 'allwise:J040913.79+313632.5'}
+    accept: [known-astrophysical]
+    identified_as: 'Young M5 star with a protoplanetary disk (2MASS J04091380+3136325): mid-IR excess, W1-W4 = 4.7'
+    ref: https://ui.adsabs.harvard.edu/abs/2023ApJS..267....7Z/abstract
+    note: AllWISE position (epoch ~2010.5). SIMBAD TT*; in the LAMOST/ZTF YSO catalogue (Zhang et al. 2023). Disk emission explains the excess.
+
+  - id: cal-wise-cstar-5851
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 85.752659, dec: 47.980936, source_id: 'allwise:J054300.63+475851.3'}
+    accept: [known-astrophysical]
+    identified_as: 'Dusty carbon star (IRAS 05391+4757): very red W1-W4 = 3.0 from circumstellar dust, long-period variable'
+    ref: https://ui.adsabs.harvard.edu/abs/1997A&AS..122..489G/abstract
+    note: AllWISE position (epoch ~2010.5). SIMBAD C*; in the general catalogue of galactic carbon stars and the Gaia DR3 LPV catalogue.
+
+  - id: cal-wise-mira-0201
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 279.358788, dec: -25.033852, source_id: 'allwise:J183726.10-250201.8'}
+    accept: [known-astrophysical]
+    identified_as: 'Oxygen-rich Mira (IRAS 18343-2504), VSX period ~350 d: dusty AGB star with mid-IR excess and large variability'
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=474542
+    note: AllWISE position (epoch ~2010.5). SIMBAD Mi*; VSX 2MASS J18372613-2502019 (type M). W1-W4 = 3.3; the W1 cc_flag 'd' is a contamination note, not a spurious flag.
+
+  - id: cal-wise-mira-4490
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 299.7929, dec: 14.818532, source_id: 'allwise:J195910.29+144906.7'}
+    accept: [known-astrophysical]
+    identified_as: Mira variable V1072 Aql, VSX period 263.88 d; AllWISE var_flg 4611
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=2211
+    note: AllWISE position (epoch ~2010.5). SIMBAD Mi*. Mid-IR variability between AllWISE and NEOWISE epochs is pulsation.
+
+  - id: cal-wise-d-233351
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 353.463996, dec: 20.796868, source_id: 'allwise:J233351.35+204748.7'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 221662 (V=6.1, K=1.1), 169 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. Its W1-W2 = 1.5 mimics an IR-excess source.
+
+  - id: cal-wise-h-233403
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 353.516047, dec: 20.855489, source_id: 'allwise:J233403.85+205119.7'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a scattered-light halo of HD 221662 (V=6.1, K=1.1), 128 arcsec away; cc_flags = HHdH
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1 = 13.3 with no optical counterpart.
+
+  - id: cal-wise-d-005510
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 13.792744, dec: 24.513571, source_id: 'allwise:J005510.25+243048.8'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 5316 (V=6.2, K=1.1), 168 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1-W2 = 1.6.
+
+  - id: cal-wise-d-095447
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 148.699665, dec: -18.967936, source_id: 'allwise:J095447.91-185804.5'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 85951 (V=4.9, K=1.0), 161 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1-W2 = 1.2.
+
+  - id: cal-wise-h-032027
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 50.113241, dec: 29.054579, source_id: 'allwise:J032027.17+290316.4'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a scattered-light halo of HD 20644 (V=4.5, K=0.9), 92 arcsec away; cc_flags = HHdH
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W3 = 8.7 looks like a warm-dust excess.
+
+  - id: cal-wise-d-030638
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 46.660067, dec: -6.049791, source_id: 'allwise:J030638.41-060259.2'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 19349 (V=5.3, K=0.4), 158 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1-W2 = 1.1.
+
+  - id: cal-wise-d-141232
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 213.136615, dec: 69.412457, source_id: 'allwise:J141232.78+692444.8'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 124730 (V=5.2, K=1.1), 168 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1-W2 = 1.7.
+
+  - id: cal-wise-h-222132
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 335.385937, dec: -7.622645, source_id: 'allwise:J222132.62-073721.5'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a scattered-light halo of HD 212062 (V=8.8, K=0.6), 146 arcsec away; cc_flags = HHdH
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W3 = 8.3 looks like a warm-dust excess; the M7 giant is bright only in the infrared.
+
+  - id: cal-wise-d-215713
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 329.304922, dec: -14.134695, source_id: 'allwise:J215713.18-140804.9'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 208519 (V=9.6, K=0.6), 182 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W1-W2 = 1.6; the M7/8 giant is bright only in the infrared.
+
+  - id: cal-wise-d-151156
+    match: [allwise, neowise, catwise, unwise, missions/wise, ' wise ']
+    candidate: {ra: 227.984726, dec: 18.960826, source_id: 'allwise:J151156.33+185738.9'}
+    accept: [artefact]
+    identified_as: Spurious AllWISE detection of a diffraction spike of HD 134943 (V=5.9, K=0.8), 125 arcsec away; cc_flags = DDdD
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/sec2_1a.html
+    note: AllWISE position (epoch ~2010.5). Upper-case cc_flags letters mark a likely spurious detection of an artifact (Explanatory Supplement sec. II.1.a); no Gaia DR3, PS1 DR2 or 2MASS source within 3-4 arcsec. W2 brighter than W1 is typical of spike detections.
+
+  - id: cal-neowise-spike-50169b115
+    match: [neowise]
+    candidate: {ra: 353.4692737, dec: 20.8088961, source_id: 'neowise_l1b:50169b115-001638'}
+    accept: [artefact]
+    identified_as: Spurious NEOWISE single-exposure detection of a diffraction spike of HD 221662 (V=6.1), 122 arcsec away; cc_flags = DD00, no AllWISE counterpart (n_allwise = 0)
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/sec2_1a.html
+    note: Single-exposure position at MJD 56835.93; W1 = 10.69, W2 = 15.08. Upper-case cc_flags mark a likely spurious artifact detection; many other detections around the same star in the same scans share the flag.
+
+  - id: cal-neowise-halo-54957b199
+    match: [neowise]
+    candidate: {ra: 148.7414195, dec: -18.9815729, source_id: 'neowise_l1b:54957b199-010811'}
+    accept: [artefact]
+    identified_as: Spurious NEOWISE single-exposure detection of a scattered-light halo of HD 85951 (V=4.9), 129 arcsec away; cc_flags = HH00, no AllWISE counterpart (n_allwise = 0)
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/sec2_1a.html
+    note: Single-exposure position at MJD 56993.39; W1 = 13.67, W2 = 10.57. Upper-case cc_flags mark a likely spurious artifact detection; many other detections around the same star in the same scans share the flag.
+
+  - id: cal-neowise-spike-50828a098
+    match: [neowise]
+    candidate: {ra: 13.7974274, dec: 24.5626997, source_id: 'neowise_l1b:50828a098-002599'}
+    accept: [artefact]
+    identified_as: Spurious NEOWISE single-exposure detection of a diffraction spike of HD 5316 (V=6.2), 49 arcsec away; cc_flags = DD00, no AllWISE counterpart (n_allwise = 0)
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/sec2_1a.html
+    note: Single-exposure position at MJD 56857.58; W1 = 9.92, W2 = 9.10. Upper-case cc_flags mark a likely spurious artifact detection; many other detections around the same star in the same scans share the flag.
+
+  - id: cal-neowise-asteroid-89501b138
+    match: [neowise]
+    candidate: {ra: 198.1074295, dec: -4.6586718, source_id: 'neowise_l1b:89501b138-000261'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'Thermal-infrared detection of main-belt asteroid (13236) 1998 HF96 (heliocentric distance 2.69 au): red, single-epoch source with no AllWISE counterpart'
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/kssopal.README.html
+    note: Single-exposure position at MJD 58125.452; W1 = 16.69 (S/N 0.3), W2 = 9.85 (S/N 52). The IRSA table neowiser_p1ba_mch (known solar-system object associations) links this source_id to (13236) 1998 HF96.
+
+  - id: cal-neowise-asteroid-89494a064
+    match: [neowise]
+    candidate: {ra: 198.7218245, dec: -3.4754552, source_id: 'neowise_l1b:89494a064-002180'}
+    accept: [artefact, known-astrophysical]
+    identified_as: 'Thermal-infrared detection of main-belt asteroid (4173) Thicksten (heliocentric distance 2.14 au): red, single-epoch source with no AllWISE counterpart'
+    ref: https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/kssopal.README.html
+    note: Single-exposure position at MJD 58125.189; W1 = 15.79, W2 = 12.93. The IRSA table neowiser_p1ba_mch (known solar-system object associations) links this source_id to (4173) Thicksten.
+
+  - id: cal-lamost-qso-215170
+    match: [lamost]
+    candidate: {ra: 175.15116, dec: 29.585397, source_id: 'lamost_dr9:507215170'}
+    accept: [known-astrophysical]
+    identified_as: 'Quasar at z = 0.903 (US 2782): broad redshifted emission lines at wavelengths no star produces'
+    ref: https://ui.adsabs.harvard.edu/abs/2019ApJS..240....6Y/abstract
+    note: LAMOST DR9 LRS position. LAMOST pipeline class QSO; SIMBAD QSO, in the LAMOST quasar survey (Yao et al. 2019) and SDSS DR16Q.
+
+  - id: cal-lamost-qso-315139
+    match: [lamost]
+    candidate: {ra: 177.05129, dec: 33.506807, source_id: 'lamost_dr9:559315139'}
+    accept: [known-astrophysical]
+    identified_as: 'Quasar at z = 1.15 (SDSS J114812.31+333024.5): broad emission lines at unusual observed wavelengths'
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS+J114812.31%2B333024.5
+    note: LAMOST DR9 LRS position. LAMOST class QSO; SIMBAD QSO.
+
+  - id: cal-lamost-cv-407138
+    match: [lamost]
+    candidate: {ra: 115.15696, dec: 25.685956, source_id: 'lamost_dr9:606407138'}
+    accept: [known-astrophysical]
+    identified_as: 'Cataclysmic variable (GALEX J074037.7+254109): Balmer and He emission lines from an accretion disk'
+    ref: https://ui.adsabs.harvard.edu/abs/2021ApJS..257...65S/abstract
+    note: LAMOST DR9 LRS position. LAMOST subclass CV; in the catalogue of 323 CVs from LAMOST DR6 (Sun et al. 2021).
+
+  - id: cal-lamost-cv-910187
+    match: [lamost]
+    candidate: {ra: 104.03239, dec: 33.601695, source_id: 'lamost_dr9:604910187'}
+    accept: [known-astrophysical]
+    identified_as: 'Cataclysmic variable (LAMOST J065607.77+333606.1): strong emission lines'
+    ref: https://ui.adsabs.harvard.edu/abs/2021ApJS..257...65S/abstract
+    note: LAMOST DR9 LRS position. LAMOST subclass CV; SIMBAD CV*, Sun et al. 2021 LAMOST DR6 CV catalogue.
+
+  - id: cal-sdss-cv-nl-401047
+    match: [sdss, sloan]
+    candidate: {ra: 120.564122, dec: 40.179758, source_id: 'sdss:J080215.39+401047.2'}
+    accept: [known-astrophysical]
+    identified_as: Nova-like cataclysmic variable (KUV 07589+4019), VSX type NL, period 0.1539 d; emission-line spectrum
+    ref: https://ui.adsabs.harvard.edu/abs/2023MNRAS.524.4867I/abstract
+    note: Position J2000 (SIMBAD). SIMBAD CV*; in the SDSS cataclysmic-variable catalogue of Inight et al. 2023 and VSX (oid 132324).
+
+  - id: cal-sdss-qso-531342
+    match: [sdss, sloan]
+    candidate: {ra: 259.274575, dec: 53.228531, source_id: 'sdss:J171705.89+531342.7'}
+    accept: [known-astrophysical]
+    identified_as: 'Quasar at z = 2.72: Lyman-alpha and C IV emission lines redshifted into the optical'
+    ref: https://simbad.cds.unistra.fr/simbad/sim-id?Ident=SDSS+J171705.89%2B531342.7
+    note: Position J2000 (SIMBAD). SIMBAD type QSO with z = 2.72 from SDSS spectroscopy.
+
+  - id: cal-ps1-rrab-941494445
+    match: [pan-starrs, panstarrs, ps1]
+    candidate: {ra: 210.594109, dec: -5.121684, source_id: 'ps1_dr2:101852105941494445'}
+    accept: [known-astrophysical]
+    identified_as: RRab pulsator, VSX period 0.674121 d (PSO J210.5941-05.1217)
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=669826
+    note: PS1 DR2 mean position. In the Sesar et al. 2017 PS1 RR Lyrae catalogue ([SHM2017] J210.59414-05.12167 in SIMBAD, RR*).
+
+  - id: cal-ps1-rrab-882914775
+    match: [pan-starrs, panstarrs, ps1]
+    candidate: {ra: 210.388304, dec: -4.863008, source_id: 'ps1_dr2:102162103882914775'}
+    accept: [known-astrophysical]
+    identified_as: RRab pulsator, VSX period 0.722589 d (PSO J210.3883-04.8630)
+    ref: https://vsx.aavso.org/index.php?view=detail.top&oid=669856
+    note: PS1 DR2 mean position. Sesar et al. 2017 PS1 RR Lyrae catalogue ([SHM2017] J210.38832-04.86299, RR*).
+
+  # Intact cases measured by the pipeline itself (gaia-dr4-grey-dips, pilot shard ep-0102-001-003, 2026-12-07):
+  # grey dips of catalogued eclipsing binaries that the fold test explains. Values are the shard's own output.
+
+  - id: cal-gaia-dr4-pilot-eb-974400
+    match: [gaia dr4, gaia-dr4]
+    candidate: {ra: 60.454232, dec: 27.915774, source_id: 'gaia_dr4:163712647109974400'}
+    measurements: {score: 58.972, epoch: 2017.5, phot_g_mean_mag: 15.1129, bp_rp: 0.925763, depth_g: 0.13624, depth_bp: 0.142355, depth_rp: 0.127471, sigma_bp_rp: 0.011195, t_start_tcb: 2109.52, span_d: 0.073992, n_dip: 2, n_dips: 4, radius_gspphot: 2.0587}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in Gaia DR4 vari_eclipsing_binary; the dip falls at a predicted eclipse phase (fold test)
+    ref: searches/gaia-dr4-grey-dips/out/ep-0102-001-003.csv
+    note: Grey within errors in G, BP and RP; periodic = true in the pipeline output.
+
+  - id: cal-gaia-dr4-pilot-eb-794304
+    match: [gaia dr4, gaia-dr4]
+    candidate: {ra: 61.793346, dec: 27.536978, source_id: 'gaia_dr4:163826480923794304'}
+    measurements: {score: 41.2746, epoch: 2017.5, phot_g_mean_mag: 15.6936, bp_rp: 0.879792, depth_g: 0.090126, depth_bp: 0.09037, depth_rp: 0.087053, sigma_bp_rp: 0.013277, t_start_tcb: 2410.35, span_d: 0.073965, n_dip: 2, n_dips: 2, radius_gspphot: 2.5129}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in Gaia DR4 vari_eclipsing_binary; the dip falls at a predicted eclipse phase (fold test)
+    ref: searches/gaia-dr4-grey-dips/out/ep-0102-001-003.csv
+    note: Grey within errors in G, BP and RP; periodic = true in the pipeline output.
+
+  - id: cal-gaia-dr4-pilot-eb-202880
+    match: [gaia dr4, gaia-dr4]
+    candidate: {ra: 61.67968, dec: 27.817397, source_id: 'gaia_dr4:163897880460202880'}
+    measurements: {score: 25.8891, epoch: 2017.5, phot_g_mean_mag: 15.1044, bp_rp: 1.15012, depth_g: 0.374695, depth_bp: 0.398442, depth_rp: 0.358167, sigma_bp_rp: 0.022296, t_start_tcb: 3360.27, span_d: 19.0013, n_dip: 3, n_dips: 4, radius_gspphot: 3.0387}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in Gaia DR4 vari_eclipsing_binary; the dip falls at a predicted eclipse phase (fold test)
+    ref: searches/gaia-dr4-grey-dips/out/ep-0102-001-003.csv
+    note: Grey within errors in G, BP and RP; periodic = true in the pipeline output.
+
+  - id: cal-gaia-dr4-pilot-eb-360768
+    match: [gaia dr4, gaia-dr4]
+    candidate: {ra: 61.976202, dec: 28.431368, source_id: 'gaia_dr4:163952821681360768'}
+    measurements: {score: 108.852, epoch: 2017.5, phot_g_mean_mag: 14.6326, bp_rp: 1.52239, depth_g: 0.2054, depth_bp: 0.206793, depth_rp: 0.203477, sigma_bp_rp: 0.007236, t_start_tcb: 1837.31, span_d: 0.07403, n_dip: 2, n_dips: 2, radius_gspphot: 1.9346}
+    accept: [known-astrophysical]
+    identified_as: Eclipsing binary in Gaia DR4 vari_eclipsing_binary; the dip falls at a predicted eclipse phase (fold test)
+    ref: searches/gaia-dr4-grey-dips/out/ep-0102-001-003.csv
+    note: Grey within errors in G, BP and RP; periodic = true in the pipeline output.

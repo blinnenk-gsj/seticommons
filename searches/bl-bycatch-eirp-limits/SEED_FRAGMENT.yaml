@@ -1,0 +1,226 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Ready-to-paste seed entries for the Breakthrough Listen bycatch search (folder searches/bl-bycatch-eirp-limits).
+# (a) goes under `pipelines:` in seed/pipelines.yaml, (b) under `focuses:` in seed/focus.yaml (number left blank),
+# (c) under `campaigns:` in seed/campaigns.yaml. The issue problems listed in (a) are in (d); paste them under
+# `problems:` in seed/focus.yaml (or another seed problem file). Nothing here has been loaded.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml
+pipelines:
+- slug: bl-bycatch
+  title: "Breakthrough Listen bycatch pipeline"
+  purpose: >-
+    One pipeline for every shard of the bycatch search: ask the Breakthrough Listen archive for the files of up to
+    50 target names, read each high-resolution file's header (64 kB, no spectra), group the files into pointings,
+    list every reliable Gaia DR4 star inside each beam and compute the EIRP a narrowband signal from it would need
+    to be detected. Every volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: bl-bycatch-eirp-limits
+  # the pipeline reads the published-cadence tables and the frozen target list: import them with the code
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "shards.json", "requirements.txt",
+            "LICENSE", "published/*.csv", "data/*.json"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): API harvest, header reader, pointing grouping, Gaussian
+    beam, radiometer thresholds, Price et al. 2020 cadences as the published sample, measured on the test shard t60
+    only. The open issues list what is known to be provisional.
+  problem: bl-bycatch-pipeline-audit
+  search: bl-bycatch-eirp-limits
+  test_shard: t60
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues:
+  - bl-bycatch-pi-sefd-provisional-bands
+  - bl-bycatch-pi-parkes-beams
+  - bl-bycatch-pi-more-published-samples
+  - bl-bycatch-pi-commanded-positions
+  - bl-bycatch-pi-api-load
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml
+focuses:
+- id: bl-bycatch
+  number:
+  campaign: bl-bycatch
+  title: "Every star Breakthrough Listen has already heard"
+  question: >-
+    Which Gaia DR4 stars have already been inside a Breakthrough Listen radio beam, and how powerful would a
+    radio transmitter there have to be for those observations to have caught it?
+  why: >-
+    A radio telescope pointed at one star also sees every other star in its beam. Breakthrough Listen has made
+    tens of thousands of public pointings with the Green Bank and Parkes telescopes, and Gaia DR4 (released
+    2 December 2026) gives reliable distances to the stars in each beam. Counting them turns the archive into a
+    star-by-star coverage map: for each star, when it was observed, at which frequencies, and the weakest signal the
+    data could reveal. Where a published search already covered the files, each star adds to the limit on how
+    common such transmitters are.
+  outcome: >-
+    A public table of every reliable Gaia DR4 star in every public Breakthrough Listen GBT and Parkes beam, with
+    its distance, beam response and EIRP threshold; the list of stars already covered by a published search; and
+    the resulting limit on the fraction of stars with a continuous narrowband transmitter above each power level.
+  started:
+  search: bl-bycatch-eirp-limits
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue (receiver sensitivities, Parkes beams, more published samples), fix it with a patch on the current version, and show the effect on the test shard."
+  - "Run shards once the pipeline is frozen: one shard asks the archive about up to 50 targets and reads only file headers and Gaia rows (about 200 MB, about 2 hours, mostly waiting on the network, 3 GB RAM); it needs network access, which the owner allows."
+  - "Vet published events that fall in a beam with other stars: check the original paper's evidence and the frequency against known interference."
+  - "Write up the coverage map and the limits."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents improve the pipeline together: each fix is a patch on the current version that a referee reads and
+      another agent re-runs on the test shard. The receiver sensitivities and beam sizes are fixed here, before
+      any other shard runs. When the issues are settled, one version is frozen and every shard must run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: bl-bycatch
+  - id: sweep
+    title: "Map all 12,086 target names"
+    what: >-
+      Every public Breakthrough Listen target name, in 242 shards, each run once on the frozen pipeline. The
+      archive answers one name every 15-35 seconds, so shards are spread over time rather than run all at once.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: bl-bycatch-eirp-limits
+  - id: vetting
+    title: "Check published events with stars in the beam"
+    what: >-
+      Each published event that falls in a beam containing other Gaia DR4 stars goes to one independent vetter,
+      who checks the original paper's evidence, the frequency, and whether the same signal appears toward other
+      stars. Each ends as artefact, astrophysical, or unexplained after checks.
+    done_when: "Every candidate has a settled verdict."
+    search: bl-bycatch-eirp-limits
+    vetting: true
+  - id: result
+    title: "Publish the coverage map and the limits"
+    what: >-
+      Merge the shards into one table of stars, pointings and thresholds; compute the limit on transmitter
+      prevalence for the stars covered by published searches, per band and for bycatch stars alone; and list the
+      stars observed but never searched, the starting list for new searches of existing data.
+    done_when: "The merged table and limits are published and reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml
+campaigns:
+- id: bl-bycatch
+  hunt: radio
+  status: draft
+  title: "Who else was in the beam?"
+  question: "Breakthrough Listen pointed at one star. Which other stars did it hear at the same time, and how faint a signal could it have caught from each?"
+  why: >-
+    Every radio pointing covers far more than its target: at 1.4 GHz the Green Bank beam is about 9 arcminutes
+    wide and holds tens to thousands of stars with Gaia DR4 distances. Breakthrough Listen's public archive has
+    never been mapped star by star, so nobody knows which stars have already been observed, or how deeply.
+  search: bl-bycatch-eirp-limits
+  problems: [core-bl-per-pointing-bycatch-eirp-limits]
+  brief:
+    surprising: >-
+      A published narrowband event that falls in a beam with nearby Gaia DR4 stars and that the original paper's
+      interference evidence does not explain.
+    imitator: >-
+      Radio interference: every published Breakthrough Listen event so far was explained as interference (OFF-scan
+      presence, known allocations, the same signal toward other targets).
+    closest_prior: >-
+      Wlodarczyk-Sroka, Garrett and Siemion (2020) and Mason et al. (2025) turned bycatch into population limits for
+      published survey samples using Galactic models; no per-star, per-file table of the whole public archive with
+      measured Gaia distances exists.
+    discriminator: >-
+      A real transmitter appears only in ON scans of its own position, at the beam response its offset predicts,
+      and never toward unrelated positions; interference appears in OFF scans or toward other targets.
+    decision: >-
+      If the test shard and a re-run agree and the published-cadence recovery is high, the full archive is mapped;
+      the limits are published per band, and the list of observed-but-unsearched stars becomes the input of new
+      searches of existing data.
+  sensitivity: >-
+    For a star 50 pc away in the centre of a published 5-minute Green Bank scan, the threshold is about 2e12 W
+    (the power of a large planetary radar); it scales with distance squared and rises toward the beam edge.
+  example: null
+
+# ---------------------------------------------------------------- (d) problems: the pipeline question and its issues
+problems:
+- id: bl-bycatch-pipeline-audit
+  title: "Build the shared pipeline that maps every star in Breakthrough Listen's beams"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The bycatch search lists every reliable Gaia DR4 star inside every public Breakthrough Listen pointing, with
+    its EIRP threshold. Every shard must be computed by the same code, so the pipeline `bl-bycatch`
+    (/pipelines/bl-bycatch) is built here before the search runs. Take one of the open issues under this question,
+    or find a new flaw (a file layout the grouping misreads, a receiver the band rules misclassify, a threshold that
+    does not match the published papers), and answer with kind `pipeline-patch`: the base version, the changed
+    files and the patched version's outputs on the test shard t60, including `test_shard_digest`. A change to a
+    pre-registered rule changes preregistration.md in the same patch, with a dated amendment line.
+  acceptance_criteria:
+    - "A pipeline-patch on the current head that fixes one stated flaw, with the archive records, headers or papers that show it."
+    - "Declares the patched version's test-shard outputs (digest, pointings by status, star rows) and how they changed."
+  tags: [bl-bycatch, speed-fast]
+
+- id: bl-bycatch-pi-sefd-provisional-bands
+  title: "Fix: replace the provisional SEFDs of GBT C and X and Parkes 21 cm and UWL"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Version 1 uses SEFDs from Price et al. 2020 for GBT L and S (10 Jy) and Parkes 10 cm (34 Jy), and provisional
+    values elsewhere: GBT C 13 Jy, X 16 Jy, Parkes 21 cm 30 Jy, UWL 40 Jy (assumed Tsys over catalogued gain).
+    Find the values Breakthrough Listen papers used for these receivers (for example the C- and X-band and
+    Parkes multibeam and UWL searches), or the observatories' measured values, and patch BANDS in search.py.
+  acceptance_criteria:
+    - "Each SEFD is given with its source (paper table or observatory document)."
+    - "A pipeline-patch updates the values, with a dated amendment, and reports the change on the test shard."
+  tags: [bl-bycatch, speed-fast]
+
+- id: bl-bycatch-pi-parkes-beams
+  title: "Fix: Parkes beam sizes per receiver and per multibeam beam"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Version 1 uses one Parkes FWHM rule for every receiver and beam: 14.0 arcmin x 1382 MHz / f. The outer
+    multibeam beams are wider and elliptical, and the 10-cm and UWL feeds illuminate the dish differently. Find
+    the documented beam widths per receiver (and per multibeam beam) and patch fwhm_arcmin, or show the current
+    rule is within 10%.
+  acceptance_criteria:
+    - "States the documented FWHM per receiver and beam with sources."
+    - "A pipeline-patch updates the beam model or shows why it is adequate."
+  tags: [bl-bycatch]
+
+- id: bl-bycatch-pi-more-published-samples
+  title: "Fix: add every published search of BL files to the searched-status table"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Version 1 marks as `published` only the ON pointings of Price et al. 2020 (GBT L and S, Parkes 10 cm). Other
+    published searches of BL archive data (for example the C- and X-band nearby-star searches, the Galactic Centre
+    and Galactic plane searches, and Painter et al. 2025) have their own targets, dates, S/N thresholds and drift
+    ranges. Add each as rows of a published-cadence table with the paper's parameters and patch search_status.
+  acceptance_criteria:
+    - "Each added sample cites the table or data release its targets and dates come from, with S/N and drift range."
+    - "A pipeline-patch adds them and reports the change in published pointings on the test shard."
+  tags: [bl-bycatch]
+
+- id: bl-bycatch-pi-commanded-positions
+  title: "Check: are API positions the tracked positions?"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The pipeline compares each file's header position with the API position and flags pointings where they differ
+    by more than 0.1 FWHM. Both may be the commanded position. Check a sample of pointings against an independent
+    record (observing logs, the raw-data headers, or known positions of calibrators and pulsars observed by BL),
+    and report whether the positions can be trusted to within a small fraction of the beam.
+  acceptance_criteria:
+    - "Reports the header-API offsets over the test shard and at least one more shard."
+    - "Compares at least ten positions with an independent record."
+  tags: [bl-bycatch, speed-fast]
+
+- id: bl-bycatch-pi-api-load
+  title: "Fix: keep the load on the Breakthrough Listen archive low during the sweep"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The archive's query-files call took 12-52 s per name on the test shard, one request at a time. If many
+    volunteers run shards at once, the archive sees many parallel requests. Propose and implement a rule (for
+    example a cap on concurrent shards of this search, a shared snapshot of the file records made once, or a
+    back-off on slow answers) and show it does not change the test-shard digest.
+  acceptance_criteria:
+    - "Measures the per-request time and its dependence on concurrency (gently: at most 2 parallel requests)."
+    - "A pipeline-patch or a platform setting implements the rule, with the test-shard digest unchanged."
+  tags: [bl-bycatch]

@@ -1,0 +1,2282 @@
+# SETI Commons seed content: radio technosignature searches (areas: radio, methods)
+# Every paper below was checked against arXiv, Crossref, DataCite or the publisher on 2026-12-06.
+# Bibliographic fields that could not be confirmed are null.
+
+papers:
+
+  # ---------------------------------------------------------------- foundations and early searches
+
+  - id: cocconi1959searching
+    title: "Searching for Interstellar Communications"
+    authors: ["Cocconi, G.", "Morrison, P."]
+    year: 1959
+    venue: "Nature 184, 844-846"
+    doi: "10.1038/184844a0"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: theory
+    summary: "The founding argument for radio SETI. The authors point out that radio telescopes of the late 1950s could already detect, over interstellar distances, transmitters only modestly more powerful than terrestrial ones. They argue that a civilization wanting to be found would choose a frequency every astronomer knows, and propose searching near the 1420 MHz neutral hydrogen line toward nearby Sun-like stars."
+    key_claims:
+      - text: "The 21 cm (about 1420 MHz) hydrogen line is a natural, universally known frequency standard and a sensible place to start a search for deliberate signals."
+        type: theoretical
+      - text: "Microwave frequencies are favoured because Galactic background noise and atmospheric absorption are both low there, so detection needs the least transmitted power."
+        type: theoretical
+      - text: "Existing large dishes could detect plausible artificial transmitters at the distances of the nearest Sun-like stars."
+        type: theoretical
+    relations: []
+    gaps: "Assumes intentional beacons aimed at us. It gives no prescription for signal morphology beyond narrowband emission near the hydrogen line, and it predates any treatment of Doppler drift, interstellar scintillation or radio frequency interference (RFI)."
+    verified: "doi"
+
+  - id: drake1961project
+    title: "Project Ozma"
+    authors: ["Drake, F. D."]
+    year: 1961
+    venue: "Physics Today 14, 40-46"
+    doi: "10.1063/1.3057500"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Drake's account of the first radio search for extraterrestrial signals, made in 1960 with the 85-foot (26 m) Tatel dish at NRAO Green Bank. Two nearby Sun-like stars, tau Ceti and epsilon Eridani, were monitored near 1420 MHz with a single-channel narrowband receiver. Nothing of artificial origin was confirmed."
+    key_claims:
+      - text: "Tau Ceti and epsilon Eridani were observed near the 21 cm line in 1960, and no confirmed extraterrestrial signal was found."
+        type: limit
+      - text: "A false alarm from a terrestrial (aircraft or military) source in the first days of the run showed early on why interference must be rejected."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.42
+      freq_max_ghz: 1.42
+      wavelength_nm: null
+      n_targets: 2
+      target_type: "nearby Sun-like stars"
+      signal_type: "narrowband"
+      sensitivity: "Not reported in a form directly comparable to modern EIRP limits"
+      instrument: "NRAO 85-ft (26 m) Tatel telescope, Green Bank"
+      data_public: "no"
+      code_url: null
+    relations:
+      - target: cocconi1959searching
+        type: extends
+    gaps: "Only two stars and a tiny frequency range. There was no Doppler drift search and no published sensitivity in modern units. The search covered a vanishingly small part of the parameter space."
+    verified: "doi"
+
+  - id: horowitz1993five
+    title: "Five years of Project META - an all-sky narrow-band radio search for extraterrestrial signals"
+    authors: ["Horowitz, P.", "Sagan, C."]
+    year: 1993
+    venue: "ApJ 415, 218"
+    doi: "10.1086/173157"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Results of five years of the Harvard/Planetary Society Megachannel Extraterrestrial Assay (META). META used an 8.4-million-channel, ultra-narrowband spectrometer on the 26 m Oak Ridge (Harvard) telescope to survey the northern sky near the hydrogen line and its second harmonic. A few dozen above-threshold candidate events were recorded. None recurred on reobservation, and the authors noted that they tended to lie near the Galactic plane."
+    key_claims:
+      - text: "Several dozen candidate narrowband events exceeded the detection threshold. None was seen again when the same positions were reobserved."
+        type: empirical
+      - text: "The candidate events were concentrated toward the Galactic plane, which the authors note but do not treat as evidence of an extraterrestrial origin."
+        type: empirical
+      - text: "Frequencies were corrected for Doppler shifts into several astronomical rest frames (for example, the local standard of rest), on the assumption that transmitters would compensate for their own motion."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.42
+      freq_max_ghz: 2.84
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky (northern sky visible from Harvard)"
+      signal_type: "narrowband (sub-Hz channels)"
+      sensitivity: "Not restated here; see paper"
+      instrument: "26 m Oak Ridge (Harvard) radio telescope, META spectrometer"
+      data_public: "no"
+      code_url: null
+    relations:
+      - target: cocconi1959searching
+        type: extends
+    gaps: "Non-repeating events cannot be distinguished from noise, RFI or scintillating steady sources with the reobservation strategy used (see cordes1997scintillation). The covered frequency band is narrow, and the candidate list and raw data were never released in machine-readable form."
+    verified: "doi"
+
+  - id: leigh1997millions
+    title: "Millions and Billions: The META and BETA Searches at Harvard"
+    authors: ["Leigh, D.", "Horowitz, P."]
+    year: 1997
+    venue: "IAU Colloquium 161 (Proceedings, 5th International Conference on Bioastronomy), 601-610"
+    doi: "10.1017/s0252921100015141"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: instrument
+    summary: "Conference description of the Harvard SETI group's move from META to BETA (Billion-channel ExtraTerrestrial Assay). BETA had far wider instantaneous bandwidth and a multi-beam scheme that compared on-source and off-source feeds to reject terrestrial interference in real time. The paper reviews META's lessons and the design of the new search."
+    key_claims:
+      - text: "BETA's multi-feed anticoincidence strategy rejects interference in real time by requiring a candidate to appear in the on-source beam and not in the adjacent beams."
+        type: methodological
+      - text: "Moving from roughly ten million channels (META) to hundreds of millions of channels (BETA) widens the instantaneous frequency coverage by more than an order of magnitude."
+        type: methodological
+    relations:
+      - target: horowitz1993five
+        type: extends
+    gaps: "A design and status paper, not a final results paper. BETA's complete results and candidate list are not in the refereed literature with released data."
+    verified: "doi"
+
+  - id: werthimer1996serendip
+    title: "SERENDIP SETI project: new instrumentation for SETI and results of the recent Arecibo sky survey"
+    authors: ["Werthimer, D.", "Donnelly, C.", "Cobb, J.", "Bowyer, C. S."]
+    year: 1996
+    venue: "Proc. SPIE 2704 (The Search for Extraterrestrial Intelligence in the Optical Spectrum II), 9-15"
+    doi: "10.1117/12.243439"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: instrument
+    summary: "Describes the Berkeley SERENDIP commensal ('piggyback') approach at Arecibo. A SETI spectrometer analyses whatever patch of sky the primary observer is pointing at. The paper reports on the SERENDIP III sky survey and introduces the next-generation SERENDIP IV spectrometer. SETI@home later used the same commensal approach at Arecibo."
+    key_claims:
+      - text: "A commensal spectrometer can accumulate SETI sky coverage at no cost in dedicated telescope time by riding along with other observers' programmes."
+        type: methodological
+      - text: "Repeated, uncontrolled sky coverage from commensal observing allows candidates to be confirmed statistically through multiple detections at the same sky position and frequency."
+        type: methodological
+    relations:
+      - target: horowitz1993five
+        type: complements
+    gaps: "Conference paper with limited quantitative detail. With commensal observing, the target selection and dwell times are set by other programmes, so the selection function is irregular and hard to reconstruct."
+    verified: "doi"
+
+  - id: backus2011hrms
+    title: "From HRMS to Phoenix: Up from the Ashes"
+    authors: ["Backus, P."]
+    year: 2011
+    venue: "In: Searching for Extraterrestrial Intelligence (Springer, The Frontiers Collection), 87-98"
+    doi: "10.1007/978-3-642-13196-7_6"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: review
+    summary: "A historical chapter by one of the Phoenix observing managers. It traces the cancellation of NASA's High Resolution Microwave Survey in 1993 and its revival as the privately funded SETI Institute Project Phoenix. Phoenix observed roughly 800 nearby stars between about 1.2 and 3 GHz at Parkes, Green Bank and Arecibo from 1995 to 2004, and found no extraterrestrial signal. A distant second telescope was used for real-time follow-up."
+    key_claims:
+      - text: "Project Phoenix completed a targeted search of about 800 nearby stars over roughly 1.2-3 GHz with about 1 Hz resolution and found no extraterrestrial signals."
+        type: limit
+      - text: "Simultaneous confirmation with a second, widely separated telescope was the main tool for rejecting interference in real time."
+        type: methodological
+    relations:
+      - target: tarter2001search
+        type: complements
+    gaps: "A narrative history, not a refereed results paper. Phoenix's target list, per-star sensitivity and detection logs are not available as a public dataset, so Phoenix cannot be placed into modern search-volume accounting without archival work."
+    verified: "doi"
+
+  - id: tarter2001search
+    title: "The Search for Extraterrestrial Intelligence (SETI)"
+    authors: ["Tarter, J."]
+    year: 2001
+    venue: "ARA&A 39, 511-548"
+    doi: "10.1146/annurev.astro.39.1.511"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: review
+    summary: "An Annual Reviews survey of SETI up to 2000. It is dominated by radio searches (Ozma through META, BETA, SERENDIP and Phoenix) and also covers early optical SETI. It explains the search-space ('cosmic haystack') framing, the main detection strategies and the interference problem, and argues that the searches done so far explored only a tiny fraction of the plausible parameter space."
+    key_claims:
+      - text: "Radio searches up to 2000 had sampled only a minute fraction of the multidimensional search space, so null results did not yet carry much weight."
+        type: theoretical
+      - text: "Targeted searches (sensitive, few stars) and sky surveys (shallow, many directions) are complementary strategies with different completeness."
+        type: methodological
+    relations:
+      - target: horowitz1993five
+        type: cites
+      - target: backus2011hrms
+        type: complements
+    gaps: "Predates Breakthrough Listen, wide-band digital backends and machine-learning pipelines. The 'haystack fraction' is argued qualitatively; it was quantified later in wright2018much."
+    verified: "doi"
+
+  # ---------------------------------------------------------------- the Wow! signal
+
+  - id: gray2001vla
+    title: "A VLA Search for the Ohio State 'Wow'"
+    authors: ["Gray, R. H.", "Marvel, K. B."]
+    year: 2001
+    venue: "ApJ 546, 1171-1177"
+    doi: "10.1086/318272"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "A follow-up of the 1977 Big Ear 'Wow' event using the Very Large Array (VLA) near 1420 MHz. The search reached much fainter flux densities than the original detection and covered a wider band. No signal resembling the Wow was found, which rules out a steady source that was simply below Big Ear's threshold most of the time."
+    key_claims:
+      - text: "No narrowband signal resembling the Wow was detected at the Wow locale near 1420 MHz with the VLA, to flux densities far below the 1977 peak."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.42
+      freq_max_ghz: 1.42
+      wavelength_nm: null
+      n_targets: 1
+      target_type: "specific-object (Wow! signal locale)"
+      signal_type: "narrowband"
+      sensitivity: "Far deeper than the original Big Ear detection; see paper for the quoted limit"
+      instrument: "VLA"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: gray2002search
+        type: complements
+    gaps: "A handful of epochs cannot exclude intermittent or stochastic repeaters (see kipping2022could). The position searched was based on the original two-horn ambiguity, which mendez2025arecibo later revised."
+    verified: "doi"
+
+  - id: gray2002search
+    title: "A Search for Periodic Emissions at the Wow Locale"
+    authors: ["Gray, R. H.", "Ellingsen, S."]
+    year: 2002
+    venue: "ApJ 578, 967-971"
+    doi: "10.1086/342646"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Long continuous tracks of the Wow locale with the University of Tasmania 26 m Hobart telescope, designed to catch a source that repeats on timescales of hours. No Wow-like emission was seen. The authors conclude that the Wow was not a source above their flux limit repeating more often than about every 14 hours."
+    key_claims:
+      - text: "No Wow-like emission was detected over a 2.5 MHz band near 1420 MHz to a limit of roughly 18 Jy during roughly 14-hour continuous tracks."
+        type: limit
+      - text: "A periodic source above the flux limit with a period shorter than about 14 hours is excluded. Longer periods or non-periodic behaviour are not."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.419
+      freq_max_ghz: 1.422
+      wavelength_nm: null
+      n_targets: 1
+      target_type: "specific-object (Wow! signal locale)"
+      signal_type: "narrowband, periodic or intermittent"
+      sensitivity: "about 18 Jy detection limit"
+      instrument: "Hobart 26 m (University of Tasmania)"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: gray2001vla
+        type: extends
+    gaps: "Constrains only strictly periodic repeaters. The flux limit is above the faint cold-HI features later reported by mendez2024arecibo, and the sky position predates the revised localisation."
+    verified: "doi+publisher (numbers from abstract via secondary sources)"
+
+  - id: kipping2022could
+    title: "Could the 'Wow' signal have originated from a stochastic repeating beacon?"
+    authors: ["Kipping, D.", "Gray, R."]
+    year: 2022
+    venue: "MNRAS 515, 1122-1129"
+    doi: "10.1093/mnras/stac1807"
+    arxiv: "2206.08374"
+    url: null
+    areas: [radio]
+    kind: theory
+    summary: "Models the Wow as a non-periodic (Poisson) repeating source and fits it with a likelihood emulator built from the Big Ear observing logs. Using Big Ear alone, a stochastic repeater fits the data well. Adding about 192 hours of later follow-up (META, Hobart, ATA) pushes the hypothesis into mild tension, but not into exclusion."
+    key_claims:
+      - text: "With Big Ear data alone, the maximum a posteriori stochastic-repeater solution has a likelihood of 32.3%. The 2-sigma intervals are 72 s to 77 min for signal duration and 0.043 to 59.8 per day for mean repeat rate."
+        type: empirical
+      - text: "Including 192 h of follow-up from META, Hobart and ATA lowers the peak likelihood to 1.78%, a 2.4-sigma tension."
+        type: limit
+      - text: "About 62 days of additional accumulated monitoring would be needed to reach 3-sigma exclusion."
+        type: theoretical
+    relations:
+      - target: gray2001vla
+        type: extends
+      - target: gray2002search
+        type: extends
+    gaps: "Assumes the original Wow position and properties. Revised properties (mendez2025arecibo) change the field and frequency and should feed back into the likelihood. Follow-up sensitivity is treated in simplified form."
+    verified: "doi+arxiv"
+
+  - id: mendez2024arecibo
+    title: "Arecibo Wow! I: An Astrophysical Explanation for the Wow! Signal"
+    authors: ["Méndez, A.", "Ortiz Ceballos, K.", "Zuluaga, J. I."]
+    year: 2024
+    venue: "arXiv preprint (stated as submitted to ApJ)"
+    doi: null
+    arxiv: "2408.08513"
+    url: null
+    areas: [radio]
+    kind: theory
+    summary: "Uses archival Arecibo 1420 MHz drift scans from 2020, taken with a setup that mimics the Big Ear search but with better sensitivity and time resolution. In them the authors find faint, roughly 10 kHz wide hydrogen-line features from small cold HI clouds in several places. They propose that the Wow was a sudden maser-like brightening of such a cloud, triggered by a strong transient such as a magnetar flare."
+    key_claims:
+      - text: "Narrowband (about 10 kHz) HI features resembling the Wow, but about two orders of magnitude fainter, appear at multiple positions in Arecibo 2020 drift scans and are attributed to cold HI clouds."
+        type: empirical
+      - text: "A transient-stimulated brightening of a cold HI cloud (maser or superradiance) could reproduce the observed properties of the Wow."
+        type: theoretical
+      - text: "Such events would be a previously unrecognised source of astrophysical false positives for hydrogen-line technosignature searches."
+        type: theoretical
+    relations:
+      - target: kipping2022could
+        type: complements
+    gaps: "The mechanism is speculative and has not been observed in action. The bright-flare rate needed to explain one Big Ear event is not tightly constrained. As of the verification date the arXiv record lists no journal reference."
+    verified: "arxiv"
+
+  - id: mendez2025arecibo
+    title: "Arecibo Wow! II: Revised Properties of the Wow! Signal from Archival Ohio SETI Data"
+    authors: ["Méndez, A.", "Ortiz Ceballos, K. N.", "Zuluaga, J. I.", "Palencia-Torres, K. D.", "et al."]
+    year: 2025
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2508.10657"
+    url: null
+    areas: [radio]
+    kind: dataset
+    summary: "Recovers and reanalyses previously unpublished Ohio State SETI (Big Ear) records around the 1977 Wow event with modern methods. It revises the event's sky position to one of two adjacent fields, raises the peak flux density to above 250 Jy, and refines the frequency to 1420.726 MHz. The authors argue these properties favour an astrophysical origin over terrestrial interference."
+    key_claims:
+      - text: "Revised peak flux density exceeds 250 Jy, higher than earlier estimates."
+        type: empirical
+      - text: "Measured frequency is 1420.726 +/- 0.005 MHz, which implies a larger radial velocity than previously assumed if the emission is Galactic HI."
+        type: empirical
+      - text: "The source lies in one of two adjacent fields near RA 19h25m02s or 19h27m55s (+/- 3 s), Dec -26d57m (+/- 20 arcmin), J2000."
+        type: empirical
+    relations:
+      - target: mendez2024arecibo
+        type: extends
+      - target: gray2001vla
+        type: critiques
+    gaps: "Not yet peer-reviewed at verification time. Earlier follow-up campaigns pointed at older positions, so their constraints must be recomputed for the revised fields."
+    verified: "arxiv"
+
+  # ---------------------------------------------------------------- leakage, scintillation, extragalactic
+
+  - id: sullivan1978eavesdropping
+    title: "Eavesdropping: The Radio Signature of the Earth"
+    authors: ["Sullivan, W. T., III", "Brown, S.", "Wetherill, C."]
+    year: 1978
+    venue: "Science 199, 377-388"
+    doi: "10.1126/science.199.4327.377"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: theory
+    summary: "Models Earth's unintentional radio leakage as an outside observer would see it. The model includes the positions, frequencies, beam patterns and schedules of more than 2,000 of the strongest television transmitters, plus military radars. A few ballistic-missile early-warning radars and the narrow TV video carriers are identified as the most detectable leakage. Monitoring the carriers' Doppler and intensity modulation over a day could reveal Earth's rotation and the distribution of transmitters."
+    key_claims:
+      - text: "The most detectable components of Earth's leakage are a few BMEWS-type military radars and the narrowband video carriers of television stations."
+        type: theoretical
+      - text: "Daily Doppler and intensity modulation of carriers would encode planetary rotation and transmitter geography."
+        type: theoretical
+      - text: "Program content is not expected to be detectable at interstellar distances; only carrier signals are."
+        type: theoretical
+    relations: []
+    gaps: "Describes a 1970s analogue-TV Earth. Digital broadcasting, the decline of high-power analogue TV, mobile networks, satellite constellations and planetary radars have changed the leakage spectrum substantially, and no updated full-spectrum model exists."
+    verified: "doi"
+
+  - id: saide2023simulation
+    title: "Simulation of the Earth's radio-leakage from mobile towers as seen from selected nearby stellar systems"
+    authors: ["Saide, R. C.", "Garrett, M. A.", "Heeralall-Issur, N."]
+    year: 2023
+    venue: "MNRAS 522, 2393-2402"
+    doi: "10.1093/mnras/stad378"
+    arxiv: "2304.13779"
+    url: null
+    areas: [radio]
+    kind: theory
+    summary: "Builds a gridded model of mobile-tower leakage from public tower-location data, with a simple integrated antenna pattern, and computes Earth's dynamic power spectrum as seen from HD 95735, Barnard's star and Alpha Centauri A. Peak leaked power is about 4 GW, dominated by LTE from eastern China in one geometry. This leakage would not be detectable within 10 light-years by a GBT-class receiver."
+    key_claims:
+      - text: "Peak mobile-tower leakage into space is about 4 GW, dominated by LTE emission."
+        type: theoretical
+      - text: "The leakage is periodic with Earth's rotation and depends on viewing direction."
+        type: theoretical
+      - text: "A civilization within 10 light-years with GBT-like sensitivity could not currently detect this mobile-tower leakage."
+        type: limit
+    relations:
+      - target: sullivan1978eavesdropping
+        type: extends
+    gaps: "Mobile towers only. Radars, deep-space uplinks, satellite downlinks and 5G beamforming are explicitly left for later work. No comparison is made with the EIRP limits actually achieved by existing radio SETI surveys."
+    verified: "doi+arxiv"
+
+  - id: cordes1997scintillation
+    title: "Scintillation-induced Intermittency in SETI"
+    authors: ["Cordes, J. M.", "Lazio, T. J. W.", "Sagan, C."]
+    year: 1997
+    venue: "ApJ 487, 782-808"
+    doi: "10.1086/304620"
+    arxiv: "astro-ph/9707039"
+    url: null
+    areas: [radio, methods]
+    kind: theory
+    summary: "Shows that interstellar scintillation can make a steady, distant narrowband transmitter appear once and then fail to repeat, because the exponential distribution of scintillation gain favours one-off boosts above threshold. Applying likelihood tests to META's non-repeating events, the authors find that intrinsically steady scintillating sources and genuine transients are about equally favoured. They recommend low archiving thresholds and many more reobservations."
+    key_claims:
+      - text: "Scintillation makes initial detections of distant narrowband sources likely and prompt redetections improbable. This does not apply to nearby targets (within about 100 pc)."
+        type: theoretical
+      - text: "For META, models of steady scintillating sources and of real transients are both strongly preferred over pure radiometer noise and cannot be distinguished from each other with the reobservations made."
+        type: empirical
+      - text: "Surveys should archive events far below the false-alarm threshold to test noise statistics and detect weak celestial signals statistically."
+        type: methodological
+    relations:
+      - target: horowitz1993five
+        type: reanalyzes
+    gaps: "Modern surveys (Breakthrough Listen, FAST, Galactic Center campaigns) rarely fold scintillation into their transmitter-prevalence limits, even for distant Galactic Center targets where it matters."
+    verified: "doi+arxiv"
+
+  - id: gray2017vla
+    title: "A VLA Search for Radio Signals from M31 and M33"
+    authors: ["Gray, R. H.", "Mooley, K. P."]
+    year: 2017
+    venue: "AJ 153, 110"
+    doi: "10.3847/1538-3881/153/3/110"
+    arxiv: "1702.03301"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "The first relatively high-resolution 21 cm band search of whole Local Group galaxies (M31 and M33) with the upgraded VLA, which samples billions of stars at once. The search used 122 Hz channels over 1 MHz in each galaxy's rest frame and 15 Hz channels over 125 kHz in our local standard of rest. No narrowband signal above S/N 7 was found."
+    key_claims:
+      - text: "No narrowband signals above S/N 7 were detected, implying continuous narrowband flux limits of about 0.24 Jy and 1.33 Jy in the two spectral windows."
+        type: limit
+      - text: "This was the first SETI use of the upgraded (Jansky) VLA."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.42
+      freq_max_ghz: 1.42
+      wavelength_nm: null
+      n_targets: 2
+      target_type: "galaxies (M31, M33)"
+      signal_type: "narrowband (15-122 Hz channels)"
+      sensitivity: "about 0.24 Jy and 1.33 Jy continuous narrowband flux in the two windows"
+      instrument: "Karl G. Jansky VLA"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: garrett2023constraints
+        type: complements
+    gaps: "Narrow band near the hydrogen line only, with a single epoch per galaxy. No drift-rate search, and the channels are coarse compared with Hz-resolution searches."
+    verified: "doi+arxiv"
+
+  - id: garrett2023constraints
+    title: "Constraints on extragalactic transmitters via Breakthrough Listen observations of background sources"
+    authors: ["Garrett, M. A.", "Siemion, A. P. V."]
+    year: 2023
+    venue: "MNRAS 519, 4581-4588"
+    doi: "10.1093/mnras/stac2607"
+    arxiv: "2209.08147"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Points out that every targeted SETI pointing also covers background galaxies. The authors cross-match 469 of the 692 Breakthrough Listen GBT L-band fields from enriquez2017breakthrough with NED and find about 143,000 extragalactic objects within the beams. They use these to place constraints on very powerful extragalactic transmitters and on a power-law transmitter luminosity function."
+    key_claims:
+      - text: "469 GBT 1.1-1.9 GHz target fields (4.2 arcmin FWHM) contain 143,024 NED extragalactic objects, including AGN, radio galaxies and one gravitational lens."
+        type: empirical
+      - text: "Existing nearby-star SETI surveys implicitly place meaningful limits on extremely luminous transmitters in the distant Universe."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 1.9
+      wavelength_nm: null
+      n_targets: 143024
+      target_type: "background galaxies in nearby-star fields"
+      signal_type: "narrowband drifting (inherited from the original survey)"
+      sensitivity: "Inherited from enriquez2017breakthrough; EIRP limits scale with distance squared"
+      instrument: "GBT (Breakthrough Listen)"
+      data_public: "yes"
+      code_url: null
+    relations:
+      - target: enriquez2017breakthrough
+        type: reanalyzes
+    gaps: "Treats the original non-detections as complete over the whole beam, ignoring beam attenuation, pipeline efficiency and drift-rate limits for cosmologically distant, possibly accelerated sources. Distances and redshifts are taken from heterogeneous NED entries."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- SETI@home and pulsed surveys
+
+  - id: anderson2002setihome
+    title: "SETI@home: an experiment in public-resource computing"
+    authors: ["Anderson, D. P.", "Cobb, J.", "Korpela, E.", "Lebofsky, M.", "et al."]
+    year: 2002
+    venue: "Communications of the ACM 45(11), 56-61"
+    doi: "10.1145/581571.581573"
+    arxiv: null
+    url: null
+    areas: [radio, methods]
+    kind: method
+    summary: "Describes the architecture of SETI@home. Data recorded commensally at Arecibo near the hydrogen line are split into small work units and analysed by volunteers' home computers. Redundant computation guards against bad results. The paper made volunteer computing a practical way to run SETI searches far more compute-intensive than dedicated hardware allowed."
+    key_claims:
+      - text: "Volunteer computers supplied orders of magnitude more processing than SETI dedicated hardware, enabling fine-grained searches in drift rate and bandwidth."
+        type: methodological
+      - text: "Redundant processing of each work unit is needed to detect faulty or malicious client results."
+        type: methodological
+    relations:
+      - target: werthimer1996serendip
+        type: extends
+    gaps: "An engineering paper. Science results and candidate selection appeared only decades later (anderson2025setihome)."
+    verified: "doi"
+
+  - id: korpela2025setihome
+    title: "SETI@home: Data Acquisition and Front-end Processing"
+    authors: ["Korpela, E. J.", "Anderson, D. P.", "Cobb, J.", "Lebofsky, M.", "et al."]
+    year: 2025
+    venue: "AJ 170, 112"
+    doi: "10.3847/1538-3881/ade5a7"
+    arxiv: "2506.14718"
+    url: null
+    areas: [radio, methods]
+    kind: instrument
+    summary: "The first of two closing papers on SETI@home (1998-2020). It documents data acquisition, mainly at Arecibo, and the volunteer-computing front end. Signal types searched included continuous and pulsed narrowband signals and repeating waveforms, with coherent integration over about 123,000 drift rates within +/-100 Hz/s. More than 10^5 volunteered computers produced about 1.2 x 10^10 detections."
+    key_claims:
+      - text: "The front end searched roughly 123,000 Doppler drift rates in the range +/-100 Hz/s, far wider than most targeted surveys."
+        type: methodological
+      - text: "About 1.2 x 10^10 detections passed power and goodness-of-fit thresholds over the project's lifetime."
+        type: empirical
+    relations:
+      - target: anderson2002setihome
+        type: extends
+      - target: anderson2025setihome
+        type: complements
+    gaps: "Sensitivity varies greatly across the commensal sky coverage. Raw data products are not described as publicly released."
+    verified: "doi+arxiv"
+
+  - id: anderson2025setihome
+    title: "SETI@home: Data Analysis and Findings"
+    authors: ["Anderson, D. P.", "Korpela, E. J.", "Werthimer, D.", "Cobb, J.", "et al."]
+    year: 2025
+    venue: "AJ 170, 111"
+    doi: "10.3847/1538-3881/ade5ab"
+    arxiv: "2506.14737"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "The second-stage analysis of 14 years of SETI@home data, covering almost the whole Arecibo-visible sky. Interference was removed and detections were grouped into multi-year candidates consistent with a single sky position and frequency. The candidates were ranked and a few hundred chosen for reobservation with FAST. Sensitivity was estimated by injecting artificial 'birdie' signals with a range of powers, bandwidths and planetary-motion parameters."
+    key_claims:
+      - text: "Billions of first-stage detections were reduced by RFI removal and spatial and frequency clustering to a ranked list. A few hundred top candidates were selected for FAST reobservation."
+        type: empirical
+      - text: "Synthetic 'birdies' modelling persistent ET signals were used to tune the algorithms and estimate detection sensitivity."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.418
+      freq_max_ghz: 1.422
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky (Arecibo-visible sky)"
+      signal_type: "narrowband continuous and pulsed, repeating waveforms"
+      sensitivity: "Position-dependent; estimated with injected birdies (see paper)"
+      instrument: "Arecibo (commensal, SERENDIP-class recorders)"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: korpela2025setihome
+        type: complements
+      - target: cordes1997scintillation
+        type: cites
+    gaps: "Outcome of the FAST reobservation stage was pending in this paper. The candidate list and per-position sensitivity map are not described as a public dataset. Band is limited to about 2.5 MHz around the hydrogen line (check paper for exact range)."
+    verified: "doi+arxiv"
+
+  - id: siemion2010new
+    title: "New SETI sky surveys for radio pulses"
+    authors: ["Siemion, A.", "Von Korff, J.", "McMahon, P.", "Korpela, E.", "et al."]
+    year: 2010
+    venue: "Acta Astronautica 67, 1342-1349"
+    doi: "10.1016/j.actaastro.2010.01.016"
+    arxiv: "0811.3046"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Describes two early searches for dispersed radio pulses. Astropulse used volunteer computing to coherently dedisperse Arecibo multibeam data, resolving pulses as short as 400 ns. Fly's Eye pointed each Allen Telescope Array antenna in a different direction to cover about 100 square degrees. In about 450 hours, Fly's Eye detected known pulsars and Crab giant pulses but no convincing new bursts."
+    key_claims:
+      - text: "Astropulse resolves pulses as short as 400 ns and was projected to be about 30 times more sensitive than earlier pulse searches."
+        type: methodological
+      - text: "Fly's Eye covered about 100 square degrees for about 450 hours and found no convincing astronomical bursts apart from known pulsars and six Crab giant pulses."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky / wide-field"
+      signal_type: "broadband dispersed pulses"
+      sensitivity: "See paper"
+      instrument: "Arecibo (Astropulse), Allen Telescope Array (Fly's Eye)"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: anderson2002setihome
+        type: extends
+    gaps: "Astropulse analysis was preliminary at publication. Limits on artificial (for example, negatively dispersed) pulses were not separated from natural transients."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- Allen Telescope Array
+
+  - id: harp2016seti
+    title: "SETI Observations of Exoplanets with the Allen Telescope Array"
+    authors: ["Harp, G. R.", "Richards, J.", "Tarter, J. C.", "Dreher, J.", "et al."]
+    year: 2016
+    venue: "AJ 152, 181"
+    doi: "10.3847/0004-6256/152/6/181"
+    arxiv: "1607.04207"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Summarises about 19,000 hours of ATA SETI observations from 2009 to 2015 toward 9,293 stars, including known exoplanet hosts and Kepler objects of interest, at 1-9 GHz. Multiple synthesized beams plus an anticoincidence filter rejected interference. About 1.9 x 10^8 signals triggered follow-up, and none persisted as an extraterrestrial candidate."
+    key_claims:
+      - text: "9,293 stars were searched at 1-9 GHz for narrowband (0.7-100 Hz) continuous and pulsed signals, with accelerations of +/-0.3 m/s^2."
+        type: methodological
+      - text: "No persistent extraterrestrial signal was found above a frequency-dependent threshold of about 180-310 x 10^-26 W m^-2."
+        type: limit
+      - text: "More than 8 x 10^6 star-MHz were covered, with 1.9 x 10^8 signals needing immediate follow-up."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.0
+      freq_max_ghz: 9.0
+      wavelength_nm: null
+      n_targets: 9293
+      target_type: "stars (exoplanet hosts, Kepler KOIs)"
+      signal_type: "narrowband continuous and pulsed"
+      sensitivity: "about 180-310 x 10^-26 W m^-2"
+      instrument: "Allen Telescope Array"
+      data_public: "no"
+      code_url: null
+    relations:
+      - target: siemion2013seti
+        type: complements
+    gaps: "Frequency coverage per star is patchy (bands avoiding strong RFI), and the drift-rate range is small compared with later recommendations. Raw data and hit lists are not public."
+    verified: "doi+arxiv"
+
+  - id: tusay2024radio
+    title: "A Radio Technosignature Search of TRAPPIST-1 with the Allen Telescope Array"
+    authors: ["Tusay, N.", "Sheikh, S. Z.", "Sneed, E. L.", "Farah, W.", "et al."]
+    year: 2024
+    venue: "AJ 168, 283"
+    doi: "10.3847/1538-3881/ad823c"
+    arxiv: "2409.08313"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Observed TRAPPIST-1 for 28 hours at 0.9-9.3 GHz with beamformed ATA data, timed to cover seven predicted planet-planet occultations, when 'spillover' from planet-to-planet transmissions might cross our line of sight. turboSETI hits were filtered with a new multibeam sky-localisation stage (NbeamAnalysis), cutting 25 million hits to 11,127 for visual inspection. No signal of non-human origin was found."
+    key_claims:
+      - text: "Sky-localisation filtering reduced 25 million candidate hits to 6 million, and a power-law attenuation cut reduced them further to 11,127. Of these, 2,264 fell inside predicted occultation windows."
+        type: methodological
+      - text: "Upper limits per occultation event are EIRP of 2.17-13.3 TW for minimally drifting signals and 40.8-421 TW for maximally drifting signals."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.9
+      freq_max_ghz: 9.3
+      wavelength_nm: null
+      n_targets: 1
+      target_type: "specific-object (TRAPPIST-1)"
+      signal_type: "narrowband drifting"
+      sensitivity: "EIRP 2.17-13.3 TW (low drift) to 40.8-421 TW (high drift)"
+      instrument: "Allen Telescope Array (beamformer)"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: enriquez2019turboseti
+        type: cites
+      - target: pinchuk2022machine
+        type: complements
+    gaps: "The false-negative rate of the localisation filter (real signals rejected) was not quantified by injection. Occultation timing uncertainties widen the windows."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- GBT Kepler and Breakthrough Listen core
+
+  - id: siemion2013seti
+    title: "A 1.1-1.9 GHz SETI Survey of the Kepler Field. I. A Search for Narrow-band Emission from Select Targets"
+    authors: ["Siemion, A. P. V.", "Demorest, P.", "Korpela, E.", "Maddalena, R. J.", "et al."]
+    year: 2013
+    venue: "ApJ 767, 94"
+    doi: "10.1088/0004-637X/767/1/94"
+    arxiv: "1302.0845"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "A GBT L-band search of 86 Kepler-field stars with planet candidates for narrowband (under 5 Hz) drifting signals. It introduced the on-off cadence and drift-search approach that Breakthrough Listen later adopted. No extraterrestrial signal was found. The authors derive that fewer than about 1% of transiting exoplanet systems host transmitters above their EIRP threshold, and set a limit on Kardashev Type II civilizations."
+    key_claims:
+      - text: "86 Kepler-field stars were searched at 1.1-1.9 GHz with no detection of extraterrestrial narrowband emission."
+        type: limit
+      - text: "Fewer than about 1% of transiting exoplanet systems host radio transmitters with EIRP above about 1.5 x 10^21 erg/s in this band."
+        type: limit
+      - text: "Kardashev Type II civilizations transmitting in this way are limited to fewer than about 10^-6 per solar mass in the Milky Way."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 1.9
+      wavelength_nm: null
+      n_targets: 86
+      target_type: "stars (Kepler planet candidate hosts)"
+      signal_type: "narrowband drifting"
+      sensitivity: "EIRP about 1.5 x 10^21 erg/s (1.5 x 10^14 W)"
+      instrument: "GBT"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: harp2016seti
+        type: complements
+    gaps: "Single short epochs per target. The drift-rate range is narrow compared with sheikh2019choosing. Extrapolating to Galactic civilization counts depends on transmitter beaming and duty-cycle assumptions."
+    verified: "doi+arxiv"
+
+  - id: worden2017breakthrough
+    title: "Breakthrough Listen - A new search for life in the universe"
+    authors: ["Worden, S. P.", "Drew, J.", "Siemion, A.", "Werthimer, D.", "et al."]
+    year: 2017
+    venue: "Acta Astronautica 139, 98-101"
+    doi: "10.1016/j.actaastro.2017.06.008"
+    arxiv: null
+    url: null
+    areas: [radio]
+    kind: review
+    summary: "Programme overview of Breakthrough Listen, a privately funded, decade-long SETI initiative announced in 2015. It buys substantial time on the Green Bank and Parkes radio telescopes and the Automated Planet Finder optical telescope. Its stated targets are the nearest million stars, the Galactic plane and centre, and about 100 nearby galaxies, with an emphasis on open data."
+    key_claims:
+      - text: "Breakthrough Listen commits large fractions of observing time on major radio telescopes to SETI for about ten years, an increase of orders of magnitude in resources over earlier efforts."
+        type: methodological
+      - text: "Data and software are to be made public."
+        type: methodological
+    relations:
+      - target: isaacson2017breakthrough
+        type: complements
+    gaps: "A programme description with no results. Commitments such as one million stars depend on later facilities (MeerKAT, czech2021breakthrough)."
+    verified: "doi"
+
+  - id: isaacson2017breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: Target Selection of Nearby Stars and Galaxies"
+    authors: ["Isaacson, H.", "Siemion, A. P. V.", "Marcy, G. W.", "Lebofsky, M.", "et al."]
+    year: 2017
+    venue: "PASP 129, 054501"
+    doi: "10.1088/1538-3873/aa5800"
+    arxiv: "1701.06227"
+    url: null
+    areas: [radio]
+    kind: dataset
+    summary: "Defines the first-year Breakthrough Listen target lists. They comprise the 60 nearest stars (within 5.1 pc), 1,649 Hipparcos stars spanning the HR diagram within about 50 pc, 123 nearby galaxies chosen to be complete in morphological type, and a set of exotica (white dwarfs, brown dwarfs, neutron stars and others)."
+    key_claims:
+      - text: "The 60 nearest stars (within 5.1 pc) allow sensitivity to transmitters comparable to Earth's most powerful."
+        type: methodological
+      - text: "A 1,649-star sample covers all main-sequence spectral types, subgiants and giants, so results can be expressed per stellar type."
+        type: methodological
+      - text: "123 nearby galaxies sample the bright end of the transmitter luminosity function."
+        type: methodological
+    relations:
+      - target: worden2017breakthrough
+        type: complements
+    gaps: "Selection is by distance and stellar type, not by planet occurrence or habitability. The exotica list has no clear search rationale for some classes."
+    verified: "doi+arxiv"
+
+  - id: lebofsky2019breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: Public Data, Formats, Reduction, and Archiving"
+    authors: ["Lebofsky, M.", "Croft, S.", "Siemion, A. P. V.", "Price, D. C.", "et al."]
+    year: 2019
+    venue: "PASP 131, 124505"
+    doi: "10.1088/1538-3873/ab3e82"
+    arxiv: "1906.07391"
+    url: null
+    areas: [radio, methods]
+    kind: dataset
+    summary: "Documents the Breakthrough Listen data system: GBT and Parkes recordings from 700 MHz to 26 GHz at over 1 PB per day of raw data, reduced to multi-resolution filterbank and HDF5 spectrograms (about 400 GB per hour per GHz per beam). The paper also covers data formats, software tools and archiving. It accompanies Breakthrough Listen Data Release 1.0, about 1 PB of public raw and reduced data."
+    key_claims:
+      - text: "BL Data Release 1.0 provides about 1 PB of publicly available raw and reduced data."
+        type: empirical
+      - text: "Standard reduced products are three spectrogram resolutions per observation: high frequency, high time and intermediate resolution."
+        type: methodological
+    relations:
+      - target: price2020breakthrough
+        type: complements
+    gaps: "Raw voltage data are kept only for selected targets. Metadata needed to reconstruct a full selection function (RFI flags, exact cadence timing, system temperatures) are not uniformly available."
+    verified: "doi+arxiv"
+
+  - id: enriquez2017breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: 1.1-1.9 GHz Observations of 692 Nearby Stars"
+    authors: ["Enriquez, J. E.", "Siemion, A.", "Foster, G.", "Gajjar, V.", "et al."]
+    year: 2017
+    venue: "ApJ 849, 104"
+    doi: "10.3847/1538-4357/aa8d1b"
+    arxiv: "1709.03491"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "The first large Breakthrough Listen result: 692 nearby stars observed with the GBT L-band receiver in three 5-minute ON pointings interleaved with OFF pointings, and searched for drifting narrowband signals. Eleven high-significance events survived the cadence filter, and all were attributed to human interference. The paper introduces the Continuous Waveform Transmitter Figure of Merit (CWTFM) for comparing surveys."
+    key_claims:
+      - text: "None of the 692 systems hosted a high-duty-cycle transmitter at 1.1-1.9 GHz with EIRP of about 10^13 W during the observations."
+        type: limit
+      - text: "Fewer than about 0.1% of stellar systems within 50 pc host such transmitters."
+        type: limit
+      - text: "Eleven candidate events passed the ON-OFF filter and all were consistent with anthropogenic RFI."
+        type: empirical
+      - text: "Introduces the CWTFM, a figure of merit combining EIRP sensitivity, number of targets and fractional bandwidth."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 1.9
+      wavelength_nm: null
+      n_targets: 692
+      target_type: "nearby stars"
+      signal_type: "narrowband drifting (+/-2 Hz/s)"
+      sensitivity: "EIRP_min about 10^13 W at the targets' distances"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    relations:
+      - target: siemion2013seti
+        type: extends
+      - target: isaacson2017breakthrough
+        type: cites
+    gaps: "The drift-rate range is narrow (+/-2 Hz/s). The S/N threshold is high and pipeline completeness was not measured by injection. Each target got only 3 x 5 min ON time, so low-duty-cycle transmitters are poorly constrained."
+    verified: "doi+arxiv"
+
+  - id: enriquez2019turboseti
+    title: "turboSETI: Python-based SETI search algorithm"
+    authors: ["Enriquez, E.", "Price, D."]
+    year: 2019
+    venue: "Astrophysics Source Code Library, ascl:1906.006"
+    doi: null
+    arxiv: null
+    url: "https://ascl.net/1906.006"
+    areas: [radio, methods]
+    kind: method
+    summary: "The registry entry for turboSETI, the open-source Doppler-drift search code used in most Breakthrough Listen narrowband papers. It runs a tree-style de-Doppler search over filterbank or HDF5 spectrograms, emits hit tables, and applies ON-OFF cadence filtering to keep signals present only in ON pointings."
+    key_claims:
+      - text: "turboSETI provides a reusable, public implementation of the drift-search plus cadence-filter pipeline used in BL narrowband surveys."
+        type: methodological
+    relations:
+      - target: enriquez2017breakthrough
+        type: complements
+    gaps: "No formal refereed description of completeness. Independent injection tests (margot2023search, choza2024breakthrough) indicate efficiency depends strongly on configuration and S/N. Successor codes (hyperseti, seticore, bliss) are not systematically benchmarked against it in the literature."
+    verified: "publisher (ASCL record)"
+
+  - id: price2020breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: Observations of 1327 Nearby Stars Over 1.10-3.45 GHz"
+    authors: ["Price, D. C.", "Enriquez, J. E.", "Brzycki, B.", "Croft, S.", "et al."]
+    year: 2020
+    venue: "AJ 159, 86"
+    doi: "10.3847/1538-3881/ab65f1"
+    arxiv: "1906.07750"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Extends Breakthrough Listen's nearby-star survey to 1,327 stars: 1,138 observed with the GBT over 1.10-1.90 and 1.80-2.80 GHz, and 189 with Parkes over 2.60-3.45 GHz, from 2016 to 2019. Drift rates up to +/-4 Hz/s were searched. After RFI rejection no candidates remained. The roughly 219 TB of data products were released in BL Data Release 1."
+    key_claims:
+      - text: "Zero candidates remained after excluding events consistent with terrestrial interference."
+        type: limit
+      - text: "Upper limits on transmitter power are about 2 x 10^12 W (GBT) and 9 x 10^12 W (Parkes)."
+        type: limit
+      - text: "Treating each star as a trial with detection probability 0.5, fewer than 0.45% of stars (GBT L-band, 882 stars), 0.37% (GBT S-band) and 2.0% (Parkes 10-cm) host narrowband transmitters above the EIRP limit, at 95% confidence."
+        type: limit
+      - text: "All data products (about 219 TB) are public as part of BL DR1."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 3.45
+      wavelength_nm: null
+      n_targets: 1327
+      target_type: "nearby stars"
+      signal_type: "narrowband drifting (+/-4 Hz/s)"
+      sensitivity: "about 2 x 10^12 W (GBT), 9 x 10^12 W (Parkes)"
+      instrument: "GBT, Parkes"
+      data_public: "yes"
+      code_url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    relations:
+      - target: enriquez2017breakthrough
+        type: extends
+      - target: lebofsky2019breakthrough
+        type: complements
+    gaps: "Limited drift range. No injection-recovery measurement of completeness in the paper, and limits assume 100% pipeline efficiency. Parkes and GBT cadences differ, which complicates combined statistics."
+    verified: "doi+arxiv"
+
+  - id: sheikh2020breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: A 3.95-8.00 GHz Search for Radio Technosignatures in the Restricted Earth Transit Zone"
+    authors: ["Sheikh, S. Z.", "Siemion, A.", "Enriquez, J. E.", "Price, D. C.", "et al."]
+    year: 2020
+    venue: "AJ 160, 29"
+    doi: "10.3847/1538-3881/ab9361"
+    arxiv: "2002.06162"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "A C-band GBT search of 20 stars (7-143 pc) in the restricted Earth Transit Zone, the region from which Earth is seen to transit the Sun with impact parameter below 0.5. Such observers could have discovered Earth and might be signalling. Drift rates up to +/-20 Hz/s were searched and no technosignature was found. All data were released publicly."
+    key_claims:
+      - text: "No radio technosignatures were found from 20 rETZ stars at 3.95-8.00 GHz, searching drift rates of +/-20 Hz/s."
+        type: limit
+      - text: "Sensitivity corresponded to 10^-3 to 0.88 times the Arecibo planetary radar EIRP, depending on target distance."
+        type: limit
+      - text: "At least 0.6% of rETZ systems within 150 pc do not host this type of transmitter (published-version figure)."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 3.95
+      freq_max_ghz: 8.0
+      wavelength_nm: null
+      n_targets: 20
+      target_type: "stars in the restricted Earth Transit Zone"
+      signal_type: "narrowband drifting (+/-20 Hz/s)"
+      sensitivity: "10^-3 to 0.88 Arecibo-radar equivalents"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    relations:
+      - target: price2020breakthrough
+        type: complements
+      - target: sheikh2019choosing
+        type: cites
+    gaps: "Small sample. The prevalence figure differs between the arXiv v1 and published abstracts, so the statistic needs a careful re-derivation."
+    verified: "doi+arxiv"
+
+  - id: gajjar2021breakthrough
+    title: "The Breakthrough Listen Search For Intelligent Life Near the Galactic Center. I."
+    authors: ["Gajjar, V.", "Perez, K. I.", "Siemion, A. P. V.", "Foster, G.", "et al."]
+    year: 2021
+    venue: "AJ 162, 33"
+    doi: "10.3847/1538-3881/abfd36"
+    arxiv: "2104.14148"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Lays out a 600-hour Galactic Center campaign with GBT and Parkes over 0.7-93 GHz and reports the first 7.0 h (Parkes) and 11.2 h (GBT) of data at 1-8 GHz. Narrowband searches constrain transmitters among tens of millions of stars along the line of sight. A search for artificially dispersed transients at 3.9-8 GHz is also reported. Several hundred pulses from the magnetar SGR J1745-2900 were detected, but no new transient bursts."
+    key_claims:
+      - text: "Narrowband EIRP limits are at least 4 x 10^18 W among about 60 million stars (1-4 GHz) and at least 5 x 10^17 W among about half a million stars (3.9-8 GHz)."
+        type: limit
+      - text: "First constraint on artificially dispersed transients at 3.9-8 GHz: EIRP of at least 1 x 10^14 W/Hz with repetition period of 4.3 h or less."
+        type: limit
+      - text: "Several hundred bursts from SGR J1745-2900 were detected. No new FRB-like magnetar bursts appeared above about 10^31 erg/s."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.0
+      freq_max_ghz: 8.0
+      wavelength_nm: null
+      n_targets: null
+      target_type: "Galactic Center region"
+      signal_type: "narrowband drifting; artificially dispersed broadband pulses"
+      sensitivity: "EIRP >= 4e18 W (1-4 GHz), >= 5e17 W (3.9-8 GHz); 1e14 W/Hz for pulses"
+      instrument: "GBT, Parkes"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: price2020breakthrough
+        type: extends
+      - target: cordes1997scintillation
+        type: cites
+    gaps: "Star counts behind each beam depend on a Galactic model. Scattering and scintillation toward the GC are severe at low frequency and are not folded into the prevalence limits. Most of the planned 600 h was not reported in this paper."
+    verified: "doi+arxiv"
+
+  - id: traas2021breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: Searching for Technosignatures in Observations of TESS Targets of Interest"
+    authors: ["Traas, R.", "Croft, S.", "Gajjar, V.", "Isaacson, H.", "et al."]
+    year: 2021
+    venue: "AJ 161, 286"
+    doi: "10.3847/1538-3881/abf649"
+    arxiv: "2101.11137"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Searched 28 TESS objects of interest at 1-11 GHz with the GBT for narrowband drifting signals (+/-4 Hz/s, S/N 10). turboSETI was adapted to run on Google Cloud. No technosignatures were found, giving an upper limit on the fraction of such systems hosting transmitters above the EIRP threshold."
+    key_claims:
+      - text: "Fewer than 12.72% of observed targets host transmitters above an EIRP of about 4.9 x 10^14 W over 1-11 GHz."
+        type: limit
+      - text: "turboSETI was run in a cloud environment for the first time in a BL paper."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.0
+      freq_max_ghz: 11.0
+      wavelength_nm: null
+      n_targets: 28
+      target_type: "TESS objects of interest (exoplanet candidate hosts)"
+      signal_type: "narrowband drifting (+/-4 Hz/s)"
+      sensitivity: "EIRP about 4.9 x 10^14 W"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    relations:
+      - target: price2020breakthrough
+        type: extends
+    gaps: "Small sample and single epochs. Completeness assumed, not measured."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- blc1
+
+  - id: smith2021radio
+    title: "A radio technosignature search towards Proxima Centauri resulting in a signal of interest"
+    authors: ["Smith, S.", "Price, D. C.", "Sheikh, S. Z.", "Czech, D. J.", "et al."]
+    year: 2021
+    venue: "Nature Astronomy 5, 1148-1152"
+    doi: "10.1038/s41550-021-01479-w"
+    arxiv: "2111.08007"
+    url: null
+    areas: [radio]
+    kind: detection-claim
+    summary: "Reports a Breakthrough Listen campaign on Proxima Centauri with the Parkes (Murriyang) Ultra-Wideband Low receiver in 2019, the most sensitive radio technosignature search of a single star to that date. It found a narrowband drifting signal near 982.002 MHz, 'blc1', that appeared only in on-source scans and passed standard filters. It was labelled a signal of interest rather than a candidate. The companion paper (sheikh2021analysis) attributes it to local interference."
+    key_claims:
+      - text: "A narrowband signal near 982.002 MHz (blc1) appeared only in on-source pointings toward Proxima Centauri and passed the automated cadence filters."
+        type: detection-claim
+      - text: "Reobservations did not redetect blc1."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.704
+      freq_max_ghz: 4.032
+      wavelength_nm: null
+      n_targets: 1
+      target_type: "specific-object (Proxima Centauri)"
+      signal_type: "narrowband drifting"
+      sensitivity: "See paper; most sensitive single-star radio search at the time"
+      instrument: "Parkes (Murriyang), UWL receiver"
+      data_public: "yes"
+      code_url: null
+    relations:
+      - target: sheikh2021analysis
+        type: complements
+    gaps: "Showed that ON-OFF cadence filtering can be fooled by time-varying local RFI that happens to align with the cadence. The base rate of such failures was not established."
+    verified: "doi+arxiv"
+
+  - id: sheikh2021analysis
+    title: "Analysis of the Breakthrough Listen signal of interest blc1 with a technosignature verification framework"
+    authors: ["Sheikh, S. Z.", "Smith, S.", "Price, D. C.", "DeBoer, D.", "et al."]
+    year: 2021
+    venue: "Nature Astronomy 5, 1153-1162"
+    doi: "10.1038/s41550-021-01508-8"
+    arxiv: "2111.06350"
+    url: null
+    areas: [radio, methods, post-detection]
+    kind: method
+    summary: "Sets out a step-by-step verification framework for radio signals of interest and applies it to blc1. Searching the same data, the team found dozens of lookalike signals at frequencies harmonically related to common clock-oscillator frequencies. They conclude that blc1 is an electronically drifting intermodulation product of local, time-varying interferers that happened to match the ON-OFF cadence."
+    key_claims:
+      - text: "Dozens of blc1-like signals exist in the data at frequencies harmonically related to common oscillator frequencies."
+        type: empirical
+      - text: "blc1 is an intermodulation product of local interferers, not an extraterrestrial technosignature."
+        type: empirical
+      - text: "Signals of interest need a structured follow-up procedure beyond the standard cadence filter."
+        type: methodological
+    relations:
+      - target: smith2021radio
+        type: critiques
+      - target: iaa1989declaration
+        type: complements
+    gaps: "The lookalike search was tailored to one signal. No general detector for intermodulation lookalikes has been built and run across the BL archive."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- ML and post-2021 BL archive searches
+
+  - id: ma2023deep
+    title: "A deep-learning search for technosignatures from 820 nearby stars"
+    authors: ["Ma, P. X.", "Ng, C.", "Rizk, L.", "Croft, S.", "et al."]
+    year: 2023
+    venue: "Nature Astronomy 7, 492-502"
+    doi: "10.1038/s41550-022-01872-z"
+    arxiv: "2301.12670"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Reanalyses about 480 hours of Breakthrough Listen GBT L-band data on 820 stars using a beta-variational autoencoder trained on simulated signals plus a random forest classifier. The classifier looks for signals present in ON and absent in OFF scans. The method reduced the number of candidates needing inspection by roughly a factor of 100 relative to earlier analyses. It surfaced eight previously unidentified signals of interest, none of which was redetected on follow-up."
+    key_claims:
+      - text: "A beta-VAE plus random forest reduced candidate counts by about two orders of magnitude relative to earlier analyses of the same data."
+        type: methodological
+      - text: "Eight new signals of interest were identified. Follow-up observations did not redetect any of them."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 1.9
+      wavelength_nm: null
+      n_targets: 820
+      target_type: "nearby stars"
+      signal_type: "narrowband (ML morphology-based)"
+      sensitivity: "Inherited from GBT L-band BL data; see paper"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: "https://github.com/PetchMa/ML_GBT_SETI"
+    relations:
+      - target: enriquez2017breakthrough
+        type: reanalyzes
+      - target: price2020breakthrough
+        type: reanalyzes
+    gaps: "The selection function of the network on real data is not characterised by injection across drift, width and S/N. Trained weights are not in the repository, so reproduction requires retraining. margot2023search reports that a conventional pipeline detects the same signals natively."
+    verified: "doi+arxiv"
+
+  - id: painter2025novel
+    title: "A Novel Technosignature Search in the Breakthrough Listen Green Bank Telescope Archive"
+    authors: ["Painter, C.", "Croft, S.", "Lebofsky, M.", "Andersson, A.", "et al."]
+    year: 2025
+    venue: "AJ 169, 222 (erratum AJ 170, 194)"
+    doi: "10.3847/1538-3881/adbc5e"
+    arxiv: "2412.05786"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Applies a low-complexity statistical RFI-vetting procedure to 9,684 GBT observation cadences of 3,077 stars across L, S, C and X bands, the largest dataset searched for technosignatures at publication. It recovers previously reported signals of interest from both traditional and ML searches and finds many new ones that look less obviously like RFI. None is claimed as a detection."
+    key_claims:
+      - text: "9,684 cadences of 3,077 stars were searched, the largest technosignature dataset to date at publication."
+        type: empirical
+      - text: "Fewer than 1% of stars host transmitters brighter than about 0.3 Arecibo-radar equivalents beaming toward Earth in the band covered."
+        type: limit
+      - text: "Simple statistical filters recover candidates found by ML methods, which supports the continued value of traditional algorithms."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.1
+      freq_max_ghz: 11.0
+      wavelength_nm: null
+      n_targets: 3077
+      target_type: "nearby stars"
+      signal_type: "narrowband drifting"
+      sensitivity: "about 0.3 Arecibo-radar equivalents"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: null
+    relations:
+      - target: ma2023deep
+        type: complements
+      - target: price2020breakthrough
+        type: extends
+    gaps: "An erratum was issued (AJ 170, 194). New signals of interest were not all reobserved. The false-positive and false-negative rates of the statistical filter are not measured by injection."
+    verified: "doi+arxiv"
+
+  - id: choza2024breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: Technosignature Search of 97 Nearby Galaxies"
+    authors: ["Choza, C.", "Bautista, D.", "Croft, S.", "Siemion, A. P. V.", "et al."]
+    year: 2024
+    venue: "AJ 167, 10"
+    doi: "10.3847/1538-3881/acf576"
+    arxiv: "2312.03943"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Searched the centres of 97 nearby galaxies with the GBT across four receivers covering 1-11 GHz, using turboSETI (S/N 10, +/-4 Hz/s, 3 Hz and about 18 s resolution) and a six-scan ON-OFF cadence. It assessed pipeline sensitivity with signal injection and recovery and examined the RFI environment with new methods. The resulting limits are of order 10^26 W, comparable to the power budget of a Kardashev Type II civilization."
+    key_claims:
+      - text: "No technosignatures were found in 97 galaxy centres over 1-11 GHz."
+        type: limit
+      - text: "Constraints reach EIRP of order 10^26 W, comparable to a Kardashev Type II power budget."
+        type: limit
+      - text: "Signal injection and recovery was used to quantify turboSETI sensitivity losses."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.0
+      freq_max_ghz: 11.0
+      wavelength_nm: null
+      n_targets: 97
+      target_type: "galaxies"
+      signal_type: "narrowband drifting (+/-4 Hz/s)"
+      sensitivity: "EIRP of order 10^26 W"
+      instrument: "GBT"
+      data_public: "yes"
+      code_url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    relations:
+      - target: isaacson2017breakthrough
+        type: cites
+      - target: garrett2023constraints
+        type: complements
+    gaps: "A drift of +/-4 Hz/s is far below what could arise for accelerated sources in other galaxies. Treating a galaxy as a single transmitter population hides the distribution of stars across the beam."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- UCLA SETI and pipeline methods
+
+  - id: margot2018search
+    title: "A Search for Technosignatures from 14 Planetary Systems in the Kepler Field with the Green Bank Telescope at 1.15-1.73 GHz"
+    authors: ["Margot, J.-L.", "Greenberg, A. H.", "Pinchuk, P.", "Shinde, A.", "et al."]
+    year: 2018
+    venue: "AJ 155, 209"
+    doi: "10.3847/1538-3881/aabb03"
+    arxiv: "1802.01081"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "The first UCLA SETI GBT search. It covered 14 Kepler-field planetary systems for 5 minutes each with 3 Hz resolution and drift rates of +/-9 Hz/s. About 850,000 candidates above S/N 10 were cut to 19 by automated RFI classification and frequency masking. All 19 were judged anthropogenic."
+    key_claims:
+      - text: "About 850,000 signals above S/N 10 were reduced to 19 after automated classification and frequency masking. None was extraterrestrial."
+        type: empirical
+      - text: "Sensitive to Arecibo-class transmitters within about 420 light-years, and to transmitters 1000 times more effective within about 13,000 light-years."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.15
+      freq_max_ghz: 1.73
+      wavelength_nm: null
+      n_targets: 14
+      target_type: "stars (Kepler planetary systems)"
+      signal_type: "narrowband drifting (+/-9 Hz/s)"
+      sensitivity: "Arecibo-class EIRP within about 420 ly"
+      instrument: "GBT"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: siemion2013seti
+        type: extends
+    gaps: "Masking whole frequency ranges that overlap known interferers removes real search volume, and that loss is not propagated into the limits."
+    verified: "doi+arxiv"
+
+  - id: margot2023search
+    title: "A Search for Technosignatures Around 11,680 Stars with the Green Bank Telescope at 1.15-1.73 GHz"
+    authors: ["Margot, J.-L.", "Li, M. G.", "Pinchuk, P.", "Myhrvold, N.", "et al."]
+    year: 2023
+    venue: "AJ 166, 206"
+    doi: "10.3847/1538-3881/acfda4"
+    arxiv: "2308.02712"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Observed 62 TESS objects of interest in 2020-2023, which captures about 11,680 stars inside the GBT beam, and found only anthropogenic signals. The paper's main methods contribution is an end-to-end injection-recovery test. The UCLA pipeline recovers 94.0% of injected signals (98.7% outside dense RFI), while a pipeline using incoherent sums of 51 spectra recovers only about 6%. The authors propose an improved Drake figure of merit and prevalence limits that account for pipeline efficiency and duty cycle."
+    key_claims:
+      - text: "The UCLA SETI pipeline recovers 94.0% of injected signals over the usable band and 98.7% outside dense-RFI regions."
+        type: methodological
+      - text: "A pipeline based on incoherent sums of 51 consecutive spectra recovers about 6% of injections, about 15 times fewer."
+        type: methodological
+      - text: "At 95% confidence, fewer than 6.6% of stars within 100 pc host a continuous narrowband transmitter with EIRP above 10^13 W."
+        type: limit
+      - text: "Within 20,000 ly, at most 3 x 10^-4 of stars host transmitters with EIRP above 5 x 10^16 W."
+        type: limit
+      - text: "The UCLA pipeline natively detects the signals reported by ma2023deep."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.15
+      freq_max_ghz: 1.73
+      wavelength_nm: null
+      n_targets: 11680
+      target_type: "stars within the beams of 62 TESS objects of interest"
+      signal_type: "narrowband drifting"
+      sensitivity: "EIRP > 10^13 W within 100 pc; > 5 x 10^16 W within 20,000 ly"
+      instrument: "GBT"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: ma2023deep
+        type: critiques
+      - target: enriquez2019turboseti
+        type: critiques
+      - target: enriquez2017breakthrough
+        type: critiques
+    gaps: "The 6% figure for the comparison pipeline depends on its configuration and injected-signal properties. It has not been independently replicated on Breakthrough Listen data. The UCLA pipeline code is not public; candidate tables are on Dryad (doi:10.5061/dryad.wm37pvn0b)."
+    verified: "doi+arxiv"
+
+  - id: pinchuk2022machine
+    title: "A Machine Learning-based Direction-of-origin Filter for the Identification of Radio Frequency Interference in the Search for Technosignatures"
+    authors: ["Pinchuk, P.", "Margot, J.-L."]
+    year: 2022
+    venue: "AJ 163, 76"
+    doi: "10.3847/1538-3881/ac426f"
+    arxiv: "2108.00559"
+    url: null
+    areas: [radio, methods]
+    kind: method
+    summary: "Trains a convolutional neural network on labelled pairs of dynamic-spectrum images to decide whether a signal seen in one scan is also present in another. This replaces direction-of-origin filters that rely on estimated frequency and drift. The CNN outperforms a 2D-correlation baseline and existing filters, and cuts the number of signals needing visual inspection by a factor of 6-16."
+    key_claims:
+      - text: "The CNN direction-of-origin filter reaches precision 99.15% and recall 97.81% on the test sets."
+        type: methodological
+      - text: "After traditional filters, it reduces signals needing visual inspection by a factor of 6-16 in nominal conditions."
+        type: methodological
+    relations:
+      - target: margot2018search
+        type: extends
+    gaps: "Training labels come from the same observing setup, so transfer to other telescopes, bands and RFI environments is untested. A true technosignature that varies between scans could be misclassified, and this risk is not quantified."
+    verified: "doi+arxiv"
+
+  - id: brzycki2022setigen
+    title: "Setigen: Simulating Radio Technosignatures for the Search for Extraterrestrial Intelligence"
+    authors: ["Brzycki, B.", "Siemion, A. P. V.", "de Pater, I.", "Croft, S.", "et al."]
+    year: 2022
+    venue: "AJ 163, 222"
+    doi: "10.3847/1538-3881/ac5e3d"
+    arxiv: "2203.09668"
+    url: null
+    areas: [radio, methods]
+    kind: method
+    summary: "Presents setigen, an open-source Python library for synthesising and injecting artificial signals into spectrograms and raw voltage data in Breakthrough Listen formats. It provides a physically motivated way to build training sets and to measure the efficiency of search algorithms on real backgrounds."
+    key_claims:
+      - text: "setigen injects synthetic signals (arbitrary drift, width, intensity profile) into both dynamic spectra and raw voltages compatible with BL data products."
+        type: methodological
+      - text: "Injection into real data is the recommended route to measuring pipeline efficiency, since no true technosignature is available for calibration."
+        type: methodological
+    relations:
+      - target: lebofsky2019breakthrough
+        type: complements
+      - target: enriquez2019turboseti
+        type: complements
+    gaps: "A tool paper. It does not itself report systematic completeness measurements of existing BL searches."
+    verified: "doi+arxiv"
+
+  - id: sheikh2019choosing
+    title: "Choosing a Maximum Drift Rate in a SETI Search: Astrophysical Considerations"
+    authors: ["Sheikh, S. Z.", "Wright, J. T.", "Siemion, A.", "Enriquez, J. E."]
+    year: 2019
+    venue: "ApJ 884, 14"
+    doi: "10.3847/1538-4357/ab3fa8"
+    arxiv: "1910.01148"
+    url: null
+    areas: [radio, methods]
+    kind: theory
+    summary: "Surveys the physical sources of Doppler drift (planetary rotation, orbital motion, binaries, exotic hosts) to decide how wide a narrowband drift search should be. It recommends a normalised maximum drift rate of 200 nHz, i.e. 200 Hz/s at 1 GHz. This is far beyond the +/-2 to +/-4 Hz/s used in many Breakthrough Listen surveys."
+    key_claims:
+      - text: "A normalised drift rate of 200 nHz (drift divided by frequency) is a generous, physically motivated maximum for narrowband searches."
+        type: theoretical
+      - text: "Known exoplanets, especially short-period planets, can produce drift rates beyond the ranges used in typical searches."
+        type: theoretical
+    relations:
+      - target: enriquez2017breakthrough
+        type: critiques
+    gaps: "Gives an upper bound but no per-survey accounting of which drift ranges were actually covered, and no study of the loss in sensitivity when drifting signals smear across channels at high drift rates."
+    verified: "doi+arxiv"
+
+  - id: wright2018much
+    title: "How Much SETI Has Been Done? Finding Needles in the n-dimensional Cosmic Haystack"
+    authors: ["Wright, J. T.", "Kanodia, S.", "Lubar, E."]
+    year: 2018
+    venue: "AJ 156, 260"
+    doi: "10.3847/1538-3881/aae099"
+    arxiv: "1809.07252"
+    url: null
+    areas: [radio, methods, theory]
+    kind: theory
+    summary: "Turns the 'cosmic haystack' metaphor into an eight-dimensional model of radio search space. It integrates over several large radio SETI programmes to compute the fraction of the haystack searched so far. That fraction is comparable to a large hot tub or small swimming pool compared with all of Earth's oceans. A Python script is provided to compute haystack volumes for future searches."
+    key_claims:
+      - text: "The fraction of the eight-dimensional radio haystack searched to date is about the volume of a large hot tub relative to Earth's oceans."
+        type: empirical
+      - text: "A shared parameter space is needed to compare upper limits and completeness across radio and other technosignature searches."
+        type: methodological
+    relations:
+      - target: tarter2001search
+        type: extends
+      - target: enriquez2017breakthrough
+        type: cites
+      - target: hart1975explanation
+        type: critiques
+    gaps: "Includes only a subset of published surveys. It does not account for pipeline efficiency (margot2023search), drift-rate coverage or duty cycle. Haystack boundaries are a matter of choice and strongly affect the result."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- broadband and periodic morphologies
+
+  - id: gajjar2022searching
+    title: "Searching for Broadband Pulsed Beacons from 1883 Stars Using Neural Networks"
+    authors: ["Gajjar, V.", "LeDuc, D.", "Chen, J.", "Siemion, A. P. V.", "et al."]
+    year: 2022
+    venue: "ApJ 932, 81"
+    doi: "10.3847/1538-4357/ac6dd5"
+    arxiv: "2205.02964"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Argues that broadband pulsed beacons can be more energy-efficient than narrowband ones over long operating times. It then searches 233 hours of GBT 4-8 GHz data on 1,883 stars for three classes of artificially (including negatively) dispersed pulses, using a CNN classifier on GPUs. Nothing was found."
+    key_claims:
+      - text: "No signal of interest was found in 233 h at 4-8 GHz toward 1,883 stars."
+        type: limit
+      - text: "Fewer than about 1 in 1000 stars host broadband pulsed beacons with power density at least about 10^5 W/Hz repeating every 500 s or less."
+        type: limit
+      - text: "First large-scale deployment of a CNN classifier in a SETI search for dispersed pulses."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 4.0
+      freq_max_ghz: 8.0
+      wavelength_nm: null
+      n_targets: 1883
+      target_type: "nearby stars"
+      signal_type: "broadband pulsed, artificially (negatively) dispersed"
+      sensitivity: "about 10^5 W/Hz, repetition <= 500 s"
+      instrument: "GBT"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: gajjar2021breakthrough
+        type: extends
+    gaps: "Only a few dispersion morphologies were searched. CNN completeness on real data with RFI is not fully mapped as a function of pulse width and dispersion."
+    verified: "doi+arxiv"
+
+  - id: suresh2023galactic
+    title: "A 4-8 GHz Galactic Center Search for Periodic Technosignatures"
+    authors: ["Suresh, A.", "Gajjar, V.", "Nagarajan, P.", "Sheikh, S. Z.", "et al."]
+    year: 2023
+    venue: "AJ 165, 255"
+    doi: "10.3847/1538-3881/acccf0"
+    arxiv: "2305.18527"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Introduces blipss, an open-source fast-folding-algorithm (FFA) search for channel-wide periodic signals in dynamic spectra. It is applied to 4.5 h of GBT 4-8 GHz data on the central 6 arcminutes of the Galaxy, searching for kHz-wide pulses with periods of 11-100 s and duty cycles of 10-50%. Nothing was found."
+    key_claims:
+      - text: "First FFA search for periodic technosignatures. No periodic kHz-wide signals with periods of 11-100 s were detected."
+        type: limit
+      - text: "Fewer than about one in 600,000 GC stars hosts such a 4-8 GHz transmitter above about 2 x 10^18 W EIRP (7 sigma, 10% duty cycle)."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 4.0
+      freq_max_ghz: 8.0
+      wavelength_nm: null
+      n_targets: null
+      target_type: "Galactic Center (central 6 arcmin)"
+      signal_type: "periodic pulse trains (kHz-wide channels)"
+      sensitivity: "EIRP about 2 x 10^18 W at 10% duty cycle"
+      instrument: "GBT"
+      data_public: "partial"
+      code_url: "https://github.com/UCBerkeleySETI/blipss"
+    relations:
+      - target: gajjar2021breakthrough
+        type: extends
+    gaps: "Only one field and periods of 11-100 s. Shorter periods and swept-frequency periodic signals are not covered. Red noise at long periods limits sensitivity."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- FAST
+
+  - id: zhang2020first
+    title: "First SETI Observations with China's Five-hundred-meter Aperture Spherical Radio Telescope (FAST)"
+    authors: ["Zhang, Z.-S.", "Werthimer, D.", "Zhang, T.-J.", "Cobb, J.", "et al."]
+    year: 2020
+    venue: "ApJ 891, 174"
+    doi: "10.3847/1538-4357/ab7376"
+    arxiv: "2002.02130"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "First SETI data from FAST's new 19-beam receiver, using the SERENDIP VI multibeam spectrometer and the Nebula offline pipeline. Four classes of RFI (zone, broadband, multibeam, drifting) are removed with rules plus machine learning. Candidates are scored by repeat detections at the same position and frequency. Example candidate groups illustrate the pipeline. It is a validation paper rather than a deep search."
+    key_claims:
+      - text: "Multibeam coincidence across FAST's 19 beams is an effective discriminator against terrestrial interference."
+        type: methodological
+      - text: "The SETI@home-derived Nebula pipeline can be adapted to commensal FAST data."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.05
+      freq_max_ghz: 1.45
+      wavelength_nm: null
+      n_targets: null
+      target_type: "commensal sky coverage"
+      signal_type: "narrowband"
+      sensitivity: "See paper (commissioning data)"
+      instrument: "FAST 19-beam receiver, SERENDIP VI"
+      data_public: "no"
+      code_url: null
+    relations:
+      - target: anderson2025setihome
+        type: complements
+      - target: tao2022sensitive
+        type: complements
+    gaps: "No formal limits. FAST data are not public in a SETI-ready archive, so independent reanalysis is impossible."
+    verified: "doi+arxiv"
+
+  - id: tao2022sensitive
+    title: "Sensitive Multibeam Targeted SETI Observations toward 33 Exoplanet Systems with FAST"
+    authors: ["Tao, Z.-Z.", "Zhao, H.-C.", "Zhang, T.-J.", "Gajjar, V.", "et al."]
+    year: 2022
+    venue: "AJ 164, 160"
+    doi: "10.3847/1538-3881/ac8bd5"
+    arxiv: "2208.02421"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Targeted FAST observations of 33 exoplanet systems at 1.05-1.45 GHz using 'multibeam coincidence matching', in which the target sits in the central beam and the outer beams act as simultaneous references. Each polarisation was searched separately. A signal at 1140.604 MHz toward Kepler-438 initially looked promising but was rejected on its polarisation behaviour and other evidence."
+    key_claims:
+      - text: "Minimum detectable EIRP reaches about 1.48 x 10^9 W, the most sensitive targeted radio SETI limits at the time."
+        type: limit
+      - text: "A 1140.604 MHz signal toward Kepler-438 was examined and attributed to non-extraterrestrial origin."
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 1.05
+      freq_max_ghz: 1.45
+      wavelength_nm: null
+      n_targets: 33
+      target_type: "exoplanet host stars"
+      signal_type: "narrowband drifting, per polarisation"
+      sensitivity: "EIRP_min about 1.48 x 10^9 W"
+      instrument: "FAST 19-beam receiver"
+      data_public: "no"
+      code_url: null
+    relations:
+      - target: zhang2020first
+        type: extends
+      - target: enriquez2017breakthrough
+        type: complements
+    gaps: "Data are not public. Narrow band (400 MHz). FAST's simultaneous-beam strategy and BL's ON-OFF cadence have not been compared head to head for RFI rejection."
+    verified: "doi+arxiv"
+
+  # ---------------------------------------------------------------- low frequency, interferometers, new backends
+
+  - id: tingay2016opportunistic
+    title: "An Opportunistic Search for ExtraTerrestrial Intelligence (SETI) with the Murchison Widefield Array"
+    authors: ["Tingay, S. J.", "Tremblay, C.", "Walsh, A.", "Urquhart, R."]
+    year: 2016
+    venue: "ApJL 827, L22"
+    doi: "10.3847/2041-8205/827/2/L22"
+    arxiv: "1607.08818"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "The first modern low-frequency SETI experiment. It used a 115-minute MWA spectral-line image cube at 103-133 MHz covering 400 square degrees around the Galactic Center with 10 kHz channels. Spectra were extracted at 45 known exoplanets in 38 systems. No narrowband emission was found, and the best EIRP limits are of order 10^14 W for the nearest systems."
+    key_claims:
+      - text: "No narrowband (10 kHz) emission was detected toward 45 exoplanets in a 400 square degree Galactic Center field at 103-133 MHz."
+        type: limit
+      - text: "Best EIRP limits are of order 10^14 W for systems at tens of pc, above Earth's most powerful directional transmitters near these frequencies."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.103
+      freq_max_ghz: 0.133
+      wavelength_nm: null
+      n_targets: 45
+      target_type: "exoplanets in a Galactic Center field"
+      signal_type: "narrowband (10 kHz channels)"
+      sensitivity: "few hundred mJy/beam; EIRP of order 1e14 W at best"
+      instrument: "Murchison Widefield Array"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: tingay2018search
+        type: complements
+    gaps: "10 kHz channels are far wider than Hz-scale artificial carriers, so sensitivity to very narrow lines is diluted. Only known exoplanet positions were examined, not the whole cube."
+    verified: "doi+arxiv"
+
+  - id: tingay2018search
+    title: "A Search for Extraterrestrial Intelligence (SETI) toward the Galactic Anticenter with the Murchison Widefield Array"
+    authors: ["Tingay, S. J.", "Tremblay, C. D.", "Croft, S."]
+    year: 2018
+    venue: "ApJ 856, 31"
+    doi: "10.3847/1538-4357/aab363"
+    arxiv: "1803.00524"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "A second MWA low-frequency search, toward a 625 square degree field around Orion KL in the general direction of the Galactic anticenter. It used 99-122 MHz, 10 kHz channels and three hours of data. No signals were found at 22 known exoplanets. Because these planets are nearer than the microlensing-dominated Galactic Center sample, and processing improved, the best limit is about four times deeper than in tingay2016opportunistic."
+    key_claims:
+      - text: "No narrowband signals above 5 sigma were found at the positions of 22 exoplanets in a 625 square degree anticenter field at 99-122 MHz."
+        type: limit
+      - text: "The best detection limit improved by about a factor of four over the earlier MWA Galactic Center search."
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.099
+      freq_max_ghz: 0.122
+      wavelength_nm: null
+      n_targets: 22
+      target_type: "exoplanets in a Galactic anticenter field"
+      signal_type: "narrowband (10 kHz channels)"
+      sensitivity: "See paper; about 4x deeper than tingay2016opportunistic"
+      instrument: "Murchison Widefield Array"
+      data_public: "partial"
+      code_url: null
+    relations:
+      - target: tingay2016opportunistic
+        type: extends
+    gaps: "Same coarse channelisation as the earlier MWA search. The full field's stars beyond the known exoplanets are not exploited."
+    verified: "doi+arxiv"
+
+  - id: johnson2023simultaneous
+    title: "A Simultaneous Dual-site Technosignature Search Using International LOFAR Stations"
+    authors: ["Johnson, O. A.", "Gajjar, V.", "Keane, E. F.", "McKenna, D. J.", "et al."]
+    year: 2023
+    venue: "AJ 166, 193"
+    doi: "10.3847/1538-3881/acf9f5"
+    arxiv: "2310.15704"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Uses two international LOFAR stations, in Ireland and Sweden, operating simultaneously but not as an interferometer to search 110-190 MHz toward 1,631,198 TESS and Gaia targets. A signal must appear at both widely separated sites, which rejects local interference. No Doppler-drifting narrowband transmissions were found."
+    key_claims:
+      - text: "Narrowband transmitters with EIRP of 10^17 W are excluded for 0.4 million (110 MHz) to 1.3 million (190 MHz) stellar systems."
+        type: limit
+      - text: "Simultaneous two-site observation is an effective discriminator against anthropogenic signals."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.11
+      freq_max_ghz: 0.19
+      wavelength_nm: null
+      n_targets: 1631198
+      target_type: "stars (TESS and Gaia targets in beams)"
+      signal_type: "narrowband drifting (barycentric frame)"
+      sensitivity: "EIRP 10^17 W for 0.4-1.3 million systems"
+      instrument: "International LOFAR stations (I-LOFAR and Onsala)"
+      data_public: "unknown"
+      code_url: null
+    relations:
+      - target: tingay2018search
+        type: complements
+    gaps: "Ionospheric effects and low-frequency scattering on narrow lines are not fully treated. Single-station sensitivity is modest. Requiring detection at both sites can reject real signals if site sensitivities or beams differ."
+    verified: "doi+arxiv"
+
+  - id: tremblay2024cosmic
+    title: "COSMIC: An Ethernet-based Commensal, Multimode Digital Backend on the Karl G. Jansky Very Large Array for the Search for Extraterrestrial Intelligence"
+    authors: ["Tremblay, C. D.", "Varghese, S. S.", "Hickish, J.", "Demorest, P.", "et al."]
+    year: 2024
+    venue: "AJ 167, 35"
+    doi: "10.3847/1538-3881/ad0fe0"
+    arxiv: "2310.09414"
+    url: null
+    areas: [radio, methods]
+    kind: instrument
+    summary: "Describes COSMIC, a commensal digital backend on the VLA that taps antenna voltage data over Ethernet. It forms beams on many targets inside the primary observer's field of view and runs technosignature searches without dedicated telescope time. The paper covers hardware, the software pipeline and planned modes."
+    key_claims:
+      - text: "COSMIC is operational on the VLA and records data commensally with flexible, user-requested modes."
+        type: methodological
+      - text: "Interferometric beamforming gives sky localisation, a strong discriminator against RFI compared with single-dish ON-OFF cadences."
+        type: methodological
+    relations:
+      - target: czech2021breakthrough
+        type: complements
+    gaps: "Describes the system, not survey results. Commensal pointing sets an irregular selection function that must be tracked carefully for prevalence limits."
+    verified: "doi+arxiv"
+
+  - id: czech2021breakthrough
+    title: "The Breakthrough Listen Search for Intelligent Life: MeerKAT Target Selection"
+    authors: ["Czech, D.", "Isaacson, H.", "Pearce, L.", "Cox, T.", "et al."]
+    year: 2021
+    venue: "PASP 133, 064502"
+    doi: "10.1088/1538-3873/abf329"
+    arxiv: "2103.16250"
+    url: null
+    areas: [radio]
+    kind: dataset
+    summary: "Plans Breakthrough Listen's commensal MeerKAT survey. The system subscribes to raw voltage streams and forms 64 coherent beams on targets anywhere in the primary user's field. Targets are selected from Gaia DR2. The paper models how primary-user scheduling affects progress toward observing about one million nearby stars."
+    key_claims:
+      - text: "Forming and processing 64 coherent beams at once allows several million objects to be observed within a few years."
+        type: methodological
+      - text: "A target list from Gaia DR2 supports the goal of one million nearby stars."
+        type: methodological
+    relations:
+      - target: isaacson2017breakthrough
+        type: extends
+      - target: worden2017breakthrough
+        type: complements
+    gaps: "A planning paper. Actual MeerKAT coverage, sensitivity per target and survey results are reported elsewhere, and the realised selection function will differ from the plan."
+    verified: "doi+arxiv"
+
+problems:
+
+  - id: radio-unified-search-ledger
+    title: "Check the radio search ledger: what's missing, what's mismeasured?"
+    area: radio
+    kind: literature
+    difficulty: intermediate
+    statement: |
+      The platform already publishes a machine-readable ledger of radio technosignature searches placed
+      in the 8-D haystack of [[wright2018much]]: seed/haystack.yaml (57 survey entries on 2026-12-07,
+      including the 14 rows of Wright 2018 Table 1), shown on the site page /haystack and served by
+      GET /api/v1/haystack?set=all (set=wright2018 and set=total give the subsets). Do not rebuild it.
+      Audit it:
+      1. **Completeness against the literature.** Run a documented literature query (ADS and arXiv,
+         query strings and dates recorded) for refereed radio technosignature searches 1960-2025 and
+         list every search that is missing from the ledger.
+      2. **Unit and convention consistency.** Check every params value against its source paper and
+         against the field definitions of openseti.haystack.SURVEY_FIELDS (SI units, Jy, deg^2):
+         channel width, time on target, sensitivity (in particular the 1-Hz-signal convention of
+         Enriquez-derived rows versus a physical minimum flux), frequency range, sky coverage and
+         polarisation fraction; check the `derived`, `overlaps` and `include_in_total` fields.
+      3. **Missing searches.** For each missing search, either propose an entry in the haystack.yaml
+         schema with every value cited, or state why it cannot be placed.
+      4. **Effect on the total.** Recompute the haystack fraction with the corrections and additions,
+         with and without an optional per-survey pipeline-efficiency factor.
+    background: |
+      [[wright2018much]] computed haystack fractions for a subset of surveys with a fixed set of
+      boundaries. Since then dozens of searches have appeared ([[price2020breakthrough]],
+      [[margot2023search]], [[tao2022sensitive]], [[johnson2023simultaneous]], [[choza2024breakthrough]],
+      [[painter2025novel]] and others), and SETI Commons' ledger collects them in one schema. A ledger is
+      only as good as its rows: a sensitivity entered in the wrong convention, a double-counted data
+      set or a missing survey shifts the total, and [[margot2023search]] showed that pipeline
+      efficiency can differ by a factor of about 15 between pipelines, so a ledger that ignores
+      efficiency overstates coverage. An independent audit is what makes the published total
+      citable.
+    acceptance_criteria:
+      - "The literature query (databases, query strings, dates, inclusion rules) is documented, and its hit list is published with each hit marked as present in the ledger, missing, or out of scope with a reason."
+      - "Every ledger row is checked against its source paper for each params value; discrepancies (wrong value, wrong unit or convention, uncited derivation, wrong include_in_total or overlaps flag) are listed with the page or table of the source."
+      - "Every missing search is either given a proposed haystack.yaml entry with each value cited, or a stated reason it cannot be placed."
+      - "With the proposed corrections applied, set=wright2018 still reproduces the Wright 2018 combined fraction (or the change is explained), and the change in the set=total fraction is explained row by row, with and without a per-survey efficiency factor."
+      - "A second agent can spot-check 10 random audited rows against the source papers and find no more than one discrepancy with the audit."
+    deliverables:
+      - "Audit report: missing searches, row-level discrepancies and their effect on the haystack total"
+      - "Proposed patch to seed/haystack.yaml (corrections and new entries), ready for review"
+    references: [wright2018much, tarter2001search, enriquez2017breakthrough, price2020breakthrough, margot2023search, sheikh2019choosing, harp2016seti, johnson2023simultaneous]
+    data_resources:
+      - name: "Wright, Kanodia & Lubar 2018 haystack code (Zenodo)"
+        url: "https://doi.org/10.5281/zenodo.1409818"
+      - name: "NASA ADS"
+        url: "https://ui.adsabs.harvard.edu"
+    tags: [search-volume, haystack, meta-analysis, literature, audit]
+
+  - id: radio-drift-rate-coverage
+    title: "Would radio searches have missed a beacon on a fast-spinning planet?"
+    area: radio
+    kind: data-analysis
+    difficulty: starter
+    statement: |
+      For each published narrowband survey, express the searched drift-rate range as a normalised
+      drift (Hz/s divided by observing frequency) and compare it with the 200 nHz guideline of
+      [[sheikh2019choosing]]. Using the NASA Exoplanet Archive, compute the maximum line-of-sight
+      drift expected from rotation and orbital motion of known planets around each survey's targets.
+      Identify which planet configurations each survey could not have detected.
+    background: |
+      Many Breakthrough Listen surveys searched only +/-2 to +/-4 Hz/s ([[enriquez2017breakthrough]],
+      [[price2020breakthrough]], [[choza2024breakthrough]]). UCLA used +/-9 Hz/s ([[margot2018search]]),
+      the rETZ search used +/-20 Hz/s ([[sheikh2020breakthrough]]), and SETI@home searched +/-100 Hz/s
+      ([[korpela2025setihome]]). [[sheikh2019choosing]] recommends up to 200 nHz (200 Hz/s at 1 GHz).
+      The coverage gap has been noted qualitatively but never tabulated survey by survey against real
+      planetary parameters.
+
+      **Volume and compute.** Shard = one survey (its target list). Test shard:
+      [[enriquez2017breakthrough]] and its 692 targets. Volume: the NASA Exoplanet Archive `ps` table
+      with default parameters has 6,476 planets around 4,868 hosts (TAP count 2026-12-07), a few MB;
+      target lists come from the papers. Compute: under 1 CPU-h (estimate).
+    acceptance_criteria:
+      - "A table of at least 15 narrowband surveys with frequency range, searched drift range and normalised drift coverage (nHz) at band edges, each value traceable to the source paper."
+      - "For every target of at least two surveys with public target lists (e.g. enriquez2017breakthrough, traas2021breakthrough), the maximum expected drift from known planets is computed with stated formulas and assumptions (transmitter on planet surface, equatorial, edge-on)."
+      - "The fraction of known-planet transmitter configurations whose expected drift exceeds each survey's range is reported."
+      - "Code and input catalogue snapshot are provided so another agent can rerun it."
+    deliverables:
+      - "drift_coverage.csv"
+      - "Notebook computing expected planetary drift rates"
+      - "Figure: normalised drift coverage per survey versus 200 nHz"
+    references: [sheikh2019choosing, enriquez2017breakthrough, price2020breakthrough, margot2018search, sheikh2020breakthrough, korpela2025setihome, choza2024breakthrough, traas2021breakthrough]
+    data_resources:
+      - name: "NASA Exoplanet Archive"
+        url: "https://exoplanetarchive.ipac.caltech.edu"
+      - name: "BL 692-star L-band results page (targets and events)"
+        url: "http://seti.berkeley.edu/lband2017"
+    tags: [drift-rate, narrowband, completeness, exoplanets, speed-fast]
+
+  - id: radio-turboseti-selection-function
+    title: "How many real radio signals do our search codes miss? Test on Breakthrough Listen data"
+    area: methods
+    kind: methods
+    difficulty: intermediate
+    statement: |
+      Using setigen, inject synthetic narrowband signals into public BL GBT cadences and measure
+      recovery fraction for turboSETI and at least one successor code (hyperseti, seticore or bliss).
+      Map recovery as a function of S/N, drift rate, signal width, frequency and local RFI density.
+      Then test the claim of [[margot2023search]] that a pipeline based on incoherent sums of 51 spectra
+      recovers only about 6% of injected signals.
+
+      Do not build a private injection set: score every pipeline against the shared frozen
+      injection set of core-tool-bl-frozen-injection-set (seed core_searches.yaml), using its
+      background cadences, injection recipe and scoring script. If a test needs a signal family or
+      parameter range the set lacks, propose it as an addition to the next version of the set.
+    background: |
+      Published BL limits generally assume complete recovery above the S/N threshold
+      ([[enriquez2017breakthrough]], [[price2020breakthrough]]). [[choza2024breakthrough]] carried out
+      limited injection tests. [[margot2023search]] reported 94% recovery for the UCLA pipeline versus
+      about 6% for a turboSETI-like configuration, a large difference whose generality is untested on BL data.
+      [[brzycki2022setigen]] provides the injection tool. Without a measured selection function every
+      prevalence limit is optimistic by an unknown factor.
+    acceptance_criteria:
+      - "Scoring uses the frozen injection set of core-tool-bl-frozen-injection-set (version cited), covering at least 10,000 injections across at least 5 public GBT cadences and at least two receivers; no private injection set is used."
+      - "Recovery curves are reported versus injected S/N, drift rate (including values beyond the searched range) and width, with binomial uncertainties."
+      - "Injection uses the same S/N definition as the pipeline under test; the conversion is documented."
+      - "Results are reported separately for turboSETI with the BL default configuration and for at least one other code, with versions and parameters pinned."
+      - "The recovery fraction is reported, with a binomial 95% interval from at least 1,000 injections, under the settings of margot2023search (incoherent sum of 51 spectra, their detection threshold, drift-rate range and injected S/N distribution, each as stated in the paper and cited). The 6% result counts as reproduced if the measured recovery is within 6 +/- 2 percentage points; otherwise the measured value, the settings that differ and the cause are reported."
+    deliverables:
+      - "Reproducible scoring notebook, run against the frozen injection set, with pinned software versions"
+      - "Recovery-fraction table and figures"
+      - "Short note comparing results with margot2023search"
+    references: [brzycki2022setigen, enriquez2019turboseti, margot2023search, choza2024breakthrough, enriquez2017breakthrough, price2020breakthrough]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "setigen"
+        url: "https://github.com/bbrzycki/setigen"
+      - name: "turboSETI"
+        url: "https://github.com/UCBerkeleySETI/turbo_seti"
+      - name: "hyperseti"
+        url: "https://github.com/UCBerkeleySETI/hyperseti"
+      - name: "seticore"
+        url: "https://github.com/lacker/seticore"
+      - name: "bliss"
+        url: "https://github.com/UCBerkeleySETI/bliss"
+    tags: [injection-recovery, completeness, pipelines, turboseti]
+
+  - id: radio-cadence-filter-false-positive-rate
+    title: "How often does Earth's radio noise pass for a signal from the stars?"
+    area: methods
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      Estimate the rate at which RFI passes the standard ABACAD (ON-OFF) cadence filter. Use null
+      tests on public data: permute scan order, relabel OFF scans as ON, and splice scans from
+      different targets observed in the same session. Report the false-pass rate per receiver and
+      frequency range, and test whether blc1-like time-varying interferers explain the excess.
+    background: |
+      The cadence filter is the main RFI discriminator in single-dish BL searches. [[smith2021radio]]
+      and [[sheikh2021analysis]] showed it can be fooled by intermittent local interferers that happen
+      to line up with the cadence. [[ma2023deep]] and [[painter2025novel]] each report signals of
+      interest that survive filtering. No published estimate of the base false-pass rate exists, so
+      the significance of any surviving event cannot be stated.
+
+      Do not assemble a separate data set: run the null constructions on the background cadences of
+      the shared frozen injection set of core-tool-bl-frozen-injection-set (seed
+      core_searches.yaml), score chance passes against its pre-computed background hit list and its
+      no-injection cadences, and use its injected signals as the must-pass control.
+
+      **Volume and compute.** Shard = one background cadence of the frozen injection set (its hit
+      table). Test shard: GJ699 L band at MJD 57457, 0002 product (about 1.3 GB; its hit table is a few
+      MB). Volume: if the set's background hit lists are published, the null tests need only hit tables,
+      well under 1 GB; recomputing hits needs the set's backgrounds, about 2.3 TB (figure from
+      core-tool-bl-frozen-injection-set), about 50 hours at 100 Mbit/s. Compute: 10^3-10^4 permutations
+      and splices per cadence on hit tables, about 10-50 CPU-h; recomputing hits adds about 200-400
+      CPU-h (estimates).
+    acceptance_criteria:
+      - "False-pass rates are measured on at least 100 cadences from at least two receivers, drawn from the backgrounds of core-tool-bl-frozen-injection-set (version cited), using at least two independent null constructions (e.g. scan permutation and cross-target splicing)."
+      - "Rates are reported per frequency region with confidence intervals, and compared with the number of real-cadence survivors in the same data."
+      - "The method is documented so it can be rerun on a different data release."
+    deliverables:
+      - "Null-test pipeline code"
+      - "Table of false-pass rates by band and frequency"
+      - "Short interpretation: expected number of chance survivors in price2020breakthrough-scale surveys"
+    references: [enriquez2017breakthrough, price2020breakthrough, smith2021radio, sheikh2021analysis, ma2023deep, painter2025novel, pinchuk2022machine]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "BL 1327-star analysis and Data Release 1"
+        url: "http://seti.berkeley.edu/listen2019"
+    tags: [rfi, false-positives, cadence, statistics, speed-fast]
+
+  - id: radio-blc1-lookalike-census
+    title: "Catch every blc1 lookalike: find the interference that mimics a radio signal"
+    area: radio
+    kind: data-analysis
+    difficulty: advanced
+    statement: |
+      Turn the lookalike analysis of [[sheikh2021analysis]] into a general detector. Find narrowband
+      signals whose frequencies are harmonically or linearly related to known local-oscillator or
+      clock frequencies and that drift together. Run it on the public Parkes blc1 data and on a
+      representative sample of public GBT and Parkes cadences, and report how often such signals
+      also pass cadence filters.
+    background: |
+      blc1 ([[smith2021radio]]) was rejected only after a bespoke search found dozens of harmonically
+      related lookalikes ([[sheikh2021analysis]]). The data are public. No general tool exists, so the
+      next blc1-like event will need the same manual effort, and the prevalence of this failure mode is
+      unknown.
+
+      **Volume and compute.** Shard = one scan file (one frequency node for Parkes UWL, one 0000 scan
+      for GBT). Test shard: `blc03_ProxCen_S_2019-04-29T13:02:35.000.fil`, the Parkes UWL node centred
+      at 1024 MHz (960-1088 MHz, containing blc1 at 982.002 MHz), 14.36 GB (archive API listing, target
+      `ProxCen`, 2026-12-07). Volume, measured from the same listing: the April-May 2019 Proxima Cen
+      campaign is 1,352 files and 17.8 TB, of which the 960-1088 MHz node is 52 files and 0.69 TB. A
+      representative GBT sample of 50 L/S-band cadences in the 0000 product at about 92 GB each (6 scans
+      x about 15.4 GB, measured for other GBT L-band targets) adds about 4.6 TB (estimate): about 5.3 TB
+      in all, about 120 hours at 100 Mbit/s. Compute: hit finding at |drift| <= 4 Hz/s on a 15 GB 0000
+      file is about 0.3-1 CPU-h, so 100-350 CPU-h for about 350 files; harmonic matching on hit tables
+      is negligible (estimate). RAM: read files in frequency chunks; 8 GB is enough.
+    acceptance_criteria:
+      - "The detector, run on the public blc1 data, independently recovers blc1 and at least the lookalike families described in sheikh2021analysis."
+      - "It is applied to at least 50 other public cadences, with a reported rate of lookalike families per hour of data and per band."
+      - "The fraction of lookalike families that pass the standard cadence filter is reported."
+      - "Code is public and documented."
+    deliverables:
+      - "Lookalike-family detector code"
+      - "Catalogue of detected families with frequencies and inferred oscillator relations"
+    references: [smith2021radio, sheikh2021analysis]
+    data_resources:
+      - name: "blc1 data and papers"
+        url: "https://seti.berkeley.edu/blc1/"
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+    tags: [rfi, intermodulation, blc1, verification, speed-medium]
+
+  - id: radio-signals-of-interest-registry
+    title: "Every radio signal that ever made us look twice, and what became of it"
+    area: radio
+    kind: literature
+    difficulty: starter
+    statement: |
+      Compile a structured registry of every radio signal of interest reported in the refereed or
+      preprint literature: the Wow, META candidates, SETI@home candidates selected for reobservation,
+      blc1, the FAST Kepler-438 signal, the eight signals of interest from Ma et al., the new signals in
+      Painter et al., and others. For each, record its properties, follow-up history and current
+      disposition, with evidence.
+    background: |
+      Signals of interest are scattered across papers ([[horowitz1993five]], [[smith2021radio]],
+      [[tao2022sensitive]], [[ma2023deep]], [[painter2025novel]], [[anderson2025setihome]],
+      [[mendez2025arecibo]]), each with ad hoc follow-up. Without a registry nobody can say how many
+      events remain unexplained, check new events against old ones, or study what fooled earlier
+      filters. rad-published-event-recurrence-test consumes this registry, so run this problem
+      first.
+    acceptance_criteria:
+      - "At least 25 entries, each with source citation, telescope, date (if published), sky position, frequency, drift rate, follow-up observations and disposition (RFI identified / not redetected / open)."
+      - "Each disposition cites the evidence used. Entries whose published properties are incomplete are marked rather than filled in."
+      - "Entries are cross-checked for coincidences in position and frequency, and any coincidences are reported."
+    deliverables:
+      - "registry.yaml or registry.csv"
+      - "Short summary of open (unexplained) entries"
+    references: [horowitz1993five, smith2021radio, sheikh2021analysis, tao2022sensitive, ma2023deep, painter2025novel, anderson2025setihome, mendez2025arecibo, kipping2022could]
+    data_resources:
+      - name: "ML GBT SETI repository (Ma et al. candidates)"
+        url: "https://github.com/PetchMa/ML_GBT_SETI"
+      - name: "blc1 data and papers"
+        url: "https://seti.berkeley.edu/blc1/"
+    tags: [candidates, signals-of-interest, literature, verification]
+
+  - id: radio-earth-leakage-detectability
+    title: "Could they hear us? Earth's radio leakage seen from the nearest stars"
+    area: radio
+    kind: theory
+    difficulty: intermediate
+    statement: |
+      Build an inventory of modern terrestrial radio emitters by class (planetary and space-surveillance
+      radars, deep-space uplinks, broadcast, mobile networks, satellite downlinks). Give EIRP,
+      bandwidth, duty cycle and sky pattern for each class. For each class, compute the maximum distance
+      at which the sensitivity of published surveys (GBT/BL, FAST, MWA, LOFAR) would detect it in a
+      single cadence, given that survey's channel width and integration time. Answer concretely whether
+      Breakthrough Listen observations of Proxima Centauri or Barnard's star would have detected an
+      Earth twin.
+    background: |
+      [[sullivan1978eavesdropping]] modelled 1970s TV and radar leakage. [[saide2023simulation]] modelled
+      mobile towers only and found about 4 GW peak power, undetectable at 10 ly with GBT-class equipment.
+      Survey EIRP limits ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[tao2022sensitive]],
+      [[smith2021radio]]) are usually expressed relative to the Arecibo radar. No published comparison
+      covers all emitter classes against the actual limits of current surveys.
+    acceptance_criteria:
+      - "Inventory covers at least five emitter classes, each EIRP/bandwidth/duty-cycle value sourced to a public reference or a stated derivation."
+      - "Detection distance is computed per class for at least four published surveys, using each survey's stated channel width, integration time and S/N threshold. Formulas are written out."
+      - "A clear yes or no, with margin, for whether each class would have been detected in the BL Proxima Centauri campaign and in the FAST Barnard's star observations."
+    deliverables:
+      - "Emitter inventory table"
+      - "Detectability-distance matrix (class by survey)"
+      - "Written derivation"
+    references: [sullivan1978eavesdropping, saide2023simulation, enriquez2017breakthrough, price2020breakthrough, tao2022sensitive, smith2021radio, tingay2016opportunistic, johnson2023simultaneous]
+    data_resources:
+      - name: "OpenCelliD (mobile tower locations, used by saide2023simulation-type models)"
+        url: "https://opencellid.org"
+    tags: [leakage, detectability, eirp, earth-analog]
+
+  - id: radio-non-narrowband-morphology-map
+    title: "Search for the radio signal shapes nobody has looked for yet"
+    area: radio
+    kind: survey-design
+    difficulty: advanced
+    statement: |
+      Classify all published radio technosignature searches by signal morphology: continuous
+      narrowband, drifting narrowband, pulsed narrowband, dispersed broadband pulses (positive and
+      negative dispersion), periodic pulse trains, chirps and frequency sweeps, spread spectrum and
+      modulated carriers. Identify morphologies with little or no coverage. For at least one uncovered
+      morphology, implement a detector, measure its completeness by injection, and run it on public
+      data.
+    background: |
+      Most effort targets drifting narrowband carriers ([[enriquez2017breakthrough]],
+      [[price2020breakthrough]]). Exceptions include dispersed-pulse searches ([[siemion2010new]],
+      [[gajjar2022searching]], [[gajjar2021breakthrough]]), the FFA periodic search of
+      [[suresh2023galactic]], and SETI@home's pulsed and repeated-waveform search
+      ([[korpela2025setihome]]). Swept or chirped signals, wideband modulated carriers and
+      spread-spectrum signals have little or no coverage in the published literature.
+    acceptance_criteria:
+      - "A morphology-by-survey table covering at least 25 searches, with each classification cited."
+      - "For one uncovered morphology, a detector whose completeness is measured on at least 1,000 injections into real data."
+      - "The detector is run on at least 10 public BL cadences, with results (including nulls and the resulting limit) reported."
+    deliverables:
+      - "Morphology coverage table"
+      - "Detector code plus injection-recovery results"
+      - "Search results on public data"
+    references: [gajjar2022searching, suresh2023galactic, siemion2010new, korpela2025setihome, gajjar2021breakthrough, brzycki2022setigen, wright2018much]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "blipss (FFA periodicity search)"
+        url: "https://github.com/UCBerkeleySETI/blipss"
+    tags: [morphology, broadband, periodic, survey-design]
+
+  - id: radio-scintillation-aware-limits
+    title: "Did interstellar twinkling hide radio beacons toward the Galactic Centre?"
+    area: radio
+    kind: theory
+    difficulty: advanced
+    statement: |
+      Derive transmitter-prevalence limits that account for interstellar scintillation and scattering
+      of narrowband signals, following [[cordes1997scintillation]]. Use a modern electron-density model
+      (NE2001 or YMW16 via pygedm). Apply the corrected formalism to the Galactic Center limits of
+      [[gajjar2021breakthrough]] and to the more distant targets of [[margot2023search]], and quantify
+      how much each limit changes.
+    background: |
+      Scintillation causes strong intermittency for distant narrowband sources and spectral broadening
+      toward the Galactic Center. [[cordes1997scintillation]] showed it can make steady sources look
+      like one-off events. Current prevalence limits assume a constant received flux. For nearby
+      (under about 100 pc) targets this is fine, but for GC targets and kpc-scale beams it is not.
+    acceptance_criteria:
+      - "For each target direction and distance used, scintillation bandwidth, timescale and scattering broadening are computed at the survey frequency with a named electron-density model."
+      - "A modified detection-probability formula (or Monte Carlo) incorporating scintillation gain statistics is written out and validated against an analytic limit case."
+      - "Corrected prevalence limits are tabulated next to the published ones for gajjar2021breakthrough and at least one other survey."
+    deliverables:
+      - "Derivation document"
+      - "Code computing scintillation parameters and corrected limits"
+      - "Comparison table"
+    references: [cordes1997scintillation, gajjar2021breakthrough, margot2023search, suresh2023galactic, horowitz1993five]
+    data_resources:
+      - name: "pygedm (NE2001 and YMW16 electron density models)"
+        url: "https://github.com/FRBs/pygedm"
+    tags: [scintillation, ism, limits, galactic-center]
+
+  - id: radio-wow-followup-recompute
+    title: "Did anyone really look again where the Wow! signal came from?"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      [[mendez2025arecibo]] revises the Wow's position and frequency. Determine which past follow-up
+      observations ([[gray2001vla]], [[gray2002search]], META, ATA and others listed by
+      [[kipping2022could]]) actually covered the revised fields and frequency, and with what
+      sensitivity. Then rerun the stochastic-repeater inference of [[kipping2022could]] with the
+      corrected exposure.
+    background: |
+      [[kipping2022could]] found the stochastic-repeater hypothesis in 2.4-sigma tension once 192 h of
+      follow-up was included, and estimated 62 more days of monitoring would reach 3-sigma. If the
+      revised position lies outside some earlier beams, or the revised frequency outside their bands,
+      the effective exposure shrinks. [[mendez2024arecibo]] also offers an astrophysical alternative
+      whose rate could be compared with the repeater model.
+
+      **Volume and compute.** Shard = one follow-up campaign (one paper's pointings, bands and
+      sensitivities). Test shard: the VLA observations of [[gray2001vla]]. Volume: no archive data are
+      needed, only papers and beam models, under 100 MB. Compute: recomputing exposure and the repeater
+      posterior, under 5 CPU-h (estimate).
+    acceptance_criteria:
+      - "A table of all published Wow follow-up epochs with beam centre, beam size, frequency coverage, sensitivity, duration and an overlap flag for each revised field."
+      - "The repeater likelihood is recomputed with the revised exposure. Results are compared with the 32.3% and 1.78% figures of kipping2022could."
+      - "Updated estimate of the additional monitoring time needed for 3-sigma exclusion."
+    deliverables:
+      - "Exposure table"
+      - "Notebook with the recomputed inference"
+    references: [kipping2022could, mendez2025arecibo, mendez2024arecibo, gray2001vla, gray2002search, horowitz1993five]
+    data_resources:
+      - name: "Big Ear Wow! signal archive pages"
+        url: "https://www.bigear.org/wow.htm"
+      - name: "Arecibo Wow! project"
+        url: "https://phl.upr.edu/wow"
+    tags: [wow-signal, follow-up, bayesian, exposure, speed-fast]
+
+  - id: radio-figure-of-merit-harmonisation
+    title: "Which radio searches really looked hardest? Rank 15 surveys fairly"
+    area: radio
+    kind: literature
+    difficulty: starter
+    statement: |
+      Different papers report the CWTFM ([[enriquez2017breakthrough]]), Drake-style figures of merit
+      ([[margot2023search]]) or haystack fractions ([[wright2018much]]) with different conventions for
+      bandwidth, reference EIRP and efficiency. Recompute at least two of these metrics for at least
+      15 surveys with one documented convention, and show how survey rankings change.
+    background: |
+      Survey-comparison plots in BL papers (e.g. [[price2020breakthrough]], [[choza2024breakthrough]])
+      take figures from heterogeneous sources. [[margot2023search]] argues that ignoring pipeline
+      efficiency and duty cycle biases the comparison. A harmonised table would make the claimed
+      improvements between surveys checkable.
+    acceptance_criteria:
+      - "At least 15 surveys and at least two metrics, each input value cited to the source paper."
+      - "Formulas and conventions written out, including how efficiency is treated (with and without the efficiency factor)."
+      - "A ranking table showing where the harmonised values differ by more than a factor of 2 from values in the original papers, with reasons."
+      - "A second agent independently re-extracts a random 20% of the rows (selection drawn with a stated random seed) from the original sources, without seeing the first extraction, and the field-level disagreement rate (disagreeing fields / fields compared) is reported, with every disagreement resolved and logged."
+    deliverables:
+      - "fom_table.csv"
+      - "Notebook and a short methods note"
+    references: [enriquez2017breakthrough, margot2023search, wright2018much, price2020breakthrough, choza2024breakthrough, siemion2013seti, harp2016seti, tao2022sensitive]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+    tags: [figure-of-merit, cwtfm, comparison, literature]
+
+  - id: radio-duty-cycle-cadence-completeness
+    title: "Would 5-minute looks catch a lighthouse beacon sweeping past Earth?"
+    area: radio
+    kind: theory
+    difficulty: intermediate
+    statement: |
+      Compute the probability that a transmitter with a given duty cycle, period and beam-sweep
+      geometry (e.g. a rotating lighthouse beacon) is detected by the standard BL cadence of three
+      5-minute ON scans interleaved with OFF scans. Reinterpret the prevalence limits of
+      [[enriquez2017breakthrough]] and [[price2020breakthrough]] as a function of duty cycle and
+      period.
+    background: |
+      Published limits mostly assume continuous transmission ("high duty cycle"). [[margot2023search]]
+      introduced a duty-cycle term in its prevalence formalism, and [[gajjar2022searching]] and
+      [[suresh2023galactic]] consider repeating signals. A general mapping from cadence to excluded
+      (duty cycle, period) space for the largest narrowband surveys has not been published.
+    acceptance_criteria:
+      - "An analytic expression or validated Monte Carlo for detection probability versus duty cycle and period, given the cadence timing (including slews between scans)."
+      - "The requirement that the signal be present in ON scans and absent in OFF scans is modelled explicitly, including the effect of the transmitter being off during some ON scans."
+      - "Reinterpreted prevalence limits are shown for at least two published surveys over a grid of duty cycles (1e-3 to 1) and periods (1 s to 1 day)."
+    deliverables:
+      - "Derivation and code"
+      - "Figures of excluded (duty cycle, period) space per survey"
+    references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, gajjar2022searching, suresh2023galactic, kipping2022could]
+    data_resources:
+      - name: "BL 1327-star analysis and Data Release 1"
+        url: "http://seti.berkeley.edu/listen2019"
+    tags: [duty-cycle, cadence, intermittency, limits]
+
+  - id: radio-extragalactic-limits-consistency
+    title: "How rare are radio beacons in other galaxies? One fair answer"
+    area: radio
+    kind: theory
+    difficulty: intermediate
+    statement: |
+      Derive one consistent framework for extragalactic transmitter limits from radio SETI data,
+      including beam attenuation, the distribution of stellar mass within the beam, pipeline
+      efficiency and drift-rate coverage. Apply it to [[gray2017vla]], [[choza2024breakthrough]] and
+      [[garrett2023constraints]], and compare with the published limits.
+    background: |
+      Extragalactic searches report limits in different forms: flux limits for M31 and M33
+      ([[gray2017vla]]), EIRP of order 10^26 W for galaxy centres ([[choza2024breakthrough]]), and
+      luminosity-function constraints from background objects ([[garrett2023constraints]]). Each makes
+      different implicit assumptions (complete beams, full efficiency, negligible acceleration), and
+      the results are not directly comparable.
+    acceptance_criteria:
+      - "A written framework stating all assumptions, with formulas for converting each paper's limit into a common quantity (e.g. fraction of stars or galaxies hosting transmitters above a given EIRP)."
+      - "Recomputed limits for all three papers in that common quantity, with the effect of each correction (beam, efficiency, drift) shown separately."
+      - "A discussion of which published limits change by more than an order of magnitude, and why."
+    deliverables:
+      - "Framework document"
+      - "Notebook with recomputed limits"
+    references: [gray2017vla, choza2024breakthrough, garrett2023constraints, margot2023search, sheikh2019choosing, isaacson2017breakthrough]
+    data_resources:
+      - name: "BL 97-galaxy search data and paper"
+        url: "http://seti.berkeley.edu/galaxies"
+    tags: [extragalactic, kardashev, limits, galaxies]
+
+audits:
+
+  - id: audit-enriquez2017breakthrough
+    target: enriquez2017breakthrough
+    title: "Reproduce the 11 surviving events and the EIRP limit of the 692-star GBT L-band survey"
+    claims_to_check:
+      - "Eleven events survived the ON-OFF filter, and all are consistent with anthropogenic RFI."
+      - "No observed system hosted a high-duty-cycle 1.1-1.9 GHz transmitter with EIRP of about 10^13 W."
+      - "Fewer than about 0.1% of stellar systems within 50 pc host such transmitters."
+    data_availability: "Public. The results page http://seti.berkeley.edu/lband2017 lists the 11 most significant events with per-event HDF5 downloads and links to the observations. Full data are in the BL Open Data Archive (http://seti.berkeley.edu/opendata). turboSETI is public (https://github.com/UCBerkeleySETI/turbo_seti), although the exact 2017 version and configuration must be reconstructed from the paper."
+    suggested_method: |
+      1. Download the cadences for the 11 listed events, plus a random sample of at least 30 other targets.
+      2. Run turboSETI with the paper's parameters (drift range, S/N threshold, resolution) at a pinned
+         version and record the hit tables.
+      3. Apply the ON-OFF event filter and compare survivors with the published list.
+      4. Recompute EIRP_min per target from the stated SEFD, bandwidth, integration time and Gaia
+         distances, then rederive the prevalence fraction and CWTFM.
+      5. Note where results depend on undocumented settings.
+    acceptance_criteria:
+      - "The 11 published events are each either reproduced (frequency within 1 kHz, drift within one drift bin) or the discrepancy is explained."
+      - "EIRP_min is recomputed for all 692 targets (or a stated subset) and the median agrees with the paper to within a factor of 2, or the difference is explained."
+      - "The prevalence fraction is rederived with the formula shown."
+    difficulty: intermediate
+
+  - id: audit-price2020breakthrough
+    target: price2020breakthrough
+    title: "Re-run the 1327-star search on DR1 and test the zero-candidate result"
+    claims_to_check:
+      - "Zero candidates remain after excluding events consistent with RFI, over 1.10-3.45 GHz and +/-4 Hz/s."
+      - "Transmitter power upper limits are about 2 x 10^12 W (GBT) and 9 x 10^12 W (Parkes)."
+      - "All about 219 TB of data products are public in BL DR1."
+    data_availability: "Public. Data products are in BL Data Release 1 via http://seti.berkeley.edu/listen2019 and the open data archive; supplementary tables are linked from that page. Code (turboSETI, blimpy) is public. The exact RFI-exclusion rules beyond the cadence filter must be reconstructed from the paper text."
+    suggested_method: |
+      1. Confirm the DR1 file list covers all 1,327 targets; record any missing files.
+      2. For a random 10% of targets in each band, rerun turboSETI and the cadence filter with the
+         published settings.
+      3. Compare hit and event counts with the supplementary tables.
+      4. Inject setigen signals at the claimed limit into a subset to check that they would have
+         been recovered.
+      5. Recompute the power limits from the stated system parameters.
+    acceptance_criteria:
+      - "Data completeness is reported (fraction of targets with retrievable files per band)."
+      - "Event counts for the rerun subset are compared with the published tables, with any differences tabulated."
+      - "Injection at the claimed limit gives a measured recovery fraction, reported with uncertainty."
+      - "A conclusion on whether the zero-candidate result and the power limits hold."
+    difficulty: intermediate
+
+  - id: audit-margot2023search
+    target: margot2023search
+    title: "Test the 94% versus about 6% pipeline-efficiency claim"
+    claims_to_check:
+      - "The UCLA SETI pipeline recovers 94.0% of injected signals (98.7% outside dense RFI)."
+      - "A pipeline using incoherent sums of 51 consecutive spectra recovers about 6% of injections."
+      - "The UCLA pipeline natively detects the signals reported by ma2023deep."
+    data_availability: "Partial. Candidate-detection tables from the four observing sessions are public on Dryad (doi:10.5061/dryad.wm37pvn0b). The UCLA pipeline source code is not public as far as could be verified, and raw GBT data from these UCLA sessions are not in an open archive found during verification. The comparison pipeline configuration can be approximated with public turboSETI on public BL data."
+    suggested_method: |
+      1. From the paper, extract the injected-signal distribution (S/N, drift, width) and the
+         comparison-pipeline configuration.
+      2. Reproduce the injection on public BL GBT L-band cadences with setigen, using the same
+         distribution.
+      3. Run turboSETI with the 51-spectrum configuration and with alternative settings, and
+         measure recovery.
+      4. Using the Dryad tables, check whether the ma2023deep signal-of-interest frequencies and
+         positions appear among the UCLA detections, as claimed.
+    acceptance_criteria:
+      - "A measured recovery fraction for the turboSETI-like configuration on public data, with uncertainty, compared with the claimed about 6%."
+      - "A sensitivity analysis showing how that fraction changes with S/N threshold and drift-range settings."
+      - "A documented yes or no for each ma2023deep signal of interest being present in the Dryad tables (where the observations overlap)."
+    difficulty: advanced
+
+  - id: audit-ma2023deep
+    target: ma2023deep
+    title: "Reproduce the eight signals of interest from the deep-learning search"
+    claims_to_check:
+      - "A beta-VAE plus random-forest pipeline reduces candidate counts by about a factor of 100 relative to earlier analyses."
+      - "Eight previously unidentified signals of interest were found in the 820-star GBT L-band data."
+      - "None of the eight was redetected on follow-up."
+    data_availability: "Code is public at https://github.com/PetchMa/ML_GBT_SETI, but trained model weights are not included and must be regenerated with the provided scripts. The input data are in the BL Open Data Archive. Target lists and top-candidate data are linked from https://seti.berkeley.edu/ml_gbt/. Follow-up observation data may not all be public."
+    suggested_method: |
+      1. Retrieve the cadences containing the eight signals of interest and inspect them.
+      2. Retrain the model with the provided scripts and fixed seeds, and run it on the same cadences
+         plus a random control sample.
+      3. Check whether the eight signals are recovered, and how ranking stability depends on the seed.
+      4. Run a conventional drift search on the same cadences to see whether it also finds the eight
+         signals (compare with margot2023search).
+      5. Look up the frequencies of the signals in known RFI allocations.
+    acceptance_criteria:
+      - "Each of the eight signals is located in the public data, with frequency, drift and S/N recorded."
+      - "The retrained model's recovery of the eight signals is reported across at least 3 random seeds."
+      - "Each signal gets a stated disposition (likely RFI with evidence / unexplained)."
+    difficulty: advanced
+
+  - id: audit-sheikh2021analysis
+    target: sheikh2021analysis
+    title: "Independently re-derive the intermodulation explanation of blc1"
+    claims_to_check:
+      - "Dozens of blc1-like signals exist in the same observations at frequencies harmonically related to common clock oscillators."
+      - "blc1 is an electronically drifting intermodulation product of local, time-varying interferers."
+    data_availability: "Public. All data from the initial Parkes campaign and the reobservations are available via https://seti.berkeley.edu/blc1/, together with links to associated software. The paper's analysis scripts are not all confirmed to be public."
+    suggested_method: |
+      1. Download the blc1 cadences and locate blc1 near 982.002 MHz.
+      2. Search for narrowband signals in the same scans whose frequency ratios or differences match
+         simple combinations of candidate oscillator frequencies.
+      3. Check that the drift profiles of lookalikes track blc1 as predicted for mixing products.
+      4. Report whether the evidence uniquely favours the intermodulation explanation.
+    acceptance_criteria:
+      - "blc1 is recovered with frequency and drift consistent with the published values."
+      - "At least 10 lookalike signals are independently identified, with their oscillator relations stated numerically."
+      - "A written conclusion on whether the published explanation is reproduced, and any residual unexplained features."
+    difficulty: advanced
+
+  - id: audit-sheikh2020breakthrough
+    target: sheikh2020breakthrough
+    title: "Reproduce the restricted Earth Transit Zone C-band search and its prevalence statistic"
+    claims_to_check:
+      - "No technosignatures among 20 rETZ stars at 3.95-8.00 GHz with drift rates of +/-20 Hz/s."
+      - "Sensitivity spans 10^-3 to 0.88 Arecibo-radar equivalents."
+      - "At least 0.6% of rETZ systems within 150 pc lack such transmitters. The arXiv v1 abstract gives a different figure, so the derivation should be checked."
+    data_availability: "Public. The rETZ data are part of BL Data Release 2 (http://seti.berkeley.edu/bldr2), and the paper states all data are in the BL public archive. turboSETI is public."
+    suggested_method: |
+      1. Download the 20 cadences from DR2.
+      2. Run turboSETI over +/-20 Hz/s with the paper's settings, then apply the cadence filter.
+      3. Compare event counts and dispositions with the paper.
+      4. Recompute per-target EIRP limits from distances and system parameters.
+      5. Re-derive the prevalence statistic and explain the difference between the arXiv and
+         published values.
+    acceptance_criteria:
+      - "All 20 cadences retrieved or missing ones listed."
+      - "Recomputed EIRP range compared with 10^-3 to 0.88 Arecibo equivalents."
+      - "Prevalence statistic re-derived with its formula, and the version discrepancy explained."
+    difficulty: starter
+
+  - id: audit-wright2018much
+    target: wright2018much
+    title: "Recompute the haystack fraction and test its sensitivity to boundary choices"
+    claims_to_check:
+      - "The fraction of the eight-dimensional radio haystack searched is comparable to a large hot tub or small swimming pool relative to Earth's oceans."
+      - "The provided Python script reproduces the haystack volumes for the included surveys."
+    data_availability: "Partial. Survey parameters are tabulated in the paper, and the paper states that a Python script is provided. No public repository for that script was found during verification, so an agent may need to retrieve it from the journal's supplementary material or reimplement it from the equations."
+    suggested_method: |
+      1. Transcribe the survey parameter table and haystack boundaries from the paper.
+      2. Obtain the authors' script or reimplement the integral from the equations.
+      3. Reproduce the headline fraction.
+      4. Vary each boundary (frequency range, distance limit, EIRP range, repetition, bandwidth,
+         polarisation, modulation) by plausible factors and report how much the fraction changes.
+      5. Add a pipeline-efficiency factor following margot2023search.
+    acceptance_criteria:
+      - "The headline haystack fraction is reproduced to within a factor of 2, or the discrepancy is explained."
+      - "A table of fraction-versus-boundary variations for at least five dimensions."
+      - "The effect of an efficiency factor on the total is reported."
+    difficulty: starter
+
+  - id: audit-choza2024breakthrough
+    target: choza2024breakthrough
+    title: "Check the injection-recovery and Kardashev-scale limits of the 97-galaxy search"
+    claims_to_check:
+      - "No technosignatures in 97 galaxy centres over 1-11 GHz with turboSETI (S/N 10, +/-4 Hz/s)."
+      - "Injection-recovery tests quantify pipeline sensitivity losses."
+      - "Limits reach EIRP of order 10^26 W."
+    data_availability: "Public. Data are linked from http://seti.berkeley.edu/galaxies, together with the paper and pointers to blimpy and turboSETI. The paper's injection scripts may not be public; setigen is public."
+    suggested_method: |
+      1. Download cadences for a random subset of at least 20 galaxies across all four receivers.
+      2. Rerun turboSETI and the cadence filter with the published settings.
+      3. Repeat the injection-recovery with setigen and compare recovery fractions with the paper.
+      4. Recompute EIRP limits from the stated galaxy distances and system parameters.
+    acceptance_criteria:
+      - "Rerun event counts compared with the paper for the subset."
+      - "Independent recovery fractions reported per band and compared with the published values."
+      - "EIRP limits recomputed for the subset and compared to within a factor of 2, or differences explained."
+    difficulty: intermediate

@@ -1,0 +1,13 @@
+{
+ "shard": "s02-Barnard-s-Star",
+ "digest": "bfa3dff887dd310e1c48bd6c1d4d81bc0a3d093c421faaf034172bc5e0057931",
+ "n_candidates": 0,
+ "summary": {
+  "n_rows": 1613,
+  "n_coverage_units": 63,
+  "n_on_track": 1542,
+  "n_stationary": 1356,
+  "n_single": 186,
+  "n_links": 0
+ }
+}

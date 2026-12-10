@@ -1,0 +1,3 @@
+# The pipeline (search.py, fetch.py, irdata.py, calibrate.py, completeness.py) needs only the Python 3.10+ standard library.
+numpy>=1.24  # bandfactors.py only
+pytest>=7    # tests only

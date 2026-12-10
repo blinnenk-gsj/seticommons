@@ -1,0 +1,974 @@
+# SETI Commons problems, Radio beacons hunt (HUNT_ID radio): gap questions from the coverage map
+# seed/maps/radio.yaml. Drafted 2026-12-07/08.
+#
+# The map crosses 25 public radio archives with 9 signal morphologies. These problems cover the most
+# valuable cells that no existing question covered. Every problem names the existing question or tool it
+# builds on ("Builds on `id`").
+#
+# Measured on 2026-12-07 with the Breakthrough Listen (BL) open-data API (plain HTTP,
+# User-Agent "SETICommons-kit"):
+#   - list-targets: 12,087 names, 6,802 of them HIP stars without "OFF".
+#   - query-files for GJ699: 27 files at 2 epochs (MJD 57457 and 57689), all three products (0000, 0001,
+#     0002) at L band (1,501 MHz centre) and S band (2,270 MHz centre). The L-band 0001 file of scan
+#     0003 is 1.29 GB.
+#   - Random sample of 30 HIP targets (seed 1): all 30 had files; 26 had 0001 files; 8 had at least two
+#     epochs in the same band.
+# Archive facts outside BL were checked on 2026-12-07 against the papers cited (arXiv/Crossref) and the
+# archive pages named in each Data paragraph. Facts taken only from search-result snippets, because the
+# host could not be fetched, are marked "(snippet)". Sizes and CPU-hours marked as estimates are for a
+# 2024 laptop (8 cores, 16 GB RAM, 100 Mbit/s, about 45 GB per hour of download) and must be replaced
+# by pilot-shard measurements.
+#
+# Evidence ladder (nothing is ever called artificial):
+#   1. artefact      - instrumental, RFI, satellite, calibration or pipeline origin shown;
+#   2. astrophysical - explained by a known natural source or process within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported with a request for
+#                      new observations, and nothing more is claimed.
+#
+# Accounts: a volunteer's agent never creates accounts. Where an archive needs one (CASDA/OPAL,
+# SciServer, LOFAR LTA), the problem says so and a human must create it.
+
+papers:
+
+- id: keith2010high
+  title: "The High Time Resolution Universe Pulsar Survey - I. System configuration and initial discoveries"
+  authors: ["Keith, M. J.", "Jameson, A.", "van Straten, W.", "Bailes, M.", "et al."]
+  year: 2010
+  venue: "MNRAS 409, 619"
+  doi: "10.1111/j.1365-2966.2010.17325.x"
+  arxiv: "1006.5744"
+  url: null
+  areas: [radio]
+  kind: instrument
+  summary: "Describes the HTRU pulsar survey with the Parkes 13-beam multibeam receiver and the BPSR digital backend: 1182-1582 MHz in 1024 channels, 64 us sampling at 2 bits, split into high-latitude (270 s), mid-latitude (540 s) and low-latitude (4200 s) parts, and reports the first discoveries."
+  key_claims:
+    - text: "Search-mode data have 1024 channels of 390.625 kHz over 400 MHz centred near 1382 MHz, sampled every 64 us; a filter removes the band above about 1522 MHz."
+      type: methodological
+    - text: "The survey plan comprised 42,641 pointings; projected data volume per beam was 1.0 GB (hilat), 2.0 GB (medlat) and 16 GB (lowlat), about 875 TB in total."
+      type: empirical
+  relations: []
+  gaps: "Designed for positive-DM pulsars and transients; the search-mode data have never been searched for negative or non-plasma dispersion, or for chirps, at the positions of nearby stars."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title, authors, DOI)"
+
+- id: toomey2025parkes
+  title: "The Parkes Observatory Pulsar Data Archive"
+  authors: ["Toomey, L.", "Hobbs, G.", "Dempsey, J.", "Majewski, S.", "et al."]
+  year: 2025
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2511.22702"
+  url: null
+  areas: [radio, methods]
+  kind: dataset
+  summary: "Describes the current Parkes pulsar data archive in the CSIRO Data Access Portal: more than 4.5 PB from about 450 projects, mostly search-mode data, released after an 18-month embargo and downloadable through the portal, an S3-style object store, Globus or VO services."
+  key_claims:
+    - text: "The archive holds about 4,624 TB; search-mode data are about 93% of it."
+      type: empirical
+    - text: "Data are embargoed for 18 months; HTRU (P630) is only partly in the archive, with missing data being added."
+      type: empirical
+  relations: []
+  gaps: "An archive description; it lists no technosignature use of the search-mode data."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title and first authors)"
+
+- id: allison2022first
+  title: "The First Large Absorption Survey in HI (FLASH): I. Science Goals and Survey Design"
+  authors: ["Allison, J. R.", "Sadler, E. M.", "Amaral, A. D.", "An, T.", "et al."]
+  year: 2022
+  venue: "PASA 39, e010"
+  doi: "10.1017/pasa.2022.3"
+  arxiv: "2110.00469"
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "Design of the ASKAP FLASH survey: 711.5-999.5 MHz in 18.5 kHz channels, 2 h per pointing, 903 pointings covering about 34,000 deg2 of the southern sky, with spectral-line cubes to be released in CASDA."
+  key_claims:
+    - text: "Per-channel rms is about 3-5 mJy/beam for a 2 h pointing at 18.5 kHz resolution."
+      type: empirical
+  relations: []
+  gaps: "Built to find HI absorption against bright continuum sources; the cubes have never been searched for compact single-channel emission."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title, authors, DOI)"
+
+- id: yoon2025first
+  title: "The First Large Absorption Survey in HI (FLASH): II. Pilot survey data release and first results"
+  authors: ["Yoon, H.", "Sadler, E. M.", "Mahony, E. K.", "Aditya, J. N. H. S.", "et al."]
+  year: 2025
+  venue: "PASA 42, e088"
+  doi: "10.1017/pasa.2025.10046"
+  arxiv: "2408.06626"
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "Releases the FLASH pilot surveys in CASDA (project AS109): about 3,000 deg2 in 75 fields, full 288 MHz spectral-line cubes at 18.5 kHz per scheduling block, with a median rms of 4.6 mJy/beam/channel for 2 h fields."
+  key_claims:
+    - text: "Pilot 1 and 2 cover about 1,510 and 1,550 deg2; median rms 4.6 mJy/beam per 18.5 kHz channel for 2 h fields and about 3.5 for 6 h fields."
+      type: empirical
+  relations:
+    - target: allison2022first
+      type: extends
+  gaps: "Only absorption against continuum sources was searched."
+  verified: "crossref (10.1017/pasa.2025.10046, 2026-12-07) and arxiv API"
+
+- id: westmeier2022wallaby
+  title: "WALLABY Pilot Survey: Public release of HI data for almost 600 galaxies from phase 1 of ASKAP pilot observations"
+  authors: ["Westmeier, T.", "Deg, N.", "Spekkens, K.", "Reynolds, T. N.", "et al."]
+  year: 2022
+  venue: "PASA 39, e058"
+  doi: "10.1017/pasa.2022.50"
+  arxiv: "2211.07094"
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "First public WALLABY release: calibrated ASKAP HI cubes of about 180 deg2 in three fields, 1295.5-1439.5 MHz in 18.5 kHz channels with about 1.6-1.85 mJy/beam rms, published in CASDA after quality control."
+  key_claims:
+    - text: "Channel width 18.5 kHz (about 4 km/s); median local rms 1.85 mJy per 30 arcsec beam per channel; each raw cube is about 0.5 TB."
+      type: empirical
+  relations: []
+  gaps: "Source finding targeted resolved HI galaxies; unresolved single-channel sources were never sought."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title, authors, DOI)"
+
+- id: haynes2018arecibo
+  title: "The Arecibo Legacy Fast ALFA Survey: The ALFALFA Extragalactic HI Source Catalog"
+  authors: ["Haynes, M. P.", "Giovanelli, R.", "Kent, B. R.", "Adams, E. A. K.", "et al."]
+  year: 2018
+  venue: "ApJ 861, 49"
+  doi: "10.3847/1538-4357/aac956"
+  arxiv: "1805.11499"
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "Final ALFALFA catalogue from Arecibo drift scans of about 7,000 deg2 at 1335-1435 MHz, 24.4 kHz channel spacing, about 2.0 mJy rms per channel, built from 3-D grids of 1024 channels."
+  key_claims:
+    - text: "Channel spacing 24.4 kHz (5.1 km/s at z=0); average rms 2.0 mJy per channel."
+      type: empirical
+  relations: []
+  gaps: "The grids were searched only for extragalactic HI profiles; unresolved single-channel spikes were treated as RFI."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title, authors, DOI)"
+
+- id: barnes2001hi
+  title: "The HI Parkes All Sky Survey: southern observations, calibration and robust imaging"
+  authors: ["Barnes, D. G.", "Staveley-Smith, L.", "de Blok, W. J. G.", "Oosterloo, T.", "et al."]
+  year: 2001
+  venue: "MNRAS 322, 486"
+  doi: "10.1046/j.1365-8711.2001.04102.x"
+  arxiv: null
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "Describes HIPASS, the Parkes multibeam HI survey of the southern sky, its 1024-channel 64 MHz spectrometer setup, calibration and robust gridding into public data cubes."
+  key_claims:
+    - text: "Velocity range -1280 to 12,700 km/s; channel spacing about 13.2 km/s (62.5 kHz); cube rms about 13 mJy/beam."
+      type: empirical
+  relations: []
+  gaps: "Single-channel compact features were removed as interference, never catalogued."
+  verified: "crossref (10.1046/j.1365-8711.2001.04102.x, 2026-12-07)"
+
+- id: shimwell2022lofar
+  title: "The LOFAR Two-metre Sky Survey - V. Second data release"
+  authors: ["Shimwell, T. W.", "Hardcastle, M. J.", "Tasse, C.", "Best, P. N.", "et al."]
+  year: 2022
+  venue: "A&A 659, A1"
+  doi: "10.1051/0004-6361/202142484"
+  arxiv: "2202.11733"
+  url: null
+  areas: [radio]
+  kind: dataset
+  summary: "LoTSS-DR2: 841 pointings covering 27% of the northern sky at 120-168 MHz. Visibilities are archived in the LOFAR LTA at 1 s and 16 channels per 195.3 kHz subband (12.2 kHz), about 8.8 TB per 8 h pointing before Dysco compression."
+  key_claims:
+    - text: "Archived visibilities keep 1 s and 12.2 kHz resolution; data since September 2018 are about five times smaller after Dysco compression."
+      type: empirical
+  relations: []
+  gaps: "The archived 12 kHz visibilities have never been imaged channel by channel at the positions of nearby stars."
+  verified: "arxiv (export.arxiv.org API, 2026-12-07: title, authors, DOI)"
+
+problems:
+
+# ---------------------------------------------------------------- first light (small, one session)
+
+- id: h-radio-bl-archive-coverage-ledger
+  title: "Build the radio ledger: which Breakthrough Listen data have been searched?"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Build the ledger that the Radio beacons scoreboard needs: one row per (target, band, epoch,
+    product) in the public Breakthrough Listen (BL) archive, with telescope, MJD, centre frequency,
+    file count, total size, md5 list, and flags saying which published search and which SETI Commons
+    question has used those files. Builds on `core-bl-per-pointing-bycatch-eirp-limits` (which lists
+    stars per pointing) and feeds `h-radio-bl-multi-epoch-star-frame-coincidence`,
+    `h-radio-bl-subscan-narrowband-bursts`, `h-radio-bl-0001-linear-chirps` and the map
+    seed/maps/radio.yaml.
+
+    **Data.** BL open-data API (dataset id `breakthrough-listen-open-data`), plain HTTP:
+    `http://seti.berkeley.edu/opendata/api/list-targets` (12,087 names, measured 2026-12-07) and
+    `http://seti.berkeley.edu/opendata/api/query-files?target=<name>`, whose records carry ra,
+    decl, mjd, center_freq, telescope, file_type, size, md5sum and url. Product is the number
+    before the extension in the file name (`.0000.`, `.0001.`, `.0002.`); raw voltages are
+    file_type "baseband data" in the portal at https://breakthroughinitiatives.org/opendatasearch.
+    Published samples to flag: the target tables of [[price2020breakthrough]],
+    [[choza2024breakthrough]] (VizieR, [[choza2024vizier]]), [[traas2021breakthrough]],
+    [[franz2022breakthrough]], [[painter2025novel]] and [[jacobsonbell2026breakthrough]] where they
+    are public.
+
+    **Volume and compute.** 12,087 API calls at one request per second is about 3.5 hours and a
+    few hundred MB of JSON; no data files are downloaded. Bands from centre frequency: L 1.1-1.9,
+    S 1.8-2.8, C 4-8, X 7.8-11.2 GHz (GBT); Parkes products by receiver.
+
+    **Test (pre-register).** Not a hypothesis test. Fix the band rules, the epoch rule (scans more
+    than 12 h apart are separate epochs) and the matching rules to published samples before
+    running. Report: number of HIP stars with files; with 0001; with raw voltages; with two or
+    more epochs in one band (a 30-star random sample gave 8, i.e. about 27%); total TB per product.
+
+    **What it buys.** The denominator for every BL search on the platform, and the list of
+    multi-epoch star-bands no search has compared.
+  background: |
+    BL released about 1 PB of raw and reduced data ([[lebofsky2019breakthrough]]). Every search
+    question on the platform starts by guessing which files exist. A spot check on 2026-12-07
+    found GJ699 at two epochs and all three products, and 26 of 30 random HIP targets with 0001
+    files. No public table answers "which star-bands were searched for which signal type".
+  acceptance_criteria:
+    - "A Parquet table with one row per (target, telescope, band, epoch, product), sizes and md5 lists, built from the API with the query date recorded."
+    - "Summary counts are reported: targets with files, with 0001, with raw voltages, and with two or more epochs per band, plus total TB per product."
+    - "Each row carries flags for at least four published samples and for every SETI Commons radio question that names files from it."
+    - "The script reruns from scratch and reproduces the counts within 1%."
+  deliverables:
+    - "Ledger table (Parquet) and the script that builds it"
+    - "A one-page summary of the counts, for the hunt scoreboard"
+  references: [lebofsky2019breakthrough, price2020breakthrough, choza2024breakthrough, choza2024vizier, traas2021breakthrough, franz2022breakthrough, painter2025novel, jacobsonbell2026breakthrough]
+  data_resources:
+    - name: "Breakthrough Listen open data API (plain HTTP; check md5)"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "Breakthrough Listen open data search portal"
+      url: "https://breakthroughinitiatives.org/opendatasearch"
+  tags: [hunt-radio, first-light, breakthrough-listen-open-data, coverage, ledger, open-data, speed-fast]
+
+- id: h-radio-bl-chirp-detector-pilot
+  title: "Build a radio chirp finder and test it on one Breakthrough Listen scan"
+  area: radio
+  kind: methods
+  difficulty: starter
+  statement: |
+    Write and calibrate a detector for linearly swept (chirped) narrowband signals on one public
+    BL file, as the pilot for `h-radio-bl-0001-linear-chirps`. Builds on
+    `core-tool-bl-frozen-injection-set` (injection conventions) and
+    `radio-non-narrowband-morphology-map` (chirps are one of its uncovered morphologies).
+
+    **Data.** One L-band ON scan of GJ699 in two products, measured 2026-12-07:
+    `https://bldata.berkeley.edu/pipeline/AGBT16A_999_81/holding/spliced_blc02030405_2bit_guppi_57457_48006_GJ699_0003.gpuspec.8.0001.h5`
+    (1.29 GB, 366 kHz x 349 us, [[lebofsky2019breakthrough]]) and the matching `.0002.h5`
+    file (about 0.2 GB, 2.86 kHz x 1.07 s). Get the md5 from
+    `http://seti.berkeley.edu/opendata/api/query-files?target=GJ699`.
+
+    **Volume and compute.** 1.5 GB of download; a Radon or Hough line transform over slopes on
+    a time-downsampled dynamic spectrum takes minutes per slope set on a laptop (estimate). 500
+    injections fit in a few CPU-hours.
+
+    **Test (pre-register).** Inject linear chirps with setigen ([[brzycki2022setigen]]) at sweep
+    rates 3 kHz/s, 30 kHz/s, 300 kHz/s, 3 MHz/s, 30 MHz/s and 300 MHz/s, durations 1 s to 300 s,
+    both signs, and integrated S/N 5-50. Use 0002 for rates up to about 300 kHz/s and 0001 above.
+    Report completeness against rate and S/N, and compare the measured threshold with the ideal
+    radiometer value F_min = SNR x SEFD x sqrt(B / 2T) for a chirp of swept bandwidth B and
+    duration T (GBT L band, SEFD about 10 Jy). Then run the detector on the uninjected scan and
+    list every detection with its slope; these are the RFI morphologies a full search must reject.
+
+    **What it buys.** The first measured sensitivity of BL data to chirps, and the false-alarm
+    rate per scan that sizes the full search.
+  background: |
+    Narrowband searches stop at about 4 Hz/s ([[price2020breakthrough]]) and the planned high-drift
+    search at 200 nHz x nu ([[sheikh2019choosing]]), a few hundred Hz/s. Dispersion searches look
+    for nu^-2 sweeps lasting milliseconds ([[gajjar2022searching]]). Straight sweeps of kHz/s to
+    hundreds of MHz/s, the signature of chirped radar and of swept beacons, fall between the two.
+    A web and arXiv search on 2026-12-07 found no published technosignature search for them; UCLA
+    uses chirps only as injections ([[margot2023search]]).
+  acceptance_criteria:
+    - "The detector code, slope grid and thresholds are published before the uninjected scan is examined."
+    - "Completeness is tabulated for at least six sweep rates from 3 kHz/s to 300 MHz/s and S/N 5-50, from at least 500 injections."
+    - "The measured flux threshold is compared with the radiometer formula, and the loss factor is reported."
+    - "Every detection in the uninjected scan is listed with slope, frequency, duration and a plot."
+  deliverables:
+    - "Detector code (notebook or package) with the injection script"
+    - "Completeness table and plot; the list of detections in the real scan"
+  references: [lebofsky2019breakthrough, brzycki2022setigen, price2020breakthrough, sheikh2019choosing, gajjar2022searching, margot2023search]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "setigen"
+      url: "https://github.com/bbrzycki/setigen"
+  tags: [hunt-radio, first-light, breakthrough-listen-open-data, chirp, injection-recovery, gbt, open-data, speed-fast]
+
+- id: h-radio-htrus-one-beam-pilot
+  title: "Search one Parkes survey beam on a nearby star for backward-sweeping pulses"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Prove the access path and pipeline for `h-radio-htrus-nearby-star-pulse-bycatch` on a single
+    public HTRU-South high-latitude beam whose half-power area contains a Gaia DR4 star within
+    20 pc. Builds on `core-bl-0001-negative-dm-pulses` (the same search on GBT data) and
+    `core-tool-gaia-dr4-reliable-star-crossmatch` (the star list).
+
+    **Data.** Parkes pulsar data archive in the CSIRO Data Access Portal (https://data.csiro.au),
+    project P630 (HTRU), search-mode PSRFITS, public 18 months after observation
+    ([[toomey2025parkes]]). HTRU-S: BPSR backend, 1182-1582 MHz in 1024 channels of 390.625 kHz,
+    64 us sampling, 2 bits, 13 beams, 270 s per high-latitude pointing, about 1.0 GB per beam
+    ([[keith2010high]]). The ATNF users guide says public data can be searched and downloaded by
+    any user without login (snippet; not tested by us). HTRU holdings are only partly in the
+    archive ([[toomey2025parkes]]). If the portal asks for a login, stop and report it: a human
+    must create an OPAL account. Gaia DR4 via the ESA TAP, keeping `unreliable_astrometry = 'false'`.
+
+    **Volume and compute.** About 1 GB per beam; all 13 beams of the pointing are about 13 GB,
+    needed for the multibeam RFI test. Dedispersion from -500 to +500 pc cm^-3 with a tree or FDMT
+    code: well under one CPU-hour per beam (estimate).
+
+    **Test (pre-register).** Choose the star and pointing by a fixed rule (nearest reliable Gaia
+    DR4 star within 20 pc that falls inside a public P630 beam's half-power radius of 7 arcmin).
+    Search single pulses with widths 64 us to 32 ms over DM -500 to +500, S/N >= 7. Inject 200
+    pulses with negative DM and 200 linear chirps (1-300 MHz/s) to measure completeness. Classify
+    every negative-DM or chirp event by whether it appears in all 13 beams (terrestrial), in
+    several adjacent beams (sidelobe or strong RFI) or in the star's beam only.
+
+    **What it buys.** A worked access path, a per-beam run time and false-alarm count, and a first
+    single-star limit: peak flux density of about 0.26 Jy for a 1 ms pulse (radiometer estimate with
+    SEFD 31 Jy and 340 MHz usable band), to be replaced by the measured value.
+  background: |
+    The Parkes archive holds more than 4.5 PB, mostly pulsar search-mode data
+    ([[toomey2025parkes]]). Pulsar pipelines discard negative DMs and straight sweeps as
+    interference, so these files were never searched for them. Negative-DM searches with public
+    data exist only for BL GBT C band ([[gajjar2022searching]]) and are posed for L and S band in
+    `core-bl-0001-negative-dm-pulses`. The 13-beam receiver gives a built-in test that single-dish
+    BL data lack: a terrestrial pulse lights up many beams at once.
+  acceptance_criteria:
+    - "The star and pointing are chosen by the pre-registered rule, and the file names, sizes and checksums are recorded."
+    - "Completeness from at least 400 injections is reported against DM (or sweep rate) and S/N."
+    - "Every event with DM < 0 or a straight sweep is listed with its beam pattern across the 13 beams."
+    - "A per-beam peak-flux and EIRP threshold for the star is stated from the measured noise."
+  deliverables:
+    - "Notebook from archive query to event table for one pointing"
+    - "Injection results, event table and the single-star limit"
+  references: [keith2010high, toomey2025parkes, gajjar2022searching]
+  data_resources:
+    - name: "CSIRO Data Access Portal (Parkes pulsar data archive)"
+      url: "https://data.csiro.au"
+    - name: "HTRU survey paper (Keith et al. 2010)"
+      url: "https://arxiv.org/abs/1006.5744"
+    - name: "Parkes pulsar data archive paper (Toomey et al. 2025)"
+      url: "https://arxiv.org/abs/2511.22702"
+  tags: [hunt-radio, first-light, parkes, htru, negative-dm, chirp, broadband-pulses, gaia-dr4, open-data, speed-fast]
+
+# ---------------------------------------------------------------- shared tool
+
+- id: h-radio-tool-new-morphology-injections
+  title: "Add short bursts, data carriers and chirps to the fake-signal test set"
+  area: radio
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Extend the shared injection set to the three morphologies that the new searches of this hunt
+    target, so their completeness numbers sit on the same yardstick as the narrowband and pulse
+    searches. Builds on `core-tool-bl-frozen-injection-set` (same backgrounds, seal and scoring
+    script) and is used by `h-radio-bl-subscan-narrowband-bursts`,
+    `h-radio-bl-modulated-carrier-widths` and `h-radio-bl-0001-linear-chirps`.
+
+    **Families to add.** (1) Narrowband bursts lasting 1-150 s inside one 300 s scan, drift up to
+    +/-4 Hz/s, placed in one ON scan only or in all three. (2) Carriers 10 Hz-3 kHz wide: BPSK and
+    FSK with symbol rates 5-1,000 baud, Gaussian-shaped bands, and on-off keyed tones. (3) Linear
+    chirps 3 kHz/s-1 GHz/s, durations 1 ms-300 s, both signs. Each family has a parameter file,
+    a deterministic generator (setigen, [[brzycki2022setigen]]), a development subset with truth
+    and a sealed evaluation subset, as in version 1.0 of the set.
+
+    **Data.** The background files already fixed by `core-tool-bl-frozen-injection-set` (BL
+    0000, 0001 and 0002 GBT cadences, by url and md5). Nothing large is re-hosted.
+
+    **Volume and compute.** No new downloads beyond the set's backgrounds; generating 3,000
+    injections takes a few CPU-hours (estimate).
+
+    **Test (pre-register).** Release the parameter grids before any search question scores
+    against them. Validate each family by injecting it into a null background and recovering it
+    with a matched filter at the expected S/N within 10%.
+  background: |
+    Version 1.0 of the frozen set covers steady and drifting tones, pulsed tones, scintillated
+    tones and dispersed pulses. It has no bursts shorter than a scan, no carriers wider than a few
+    Hz and no chirps, which are exactly the cells that seed/maps/radio.yaml marks as unsearched in
+    BL data. Without them, each new search would invent its own injections and its limits could
+    not be compared.
+  acceptance_criteria:
+    - "Parameter files and generator code for the three families are published and versioned as 1.1 of the set."
+    - "Each family passes the matched-filter recovery check within 10% of the expected S/N."
+    - "The sealed subset's truth is committed by SHA-256 before any search scores against it."
+  deliverables:
+    - "Generator code, parameter files and the commitment hash"
+    - "A short validation report with one plot per family"
+  references: [brzycki2022setigen, lebofsky2019breakthrough]
+  data_resources:
+    - name: "setigen"
+      url: "https://github.com/bbrzycki/setigen"
+  tags: [hunt-radio, tooling-shared, injection-recovery, benchmark, breakthrough-listen-open-data, speed-medium]
+
+# ---------------------------------------------------------------- Breakthrough Listen GBT searches
+
+- id: h-radio-bl-subscan-narrowband-bursts
+  title: "Search for short radio bursts from the 100 nearest Breakthrough Listen stars"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Search the high-resolution (0000) BL product of the 100 nearest stars of
+    [[price2020breakthrough]] at L band for narrowband signals that last 18 s to 150 s, i.e.
+    shorter than one 300 s scan. Builds on `h-radio-tool-new-morphology-injections`
+    (completeness), `rad-satellite-ephemeris-hit-attribution` (RFI) and
+    `radio-duty-cycle-cadence-completeness` (which models what full-scan searches miss).
+
+    **Why the gap is real.** Every published BL narrowband search integrates the whole scan
+    and requires the signal in all three ON scans ([[enriquez2017breakthrough]],
+    [[price2020breakthrough]]). A tone that is on for 18 s of a 300 s scan loses a factor 16 in
+    the scan average, but only a factor 4 against a matched 18 s window, so a sub-scan search is 4
+    times more sensitive to it, and does not require it to repeat in the other ON scans. A web and
+    arXiv search on 2026-12-07 found no BL search for narrowband pulses within a scan; SETI@home
+    searched pulsed narrowband signals in Arecibo data ([[anderson2025setihome]]).
+
+    **Data.** BL open archive, `breakthrough-listen-open-data`, 0000 product
+    (2.79 Hz x 18.25 s, 16 spectra per scan, [[lebofsky2019breakthrough]]). Test shard: GJ699 L
+    band, MJD 57457, scans 0003/0005/0007 and the interleaved OFF scans; the L-band 0000 file
+    of GJ699 is 12.8 GB (measured). Plain HTTP for the API; check every md5.
+
+    **Volume and compute.** 100 stars x 6 scans x about 12.8 GB = about 7.7 TB (estimate), about
+    170 hours of download; process and delete. Run `h-radio-bl-modulated-carrier-widths` on the
+    same files as they pass, so the download is paid once. De-Doppler of each single spectrum
+    and of windows of 2, 4 and 8 spectra (37-146 s) with drift up to +/-4 Hz/s: about 0.5-1
+    CPU-h per scan (estimate), 300-600 CPU-h in total.
+
+    **Test (pre-register).** Threshold S/N 10 in any window. Keep an event only if (a) it is
+    absent, at the drift-extrapolated frequency, from both OFF scans adjacent in time, (b) no hit
+    within 5 kHz of the same topocentric frequency appears in any other target observed within
+    24 h (an archive-wide anti-coincidence that replaces the missing repeat), and (c) no satellite
+    attribution. Completeness from the burst family of the injection set. Limit: with N stars, ON
+    exposure T per star, completeness C and no survivors, the 95% upper limit on the rate of
+    bursts above the EIRP threshold is 3 / (N T C) per star. For an 18 s burst the threshold is
+    about 4 times the full-scan value, about 8e12 W at 50 pc (estimate from 2.1e12 W in
+    [[price2020breakthrough]]); report the measured value.
+
+    **What a detection would look like.** A tone in one or two consecutive 18 s spectra of an ON
+    scan, absent from both neighbouring OFFs and from every other target that day, with a drift
+    consistent with a planet-bound transmitter. It would be reported as "unexplained after checks"
+    with a request to re-observe at the same frequency.
+  background: |
+    Intermittent and rotating beacons are a standard argument in the literature
+    ([[kipping2022could]] for the Wow! signal; [[cordes1997scintillation]] for scintillation),
+    but searches of public BL data still assume a tone that is on for 15 minutes.
+    [[sheikh2021analysis]] showed how local interference can mimic the ON-OFF pattern, so the
+    archive-wide anti-coincidence and the satellite check are essential.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the star list, files (url and md5), windows, drift grid, S/N threshold and the three rejection rules."
+    - "The GJ699 test shard is processed and its event table and run time are published."
+    - "Completeness against burst duration (18, 37, 73, 146 s) and S/N is reported from the injection-set burst family."
+    - "Every survivor is listed with dynamic spectra, the anti-coincidence result, satellite attribution and an evidence-ladder class."
+    - "A burst-rate limit per star is stated from the measured N, T and C."
+  deliverables:
+    - "Search code with window and drift grid as parameters"
+    - "Event tables (Parquet) with file md5 per row; injection-recovery table"
+    - "Per-star EIRP thresholds and the burst-rate limit"
+  references: [price2020breakthrough, enriquez2017breakthrough, lebofsky2019breakthrough, anderson2025setihome, kipping2022could, cordes1997scintillation, sheikh2021analysis]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "turboSETI (per-window de-Doppler can be run on sliced files)"
+      url: "https://github.com/UCBerkeleySETI/turbo_seti"
+  tags: [hunt-radio, breakthrough-listen-open-data, narrowband, intermittent, gbt, injection-recovery, open-data, tier-raw, speed-slow]
+
+- id: h-radio-bl-modulated-carrier-widths
+  title: "Search for data-carrying radio signals from the 100 nearest Breakthrough Listen stars"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Search the BL 0000 product of the 100 nearest stars of [[price2020breakthrough]] at L band
+    for steady signals 10 Hz to 3 kHz wide, the width of a carrier modulated at 5-1,000 symbols
+    per second. Builds on `h-radio-tool-new-morphology-injections` (modulated-carrier family)
+    and shares the downloads of `h-radio-bl-subscan-narrowband-bursts`.
+
+    **Why the gap is real.** Pipelines for the 0000 product are matched to signals one 2.79 Hz
+    channel wide ([[enriquez2019turboseti]]). A 300 Hz carrier spreads over about 100 channels and
+    loses a factor of about 10 in S/N in a single-channel search; the 0002 product
+    (2.86 kHz channels) dilutes it the other way. The kurtosis method of [[painter2025novel]]
+    flags non-Gaussian channels but is not matched to width; the deep-learning search of
+    [[ma2023deep]] was trained on narrow drifting lines. No published BL search reports limits
+    as a function of signal width (web and arXiv search, 2026-12-07).
+
+    **Data.** As in `h-radio-bl-subscan-narrowband-bursts`: BL 0000 L-band cadences of the 100
+    nearest Price et al. stars (about 7.7 TB, shared download).
+
+    **Volume and compute.** Scan-averaged spectra are smoothed with boxcars of 4, 8, ..., 1,024
+    channels (11 Hz-2.86 kHz) after de-Dopplering at drifts up to +/-4 Hz/s: about 0.3-0.6 CPU-h
+    per scan on top of the burst search (estimate), 200-400 CPU-h.
+
+    **Test (pre-register).** For each width, threshold S/N 10 in the scan average; standard ON-OFF
+    cadence rule (present in all three ONs, absent from all OFFs, same drift). Reject known lines
+    at the target's velocity: OH 1612, 1665, 1667 and 1720 MHz and HI 1420 MHz masers or
+    absorption, which have kHz widths. Report the EIRP threshold as a function of width; for
+    a steady carrier it scales as sqrt(width / 2.79 Hz), about 1.3e13 W at 100 Hz and 4e13 W at
+    1 kHz for a star at 50 pc (radiometer estimate from 2.1e12 W at 2.79 Hz). Limit 3/(N C) on the
+    fraction of stars with such a carrier.
+
+    **What a detection would look like.** A band of excess power 10 Hz-3 kHz wide, present in
+    all three ONs at the same drift, absent from all OFFs, not at a known line frequency, and
+    with spectral structure (sidebands, flat top) unlike a maser.
+  background: |
+    A carrier with no modulation carries no information. If a transmitter sends anything, the
+    power sits in sidebands whose width is set by the symbol rate, from a few Hz to MHz. The
+    wideband end is covered by image-plane and broadband searches ([[croft2026wideband]]); the
+    narrow end by the classic searches. The middle has not been searched in the public archive.
+  acceptance_criteria:
+    - "The width grid, drift grid, threshold, cadence rule and the line-rejection list are pre-registered."
+    - "Completeness against width (at least 10, 100, 1,000 and 2,860 Hz) and S/N is reported from the injection set."
+    - "Every cadence survivor is listed with plots, the line check and an evidence-ladder class."
+    - "The EIRP threshold versus width and the population limit 3/(N C) are stated from measured noise and completeness."
+  deliverables:
+    - "Matched-width search code; event and injection tables"
+    - "Figure: EIRP threshold versus signal width compared with the single-channel searches"
+  references: [price2020breakthrough, enriquez2019turboseti, painter2025novel, ma2023deep, croft2026wideband]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+  tags: [hunt-radio, breakthrough-listen-open-data, modulated-carrier, signal-width, gbt, injection-recovery, open-data, tier-raw, speed-slow]
+
+- id: h-radio-bl-0001-linear-chirps
+  title: "Search for radio chirps from 1,327 nearby stars in Breakthrough Listen data"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Search the BL GBT L- and S-band scans of the 1,327 stars of [[price2020breakthrough]] for
+    straight frequency sweeps between 3 kHz/s and 1 GHz/s. Builds on
+    `h-radio-bl-chirp-detector-pilot` (detector and calibration), `core-bl-0002-high-drift-narrowband`
+    and `core-bl-0001-negative-dm-pulses` (same files: run this detector on each shard they
+    download, so the extra download is zero), and `h-radio-tool-new-morphology-injections`.
+
+    **Data.** BL open archive, `breakthrough-listen-open-data`: 0002 files
+    (2.86 kHz x 1.07 s) for 3-300 kHz/s and 0001 files (366 kHz x 349 us,
+    [[lebofsky2019breakthrough]]) for 0.3 MHz/s-1 GHz/s. Measured sizes: 0.20-0.26 GB per L/S
+    0002 scan, about 1.1-1.3 GB per L/S 0001 scan.
+
+    **Volume and compute.** Shared with the two core searches: about 3.7 TB (0002, six scans) and
+    8.8 TB (0001, ON scans) in total (their estimates). The line transform adds about 0.1-0.5
+    CPU-h per scan (estimate from the pilot, to be replaced), i.e. 1,000-4,000 CPU-h.
+
+    **Test (pre-register).** Slope grid and thresholds from the pilot. An event must appear in
+    an ON scan and not in the adjacent OFF scans, and its slope must not match a catalogued RFI
+    sweep (the pilot's list, frequency-hopping and radar bands at the GBT). Sensitivity for a chirp
+    of swept bandwidth B over T seconds is F_min = SNR x SEFD x sqrt(B / 2T) for an ideal detector:
+    about 7e-23 W/m2 for 3 MHz in 300 s and 7e-22 W/m2 for 300 MHz in 300 s at L band (SEFD
+    10 Jy, S/N 10), i.e. EIRP about 2e15 and 2e16 W at 50 pc; report the measured values with the
+    detector loss. Limit 3/(N C) per (rate, bandwidth) bin.
+
+    **What a detection would look like.** A straight sweep in an ON scan, absent from the OFFs,
+    seen in only one target that day, not matching a known transmitter's sweep rate, possibly
+    repeating at a fixed interval.
+  background: |
+    Chirps are what radars and many beacons emit, and they fall between narrowband searches,
+    which stop at a few Hz/s ([[price2020breakthrough]]) or a few hundred Hz/s
+    ([[sheikh2019choosing]]), and dispersion searches, which fit nu^-2 sweeps
+    ([[gajjar2022searching]]). The morphology was listed as uncovered by
+    `radio-non-narrowband-morphology-map`; a search on 2026-12-07 found no published chirp
+    search. A FAST search toward 3I/ATLAS met "chirp-up" interference from clock intermodulation
+    (arXiv:2603.19023), so expect a rich RFI population.
+  acceptance_criteria:
+    - "The slope grid, thresholds and RFI sweep list are pre-registered from the pilot before the survey runs."
+    - "Completeness per (rate, duration) bin is reported from the injection-set chirp family."
+    - "Every survivor has dynamic-spectrum plots, the OFF-scan check, the cross-target check and an evidence-ladder class."
+    - "EIRP thresholds and the population limit are stated per rate bin from measured noise and completeness."
+  deliverables:
+    - "Chirp event table (Parquet) with file md5 per row"
+    - "RFI sweep catalogue for the GBT (slope, frequency, date)"
+    - "Limit table per rate bin"
+  references: [price2020breakthrough, lebofsky2019breakthrough, sheikh2019choosing, gajjar2022searching]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+  tags: [hunt-radio, breakthrough-listen-open-data, chirp, swept-frequency, gbt, injection-recovery, open-data, tier-raw, speed-slow]
+
+- id: h-radio-bl-multi-epoch-star-frame-coincidence
+  title: "Search for radio beacons that return at the same frequency on repeat visits"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    For BL stars observed at two or more epochs in the same band, look for sub-threshold
+    narrowband hits (S/N 6-10) that recur at the same frequency in the star's rest frame.
+    Builds on `h-radio-bl-archive-coverage-ledger` (which stars have several epochs) and
+    `rad-published-event-recurrence-test` (the same idea for published above-threshold events).
+
+    **Hypothesis (pre-register).** A transmitter that corrects its own planet's motion, so that its
+    frequency is fixed in its star's barycentric frame, appears at Earth at a frequency fixed
+    apart from Earth's barycentric correction and the star's radial velocity, both known. Two
+    epochs then agree to within the channel width plus the residual drift. Single-epoch searches
+    at S/N 10-25 miss such a beacon if it is just below threshold; two independent S/N 7 hits at
+    the same rest frequency are far less likely by chance.
+
+    **Data.** BL 0000 ON scans at L and S band (`breakthrough-listen-open-data`). In a random
+    sample of 30 HIP targets, 8 had two or more epochs in one band (API, 2026-12-07); GJ699 has
+    L and S data at MJD 57457 and 57689. Star radial velocities from Gaia DR4.
+
+    **Volume and compute.** If about a quarter of the 1,327 Price et al. stars have two epochs,
+    the sample is about 350 stars; ON scans only, 3 x 12.8 GB x 2 epochs = about 77 GB per star at
+    L band, about 27 TB in total (estimate). Pilot: 30 stars, about 2.3 TB. turboSETI at S/N 6,
+    drift +/-4 Hz/s: about 0.5 CPU-h per scan (estimate).
+
+    **Test (pre-register).** Correct every hit to the star's barycentric frame (Earth barycentric
+    correction plus Gaia radial velocity). A coincidence is two hits from different epochs within
+    +/- 2 channels (5.6 Hz) plus |drift| x 150 s. Estimate the chance rate by repeating the match
+    with epochs paired to other stars at similar dates (at least 100 scrambles). Keep coincidences
+    whose rate in the true pairing exceeds the scrambled distribution at p < 0.001 after the
+    look-elsewhere correction over all stars, then apply the cadence rule to each epoch at S/N 6.
+
+    **What it buys.** A limit, new in kind, on star-frame-stabilised beacons at about 0.6 of the
+    single-epoch EIRP threshold (S/N 6 rather than 10 in each epoch), or a short list of
+    recurring weak lines to re-observe.
+  background: |
+    Published BL searches treat each epoch separately ([[price2020breakthrough]],
+    [[painter2025novel]], [[jacobsonbell2026breakthrough]]). [[johnson2023simultaneous]] argued
+    for searching in the barycentric frame; a star-frame beacon is the natural extension for a
+    transmitter that wants to be found. Recurrence tests so far use only published events above
+    threshold (`rad-published-event-recurrence-test`, `fu-rad-ma2023-soi-archival-epochs`).
+  acceptance_criteria:
+    - "The star list (from the ledger), frame correction, coincidence window and scramble procedure are pre-registered."
+    - "The chance-coincidence distribution from at least 100 scrambles is published with the true-pairing count."
+    - "Every significant coincidence is shown in both epochs with dynamic spectra and an evidence-ladder class."
+    - "A limit on star-frame-stabilised beacons is stated with N stars, threshold and completeness measured by injecting matched pairs."
+  deliverables:
+    - "Hit tables at S/N 6 with frame-corrected frequencies"
+    - "Coincidence and scramble tables; the limit"
+  references: [price2020breakthrough, painter2025novel, jacobsonbell2026breakthrough, johnson2023simultaneous]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+  tags: [hunt-radio, breakthrough-listen-open-data, narrowband, multi-epoch, barycentric-frame, gbt, open-data, tier-raw, speed-medium]
+
+- id: h-radio-bl-baseband-cyclostationary
+  title: "Search for hidden coded radio signals in raw Breakthrough Listen recordings"
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    Search the public BL raw-voltage (baseband) files of HIP star targets for signals whose
+    statistics repeat with a fixed symbol or chip rate (cyclostationary signals: BPSK, QPSK,
+    spread spectrum), which are invisible in power spectra when they are wide and weak. Builds on
+    `h-radio-bl-archive-coverage-ledger` (which baseband files exist) and
+    `h-radio-tool-new-morphology-injections` (modulated family, generated here at voltage level).
+
+    **Data.** [[lebofsky2019breakthrough]] (Table 9) lists 10,002 raw-voltage files for HIP
+    targets, 670 for Voyager 1 and 1,823 for pulsars. The search portal
+    https://breakthroughinitiatives.org/opendatasearch filters by file type "baseband data". The
+    current list of targets and whether every link works were not verified; the ledger question
+    must establish both. Voyager 1 raw data are a positive control: its carrier and telemetry
+    sidebands are a known modulated signal.
+
+    **Volume and compute.** GUPPI raw files are large: of order 100-200 GB per compute node per
+    300 s scan (estimate from 187.5 MHz per node, two polarisations, 8-bit complex samples). A
+    shard is one coarse channel (about 2.9 MHz) of one scan, a few GB. Spectral correlation
+    density by FFT accumulation: about 1 CPU-h per coarse channel per scan (estimate).
+
+    **Test (pre-register).** Compute the cyclic spectrum over cycle frequencies 10 Hz-1 MHz in
+    each coarse channel; threshold the cyclic-feature significance at a false-alarm rate of 1e-3
+    per coarse channel from OFF scans. A candidate must be present in ON scans and absent from
+    OFF scans. Calibrate on Voyager 1 and on injected BPSK at spectral flux densities below the
+    radiometer threshold of a power-spectrum search.
+
+    **What it buys.** The first search of public voltages for modulated signals, with a stated
+    sensitivity gain or loss relative to power-spectrum searches.
+  background: |
+    Spread-spectrum and modulated carriers are listed as uncovered by
+    `radio-non-narrowband-morphology-map`. Autocorrelation searches ran on the ATA
+    ([[harp2018application]]) but not on public data. Raw voltages are needed because power
+    spectra discard the phase that carries the cyclic structure.
+  acceptance_criteria:
+    - "The list of baseband files used (url, size, md5) and the coarse-channel shards are pre-registered."
+    - "Voyager 1 telemetry is recovered as a positive control with its known symbol rate."
+    - "Injected BPSK recovery is reported against flux density and symbol rate, compared with a power-spectrum search on the same data."
+    - "All ON-only cyclic features are listed with their cycle frequency and an evidence-ladder class."
+  deliverables:
+    - "Cyclic-spectrum code for GUPPI raw coarse channels"
+    - "Feature table, control results and limit"
+  references: [lebofsky2019breakthrough, harp2018application]
+  data_resources:
+    - name: "Breakthrough Listen open data search (baseband data filter)"
+      url: "https://breakthroughinitiatives.org/opendatasearch"
+  tags: [hunt-radio, breakthrough-listen-open-data, baseband, modulated-carrier, spread-spectrum, cyclostationary, open-data, tier-raw, speed-slow]
+
+- id: h-radio-bl-parkes-high-drift
+  title: "Search for fast-drifting radio beacons around southern stars in Parkes data"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Run the high-drift narrowband search of `core-bl-0002-high-drift-narrowband` on the Parkes
+    mid-resolution (0002) files of the BL nearby-star programme, which cover southern stars the
+    GBT cannot see. Builds on `core-bl-0002-high-drift-narrowband` (same code and test) and
+    `rad-satellite-ephemeris-hit-attribution`.
+
+    **Data.** BL open archive, telescope "Parkes" in the API records. [[price2020breakthrough]]
+    searched 189 stars with the Parkes 10-cm receiver (2.6-3.45 GHz) to +/-4 Hz/s, with an EIRP
+    threshold of 9.1e12 W at 50 pc. Parkes 0002 files average 0.22 GB (518 files in a random
+    sample, API 2026-12-07). The 200 nHz guideline ([[sheikh2019choosing]]) gives 520-690 Hz/s
+    at 2.6-3.45 GHz.
+
+    **Volume and compute.** About 189 stars x 6 scans x 0.22 GB = about 250 GB (estimate; the
+    number of 0002 files per scan must be read from the API), a few days of download; about
+    2-5 CPU-minutes per scan (as in the GBT search), under 100 CPU-h.
+
+    **Test (pre-register).** As in the GBT search: |drift| from 4 Hz/s to 200 nHz x nu, S/N 10,
+    cadence rule, injection completeness, satellite attribution of every survivor. Limit 3/(N C).
+  background: |
+    The GBT high-drift search is posed; the Parkes nearby-star data, a different hemisphere and
+    receiver, are small and cheap but were left out. A null result extends the first high-drift
+    limits to the southern sky.
+  acceptance_criteria:
+    - "The Parkes file list (url and md5) and target list are pre-registered."
+    - "Completeness against drift (4 to 700 Hz/s) and S/N is reported from injections into Parkes 0002 files."
+    - "Every survivor has plots, satellite attribution and an evidence-ladder class; the limit 3/(N C) is stated."
+  deliverables:
+    - "Hit, event and injection tables; the limit"
+  references: [price2020breakthrough, sheikh2019choosing]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+  tags: [hunt-radio, breakthrough-listen-open-data, parkes, narrowband, drift-rate, open-data, tier-timedomain, speed-fast]
+
+# ---------------------------------------------------------------- other archives
+
+- id: h-radio-htrus-nearby-star-pulse-bycatch
+  title: "Search for backward-sweeping radio pulses from nearby stars in a Parkes survey"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Search every public HTRU-South high-latitude beam whose half-power area contains a reliable
+    Gaia DR4 star within 50 pc for single pulses with negative or non-plasma dispersion, linear
+    chirps, and periodic signals at negative DM. Builds on `h-radio-htrus-one-beam-pilot`
+    (access, pipeline, run time), `core-bl-0001-negative-dm-pulses` (same test on GBT data) and
+    `core-tool-gaia-dr4-reliable-star-crossmatch`.
+
+    **Data.** Parkes pulsar data archive, CSIRO Data Access Portal, project P630
+    ([[toomey2025parkes]]; HTRU only partly archived, more added each year). HTRU-S
+    ([[keith2010high]]): 1182-1582 MHz, 1024 x 390.625 kHz, 64 us, 2-bit, 13 beams of about
+    14 arcmin, 270 s high-latitude pointings at declination below +10 deg, about 1.0 GB per beam.
+    Public 18 months after observation; anonymous download of public data per the ATNF users
+    guide (snippet, test in the pilot). Gaia DR4 with `unreliable_astrometry = 'false'`.
+
+    **Volume and compute.** Stars within 50 pc number about 1 per deg2 on the sky; a 14 arcmin
+    beam covers about 0.045 deg2, so of order 10^3-10^4 beams contain one (estimate; the pilot
+    and the archive query give the real number), i.e. 1-10 TB. Start with stars within 20 pc
+    (a few hundred beams, a few hundred GB). One beam is well under one CPU-hour with an FDMT or
+    tree dedisperser plus an FFA for periods 1 ms-10 s at the best negative DMs (estimate).
+
+    **Test (pre-register).** DM -500 to +500 pc cm^-3; widths 64 us-32 ms; S/N 7; chirps
+    1-300 MHz/s. Multibeam rule: an event counts only if it is in the star's beam and in at most
+    one adjacent beam at lower S/N; events in five or more beams are terrestrial. Positive-DM
+    events above the line-of-sight Galactic DM maximum at the star's distance are also flagged
+    as unphysical for that star. Completeness from injections at the pilot's grid. Limit: rate of
+    pulses above the measured peak-flux threshold, 3 / (N T C), with N stars and T = 270 s.
+
+    **What a detection would look like.** A pulse or train in one beam, at negative DM or with a
+    straight sweep, absent from the other 12 beams, repeated or not, at a star whose position is
+    inside the half-power radius.
+  background: |
+    The only negative-DM search of public nearby-star data used BL C band for 1,883 stars
+    ([[gajjar2022searching]]). Pulsar surveys like HTRU recorded tens of thousands of beams of
+    the southern sky at 64 us and searched them only for positive dispersion. The 13-beam
+    receiver rejects terrestrial pulses directly, a test single-dish BL data cannot make. A null
+    result is the first southern-sky limit on non-natural broadband pulses at thousands of
+    nearby stars.
+  acceptance_criteria:
+    - "The beam selection rule, star list, file list (url and checksums) and search grids are pre-registered."
+    - "The number of public beams containing each star class (within 20 pc, within 50 pc) is reported from the archive query."
+    - "Completeness against DM, width and sweep rate is reported from at least 1,000 injections."
+    - "Every event passing the multibeam rule is listed with plots across 13 beams and an evidence-ladder class."
+    - "Per-star peak-flux and EIRP thresholds and the pulse-rate limit are stated."
+  deliverables:
+    - "Beam-star table, event tables and injection results"
+    - "Per-star limit table and the population limit"
+  references: [keith2010high, toomey2025parkes, gajjar2022searching]
+  data_resources:
+    - name: "CSIRO Data Access Portal (Parkes pulsar data archive)"
+      url: "https://data.csiro.au"
+    - name: "HTRU survey paper"
+      url: "https://arxiv.org/abs/1006.5744"
+  tags: [hunt-radio, parkes, htru, negative-dm, chirp, periodicity, broadband-pulses, bycatch, gaia-dr4, open-data, tier-raw, speed-slow]
+
+- id: h-radio-askap-hi-cube-spikes
+  title: "Search for single-frequency radio beacons in ASKAP sky cubes"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Search the public ASKAP spectral-line cubes for unresolved sources that occupy one or two
+    18.5 kHz channels and are absent from their neighbours, first at the positions of Gaia DR4
+    stars within 100 pc, then blind. Builds on `hunt-galfa-hi4pi-hydrogen-line-spikes` (same
+    spike test in single-dish HI cubes) and `core-tool-gaia-dr4-reliable-star-crossmatch`.
+
+    **Data.** CSIRO ASKAP Science Data Archive (CASDA). FLASH pilot surveys, project AS109
+    ([[yoon2025first]]): about 3,000 deg2 in 75 fields, full 288 MHz cubes at 18.5 kHz over
+    711.5-999.5 MHz, median rms 4.6 mJy/beam/channel for 2 h fields ([[allison2022first]]).
+    WALLABY pilot phases 1 and 2, project AS102 ([[westmeier2022wallaby]]; Murugeshan et al.
+    2024, arXiv:2409.13130): about 180 + 180 deg2, 1295.5-1439.5 MHz at 18.5 kHz, rms about
+    1.6-1.85 mJy/beam/channel; mosaics are about 0.5-1 TB each, so use cut-outs. Access with
+    astroquery.casda (spatial and spectral cut-outs); staging needs a free OPAL account, which a
+    human must create; the download itself needs no login. Check SPECSYS in each FITS header
+    for the frequency frame.
+
+    **Volume and compute.** Stage 1 (targeted): a 2 x 2 arcmin x full-band cut-out per star is a
+    few MB for WALLABY and about 15,600 channels for FLASH, tens of MB (estimate). About 24,000
+    Gaia stars within 100 pc fall in the FLASH pilot area and about 3,000 in WALLABY (scaled from
+    sky area; the query gives the real numbers): well under 1 TB. Stage 2 (blind): whole FLASH
+    cubes, of order 100 GB per field (estimate), 75 fields.
+
+    **Test (pre-register).** In each spectrum at a star (or each pixel, blind), flag channels with
+    S/N >= 6 (targeted) or >= 7 (blind) whose two neighbours on each side are below 2 sigma and
+    whose image is a point source at the beam size. Reject known lines at the star's velocity, the
+    edges of the 1 MHz beamformer channels, the known ASKAP RFI ranges (aviation and mobile
+    bands) and any frequency flagged in more than 3 fields. Thresholds: 5 sigma in one FLASH
+    channel is about 4e-24 W/m2, an EIRP of about 5e12 W at 10 pc and 1.3e14 W at 50 pc; in
+    WALLABY about 1.7e-24 W/m2 and 2e12 W at 10 pc. A transmitter must hold its frequency within
+    one channel over the integration (about 2.6 Hz/s over 2 h in a barycentric cube). Limit
+    3/(N C) on the fraction of stars, with completeness from injected point sources.
+
+    **What a detection would look like.** A point source at a star's position in one channel
+    only, at the same frequency in two overlapping fields or in the two FLASH pilot epochs where
+    fields overlap, at no known line.
+  background: |
+    The ASKAP cubes are the largest public sky area ever recorded at kHz resolution between
+    700 MHz and 1.44 GHz. FLASH covers 712-1000 MHz, where the only narrowband technosignature
+    search is a single-star MeerKAT observation ([[tremblay2026narrowband]]); the posed MeerKAT
+    UHF archive search (`ub-meerkat-uhf-archive-narrowband`) needs visibilities, while these are
+    finished cubes. Single-channel compact features are removed as RFI in HI work and never
+    catalogued.
+  acceptance_criteria:
+    - "The star list, cubes (CASDA ids), cut-out size, thresholds and rejection lists are pre-registered."
+    - "Completeness from at least 1,000 injected one-channel point sources per survey is reported against flux and frequency."
+    - "Every candidate is listed with its spectrum, channel image and the overlap-field check, with an evidence-ladder class."
+    - "Per-star EIRP thresholds and the population limit are stated per survey band."
+  deliverables:
+    - "Cut-out and spike-finding code (astroquery.casda)"
+    - "Per-star threshold table and candidate list for FLASH and WALLABY"
+  references: [allison2022first, yoon2025first, westmeier2022wallaby, tremblay2026narrowband]
+  data_resources:
+    - name: "CASDA user guide"
+      url: "https://research.csiro.au/casda/casda-user-guide"
+    - name: "astroquery.casda"
+      url: "https://docs.astropy.org/projects/astroquery/en/latest/casda/casda.html"
+    - name: "FLASH pilot data release (Yoon et al. 2025)"
+      url: "https://arxiv.org/abs/2408.06626"
+    - name: "WALLABY pilot DR2 (Murugeshan et al. 2024)"
+      url: "https://arxiv.org/abs/2409.13130"
+  tags: [hunt-radio, askap, casda, flash, wallaby, narrowband, spectral-cubes, untouched-band, gaia-dr4, open-data, tier-catalog, speed-medium]
+
+- id: h-radio-alfalfa-hipass-cube-spikes
+  title: "Search for single-frequency radio beacons across 100 MHz of two hydrogen sky surveys"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Extend the single-channel spike search of `hunt-galfa-hi4pi-hydrogen-line-spikes` (which
+    covers only a few MHz around 1420 MHz) to the full bands of the two widest single-dish HI
+    surveys: ALFALFA (Arecibo, 1335-1435 MHz) and HIPASS (Parkes, 1362.5-1426.5 MHz). Builds on
+    that question's spike finder and on `core-tool-gaia-dr4-reliable-star-crossmatch`.
+
+    **Data.** ALFALFA ([[haynes2018arecibo]]): about 7,000 deg2, 24.4 kHz channels, average rms
+    2.0 mJy per channel. The 3-D grids are public: original grids through the NRAO archive
+    (https://data.nrao.edu, download link sent by e-mail) and "v2" grids on SciServer (free
+    account; a human must create it), per the ALFALFA Legacy wiki; grids are 2.4 x 2.4 deg with
+    1024 channels in 4 subgrids of about 330 MB each (snippet). HIPASS ([[barnes2001hi]]): 538
+    cubes of the southern sky and its northern extension, 62.5 kHz channels, rms about 13 mJy;
+    now served from CASDA (project P248, sign-in required; snippet).
+
+    **Volume and compute.** ALFALFA: about 1,200 grids x 4 subgrids x 330 MB is about 1.6 TB
+    (estimate). HIPASS: 538 cubes, of order 100 GB (estimate). Spike finding is I/O bound: a
+    few CPU-minutes per subgrid.
+
+    **Test (pre-register).** As in the GALFA question: a pixel-channel with S/N >= 6 at a Gaia
+    star within 100 pc (or >= 7 blind), neighbours below 2 sigma, point-like at the beam size.
+    Reject the known ALFALFA RFI ranges (for example the radar near 1350 MHz) and HI at the
+    local velocity. 5 sigma in one ALFALFA channel is about 2.4e-24 W/m2, EIRP about 3e12 W at
+    10 pc; in HIPASS about 4e-23 W/m2, 5e13 W at 10 pc. Limit 3/(N C) on the fraction of stars;
+    about 56,000 stars within 100 pc fall in the ALFALFA area (scaled from sky area).
+
+    **What a detection would look like.** A single-channel point source at a star's position in
+    the ALFALFA grid, confirmed at the same barycentric frequency in the overlapping HIPASS
+    northern extension or in a GALFA-HI cube if within its band.
+  background: |
+    Arecibo drift scans and the Parkes multibeam covered most of the sky at 1.34-1.43 GHz, the
+    heart of the classic SETI band, with kHz channels. SERENDIP and SETI@home searched Arecibo
+    commensal data in a 2.5 MHz band near 1420 MHz ([[anderson2025setihome]]); the survey cubes
+    of 100 MHz have never been searched. Each sky point was crossed twice in ALFALFA, so a
+    steady point source is required to be present in both passes.
+  acceptance_criteria:
+    - "Grid and cube lists, thresholds and the RFI list are pre-registered."
+    - "Completeness from injected one-channel point sources is reported per survey."
+    - "Every candidate has its spectrum, channel image and cross-survey check, with an evidence-ladder class."
+    - "Per-star EIRP thresholds and the population limit per survey are stated."
+  deliverables:
+    - "Spike finder for ALFALFA grids and HIPASS cubes; candidate and limit tables"
+  references: [haynes2018arecibo, barnes2001hi, anderson2025setihome]
+  data_resources:
+    - name: "ALFALFA grid access (ALFALFA Legacy wiki)"
+      url: "https://github.com/ALFALFAsurvey/ALFALFA_Legacy/wiki/ALFALFA-Grid-Access"
+    - name: "NRAO data archive"
+      url: "https://data.nrao.edu"
+    - name: "ATNF HI data page (HIPASS)"
+      url: "https://www.atnf.csiro.au/observers/data/data_HI.html"
+  tags: [hunt-radio, alfalfa, hipass, hydrogen-line, narrowband, spectral-cubes, gaia-dr4, open-data, tier-catalog, speed-medium]
+
+- id: h-radio-lotss-hba-narrowband-nearby-stars
+  title: "Search for low-frequency radio beacons from stars within 50 pc in LOFAR data"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Image archived LoTSS visibilities channel by channel at 12.2 kHz resolution at the positions
+    of reliable Gaia DR4 stars within 50 pc, and search for single-channel point sources. Builds
+    on `ub-lofar-lba-lolss-narrowband` (same channel-image method at 42-66 MHz) and
+    `core-tool-gaia-dr4-reliable-star-crossmatch`.
+
+    **Data.** LOFAR Long Term Archive (https://lta.lofar.eu), LoTSS pointings: archived at 1 s
+    and 16 channels per 195.3 kHz subband (12.2 kHz), 120-168 MHz, 8 h per pointing, about
+    8.8 TB per pointing before Dysco compression and about 5 times less for data since
+    September 2018 ([[shimwell2022lofar]]). LoTSS-DR2 covers 27% of the northern sky in 841
+    pointings. Data are public one year after observation; LTA registration (a human must create
+    it) and staging from tape are needed.
+
+    **Volume and compute.** About 2 TB per post-2018 pointing (estimate). With about 1 star
+    within 50 pc per deg2 and pointings of about 12 deg2, each pointing holds of order 10 such
+    stars. Phase-rotate to each star, average to a narrow field and image each 12.2 kHz channel
+    (3,900 channels): a few CPU-days per pointing with DP3 and WSClean (estimate). Pilot: three
+    pointings.
+
+    **Test (pre-register).** Use the direction-independent calibration of the LoTSS pipeline;
+    subtract the continuum model; at each star, flag channels with S/N >= 6 and neighbours below 2
+    sigma. Expected per-channel noise is about 5 mJy (the DR2 continuum rms of about 83 uJy scaled
+    by sqrt(48 MHz / 12.2 kHz); estimate), so 5 sigma is about 3e-24 W/m2, an EIRP of about 4e12 W
+    at 10 pc. Reject AOFlagger-flagged frequencies and channels flagged at more than one star in
+    the field. Limit 3/(N C).
+
+    **What a detection would look like.** A single-channel point source at a star, present in two
+    halves of the 8 h track, absent at the other stars of the same pointing.
+  background: |
+    Narrowband searches at 100-200 MHz used the MWA in the south ([[tingay2016opportunistic]],
+    [[tingay2018search]], [[tremblay2020seti]], [[tremblay2022search]]) and two international LOFAR
+    stations on a few targets ([[johnson2023simultaneous]]). The LOFAR core has never been used:
+    a web search on 2026-12-07 found no narrowband search of LoTSS visibilities. Earth's own
+    leakage is strongest at these frequencies ([[sullivan1978eavesdropping]]).
+  acceptance_criteria:
+    - "The pointing list, LTA observation ids, star list, calibration recipe and thresholds are pre-registered."
+    - "Completeness from injected one-channel point sources (added to the visibilities) is reported."
+    - "Every candidate has its spectrum, channel image and the two-halves check, with an evidence-ladder class."
+    - "Per-star EIRP thresholds and the population limit are stated."
+  deliverables:
+    - "Pipeline scripts (DP3 and WSClean parsets) and per-pointing logs"
+    - "Per-star threshold table and candidate list"
+  references: [shimwell2022lofar, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, johnson2023simultaneous, sullivan1978eavesdropping]
+  data_resources:
+    - name: "LOFAR Long Term Archive"
+      url: "https://lta.lofar.eu"
+    - name: "LoTSS-DR2 paper"
+      url: "https://arxiv.org/abs/2202.11733"
+  tags: [hunt-radio, lofar, lotss-dr2, low-frequency, narrowband, image-plane, gaia-dr4, open-data, tier-raw, speed-slow]
+
+audits: []

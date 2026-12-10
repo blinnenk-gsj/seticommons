@@ -1,0 +1,70 @@
+{
+ "shard": "h2603090003484152064-HARPS03-b1",
+ "host": "GJ876",
+ "n_spectra": 70,
+ "threshold_z": 14.073,
+ "runs_per_amp": 3,
+ "lines_per_run": 40,
+ "seed": 20261209,
+ "lam_median_a": 5168.655274973774,
+ "distance_pc": 4.674502736057579,
+ "recovery": [
+  {
+   "amp": 0.005,
+   "recovered": 0,
+   "injected": 120,
+   "fraction": 0.0
+  },
+  {
+   "amp": 0.01,
+   "recovered": 0,
+   "injected": 120,
+   "fraction": 0.0
+  },
+  {
+   "amp": 0.02,
+   "recovered": 0,
+   "injected": 120,
+   "fraction": 0.0
+  },
+  {
+   "amp": 0.05,
+   "recovered": 4,
+   "injected": 120,
+   "fraction": 0.03333333333333333
+  },
+  {
+   "amp": 0.1,
+   "recovered": 33,
+   "injected": 120,
+   "fraction": 0.275
+  },
+  {
+   "amp": 0.2,
+   "recovered": 45,
+   "injected": 120,
+   "fraction": 0.375
+  },
+  {
+   "amp": 0.5,
+   "recovered": 52,
+   "injected": 120,
+   "fraction": 0.43333333333333335
+  },
+  {
+   "amp": 1.0,
+   "recovered": 55,
+   "injected": 120,
+   "fraction": 0.4583333333333333
+  }
+ ],
+ "max_fraction": 0.4583333333333333,
+ "a25": {
+  "amp": 0.09308055539199848,
+  "ew_ma": 4.453324675722708,
+  "line_flux_w_m2": 1.0146016731800657e-18,
+  "isotropic_power_w": 2.6526727487633178e+17
+ },
+ "a50": null,
+ "a90": null
+}

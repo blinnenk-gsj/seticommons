@@ -1,0 +1,9 @@
+dev/
+dev_cache/
+.venv/
+cache/
+out/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log

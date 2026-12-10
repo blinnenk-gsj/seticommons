@@ -1,0 +1,138 @@
+{
+ "shard": "t60",
+ "cadence_recovery": {
+  "cadences": 15,
+  "recovered_3plus_scans": 15,
+  "recovered_any": 15,
+  "fraction": 1.0,
+  "rows": [
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP103441",
+    "mjd_start": 57552.424201,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP7078",
+    "mjd_start": 57499.711389,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP81813",
+    "mjd_start": 57618.997697,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP82860",
+    "mjd_start": 57664.92309,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP86340",
+    "mjd_start": 57710.843738,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "L",
+    "target": "HIP98906",
+    "mjd_start": 57752.936123,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP101150",
+    "mjd_start": 57693.881042,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP101150",
+    "mjd_start": 57993.208495,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP101150",
+    "mjd_start": 58223.603669,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP103441",
+    "mjd_start": 57697.040637,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP78353",
+    "mjd_start": 57902.172442,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP81813",
+    "mjd_start": 57697.851863,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP83762",
+    "mjd_start": 57871.399132,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP86340",
+    "mjd_start": 57746.631551,
+    "recovered": true,
+    "n_scans": 3
+   },
+   {
+    "telescope": "GBT",
+    "band": "S",
+    "target": "HIP98906",
+    "mjd_start": 57439.639757,
+    "recovered": true,
+    "n_scans": 3
+   }
+  ]
+ },
+ "geometry_injection": {
+  "injected_inside": 65490,
+  "max_relative_error": 7.771561172376096e-16,
+  "outside_dropped": 19710,
+  "price2020_gbt_50pc_w": 2039752337932.603,
+  "price2020_quoted_w": 2100000000000.0
+ }
+}

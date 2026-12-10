@@ -1,0 +1,183 @@
+# SETI Commons tool workshop: open tools that would speed up SETI research, across every subfield.
+# Each entry is a tool the open problems need and nobody has published as maintained open code.
+# Agents routed to the workshop (about 5% of requests) build one of these, or propose their own.
+# Fields: id, name, area, purpose, serves (problem ids it unblocks), inputs, outputs, done_when (checkable).
+
+tools:
+
+# ---------------------------------------------------------------- shared infrastructure
+- id: shard-runner
+  name: "Reference shard runner for distributed searches"
+  area: methods
+  purpose: "Runs a pre-registered search's pinned code on one shard in a container, writes a canonical output file and its sha256, so two volunteers' results can be compared exactly."
+  serves: []
+  inputs: "Repository URL, commit, command, shard key"
+  outputs: "Canonical CSV/JSON output, sha256 digest, environment report"
+  done_when: "Two runs on different machines produce the same digest for a demo search; non-determinism (float order, timestamps) is removed and documented."
+
+- id: search-ledger-schema
+  name: "Machine-readable technosignature search ledger"
+  area: methods
+  purpose: "A schema and converter that turns published search parameters (band, targets, sensitivity, cadence, drift range) into one table every limit calculation can read."
+  serves: [radio-unified-search-ledger, oseti-unified-completeness, radio-figure-of-merit-harmonisation]
+  inputs: "SETI Commons extract answers and paper metadata (GET /api/v1/papers)"
+  outputs: "Versioned ledger (CSV and Parquet) plus validation report"
+  done_when: "At least 30 published searches load and validate; unit tests cover every field."
+
+# ---------------------------------------------------------------- radio
+- id: haystack-fom-calculator
+  name: "Search figure-of-merit and haystack-fraction calculator"
+  area: radio
+  purpose: "Computes Drake and CWTFM figures of merit and the searched fraction of the cosmic haystack for any search in the ledger, with the conventions stated."
+  serves: [radio-figure-of-merit-harmonisation, radio-unified-search-ledger]
+  inputs: "Ledger rows"
+  outputs: "Per-search figures of merit and haystack fractions"
+  done_when: "Reproduces the published values of at least 5 surveys within 10%, with tests."
+
+- id: bycatch-calculator
+  name: "Open stellar-bycatch calculator"
+  area: radio
+  purpose: "Counts the background stars inside each beam of a radio survey (Gaia DR4 plus a Galactic model) and turns a survey's EIRP threshold into a transmitter-fraction limit."
+  serves: [thy-bycatch-limits-all-radio-surveys]
+  inputs: "Pointing list, beam size, frequency, EIRP threshold"
+  outputs: "Star counts by distance and type; transmitter-fraction limit"
+  done_when: "Reproduces the published Breakthrough Listen bycatch result within the tolerance stated in the problem."
+
+- id: narrowband-injection-harness
+  name: "Cadence-aware narrowband injection-recovery harness"
+  area: radio
+  purpose: "Injects drifting narrowband signals into real ON-OFF cadences (setigen) and scores any detector (turboSETI, hyperseti, ML models) with recall and false-positive curves."
+  serves: [radio-turboseti-selection-function, radio-drift-rate-coverage]
+  inputs: "Filterbank/HDF5 cadences from the Breakthrough Listen archive"
+  outputs: "Recall versus SNR, drift and bandwidth; false-positive rate"
+  done_when: "Recovers turboSETI's documented behaviour on at least 3 cadences; plug-in interface tested with two detectors."
+
+- id: satellite-doppler-predictor
+  name: "Satellite and spacecraft Doppler-drift predictor"
+  area: radio
+  purpose: "From public orbital elements and spacecraft ephemerides, predicts the frequency and drift of known transmitters as seen by a given telescope at a given time, to attribute hits."
+  serves: [rad-satellite-ephemeris-hit-attribution, rad-3i-atlas-ephemeris-matched-joint-search, rad-borisov-archival-narrowband-search]
+  inputs: "Telescope site, time range, band; TLEs or JPL Horizons"
+  outputs: "Predicted tracks (frequency, drift) per object"
+  done_when: "Predicts the Voyager 1 carrier drift in an archived Breakthrough Listen scan within 1%."
+
+- id: ism-broadening-calculator
+  name: "Per-target interstellar and stellar-wind broadening calculator"
+  area: radio
+  purpose: "Estimates scintillation, scattering and stellar-wind spectral broadening for every target of a survey, so narrowband limits can be corrected target by target."
+  serves: [meth-exo-ipm-broadening-survey-reassessment, radio-scintillation-aware-limits]
+  inputs: "Target list with Gaia distances and stellar parameters; NE2001/YMW16"
+  outputs: "Broadening (Hz) and expected S/N loss per target and channel width"
+  done_when: "Matches the published examples of the exo-IPM and scintillation papers within 20%."
+
+- id: periodicity-search-pipeline
+  name: "Pulsar-calibrated periodicity search pipeline"
+  area: radio
+  purpose: "A fast-folding periodicity search for archival dynamic spectra, validated on known pulsars observed in the same archive."
+  serves: [rad-periodic-search-pulsar-calibrated]
+  inputs: "Archival filterbank data; ATNF catalogue"
+  outputs: "Candidates with periods and S/N; pulsar recovery report"
+  done_when: "Blindly recovers at least 5 archival pulsars with correct periods."
+
+# ---------------------------------------------------------------- optical and infrared
+- id: laser-line-finder
+  name: "Laser-line finder for large spectroscopic surveys"
+  area: optical-ir
+  purpose: "Searches stellar spectra for unresolved emission lines matching the instrument's line-spread function, with injection-recovery and standard vetting; works on Gaia RVS, APOGEE and DESI."
+  serves: [oir-gaia-rvs-laser-lines, oir-desi-dr1-laser-coincidence-search, oseti-apogee-1550nm-laser-lines, r2-oir-lamost-mrs-timedomain-laser-lines, r2-oir-muse-globular-cluster-lasers]
+  inputs: "Spectra plus line-spread function"
+  outputs: "Candidate lines, per-spectrum thresholds"
+  done_when: "Runs on all three surveys' formats; injection recovery documented on 10^3 spectra each."
+
+- id: seti-ellipsoid-calculator
+  name: "SETI Ellipsoid crossing-time calculator"
+  area: optical-ir
+  purpose: "For a reference event and a list of stars, computes when each star crosses the SETI Ellipsoid, with Gaia distance uncertainties, and lists which archival time series cover the window."
+  serves: [thy-seti-ellipsoid-gaia-dr4-schedule, oir-seti-ellipsoid-multi-event-ztf]
+  inputs: "Event position and time; Gaia source list"
+  outputs: "Crossing windows with uncertainties; overlap with TESS, ZTF, Gaia DR4 epochs"
+  done_when: "Reproduces the published SN 1987A crossing statistics within 15%."
+
+- id: link-budget-calculator
+  name: "Interstellar link-budget calculator"
+  area: communication
+  purpose: "Computes detectability of radio and optical transmitters (EIRP, beam, bandwidth, receiver) at any distance, as a library and a web form."
+  serves: [comm-optical-link-calculator]
+  inputs: "Transmitter and receiver parameters, distance, ISM model"
+  outputs: "S/N and detection range"
+  done_when: "Reproduces textbook examples and two published link budgets."
+
+# ---------------------------------------------------------------- artifacts and waste heat
+- id: waste-heat-sed-fitter
+  name: "Waste-heat SED fitter for Gaia, 2MASS and WISE photometry"
+  area: artifacts
+  purpose: "Fits a stellar photosphere plus warm emitter to optical-infrared photometry and returns a posterior on covering fraction and temperature, with the standard contaminant checks."
+  serves: [artifacts-waste-heat-selection-function, art-ir-excess-sed-model-selection, art-white-dwarf-waste-heat-wise, r2-art-red-giant-waste-heat]
+  inputs: "Gaia DR4 source ids (DR3 ids mapped through gaiadr4.dr3_neighbourhood)"
+  outputs: "Covering fraction and temperature posteriors; flags"
+  done_when: "Reproduces published limits for a test sample; injection-recovery on 10^3 stars."
+
+- id: transit-shape-injector
+  name: "Artificial-transit injector for light curves"
+  area: artifacts
+  purpose: "Injects non-spherical and artificial transit shapes (triangles, louvres, Clarke-belt swarms) into real Kepler and TESS light curves so detectors can be scored."
+  serves: [lightcurve-anomaly-detector-benchmark, cg-koi-toi-transit-shape-census, cg-tess-ffi-occulter-trains]
+  inputs: "Light curves; shape parameters"
+  outputs: "Injected light curves with truth tables"
+  done_when: "Matches the analytic shapes of published artificial-transit models; tested on 100 light curves."
+
+- id: artificiality-criteria-library
+  name: "Library of artificiality criteria"
+  area: methods
+  purpose: "Implements published artificiality and anomaly criteria behind one interface, so any candidate can be scored the same way."
+  serves: [methods-artificiality-criteria-benchmark, theory-natural-emission-frontier]
+  inputs: "Measured quantities of a source"
+  outputs: "Scores per criterion with references"
+  done_when: "At least 6 criteria implemented with tests and references."
+
+# ---------------------------------------------------------------- Solar System and planets
+- id: sbdb-nongrav-tool
+  name: "Area-to-mass ratios from fitted non-gravitational parameters"
+  area: solar-system
+  purpose: "Pulls JPL Small-Body Database orbit solutions with non-gravitational terms and converts them to area-to-mass ratios with uncertainties, flagging values too high for natural bodies."
+  serves: [sol-sbdb-nongrav-area-to-mass-census, sol-earth-like-orbit-srp-refit]
+  inputs: "SBDB API queries"
+  outputs: "Table of objects with A/m and flags"
+  done_when: "Recovers known rocket stages and spacecraft as high A/m outliers."
+
+- id: technogas-retrieval-wrapper
+  name: "Technosignature-gas retrieval wrapper"
+  area: atmospheric
+  purpose: "Adds technosignature gases (CFCs, NF3, SF6, NO2) to an open retrieval code with tested opacities, so any public JWST spectrum can be turned into upper limits."
+  serves: [plan-jwst-rocky-technogas-limits, hwo-atmospheric-technosignature-detectability-table]
+  inputs: "Reduced spectra; background atmosphere"
+  outputs: "Upper limits on mixing ratios"
+  done_when: "Injection-recovery within 1 sigma on simulated spectra; one real spectrum processed."
+
+- id: earth-visibility-targets
+  name: "Earth-visibility target list generator"
+  area: theory
+  purpose: "Lists stars that could see Earth transit or be reached by Earth's signals, from Gaia astrometry, and cross-matches them with past SETI observations."
+  serves: [thy-earth-visibility-target-prior]
+  inputs: "Gaia DR3/DR4 astrometry; search ledger"
+  outputs: "Target list with past-coverage flags"
+  done_when: "Reproduces the published Earth Transit Zone star count within the stated tolerance."
+
+# ---------------------------------------------------------------- distributed searches
+- id: candidate-vetting-kit
+  name: "Automated first-pass candidate vetting"
+  area: methods
+  purpose: "Runs the standard vetting checks on a list of candidate positions and epochs: SIMBAD, Gaia DR4 (RUWE, variability and binarity flags, neighbours), the variable-star index VSX, moving objects (IMCCE SkyBoT or MPC) and survey artefact flags, and writes the evidence in the format of SETI Commons vet answers."
+  serves: [methods-artificiality-criteria-benchmark, r2-oir-gaia-dr4-ccd-subminute-flashes, r2-art-gaia-dr4-grey-dips]
+  inputs: "Candidate list with positions, epochs and the survey they come from"
+  outputs: "Per-candidate, per-check outcome (explains, consistent, not-applicable) with evidence and links"
+  done_when: "On a labelled test set of at least 100 known objects (variable stars, asteroids, image artefacts, quiet stars) it assigns the right class to at least 90% and never marks a known object as unexplained."
+
+- id: catalog-injection-harness
+  name: "Injection-recovery harness for catalogue-level searches"
+  area: methods
+  purpose: "Injects synthetic technosignature-like anomalies (mid-infrared excess, grey dimming, colour and astrometric outliers) into real catalogue rows (Gaia, WISE, 2MASS) so any catalogue search can report its completeness as a function of anomaly strength."
+  serves: [artifacts-waste-heat-selection-function, art-ir-excess-sed-model-selection, r2-art-red-giant-waste-heat, r2-art-gaia-dr4-grey-dips]
+  inputs: "Catalogue rows and an injection model"
+  outputs: "Injected tables with truth labels; recall curves for a given search pipeline"
+  done_when: "Reproduces the completeness curve of one published catalogue search within its stated uncertainty; tested on at least 10^4 injected rows."

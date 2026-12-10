@@ -1,0 +1,120 @@
+{
+ "shard": "ztfa-20260827",
+ "seed": 20261209,
+ "n_hosts_C": 166,
+ "n_host_bands_B": 52,
+ "per_cell": 200,
+ "C": {
+  "m17.0_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m17.0_d3": {
+   "recovered": 0.11,
+   "has_3_detections": 0.15
+  },
+  "m17.0_d10": {
+   "recovered": 0.445,
+   "has_3_detections": 0.58
+  },
+  "m18.0_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m18.0_d3": {
+   "recovered": 0.08,
+   "has_3_detections": 0.165
+  },
+  "m18.0_d10": {
+   "recovered": 0.44,
+   "has_3_detections": 0.575
+  },
+  "m19.0_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m19.0_d3": {
+   "recovered": 0.065,
+   "has_3_detections": 0.13
+  },
+  "m19.0_d10": {
+   "recovered": 0.335,
+   "has_3_detections": 0.585
+  },
+  "m19.5_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m19.5_d3": {
+   "recovered": 0.04,
+   "has_3_detections": 0.17
+  },
+  "m19.5_d10": {
+   "recovered": 0.195,
+   "has_3_detections": 0.555
+  },
+  "m20.0_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m20.0_d3": {
+   "recovered": 0.0,
+   "has_3_detections": 0.135
+  },
+  "m20.0_d10": {
+   "recovered": 0.05,
+   "has_3_detections": 0.46
+  },
+  "m20.5_d1": {
+   "recovered": 0.0,
+   "has_3_detections": 0.0
+  },
+  "m20.5_d3": {
+   "recovered": 0.0,
+   "has_3_detections": 0.07
+  },
+  "m20.5_d10": {
+   "recovered": 0.0,
+   "has_3_detections": 0.28
+  }
+ },
+ "B": {
+  "m18.0_P0.3_q0.05": 0.0,
+  "m18.0_P0.3_q0.1": 0.0,
+  "m18.0_P0.3_q0.2": 0.025,
+  "m18.0_P1_q0.05": 0.0,
+  "m18.0_P1_q0.1": 0.0,
+  "m18.0_P1_q0.2": 0.01,
+  "m18.0_P3_q0.05": 0.0,
+  "m18.0_P3_q0.1": 0.0,
+  "m18.0_P3_q0.2": 0.0,
+  "m19.0_P0.3_q0.05": 0.0,
+  "m19.0_P0.3_q0.1": 0.0,
+  "m19.0_P0.3_q0.2": 0.0,
+  "m19.0_P1_q0.05": 0.0,
+  "m19.0_P1_q0.1": 0.0,
+  "m19.0_P1_q0.2": 0.005,
+  "m19.0_P3_q0.05": 0.0,
+  "m19.0_P3_q0.1": 0.0,
+  "m19.0_P3_q0.2": 0.0,
+  "m20.0_P0.3_q0.05": 0.0,
+  "m20.0_P0.3_q0.1": 0.0,
+  "m20.0_P0.3_q0.2": 0.0,
+  "m20.0_P1_q0.05": 0.0,
+  "m20.0_P1_q0.1": 0.0,
+  "m20.0_P1_q0.2": 0.0,
+  "m20.0_P3_q0.05": 0.0,
+  "m20.0_P3_q0.1": 0.0,
+  "m20.0_P3_q0.2": 0.0
+ },
+ "A": {
+  "m18.0": 0.9112426035502958,
+  "m19.0": 0.20710059171597633,
+  "m19.5": 0.0,
+  "m20.0": 0.0,
+  "m20.5": 0.0,
+  "m21.0": 0.0,
+  "n_quadrants": 169,
+  "median_diffmaglim": 18.71967887878418
+ }
+}

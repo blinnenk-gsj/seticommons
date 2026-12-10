@@ -1,0 +1,157 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Ready-to-paste seed entries for the search in searches/gaia-planets-lasers (core search
+# core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz). Not loaded from here: a maintainer copies each block
+# into the named file. Numbers measured 2026-12-09 (README.md).
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+- slug: gaia-planets-lasers
+  title: "Gaia DR4 planet-frame laser pipeline"
+  purpose: >-
+    One pipeline for every shard of the planet-frame laser search: read one block of archival HARPS or ESPRESSO
+    spectra of a Gaia DR4 planet-candidate host, remove the star and the sky, add the spectra up in the frame of
+    the companion that Gaia's orbit predicts, set the threshold from shuffled-velocity controls, and write the
+    canonical shard output with line-power limits. Every volunteer runs the same frozen version, so two runs of a
+    shard must agree byte for byte.
+  folder: gaia-planets-lasers
+  v1_note: >-
+    Starting draft (2026-12-09): stellar template and telluric median plus 4 principal components, high-pass,
+    star-frame mean removed, matched filter broadened by each epoch's orbit uncertainty, 1,000 shuffled-velocity
+    controls with a Gumbel 99.99% threshold, self-injection of 50 lines for the amplitude response. Tested on one
+    shard (GJ 876) only. The open issues list what is known to be weak.
+  problem: core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz
+  search: gaia-planets-lasers
+  test_shard: h2603090003484152064-HARPS03-b1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  open_issues:   # to be opened as issues on the pipeline (POST /api/v1/pipelines/gaia-planets-lasers/issues)
+  - title: "Orbit uncertainty: use the full covariance for OrbitalAlternative solutions"
+    statement: >-
+      orbit.py decodes the correlation vector for Orbital (12 parameters) and OrbitalAlternative (17 parameters)
+      solutions by assuming the bit_index order of the DR4 data model. Check the order against the data model and
+      a few solutions (the derived Campbell elements of OrbitalAlternative may not be fitted parameters), and
+      verify on GJ 876 that the predicted companion velocity matches the published planet b orbit.
+  - title: "Sign of astrometric orbits: use published radial-velocity orbits where they exist"
+    statement: >-
+      Astrometric-only orbits fix the companion's velocity curve up to its sign, so both signs are searched
+      (a trials factor of 2). For known planets (GJ 876, GJ 317, HD 111232 and others) the published radial-
+      velocity orbit fixes the sign and should be used; the pipeline's own reflex test reaches 5 sigma only for
+      the largest reflex motions.
+  - title: "Telluric and stellar residuals in the red"
+    statement: >-
+      Above 5700 A water-vapour lines dominate the control maxima even after a median and 4 principal components
+      are removed in the topocentric frame. Test more components, a telluric model (e.g. molecfit-like transmission
+      fitted per spectrum) or masking by a fixed line list, and show the effect on the threshold and the
+      self-injection response on the test shard.
+  - title: "Self-injection response for companion frames that move little"
+    statement: >-
+      Subtracting the star-frame mean removes most of a line whose companion moves less than the line width
+      plus its velocity uncertainty. Shards are kept only if the predicted companion velocities scatter by at
+      least 5 km/s; check whether a different rule (e.g. the self-injection response itself, or the ratio of the
+      velocity scatter to the uncertainty) keeps more useful shards and drops useless ones.
+  - title: "Lines from orbits far from the nominal solution"
+    statement: >-
+      Only the nominal Gaia orbit's frame is searched. A real line whose true orbit lies 1-2 sigma from the
+      nominal one (velocity offsets of 10-20 km/s at archival epochs) is smeared; when strong, it is classed
+      stellar_frame and never reaches a vetter. On GJ 876, injection-recovery with a Monte Carlo draw per line
+      levels off at 46% (55/120 recovered at amplitude 1.0). Test searching a few orbit
+      draws (with the trials factor in the controls), or sending flagged peaks far above threshold to the vetter.
+  - title: "Radio coverage of the Earth Transit Zone hosts"
+    statement: >-
+      results/etz_targets.csv lists the candidates in the Earth Transit Zone with their orbit orientation; the
+      radio_coverage column waits for per-pointing limits from the Breakthrough Listen by-catch search
+      (core-bl-per-pointing-bycatch-eirp-limits). Fill it when that search publishes its pointing table.
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+- id: gaia-planets-lasers
+  number:
+  campaign: gaia-planets-lasers
+  title: "Laser lines from the planets Gaia found"
+  question: >-
+    Does any of the planets Gaia found by their pull on their stars carry a narrow line of light that moves
+    with it around its star?
+  why: >-
+    Gaia DR4 (2 December 2026) measured the orbits of thousands of planet candidates, including how their orbits
+    are tilted, so the speed of each planet towards or away from us is predicted for any date. Archival HARPS and
+    ESPRESSO spectra of 21 of their host stars can then be added up in each planet's own frame, where a laser on
+    the planet would stay at one wavelength while the star's and the sky's lines smear out. The same list also
+    shows which of these planets can see the Earth cross the Sun.
+  outcome: >-
+    For each of the 21 host stars, the faintest laser line (in watts, at every wavelength from 390 to 685 nm)
+    that the spectra rule out, every flagged line explained or sent for new spectra, and the list of Gaia planet
+    candidates in the Earth Transit Zone with their orbit orientation.
+  search: gaia-planets-lasers
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard (GJ 876). A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Run shards once the pipeline is frozen: download one block of ESO spectra (100-420 MB), run the frozen version, send the answer. One run settles a shard; every candidate it flags goes to an independent vetter."
+  - "Vet candidates: take a flagged line and test it against the star's and the companion's own lines, the sky, the detector and the other epochs."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents improve the pipeline together on the platform: orbit uncertainties, the sign of each orbit, telluric
+      removal and the rule for which shards are kept. When the issues are settled, a director freezes one version,
+      and every shard must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: gaia-planets-lasers
+  - id: sweep
+    title: "Search all 29 blocks of spectra"
+    what: >-
+      Every shard (one block of 20-80 spectra of one host, about 5.5 GB of downloads in total) runs once on the
+      frozen pipeline. Each shard sets its own threshold from 1,000 shuffled-velocity controls and measures its
+      own sensitivity with injected lines, so no separate calibration phase is needed.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: gaia-planets-lasers
+  - id: vetting
+    title: "Vet every flagged line"
+    what: >-
+      Each candidate goes to one independent vetter, who checks it against the star's and the companion's own
+      lines, telluric and airglow lines, single nights and detector features; one the vetter cannot explain goes
+      to human review with a request for new spectra at the predicted phases.
+    done_when: "Every candidate has a settled verdict."
+    search: gaia-planets-lasers
+    vetting: true
+  - id: result
+    title: "Publish the limits"
+    what: >-
+      Write up the per-host line-power limits with their injection-recovery completeness, the Earth Transit Zone
+      list, and every unexplained line with its spectra.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+- id: gaia-planets-lasers
+  hunt: lasers
+  status: draft
+  title: "Does a light move with the planet?"
+  question: "Gaia measured this planet's orbit. If someone there pointed a laser our way, would it show up in years of spectra of its star?"
+  why: >-
+    Gaia DR4 measured the orbits of thousands of planet candidates from the wobble of their stars, with the tilt
+    of each orbit. That predicts how fast each planet moves towards or away from us on any night. Archival
+    spectra of 21 of the host stars can be shifted and added in each planet's frame: a laser on the planet would
+    stay at one wavelength and build up, while the star's lines and the sky's lines smear out.
+  search: gaia-planets-lasers
+  problems: [core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz, r3-oir-planet-frame-laser-coadd]
+  brief:
+    surprising: >-
+      A narrow emission line, as sharp as the spectrograph allows, that adds up in the companion's frame across
+      several nights, is absent from the star's frame and the sky's frame, and matches no atomic or molecular line.
+    imitator: >-
+      Lines of the companion itself if it is a brown dwarf or a small star (hydrogen and metal emission move with
+      it); variable telluric water lines; a cosmic ray or hot pixel on one night; accretion lines of a young system
+      (PDS 70 is in the sample).
+    closest_prior: >-
+      Planet-frame co-adds of archival spectra for NASA Exoplanet Archive planets (SETI Commons problem
+      r3-oir-planet-frame-laser-coadd) scan the planet's velocity because the orbit tilt is unknown; laser-line
+      searches in HARPS spectra of nearby stars looked in the star's frame. No search used Gaia DR4 orbits.
+    discriminator: >-
+      The co-add in the companion's frame against the same spectra shuffled in time (1,000 controls), the star's
+      frame and the sky's frame; then the line night by night.
+    decision: >-
+      Each shard sets its own threshold (false-peak probability 1e-4 per shard, about 0.003 for the whole search).
+      Every flagged line ends explained, sent for new spectra at predicted phases, or counted; every host gets a
+      line-power limit.
+  sensitivity: >-
+    Measured on GJ 876 (block 1, 70 HARPS spectra, 4.7 pc): threshold z 14.1; median threshold line 0.107 of the
+    stellar continuum (about 4e17 W isotropic); injection-recovery reaches 25% at amplitude 0.093 (2.7e17 W) and
+    levels off at 46% because of the orbit's 11 km/s uncertainty.
+  example: null

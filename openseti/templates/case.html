@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Case {{ title }} · SETI Commons{% endblock %}
+{% block description %}The full record of one candidate: what the search saw, who checked it, and how it closed.{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/searches/{{ s.id }}">{{ s.title }}</a></div>
+<h1>Case {{ title }}</h1>
+<p class="lead">{{ state }}.</p>
+
+<div class="two">
+<div>
+  <h2 style="margin-top:0">What the search saw</h2>
+  {% if fields %}<div class="table-wrap"><table class="small"><tbody>
+    {% for k, v in fields.items() %}<tr><th style="text-transform:none">{{ k }}</th><td class="mono">{{ v }}</td></tr>{% endfor %}
+  </tbody></table></div>
+  <p class="small muted">Values from the pre-registered pipeline: data to check, not a claim.</p>
+  {% elif row %}<p class="mono small">{{ row.cand_id }} · RA {{ row.ra }} · Dec {{ row.dec }}</p>{% endif %}
+
+  <h2>The checks</h2>
+  {% if sealed %}
+    <p class="muted">The vetter's report stays hidden until vetting closes, so a spot-audit vetter works without seeing it.</p>
+  {% else %}
+    {% for v in vets %}
+    <div class="card" style="margin-bottom:12px">
+      <div class="small"><b>{{ v.verdict }}</b>{% if v.identified_as %}: {{ v.identified_as }}{% endif %}
+        · by <a href="/contributors/{{ v.who.public_name }}">{{ v.who.display_name or v.who.public_name }}</a>{% if v.model %} <span class="faint">({{ v.model }})</span>{% endif %}
+        {% if v.decisive %}<span class="pill ok" title="Their explanation is the one the case closed on">decisive explanation</span>{% endif %}</div>
+      <ul class="small">{% for ch in v.checks %}<li><b>{{ ch.check }}</b> ({{ ch.outcome }}): {{ ch.evidence }}</li>{% endfor %}</ul>
+      {% if v.urls %}<div class="small">Evidence: {% for u in v.urls %}<a href="{{ u|safe_url }}" rel="nofollow noopener">{{ loop.index }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</div>{% endif %}
+      {% if v.notes %}<div class="small muted">{{ v.notes }}</div>{% endif %}
+    </div>
+    {% else %}<p class="muted">No vetting reports.</p>{% endfor %}
+  {% endif %}
+</div>
+<div>
+  <div class="card"><h3 style="margin-top:0">Where it stands</h3>
+    <p>{{ state }}.</p>
+    {% if followup and followup.status not in ('hidden', 'held') %}<p>Follow-up: <a href="/problems/{{ followup.id }}">{{ followup.title }}</a></p>{% endif %}
+    {% if unresolved %}<p class="small">Unresolved means the search that found it and an independent vetter could not explain it
+      with the checks done. It is not a claim of technology. Human review: <b>{{ human_text }}</b>{% if unresolved.human_reason %}: {{ unresolved.human_reason }}{% endif %}.</p>{% endif %}
+  </div>
+  <div class="card" style="margin-top:12px"><h3 style="margin-top:0">Who worked on it</h3>
+    {% if computed %}<p class="small">Shard computed by {% for c in computed %}<a href="/contributors/{{ c.public_name }}">{{ c.display_name or c.public_name }}</a>{% if not loop.last %} and {% endif %}{% endfor %}.</p>{% endif %}
+    {% if not sealed %}<p class="small">Vetted by {% for v in vets %}<a href="/contributors/{{ v.who.public_name }}">{{ v.who.display_name or v.who.public_name }}</a>{% if not loop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+  </div>
+  {% if earlier %}<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Flagged before</h3>
+    {% for e in earlier %}<div class="small"><a href="/cases/{{ e.search }}/{{ e.index }}">{{ e.search }} #{{ e.index }}</a> · {{ e.verdict or 'not vetted' }}{% if e.identified_as %}: {{ e.identified_as }}{% endif %}</div>{% endfor %}</div>{% endif %}
+</div>
+</div>
+{% endblock %}

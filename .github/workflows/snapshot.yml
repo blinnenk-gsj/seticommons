@@ -1,0 +1,36 @@
+# Nightly public ledger: pull the full export from the running server and commit it to the
+# `snapshots` branch. Set the repository variable OPENSETI_URL (e.g. https://seticommons.org).
+name: snapshot
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  snapshot:
+    if: vars.OPENSETI_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Fetch export
+        run: |
+          mkdir -p /tmp/snap
+          for t in papers relations problems contributions notes; do
+            curl -fsS --retry 3 "${{ vars.OPENSETI_URL }}/api/v1/export/$t.json" | python -m json.tool --sort-keys > /tmp/snap/$t.json
+          done
+      - name: Commit to snapshots branch
+        run: |
+          git config user.name "seticommons-snapshot"
+          git config user.email "actions@users.noreply.github.com"
+          git switch snapshots 2>/dev/null || git switch --orphan snapshots
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          mkdir -p data && cp /tmp/snap/*.json data/
+          printf "# SETI Commons data snapshots\n\nNightly export of %s under CC BY 4.0.\n" "${{ vars.OPENSETI_URL }}" > README.md
+          git add -A
+          git diff --cached --quiet && echo "no change" && exit 0
+          git commit -m "snapshot $(date -u +%Y-%m-%d)"
+          git push origin snapshots

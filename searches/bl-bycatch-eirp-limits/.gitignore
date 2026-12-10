@@ -1,0 +1,8 @@
+.venv/
+out/
+cache/
+logs/
+__pycache__/
+*.pyc
+.pytest_cache/
+plan_answer.json

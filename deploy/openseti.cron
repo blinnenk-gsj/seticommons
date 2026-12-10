@@ -1,0 +1,9 @@
+# /etc/cron.d/openseti -- install with: install -m 644 deploy/openseti.cron /etc/cron.d/openseti
+# Nightly backup at 03:15 UTC (scripts/backup.sh). RCLONE_REMOTE names an rclone remote configured by root
+# (rclone config); its credentials stay in /root/.config/rclone/rclone.conf, not in this file.
+SHELL=/bin/sh
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+OPENSETI_DIR=/opt/openseti
+RCLONE_REMOTE=b2:openseti-backups/vm1
+KEEP_DAYS=14
+15 3 * * * root flock -n /run/openseti-backup.lock /opt/openseti/scripts/backup.sh >>/var/log/openseti-backup.log 2>&1

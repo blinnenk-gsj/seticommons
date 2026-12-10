@@ -1,0 +1,15 @@
+{
+ "digest": "4482f197abb367321cf7a67e6ea8a95c80ea6d2ed873d1c868ddeeb537ddb35b",
+ "n_input_rows": 122535936,
+ "n_candidates": 0,
+ "candidates": [],
+ "environment": "OS: Windows 11 (AMD64); Python 3.13.5 (CPython); packages: numpy 2.5.5, h5py 3.16.0, hdf5plugin 7.1.0; opensetikit 0.2.0; data: Breakthrough Listen open data archive, GBT gpuspec.0002.h5 files (bldata.berkeley.edu), file list and md5 from http://seti.berkeley.edu/opendata/api (roles swapped)",
+ "runtime_s": 16.242,
+ "summary": {
+  "n_swapped_events": 6,
+  "n_swapped_candidates_snr10": 0,
+  "n_swapped_candidates_snr15": 0,
+  "n_swapped_candidates_snr20": 0,
+  "n_swapped_candidates_snr30": 0
+ }
+}

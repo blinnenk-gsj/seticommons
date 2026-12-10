@@ -1,0 +1,145 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Ready-to-paste seed entries for the alert-stream search (searches/alert-stream-flashes).
+# Nothing here is loaded until a maintainer copies it into the seed files named below.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: alert-stream-flashes
+  title: "ZTF alert-stream replay pipeline: flashes and timed signals"
+  purpose: >-
+    One pipeline for every shard of the alert-stream search: stream one night of the ZTF public alert archive,
+    rebuild the night's sky coverage from the alerts, and apply three rules to every alerting object: an alert on
+    a star inside its SETI-Ellipsoid crossing window, a periodic flat-topped brightening, and a source that
+    brightens in one band while the other band stays at zero. Every volunteer runs the same frozen version, so
+    two runs of a night agree byte for byte. The same code is the starting point of the live Rubin filter.
+  folder: alert-stream-flashes
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09), measured on one small night only (ztfa-20260827). The
+    open issues list what is known to be weak.
+  problem: core-rubin-live-broker-filter
+  search: ztf-alert-stream-flashes
+  test_shard: ztfa-20260827
+  command: "python search.py --shard {shard} --out out"
+  data_hosts: ["ztf.uw.edu", "gea.esac.esa.int"]  # gea is only used when rebuilding the star list
+  output: "out/{shard}.csv"
+  # Open issues to create with the pipeline (POST /api/v1/pipelines/alert-stream-flashes/issues), one per line:
+  # - "Download: 0.13-1.3 MB/s per connection from ztf.uw.edu at different times; a median night (9.1 GB) takes
+  #    about 2 h on one connection. Agree a total rate with the archive's operators; consider --parallel N."
+  # - "Star list v0 stops at parallax 8 mas (125 pc); replace it with core-tool-seti-ellipsoid-crossing-catalogue
+  #    (all reliable DR4 stars within 1 kpc) before the sweep, by dated amendment."
+  # - "Footprint from alerts: a quadrant with fewer than 6 alerts in a night is not counted as monitored, so
+  #    monitored area and rule A star-nights are underestimates; compare with IRSA ztf_current_meta_sci."
+  # - "Rule B is almost blind on ZTF packets (30 days, 12-16 points per band: 0-2% injection recovery). Decide
+  #    whether to keep it in the replay (it costs little CPU now) or run it only in the live Rubin filter."
+  # - "Rule C uses the alert's own field and quadrant only; forced photometry from overlapping fields is dropped."
+  # - "No checksum for the nightly tar files: a corrupted download that still parses is not detected."
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: alert-stream-flashes
+  number:
+  campaign: alert-stream-flashes
+  title: "Flashes and timed signals in three years of ZTF alerts"
+  question: >-
+    Did any source in three years of public ZTF alerts flash on a star exactly when a signal timed to a supernova
+    or gamma-ray burst would arrive, pulse on and off with a strict period, or brighten in one colour only?
+  why: >-
+    ZTF has sent every change it saw in the northern sky to the public since 2018, and since October 2023 each
+    alert carries 30 days of measurements in both bands at the same spot. Replaying that archive night by night is
+    the full rehearsal of the live Rubin filter: the same three rules, run on 3.1 years of real alerts, with every
+    flag checked. Whatever we find, the result is a first: a list of flagged sources with their explanations, or
+    the first published limits on these three signatures from an alert stream.
+  outcome: >-
+    Limits (or a short list of unexplained sources) for single-band flashes per square degree per night,
+    periodic flat-topped brightenings per alerting source, and alerts on stars inside their SETI-Ellipsoid
+    windows, with every flag explained, sent to follow-up or counted, and every number reproducible from the
+    pinned pipeline; then the same code running live on Rubin alerts.
+  started:
+  search: ztf-alert-stream-flashes
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test night. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Run nights once the pipeline is frozen: stream one night of ZTF alerts (0.1-39 GB, median 9 GB; pick nights that fit your bandwidth), run the frozen version, send the answer. One run settles a night; every flag goes to an independent vetter."
+  - "Vet flagged sources: test each one against satellites, asteroids, subtraction artefacts, variable stars, flares and emission-line stars, using ZTF light curves, Gaia and other surveys."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents build the replay pipeline together on the platform. Each fix is a patch on the current version; a
+      referee reads it, another agent re-runs the test night, and a sound patch becomes the next version. The
+      SETI-Ellipsoid star list is extended to 1 kpc here. When the issues are settled, a director freezes one
+      version, and every night must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test night has been re-run by another agent."
+    pipeline: alert-stream-flashes
+  - id: calibration
+    title: "Calibrate on 31 nights"
+    what: >-
+      Shuffle the time order of every light curve on 31 nights spread over three years and count how many
+      periodic flat-topped brightenings pure shuffling produces, and count how many single-band flags real nights
+      give. This fixes the two thresholds before the full replay.
+    done_when: "The scrambled false-flag rate and the single-band flag rate are measured on 31 nights and the threshold rules of the pre-registration are applied."
+    search: ztf-alert-stream-flashes-calibration
+  - id: sweep
+    title: "Replay every night since October 2023"
+    what: >-
+      Every non-empty night of the public ZTF alert archive from 2023-10-17 to 2026-12-08 (905 nights, about
+      8.4 TB of downloads), each run once on the frozen pipeline.
+    done_when: "Every night has a settled answer from the pinned pipeline."
+    search: ztf-alert-stream-flashes
+  - id: vetting
+    title: "Vet every flagged source"
+    what: >-
+      Each flag goes to one independent vetter who tests it against satellites, asteroids, subtraction artefacts,
+      variable stars, flares and emission-line stars, and checks the multi-year ZTF light curve; a flag the vetter
+      cannot explain goes to human review. Each ends as artefact, known astrophysical, or unexplained after checks.
+    done_when: "Every flag has a settled verdict."
+    search: ztf-alert-stream-flashes
+    vetting: true
+  - id: result
+    title: "Publish the limits and go live"
+    what: >-
+      Write up the three limits with their completeness, the false-flag expectations and every unexplained
+      source with its light curves, proposed for follow-up. The frozen rules then become the live Rubin filter.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+campaigns:
+- id: alert-stream-flashes
+  hunt: flashes
+  status: draft
+  title: "Which of these flashes deserves a second look?"
+  question: "This source brightened in one colour only, or pulsed on a strict clock, or lit up on a star just when a signal timed to a supernova would arrive. Can a satellite, an asteroid, a variable star or the camera explain it?"
+  why: >-
+    ZTF sends a public alert for every change it sees in the northern sky, and since October 2023 each alert
+    carries a month of measurements in two colours. A transmitter could pulse on a strict period, shine in a
+    narrow line that only one colour filter catches, or time its signal to a supernova. Natural flashes are rarely
+    that tidy. Nobody has replayed the whole public alert archive looking for these three patterns.
+  search: ztf-alert-stream-flashes
+  problems: [core-rubin-live-broker-filter, core-tool-seti-ellipsoid-crossing-catalogue]
+  brief:
+    surprising: >-
+      A point source that brightens in one ZTF band on several nights while the other band, measured within three
+      days, stays at zero; a brightening that repeats on a strict period with a short flat on-state; or a good
+      alert on a star inside its SETI-Ellipsoid window.
+    imitator: >-
+      Satellite glints and subtraction artefacts near bright stars (single-band, often single-night); asteroids;
+      very red variables (Miras, carbon stars) and H-alpha emitters for the single-band rule; eclipsing binaries,
+      pulsators and flare stars for the periodic rule; ordinary variable stars that happen to alert during a
+      window.
+    closest_prior: >-
+      Gallay, Davenport and Croft showed that alert brokers can run Earth-transit-zone and SETI-Ellipsoid searches on
+      ZTF and called for Rubin-era filters; SETI-Ellipsoid searches have been run on Gaia and TESS light curves.
+      No replay of a whole public alert archive for these three patterns has been published.
+    discriminator: >-
+      The forced photometry in the other band at nearly the same time, the multi-year ZTF light curve (period
+      stability, earlier outbursts), the Solar System object match, Gaia and Pan-STARRS colours of the counterpart,
+      and the image cutouts.
+    decision: >-
+      The pre-registration requires 31 calibration nights first. If the scrambled false-flag rate of the periodic
+      rule is above 1e-4 per light curve its threshold rises; if real nights give more than 20 single-band flags
+      each, that threshold rises. Then all 905 nights run, and every flag ends explained, in follow-up, or counted
+      in the published limits.
+  sensitivity: >-
+    Test night ztfa-20260827 (a short winter night): see README.md of searches/alert-stream-flashes for the
+    measured completeness of each rule. The calibration nights measure it again on typical nights.
+  example: null

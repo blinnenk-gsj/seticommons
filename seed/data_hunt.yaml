@@ -1,0 +1,791 @@
+# SETI Commons problems: data hunt. Public archives that, as far as we could find, have never been used for
+# a technosignature test.
+# Drafted 2026-12-07. For each direction we checked whether the data are public and how to get them, the
+# volume, whether one 2024 laptop (8 cores, 16 GB RAM, 100 Mbit/s) can run the search in shards, and
+# whether a technosignature test had already been published on the archive (arXiv API queries, web
+# search, seed/corpus/papers.jsonl and every problem in seed/*.yaml). We kept a direction only if all four
+# checks passed and the test could be written down before looking at the data. Problems cite papers
+# outside the curated seed inline with arXiv ids that were opened on 2026-12-07. Archive counts and file
+# sizes were read from the archives on 2026-12-07 unless marked as estimates. Follows seed/SCHEMA.md and
+# the style of seed/catalog_gaps_r2_solarsys_jwst.yaml.
+#
+# Directions considered:
+#   KEPT  GALFA-HI DR2 and HI4PI cubes: compact single-channel spikes near 1420 MHz
+#         (hunt-galfa-hi4pi-hydrogen-line-spikes).
+#   KEPT  Nancay Decameter Array Jupiter archive, 10-40 MHz, 1990-2026. Jupiter tracking sweeps the
+#         ecliptic, so the archive also covers the Earth transit zone and the anti-solar point
+#         (hunt-nda-jupiter-track-ecliptic-lines).
+#   KEPT  Wind/WAVES RAD2 and STEREO/WAVES HFR, 1-14 MHz from space, below the ionospheric cutoff
+#         (hunt-wind-stereo-hf-common-lines).
+#   KEPT  SOHO/LASCO C3 coronagraph: point sources near the Sun that move like statites (held up by
+#         sunlight) rather than Keplerian bodies (hunt-lasco-c3-statite-tracks).
+#   KEPT  Digitised plate archives (DASCH, with APPLAUSE as the independent check): century-baseline
+#         astrometry of nearby stars, tested for constant acceleration (hunt-dasch-century-constant-
+#         acceleration). Plate searches for brief flashes (POSS-I transients) are out of scope.
+#   KEPT  Gaia DR4 Solar System object photometry: single-transit specular flashes on asteroids
+#         (hunt-gaia-dr4-sso-specular-flashes). Gaia DR4 asteroid spectra are already posed
+#         (sol-gaia-asteroid-spectra-artificial-outliers); the photometric test is different.
+#   KEPT  High-contrast imaging archives (VLT/SPHERE IFS, Gemini/GPI): single-channel point sources
+#         near nearby stars (hunt-sphere-ifs-single-channel-sources).
+#   KEPT  In-situ dust detectors (Ulysses DDS, Wind/WAVES dust impacts): a flux limit on fast
+#         macroscopic impactors (hunt-dust-detector-fast-impactor-limits).
+#   DROP  Pulsar-timing-array residuals (NANOGrav, EPTA, PPTA). The public products are TOAs averaged
+#         over minutes. Nulling-type modulation (arXiv:1311.4608) lives in single pulses and averages
+#         out. Slower structure is already modelled pulsar by pulsar by the PTA noise analyses. No
+#         artificial signal model gives a test that differs from those analyses. Pulsar spin-up is already
+#         posed (cg-atnf-intrinsic-spinup-census).
+#   DROP  Single-pulse nulling sequences in the Parkes archive (CSIRO DAP). The idea is testable, but the
+#         CSIRO portal did not answer from the drafting network, so the access route could not be
+#         confirmed. Revisit when it can be.
+#   DROP  Lunar and satellite laser ranging (ILRS, APOLLO normal points). Public, but no technosignature
+#         observable: the residuals measure the Earth-Moon system and station effects, not foreign signals
+#         or masses large enough to matter.
+#   DROP  DSN radio-science open-loop recordings (PDS RSR files, e.g. Juno gravity science). Public and
+#         tidy (one 4260-byte record per second), but each file covers only 1-16 kHz around the
+#         spacecraft carrier (file names ...001K/004K/016K). The haystack gained is negligible and the
+#         carrier dominates the band.
+#   DROP  SDO/AIA transits of the solar disc. Petabyte-scale data, and the near-Sun object question is
+#         better posed with LASCO C3 (kept).
+#   DROP  STEREO HI for Vulcanoids and Earth L4/L5. Vulcanoids were already searched (arXiv:1301.3804);
+#         Earth co-orbital and Lagrange-point questions are already posed in SETI Commons (round1 and
+#         earth-moon-lagrange problems).
+#   DROP  Meteor networks (GMN, CAMS, EDMOND). Meteors are Earth-atmosphere phenomena, outside SETI Commons
+#         scope for this round. The interstellar-meteor question is already covered by the IM1/CNEOS
+#         audits in planetary.yaml.
+#   DROP  GNSS/ionospheric receivers and VLBI geodesy (IVS) as accidental radio monitors. The public
+#         products are reduced observables (TEC, group delays on quasars) with no spectral channel data
+#         that could show a foreign narrowband signal.
+#   DROP  Asteroid and TNO occultation databases (IOTA, Lucky Star). Public, but no technosignature
+#         test was found that a natural explanation (satellites, timing errors) does not swamp.
+#   DROP  Gravitational microlensing (OGLE EWS, KMTNet, MOA). No defined artificial lens signature
+#         separates from binary-lens models. The only recent proposal is a megastructure model around
+#         primordial black holes (arXiv:2512.07924), a megastructure-shell idea outside this round's scope.
+#   DROP  Radio recombination line surveys (GDIGS, THOR). Lines are resolved and stacked, and compact
+#         single-channel spikes in the plane are already posed for MeerKAT (cg-mgps-plane-spectral-spikes).
+#   DROP  FAST archive (mostly not public), Parkes/Murriyang (portal unreachable, see above), ALMA calibrators
+#         (already posed: ub-alma-calibrator-scan-bycatch).
+#   DROP  Planck compact-source catalogues. Already used for blackbox limits (optical_artifacts.yaml), and
+#         the broad bands cannot show a line.
+#   DROP  Pierre Auger open data. Only a fraction of events are public and charged-particle directions
+#         are scrambled by magnetic fields. No source-specific technosignature test survives that (Auger's
+#         own targeted neutral-particle searches were not checked in detail).
+#   DROP  Zooniverse open data (Gravity Spy, Backyard Worlds, Sungrazer). Classification archives, not
+#         new sky data. The useful sky data underneath them are posed directly (LASCO, WISE elsewhere).
+#   DROP  Historical radio logs (Ohio State Big Ear). Not public as machine-readable data; the Wow!
+#         signal is already covered by SETI Commons follow-ups (fu-rad-wow-revised-field-hi-test).
+#   DROP  Voyager plasma-wave receivers in the interstellar medium (3-10 kHz). This is below the
+#         interstellar plasma frequency, and free-free opacity is hundreds per parsec, so nothing from
+#         another star can arrive.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, RFI, calibration, pipeline, detector, spacecraft-generated or software
+#                      origin shown;
+#   2. astrophysical / known origin - matches a known natural source or known human hardware (catalogued
+#                      line, planet, comet, binary, catalogued spacecraft) within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with the data
+#                      and a follow-up request, and nothing more is claimed.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# GALFA-HI DR2 + HI4PI: hydrogen-line point spikes
+# ---------------------------------------------------------------------------
+
+- id: hunt-galfa-hi4pi-hydrogen-line-spikes
+  title: "Search for radio beacons at the hydrogen line in the best all-sky 21 cm maps"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The 21 cm line has been the classic place to look since [[cocconi1959searching]]. Yet the two
+    public surveys that map it best, GALFA-HI (Arecibo, 13,146 deg^2, 4 arcmin) and HI4PI (whole sky,
+    16.2 arcmin), have never been searched for what a transmitter at the line would leave in them: an
+    unresolved point that is bright in one or two velocity channels and absent in the neighbouring
+    channels and pixels. Natural HI is spatially extended and at least about 1 km/s wide. Search both
+    cubes for such spikes and turn the result into a flux limit over the area searched.
+
+    **Prior searches.** META searched the whole northern sky near 1420 MHz in 0.05 Hz channels
+    ([[horowitz1993five]]). SETI@home recorded commensally with the same Arecibo ALFA receiver in a
+    2.5 MHz band around the line ([[korpela2025setihome]], [[anderson2025setihome]]). Its detectors
+    covered signal widths up to about 1.2 kHz and drifting tones, not sky-fixed features in calibrated
+    cubes. GALFA-HI's wide cubes span about 7 MHz, beyond the SETI@home band, and catch emission
+    several kHz wide that Hz-resolution pipelines split or reject. SETI Commons' fu-rad-wow-revised-
+    field-hi-test uses HI4PI only at the Wow! position. arXiv queries ("HI4PI AND narrowband",
+    "GALFA AND extraterrestrial", 2026-12-07) found no search of either cube set for point spikes.
+
+    **Data.**
+    - GALFA-HI DR2 (Peek et al. 2018, ApJS 234, 2, doi:10.3847/1538-4365/aa91d3), served at
+      https://purcell.ssl.berkeley.edu/ (redirects to https://www.galfa-hi.space/; cutout service and
+      scripted access, open but rate-limited). Two products of 225 cubes each, 512' x 512' on a 1'
+      grid, 1.07 GB per file. Narrow cubes have 0.184 km/s channels (872 Hz) over |v_LSR| <= 188.4 km/s.
+      Wide cubes have 0.736 km/s channels (3.49 kHz) over |v_LSR| <= 753.8 km/s (about 1416.8-1424.0 MHz).
+      Median noise is 150 mK per 1 km/s channel. Dataverse DOIs: 10.7910/DVN/MFM8C7 (narrow) and
+      10.7910/DVN/X4PQ1Z (wide).
+    - HI4PI (HI4PI Collaboration 2016, A&A 594, A116, doi:10.1051/0004-6361/201629178): EBHIS + GASS,
+      whole sky, 16.2 arcmin, 1.29 km/s channel spacing (1.49 km/s resolution), rms about 43 mK. Get it
+      from VizieR J/A+A/594/A116 or a CDS mirror. The CDS ftp area did not answer on 2026-12-07, so step
+      0 records which mirror was used.
+
+    **Volume and compute.** GALFA-HI wide 241 GB plus narrow 241 GB (counts above). HI4PI full-sky
+    HEALPix cube is about 50 GB (estimate: Nside 1024 x 933 channels x 4 bytes; measure in step 0).
+    Shard: one GALFA cube (1.07 GB) or one HI4PI tile. Per cube: a velocity median filter, a spatial
+    median filter, a matched filter for the beam and peak finding take about 5-10 CPU-min with numpy
+    on memory-mapped data. Total about 450 cubes x 10 min plus HI4PI, so under 100 CPU-h and about
+    0.53 TB downloaded. The download puts it in the medium class. Wide cubes alone (241 GB) are a
+    near-fast first pass.
+
+    **Sensitivity (to be replaced by measured noise).** A point source in a 4' beam converts at about
+    0.095 Jy/K. Wide channel: 150 mK x sqrt(1/0.736) = 175 mK, i.e. 17 mJy. A 6-sigma limit is 0.10 Jy
+    in 3.49 kHz, so phi_min ~ 3.5e-24 W/m^2 and EIRP ~ 4e12 W at 10 pc. HI4PI: about 1.56 Jy/K in a
+    16.2' beam, so 67 mJy per 7.06 kHz. A 6-sigma limit is 0.40 Jy, phi_min ~ 2.8e-23 W/m^2 and EIRP
+    ~ 3e13 W at 10 pc. Where Galactic HI is bright, its structure, not radiometer noise, sets the
+    floor. Use the local noise measured after filtering.
+
+    **Test (pre-register before inspecting candidates).**
+    1. In each cube, subtract a running median over +/-15 channels along velocity, then a 5-beam-wide
+       spatial median. Divide by the local robust rms (MAD in a 15-beam x 31-channel box).
+    2. Candidate: a peak of |S/N| >= 6 in 1-2 adjacent channels, whose spatial profile fits the beam
+       (reduced chi2 < 2 against a Gaussian of the survey beam), with |S/N| < 3 in the channels at
+       +/-3 to +/-10 channels on either side. Negative spikes are kept as a separate class
+       (absorption mimics).
+    3. Cross-survey test: a GALFA candidate must be inside the HI4PI footprint (all of it is). Report
+       the HI4PI S/N at the same position and LSR velocity. A transmitter with a constant frequency in
+       its own frame keeps its LSR velocity across survey epochs (GALFA 2004-2015, EBHIS 2008-2013,
+       GASS 2005-2006). Survival is graded as two-survey or one-survey with the HI4PI limit stated.
+    4. Trials factor: number of independent beam-channels searched, stated per cube and in total.
+    5. Injection: add 1,000 synthetic beam-shaped one-channel spikes to 20 cubes before filtering.
+       Report recovery against S/N and against local HI brightness.
+
+    **False positives.** Compact cold HI clouds (thermal FWHM >= about 0.9 km/s at 20 K, so at least 5
+    narrow channels; the narrow cubes separate them); HI absorption against compact continuum sources
+    (negative, coincident with NVSS sources); radio recombination lines near the band edges (H165-H168
+    alpha; tabulate them); unresolved HI galaxies in the wide cubes (tens of km/s wide); residual RFI
+    and baseline ripples that survived the survey pipelines (read the GALFA-HI DR2 and EBHIS/GASS
+    RFI steps first, and say which kinds of narrow line those steps would have removed); basket-weave
+    scan stripes (extended, not beam-shaped); bright-source sidelobes.
+
+    **Evidence ladder.** artefact (scan-pattern, pipeline or RFI origin; absent from the other survey
+    where it should appear) / astrophysical (cold cloud, absorption, recombination line, galaxy, maser
+    within tolerances) / unexplained after checks (beam-shaped, 1-2 channels, no catalogued line or
+    source, consistent across surveys or within the other survey's limit; reported with a request for
+    a targeted spectrum with Hz resolution).
+  background: |
+    Searches near the hydrogen line usually record high-resolution spectra of selected stars or
+    drift-scan the sky in Hz channels. Calibrated HI survey cubes are a different instrument: lower
+    spectral resolution, but uniform, calibrated, all-sky or near all-sky flux limits, and sensitivity
+    to emission kHz wide. No one has turned them into technosignature limits. The result also tests how
+    much a narrow feature would survive the survey pipelines, which matters for anyone mining spectral
+    cubes for bycatch (compare cg-mgps-plane-spectral-spikes and ub-alma-calibrator-scan-bycatch).
+  acceptance_criteria:
+    - "Step 0 records the GALFA-HI and HI4PI versions, mirrors, file list with byte sizes and SHA-256, and the measured rms per cube."
+    - "A timestamped pre-registration fixes the filters, the S/N and beam-fit thresholds, the side-channel veto, the cross-survey rule and the trials factor before candidates are inspected."
+    - "Injection-recovery on at least 20 cubes gives completeness against S/N and local HI brightness."
+    - "Each surviving candidate has position, LSR velocity, frequency, peak flux, both-survey S/N, the catalogue checks (NVSS, HI galaxies, recombination-line table) and its ladder class."
+    - "The final limit is stated as phi_min and EIRP at 10 pc per survey, with the area and frequency range covered, and entered as a haystack estimate."
+  deliverables:
+    - "Shard runner: one cube -> filtered S/N cube -> candidate table"
+    - "Injection-recovery report"
+    - "Candidate table with ladder classes and the flux-limit map"
+  references: [cocconi1959searching, horowitz1993five, korpela2025setihome, anderson2025setihome]
+  data_resources:
+    - name: "GALFA-HI DR2 data access (cutouts and cubes)"
+      url: "https://www.galfa-hi.space/"
+    - name: "GALFA-HI DR2 narrow cubes (Harvard Dataverse)"
+      url: "https://doi.org/10.7910/DVN/MFM8C7"
+    - name: "GALFA-HI DR2 wide cubes (Harvard Dataverse)"
+      url: "https://doi.org/10.7910/DVN/X4PQ1Z"
+    - name: "HI4PI cubes (VizieR J/A+A/594/A116)"
+      url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/594/A116"
+  tags: [data-hunt, catalog-gap, galfa-hi, hi4pi, speed-medium, hydrogen-line, narrowband, spectral-cubes, open-data]
+
+# ---------------------------------------------------------------------------
+# Nancay Decameter Array: 36 years of Jupiter tracking along the ecliptic
+# ---------------------------------------------------------------------------
+
+- id: hunt-nda-jupiter-track-ecliptic-lines
+  title: "Search for radio beacons from Earth's transit zone in 36 years of Nancay Jupiter data"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The Nancay Decameter Array (NDA) has tracked Jupiter for several hours most days since 1990 and
+    recorded 10-40 MHz dynamic spectra at 1 s resolution. Jupiter stays within 1.3 deg of the
+    ecliptic, and the NDA beam is several degrees wide. So over three Jovian orbits the archive has
+    looked again and again at the whole zodiacal band: the Earth transit zone, from which observers
+    could see Earth transit the Sun. Near each opposition it has also looked at the anti-solar point,
+    a proposed Schelling point for ETZ beacons. Search the archive for narrowband lines that recur
+    with the sky (sidereal time and Jupiter's field) rather than with the clock (UTC schedules of
+    terrestrial transmitters).
+
+    **Prior searches.** At these frequencies: one 30 s OVRO-LWA all-sky epoch at 50-86 MHz
+    ([arXiv:2606.04304](https://arxiv.org/abs/2606.04304)); a periodic-signal search of Chang'E-4
+    lunar-farside spectra ([arXiv:2604.07920](https://arxiv.org/abs/2604.07920)); a low-frequency
+    pipeline for the LWA Swarm ([arXiv:2610.04126](https://arxiv.org/abs/2610.04126)). SETI Commons'
+    ub-lofar-lba-lolss-narrowband covers 42-66 MHz in one field. Earth-transit-zone radio searches
+    are at 3.95-8 GHz ([[sheikh2020breakthrough]]) and at the anti-solar point at 1-2.4 GHz with the
+    ATA ([arXiv:2611.17376](https://arxiv.org/abs/2611.17376)). We found no use of the NDA archive
+    for technosignatures (arXiv "decameter AND SETI", "Nancay AND extraterrestrial", 2026-12-07)
+    and no ETZ coverage below 50 MHz.
+
+    **Data.** NDA Routine Jupiter collection (MASER/LESIA, DOI 10.25935/dv2f-x016, CC-BY 4.0): one
+    .RT1 file per day, 22 MB (Sep 2010 listing), both circular polarisations, 1 s resolution. The
+    collection page gives "Spectral sampling step: 30 kHz" and time range 1997-now, and the directory
+    tree starts in 1990. The 2017 NDA overview (arXiv:1709.03821) quotes 500 channels of 75 kHz for
+    the Routine receiver. Step 0 settles the channel width per era from the file headers. Directory:
+    https://realtime.obs-nancay.fr/dam/databf/web/jupiter/data/ (by year/month). Also via VESPA TAP
+    (http://vogate.obs-nancay.fr/tap, table nda.epn_core) and das2. NewRoutine (2012-, finer
+    channels, released after 1 year) is the high-resolution follow-up source.
+
+    **Volume and compute.** About 26 files per observing month in 2010. The whole Routine archive is
+    roughly 11,000 files x 22 MB, about 240 GB (estimate; count in step 0). Shard: one Jupiter
+    apparition (about 7 months, about 4 GB). Per file: decode, per-channel robust statistics, line
+    finding and the persistence tables take about 20-40 CPU-s, so about 100 CPU-h for the archive.
+    Medium because of the download; one apparition is a fast pilot.
+
+    **Sensitivity (estimate, RFI-limited in practice).** Assume A_eff about 3,500 m^2 per polarisation
+    and T_sky about 3e4 K at 25 MHz. SEFD is then about 2.4e4 Jy, so sigma is about 0.9 Jy per 30 kHz
+    channel over a 6 h track. A 6-sigma limit is about 5.6 Jy, phi_min ~ 1.7e-21 W/m^2, EIRP ~ 2e15 W
+    at 10 pc. Replace these with the measured channel rms.
+
+    **Test (pre-register).**
+    1. Clean: drop channels and seconds flagged by a robust excess filter. Model and mask Jovian
+       decametric emission by Io phase and central meridian longitude (ExPRES-style or the
+       published occurrence maps); mask solar bursts with the NDA solar archive and Wind/WAVES.
+    2. Line: in a daily spectrum (median over the track), a channel more than 6 sigma above a
+       +/-5-channel running median, at most 2 channels wide, in one or both polarisations.
+    3. Persistence: for each channel, count line days per apparition. Then test whether occurrence is
+       better explained by sidereal time and Jupiter's field (sky-locked) or by UTC hour and weekday
+       (schedule-locked). Because the track starts about 4 min earlier each day, the two separate over
+       weeks. A candidate is sky-locked by a likelihood-ratio test at p < 1e-4 after trials, recurs in
+       at least two apparitions when Jupiter returns to the same ecliptic longitude (12 years apart),
+       or recurs at the same sky position within one apparition.
+    4. Vetoes: the international HF broadcast bands and published broadcast schedules (HFCC);
+       amateur and standard-frequency allocations; the same line in the NDA solar pointings on the
+       same day (terrestrial); correlation with ionospheric conditions (night-time skip makes distant
+       transmitters appear at fixed local times).
+    5. Injection: add synthetic sky-locked lines (constant frequency, scaled by the beam response
+       along each track) to one apparition and report recovery against flux.
+
+    **False positives.** HF broadcasting and utility stations (dominant, schedule-locked but also
+    seasonal); ionospheric propagation that brings distant transmitters at repeatable local times;
+    harmonics of local equipment; Jovian DAM arcs (structured in time and frequency, tied to Io
+    phase and CML); solar type III and II bursts; receiver spurs (present at all pointings, fixed
+    channel); sidereal-locked natural sources (Galactic background drift, Cas A or Tau A in
+    sidelobes: broadband, not lines).
+
+    **Evidence ladder.** artefact (receiver spur, flagged schedule, present in solar pointings) /
+    astrophysical (Jovian or solar emission, sidelobe source) / unexplained after checks (sky-locked
+    narrow line, absent in solar pointings, outside broadcast allocations, recurring with Jupiter's
+    sky position; reported with the days, channels and sky track, and a request for an imaging
+    observation with LOFAR LBA, NenuFAR or the OVRO-LWA).
+  background: |
+    The Earth transit zone ([[sheikh2020breakthrough]]) and the anti-solar point (arXiv:2611.17376)
+    are proposed places to look, but nothing has covered them below 50 MHz. The ionosphere makes
+    ground-based searches below about 30 MHz hard. A patient archive that stared at the same ecliptic
+    strip for 36 years, with an RFI environment that is well documented by schedules, offers a
+    statistical way around the RFI that single observations do not. The search also gives a
+    reusable decametric line atlas, which Jupiter and solar radio work can use.
+  acceptance_criteria:
+    - "Step 0 lists the files used (count, byte size, date range), the channel width and frequency grid per receiver era, and the measured channel rms."
+    - "The pre-registration fixes the cleaning, line threshold, persistence likelihood test, veto lists and trials factor before any apparition is analysed beyond the pilot."
+    - "The sky coverage (ecliptic longitudes and dates per apparition, beam model) is mapped and the fraction of the ETZ strip covered is reported."
+    - "Injection-recovery on one apparition gives completeness against line flux."
+    - "Every sky-locked candidate is published with its days, channels, polarisation, sky track, veto results and ladder class, and a flux limit for the ETZ strip is stated."
+  deliverables:
+    - "RT1 decoder and per-day line finder"
+    - "Persistence analysis (sidereal against UTC) per apparition"
+    - "Decametric line atlas with veto classes and the ETZ coverage map"
+  references: [sheikh2020breakthrough]
+  data_resources:
+    - name: "NDA Routine Jupiter data (directory)"
+      url: "https://realtime.obs-nancay.fr/dam/databf/web/jupiter/data/"
+    - name: "NDA Routine Jupiter collection (MASER, DOI)"
+      url: "https://doi.org/10.25935/dv2f-x016"
+    - name: "NDA overview 1977-2017 (arXiv:1709.03821)"
+      url: "https://arxiv.org/abs/1709.03821"
+    - name: "HFCC broadcast schedules"
+      url: "https://www.hfcc.org/data/"
+  tags: [data-hunt, catalog-gap, nda-decameter, speed-medium, low-frequency, earth-transit-zone, anti-solar-point, narrowband, open-data]
+
+# ---------------------------------------------------------------------------
+# Wind/WAVES + STEREO/WAVES: lines below the ionospheric cutoff
+# ---------------------------------------------------------------------------
+
+- id: hunt-wind-stereo-hf-common-lines
+  title: "Search for radio beacons below the ionosphere's cutoff with three spacecraft"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The ionosphere reflects radio waves below about 10 MHz, so only spacecraft see the sky there.
+    Wind has recorded 1.075-13.825 MHz spectra from the Sun-Earth L1 point since 1994. STEREO-A
+    (2006-) and STEREO-B (2006-2014) carry similar receivers far from Earth. All three are dipoles
+    with no imaging, so an interstellar line would look like a weak, permanent bump in one channel.
+    Self-generated spacecraft interference looks the same, but it differs between spacecraft. A
+    source in the Solar System gives flux ratios between spacecraft that follow their distances; a
+    source outside it gives the same flux at all three. Search for lines present in all three
+    receivers with the flux ratios of a distant source.
+
+    **Prior searches.** None with spacecraft radio receivers that we could find. The Chang'E-4
+    farside periodicity search ([arXiv:2604.07920](https://arxiv.org/abs/2604.07920)) is the
+    nearest. Proposals for sub-10 MHz observatories ([arXiv:2209.07591](https://arxiv.org/abs/2209.07591),
+    [arXiv:1907.10853](https://arxiv.org/abs/1907.10853)) note the band is almost unexplored. arXiv
+    queries "Wind AND WAVES AND extraterrestrial", "technosignature AND MHz AND space-based"
+    (2026-12-07) found nothing relevant.
+
+    **Propagation.** Interstellar free-free opacity at 10 MHz is about 1e-4 per pc for n_e = 0.1
+    cm^-3 and T = 7,000 K (tau = 3.28e-7 (T/1e4)^-1.35 (nu/GHz)^-2.1 EM). It is about 0.01 per pc at
+    1 MHz. So the band reaches hundreds of parsecs at the top and about 100 pc at 1 MHz through local
+    gas. Scatter broadening blurs position, not the line.
+
+    **Data.**
+    - Wind/WAVES RAD2 L2 CDF, one file per day (wi_l2_wav_rad2_YYYYMMDD_v01.cdf, about 9 MB), 1994-
+      2026: https://spdf.gsfc.nasa.gov/pub/data/wind/waves/rad2_l2/. Receiver description in the
+      SPDF readme (RAD2 1.1-13.8 MHz) and the WAVES instrument paper (Bougeret et al. 1995, Space
+      Sci. Rev. 71, 231). Channel count, width and cadence are read from the CDF in step 0.
+    - STEREO/WAVES (S/WAVES) HFR level 2 CDF, Ahead and Behind:
+      https://stereo-ssc.nascom.nasa.gov/data/ins_data/swaves/level2_cdf/ (also SPDF
+      https://spdf.gsfc.nasa.gov/pub/data/stereo/). HFR covers up to about 16 MHz, with direction
+      finding (goniopolarimetry) in some modes.
+    - Spacecraft positions: SPICE kernels or JPL Horizons (Wind -8, STEREO-A -234, STEREO-B -235).
+
+    **Volume and compute.** Wind RAD2 about 9 MB x 11,700 days = about 105 GB. STEREO HFR is
+    measured in step 0 (estimate tens of GB). Shard: one spacecraft-year (about 3.3 GB for Wind).
+    Per day: robust daily median spectrum and per-channel statistics in seconds, so about 20 CPU-h
+    in all. Under 200 GB and 50 CPU-h: fast.
+
+    **Sensitivity (estimate).** A short dipole has A_eff = 3 lambda^2 / 8 pi, about 107 m^2 at 10 MHz.
+    With T_sky about 1e6 K the SEFD is about 2.6e7 Jy. For a persistent line in about 20 kHz,
+    stacked over a year of daily medians, the 6-sigma limit is about 200 Jy, phi_min ~ 4e-20 W/m^2,
+    EIRP ~ 5e16 W at 10 pc. In practice it is limited by channel-gain systematics, so use the
+    measured stability.
+
+    **Test (pre-register).**
+    1. For each spacecraft and day, compute the median spectrum over quiet periods (exclude times
+       with solar type III/II bursts from the Wind/WAVES burst lists, and planetary emission
+       windows). Normalise each channel by the Galactic background fitted across channels.
+    2. Line: a channel excess above a smooth background fit, > 6 sigma in an annual stack, at most 2
+       channels wide.
+    3. Self-interference list: lines present on one spacecraft only, and lines that change with
+       instrument modes, are recorded as spacecraft lines (artefacts).
+    4. Common-line test: a line on Wind and on at least one STEREO spacecraft at the same frequency
+       (within channel widths), in years when STEREO was more than 0.3 AU from Earth (2008-2014 for
+       both). Its flux ratio between spacecraft, after cross-calibration on the Galactic background,
+       must be consistent with 1. Solar System sources give ratios set by distance (Earth, Jupiter,
+       Saturn). Where STEREO direction finding is available, report the arrival direction.
+    5. Earth control: check whether terrestrial HF leakage appears in Wind RAD2 during the early
+       near-Earth orbits (1994-2004). If it does, it is both the positive control for a real external
+       line and a mimic to remove.
+    6. Injection: add synthetic constant lines to all three data streams at the same flux and
+       recover them.
+
+    **False positives.** Spacecraft-generated lines (power converters, harmonics; the main class);
+    terrestrial HF leakage near Earth; Jovian DAM/HOM (to 40 MHz; flux ratio follows distance to
+    Jupiter); Earth's auroral kilometric radiation and its harmonics (below about 1 MHz, but check);
+    solar bursts and their harmonics; receiver channel-gain drifts; intermodulation of strong bursts.
+
+    **Evidence ladder.** artefact (one spacecraft only, mode-dependent, gain drift) / known origin
+    (Earth, Jupiter, Saturn or Sun, by flux ratio, timing or direction) / unexplained after checks
+    (common to independent spacecraft, flux ratio 1, persistent; reported with frequency, flux,
+    years and any direction, and a request for analysis by the instrument teams).
+  background: |
+    Below about 10 MHz the sky is barely mapped and has no technosignature limits at all. Radio
+    receivers on heliophysics spacecraft have recorded it continuously for three decades, mainly for
+    solar bursts. Their quiet-time spectra are an untested all-sky monitor. Three widely separated
+    receivers give a test that no single ground antenna can give: an interstellar source has the same
+    flux at every spacecraft, and almost every local mimic does not.
+  acceptance_criteria:
+    - "Step 0 reads the channel grid, bandwidth and cadence from the Wind RAD2 L2 and STEREO HFR CDFs and records file counts and byte sizes."
+    - "The pre-registration fixes burst and planetary masks, the line threshold, the cross-calibration method and the flux-ratio tolerance before the common-line test is run."
+    - "A self-interference line list is published per spacecraft."
+    - "Injection-recovery shows the common-line test recovers synthetic lines at the stated flux."
+    - "Every common line is published with flux ratios, years, direction (where available) and ladder class, and the annual-stack flux limit per channel is stated."
+  deliverables:
+    - "Daily quiet-spectrum builder for Wind RAD2 and STEREO HFR"
+    - "Per-spacecraft line lists and the common-line table with flux ratios"
+    - "Flux-limit curve 1-14 MHz"
+  references: []
+  data_resources:
+    - name: "Wind/WAVES RAD2 L2 (SPDF)"
+      url: "https://spdf.gsfc.nasa.gov/pub/data/wind/waves/rad2_l2/"
+    - name: "Wind/WAVES readme (SPDF)"
+      url: "https://spdf.gsfc.nasa.gov/pub/data/wind/waves/00readme.txt"
+    - name: "STEREO/WAVES level 2 CDF"
+      url: "https://stereo-ssc.nascom.nasa.gov/data/ins_data/swaves/level2_cdf/"
+    - name: "JPL Horizons API"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+  tags: [data-hunt, catalog-gap, wind-stereo-waves, speed-fast, low-frequency, space-based-radio, narrowband, open-data]
+
+# ---------------------------------------------------------------------------
+# SOHO/LASCO C3: point sources that hover like statites
+# ---------------------------------------------------------------------------
+
+- id: hunt-lasco-c3-statite-tracks
+  title: "Search for sunlight-riding probes hovering near the Sun in 30 years of SOHO images"
+  area: solar-system
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A sail with enough area per unit mass can hover where sunlight balances gravity (a "statite").
+    It can also sit at a displaced Lagrange point that moves with Earth, sunward of L1 or above the
+    ecliptic. Such positions have been proposed as beam platforms
+    ([arXiv:2407.09414](https://arxiv.org/abs/2407.09414)) and as observing posts for interstellar
+    objects ([arXiv:2012.12935](https://arxiv.org/abs/2012.12935)), and they would suit a probe
+    watching Earth ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]). Seen from
+    SOHO such an object moves nothing like a comet near the Sun. It is either fixed in an inertial
+    heliocentric frame or nearly fixed relative to the Sun-Earth line. In the second case SOHO's own
+    halo orbit makes it trace a parallax ellipse. LASCO C3 has imaged 3.7-30 solar radii around the
+    Sun about 100 times a day since 1996. Search it for point sources whose tracks fit a statite
+    model better than any Keplerian orbit.
+
+    **Prior searches.** More than 3,000 comets have been found in SOHO images, nearly all by eye
+    and by the Sungrazer project ([arXiv:1611.02279](https://arxiv.org/abs/1611.02279)). Vulcanoids
+    were searched for with STEREO HI-1 ([arXiv:1301.3804](https://arxiv.org/abs/1301.3804)). Both
+    assume Keplerian motion. arXiv queries "statite" (only the two concept papers above), "LASCO
+    AND extraterrestrial" and "LASCO AND point sources" (2026-12-07) found no search for
+    non-Keplerian or hovering objects.
+
+    **Data.** LASCO level 0.5 FITS by day and camera:
+    https://umbra.nascom.nasa.gov/pub/lasco_level05/YYMMDD/c3/ (e.g. 2024-01-01: 112 C3 files of about
+    2.0 MB). Calibration, star catalogues and roll history are in SolarSoft (lasco/idl) and the NRL
+    LASCO pages (https://lasco-www.nrl.navy.mil/). SOHO orbit: SPICE/Horizons (id -21). Comet list:
+    the Sungrazer project (https://sungrazer.nrl.navy.mil/). Second viewpoint: STEREO-A SECCHI COR2
+    and HI-1 (https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi/).
+
+    **Volume and compute.** About 224 MB per day, so about 80 GB per year and about 2.4 TB for
+    1996-2026 (estimate; early years have fewer images). Shard: 30 days (about 6.7 GB, about 3,400
+    C3 images). Per image: calibration, removal of stars (from their sidereal motion) and of the
+    F-corona and streamers (running median), and point-source detection take about 1-2 CPU-s.
+    Linking over 3-10 days is cheap. Total about 350-700 CPU-h: medium. A one-year pilot is fast.
+
+    **Detectability (estimate).** Single C3 images reach stars of about V = 8-9. A body at 0.1 AU
+    from SOHO and 0.9 AU from the Sun, at V = 9, has H about 14, i.e. kilometre-sized at moderate
+    albedo. At 0.01 AU, hundreds of metres. A highly reflective sail at the right angle is brighter.
+    Injection sets the real limits.
+
+    **Test (pre-register).**
+    1. Detect point sources in star-subtracted daily stacks (and single frames for fast movers).
+       Link detections on at least 3 days.
+    2. Fit every linked track with: (a) a Keplerian heliocentric orbit (find_orb or own code, with
+       SOHO's position); (b) model S1, a fixed point in the inertial heliocentric frame; (c) model
+       S2, a fixed point in the rotating Sun-Earth frame, whose apparent motion is SOHO's halo-orbit
+       parallax. The halo amplitude is about 6.7e5 km, so the parallax is 2.6 deg at 0.1 AU and 0.26
+       deg at 1 AU; this also gives the distance.
+    3. Candidate: S1 or S2 beats the best Keplerian fit by Delta-chi2 > 25 over at least 5 days,
+       and the track is not a catalogued star, planet, comet or spacecraft.
+    4. Detector controls: hot pixels, ghosts and occulter-pylon artefacts are fixed on the detector.
+       Use the SOHO 180-degree roll epochs and the absence of halo parallax to reject them. A real S2
+       object follows the parallax ellipse; a detector feature does not.
+    5. Second view: predict each candidate's position in STEREO-A COR2/HI-1 and check.
+    6. Injection: insert synthetic S1 and S2 objects and Keplerian sungrazers at a range of
+       magnitudes. Report recovery and how often each is classified correctly.
+
+    **False positives.** Hot pixels, cosmic-ray clusters, ghosts and dust on optics (fixed on the
+    detector); Kreutz and other near-Sun comets (Keplerian; must be classified as such); planets near
+    conjunction; variable stars; spacecraft near L1 (catalogued: ACE, Wind, DSCOVR, Aditya-L1;
+    positions from Horizons); CME blobs (extended, radial outflow at hundreds of km/s).
+
+    **Evidence ladder.** artefact (detector-fixed, absent after roll, no parallax) / known origin
+    (comet, planet, star, catalogued spacecraft) / unexplained after checks (point source whose
+    track fits S1 or S2 better than any Keplerian orbit, seen on several days and, where geometry
+    allows, by STEREO; reported with images, fits and a follow-up request).
+  background: |
+    Searches for objects near the Sun so far assume that what is there orbits the Sun like a comet or
+    asteroid. A probe parked by radiation pressure would be dropped by every linker that assumes a
+    Keplerian orbit, and to an eye scanning for comet tails it looks like a stationary star. LASCO's
+    30-year archive covers this volume every day, and SOHO's halo orbit gives a free parallax
+    baseline. Natural objects cannot hover, so the test is clean apart from the instrument artefacts,
+    which have clear signatures of their own.
+  acceptance_criteria:
+    - "Step 0 records the files used per shard (count, bytes), the star-subtraction residual, and the C3 limiting magnitude measured on catalogued stars."
+    - "The pre-registration fixes the detection and linking thresholds, the three motion models, the Delta-chi2 criterion and the detector controls before any real track is inspected."
+    - "Injection-recovery gives completeness and classification accuracy for S1, S2 and Keplerian injections against magnitude."
+    - "Every track preferring S1 or S2 is published with fits, the roll and parallax checks, STEREO predictions and ladder class, and a population limit (number of S1/S2 objects brighter than V per distance bin) is stated."
+  deliverables:
+    - "Shard runner: LASCO C3 month -> point sources -> linked tracks"
+    - "Motion-model fitter (Keplerian, S1, S2 with halo parallax)"
+    - "Track table with ladder classes, injection report and population limit"
+  references: [freitas1983here, benford2019looking, gertz2020strategies]
+  data_resources:
+    - name: "LASCO level 0.5 data (by day and camera)"
+      url: "https://umbra.nascom.nasa.gov/pub/lasco_level05/"
+    - name: "NRL LASCO home (calibration, documentation)"
+      url: "https://lasco-www.nrl.navy.mil/"
+    - name: "Sungrazer project (SOHO comet list)"
+      url: "https://sungrazer.nrl.navy.mil/"
+    - name: "STEREO SECCHI data"
+      url: "https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi/"
+    - name: "JPL Horizons API"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+  tags: [data-hunt, catalog-gap, soho-lasco, speed-medium, probes, statites, near-sun, non-keplerian, open-data]
+
+# ---------------------------------------------------------------------------
+# DASCH (+ APPLAUSE): a century of positions for nearby stars
+# ---------------------------------------------------------------------------
+
+
+# ---------------------------------------------------------------------------
+# Gaia DR4 SSO photometry: specular flashes on asteroids
+# ---------------------------------------------------------------------------
+
+- id: hunt-gaia-dr4-sso-specular-flashes
+  title: "Search for mirror-flashing spacecraft among 436,551 asteroids seen by Gaia DR4"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Flat, smooth surfaces reflect sunlight in a narrow cone. A spacecraft or panel in a heliocentric
+    orbit therefore shows brief flashes far brighter than its rotational lightcurve, with the solar
+    colour unchanged. Rock scatters diffusely, so asteroids show smooth phase curves and rotational
+    amplitudes of at most about 1.5 mag. Gaia DR4 gives per-transit G, BP and RP fluxes for 436,551
+    Solar System objects (60,542,356 transits; TAP counts 2026-12-07). Search them for objects
+    whose photometry contains specular flashes.
+
+    **Prior searches.** SETI Commons' sol-gaia-asteroid-spectra-artificial-outliers scores Gaia DR4
+    reflectance spectra; it does not use per-transit photometry. Gaia's own SSO validation removes
+    photometric outliers ([arXiv:2206.05561](https://arxiv.org/abs/2206.05561), the DR3 Solar System
+    survey). Glint studies concern Earth-orbiting satellites. arXiv queries "glint AND asteroid",
+    "Gaia AND solar system objects AND photometry AND outliers" (2026-12-07) found no search for
+    specular flashes among asteroids.
+
+    **Data.** Gaia DR4 gaiadr4.sso_observation (per transit: epoch, g_flux, g_flux_error, bp_flux,
+    rp_flux and errors, phase_angle, Gaia barycentric position, ra, dec, orbit residuals,
+    obs_rejected_by_fit, astrometric_outcome_transit) and gaiadr4.sso_source. TAP:
+    https://gea.esac.esa.int/tap-server/tap or the bulk Solar_system folder of the DR4 release.
+    Field stars for blend checks: gaiadr4.gaia_source (epoch 2017.5; propagate to the transit
+    epoch).
+
+    **Volume and compute.** About 15 selected columns x 60.5 M rows, about 6-8 GB. Shard: 20,000
+    objects (about 0.3 GB). Per object: a phase-curve fit (HG1G2) with a robust rotational scatter
+    term and per-transit excess statistics, about 50 ms. That is about 6 CPU-h, plus about 0.1 M
+    blend queries for flagged transits. Fast.
+
+    **Test (pre-register).**
+    1. Objects with at least 20 good transits. Fit an HG1G2 phase curve. Estimate the rotational
+       scatter from the MAD of the residuals.
+    2. Flash transit: G flux at least 3 times the phase-curve model (1.2 mag) and at least 8
+       times the total scatter; BP and RP both raised, with BP/RP consistent with the object's own
+       mean colour (specular reflection keeps the solar colour); normal astrometric residuals; not
+       rejected by the orbit fit; no gaia_source star brighter than the predicted asteroid magnitude
+       + 1 within 3 arcsec at the transit epoch.
+    3. Object flag: at least 2 flash transits in different months.
+    4. Geometry check: for flagged objects, the Sun-object-Gaia bisector at each flash. Specular
+       flashes from one facet repeat at similar bisector directions in the body frame. Use a
+       published pole (DAMIT) where one exists and report the spread.
+    5. Injection: add synthetic flashes (1-4 mag, single transit) to 10,000 objects and report
+       recovery.
+    6. Population limit: the fraction of objects at each H with flashes above a given amplitude,
+       given the transit sampling.
+
+    **False positives.** Cosmic rays and on-board windowing errors (per-transit flux; check the
+    CCD-level outcome flags); blends with field stars (colour of the star, not the asteroid);
+    cometary outbursts (brightening that lasts days, often bluer, check MPC/CBET); mis-identified
+    transits (astrometric residual); very elongated tumblers (repeated large amplitude, not single
+    transits); satellite-binary geometry (eclipses dim rather than brighten).
+
+    **Evidence ladder.** artefact (flags, blend, residual) / known origin (outburst, tumbler,
+    catalogued human hardware in heliocentric orbit) / unexplained after checks (repeated
+    solar-coloured flashes from a well-measured object, with geometry consistent with a facet;
+    reported with the transits and a request for dense lightcurve observations).
+  background: |
+    Spacecraft and rocket stages in heliocentric orbit (for example 2020 SO) have been found by
+    their orbits and spectra after detection by NEO surveys. Gaia's sampling, a few dozen to over a
+    hundred transits per object over 66 months with simultaneous G, BP and RP, is well suited to
+    catching rare brief brightenings in the whole known asteroid population. The test is cheap and
+    its null result is a population-wide limit.
+  acceptance_criteria:
+    - "Step 0 publishes the ADQL queries, row counts and the per-object transit-count distribution."
+    - "The pre-registration fixes the phase-curve model, the flash thresholds, the colour and blend checks and the object flag before any real flash list is examined."
+    - "Injection-recovery on 10,000 objects gives completeness against flash amplitude and object magnitude."
+    - "Every flagged object is published with its flash transits, colour, blend and residual checks, geometry spread and ladder class; the population limit is tabulated by H."
+  deliverables:
+    - "Shard runner: sso_observation slice -> phase fits -> flash candidates"
+    - "Injection-recovery report"
+    - "Flagged-object table with ladder classes and population limits"
+  references: []
+  data_resources:
+    - name: "Gaia archive TAP (gaiadr4.sso_observation, sso_source)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "DAMIT asteroid shape and pole database"
+      url: "https://astro.troja.mff.cuni.cz/projects/damit/"
+    - name: "MPC data API"
+      url: "https://data.minorplanetcenter.net/api/"
+  tags: [data-hunt, catalog-gap, gaia-dr4-sso, gaia-dr4, speed-fast, probes, specular-flashes, asteroids, open-data]
+
+# ---------------------------------------------------------------------------
+# SPHERE IFS / GPI: single-channel point sources near nearby stars
+# ---------------------------------------------------------------------------
+
+- id: hunt-sphere-ifs-single-channel-sources
+  title: "Search for laser signals from planets beside nearby stars in SPHERE coronagraph data"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    High-contrast imagers suppress a star's light and record a data cube of the field within about
+    1 arcsec: SPHERE IFS has 39 channels at 0.95-1.65 um. A laser transmitter on a planet near the
+    star, aimed at us, would appear as a point source in one channel only. Speckles scale radially
+    with wavelength, background stars and planets have continuous spectra, and none of them sit in
+    a single channel at a fixed sky position. Vides et al. modelled such limits from archival GPI
+    data of 6 stars ([arXiv:1909.04128](https://arxiv.org/abs/1909.04128)), finding that a 24 kW
+    laser through a 10 m aperture would be detectable from tau Ceti outside its habitable zone. No
+    one has searched the archive cubes channel by channel. Do it for nearby stars observed by
+    SPHERE IFS, and GPI where available.
+
+    **Prior searches.** Laser-line searches of stellar spectra ([[tellis2017search]],
+    [[marcy2022laser]]) see only the star's position (fibre or slit). The coronagraphic field
+    around it is a separate search volume. Web and arXiv searches ("high-contrast AND
+    technosignature", "SPHERE AND IFS AND emission line AND companion", 2026-12-07) found only the
+    modelling paper above.
+
+    **Data.** ESO archive raw SPHERE IFS science frames: 78,336 frames, 2,917 target names, 5,543 OBs,
+    2014-07-13 to 2026-11-17. The estimated size is about 4.6 TB, from summing access_estsize and
+    assuming kB (ESO TAP dbo.raw, instrument = 'SPHERE', dp_tech = 'IFU', 2026-12-07). Public after
+    the proprietary period. Access: https://archive.eso.org/ (astroquery.eso; check in step 0
+    whether an ESO User Portal login is needed for raw downloads). Reduction: the open vlt-sphere
+    Python pipeline (https://github.com/avigan/SPHERE) with the ESO calibrations. GPI: Gemini
+    Observatory Archive (https://archive.gemini.edu/), which on 2026-12-07 required a free login
+    (ORCID).
+
+    **Volume and compute.** Sample: SPHERE IFS OBs on stars with Gaia DR4 parallax > 50 mas (within
+    20 pc; gaiadr4.gaia_source, epoch 2017.5, unreliable_astrometry = 'false'), counted in step 0;
+    expect 200-400 OBs. At about 0.8 GB per OB (4.6 TB / 5,543), that is 160-330 GB. Shard: one OB.
+    Reduction plus ADI-PCA per channel takes about 2-3 CPU-h per OB, so about 500-1000 CPU-h.
+    Medium.
+
+    **Test (pre-register).**
+    1. Reduce each OB to a calibrated (x, y, lambda, t) cube. Run ADI-PCA separately in each
+       channel. Do not use spectral differencing, which would suppress a single-channel source.
+    2. At each position, extract a spectrum from the residual cubes and compute the channel-
+       dependent noise from annuli. Candidate: one channel (or two adjacent, allowing for the line
+       spread) above 5 sigma, with the remaining channels consistent with zero, and with the
+       spatial profile of that channel's PSF.
+    3. Consistency: the candidate keeps its sky position as the field rotates (ADI). It must
+       appear in the second half of the sequence if it appears in the first, and in other epochs of
+       the same star where they exist (allowing orbital motion).
+    4. Limits: for each star, the 5-sigma contrast per channel against separation, converted to
+       laser power for a stated aperture following the method of arXiv:1909.04128.
+    5. Injection: synthetic single-channel point sources at several separations and contrasts in 20
+       OBs.
+
+    **False positives.** Residual speckles (they move radially with wavelength; check the
+    lambda-scaling); satellite spots and waffle pattern (known positions, all channels); detector
+    bad pixels and cosmic rays (single frame); wavelength-calibration errors and lenslet
+    crosstalk; persistence from earlier bright exposures; background stars and companions
+    (continuous spectra, catalogued in direct-imaging surveys); telluric or OH residuals (spread
+    over the field).
+
+    **Evidence ladder.** artefact (frame-, lenslet- or calibration-specific; fails the rotation
+    test) / astrophysical (background object, companion with an emission feature, disc structure) /
+    unexplained after checks (single-channel point source, fixed on the sky through the sequence,
+    and in a second epoch; reported with cubes and a request for a dedicated observation).
+  background: |
+    Optical SETI has searched stellar spectra and photometry. The circumstellar field that direct
+    imaging resolves, where planets in habitable zones of the nearest stars lie, has been searched
+    only for planets with continuous spectra. Hundreds of nearby stars already have public IFS data.
+    The search returns per-star limits on laser power at planet-like separations, which no other
+    dataset gives.
+  acceptance_criteria:
+    - "Step 0 publishes the ESO TAP query, the OB list for stars within 20 pc, file counts and volume, and whether downloads need a login."
+    - "The pre-registration fixes the reduction recipe, the per-channel ADI-PCA settings, the single-channel criterion and the rotation and epoch tests before candidates are inspected."
+    - "Injection-recovery in at least 20 OBs gives completeness against contrast and separation."
+    - "Per-star contrast and laser-power limits per channel are published; every candidate has its spectrum, rotation test, epoch check and ladder class."
+  deliverables:
+    - "Reduction and per-channel ADI-PCA scripts for SPHERE IFS (and GPI if used)"
+    - "Per-star limit curves (contrast and laser power)"
+    - "Candidate table with ladder classes"
+  references: [tellis2017search, marcy2022laser]
+  data_resources:
+    - name: "ESO Science Archive (SPHERE raw data)"
+      url: "https://archive.eso.org/"
+    - name: "ESO TAP service (dbo.raw)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "vlt-sphere reduction pipeline"
+      url: "https://github.com/avigan/SPHERE"
+    - name: "Gemini Observatory Archive (GPI)"
+      url: "https://archive.gemini.edu/"
+  tags: [data-hunt, catalog-gap, sphere-ifs, gemini-gpi, speed-medium, lasers, high-contrast-imaging, nearby-stars, open-data]
+
+# ---------------------------------------------------------------------------
+# Dust detectors: a flux limit on fast macroscopic impactors
+# ---------------------------------------------------------------------------
+
+- id: hunt-dust-detector-fast-impactor-limits
+  title: "Have tiny probes hit our spacecraft? Search decades of dust-detector impacts"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Small interstellar probes, from gram-scale light-sail craft to swarms of much smaller ones, would
+    pass through the inner Solar System much faster than natural dust. Spacecraft dust detectors
+    have counted impacts for decades: Ulysses from 1990 to 2007 over a wide range of heliocentric
+    distances and latitudes; Wind/WAVES from L1, with more than 100,000 impacts identified in
+    1995-2016. Natural interstellar dust arrives from a known direction at about 26 km/s. Compute the
+    flux limit these records set on impactors that are faster, heavier or from other directions, and
+    list the impacts that no natural population explains.
+
+    **Prior searches.** The dust records have been used for interstellar dust and streams (for example
+    the Ulysses data papers, [arXiv:0908.1279](https://arxiv.org/abs/0908.1279)). Probe proposals
+    discuss what probes nearby would look like ([[freitas1983here]], [[gertz2020strategies]]).
+    arXiv queries "Ulysses AND dust AND extraterrestrial", "interstellar probes AND dust AND impact"
+    (2026-12-07) found no technosignature use.
+
+    **Data.**
+    - Ulysses Dust Detection System, PDS data set ULY-D-UDDS-5-DUST-V3.1 (1990-2007): impact
+      records with charge amplitudes, rise times, derived speed (calibrated 2-70 km/s), mass
+      (uncertainty factor about 6 when speed is good), rotation angle and pointing; noise data and
+      calibration. Landing page: https://pds.nasa.gov/ds-view/pds/viewDataset.jsp?dsid=ULY-D-UDDS-5-DUST-V3.1
+      (early subset also at https://spdf.gsfc.nasa.gov/pub/data/ulysses/dust/).
+    - Wind/WAVES dust impacts L3 (1995-2016, by year):
+      https://spdf.gsfc.nasa.gov/pub/data/wind/waves/dust_impact_l3/ (notes:
+      https://cdaweb.gsfc.nasa.gov/misc/NotesW.html#WI_L3-DUSTIMPACT_WAVES).
+    - Optional: Galileo DDS (PDS SBN; confirm the data set id in step 0).
+
+    **Volume and compute.** Under 1 GB in total, about 1 CPU-h. Fast.
+
+    **Test (pre-register).**
+    1. Ulysses: select impacts with rise times at or below the shortest calibrated values (speed
+       >= 70 km/s class) or the highest charge classes. For each, compute the arrival direction
+       from rotation angle and pointing and compare it with the interstellar dust inflow, Jupiter
+       stream directions and the beta-meteoroid radiant.
+    2. Exposure: compute the detector's effective area times time per direction and speed class from
+       the pointing history, so that zero events give a 95% flux limit (3 / exposure).
+    3. Wind: the distribution of impact amplitudes. Report the rate of the largest-amplitude
+       impacts and any excess over the extrapolated power law, with exposure.
+    4. Convert the limits into a limit on number density of impactors above a mass at speeds above
+       100 km/s, and state what population that excludes (e.g. a swarm density near 1 AU).
+    5. Noise check: apply the same selection to the noise-event records and to periods with known
+       instrument anomalies.
+
+    **False positives.** Noise events and spacecraft discharges (the dominant class; use the
+    published noise classification); Jupiter dust streams and nanodust (fast but tiny, from known
+    directions); beta-meteoroids; calibration extrapolation beyond 70 km/s (speeds are lower limits);
+    impacts on spacecraft structure rather than the sensor (Wind).
+
+    **Evidence ladder.** artefact (noise or discharge class) / known origin (interstellar dust,
+    streams, beta-meteoroids, interplanetary dust) / unexplained after checks (impact outside every
+    natural population in speed, mass and direction; reported with the raw records and a request
+    for the instrument team's view). The main result is the flux limit.
+  background: |
+    In-situ detectors are the only instruments that sample matter arriving from interstellar
+    space directly, not remotely. Proposals for small interstellar probes make swarms of small, very
+    fast craft plausible. Whatever their numbers, the long dust records set a hard, model-independent
+    upper limit on their flux near the ecliptic and, from Ulysses, out of it.
+  acceptance_criteria:
+    - "Step 0 lists the data set versions, file counts and the number of impact and noise records per instrument."
+    - "The pre-registration fixes the fast and heavy selections, the direction comparison and the exposure method before the selected impacts are examined."
+    - "The exposure map and the 95% flux limit per speed and mass class are published with their assumptions."
+    - "Every selected impact is listed with its direction comparison, noise check and ladder class."
+  deliverables:
+    - "Readers for the Ulysses DDS and Wind dust L3 records"
+    - "Exposure calculation and flux-limit table"
+    - "Selected-impact list with ladder classes"
+  references: [freitas1983here, gertz2020strategies]
+  data_resources:
+    - name: "Ulysses DDS data set (PDS)"
+      url: "https://pds.nasa.gov/ds-view/pds/viewDataset.jsp?dsid=ULY-D-UDDS-5-DUST-V3.1"
+    - name: "Ulysses dust (SPDF mirror, early years)"
+      url: "https://spdf.gsfc.nasa.gov/pub/data/ulysses/dust/"
+    - name: "Wind/WAVES dust impacts L3 (SPDF)"
+      url: "https://spdf.gsfc.nasa.gov/pub/data/wind/waves/dust_impact_l3/"
+  tags: [data-hunt, catalog-gap, spacecraft-dust-detectors, speed-fast, probes, in-situ, flux-limits, open-data]

@@ -1,0 +1,133 @@
+{
+ "classes": {
+  "RCB": {
+   "VADE_FAINT": {
+    "n": 83,
+    "flagged": 0,
+    "median_score": 10.63772548119952,
+    "frac_above_top_1e-3": 0.3976,
+    "frac_above_top_1e-4": 0.0482
+   },
+   "VADE_BRIGHT": {
+    "n": 117,
+    "flagged": 0,
+    "median_score": 17.578637478164236,
+    "frac_above_top_1e-3": 0.2051,
+    "frac_above_top_1e-4": 0.0171
+   }
+  },
+  "N": {
+   "VADE_FAINT": {
+    "n": 2,
+    "flagged": 1,
+    "median_score": 15.800783022722964,
+    "frac_above_top_1e-3": 1.0,
+    "frac_above_top_1e-4": 1.0
+   }
+  },
+  "SN": {
+   "VADE_FAINT": {
+    "n": 1,
+    "flagged": 0,
+    "median_score": 14.995909668820389,
+    "frac_above_top_1e-3": 1.0,
+    "frac_above_top_1e-4": 1.0
+   }
+  },
+  "MICROLENSING": {
+   "VADE_FAINT": {
+    "n": 1395,
+    "flagged": 19,
+    "median_score": 10.03633657419387,
+    "frac_above_top_1e-3": 0.3756,
+    "frac_above_top_1e-4": 0.1341
+   },
+   "VADE_BRIGHT": {
+    "n": 18,
+    "flagged": 0,
+    "median_score": 15.27447983275672,
+    "frac_above_top_1e-3": 0.0,
+    "frac_above_top_1e-4": 0.0
+   }
+  },
+  "BLAP": {
+   "VADE_FAINT": {
+    "n": 65,
+    "flagged": 0,
+    "median_score": 6.490572051926274,
+    "frac_above_top_1e-3": 0.0,
+    "frac_above_top_1e-4": 0.0
+   }
+  },
+  "SYST": {
+   "VADE_FAINT": {
+    "n": 107,
+    "flagged": 0,
+    "median_score": 8.561172161701421,
+    "frac_above_top_1e-3": 0.1589,
+    "frac_above_top_1e-4": 0.0093
+   },
+   "VADE_BRIGHT": {
+    "n": 281,
+    "flagged": 2,
+    "median_score": 14.471515640229706,
+    "frac_above_top_1e-3": 0.2491,
+    "frac_above_top_1e-4": 0.0676
+   }
+  },
+  "WR": {
+   "VADE_FAINT": {
+    "n": 169,
+    "flagged": 0,
+    "median_score": 4.202420537160132,
+    "frac_above_top_1e-3": 0.0,
+    "frac_above_top_1e-4": 0.0
+   },
+   "VADE_BRIGHT": {
+    "n": 267,
+    "flagged": 0,
+    "median_score": 17.46992217088475,
+    "frac_above_top_1e-3": 0.2285,
+    "frac_above_top_1e-4": 0.0337
+   }
+  },
+  "SDOR": {
+   "VADE_FAINT": {
+    "n": 4,
+    "flagged": 0,
+    "median_score": 11.954139648850559,
+    "frac_above_top_1e-3": 0.5,
+    "frac_above_top_1e-4": 0.0
+   },
+   "VADE_BRIGHT": {
+    "n": 11,
+    "flagged": 0,
+    "median_score": 20.528271186396648,
+    "frac_above_top_1e-3": 0.4545,
+    "frac_above_top_1e-4": 0.0
+   }
+  }
+ },
+ "n_classified": 9383,
+ "n_with_latent": 2520,
+ "quantile_edges": {
+  "VADE_BRIGHT": {
+   "1e-3": 20.6049,
+   "1e-4": 26.8516
+  },
+  "VADE_FAINT": {
+   "1e-3": 11.0655,
+   "1e-4": 13.4577
+  }
+ },
+ "thresholds": {
+  "S_CUT": {
+   "VADE_FAINT": 15.8114,
+   "VADE_BRIGHT": 34.5915
+  },
+  "S_CUT_PERT": {
+   "VADE_FAINT": 15.9945,
+   "VADE_BRIGHT": 33.8041
+  }
+ }
+}

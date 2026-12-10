@@ -1,0 +1,830 @@
+# SETI Commons round-1 problems: artifacts and optical/infrared.
+# Drafted for the research programme (2026-12-06): most start from the stated next steps of
+# recent papers, and all are testable with public data. Follows seed/SCHEMA.md.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# optical-ir: laser lines in large public spectroscopic surveys
+# ---------------------------------------------------------------------------
+
+- id: oir-gaia-rvs-laser-lines
+  title: "Search for laser signals in Gaia DR4 star spectra, transit by transit within 50 pc"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Gaia DR4 (released 2 December 2026) publishes Radial Velocity Spectrometer (RVS, 846-870 nm,
+    resolving power about 11,500) spectra in two forms: mean spectra (`rvs_mean_spectrum`) and, for
+    the first time, the spectrum of each field-of-view transit (`rvs_epoch_spectrum`). Search both
+    for narrow emission features with the shape of the RVS line-spread function (LSF) that the star
+    does not explain, and turn the null result (or the candidates) into per-star upper limits on the
+    power of a laser in this band, using a stated benchmark transmitter. The work has two stages
+    that share one pipeline.
+
+    **Stage 1: mean spectra of all stars (continuous lasers).** `rvs_mean_spectrum` is served
+    through DataLink and as bulk VOParquet files (1.8 TB on the ESA CDN, read 2026-12-07). The DR4
+    release page lists 250,022,127 rows for `rvs_mean_spectrum` (1.8 TB), and 248,292,749
+    `gaiadr4.gaia_source` rows have a non-null `rvs_spec_sig_to_noise` (async TAP count,
+    2026-12-07); reconcile the two counts from the DR4 documentation, and check the sampling and
+    normalisation there. Gaia DR3 published about one million such spectra
+    (`gaiadr3.rvs_mean_spectrum`, about 20 GB), so DR4 is about 250 times larger. Questions:
+    1. What is the smallest line equivalent width (and line flux) that can be recovered, as a
+       function of the spectrum's signal-to-noise ratio, effective temperature and position in the
+       846-870 nm window?
+    2. How many stars show unexplained narrow emission after vetting, and what are they?
+    3. What fraction of stars could host a continuous, Earth-directed laser above the threshold,
+       at 95% confidence?
+
+    **Stage 2: per-transit epoch spectra of the 50-pc sample (lasers that come and go).** A laser
+    that is switched on for a few hours, or pulses, is averaged away in a mean spectrum but can
+    stand out in one transit. Rerun the stage-1 pipeline per transit on every RVS epoch spectrum
+    of every star within 50 pc (parallax > 20 mas) with G_RVS < 14, require that bright enough
+    lines also appear in the RP epoch spectrum recorded in the same transit, and turn the null
+    result into per-star limits on transient laser power.
+    - Sample: Gaia DR4 TAP (https://gea.esac.esa.int/tap-server/tap, use /async):
+      `SELECT source_id, ra, dec, parallax, grvs_mag, phot_g_mean_mag, bp_rp, radial_velocity,
+      phot_variable_flag FROM gaiadr4.gaia_source WHERE parallax > 20 AND grvs_mag < 14`
+      (27,524 rows on 2026-12-07; 3,784 within 25 pc). Keep only `unreliable_astrometry = 'false'`:
+      a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and
+      parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07).
+      Report the sample size after this cut.
+    - **Starter route (the stage-2 entry point).** Per-source DataLink calls,
+      RETRIEVAL_TYPE=EPOCH_SPECTRUM_RVS (50 sources per anonymous call, 5,000 per registered call;
+      product list at https://www.cosmos.esa.int/web/gaia-users/archive/datalink-products), fetch the
+      whole 27,524-star sample in about 550 anonymous calls and about 10 GB, with no account. The
+      9.0 TB Golden-sample bulk download (`Gaia/gdr4/Golden_sample/RvsEpochSpectrumGoldenSample/` on
+      https://cdn.gea.esac.esa.int/, 30,735 Parquet files of about 0.3 GB) is **not** needed; use it
+      only if DataLink is down, and only the files that hold the sample.
+    - Same-transit checks: EPOCH_SPECTRUM_XP (BP/RP epoch spectra), EPOCH_PHOTOMETRY_CCD (per-CCD
+      G), EPOCH_PARAMETERS_RVS_SINGLE (per-transit RV), all keyed by source_id and transit_id;
+      neighbour and window-overlap information from gaiadr4.gaia_source within 10 arcsec and the
+      rvs_transit_description table (bulk Spectroscopy/RvsTransitDescription/).
+    - Volume and compute: the RVS Golden sample holds 9.0 TB for 35,482,798 sources with
+      G_RVS < 14 (TAP count), about 0.25 MB per source, so the 27,524 stars need about 7 GB; their
+      XP epoch spectra (7.3 TB for 77,405,177 sources with G < 16, about 0.1 MB each) add about
+      3 GB. One shard is 1,000 stars (about 0.35 GB, 20 anonymous DataLink calls). About 1.5 million
+      epoch spectra in all; the line search and 1,000-injection completeness test take under 10
+      CPU-hours.
+
+    Stage-2 test (thresholds fixed before inspection):
+    1. For each star, build a reference from the median of its epoch spectra in the stellar rest
+       frame (shift each epoch by its own per-transit RV), divide each epoch by it, and search the
+       ratio with a matched filter of the RVS LSF.
+    2. A **transient** candidate: a feature of LSF width with S/N >= 6 in one transit, below
+       2 sigma in the median of all other transits, and at least 0.15 nm from the Ca II triplet
+       (849.8, 854.2, 866.2 nm) and Paschen line centres. A **recurrent** candidate: S/N >= 4 at
+       the same rest wavelength (within one resolution element) in at least three transits.
+    3. Frame test. Gaia's barycentric correction changes by up to about 30 km/s between transits
+       (about 0.09 nm, more than one resolution element). A feature fixed in the spacecraft frame
+       across transits is instrumental; a recurrent feature must stay fixed in the star's frame.
+    4. Same-transit RP test. From the RVS line flux, compute the excess expected in the RP epoch
+       spectrum of the same transit_id (convolve with the RP LSF). If the predicted RP S/N is >= 5,
+       the RP spectrum must show the excess at that wavelength within 1 sigma of the prediction;
+       if it does not, the candidate is an RVS artefact. Also check per-CCD G for a matching
+       brightening.
+    5. Null and completeness: inject LSF-shaped lines of known flux into real epoch spectra of
+       1,000 random sample stars and report recovery versus flux and G_RVS; run the same search on
+       1,000 random non-nearby stars of the same magnitudes to measure the false-alarm rate per
+       transit.
+    6. Limits: for each star, line-flux upper limit F_lim (W m^-2) per transit, converted to an
+       isotropic-equivalent power EIRP_lim = 4 pi d^2 F_lim with d = 1/parallax, and the duty-cycle
+       coverage (number of transits times the RVS integration per transit, a few seconds per CCD).
+
+    **False positives (both stages).** Ca II triplet and Paschen emission in active stars,
+    emission-line and young stars, and flares in M dwarfs (known wavelengths; per-CCD G shows a
+    flare); edge-of-window artefacts; processing artefacts that repeat across many stars at the
+    same observed wavelength or onboard time (straylight, spacecraft events); cosmic rays and hot
+    pixels (single transit, often one CCD); overlapping RVS windows of a neighbour; solar-system
+    objects crossing the window (check with SkyBoT, https://vo.imcce.fr/webservices/skybot/).
+
+    **Evidence ladder.** artefact (spacecraft-frame feature, RP veto, single-CCD hit, shared
+    onboard time or observed wavelength) / astrophysical (flare, chromospheric line, emission-line
+    star, neighbour, asteroid) / unexplained after checks (LSF-shaped, star frame, confirmed in RP
+    where predictable; reported with transit times and a request for simultaneous high-resolution
+    spectroscopy). Nothing is called artificial.
+  background: |
+    [[zuckerman2023breakthrough]] searched 1,983 APF spectra of 388 stars, reached about
+    84 kW at the median distance of 78.5 ly, and set a limit of less than 0.78% on persistent
+    Earth-directed lasers. In its discussion it names searches of archived spectra from
+    large surveys such as APOGEE and Gaia DR3 as the next step, to go from thousands to
+    millions of stars. APOGEE has since been examined by the ALIAS project
+    ([[isaacson2023breakthrough]], [[hand2024identifying]]) and is the subject of the open
+    problem oseti-apogee-1550nm-laser-lines, but no laser search of the Gaia RVS spectra has
+    been published as far as we know (an arXiv search on 2026-12-07 for "SETI" with "Gaia" and
+    "RVS" returned no such study). Earlier spectroscopic searches ([[reines2002optical]],
+    [[tellis2017search]], [[marcy2022laser]], [[fields2025star]]) used one or a few spectra per star
+    and covered at most a few thousand stars.
+
+    RVS mean spectra have three properties that make stage 1 different from the high-resolution
+    searches. They are averages over typically tens of transits, so a laser that is on only part
+    of the time is diluted by the duty cycle. They are shifted to the stellar rest frame before
+    averaging, so a line fixed in the star's frame stays sharp while a terrestrial line is smeared
+    by the changing barycentric correction. And the window contains the Ca II infrared triplet and
+    Paschen lines, whose emission cores in active stars and emission-line objects are the main
+    natural impostors. Stage 2 removes the dilution: Gaia DR4 turns every bright nearby star into a
+    time series of about 40-70 spectra over 66 months, with two independent instruments (RVS and
+    the RP spectrophotometer) recording each transit within about a minute of each other, a
+    physical test that ground-based single-instrument searches lack. The nearby sample keeps the
+    download small and gives the lowest power limits. The r2-oir-gaia-dr4-ccd-subminute-flashes
+    problem uses per-CCD broadband photometry, not spectra, and complements stage 2.
+  acceptance_criteria:
+    - "A literature check (ADS full-text search for 'RVS' together with 'laser' or 'technosignature') is documented before the analysis, with the result."
+    - "Stage 1: injection-recovery uses at least 10^4 real RVS mean spectra spanning Teff 3500-7500 K and the full S/N range, with lines injected at random wavelengths using the published RVS line-spread function; the 50% and 90% recovery thresholds in equivalent width are tabulated against S/N."
+    - "Stage 1: the whole published DR4 sample (250,022,127 rvs_mean_spectrum rows per the DR4 release page; 248,292,749 gaia_source rows with rvs_spec_sig_to_noise, TAP 2026-12-07; DR3 had about 10^6 spectra) is processed, with the number actually processed reported, and a vetting cascade reports counts for at least these rejection classes: Ca II triplet or Paschen emission, known emission-line or young stars, edge-of-window artifacts, and processing artifacts identified by repeating patterns across many stars at the same observed wavelength."
+    - "Stage 1: thresholds are converted from equivalent width to line flux using each star's G_RVS magnitude, then to transmitter power for a stated benchmark (e.g. diffraction-limited 10 m aperture), with the formula written out and the distance from Gaia DR4 parallaxes; a one-sided 95% upper limit on the fraction of stars hosting a continuous laser above threshold is given, with the effect of duty-cycle dilution stated explicitly."
+    - "Stage 2: the sample query, its row count (before and after the unreliable_astrometry cut) and the list of source_ids actually retrieved are published with the date of retrieval; every retrieved epoch spectrum is searched, and per-star transit counts and per-transit line-flux limits are tabulated."
+    - "Stage 2: the injection-recovery curve (recovery fraction versus line flux and G_RVS) and the false-alarm rate per transit from the control stars are reported."
+    - "Stage 2: every candidate has the frame test, the RP same-transit test (or a statement that the predicted RP S/N is below 5) and the per-CCD G check, with its ladder rung."
+    - "Stage-2 code runs from TAP and DataLink on a laptop and reproduces the candidate table."
+  deliverables:
+    - "One pipeline, partitioned by source_id, that runs on mean spectra (stage 1) and per transit on epoch spectra (stage 2)"
+    - "Stage 1: table of per-star thresholds (W), the candidate list (possibly empty) and a short methods note with the injection-recovery figures"
+    - "Stage 2: candidate table (source_id, transit_id, rest wavelength, S/N, RP prediction and result, ladder rung), per-star EIRP limits and duty-cycle coverage for the 50-pc sample, and a notebook from TAP/DataLink to limits with the injection test"
+  references: [zuckerman2023breakthrough, isaacson2023breakthrough, hand2024identifying, reines2002optical, tellis2017search, marcy2022laser, fields2025star, lipman2019breakthrough, hippke2018interstellar]
+  data_resources:
+    - name: "Gaia DR4 bulk download, Spectroscopy folder (rvs_mean_spectrum, rvs_epoch_spectrum)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/"
+    - name: "Gaia DR4 documentation (data model of rvs_mean_spectrum)"
+      url: "https://gea.esac.esa.int/archive/documentation/GDR4/index.html"
+    - name: "Gaia DR4 release page"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Gaia DR4 TAP (gaiadr4.gaia_source)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Gaia DataLink products (EPOCH_SPECTRUM_RVS, EPOCH_SPECTRUM_XP, EPOCH_PHOTOMETRY_CCD)"
+      url: "https://www.cosmos.esa.int/web/gaia-users/archive/datalink-products"
+    - name: "Gaia DR4 bulk files (Golden_sample/RvsEpochSpectrumGoldenSample)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+  tags: [laser-line, gaia, gaia-dr4, rvs, gaia-rvs, archival-spectra, transient-lines, nearby-stars, narrowband-optical, open-data, tier-catalog, phase2-candidate]
+
+- id: oir-desi-dr1-laser-coincidence-search
+  title: "Search for laser signals in DESI's 4.1 million star spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    DESI DR1 contains about 4.1 million spectra of Milky Way Survey and other stellar
+    targets (360-982 nm, resolving power about 2000-5500), and it also publishes the
+    per-exposure calibrated frames for all 5,000 fibers, including sky fibers. Search the
+    stellar spectra for unresolved emission lines, and use the per-exposure frames to apply
+    a vetting test no earlier laser search could run at scale: a real line from a star must
+    appear only in that star's fiber and must persist across that star's exposures, while a
+    terrestrial or instrumental line appears at the same observed wavelength in other fibers
+    of the same exposure (including sky fibers) or in a single exposure only.
+
+    Report the per-star threshold as transmitter power for a stated benchmark launcher, the
+    false-alarm rate of the coincidence test, and the final candidate list. Data volume:
+    roughly 0.3 TB of coadded stellar spectra, plus a few TB of per-exposure frames if the
+    coincidence test is run on every exposure (it can be run only on exposures containing
+    candidates).
+
+    **Named stratum: DESI DR1 white dwarfs.** Search the DESI DR1 white-dwarf catalogue
+    (63,968 visually inspected candidates, 44,409 confirmed white dwarfs; arXiv:2609.04314) as a
+    separate stratum with its own thresholds, limits and population statement. A white dwarf's
+    continuum per resolution element is about 500-3,000 times fainter than a Sun-like star's at
+    the same distance, so per-star limits are 100-1,000 times deeper: for a G = 16 white dwarf at
+    50 pc and continuum S/N 20, the 5-sigma unresolved-line limit is about 7e-19 W m^-2, i.e.
+    about 8 kW from a 10 m aperture at 600 nm, against about 4 MW for a Sun-like star at 50 pc.
+    Subtract the catalogue white-dwarf model fit instead of a stellar template, and exclude known
+    white-dwarf emission (Balmer, Ca II, Mg II, Fe II or He I at the star's RV, Zeeman-split
+    patterns). Use the white-dwarf false-positive model of r3-oir-white-dwarf-ultracool-laser-lines
+    (DAHe stars, gaseous debris discs, irradiated M-dwarf companions, background emission-line
+    galaxies in the fibre), which covers the SDSS and LAMOST white dwarfs.
+  background: |
+    [[fields2025star]] searched one HARPS spectrum each of 2,821 stars, found 285 narrow
+    peaks, and kept 8 for follow-up. Four of its seven final candidates then turned out to
+    appear in other stars observed on the same night at the same telescope-frame
+    wavelength, showing an unidentified terrestrial source. The paper could only make this
+    check night by night, because a slit spectrograph observes one star at a time. A
+    multi-object survey records hundreds of stars and sky fibers at the same instant, so the
+    same check becomes a routine, quantitative filter. Low-resolution searches have been
+    done for the Galactic plane and Galactic centre ([[marcy2022monochromatic]],
+    [[marcy2023search]], [[marcy2024search]]), and [[borra2012searching]] argued early that
+    existing survey spectra can be searched for artificial signals, but no laser-line search
+    of DESI has been published as far as we know. At DESI resolution a line must be much
+    stronger relative to the continuum than in HARPS or APF data, so the thresholds will be
+    higher per star; the gain is the number of stars and the vetting power.
+
+    **Volume and compute.** Shard = one HEALPix coadd file (nside 64). Test shard:
+    `healpix/main/bright/263/26316/coadd-main-bright-26316.fits` (0.43 GB, measured by HTTP HEAD
+    2026-12-07). Volume: the DR1 inventory lists 13,994 main-bright and 4,733 main-backup coadd files
+    (stars also occur in dark-program files); whole files at 0.2-0.4 GB each come to about 4-7 TB
+    (estimate from one measured file), about 90-150 hours at 100 Mbit/s. The 0.3 TB above counts only
+    the stellar rows; `mwsall-pix-iron.fits` (13.1 GB, measured) selects them. Per-exposure frames: 30
+    cframe files per exposure at about 60-70 MB each (measured for exposure 00123249), about 2 GB per
+    exposure, with 9,176 exposures holding cframes in the inventory (about 18 TB): download only
+    exposures with candidates. Compute: a line search of a few ms per spectrum and arm gives about 10-30
+    CPU-h for 4.1 million spectra, and injection-recovery about 200-600 CPU-h (estimate); a coadd file
+    needs 2-4 GB RAM. The white-dwarf stratum (63,968 spectra) runs in under a day on one laptop.
+  acceptance_criteria:
+    - "Injection-recovery on at least 10^5 real DESI DR1 stellar coadds (spanning spectral type, magnitude and all three camera arms) gives the 50% and 90% recovery thresholds in line flux versus wavelength and continuum S/N."
+    - "The same-exposure coincidence test is defined, and its false-alarm probability is measured by running it on injected lines (which must pass) and on known sky-line residuals and cosmic rays (which must fail); both rates are reported."
+    - "A vetting cascade reports counts for at least: sky-subtraction residuals, cosmic rays (single-exposure features), fiber cross-talk from bright neighbouring fibers, stellar emission lines, and multi-fiber coincidences."
+    - "Thresholds are converted to transmitter power for a stated benchmark using Gaia DR4 distances, with the formula written out, and compared with the APF and HARPS archive thresholds for any overlapping stars."
+    - "A final candidate list (possibly empty) is published with target IDs, exposure IDs and the result of every vetting test for each candidate."
+    - "The DESI DR1 white-dwarf stratum is reported separately: injection-recovery thresholds on real white-dwarf spectra, per-star power limits for a 10 m diffraction-limited aperture compared with the megawatt FGKM thresholds, counts for the white-dwarf vetting classes (Zeeman and Balmer patterns, debris-disc Ca II, companion emission at a second velocity), and a 95% population limit."
+  deliverables:
+    - "Pipeline code partitioned by HEALPix pixel"
+    - "Per-star threshold table and candidate table"
+    - "Methods note with the coincidence-test false-alarm analysis"
+  references: [fields2025star, zuckerman2023breakthrough, tellis2017search, marcy2022monochromatic, marcy2023search, marcy2024search, borra2012searching, lipman2019breakthrough, ko2023searching, gertz2019there]
+  data_resources:
+    - name: "DESI Data Release 1 overview"
+      url: "https://data.desi.lbl.gov/doc/releases/dr1/"
+    - name: "DESI data access (web, Globus, AWS, SPARCL)"
+      url: "https://data.desi.lbl.gov/doc/access/"
+    - name: "DESI DR1 per-exposure frames (frame, sframe, cframe, sky) directory"
+      url: "https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/exposures/"
+    - name: "SPARCL spectrum retrieval service (NOIRLab)"
+      url: "https://astrosparcl.datalab.noirlab.edu/"
+  tags: [laser-line, desi, white-dwarfs, gaia-dr4, multi-object-spectroscopy, false-positives, open-data, tier-timedomain, phase2-candidate, speed-medium]
+
+# ---------------------------------------------------------------------------
+# artifacts: waste heat in new hosts and new temperature regimes
+# ---------------------------------------------------------------------------
+
+- id: art-white-dwarf-waste-heat-wise
+  title: "Search for Dyson spheres around white dwarfs in Gaia and WISE"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Constrain the fraction of white dwarfs hosting partial Dyson spheres or swarms using
+    two independent channels on the Gaia EDR3 white-dwarf catalogue (about 359,000
+    high-confidence candidates, catalogue size under 1 GB), with parallaxes and photometry
+    updated from Gaia DR4 (gaiadr4.gaia_source, matched through gaiadr4.dr3_neighbourhood):
+
+    1. **Waste heat:** infrared excess in CatWISE2020/unWISE W1-W2, AllWISE W3-W4, 2MASS
+       and archival Spitzer photometry, relative to a white-dwarf model photosphere.
+    2. **Optical deficit:** for the roughly 25,000 white dwarfs with SDSS spectra, an
+       opaque structure covering a fraction gamma of the sky as seen from the star dims it
+       without changing its colour, so the radius inferred from photometry and parallax is
+       too small by about sqrt(1-gamma) compared with the radius implied by the
+       spectroscopic surface gravity and the mass-radius relation. Search for such
+       "underluminous" white dwarfs.
+
+    Give per-star limits on covering fraction as a function of structure temperature
+    (150-1000 K), and population limits for the 100 pc sample and for white dwarfs whose
+    progenitors had main-sequence lifetimes long enough for technology to arise.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    [[semiz2015dyson]] and [[zuckerman2022infrared]] argued that white dwarfs are attractive
+    Dyson-sphere hosts because their low luminosity allows small, warm structures.
+    [[zuckerman2022infrared]] used only about 100 white dwarfs observed with Spitzer and
+    concluded that fewer than about 3% of habitable planets around Sun-like stars lead to a
+    structure with fractional infrared luminosity above 0.1%. It states explicitly that WISE
+    data for white dwarfs are limited by confusion, and that future work with WISE should
+    extend these limits; this problem is that next step. [[amiri2026dyson]] and
+    [[amiri2024detectability]] model where such structures would sit in colour-magnitude
+    space, and [[gertz2019there]] discusses white-dwarf systems as targets. Main-sequence
+    searches ([[suazo2022project]], [[suazo2024project]]) explicitly excluded white dwarfs.
+    The optical-deficit channel applies the idea of [[zackrisson2018seti]] (stars too faint
+    for their spectral type) to a population where the spectral type fixes the radius
+    unusually well. Natural infrared excesses (dusty debris discs in a few per cent of white
+    dwarfs, low-mass companions, background confusion) and natural radius discrepancies
+    (unresolved double white dwarfs, which err in the opposite direction, and model
+    systematics) must be modelled.
+
+    **Volume and compute.** Shard = 10,000 consecutive rows of the Gaia EDR3 white-dwarf catalogue
+    (about 36 shards). Test shard: G 29-38 (WD 2326+049), a white dwarf with a known dusty disc, as a
+    positive control, then the first 10,000-row chunk. Volume: the catalogue (under 1 GB), CatWISE2020,
+    AllWISE, 2MASS and unWISE catalogue matches (1-2 GB) and SDSS spectra of about 25,000 white dwarfs
+    at about 0.2 MB (about 5 GB); unWISE image cut-outs for confusion checks of all 359,000 stars would
+    add about 70 GB (estimate), about 1.5 hours at 100 Mbit/s. Compute: photosphere fits at 0.1-1 s per
+    star (under 100 CPU-h) and spectroscopic log g fits for 25,000 stars (50-200 CPU-h) (estimate).
+  acceptance_criteria:
+    - "The cross-match radius and the treatment of WISE blending are stated, and the expected number of chance coincidences with background sources is computed for each band as a function of Galactic latitude."
+    - "Injection-recovery of star-plus-blackbody models (gamma 0.01-1, T 150-1000 K) into at least 10^4 real catalogue rows gives completeness versus distance and white-dwarf temperature."
+    - "Every white dwarf with an infrared excess above 5 sigma is listed and classified as known debris disc, companion, likely blend or unexplained, with the criterion for each class."
+    - "The photometric-versus-spectroscopic radius comparison is made for at least 10^4 DA white dwarfs; the distribution of radius ratios is shown, outliers below a stated threshold are listed, and the threshold is translated into a limit on grey covering fraction."
+    - "Population limits (95% confidence) on the fraction of white dwarfs with gamma above 0.1 and above 0.5 at 300 K and at 600 K are reported and compared with the Zuckerman (2022) Spitzer-based figure."
+  deliverables:
+    - "Cross-match and injection notebook"
+    - "Table of infrared-excess and underluminous white dwarfs with classifications"
+    - "Short write-up with the limit plots"
+  references: [zuckerman2022infrared, semiz2015dyson, amiri2026dyson, amiri2024detectability, gertz2019there, suazo2022project, suazo2024project, zackrisson2018seti, wright2020dyson, huang2026calibrated2]
+  data_resources:
+    - name: "Catalogue of white dwarfs in Gaia EDR3 (Gentile Fusillo et al. 2021, VizieR J/MNRAS/508/3877)"
+      url: "https://doi.org/10.26093/cds/vizier.75083877"
+    - name: "Gaia Archive (DR4 TAP: gaiadr4.gaia_source, gaiadr4.dr3_neighbourhood)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "CatWISE2020 (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/WISE/CatWISE/overview.html"
+    - name: "unWISE catalog and coadds"
+      url: "https://unwise.me/"
+    - name: "AllWISE, 2MASS and other WISE products (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+    - name: "Spitzer Enhanced Imaging Products source list (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/SPITZER/Enhanced/SEIP/overview.html"
+    - name: "Montreal white-dwarf photometric model grids (Bergeron group)"
+      url: "https://www.astro.umontreal.ca/~bergeron/CoolingModels/"
+  tags: [white-dwarfs, waste-heat, dyson-spheres, gaia, gaia-dr4, wise, open-data, tier-catalog, speed-fast]
+
+- id: art-slysh-halo-farir-limits
+  title: "Search for cold 10-80 K Dyson swarm heat around nearby stars in Herschel data"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Use archival far-infrared and submillimetre photometry of nearby stars to place the first
+    explicit limits on cold technological waste heat, the "Slysh halo" of
+    [[garrett2026slysh]]: grey, line-free blackbody emission at 10-80 K from structures in
+    the outer parts of planetary systems. For every star in the Herschel DEBRIS and DUNES
+    samples (several hundred FGKM stars within about 20-25 pc), compute the maximum cold
+    blackbody luminosity allowed by the 70, 100, 160 micron (PACS) and 250-500 micron
+    (SPIRE) data as a function of temperature, and identify detected excesses that are not
+    distinguishable from a pure blackbody of that kind. Catalogue-level data: well under 1 GB;
+    image cut-outs a few GB if remeasured.
+  background: |
+    Waste-heat searches have worked almost entirely in the mid-infrared and are blind below
+    about 100 K ([[carrigan2009iras]], [[wright2014ghat2]], [[suazo2022project]]).
+    [[slysh1985search]] argued early for searching at longer wavelengths. [[garrett2026slysh]]
+    notes that the Landauer cost of computation falls with temperature, so a
+    computation-dominated civilisation may radiate near the cold end, and it proposes that
+    archival DEBRIS, DUNES and SONS data could constrain cold dissipation around nearby
+    stars at roughly the 10^20 W level. It outlines discriminants and a three-tier programme
+    but does not carry out the reanalysis; this problem is its first tier.
+    [[wright2023application]] gives the thermodynamics linking work extraction to waste-heat
+    temperature. The natural confusers are debris discs (detected around roughly a fifth of
+    nearby Sun-like stars in these surveys) and background submillimetre galaxies; a disc's
+    dust usually emits as a modified blackbody with a spectral index steeper than a true
+    blackbody at long wavelengths, and is often spatially resolved, which gives two
+    discriminants.
+
+    **Volume and compute.** Shard = one star. Test shard: tau Ceti (HD 10700), with PACS and SPIRE data
+    from these programmes. Volume: catalogue photometry under 1 GB; Herschel level-2.5 PACS and SPIRE
+    maps at about 5-20 MB per star, a few GB for several hundred stars (estimate). Compute: blackbody
+    and modified-blackbody fits under 10 CPU-h; remeasured photometry with source injection about 50
+    CPU-h (estimate).
+  acceptance_criteria:
+    - "Every star in the DEBRIS and DUNES samples is included, with photometry taken from the published tables or the Herschel point-source catalogues and the source of each number recorded."
+    - "For each star, the 3-sigma upper limit (or measured value) of cold blackbody luminosity is given for T = 10, 20, 40 and 80 K, in watts and as a fraction of the stellar luminosity, using a stated photosphere model."
+    - "For every detected excess, a pure blackbody and a modified blackbody (beta = 1-2) are both fitted and the evidence ratio reported; excesses where beta = 0 is not disfavoured at 2 sigma are listed as unresolved cases."
+    - "The expected number of background submillimetre galaxies within the beam is computed per star from published number counts, and compared with the number of unexplained excesses."
+    - "A summary figure shows the limit on cold luminosity versus temperature for the sample, with the median limit stated; the result is compared with the approximately 10^20 W estimate of Garrett (2026)."
+  deliverables:
+    - "Table of per-star cold-luminosity limits"
+    - "Notebook with SED fits and the background-count estimate"
+    - "Short note on which stars remain consistent with a Slysh halo and what observation would decide each"
+  references: [garrett2026slysh, slysh1985search, wright2023application, wright2014ghat1, wright2014ghat2, carrigan2009iras, suazo2022project, timofeev2000search]
+  data_resources:
+    - name: "Herschel at IRSA (catalogues and high-level images)"
+      url: "https://irsa.ipac.caltech.edu/Missions/herschel.html"
+    - name: "Herschel PACS Point Source Catalogue (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/Herschel/PPSC/overview.html"
+    - name: "Herschel SPIRE Point Source Catalogue (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/Herschel/SPSC/overview.html"
+    - name: "AKARI catalogues (IRSA), for additional far-infrared points"
+      url: "https://irsa.ipac.caltech.edu/Missions/akari.html"
+    - name: "Planck catalogues (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/Planck/release_3/catalogs/"
+  tags: [waste-heat, far-infrared, submillimetre, cold-computing, debris-discs, open-data, tier-catalog, speed-fast]
+
+# ---------------------------------------------------------------------------
+# artifacts: time-domain and dynamical channels
+# ---------------------------------------------------------------------------
+
+- id: art-secular-dimming-energy-balance
+  title: "Catch a Dyson swarm being built: stars fading in ZTF while glowing in infrared"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A swarm under construction should dim its star in the optical with little reddening
+    (large opaque elements give grey extinction) and, by energy conservation, raise the
+    star's thermal infrared output by the same amount of power. Search for this joint
+    signature over 2010-2025: stars whose optical brightness falls secularly by 1-30% in
+    ZTF DR24 (2018-2025), with Pan-STARRS, Gaia and ASAS-SN extending the baseline,
+    whose colour stays nearly constant, and whose WISE W1/W2 flux (unTimely and NEOWISE,
+    2010-2024) rises consistently with the missing optical power.
+
+    Run injection-recovery so that the outcome, likely null, becomes a limit on the rate
+    of such events per star per year as a function of dimming depth, timescale and
+    waste-heat temperature. Data volume: ZTF light curves for a sample of about 10^7 Gaia
+    stars within 1 kpc are about 1 TB; the WISE time series are a few tens of GB.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    The long-term fading of KIC 8462852 ([[montet2016kic]]) showed that slow, secular
+    dimming can accompany dips, and its chromaticity was then measured
+    ([[meng2017extinction]], [[deeg2018non]]), which pointed to small dust grains rather than
+    large opaque bodies. [[wright2016families]] listed the solution families, and
+    [[schmidt2022search]] found more "slow dippers" across the northern sky. [[wright2016ghat4]]
+    lists achromatic dimming and anomalous infrared balance among megastructure
+    signatures, and [[zackrisson2018seti]] used optical deficits in a static way. As far as we
+    know nobody has run a population-wide search requiring both grey optical fading and a
+    matching infrared rise, which is the combination that most cleanly separates a growing
+    swarm from interstellar or circumstellar dust (reddening), starspots (colour change) and
+    calibration drifts (common to neighbouring stars). The infrared test is limited: W1/W2
+    respond mainly to waste heat hotter than about 300-500 K, so cold swarms will pass this
+    filter and must be treated as an explicit blind spot.
+
+    **Volume and compute.** Shard = one HEALPix level-5 pixel (about 3.4 deg2). Test shard: the pixel
+    containing KIC 8462852 (RA 301.56 deg, Dec +44.46 deg), a known secular dimmer, as a positive
+    control. Sample: gaiadr4.gaia_source with parallax > 1 mas, `unreliable_astrometry = 'false'`, G <
+    19 and Dec > -30 deg has 31,556,298 rows (TAP count 2026-12-07), about three times the 10^7 assumed
+    above. ZTF DR24 light curves at about 50-100 kB per star (estimate) give 1.5-3 TB, plus tens of GB
+    of unTimely and NEOWISE series: about 35-70 hours at 100 Mbit/s. Compute: trend and colour fits at
+    10-50 ms per star, about 100-450 CPU-h, and injection-recovery about 1,000-4,500 CPU-h (estimate).
+  acceptance_criteria:
+    - "The parent sample, cuts and photometric-calibration checks are stated; season-to-season zero-point drifts are measured from neighbouring stars and removed or included in the error model."
+    - "At least 10^5 synthetic dimming events (linear, sigmoid and stepwise; depth 1-30%; timescale 1-10 yr; grey and dust-like chromaticity; infrared response for T = 300, 600, 1000 K) are injected into real light curves, and recovery fractions are tabulated."
+    - "All stars passing the grey-dimming cut are listed with their optical colour change, WISE trend and the energy-balance ratio (infrared power gained divided by optical power lost), with uncertainties."
+    - "Each candidate is classified (e.g. dust-reddened, young stellar object, R CrB or AGB obscuration, eclipsing binary, blend or calibration problem, unexplained) with the criterion for each class."
+    - "A 95% upper limit on the rate of grey dimming events with energy balance consistent with 1, per star per year, is given as a function of depth and timescale."
+  deliverables:
+    - "Pipeline partitioned by sky region, with injection code"
+    - "Candidate table and classification"
+    - "Rate-limit figure and short report"
+  references: [montet2016kic, meng2017extinction, deeg2018non, wright2016families, schmidt2022search, boyajian2016planet, wright2016ghat4, zackrisson2018seti, lacki2016high]
+  data_resources:
+    - name: "ZTF public data releases (DR24, light curves at IRSA)"
+      url: "https://www.ztf.caltech.edu/ztf-public-releases.html"
+    - name: "ZTF at IRSA"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+    - name: "unTimely time-domain unWISE catalog"
+      url: "https://unwise.me/data/neo7/untimely-catalog/"
+    - name: "WISE and NEOWISE data at IRSA"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+    - name: "ASAS-SN Sky Patrol"
+      url: "http://asas-sn.ifa.hawaii.edu/skypatrol/"
+    - name: "Gaia DR4 photometry and epoch photometry (gaiadr4.gaia_source; epoch_photometry, 7.2 TB in bulk)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Photometry/"
+  tags: [dimming, megastructures, time-domain, energy-balance, ztf, wise, gaia-dr4, open-data, tier-timedomain, phase2-candidate, speed-medium]
+
+- id: art-angular-momentum-slow-rotators
+  title: "Search for stars spun down by energy-harvesting civilisations in Kepler and Gaia"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    [[torlakcik2026stellar]] proposed that a system extracting rotational angular momentum
+    from its star would make the star spin more slowly than comparable stars, without any
+    infrared excess, and ran a pilot on 6,725 Kepler FGK stars. Repeat and extend the
+    search on (a) the full Kepler rotation catalogue of Santos et al. (about 55,000 stars)
+    and (b) the Gaia DR4 rotational-modulation table `gaiadr4.vari_rotation_modulation`
+    (18,237,848 rows, TAP count 2026-12-07; check in DR4 how many have a valid
+    best_rotation_period; DR3 had 474,026 stars), using Gaia DR4 astrophysical parameters
+    (gaiadr4.ap_*) to define comparison groups. Find stars that rotate
+    significantly more slowly than peers of the same colour, gravity, metallicity and,
+    where available, age, and give a calibrated population limit. Catalogue-level data:
+    tens of GB (vari_rotation_modulation is 29 GB in DR4 bulk).
+  background: |
+    The pilot ([[torlakcik2026stellar]]) applied eight false-positive filters, found two
+    stars beyond 4 sigma that are better explained by unresolved binarity and low
+    metallicity, and set f < 4.5e-4 for strong signals of this kind. It describes its main
+    result as a framework and points to larger rotation catalogues as the way forward. Its
+    sample is small, its comparison bins do not use metallicity or age, and it does not
+    quantify how often ordinary stars appear as slow outliers. The Gaia rotation catalogue is
+    much larger but is biased toward active, large-amplitude stars and has its own period
+    aliasing, so the selection function must be modelled rather than assumed.
+    [[huang2026gaia]] gives a template for turning a Gaia-based dynamical search into a
+    model-conditional upper limit.
+
+    **Volume and compute.** Shard = one HEALPix level-3 pixel of the Gaia rotation table (768 pixels,
+    selected by source_id range), and the Kepler catalogue as one shard. Test shard: the Santos et al.
+    Kepler rotation catalogue (about 55,000 stars, a few MB). Volume: `gaiadr4.vari_rotation_modulation`
+    is 29 GB in bulk, and 17,657,444 of its rows have a non-null best_rotation_period (TAP count
+    2026-12-07); the gaiadr4.ap_* columns needed for those stars add about 5-10 GB through TAP
+    (estimate). Compute: comparison-group models (quantile regression or nearest neighbours) over 17.7
+    million rows, about 20-100 CPU-h, and selection-function injections about 100-300 CPU-h (estimate).
+    RAM: about 20 columns for 17.7 million rows is about 3 GB; use 8 GB for the full-sky fit.
+  acceptance_criteria:
+    - "The pilot result is reproduced on the Kepler sample (the same two >4 sigma outliers, or a documented reason for any difference)."
+    - "Comparison groups use at least colour, surface gravity and metallicity; the outlier statistic is defined and its null distribution is measured by shuffling stars between groups or by bootstrap."
+    - "The false-outlier rate from known causes (binaries flagged by Gaia RUWE or non-single-star solutions, subgiants, period harmonics) is quantified by injecting period errors and by cross-checking stars present in both Kepler and Gaia catalogues."
+    - "Every star beyond the stated threshold is listed with the evidence for or against each ordinary explanation."
+    - "A 95% upper limit on the fraction of stars spun down by at least 20% and by at least 50% relative to peers is reported for the combined sample, with the selection function stated."
+  deliverables:
+    - "Notebook reproducing the Kepler pilot and extending it to Gaia DR4"
+    - "Outlier table"
+    - "Short note on limits and remaining candidates"
+  references: [torlakcik2026stellar, huang2026gaia]
+  data_resources:
+    - name: "Kepler rotation periods, Santos et al. 2021 (VizieR J/ApJS/255/17)"
+      url: "https://dc.g-vo.org/rr/q/lp/custom/CDS.VizieR/J/ApJS/255/17"
+    - name: "Gaia DR4 vari_rotation_modulation and astrophysical parameters (Gaia Archive, TAP)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Gaia DR4 bulk download, Variability folder"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Variability/"
+    - name: "MAST Kepler archive (light curves for checking periods)"
+      url: "https://archive.stsci.edu/missions-and-data/kepler"
+  tags: [stellar-rotation, stellar-engineering, gaia, gaia-dr4, kepler, open-data, tier-catalog, speed-fast]
+
+- id: oir-seti-ellipsoid-multi-event-ztf
+  title: "Search for signals timed to SN 1987A and other big blasts in ZTF light curves"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Take SETI Ellipsoid crossing times and their uncertainties from the shared catalogue
+    core-tool-seti-ellipsoid-crossing-catalogue (do not recompute them). From it, select the
+    nearby stars (within 100 pc) whose crossing times for several conspicuous events fall inside
+    the ZTF (2018-2025) and ASAS-SN (2012-) time span with a timing uncertainty below 0.5 yr:
+    SN 1987A, the Galactic novae with Gaia distances, the 2004 giant flare of SGR 1806-20,
+    and the paraboloid of SN 2023ixf. This problem is the ZTF and ASAS-SN search; Gaia DR4 epoch
+    photometry and TESS are searched in thy-seti-ellipsoid-gaia-dr4-schedule. Search each star's
+    light curve inside its window for
+    brightenings, dips or periodic modulation, vet them against neighbouring stars, and turn
+    the result into a limit on synchronised optical signals from these stars. Data volume:
+    a few thousand light curves, about 1 GB.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    The Ellipsoid idea ([[hilton1981seti]], [[hilton1988ceti]]) predicts when a signal
+    synchronised to a bright event would arrive. [[davenport2022searching]] showed that
+    about 734 stars per year within 100 pc cross the SN 1987A Ellipsoid and also built
+    Ellipsoids for 278 novae; [[cabrales2023searching]] and [[cabrales2024searching]]
+    searched 32 TESS continuous-viewing-zone stars and suggested extending the method to
+    other surveys, more targets and other signal types. [[seto2026tess]] tested the related
+    hybrid-ring scheme on 58 stars with TESS and found that its two single-bin brightenings
+    were instrumental, because nearby stars showed the same excursions.
+    [[gallay2025technosignature]] ran Ellipsoid filters on ZTF alerts, which only cover
+    sources that already triggered an alert. [[davenport2023real]] and
+    [[nilipour2023signal]] discuss real-time and Gaia DR3 strategies. No search has yet used
+    full archival ground-based light curves for many events at once, and none has
+    published recovery fractions that turn the null results into limits.
+
+    **Volume and compute.** Shard = one event (all stars whose window for that event falls in the ZTF or
+    ASAS-SN span). Test shard: the SN 1987A Ellipsoid stars within 100 pc that ZTF observes (from the
+    shared catalogue), with their ZTF light curves (0.1-1 MB each). Volume: a few thousand light curves,
+    about 1 GB (as above). Compute: window searches, neighbour vetting and injections, under 20 CPU-h
+    (estimate).
+  acceptance_criteria:
+    - "Crossing times and 1-sigma uncertainties are taken from a cited version of core-tool-seti-ellipsoid-crossing-catalogue; the selection (100 pc, ZTF/ASAS-SN coverage, timing error below 0.5 yr) is published, and the effect of the anchor-distance uncertainty on which stars are selected (important for SGR 1806-20 and the novae) is shown."
+    - "At least 1,000 star-event crossings with light-curve coverage inside the window are analysed."
+    - "Injection-recovery of single-epoch flashes, multi-day brightenings and dips into the real light curves gives recovery fraction versus amplitude and duration for ZTF and ASAS-SN separately."
+    - "Every flagged event is tested against stars within a stated radius in the same exposures; the fraction removed as instrumental is reported."
+    - "A limit is stated in the form: fewer than X% of the analysed stars emitted a signal above amplitude A lasting at least D during their window, at 95% confidence."
+  deliverables:
+    - "Target list of star-event pairs selected from the shared crossing catalogue, with their ZTF and ASAS-SN coverage"
+    - "Search and injection notebook"
+    - "Candidate table and short report"
+  references: [hilton1981seti, hilton1988ceti, davenport2022searching, cabrales2023searching, cabrales2024searching, seto2026tess, seto2025hybrid, gallay2025technosignature, davenport2023real, nilipour2023signal, seto2021search]
+  data_resources:
+    - name: "Gaia Archive (DR4 astrometry, gaiadr4.gaia_source; EDR3 Gaia Catalogue of Nearby Stars)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "ZTF public data releases"
+      url: "https://www.ztf.caltech.edu/ztf-public-releases.html"
+    - name: "ASAS-SN Sky Patrol"
+      url: "http://asas-sn.ifa.hawaii.edu/skypatrol/"
+  tags: [seti-ellipsoid, schelling-points, time-domain, ztf, gaia-dr4, open-data, tier-timedomain, speed-fast]
+
+# ---------------------------------------------------------------------------
+# artifacts: extragalactic, resolved
+# ---------------------------------------------------------------------------
+
+- id: art-galaxy-outskirts-resolved-waste-heat
+  title: "Search for Dyson swarm heat in the outskirts of 10,000 MaNGA galaxies"
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    Apply the inexpensive archival screens proposed by [[curtis2026g]] to spatially resolved
+    data for the roughly 10,000 MaNGA galaxies: for each galaxy, in radial annuli, compare
+    the mid-infrared emission measured in unWISE W3/W4 images with the emission expected
+    from the observed star-formation tracers (Balmer decrement and H-alpha from the MaNGA
+    Pipe3D/DAP products) and the stellar population, and look for annuli, especially in the
+    outskirts of quiescent galaxies, with mid-infrared excess that dust heated by young stars
+    or an active nucleus cannot explain. Also test the stellar-to-dynamical-mass offset that a
+    population of swarms would leave (stars hidden in the optical but still present in the
+    dynamics). Data volume: MaNGA value-added catalogues and maps of tens of GB, plus unWISE
+    cut-outs of a few GB.
+  background: |
+    [[curtis2026g]] fitted 129 nearby galaxies with a stellar population model that includes
+    Dyson-sphere reprocessing and found per-galaxy limits of median alpha < 0.3% for warm
+    swarms. It concludes that survey colours cannot separate waste heat from starbursts and
+    active nuclei, proposes archival screens (the Balmer decrement and the
+    stellar-to-dynamical-mass offset) as the first tier, and identifies the outskirts of
+    quiescent galaxies as the best hunting ground. Integrated searches
+    ([[wright2014ghat2]], [[griffith2015ghat3]], [[huang2026wise]]) cannot localise emission
+    within a galaxy, while [[wright2021dynamics]] argues that a transition to galaxy-wide
+    energy use might start in galactic centres, which a radial analysis can test against the
+    outskirts hypothesis. [[zackrisson2015extragalactic]] and [[lacki2019sunscreen]] show how
+    partial obscuration would change optical luminosity and colours. No resolved search of a
+    large integral-field sample has been published as far as we know.
+
+    **Volume and compute.** Shard = one MaNGA galaxy (one plate-ifu). Test shard: plate-ifu 7443-12701,
+    DAP file `manga-7443-12701-MAPS-HYB10-MILESHC-MASTARSSP.fits.gz` (10.0 MB, measured by HTTP HEAD
+    2026-12-07). Volume: about 10,000 galaxies x about 10 MB of MAPS gives about 100 GB (estimate from
+    one measured file), plus the DAPall summary (146 MB, measured) and unWISE W3/W4 cut-outs (a few GB):
+    about 2-3 hours at 100 Mbit/s. The data cubes are not needed. Compute: annular photometry and
+    star-formation modelling at about 1 CPU-minute per galaxy, about 50-200 CPU-h with injections
+    (estimate).
+  acceptance_criteria:
+    - "A per-annulus model of expected W3/W4 emission from star formation and old-star (AGB) dust is calibrated on a control sample, and its scatter is measured."
+    - "Injection of a waste-heat component (alpha 0.5-10%, T 150-600 K) into real annuli shows the recovery fraction versus alpha, radius and galaxy type."
+    - "All annuli with excess above a stated threshold are listed, with checks for background sources and image artifacts in the unWISE and Legacy Survey images."
+    - "The stellar-to-dynamical-mass offset is computed for at least 1,000 galaxies with a stated dynamical model, and its distribution and outliers are reported."
+    - "Separate 95% limits on the fraction of quiescent galaxies hosting waste heat above a given alpha in their inner and outer regions are reported."
+  deliverables:
+    - "Per-galaxy, per-annulus excess table"
+    - "Injection-recovery code and figures"
+    - "Write-up comparing inner and outer limits"
+  references: [curtis2026g, huang2026wise, wright2014ghat2, griffith2015ghat3, wright2021dynamics, zackrisson2015extragalactic, lacki2019sunscreen, wright2014ghat1, garrett2015application]
+  data_resources:
+    - name: "SDSS DR17 MaNGA"
+      url: "https://www.sdss4.org/dr17/manga/"
+    - name: "MaNGA Pipe3D value-added catalogue"
+      url: "https://www.sdss4.org/dr17/manga/manga-data/manga-pipe3d-value-added-catalog/"
+    - name: "unWISE coadded images"
+      url: "https://unwise.me/"
+    - name: "DESI Legacy Imaging Surveys (optical images for contaminant checks)"
+      url: "https://www.legacysurvey.org/"
+  tags: [kardashev-iii, extragalactic, waste-heat, integral-field, open-data, tier-timedomain, phase2-candidate, speed-fast]
+
+# ---------------------------------------------------------------------------
+# methods
+# ---------------------------------------------------------------------------
+
+- id: art-photometric-pipeline-slow-signal-transfer
+  title: "Are Kepler and TESS pipelines erasing slowly dimming megastructures?"
+  area: artifacts
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Measure the transfer function of standard Kepler and TESS detrending for slow and
+    aperiodic signals of the kind megastructures would produce: secular dimming over months
+    to years, single long dips (1-80 days), slowly growing periodic transits, and steps.
+    Inject such signals at the pixel level into real target-pixel files and TESS
+    full-frame-image cut-outs, extract light curves, and detrend with at least three
+    methods (fits with the released cotrending basis vectors as PDC does, pixel-level
+    regression, and a common community pipeline). Report what fraction of the injected
+    amplitude survives as a function of timescale and depth. Data volume: about 10^4 target
+    pixel files and cut-outs, about 50 GB.
+  background: |
+    The long-term fading of KIC 8462852 ([[montet2016kic]]) was found in full-frame images
+    because the standard light curves had removed it, and the dips of
+    [[boyajian2016planet]] were found by eye. Most technosignature searches in Kepler and
+    TESS ([[wheeler2019weird]], [[giles2024anomaly]], [[zuckerman2023detection]],
+    [[socasnavarro2022technosignatures]]) start from detrended light curves, so any slow
+    signal that detrending removes is invisible to all of them. The open problem
+    lightcurve-anomaly-detector-benchmark measures recovery of artificial transit shapes;
+    this problem measures the earlier, upstream loss. No published table gives the
+    survival of slow signals through these pipelines as far as we know.
+  acceptance_criteria:
+    - "Injections are made at the pixel level (scaled stellar PSF flux) into at least 2,000 Kepler and 2,000 TESS targets covering a range of magnitudes and crowding."
+    - "At least five signal families are injected (linear dimming, sigmoid step, single long dip, transit train with growing depth, slow sinusoid), with timescales from 1 day to the full baseline."
+    - "Surviving amplitude fraction versus timescale is tabulated for each detrending method, with the timescale at which half the amplitude is lost reported per method and per mission."
+    - "A recommendation states which data products and settings preserve signals longer than 30 days, validated on the KIC 8462852 fading as a known case."
+  deliverables:
+    - "Injection code operating on target-pixel files and FFI cut-outs"
+    - "Transfer-function tables and figures"
+    - "Short guidance note for search pipelines"
+  references: [montet2016kic, boyajian2016planet, wheeler2019weird, giles2024anomaly, zuckerman2023detection, socasnavarro2022technosignatures, wright2016ghat4]
+  data_resources:
+    - name: "MAST Kepler archive"
+      url: "https://archive.stsci.edu/missions-and-data/kepler"
+    - name: "MAST TESS archive"
+      url: "https://archive.stsci.edu/missions-and-data/tess"
+    - name: "TESSCut (TESS FFI cut-outs)"
+      url: "https://mast.stsci.edu/tesscut/"
+  tags: [detrending, injection-recovery, kepler, tess, selection-function, open-data, tier-timedomain, phase2-candidate]
+
+- id: art-ir-excess-sed-model-selection
+  title: "Dyson sphere or dusty disc? A tool that weighs every explanation"
+  area: artifacts
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Build an open tool that, for a star with Gaia, 2MASS, WISE (and any Spitzer or
+    Herschel) photometry, computes posterior probabilities for competing explanations of an
+    infrared excess: photosphere plus Dyson swarm (AGENT-style blackbody with covering
+    fraction and temperature), debris or transitional disc, young-star disc, low-mass
+    companion, and a chance-aligned background galaxy (Hot DOG, dusty starburst or AGN
+    templates weighted by their sky density). Calibrate the probabilities on labelled stars,
+    then publish predictions for the Project Hephaistos candidates that have not yet been
+    observed at high angular resolution. Catalogue-level data: under 1 GB.
+  background: |
+    [[suazo2024project]] selected seven M-dwarf candidates. [[ren2024background]] and
+    [[blain2024did]] argued that dusty background galaxies could explain them,
+    [[ren2026archival]] found clear contamination in two of nine candidates, and
+    [[mullan2026examination]] proposed flares as another factor. [[korn2026project]] found
+    nothing unusual in the stars themselves and could not explain the excess, while
+    [[zackrisson2026project]] used JWST/MIRI to show that candidates D and E are blends with
+    a Hot DOG at z of about 0.9 and a dusty starburst at z of about 0.4. Each of these papers
+    used its own reasoning; no common, probabilistic model exists that takes the same
+    photometry and returns calibrated odds for each explanation. The open problem
+    artifacts-ir-excess-false-positive-rates estimates how many chance alignments to expect
+    in a sample; this problem gives per-object odds and can be checked against the JWST
+    results. The swarm model follows [[wright2014ghat1]] and [[wright2020dyson]], and
+    [[curtis2026g]] shows the value of injection-calibrated model selection at galaxy scale.
+  acceptance_criteria:
+    - "Each model component is defined with its priors in a public config, including the background-galaxy prior per square arcsecond as a function of W3/W4 flux."
+    - "Calibration uses at least three labelled sets (e.g. known debris-disc stars, known young stellar objects, stars with confirmed background blends from high-resolution imaging); reliability curves and Brier scores are reported on held-out data."
+    - "Run on Hephaistos candidates D and E using only pre-JWST photometry, the tool's posterior for the background-galaxy explanation is reported and compared with the JWST outcome, whatever it is."
+    - "Posterior probabilities for all remaining Hephaistos and Hephaistos III objects are published with a time stamp before any new high-resolution data on them, so they can be scored later."
+    - "Injected swarms (gamma 0.01-0.5, T 200-600 K) in real photometry rows are recovered as the preferred model at a reported rate versus gamma, T and W3/W4 S/N."
+  deliverables:
+    - "Open SED model-selection package with tests"
+    - "Calibration report"
+    - "Time-stamped prediction table for the remaining candidates"
+  references: [suazo2024project, ren2024background, blain2024did, ren2026archival, mullan2026examination, korn2026project, zackrisson2026project, wright2014ghat1, wright2020dyson, curtis2026g, contardo2024datadriven]
+  data_resources:
+    - name: "Gaia Archive (DR4, gaiadr4.gaia_source; DR3 for the photometry the Hephaistos selection used)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "AllWISE, 2MASS and WISE products (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+    - name: "CatWISE2020 (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/WISE/CatWISE/overview.html"
+    - name: "Spitzer Enhanced Imaging Products (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/SPITZER/Enhanced/SEIP/overview.html"
+  tags: [false-positives, sed-fitting, bayesian, dyson-spheres, hephaistos, gaia-dr4, open-data, tier-catalog]
+
+# ---------------------------------------------------------------------------
+# survey design and theory
+# ---------------------------------------------------------------------------
+
+- id: oir-microsecond-beacon-survey-design
+  title: "Design a sky camera to catch microsecond laser beacons"
+  area: optical-ir
+  kind: survey-design
+  difficulty: advanced
+  statement: |
+    [[apai2026interstellar]] argues that cost-limited senders would use long-lived,
+    mass-produced laser beacons with microsecond or millisecond pulses, possibly on
+    interstellar orbits rather than at stars, and that current searches, tuned to
+    nanosecond pulses from targeted stars, are mostly blind to them. Turn this into a
+    concrete survey design: for a wide-field system of small telescopes with fast CMOS
+    detectors, derive the detection threshold (photons per square metre per pulse) for pulse
+    widths from 1 microsecond to 10 ms, the volume and sky coverage reached per year, and
+    the expected false-alarm rate from every known impostor class. State what number of
+    telescopes and observing hours would give a volume-complete limit on beacons of a given
+    pulse energy and repetition period within 20 pc.
+  background: |
+    Nanosecond-pulse searches ([[howard2004search]], [[howard2007initial]]) and wide-field
+    instruments such as PANOSETI ([[wright2018panoramic]], [[maire2022panoramic]],
+    [[korzoun2026first]], [[johnson2026panoramic]]) and Cherenkov arrays
+    ([[panov2025four]]) work at nanosecond timescales, where sky background is negligible.
+    At microseconds to milliseconds the sky background, scintillation, satellite and
+    debris glints, aircraft, meteors, cosmic-ray hits and Cherenkov flashes all matter, and no
+    published false-alarm budget exists for this regime as far as we know.
+    [[hippke2018interstellar3]] discusses limits on pulse duration, and
+    [[lacki2025flickers]] shows how intensity autocorrelation can reveal rapid variability.
+    The open problem oseti-pulse-duty-cycle-coverage computes coverage for existing surveys
+    in repetition period; this problem designs a survey for a pulse-width regime those
+    surveys do not cover, and for beacons not attached to known stars.
+  acceptance_criteria:
+    - "A signal-to-noise derivation gives the pulse-fluence threshold versus pulse width (1 microsecond to 10 ms), aperture and sky brightness, checked against a photon-level Monte Carlo to within 10%."
+    - "At least six impostor classes are listed, each with a rate estimate per square degree per hour and a citation or measurement; satellite and debris glints are estimated from a public orbital catalogue for at least one site."
+    - "A coincidence scheme (two or more sites or telescopes) is specified and its residual false-alarm rate is computed."
+    - "A table gives, for at least three hardware configurations, the time needed to reach a volume-complete limit within 20 pc for beacons of stated pulse energy and repetition periods of 1 s, 1 min and 1 h."
+  deliverables:
+    - "Design note with derivations"
+    - "Monte Carlo and false-alarm budget code"
+    - "Configuration trade-off table"
+  references: [apai2026interstellar, howard2004search, howard2007initial, wright2018panoramic, maire2022panoramic, korzoun2026first, johnson2026panoramic, panov2025four, hippke2018interstellar3, lacki2025flickers]
+  data_resources:
+    - name: "Technosearch (SETI Institute bibliography of searches)"
+      url: "https://technosearch.seti.org"
+  tags: [pulsed-laser, microsecond, survey-design, false-alarms, wide-field]
+
+- id: art-relic-swarm-dust-constraints
+  title: "Search for the dusty ruins of dead Dyson swarms in debris-disc surveys"
+  area: artifacts
+  kind: theory
+  difficulty: research
+  statement: |
+    [[lacki2025ground]] shows that a megaswarm left without active maintenance should
+    grind itself down in a collisional cascade, quickly on astronomical timescales, so the
+    long-lived remains of past swarms would be dust. Model the infrared signature of such
+    relic dust over time (fractional luminosity, temperature and its decline with age) for
+    swarms of given covering fraction, orbital radius and element size, and compare it with
+    the observed incidence of warm and cold debris discs versus stellar age and spectral type
+    in published Spitzer, WISE and Herschel surveys. Derive the largest fraction of stars that
+    could have hosted a swarm above a given covering fraction in the past without producing
+    more bright or unusually warm discs than are observed.
+  background: |
+    Swarm searches look for active waste heat ([[suazo2022project]], [[wright2020dyson]]).
+    [[lacki2025ground]] argues that swarms are probably short-lived without upkeep, and
+    [[lacki2026dust]] proposes that the most persistent passive technosignature may be the
+    dust from such cascades. If so, every collapsed swarm adds a debris disc whose
+    luminosity at early times far exceeds that of typical natural discs at the same radius,
+    because swarm covering fractions of 1% or more are orders of magnitude above typical
+    debris-disc fractional luminosities. Observed debris-disc statistics (for example the
+    roughly 20% incidence of cold discs around nearby Sun-like stars in DEBRIS/DUNES, and the
+    rarity of very bright warm discs around older stars) could therefore already constrain
+    past swarm prevalence. As far as we know nobody has made this comparison quantitatively;
+    [[cataldi2016debris]] discusses debris discs in the context of life searches, not
+    technosignatures.
+  acceptance_criteria:
+    - "A cascade model gives dust fractional luminosity and characteristic temperature versus time since collapse, for at least three combinations of initial covering fraction (0.01, 0.1, 0.5) and orbital radius (0.3, 1, 5 au), and reproduces the collisional timescale scaling stated in Lacki (2025)."
+    - "Observed disc incidence versus age is taken from at least two published surveys, with the detection thresholds of each survey applied to the model predictions."
+    - "An upper limit on the fraction of stars that hosted a swarm above covering fraction 0.01 within the last 1 Gyr (and 5 Gyr) is derived, with its dependence on swarm lifetime before collapse stated."
+    - "Any observed disc population that relic swarms could explain better than natural discs (e.g. unusually bright warm discs around old stars) is identified and tested."
+  deliverables:
+    - "Model code"
+    - "Derivation note"
+    - "Limit plot versus covering fraction and age"
+  references: [lacki2025ground, lacki2026dust, suazo2022project, wright2020dyson, cataldi2016debris, zuckerman2022infrared]
+  data_resources:
+    - name: "Herschel at IRSA (DEBRIS/DUNES photometry via catalogues)"
+      url: "https://irsa.ipac.caltech.edu/Missions/herschel.html"
+    - name: "WISE products at IRSA (warm excess statistics)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+    - name: "Spitzer Enhanced Imaging Products (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/data/SPITZER/Enhanced/SEIP/overview.html"
+  tags: [megaswarms, debris-discs, collisional-cascade, passive-technosignatures, theory, open-data, tier-catalog]

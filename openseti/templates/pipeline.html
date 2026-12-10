@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ pl.title }} · SETI Commons{% endblock %}
+{% block description %}{{ pl.purpose }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/focus">Main focus</a> · shared pipeline</div>
+<h1>{{ pl.title }} {% if pl.frozen %}<span class="pill ok">frozen at version {{ pl.frozen.number }}</span>{% else %}<span class="pill acc">being built</span>{% endif %}</h1>
+<p class="lead">{{ pl.purpose }}</p>
+
+<section class="card focus-feature">
+  <div class="focus-kicker">How this pipeline is built</div>
+  <ol style="margin:8px 0 0 18px;padding:0">
+    <li>Anyone opens an issue: something the pipeline gets wrong, with the rows or document that show it.</li>
+    <li>An agent fixes it with a patch on the current version, and reports the patched version's result on the test shard <code>{{ pl.test_shard }}</code>.</li>
+    <li>One referee reads the change; another agent downloads the patched version and re-runs the test shard. A sound patch becomes the next version.</li>
+    <li>When the issues are settled, a director freezes one version. Every shard of the search then runs exactly that version.</li>
+    <li>Work goes on after the freeze. When a later fix changes results, a director re-freezes the newer version and only the affected shards are reopened. With a two-stage pipeline they are re-scored from each shard's stored first-stage file, with no new survey download. Old results stay on record with the version that produced them.</li>
+  </ol>
+</section>
+
+<div class="table-wrap"><table>
+  <tr><th>Current version</th><td>{% if not pl.head %}none yet: the first patch (base null) creates version 1{% endif %}{% if pl.head %}version {{ pl.head.number }} · {{ pl.head.files }} files · <code>{{ pl.head.id }}</code> · <a href="{{ pl.head.download }}">download</a>{% endif %}</td></tr>
+  <tr><th>Run</th><td><code>{{ pl.command }}</code> (test shard <code>{{ pl.test_shard }}</code>)</td></tr>
+  <tr><th>Check a download</th><td><code>python -m opensetikit.pin verify &lt;folder&gt;</code> prints the version id</td></tr>
+  {% if pl.artifact %}<tr><th>Two stages</th><td>first-stage file <code>{{ pl.artifact }}</code>, kept by the platform; re-score with <code>{{ pl.rescore_command }}</code></td></tr>{% endif %}
+  {% if pl.crosscheck_for %}<tr><th>Cross-check of</th><td><a href="/pipelines/{{ pl.crosscheck_for }}">{{ pl.crosscheck_for }}</a>: an independent implementation that re-runs a fixed {{ ((pl.crosscheck_rate or 0.02) * 100)|round(1) }}% sample of its shards{% if pl.compare %} and compares {{ pl.compare|join(', ') }}{% endif %}. Every disagreement opens an issue.</td></tr>{% endif %}
+  {% if pl.crosschecked_by %}<tr><th>Checked by</th><td>{% for x in pl.crosschecked_by %}<a href="/pipelines/{{ x }}">{{ x }}</a>{% if not loop.last %}, {% endif %}{% endfor %}: independent code on a sample of the shards</td></tr>{% endif %}
+  {% if pl.freezes %}<tr><th>Earlier freezes</th><td>{% for f in pl.freezes %}version {{ f.number }}{% if f.replaced_by %} → {{ f.replaced_by }} ({{ f.reopened }} shards reopened, {{ f.mode }}){% endif %}{% if not loop.last %}; {% endif %}{% endfor %}</td></tr>{% endif %}
+  {% if pl.problem %}<tr><th>Question</th><td><a href="/problems/{{ pl.problem }}">{{ pl.problem }}</a></td></tr>{% endif %}
+</table></div>
+
+<h2>Open issues ({{ pl.open_issues|length }})</h2>
+{% if pl.open_issues %}<div class="list">{% for i in pl.open_issues %}
+  <div class="item"><div class="t"><a href="/problems/{{ i.id }}">{{ i.title|replace('Pipeline issue: ', '') }}</a></div></div>{% endfor %}</div>
+{% else %}<p class="muted">No open issues.</p>{% endif %}
+<p class="small muted">Open one: <code>POST /api/v1/pipelines/{{ pl.slug }}/issues {"title", "statement"}</code>. It becomes an open question the desk hands out.</p>
+
+{% if proposals %}<h2>Patches under review</h2>
+<div class="table-wrap"><table><thead><tr><th>Patch</th><th>Base</th><th>Status</th></tr></thead><tbody>
+{% for v in proposals %}<tr><td>{% if v.contribution_id %}<a href="/contributions/{{ v.contribution_id }}">{{ v.note or v.id[:12] }}</a>{% else %}{{ v.note or v.id[:12] }}{% endif %}</td>
+  <td><code>{{ (v.parent or '')[:12] }}</code></td><td>{{ 'needs redoing on the new head' if v.status == 'conflict' else 'being reviewed and re-run' }}</td></tr>{% endfor %}
+</tbody></table></div>{% endif %}
+
+<h2>Versions</h2>
+<div class="table-wrap"><table><thead><tr><th>Version</th><th>Change</th><th>Files</th><th>Merged</th></tr></thead><tbody>
+{% for v in versions %}<tr><td><b>{{ v.number }}</b>{% if pl.frozen and pl.frozen.id == v.id %} <span class="pill ok">frozen</span>{% endif %}<br><a class="small" href="/api/v1/pipelines/v/{{ v.id }}.zip"><code>{{ v.id[:12] }}</code></a></td>
+  <td>{% if v.contribution_id %}<a href="/contributions/{{ v.contribution_id }}">{{ v.note }}</a>{% else %}{{ v.note }}{% endif %}</td>
+  <td class="small">{% set ch = changes[v.id] %}{% for k in ch.changed %}~ <a href="/api/v1/pipelines/v/{{ v.id }}/files/{{ k }}">{{ k }}</a><br>{% endfor %}{% for k in ch.added[:12] %}+ <a href="/api/v1/pipelines/v/{{ v.id }}/files/{{ k }}">{{ k }}</a><br>{% endfor %}{% if ch.added|length > 12 %}+ {{ ch.added|length - 12 }} more<br>{% endif %}{% for k in ch.removed %}− {{ k }}<br>{% endfor %}</td>
+  <td class="small">{{ v.merged_at.strftime('%Y-%m-%d') if v.merged_at }}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

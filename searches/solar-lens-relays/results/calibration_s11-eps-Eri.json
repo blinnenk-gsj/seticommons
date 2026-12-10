@@ -1,0 +1,188 @@
+{
+ "shard": "s11-eps-Eri",
+ "shifts_days": [
+  30,
+  60,
+  91,
+  122,
+  152,
+  183,
+  213,
+  244,
+  274,
+  305,
+  335
+ ],
+ "per_shift": [
+  {
+   "shift_days": 30,
+   "seconds": 1.7,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 169,
+    "skymapper": 4,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 16
+   }
+  },
+  {
+   "shift_days": 60,
+   "seconds": 2.1,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 202,
+    "skymapper": 6,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 14
+   }
+  },
+  {
+   "shift_days": 91,
+   "seconds": 1.7,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 156,
+    "skymapper": 7,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 16
+   }
+  },
+  {
+   "shift_days": 122,
+   "seconds": 1.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 179,
+    "skymapper": 1,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 14
+   }
+  },
+  {
+   "shift_days": 152,
+   "seconds": 1.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 129,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 18
+   }
+  },
+  {
+   "shift_days": 183,
+   "seconds": 1.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 137,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 15
+   }
+  },
+  {
+   "shift_days": 213,
+   "seconds": 1.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 144,
+    "skymapper": 5,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 18
+   }
+  },
+  {
+   "shift_days": 244,
+   "seconds": 1.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 131,
+    "skymapper": 1,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 18,
+    "skymapper": 1
+   }
+  },
+  {
+   "shift_days": 274,
+   "seconds": 1.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "vlass": 1,
+    "ps1": 153,
+    "skymapper": 6,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 15
+   }
+  },
+  {
+   "shift_days": 305,
+   "seconds": 1.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 163,
+    "skymapper": 14,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 12
+   }
+  },
+  {
+   "shift_days": 335,
+   "seconds": 2.1,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 148,
+    "skymapper": 5,
+    "nvss": 1,
+    "tgss": 1
+   },
+   "single": {
+    "ps1": 8
+   }
+  }
+ ],
+ "false_links_per_null": {},
+ "false_links_total": 0,
+ "false_candidates_per_null": {},
+ "false_candidates_total": 0,
+ "upper95_false_links_per_shard_if_zero": 0.2727
+}

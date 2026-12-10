@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+data/
+*.db
+*.db-wal
+*.db-shm
+.env
+signing_key.b64
+.pytest_cache/
+.openalex_key
+.ads_token

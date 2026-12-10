@@ -1,0 +1,1142 @@
+# Radio SETI surveys placed in the 8-D cosmic haystack of Wright, Kanodia & Lubar 2018
+# (AJ 156, 260; arXiv:1809.07252; 2018AJ....156..260W). Read by openseti/haystack.py.
+#
+# Each entry:
+#   params            survey parameters in the schema of openseti.haystack.SURVEY_FIELDS (SI units, Jy, deg^2)
+#   ref.survey        bibcode (or arXiv id / DOI when no bibcode is known) of the survey paper
+#   ref.parameters    where the parameter values come from (Wright 2018 Table 1, or the survey paper itself)
+#   arxiv, doi        identifiers of the survey paper, for matching to the literature map
+#   paper_id          id in the SETI Commons search ledger (GET /api/v1/ledger), null if the ledger has no match
+#   in_wright2018_table   true for the 14 rows of Wright 2018 Table 1
+#   include_in_total  true if the dataset is independent of the other included ones, so summing is fair
+#   stated_fraction   haystack fraction printed by the source (Wright 2018 Table 1, or the survey paper)
+#   derived           field -> how a value was derived (anything not listed is stated in the source)
+#   notes             caveats
+#
+# Sensitivity convention. Wright 2018 Table 1 multiplies the "sensitivity in Jy" by the channel width to get
+# phi_min. For rows taken from Enriquez et al. 2017 Table 3 (Breakthrough Listen, ATA, Siemion 2013, Phoenix),
+# that number already assumes a 1 Hz-wide signal (Enriquez 2017 Table 3 note), so the product is not the
+# physical minimum flux unless the channel is 1 Hz. The Table 1 rows below keep the paper's values unchanged so
+# the paper can be reproduced. Later entries use the minimum detectable flux the survey paper states
+# (phi_min_w_m2, or eirp_min_w at a stated distance), which is the physical quantity the model needs.
+# See docs/research/haystack-notes.md.
+#
+# time_on_target_s. Wright 2018 uses one scan (300 s) for Enriquez 2017 although most targets had three ON
+# scans. Later entries follow that: the time over which the stated sensitivity is reached.
+
+meta:
+  source: "Wright, Kanodia & Lubar 2018, AJ 156, 260"
+  source_ref: "2018AJ....156..260W"
+  source_arxiv: "1809.07252"
+  source_doi: "10.3847/1538-3881/aae099"
+  source_paper_id: wright2018much
+  boundaries:
+    eirp_min_w: 1.0e13
+    d_max_kpc: 10
+    sky_sr: 12.566370614359172
+    nu_min_hz: 1.0e7
+    nu_max_hz: 1.15e11
+    bw_t_max_hz: 2.0e7
+    repetition_max_yr: 1
+    polarisation: [0, 1]
+  stated_total_volume: 6.4e116        # m^5 Hz^2 s / W
+  stated_combined_fraction: 6.0e-18   # sum of Table 1 (published version)
+  checked_against: "https://doi.org/10.5281/zenodo.1409818 (shbhuk/SETI_haystack v1.0; repository states no licence)"
+  compiled: 2026-12-07
+
+surveys:
+
+# ------------------------------------------------------------------ Wright 2018 Table 1 (14 rows)
+
+- id: w18-enriquez2017-gbt-l
+  name: "Breakthrough Listen, GBT L band, 692 nearby stars"
+  instrument: "GBT 100 m"
+  year: 2017
+  in_wright2018_table: true
+  include_in_total: false
+  params: {time_on_target_s: 300, channel_width_hz: 2.7, s_min_jy: 17, nu_min_hz: 1.1e9, nu_max_hz: 1.9e9,
+           sky_coverage_deg2: 10.6, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 8
+  stated_fraction: 3.8e-19
+  ref: {survey: "2017ApJ...849..104E", parameters: "2018AJ....156..260W"}
+  arxiv: "1709.03491"
+  doi: "10.3847/1538-4357/aa8d1b"
+  paper_id: enriquez2017breakthrough
+  overlaps: [price2020-gbt-l]
+  notes: >-
+    17 Jy is Enriquez's sensitivity for a 1 Hz-wide signal (S/N 25, SEFD 10 Jy, 300 s), i.e. phi_min of about
+    1.7e-25 W/m^2; Table 1 uses 17 Jy x 2.7 Hz = 4.6e-25 W/m^2. Left out of the running total because Price et
+    al. 2020 report the same Breakthrough Listen GBT L-band programme (observations from 2016 January) for a
+    larger sample; that the 692 stars are a subset is likely but not confirmed in Price 2020's abstract.
+
+- id: w18-gray2017-vla
+  name: "VLA, M31 and M33 fields"
+  instrument: "VLA"
+  year: 2017
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 1200, channel_width_hz: 122, s_min_jy: 0.24, nu_min_hz: 1.399e9, nu_max_hz: 1.401e9,
+           sky_coverage_deg2: 2.25, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 36
+  stated_fraction: 1.5e-20
+  ref: {survey: "2017AJ....153..110G", parameters: "2018AJ....156..260W"}
+  arxiv: "1702.03301"
+  doi: "10.3847/1538-3881/153/3/110"
+  paper_id: gray2017vla
+  notes: "Wright 2018 Table 1 note: 1 deg^2 searched, approximated as a 1.22 lambda/D disk per field."
+
+- id: w18-harp2016-ata-hz
+  name: "ATA, habitable-zone exoplanets"
+  instrument: "ATA"
+  year: 2016
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 93, channel_width_hz: 0.7, s_min_jy: 378, nu_min_hz: 1.0e9, nu_max_hz: 9.0e9,
+           sky_coverage_deg2: 0.26, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 4.24
+  stated_fraction: 2.5e-21
+  ref: {survey: "2016AJ....152..181H", parameters: "2018AJ....156..260W"}
+  arxiv: "1607.04207"
+  doi: "10.3847/0004-6256/152/6/181"
+  paper_id: harp2016seti
+
+- id: w18-harp2016-ata-exoplanets
+  name: "ATA, exoplanet hosts outside the habitable zone"
+  instrument: "ATA"
+  year: 2016
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 93, channel_width_hz: 0.7, s_min_jy: 378, nu_min_hz: 4.0e9, nu_max_hz: 6.0e9,
+           sky_coverage_deg2: 7.7, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 4.24
+  stated_fraction: 1.9e-20
+  ref: {survey: "2016AJ....152..181H", parameters: "2018AJ....156..260W"}
+  arxiv: "1607.04207"
+  doi: "10.3847/0004-6256/152/6/181"
+  paper_id: harp2016seti
+
+- id: w18-harp2016-ata-habcat
+  name: "ATA, HabCat stars"
+  instrument: "ATA"
+  year: 2016
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 93, channel_width_hz: 0.7, s_min_jy: 378, nu_min_hz: 4.832e9, nu_max_hz: 5.168e9,
+           sky_coverage_deg2: 11, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 4.24
+  stated_fraction: 4.6e-21
+  ref: {survey: "2016AJ....152..181H", parameters: "2018AJ....156..260W"}
+  arxiv: "1607.04207"
+  doi: "10.3847/0004-6256/152/6/181"
+  paper_id: harp2016seti
+
+- id: w18-harp2016-ata-tycho
+  name: "ATA, Tycho stars"
+  instrument: "ATA"
+  year: 2016
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 93, channel_width_hz: 0.7, s_min_jy: 378, nu_min_hz: 4.866e9, nu_max_hz: 5.134e9,
+           sky_coverage_deg2: 29, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 4.24
+  stated_fraction: 9.6e-21
+  ref: {survey: "2016AJ....152..181H", parameters: "2018AJ....156..260W"}
+  arxiv: "1607.04207"
+  doi: "10.3847/0004-6256/152/6/181"
+  paper_id: harp2016seti
+
+- id: w18-siemion2013-gbt-kepler
+  name: "GBT, Kepler field targets"
+  instrument: "GBT 100 m"
+  year: 2013
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 1, s_min_jy: 10, nu_min_hz: 1.1e9, nu_max_hz: 1.9e9,
+           sky_coverage_deg2: 1.3, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 8
+  stated_fraction: 1.3e-19
+  ref: {survey: "2013ApJ...767...94S", parameters: "2018AJ....156..260W"}
+  arxiv: "1302.0845"
+  doi: "10.1088/0004-637X/767/1/94"
+  paper_id: siemion2013seti
+
+- id: w18-phoenix-arecibo-low
+  name: "Project Phoenix, Arecibo, 1.2-1.75 GHz"
+  instrument: "Arecibo 305 m"
+  year: 2002
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 276, channel_width_hz: 1, s_min_jy: 16, nu_min_hz: 1.2e9, nu_max_hz: 1.75e9,
+           sky_coverage_deg2: 0.58, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 3
+  stated_fraction: 2.3e-20
+  ref: {survey: "2002ASPC..278..525B", parameters: "2018AJ....156..260W"}
+  arxiv: null
+  doi: null
+  paper_id: backus2002project
+
+- id: w18-phoenix-arecibo-high
+  name: "Project Phoenix, Arecibo, 1.75-3 GHz"
+  instrument: "Arecibo 305 m"
+  year: 2002
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 195, channel_width_hz: 1, s_min_jy: 16, nu_min_hz: 1.75e9, nu_max_hz: 3.0e9,
+           sky_coverage_deg2: 0.33, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 2
+  stated_fraction: 2.1e-20
+  ref: {survey: "2002ASPC..278..525B", parameters: "2018AJ....156..260W"}
+  arxiv: null
+  doi: null
+  paper_id: backus2002project
+
+- id: w18-phoenix-parkes-low
+  name: "Project Phoenix, Parkes, 1.2-1.75 GHz"
+  instrument: "Parkes 64 m"
+  year: 1998
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 276, channel_width_hz: 1, s_min_jy: 100, nu_min_hz: 1.2e9, nu_max_hz: 1.75e9,
+           sky_coverage_deg2: 7.85, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 13
+  stated_fraction: 5.0e-20
+  ref: {survey: "1998AcAau..42..651B", parameters: "2018AJ....156..260W"}
+  arxiv: null
+  doi: "10.1016/s0094-5765(98)00020-4"
+  paper_id: backus1998phoenix
+  also_paper_ids: [backus1995project, tarter1996project, backus1997studies]
+  notes: "Wright 2018 cites Backus 1995, Tarter 1996, Backus et al. 1997 and Backus 1998 for the Parkes deployment."
+
+- id: w18-phoenix-parkes-high
+  name: "Project Phoenix, Parkes, 1.75-3 GHz"
+  instrument: "Parkes 64 m"
+  year: 1998
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 138, channel_width_hz: 1, s_min_jy: 100, nu_min_hz: 1.75e9, nu_max_hz: 3.0e9,
+           sky_coverage_deg2: 1.46, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 8
+  stated_fraction: 1.0e-20
+  ref: {survey: "1998AcAau..42..651B", parameters: "2018AJ....156..260W"}
+  arxiv: null
+  doi: "10.1016/s0094-5765(98)00020-4"
+  paper_id: backus1998phoenix
+  also_paper_ids: [backus1995project, tarter1996project, backus1997studies]
+
+- id: w18-phoenix-nrao140ft
+  name: "Project Phoenix, NRAO 140 ft, 1.2-3 GHz"
+  instrument: "NRAO 140 ft (43 m)"
+  year: 2000
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 552, channel_width_hz: 1, s_min_jy: 100, nu_min_hz: 1.2e9, nu_max_hz: 3.0e9,
+           sky_coverage_deg2: 8.3, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 14
+  stated_fraction: 3.4e-19
+  ref: {survey: "Cullers 2000, ASP Conf. Ser. 213 (Bioastronomy 99)", parameters: "2018AJ....156..260W"}
+  arxiv: null
+  doi: null
+  paper_id: null
+
+- id: w18-tingay2016-mwa-gc
+  name: "MWA, Galactic Centre field"
+  instrument: "MWA"
+  year: 2016
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 6900, channel_width_hz: 1.0e4, s_min_jy: 4.9, nu_min_hz: 1.04e8, nu_max_hz: 1.35e8,
+           sky_coverage_deg2: 400, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 1800
+  stated_fraction: 0.72e-18
+  printed_sky_coverage_deg2: 625
+  ref: {survey: "2016ApJ...827L..22T", parameters: "2018AJ....156..260W"}
+  arxiv: "1607.08818"
+  doi: "10.3847/2041-8205/827/2/L22"
+  paper_id: tingay2016opportunistic
+  derived:
+    sky_coverage_deg2: >-
+      Table 1 prints 625 deg^2 here and 400 deg^2 for Tingay 2018; the survey papers state about 400 deg^2
+      (Tingay 2016) and 625 deg^2 (Tingay 2018), and the printed fractions are reproduced only with the
+      survey papers' values, so the printed sky column is swapped between the two MWA rows.
+  notes: >-
+    s_min is 7 x the 1-sigma limit (Table 1 note). Tingay 2016's abstract gives 103-133 MHz; Table 1 uses
+    104-135 MHz, which is what reproduces the printed fraction, so it is kept.
+
+- id: w18-tingay2018-mwa-anticentre
+  name: "MWA, Galactic anticentre (Orion) field"
+  instrument: "MWA"
+  year: 2018
+  in_wright2018_table: true
+  include_in_total: true
+  params: {time_on_target_s: 10800, channel_width_hz: 1.0e4, s_min_jy: 2, nu_min_hz: 9.92e7, nu_max_hz: 1.30e8,
+           sky_coverage_deg2: 625, polarisation_fraction: 1.0}
+  beamwidth_arcmin: 1800
+  stated_fraction: 4.28e-18
+  printed_sky_coverage_deg2: 400
+  ref: {survey: "2018ApJ...856...31T", parameters: "2018AJ....156..260W"}
+  arxiv: "1803.00524"
+  doi: "10.3847/1538-4357/aab363"
+  paper_id: tingay2018search
+  derived:
+    sky_coverage_deg2: "See w18-tingay2016-mwa-gc: Table 1's sky column is swapped; Tingay 2018 states a 625 deg^2 field."
+  notes: "Tingay 2018's abstract gives 99-122 MHz; Table 1 uses 99.2-130 MHz, kept to reproduce the printed fraction."
+
+# ------------------------------------------------------------------ later surveys (parameters from the survey papers)
+
+- id: margot2018-gbt-l
+  name: "UCLA SETI, GBT L band, 14 Kepler-field planetary systems"
+  instrument: "GBT 100 m"
+  year: 2018
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.98, phi_min_w_m2: 1.0e-25, nu_min_hz: 1.15e9,
+           nu_max_hz: 1.73e9, sky_coverage_deg2: 0.21, polarisation_fraction: 1.0, max_drift_rate_hz_s: 8.88}
+  ref: {survey: "2018AJ....155..209M", parameters: "2018AJ....155..209M"}
+  arxiv: "1802.01081"
+  doi: "10.3847/1538-3881/aabb03"
+  paper_id: margot2018search
+  notes: >-
+    The paper's "S_det = 10 Jy" is an integrated flux in units of 1e-26 W/m^2 (S/N 10, SEFD 10 Jy, 150 s scans,
+    2.98 Hz channels); later UCLA papers write it as 1e-25 W/m^2. Usable band about 300 MHz after RFI excision.
+
+- id: margot2021-gbt-l
+  name: "UCLA SETI, GBT L band, 31 Sun-like stars"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.98, phi_min_w_m2: 1.0e-25, nu_min_hz: 1.15e9,
+           nu_max_hz: 1.73e9, sky_coverage_deg2: 0.465, polarisation_fraction: 1.0, max_drift_rate_hz_s: 8.86}
+  ref: {survey: "2021AJ....161...55M", parameters: "2021AJ....161...55M"}
+  arxiv: "2011.05265"
+  doi: "10.3847/1538-3881/abcc77"
+  paper_id: margot2021search
+  notes: "A notch filter removes 1.200-1.341 GHz; useful bandwidth 309 MHz."
+
+- id: margot2023-gbt-l
+  name: "UCLA SETI, GBT L band, 62 TESS pointings (11,680 stars in beams)"
+  instrument: "GBT 100 m"
+  year: 2023
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.98, phi_min_w_m2: 1.13e-25, nu_min_hz: 1.15e9,
+           nu_max_hz: 1.73e9, n_targets: 62, beam_diameter_arcmin: 8.4, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 8.86}
+  ref: {survey: "2023AJ....166..206M", parameters: "2023AJ....166..206M"}
+  arxiv: "2308.02712"
+  doi: "10.3847/1538-3881/acfda4"
+  paper_id: margot2023search
+  notes: "phi_min includes the quantisation efficiency 0.8825 (paper Table 4)."
+
+- id: price2020-gbt-l
+  name: "Breakthrough Listen, GBT L band, nearby stars"
+  instrument: "GBT 100 m"
+  year: 2020
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 2.1e12, eirp_distance_pc: 50,
+           nu_min_hz: 1.1e9, nu_max_hz: 1.9e9, n_targets: 882, dish_diameter_m: 100, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 4}
+  stated_fraction: 1.23e-18
+  ref: {survey: "2020AJ....159...86P", parameters: "2020AJ....159...86P"}
+  arxiv: "1906.07750"
+  doi: "10.3847/1538-3881/ab65f1"
+  paper_id: price2020breakthrough
+  overlaps: [w18-enriquez2017-gbt-l]
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre (Wright 2018 rule); the paper states 22.1 deg^2 for all three receivers together."
+  notes: >-
+    The paper's own fraction (1.23e-18) used Wright's convention, phi = (sensitivity for a 1 Hz signal) x 2.79 Hz;
+    this entry uses the stated EIRP limit (phi_min 7.0e-26 W/m^2, about 2.7x lower), so the meter gives about
+    2.6x the paper's fraction.
+    A 1.20-1.34 GHz notch is not removed from the band.
+
+- id: price2020-gbt-s
+  name: "Breakthrough Listen, GBT S band, nearby stars"
+  instrument: "GBT 100 m"
+  year: 2020
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 2.1e12, eirp_distance_pc: 50,
+           nu_min_hz: 1.8e9, nu_max_hz: 2.8e9, n_targets: 1005, dish_diameter_m: 100, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 4}
+  stated_fraction: 7.44e-19
+  ref: {survey: "2020AJ....159...86P", parameters: "2020AJ....159...86P"}
+  arxiv: "1906.07750"
+  doi: "10.3847/1538-3881/ab65f1"
+  paper_id: price2020breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: "Same convention note as price2020-gbt-l. A 2.30-2.36 GHz notch is not removed."
+
+- id: price2020-parkes-10cm
+  name: "Breakthrough Listen, Parkes 10-cm receiver, nearby stars"
+  instrument: "Parkes 64 m"
+  year: 2020
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 9.1e12, eirp_distance_pc: 50,
+           nu_min_hz: 2.6e9, nu_max_hz: 3.45e9, n_targets: 189, dish_diameter_m: 64, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 4}
+  stated_fraction: 3.37e-19
+  ref: {survey: "2020AJ....159...86P", parameters: "2020AJ....159...86P"}
+  arxiv: "1906.07750"
+  doi: "10.3847/1538-3881/ab65f1"
+  paper_id: price2020breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: >-
+    The stated fraction (3.37e-19) cannot be reproduced from the paper's Parkes parameters (Wright's convention
+    gives about 5e-20); the Parkes channel width is assumed equal to the GBT product (2.79 Hz).
+
+- id: sheikh2020-gbt-c
+  name: "Breakthrough Listen, GBT C band, restricted Earth Transit Zone stars"
+  instrument: "GBT 100 m"
+  year: 2020
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 288, channel_width_hz: 2.7, phi_min_w_m2: 7.14e-26, nu_min_hz: 3.95e9,
+           nu_max_hz: 8.0e9, n_targets: 20, dish_diameter_m: 100, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 20}
+  ref: {survey: "2020AJ....160...29S", parameters: "2020AJ....160...29S"}
+  arxiv: "2002.06162"
+  doi: "10.3847/1538-3881/ab9361"
+  paper_id: sheikh2020breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: "The conclusions quote 1.01e-25 W/m^2 instead of the 7.14e-26 W/m^2 of Sec. 3; the latter is used."
+
+- id: traas2021-gbt-l
+  name: "Breakthrough Listen, GBT L band, TESS targets of interest"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.7, phi_min_w_m2: 5.304e-26, nu_min_hz: 1.1e9,
+           nu_max_hz: 1.9e9, n_targets: 28, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "arXiv:2101.11137", parameters: "arXiv:2101.11137"}
+  arxiv: "2101.11137"
+  doi: "10.3847/1538-3881/abf649"
+  paper_id: traas2021breakthrough
+  derived:
+    phi_min_w_m2: >-
+      Table 1 lists "10-sigma minimum flux density" 5.304 Jy; it equals 10 x SEFD x sqrt(2.79/(2 x 300)), i.e.
+      an integrated flux in units of 1e-26 W/m^2, and is entered as such.
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: "Polarisation not stated; Breakthrough Listen searches Stokes I (default 1)."
+
+- id: traas2021-gbt-s
+  name: "Breakthrough Listen, GBT S band, TESS targets of interest"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.7, phi_min_w_m2: 5.032e-26, nu_min_hz: 1.8e9,
+           nu_max_hz: 2.8e9, n_targets: 28, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "arXiv:2101.11137", parameters: "arXiv:2101.11137"}
+  arxiv: "2101.11137"
+  doi: "10.3847/1538-3881/abf649"
+  paper_id: traas2021breakthrough
+  derived:
+    phi_min_w_m2: "Table 1 value 5.032 read as 1e-26 W/m^2 (see traas2021-gbt-l)."
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+
+- id: traas2021-gbt-c
+  name: "Breakthrough Listen, GBT C band, TESS targets of interest"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.7, phi_min_w_m2: 7.310e-26, nu_min_hz: 4.0e9,
+           nu_max_hz: 7.8e9, n_targets: 28, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "arXiv:2101.11137", parameters: "arXiv:2101.11137"}
+  arxiv: "2101.11137"
+  doi: "10.3847/1538-3881/abf649"
+  paper_id: traas2021breakthrough
+  derived:
+    phi_min_w_m2: "Table 1 value 7.310 read as 1e-26 W/m^2 (see traas2021-gbt-l)."
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+
+- id: traas2021-gbt-x
+  name: "Breakthrough Listen, GBT X band, TESS targets of interest"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.7, phi_min_w_m2: 10.47e-26, nu_min_hz: 7.8e9,
+           nu_max_hz: 11.2e9, n_targets: 28, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "arXiv:2101.11137", parameters: "arXiv:2101.11137"}
+  arxiv: "2101.11137"
+  doi: "10.3847/1538-3881/abf649"
+  paper_id: traas2021breakthrough
+  derived:
+    phi_min_w_m2: "Table 1 value 10.47 read as 1e-26 W/m^2 (see traas2021-gbt-l)."
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: "29 cadences in X band for 28 targets."
+
+- id: gajjar2021-gbt-c-gc
+  name: "Breakthrough Listen, GBT C band, Galactic Centre"
+  instrument: "GBT 100 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 3, eirp_min_w: 5.0e17, eirp_distance_pc: 8200,
+           nu_min_hz: 3.9e9, nu_max_hz: 8.0e9, n_targets: 19, beam_diameter_arcmin: 2.5, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 4}
+  ref: {survey: "2021AJ....162...33G", parameters: "2021AJ....162...33G"}
+  arxiv: "2104.14148"
+  doi: "10.3847/1538-3881/abfd36"
+  paper_id: gajjar2021breakthrough
+  notes: >-
+    EIRP limit quoted as approximately 5e17 W at 8.2 kpc, including Galactic Centre sky temperature; S/N 20.
+    Beam diameter is the stated FWHM.
+
+- id: gajjar2021-parkes-uwl-gc
+  name: "Breakthrough Listen, Parkes UWL, Galactic Centre"
+  instrument: "Parkes 64 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 600, channel_width_hz: 3, eirp_min_w: 4.0e18, eirp_distance_pc: 8200,
+           nu_min_hz: 1.0e9, nu_max_hz: 4.0e9, n_targets: 7, beam_diameter_arcmin: 9.2, max_drift_rate_hz_s: 4}
+  ref: {survey: "2021AJ....162...33G", parameters: "2021AJ....162...33G"}
+  arxiv: "2104.14148"
+  doi: "10.3847/1538-3881/abfd36"
+  paper_id: gajjar2021breakthrough
+  notes: "Recorded 0.704-4.032 GHz, searched 1-4 GHz. Beam is the stated HPBW at 2.35 GHz. Polarisation not stated."
+
+- id: smith2021-parkes-proxima
+  name: "Breakthrough Listen, Parkes UWL, Proxima Centauri"
+  instrument: "Parkes 64 m"
+  year: 2021
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 1800, channel_width_hz: 3.81, phi_min_w_m2: 9.2e-26, nu_min_hz: 0.704e9,
+           nu_max_hz: 4.032e9, n_targets: 1, dish_diameter_m: 64, polarisation_fraction: 1.0, max_drift_rate_hz_s: 3}
+  ref: {survey: "2021NatAs...5.1148S", parameters: "2021NatAs...5.1148S"}
+  arxiv: "2111.08007"
+  doi: "10.1038/s41550-021-01479-w"
+  paper_id: smith2021radio
+  derived:
+    time_on_target_s: >-
+      About 30 min per ON pointing; the stated 9.2 Jy Hz equals 10 x 28 Jy x sqrt(3.81/(2 t)) for t of about
+      1760 s. The total on Proxima was 26 h; using it would raise the repetition coverage about 50-fold.
+    sky_coverage: "one 1.22 lambda/D disk at band centre."
+
+- id: sheikh2023-gbt-kepler-transits
+  name: "GBT L band during 12 Kepler planetary transits"
+  instrument: "GBT 100 m"
+  year: 2023
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 3, phi_min_w_m2: 3.45e-26, nu_min_hz: 1.1e9,
+           nu_max_hz: 1.9e9, n_targets: 12, dish_diameter_m: 100, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 614.4}
+  stated_fraction: 4.42e-20
+  ref: {survey: "2023AJ....165...61S", parameters: "2023AJ....165...61S"}
+  arxiv: "2212.05137"
+  doi: "10.3847/1538-3881/aca907"
+  paper_id: sheikh2023green
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre (the paper does not state the coverage it used)."
+  notes: "S/N 5. The stated fraction uses Wright 2018's boundaries but unstated sky coverage; the meter gives about 2x more."
+
+- id: choza2024-gbt-l-galaxies
+  name: "Breakthrough Listen, GBT L band, 97 nearby galaxies"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 2.31e24, eirp_distance_pc: 2.92e7,
+           nu_min_hz: 1.1e9, nu_max_hz: 1.9e9, n_targets: 97, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "2024AJ....167...10C", parameters: "2024AJ....167...10C"}
+  arxiv: "2312.03943"
+  doi: "10.3847/1538-3881/acf576"
+  paper_id: choza2024breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: >-
+    EIRP limit given for the most distant galaxy (NGC 5813, 29.2 Mpc); the threshold is an effective S/N of 33
+    after correcting turboSETI's S/N. The beams also cross the Galactic foreground counted by this haystack.
+
+- id: choza2024-gbt-s-galaxies
+  name: "Breakthrough Listen, GBT S band, 97 nearby galaxies"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 2.61e24, eirp_distance_pc: 2.92e7,
+           nu_min_hz: 1.8e9, nu_max_hz: 2.7e9, n_targets: 97, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "2024AJ....167...10C", parameters: "2024AJ....167...10C"}
+  arxiv: "2312.03943"
+  doi: "10.3847/1538-3881/acf576"
+  paper_id: choza2024breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+
+- id: choza2024-gbt-c-galaxies
+  name: "Breakthrough Listen, GBT C band, 97 nearby galaxies"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 3.1e24, eirp_distance_pc: 2.92e7,
+           nu_min_hz: 4.0e9, nu_max_hz: 7.8e9, n_targets: 97, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "2024AJ....167...10C", parameters: "2024AJ....167...10C"}
+  arxiv: "2312.03943"
+  doi: "10.3847/1538-3881/acf576"
+  paper_id: choza2024breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+
+- id: choza2024-gbt-x-galaxies
+  name: "Breakthrough Listen, GBT X band, 97 nearby galaxies"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 3.46e24, eirp_distance_pc: 2.92e7,
+           nu_min_hz: 7.8e9, nu_max_hz: 11.2e9, n_targets: 97, dish_diameter_m: 100, max_drift_rate_hz_s: 4}
+  ref: {survey: "2024AJ....167...10C", parameters: "2024AJ....167...10C"}
+  arxiv: "2312.03943"
+  doi: "10.3847/1538-3881/acf576"
+  paper_id: choza2024breakthrough
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+
+- id: brzycki2024-gbt-c-plane
+  name: "Breakthrough Listen, GBT C band, Galactic plane grid (scintillation search)"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 600, channel_width_hz: 2.79, eirp_min_w: 1.9e17, eirp_distance_pc: 8500,
+           nu_min_hz: 3.95e9, nu_max_hz: 8.0e9, n_targets: 54, beam_diameter_arcmin: 2.2, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 10}
+  ref: {survey: "2024AJ....168..284B", parameters: "2024AJ....168..284B"}
+  arxiv: null
+  doi: "10.3847/1538-3881/ad7e18"
+  paper_id: brzycki2024breakthrough
+  notes: "54 pointings on a 1-degree grid (|l| <= 5, |b| <= 2); effective S/N 33; beam about 2.2 arcmin at band centre."
+
+- id: brzycki2024-gbt-c-gc
+  name: "Breakthrough Listen, GBT C band, Galactic Centre pointings (scintillation search)"
+  instrument: "GBT 100 m"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 600, channel_width_hz: 2.79, eirp_min_w: 7.5e17, eirp_distance_pc: 8500,
+           nu_min_hz: 3.95e9, nu_max_hz: 8.0e9, n_targets: 19, beam_diameter_arcmin: 2.2, polarisation_fraction: 1.0,
+           max_drift_rate_hz_s: 10}
+  ref: {survey: "2024AJ....168..284B", parameters: "2024AJ....168..284B"}
+  arxiv: null
+  doi: "10.3847/1538-3881/ad7e18"
+  paper_id: brzycki2024breakthrough
+  overlaps: [gajjar2021-gbt-c-gc]
+  notes: "Reuses the 19 Galactic Centre positions of Gajjar et al. 2021 at the same band, so it is left out of the total."
+
+- id: painter2025-gbt-l
+  name: "Breakthrough Listen GBT archive, L band (kurtosis-based search)"
+  instrument: "GBT 100 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 300, channel_width_hz: 2.8, eirp_min_w: 2.05e12, eirp_distance_pc: 50,
+           nu_min_hz: 1.1e9, nu_max_hz: 1.9e9, n_targets: 1627, beam_diameter_arcmin: 8, max_drift_rate_hz_s: 4}
+  ref: {survey: "2025AJ....169..222P", parameters: "arXiv:2412.05786v2"}
+  arxiv: "2412.05786"
+  doi: "10.3847/1538-3881/adbc5e"
+  paper_id: painter2025novel
+  overlaps: [price2020-gbt-l, traas2021-gbt-l, choza2024-gbt-l-galaxies]
+  notes: >-
+    Archive re-analysis overlapping earlier Breakthrough Listen GBT data, so left out of the total. Target counts
+    from v2 Table 1; the beam sizes (8, 4.5, 1.7, 1) are printed without units and read as arcmin.
+
+- id: painter2025-gbt-s
+  name: "Breakthrough Listen GBT archive, S band (kurtosis-based search)"
+  instrument: "GBT 100 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 300, channel_width_hz: 2.8, eirp_min_w: 2.32e12, eirp_distance_pc: 50,
+           nu_min_hz: 1.8e9, nu_max_hz: 2.8e9, n_targets: 1225, beam_diameter_arcmin: 4.5, max_drift_rate_hz_s: 4}
+  ref: {survey: "2025AJ....169..222P", parameters: "arXiv:2412.05786v2"}
+  arxiv: "2412.05786"
+  doi: "10.3847/1538-3881/adbc5e"
+  paper_id: painter2025novel
+  overlaps: [price2020-gbt-s, traas2021-gbt-s, choza2024-gbt-s-galaxies]
+
+- id: painter2025-gbt-c
+  name: "Breakthrough Listen GBT archive, C band (kurtosis-based search)"
+  instrument: "GBT 100 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 300, channel_width_hz: 2.8, eirp_min_w: 2.76e12, eirp_distance_pc: 50,
+           nu_min_hz: 4.0e9, nu_max_hz: 7.8e9, n_targets: 928, beam_diameter_arcmin: 1.7, max_drift_rate_hz_s: 4}
+  ref: {survey: "2025AJ....169..222P", parameters: "arXiv:2412.05786v2"}
+  arxiv: "2412.05786"
+  doi: "10.3847/1538-3881/adbc5e"
+  paper_id: painter2025novel
+  overlaps: [traas2021-gbt-c, choza2024-gbt-c-galaxies]
+
+- id: painter2025-gbt-x
+  name: "Breakthrough Listen GBT archive, X band (kurtosis-based search)"
+  instrument: "GBT 100 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 300, channel_width_hz: 2.8, eirp_min_w: 3.07e12, eirp_distance_pc: 50,
+           nu_min_hz: 7.8e9, nu_max_hz: 11.2e9, n_targets: 1383, beam_diameter_arcmin: 1, max_drift_rate_hz_s: 4}
+  ref: {survey: "2025AJ....169..222P", parameters: "arXiv:2412.05786v2"}
+  arxiv: "2412.05786"
+  doi: "10.3847/1538-3881/adbc5e"
+  paper_id: painter2025novel
+  overlaps: [traas2021-gbt-x, choza2024-gbt-x-galaxies]
+
+- id: tremblay2020-mwa-vela
+  name: "MWA, Vela region"
+  instrument: "MWA"
+  year: 2020
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 61200, channel_width_hz: 1.0e4, s_min_jy: 0.25, nu_min_hz: 9.8e7, nu_max_hz: 1.28e8,
+           sky_coverage_deg2: 400, polarisation_fraction: 1.0}
+  stated_fraction: 2.0e-16
+  ref: {survey: "arXiv:2009.03267", parameters: "arXiv:2009.03267"}
+  arxiv: "2009.03267"
+  doi: "10.1017/pasa.2020.27"
+  paper_id: tremblay2020seti
+  derived:
+    s_min_jy: "5 sigma x mean spectral rms 0.05 Jy/beam (range 0.033-0.058)."
+  notes: >-
+    The paper states a fraction of about 2e-16 without itemised inputs; with the best rms (0.033 Jy) the meter
+    gives about 1.8e-16, with the mean rms about 1.2e-16. About 36% of the band is lost to FM interference.
+
+- id: tremblay2022-mwa-gc
+  name: "MWA, Galactic Centre at 150 MHz"
+  instrument: "MWA"
+  year: 2022
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 25200, channel_width_hz: 1.0e4, s_min_jy: 0.84, nu_min_hz: 1.39e8, nu_max_hz: 1.69e8,
+           sky_coverage_deg2: 200, polarisation_fraction: 1.0}
+  ref: {survey: "2022PASA...39....8T", parameters: "2022PASA...39....8T"}
+  arxiv: "2202.03324"
+  doi: "10.1017/pasa.2022.5"
+  paper_id: tremblay2022search
+  derived:
+    s_min_jy: "6 sigma x best rms 0.14 Jy/beam (rms range 0.14-0.19)."
+
+- id: tremblay2024-mwa-extragalactic
+  name: "MWA, Vela field re-searched toward 2,880 galaxies"
+  instrument: "MWA"
+  year: 2024
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 61200, channel_width_hz: 1.0e4, s_min_jy: 0.21, nu_min_hz: 9.8e7, nu_max_hz: 1.28e8,
+           sky_coverage_deg2: 400, polarisation_fraction: 1.0}
+  ref: {survey: "2024ApJ...972...76T", parameters: "arXiv:2408.10372"}
+  arxiv: "2408.10372"
+  doi: "10.3847/1538-4357/ad6b11"
+  paper_id: tremblay2024extragalactic
+  overlaps: [tremblay2020-mwa-vela]
+  derived:
+    s_min_jy: "6 sigma x median rms 0.035 Jy/beam."
+  notes: "Same data set as tremblay2020-mwa-vela, so left out of the total."
+
+- id: tao2022-fast-33-exoplanets
+  name: "FAST, 33 exoplanet systems (central beam)"
+  instrument: "FAST 500 m (300 m illuminated)"
+  year: 2022
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 1200, channel_width_hz: 7.5, phi_min_w_m2: 1.09e-26, nu_min_hz: 1.05e9,
+           nu_max_hz: 1.45e9, n_targets: 33, dish_diameter_m: 300, polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  ref: {survey: "2022AJ....164..160T", parameters: "2022AJ....164..160T"}
+  arxiv: "2208.02421"
+  doi: "10.3847/1538-3881/ac8bd5"
+  paper_id: tao2022sensitive
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre for a 300 m aperture."
+  notes: "S_min stated as 1.09 Jy Hz with n_pol = 1 (XX and YY searched separately). HD 111998 got about 240 s."
+
+- id: luan2023-fast-33-exoplanets-multibeam
+  name: "FAST, 33 exoplanet systems, blind search of all 19 beams"
+  instrument: "FAST 500 m (300 m illuminated)"
+  year: 2023
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 1200, channel_width_hz: 7.5, phi_min_w_m2: 1.09e-26, nu_min_hz: 1.05e9,
+           nu_max_hz: 1.45e9, n_targets: 627, dish_diameter_m: 300, polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  ref: {survey: "arXiv:2301.10890", parameters: "arXiv:2301.10890"}
+  arxiv: "2301.10890"
+  doi: "10.3847/1538-3881/acb706"
+  paper_id: luan2023multibeam
+  overlaps: [tao2022-fast-33-exoplanets]
+  derived:
+    n_targets: "33 pointings x 19 beams; outer beams are slightly larger and less sensitive."
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre."
+  notes: "Same observations as tao2022; left out of the total although the outer beams add new sky."
+
+- id: tao2023-fast-barnard
+  name: "FAST, Barnard's Star"
+  instrument: "FAST 500 m (300 m illuminated)"
+  year: 2023
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 1200, channel_width_hz: 7.5, phi_min_w_m2: 1.09e-26, nu_min_hz: 1.05e9,
+           nu_max_hz: 1.45e9, n_targets: 1, dish_diameter_m: 300, polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  ref: {survey: "2023AJ....166..190T", parameters: "2023AJ....166..190T"}
+  arxiv: "2309.15377"
+  doi: "10.3847/1538-3881/acfc1e"
+  paper_id: tao2023most
+  derived:
+    sky_coverage: "one 1.22 lambda/D disk at band centre for a 300 m aperture."
+  notes: "Four 1200 s sessions; the sensitivity is per session."
+
+- id: luan2025-fast-m-dwarfs
+  name: "FAST, three nearby M dwarfs"
+  instrument: "FAST 500 m (300 m illuminated)"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 1800, channel_width_hz: 7.5, phi_min_w_m2: 8.91e-27, nu_min_hz: 1.05e9,
+           nu_max_hz: 1.45e9, n_targets: 3, dish_diameter_m: 300, polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  ref: {survey: "2025AJ....169..217L", parameters: "2025AJ....169..217L"}
+  arxiv: "2502.20419"
+  doi: "10.3847/1538-3881/adbaef"
+  paper_id: luan2025multibeam
+  derived:
+    sky_coverage: "n_targets x 1.22 lambda/D disk at band centre for a 300 m aperture."
+
+- id: song2026-fast-trappist1
+  name: "FAST, TRAPPIST-1"
+  instrument: "FAST 500 m (300 m illuminated)"
+  year: 2026
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 1200, channel_width_hz: 7.5, phi_min_w_m2: 7.7e-27, nu_min_hz: 1.05e9,
+           nu_max_hz: 1.45e9, n_targets: 1, dish_diameter_m: 300, polarisation_fraction: 1.0}
+  ref: {survey: "2026AJ....172..181S", parameters: "arXiv:2509.06310"}
+  arxiv: "2509.06310"
+  doi: "10.3847/1538-3881/ae8516"
+  paper_id: song2026deep
+  derived:
+    sky_coverage: "one 1.22 lambda/D disk at band centre for a 300 m aperture."
+  notes: "Five 1200 s pointings. The preprint (v2) gives the drift limit as 20 Hz/s in the text and 4 Hz/s in the abstract."
+
+- id: johnson2023-lofar-dual-site
+  name: "International LOFAR stations, simultaneous dual-site search"
+  instrument: "LOFAR international stations (two sites)"
+  year: 2023
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 900, channel_width_hz: 2.98, s_min_jy: 136, nu_min_hz: 1.10e8, nu_max_hz: 1.90e8,
+           sky_coverage_deg2: 232, max_drift_rate_hz_s: 4}
+  ref: {survey: "2023AJ....166..193J", parameters: "2023AJ....166..193J"}
+  arxiv: "2310.15704"
+  doi: "10.3847/1538-3881/acf9f5"
+  paper_id: johnson2023simultaneous
+  derived:
+    s_min_jy: >-
+      10 x SEFD / sqrt(n_pol x 900 s x 2.98 Hz) with the 150 MHz SEFD from Table B.1 and n_pol = 2 (not stated);
+      the same formula gives 293 Jy at 110 MHz and 75 Jy at 190 MHz.
+  notes: "44 pointings; the 232 deg^2 is stated."
+
+# Added 2026-12-07 from docs/research/haystack-additions.yaml (literature check of the untouched ranges).
+- id: manunza2025-srt-k-tess
+  name: Breakthrough Listen / INAF, Sardinia Radio Telescope K band (18 GHz), 30 TESS objects of interest
+  instrument: SRT 64 m
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 300
+    channel_width_hz: 2.79
+    eirp_min_w: 2.0e16
+    eirp_distance_pc: 272
+    nu_min_hz: 18.0985e9
+    nu_max_hz: 18.4735e9
+    n_targets: 30
+    beam_diameter_arcmin: 0.805
+    polarisation_fraction: 1.0
+    max_drift_rate_hz_s: 4
+  ref:
+    survey: 2025AcAau.233..155M
+    parameters: Acta Astronautica 233 (2025) 155-167, open-access text of arXiv:2410.09288
+  arxiv: '2410.09288'
+  doi: 10.1016/j.actaastro.2025.04.007
+  paper_id: manunza2025first
+  notes: The stated EIRP implies phi_min = 2.3e-23 W/m^2, about 300 times above a radiometer estimate for a 64 m
+    dish in 300 s at 2.8 Hz; the paper's footnote 2 mentions a ~1e2 dechirping loss at 4 Hz/s, which may be folded
+    in. The stated value is used. The 15 targets also observed at C band do not overlap any listed dataset in frequency.
+  derived:
+    nu: 'Sec. 2.2: each observation covered 375 MHz, 18098.5-18473.5 MHz (Table 4 heading: 18.100-18.475 GHz).'
+    channel_width_hz: 'Sec. 4: ''very narrow frequency resolution (2.8 Hz)''; Sec. 3 prints ''2.79 MHz'', read as
+      a typo for 2.79 Hz.'
+    eirp: 'Sec. 4: largest TESS distance about 272 pc gives an EIRP sensitivity of 2e16 W at K band.'
+    n_targets: 'Sec. 2.2: 72 TOIs, 30 of them at K band.'
+    beam: 'Fig. 3 caption: FWHP beam 0.805 arcmin per K-band pointing.'
+    time_on_target_s: 'Sec. 2.2: three 5-min ON scans; sensitivity is per 300 s scan (Sec. 3).'
+    polarisation: 'Sec. 2.1: dual-polarisation recording.'
+    drift: 'Sec. 3: turboSETI, S/N 10, drift +/-4 Hz/s.'
+- id: manunza2025-srt-k-gc
+  name: Breakthrough Listen / INAF, Sardinia Radio Telescope K band (18 GHz), Galactic Centre mosaic
+  instrument: SRT 64 m
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 300
+    channel_width_hz: 2.79
+    eirp_min_w: 8.0e19
+    eirp_distance_pc: 8200
+    nu_min_hz: 18.0985e9
+    nu_max_hz: 18.4735e9
+    n_targets: 37
+    beam_diameter_arcmin: 0.805
+    polarisation_fraction: 1.0
+    max_drift_rate_hz_s: 4
+  ref:
+    survey: 2025AcAau.233..155M
+    parameters: Acta Astronautica 233 (2025) 155-167
+  arxiv: '2410.09288'
+  doi: 10.1016/j.actaastro.2025.04.007
+  paper_id: manunza2025first
+  derived:
+    eirp_distance_pc: The paper does not print the distance behind 8e19 W; 8.2 kpc (the GC distance used by Gajjar
+      et al. 2021 for the comparable GBT survey) is assumed.
+    n_targets: 'Sec. 2.3: 37 pointings at K band covering about 5 x 5 arcmin of the GC.'
+    eirp: 'Sec. 4: EIRP sensitivity for the GC survey 8e19 W at K band.'
+  notes: Some pointings had only one or two scans (Table 4 caption). Overlaps no listed dataset in frequency.
+- id: mason2025-alma-b3-90p6
+  name: ALMA Band 3 archival calibrator fields, stellar bycatch, 90.61-90.67 GHz window
+  instrument: ALMA 12-m array (45 antennas)
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 60
+    channel_width_hz: 30520
+    s_min_jy: 0.125
+    nu_min_hz: 90.608e9
+    nu_max_hz: 90.667e9
+    n_targets: 4
+    beam_diameter_arcmin: 0.98
+    max_drift_rate_hz_s: 400
+  ref:
+    survey: MNRAS 536, 2127 (2025)
+    parameters: arXiv:2411.19827v1
+  arxiv: '2411.19827'
+  doi: 10.1093/mnras/stae2714
+  paper_id: mason2024conducting
+  notes: 'The paper''s EIRP_min of 6.9e17 W (abstract: 7e17 W) for a star at 1.01 kpc is reproduced only if the
+    channel width is taken as 30.52 Hz; with 30.52 kHz the same rms gives about 7e20-7e21 W. The meter uses s_min
+    x 30.52 kHz, i.e. phi_min 3.8e-23 W/m^2. Polarisation handling is not stated (default 1). The paper''s sample
+    is 28 Gaia stars in the text, 27 rows in Table 2; the haystack counts the four fields. Data availability section
+    prints project 2017.1.01704.S, apparently a typo for 2017.1.01794.S.'
+  derived:
+    nu: 'Sec. 3: spectral windows 90.608-90.667 and 93.117-93.175 GHz (abstract: centres 90.642 and 93.151 GHz).'
+    channel_width_hz: 'Sec. 3: ''each channel being 30.52 kHz wide''.'
+    s_min_jy: 'Sec. 4: threshold S/N > 5; Table 2 median rms per field 25-38 mJy; 5 x 25 mJy (best field) used.'
+    n_targets: Four calibrator fields (J1751+0939, J2000-1748, J1851+0035, J1832-1035), project 2017.1.01794.S.
+    beam: 'Sec. 3 / Fig. 1: 59 arcsec undistorted field of view, entered as a 0.98 arcmin disk.'
+    time_on_target_s: 'Sec. 3: flux/bandpass calibrator scans split into 60 s cubes, phase calibrator scans into
+      30 s cubes; 60 s used.'
+    drift: 'Sec. 2.2: L-band +/-4 Hz/s scaled to about +/-400 Hz/s at Band 3.'
+- id: mason2025-alma-b3-93p1
+  name: ALMA Band 3 archival calibrator fields, stellar bycatch, 93.12-93.18 GHz window
+  instrument: ALMA 12-m array (45 antennas)
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 60
+    channel_width_hz: 30520
+    s_min_jy: 0.125
+    nu_min_hz: 93.117e9
+    nu_max_hz: 93.175e9
+    n_targets: 4
+    beam_diameter_arcmin: 0.98
+    max_drift_rate_hz_s: 400
+  ref:
+    survey: MNRAS 536, 2127 (2025)
+    parameters: arXiv:2411.19827v1
+  arxiv: '2411.19827'
+  doi: 10.1093/mnras/stae2714
+  paper_id: mason2024conducting
+  notes: Same fields and scans as the 90.6 GHz window, but a disjoint band, so both are counted.
+  derived:
+    all: As mason2025-alma-b3-90p6; the second spectral window of the same scans.
+- id: cohen1980-haystack-h2o-globulars
+  name: Passive SETI of globular clusters at the 22.235 GHz water line (Haystack 37 m)
+  instrument: Haystack 37 m
+  year: 1980
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 9000
+    channel_width_hz: 65000
+    phi_min_w_m2: 2.97e-22
+    nu_min_hz: 22.239e9
+    nu_max_hz: 22.256e9
+    sky_coverage_deg2: 0.00311
+    polarisation_fraction: 0.5
+  ref:
+    survey: 1980Icar...41..198C
+    parameters: 1980Icar...41..198C Tables I-II; technosearch table
+  arxiv: null
+  doi: 10.1016/0019-1035(80)90004-4
+  paper_id: cohen1980passive
+  derived:
+    phi_min_w_m2: k B T_a / A_e with B = 65 kHz, T_a = 0.053 K, A_e = 160 m^2 (the paper's EIRP_max = 4 pi D^2 k
+      B T_a / A_e).
+    nu: Velocity range -280 to -50 km/s (NGC 5272 row, widest typical) mapped to sky frequency; about 17 MHz.
+    sky_coverage_deg2: 8 clusters x 1.4 arcmin^2.
+    time_on_target_s: 20 h / 8 clusters, an upper bound that includes overheads; per-cluster times are not printed.
+    table_I: 'Read from the scanned paper (https://technosearch.seti.org/wp-content/uploads/2018-08/A%20passive%20SETI%20in%20globular%20clusters%20at%20the%20hydroxyl%20and%20water%20lines.pdf):
+      line 22,235.08 MHz; Haystack; field of view 1.4 arcmin^2; A_e 160 m^2; linear polarisation; spectrometer resolution
+      65 kHz; 8 globular clusters.'
+    table_II: H2O velocity ranges of about 110-230 km/s per cluster; T_a (3 sigma) 0.035-0.071 K, typically 0.053
+      K.
+    hours: 'Technosearch table (archive-Searches-Chris.pdf): 20 h for the 22 GHz part; flux limit 1.1e-22 W/m^2.'
+  notes: Observed 1978 for maser science and reanalysed as a SETI; the 1665/1667 and 1612 MHz parts are outside
+    the untouched bands.
+- id: shirai2004-vla-22ghz
+  name: VLA search at the 22.235 GHz water line, 13 planet-host stars
+  instrument: VLA (27 x 25 m)
+  year: 2004
+  in_wright2018_table: false
+  include_in_total: false
+  params:
+    time_on_target_s: 1800
+    channel_width_hz: 6100
+    s_min_jy: 0.02
+    nu_min_hz: 22.2342e9
+    nu_max_hz: 22.2358e9
+    n_targets: 13
+    beam_diameter_arcmin: 1.89
+  ref:
+    survey: 2004IAUS..213..423S
+    parameters: abstract (Cambridge Core) and Manunza et al. 2025 Sec. 1
+  arxiv: null
+  doi: 10.1017/S0074180900193647
+  paper_id: shirai2004search
+  derived:
+    time_on_target_s: 'NOT VERIFIED: the full text could not be read; 1800 s is a placeholder.'
+    nu: Centred on 22.235 GHz with the 1.5 MHz bandwidth (actual tuning not read).
+    abstract: 'https://www.cambridge.org/core/journals/symposium-international-astronomical-union/article/search-for-extraterrestrial-intelligence-at-22-ghz-with-the-very-large-array/E7B9567D23EC2A9DA2FD5A14DECF2822
+      : 22.235 GHz, 13 solar-type planet hosts, flux density limit 20 mJy (5 sigma), rules out 5e12 W omnidirectional
+      transmitters.'
+    bandwidth: Manunza et al. 2025 (Sec. 1) describe this search as 1.5 MHz of bandwidth at 6 kHz resolution.
+    beam: 'VLA OSS field-of-view page: theta_PB = 42/nu_GHz arcmin, 1.89 arcmin at 22.235 GHz.'
+  notes: Left out of the total until the full text confirms the integration time, bandwidth and tuning; the fraction
+    scales linearly with time_on_target_s. A 2002 Japanese meeting abstract reportedly gives 14 stars and 50 mJy
+    (search-engine summary of https://www.asj.or.jp/nenkai/archive/2002b/pdf/L02b.pdf, not read directly).
+- id: bridle-feldman-aro-22ghz
+  name: '''Qui appelle?'': Algonquin 46 m search at the 22.2 GHz water line, 70 nearby stars (1972-76)'
+  instrument: Algonquin Radio Observatory 46 m
+  year: 1976
+  in_wright2018_table: false
+  include_in_total: false
+  params:
+    time_on_target_s: 7200
+    channel_width_hz: 30000
+    phi_min_w_m2: 1.0e-22
+    nu_min_hz: 22.230e9
+    nu_max_hz: 22.240e9
+    n_targets: 70
+    dish_diameter_m: 46
+  ref:
+    survey: Zuckerman & Tarter 1980, in Strategies for the Search for Life in the Universe (ASSL 83), pp. 81-92
+    parameters: same; technosearch table
+  arxiv: null
+  doi: null
+  paper_id: null
+  derived:
+    time_on_target_s: 140 h / 70 stars, upper bound including overheads.
+    nu: 22235.08 +/- 5 MHz.
+    review: 'Zuckerman & Tarter 1980 (scan at https://nrao.edu/archives/files/original/49a743ce517472819cef35dbe5faab90.pdf):
+      10 MHz total bandwidth at 30 kHz resolution, 70 stars within ~45 ly, ~140 h, ''Results are not yet published'';
+      Table 1 sensitivity ''few x 1e-22'' W/m^2.'
+    technosearch: 'archive-Searches-Chris.pdf: 22235.08 +/- 5 MHz, 3e4 Hz resolution, 70 stars, 1e-22 W/m^2, 140
+      h, 1972-1976.'
+  notes: 'Left out of the total: results were never published in a refereed paper and the parameters are secondary.'
+
+# Added 2026-12-07 (second literature check: MeerKAT UHF and OVRO-LWA).
+- id: tremblay2026-meerkat-uhf-k218
+  name: MeerKAT BLUSE beamformer, UHF band (544-1015 MHz), K2-18
+  instrument: MeerKAT (64 x 13.5 m), BLUSE backend
+  year: 2026
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 290
+    channel_width_hz: 1
+    eirp_min_w: 1.6e12
+    eirp_distance_pc: 38
+    nu_min_hz: 544.0e6
+    nu_max_hz: 1015.0e6
+    n_targets: 1
+    beam_diameter_arcmin: 0.21
+    polarisation_fraction: 1.0
+  ref:
+    survey: arXiv:2602.09553v1 (10 Feb 2026), journal not stated
+    parameters: arXiv:2602.09553v1 HTML, Tables 1, 2, 4
+  arxiv: '2602.09553'
+  doi: null
+  paper_id: tremblay2026narrowband
+  derived:
+    beam_diameter_arcmin: NOT stated in the paper. 1.22 lambda / B with lambda at the band centre (780 MHz, 0.385
+      m) and B = 7.7 km (MeerKAT's longest baseline, from memory, not checked) gives 0.21 arcmin. The fraction scales
+      with the beam area; the frequency coverage does not depend on it.
+    nu: 'Sec. II.2 and Table 4: UHF 544-1015 MHz; observed 2023-09-30 11:13-11:18 UTC (Table 1).'
+    channel_width_hz: 'Table 2: 1 Hz for MeerKAT/BLUSE.'
+    time_on_target_s: 'Table 2: 290 s.'
+    eirp: 'Table 4: 1.6e12 W for UHF, ''the minimum detectable isotropic transmitter power at the distance of K2-18b'';
+      distance ''approximately 38 pc'' (Sec. III.5, V.1).'
+    polarisation: 'Table 2: 2 polarisations; 64 antennas.'
+    beams: 64 coherent beams; a detection had to appear only in the K2-18 b beam and none of the other 63 (Sec.
+      IV.4).
+  notes: The only published narrowband search found with any coverage of 544-704 MHz. The receiver's nominal RF
+    band is 580-1015 MHz (SARAO 2026 CfP Sec. 4.2), so 544-580 MHz is at the response edge. The paper's Sec. III.3
+    gives limits of 1e14 W (COSMIC) and 1e13 W (BLUSE), which conflicts with Table 4 and the abstract (1e12-1e13
+    W); Table 4 is used. The UHF drift-rate range is not stated numerically (Sec. IV.4; the drift model of Sec.
+    III.2 gives about 0.4 Hz/s for 544-1500 MHz). The VLA bands of the same paper (2.5-9.8 GHz) and MeerKAT L and
+    S4 are outside the untouched ranges and are not entered here.
+- id: kosogorov2026-ovro-lwa-allsky
+  name: OVRO-LWA all-sky ultra-narrowband spectral imaging, 50-86 MHz, one 30 s epoch
+  instrument: OVRO Long Wavelength Array
+  year: 2026
+  in_wright2018_table: false
+  include_in_total: true
+  params:
+    time_on_target_s: 30
+    channel_width_hz: 9.9
+    eirp_min_w: 1.2e14
+    eirp_distance_pc: 10
+    nu_min_hz: 50.0e6
+    nu_max_hz: 86.0e6
+    sky_coverage_sr: 6.283
+  ref:
+    survey: arXiv:2606.04304v1 (3 Jun 2026), journal not stated
+    parameters: arXiv:2606.04304v1 HTML, Sec. II-III (first 100k characters read)
+  arxiv: '2606.04304'
+  doi: null
+  paper_id: kosogorov2026all
+  derived:
+    sky_coverage_sr: 2 pi sr (the visible hemisphere) is an upper bound; the paper states no solid angle, and sensitivity
+      falls toward the horizon.
+    check: 1.2e14 W / (4 pi (10 pc)^2) = 1.0e-22 W/m^2, consistent with 10 x ~120 Jy x 9.9 Hz = 1.2e-22 W/m^2.
+    nu: 'Abstract and Sec. II.1: 50-86 MHz.'
+    channel_width_hz: 'Sec. II.1: 23.9 kHz coarse channels upchannelised by 2400 to ~9.9 Hz.'
+    time_on_target_s: 'Sec. II.1-II.2: a single 30 s epoch.'
+    eirp: 'Sec. III.1: 10 sigma limits ~1.2e14 W at 10 pc (1.2e16 W at 100 pc, 1.2e18 W at 1 kpc) for an unresolved
+      10 Hz line; abstract ~100 Jy per channel.'
+    sky: 'Sec. II.2: all-sky images of the visible hemisphere, 512 x 512 grid of 0.25 deg pixels.'
+    drift: 'Sec. II.3.4: no drift correction; receiver drift a few tenths of a Hz over 30 s.'
+  notes: Contradicts the statement in seed/untouched_bands.yaml (ub-lofar-lba-lolss-narrowband) that no published
+    search has stated limits in 10-90 MHz; that problem's text should be updated if this entry is merged. Polarisation
+    handling and flagged fraction were not found in the part of the paper read (polarisation left at the default
+    of 1). Not yet refereed as far as the arXiv page shows.

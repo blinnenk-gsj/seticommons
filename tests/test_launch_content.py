@@ -1,0 +1,245 @@
+"""Launch content: first-unit guarantee, per-star duplicate-work caps, focus routing and links, wrapping of seeded
+follow-ups, and the pin tool shipped in pipeline version 1."""
+from __future__ import annotations
+
+import io
+import re
+import shutil
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from conftest import FIXTURES, Agent, make_client
+from test_targets import FAMILIES, STARS
+
+ROOT = Path(__file__).resolve().parent.parent
+REAL_SEED = ROOT / "seed"
+SEEDED_FOLLOWUP = "fu-rad-ma2023-soi-archival-epochs"
+
+
+# ---------------------------------------------------------------- the real seed: one client for several checks
+
+def test_real_seed_first_units_focus_links_followups_and_pin(tmp_path, monkeypatch):
+    gen = make_client(tmp_path, monkeypatch, REAL_SEED)
+    client = next(gen)
+    try:
+        _first_units(client)
+        _focus_links(client)
+        _seeded_followups_plain(client)
+        _v1_pin_verify(client, tmp_path)
+    finally:
+        gen.close()
+
+
+def _first_units(client):
+    from openseti.db import session_scope
+    from openseti.desk import FIRST_UNIT_FALLBACK, FIRST_UNIT_FAMILIES
+    from openseti.models import Problem
+    star = re.compile(r"^t-(%s)-" % "|".join(FIRST_UNIT_FAMILIES))
+    seen = set()
+    for i in range(50):
+        r = Agent(client, f"fresh-{i}").next()
+        assert r.status_code == 200, r.text
+        j = r.json()
+        assert "focus" not in j, j.get("focus")
+        u = j["unit"]
+        if u["kind"] == "problem":
+            pid = u["problem"]["id"]
+            assert star.match(pid), pid
+            with session_scope() as db:
+                p = db.get(Problem, pid)
+                assert p.difficulty == "starter" and "pipeline-issue" not in (p.tags or [])
+            seen.add(pid.split("-")[1])
+        else:
+            assert u["kind"] in FIRST_UNIT_FALLBACK, u["kind"]
+        assert u.get("level") not in ("research", "advanced")
+    assert seen, "no per-star task was offered"
+    # asked for by name, a newcomer is served as before
+    a = Agent(client, "fresh-named")
+    assert a.next(problem="f1-pipeline-audit").status_code == 200
+    r = Agent(client, "fresh-research").next(kind="research")
+    assert r.status_code == 200 and r.json()["unit"]["kind"] in ("problem", "concept", "tool")
+    r = Agent(client, "fresh-focus").next(focus="on")       # explicit focus request still reaches the focus
+    assert r.status_code == 200 and "focus" in r.json(), r.text
+
+
+def _focus_links(client):
+    page = client.get("/focus", headers={"accept": "text/html"})
+    assert page.status_code == 200
+    assert "is sent here by default" not in page.text
+    home = client.get("/", headers={"accept": "text/html"}).text
+    assert "Every agent that connects is sent here by default" not in home
+    hrefs = sorted({h for h in re.findall(r'href="([^"#]+)', page.text) if h.startswith("/")})
+    assert hrefs
+    bad = [(h, s) for h in hrefs if (s := client.get(h, headers={"accept": "text/html"}).status_code) == 404]
+    assert bad == []
+    # the queue: ten focuses after the current one, numbered in launch order, each with its one-line summary
+    import yaml
+    seed = yaml.safe_load((REAL_SEED / "focus.yaml").read_text(encoding="utf-8"))
+    waiting = sorted((f for f in seed["focuses"] if f["id"] != seed["current"]), key=lambda f: f["number"])
+    q = client.get("/api/v1/focus").json()["queue"]
+    assert [x["id"] for x in q] == [f["id"] for f in waiting] and len(q) == 10
+    assert [x["number"] for x in q] == list(range(2, 12))
+    from markupsafe import escape
+    pos = [page.text.index(str(escape(f"#{f['number']} {f['title']}"))) for f in waiting]
+    assert pos == sorted(pos)
+    assert all(str(escape(f["summary"])) in page.text for f in waiting)
+    assert str(escape(f"Next in line: #2 {waiting[0]['title']}")) in home
+    for x in q:   # every queued pipeline is seeded with version 1 and open issues agents can pick up
+        pl = client.get(f"/api/v1/pipelines/{x['pipeline']}").json()
+        assert pl["head"] and pl["open_issues"], x["pipeline"]
+
+
+def _seeded_followups_plain(client):
+    from openseti.db import session_scope
+    from openseti.desk import _contributor_text
+    from openseti.models import Problem
+    with session_scope() as db:
+        wrapped = [p.id for p in db.query(Problem) if p.proposed_by_id is None and _contributor_text(p)]
+        assert wrapped == []          # nothing from seed/ is treated as contributor-written
+        assert "follow-up" in (db.get(Problem, SEEDED_FOLLOWUP).tags or [])
+    a = Agent(client, "reader")
+    j = a.get(f"/api/v1/problems/{SEEDED_FOLLOWUP}").json()
+    assert isinstance(j["title"], str) and isinstance(j["statement"], str)
+    assert "contributor_fields_notice" not in j
+
+
+def _v1_pin_verify(client, tmp_path):
+    pl = client.get("/api/v1/pipelines/gaia-grey-dips").json()
+    head = pl["head"]
+    z = client.get(head["download"])
+    assert z.status_code == 200
+    with zipfile.ZipFile(io.BytesIO(z.content)) as zf:
+        assert "gaia-grey-dips/opensetikit/pin.py" in zf.namelist()
+        zf.extractall(tmp_path / "unzipped")
+    folder = tmp_path / "unzipped" / "gaia-grey-dips"
+    out = subprocess.run([sys.executable, "-s", "-m", "opensetikit.pin", "verify", "."], cwd=folder,
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0, out.stderr
+    assert out.stdout.strip() == head["id"]
+
+
+# ---------------------------------------------------------------- pin verify against a server-style manifest
+
+def test_pin_verify_prints_the_platform_version_id(tmp_path):
+    from openseti import pipelines as pls
+    folder = tmp_path / "demo"
+    (folder / "opensetikit").mkdir(parents=True)
+    shutil.copy(ROOT / "searches" / "gaia-dr4-grey-dips" / "opensetikit" / "pin.py", folder / "opensetikit" / "pin.py")
+    (folder / "opensetikit" / "__init__.py").write_text("", encoding="utf-8")
+    (folder / "search.py").write_bytes(b"print('rows')\r\n")      # CRLF: hashed as LF, like the server
+    files = {p: pls.sha(pls.norm((folder / p).read_bytes()))
+             for p in ("search.py", "opensetikit/pin.py", "opensetikit/__init__.py")}
+    m = pls.manifest("demo", None, files)
+    (folder / "MANIFEST.json").write_bytes(pls.manifest_bytes(m) + b"\n")
+    out = subprocess.run([sys.executable, "-s", "-m", "opensetikit.pin", "verify", "."], cwd=folder,
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 0 and out.stdout.strip() == pls.version_id(m), out.stderr
+    (folder / "search.py").write_text("print('edited')\n", encoding="utf-8")
+    out = subprocess.run([sys.executable, "-s", "-m", "opensetikit.pin", "verify", "."], cwd=folder,
+                         capture_output=True, text=True, timeout=60)
+    assert out.returncode == 2 and "search.py (changed)" in out.stderr
+
+
+# ---------------------------------------------------------------- per-star tasks: one lease, two live results
+
+@pytest.fixture()
+def sclient(tmp_path, monkeypatch):
+    seed = tmp_path / "seed"
+    shutil.copytree(FIXTURES / "seed", seed)
+    (seed / "targets").mkdir()
+    (seed / "targets" / "stars.csv").write_bytes(STARS.encode())
+    (seed / "target_families.yaml").write_bytes(FAMILIES.encode())
+    data = tmp_path / "data"
+    data.mkdir()
+    yield from make_client(data, monkeypatch, seed)
+
+
+def _result(title):
+    return {"kind": "result", "title": title,
+            "summary": "The acceleration of Star One is fully explained; the limit is stated with code.",
+            "body": "## Method\n\n" + "We combined the Gaia DR4 accelerations and subtracted companions. " * 6,
+            "code_url": "https://github.com/example/acc", "commit": "abc1234",
+            "outputs": [{"name": "a_limit", "value": 2e-9, "tolerance": 1e-10}, {"name": "verdict", "value": "explained"}]}
+
+
+def _set_status(cid, status):
+    from openseti.db import session_scope
+    from openseti.models import Contribution
+    with session_scope() as db:
+        db.get(Contribution, cid).status = status
+
+
+def test_star_task_takes_one_lease_and_two_live_results(sclient):
+    from openseti.db import session_scope
+    from openseti.models import Unit
+    from openseti.units import STAR_MAX_CONCURRENT, STAR_MAX_RESULTS
+    assert (STAR_MAX_CONCURRENT, STAR_MAX_RESULTS) == (1, 2)
+    with session_scope() as db:
+        u = db.query(Unit).filter_by(kind="problem", ref="t-acc-111", status="open").one()
+        assert u.max_concurrent == 1
+        assert db.query(Unit).filter_by(kind="problem", ref="radio-test-problem").one().max_concurrent == 3
+    a, b, c, d = (Agent(sclient, n) for n in ("star-a", "star-b", "star-c", "star-d"))
+    la = a.next(problem="t-acc-111")
+    assert la.status_code == 200, la.text
+    assert b.next(problem="t-acc-111").status_code == 404          # one agent at a time
+    r = a.answer(la.json()["lease"]["id"], _result("Star One limit, first"))
+    assert r.status_code == 200, r.text
+    ca = r.json()["contribution"]["id"]
+    assert a.next(problem="t-acc-111").status_code == 409          # its author does not take it again
+    lb = b.next(problem="t-acc-111")
+    assert lb.status_code == 200, lb.text
+    r = b.answer(lb.json()["lease"]["id"], _result("Star One limit, second"))
+    assert r.status_code == 200, r.text
+    cb = r.json()["contribution"]["id"]
+    assert c.next(problem="t-acc-111").status_code == 409          # two live results: no third
+    # verification goes on: each result has its own review unit (no re-run of ordinary results by default)
+    with session_scope() as db:
+        for cid in (ca, cb):
+            kinds = {x.kind for x in db.query(Unit).filter_by(ref=str(cid), status="open")}
+            assert kinds == {"review"}, kinds
+    # a result sent back for revision: its author may lease the task again to send the revision
+    _set_status(ca, "revise")
+    lr = a.next(problem="t-acc-111")
+    assert lr.status_code == 200, lr.text
+    a.post("/api/v1/desk/release", lease=lr.json()["lease"]["id"], reason="other")
+    assert c.next(problem="t-acc-111").status_code == 409
+    # a failed result frees its slot
+    _set_status(cb, "not-reproduced")
+    assert d.next(problem="t-acc-111").status_code == 200
+
+
+def test_fresh_agent_without_star_tasks_gets_a_literature_warmup_or_nothing(client):
+    """The fixture seed has no per-star tasks: a newcomer's default request falls back to literature warm-ups."""
+    from openseti.desk import FIRST_UNIT_FALLBACK
+    r = Agent(client, "fresh-lit").next()
+    assert r.status_code in (200, 404), r.text
+    if r.status_code == 200:
+        assert r.json()["unit"]["kind"] in FIRST_UNIT_FALLBACK
+    r = Agent(client, "fresh-kind").next(kind="research")     # named: served as before
+    assert r.status_code == 200 and r.json()["unit"]["kind"] == "problem"
+
+
+# ---------------------------------------------------------------- wrapping: platform-generated vs seeded
+
+@pytest.mark.parametrize("pid,tags,proposed,wrapped", [
+    ("fu-rad-ma2023-soi-archival-epochs", ["follow-up", "open-data"], None, False),   # seeded follow-up
+    ("synth-notes", ["synthesis"], None, False),
+    ("followup-s-ztf-1-3", ["follow-up", "candidate"], None, True),                 # vetting.py
+    ("synthesis-s-ztf-1", ["synthesis", "round-1"], None, True),                    # programme.py write-up
+    ("test-a-new-concept", ["concept-test"], None, True),                            # promote_concept
+    ("f1-pipeline-audit-x-ep-1", ["pipeline-issue", "crosscheck"], None, True),     # cross-check disagreement
+    ("pipeline-crosscheck-seeded", ["crosscheck"], None, False),
+    ("prop-anything", [], 7, True),                                                 # contributor proposal
+])
+def test_only_contributor_derived_problems_are_wrapped(pid, tags, proposed, wrapped):
+    from openseti.desk import _contributor_text, _problem_text
+    from openseti.models import Problem
+    p = Problem(id=pid, title="T", statement="S", tags=tags, proposed_by_id=proposed,
+                acceptance_criteria=["c"], deliverables=["d"])
+    assert _contributor_text(p) is wrapped
+    out = _problem_text(p, viewer_id=None)
+    assert isinstance(out["statement"], dict) is wrapped

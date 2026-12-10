@@ -1,0 +1,800 @@
+# SETI Commons follow-up register: published technosignature candidates and anomalies that were
+# never followed up with data that are public now (new epochs, new bands, better astrometry).
+# Drafted 2026-12-07. Each problem names the candidate, what was claimed, what was done since,
+# and the public data released since that can test it. Every statement fixes a pre-registrable
+# test and says what each outcome would mean on the ladder: artefact / known astrophysical /
+# unexplained after checks. Nothing here is called artificial. UAP-related claims, plate-transient
+# claims and infrared-excess candidate lists are out of scope.
+# Follows seed/SCHEMA.md.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# radio
+# ---------------------------------------------------------------------------
+
+- id: fu-rad-ma2023-soi-archival-epochs
+  title: "Re-check the eight deep-learning radio signals (MLc1-MLc8) in Breakthrough Listen archives"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[ma2023deep]] reported eight narrowband signals of interest (MLc1-MLc8) in Green Bank
+    L-band data on five stars. They passed the ON-OFF cadence filter and visual inspection, were
+    not redetected in a single reobservation on 2022 May 21, and were left undecided. Their
+    published parameters (topocentric centre frequency, MJD, drift) are:
+
+    | ID | Target | f (MHz) | MJD | drift (Hz/s) |
+    |---|---|---|---|---|
+    | MLc1 | HIP 13402 | 1188.539231 | 57541.68902 | +1.11 |
+    | MLc2 | HIP 118212 | 1347.862244 | 57752.78580 | -0.44 |
+    | MLc3 | HIP 62207 | 1351.625410 | 57543.08647 | -0.05 |
+    | MLc4 | HIP 54677 | 1372.987594 | 57517.08789 | -0.11 |
+    | MLc5 | HIP 54677 | 1376.988694 | 57517.09628 | -0.11 |
+    | MLc6 | HIP 56802 | 1435.940307 | 57522.13197 | -0.18 |
+    | MLc7 | HIP 13402 | 1487.482046 | 57544.51645 | +0.10 |
+    | MLc8 | HIP 62207 | 1724.972561 | 57543.10165 | -0.126 |
+
+    The 2022 reobservation files are not in the open archive (checked 2026-12-07). Two tests can
+    nevertheless be run now on public data:
+
+    1. **Cross-target test (same session).** A local interferer recurs at a fixed topocentric
+       frequency in the scans of *other* targets observed in the same session. For each MLc,
+       take every public GBT L-band cadence within +-1 day of its MJD and search a window around
+       its topocentric frequency, with the window width and drift range fixed in advance.
+    2. **Cross-epoch test (same target).** A source fixed on the sky recurs at its barycentric
+       frequency (up to its own drift) in other observations of the same star. HIP 13402 has two
+       public L-band epochs three days apart (MJD 57541 and 57544): MLc1 can be sought in the
+       57544 data and MLc7 in the 57541 data. All five stars also have public S-band cadences
+       (MJD 57661, 57838, 57823, 57793/57810 and 57829), and HIP 54677 has 1.7-3.1 GHz
+       filterbank data from MJD 57934, which cover the second harmonic of MLc4-MLc6. The archive
+       also holds APF optical spectra of all five stars, for an independent laser-line check.
+
+    Pre-registered outcomes for each MLc:
+    - present in other targets' scans at the same topocentric frequency and drift: **artefact**
+      (local interference);
+    - absent from other targets but present in another epoch of the same star at a consistent
+      barycentric frequency: **unexplained after checks**, a priority for new telescope time;
+    - absent everywhere: disposition unchanged (not persistent). Report the duty-cycle limit that
+      the extra epochs impose.
+  background: |
+    [[ma2023deep]] (Nature Astronomy 7, 492; arXiv:2301.12670) applied a beta-VAE and random
+    forest to about 480 h of GBT data on 820 stars. They encouraged further reobservation of the
+    five stars. [[margot2023search]] states that its conventional pipeline also detects these
+    signals natively, but publishes no disposition for each one. [[painter2025novel]] (AJ 169,
+    222; arXiv:2412.05786) searched 9,684 archival cadences, attributed its six best new signals
+    to interference by finding matches at the same frequency in other stars, and notes that its
+    filters missed MLc1. The audit problem audit-ma2023deep reproduces the eight signals and the
+    network. The registry problems radio-signals-of-interest-registry and
+    rad-published-event-recurrence-test compile events across surveys. None of these runs the
+    per-signal cross-target and cross-epoch tests on the public archive. That is the gap filled
+    here, together with a check of the archive's other epochs and bands for the same stars.
+    Lessons from blc1 ([[sheikh2021analysis]]) apply: drifting intermodulation products can pass
+    a cadence filter, so harmonic and mixing relations with strong interferers in the same scans
+    must also be checked.
+
+    **Volume and compute.** Shard = one cadence (6 scans, one band) searched only in the pre-registered
+    windows around the MLc frequencies. Test shard: HIP 13402 at L band, MJD 57544, 0000 product (three
+    ON scans, 45.9 GB, archive API listing 2026-12-07; the OFF scans are listed under their own target
+    names), searched for MLc1. Narrowband tests at these drifts need the Hz-resolution 0000 product
+    (about 15 GB per L-band scan); a first pass on the 0002 product (0.24 GB per scan) flags only strong
+    interferers. Same-star data, measured from the API listing: L-band 0000 ON scans about 46 GB per
+    epoch for six epochs (about 280 GB), S-band 0000 about 52 GB per cadence (about 240 GB in all), and
+    HIP 54677 MJD 57934 filterbanks at 1.7-3.1 GHz (0000, about 100 GB); with the OFF scans about 1.2
+    TB, about 27 hours at 100 Mbit/s. The cross-target test adds the other GBT cadences within +-1 day
+    of each MLc (estimate 30-60 cadences; count them with the API first): about 50-90 GB in 0002, and
+    several TB if every one is fetched in 0000, so fetch 0000 only where the window search needs it.
+    Read each 0000 file in frequency chunks (blimpy `f_start`/`f_stop`) to stay under 8 GB RAM. Compute
+    is small: windowed de-Doppler of a few kHz per signal, dominated by reading each file; about 30-60
+    CPU-h in total (estimate).
+  acceptance_criteria:
+    - "Before any search, a timestamped pre-registration fixes for each MLc the frequency windows, drift-rate range, S/N threshold, cross-target and cross-epoch tolerances (with the justification that drift cannot be extrapolated over days), and the decision rule mapping results to artefact / not persistent / unexplained after checks."
+    - "All eight MLc are first recovered in their original public cadences, with measured frequency, drift and S/N compared with Table 1 of ma2023deep; any signal that cannot be recovered is reported as such."
+    - "The cross-target test lists every public GBT cadence used (target, MJD, file), with the number of matches per MLc; matches are shown as waterfall plots."
+    - "Injection-recovery: synthetic signals with each MLc's drift and S/N are injected (setigen or equivalent) into the comparison cadences; the recovery fraction for the cross-target and cross-epoch searches is measured, so a non-detection has a stated sensitivity."
+    - "Each MLc receives one disposition with the supporting evidence and the extra exposure (hours, bands) that now constrains it."
+  deliverables:
+    - "Notebook or script that queries the BL archive API, downloads only the needed files and runs both tests"
+    - "Table: MLc, test, files searched, matches, injection recovery, disposition"
+    - "Optional extension: the same tests on any Painter et al. (2025) signal of interest that was never reobserved"
+  references: [ma2023deep, margot2023search, painter2025novel, sheikh2021analysis, enriquez2017breakthrough, price2020breakthrough]
+  data_resources:
+    - name: "Breakthrough Listen open data API (query-files?target=HIP13402 etc.; served over HTTP only)"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "Breakthrough Listen open data search page"
+      url: "https://breakthroughinitiatives.org/opendatasearch"
+    - name: "ML_GBT_SETI code and candidate list (Ma et al. 2023)"
+      url: "https://github.com/PetchMa/ML_GBT_SETI"
+    - name: "turboSETI (conventional drift search)"
+      url: "https://github.com/UCBerkeleySETI/turbo_seti"
+  tags: [follow-up, signals-of-interest, narrowband, rfi, breakthrough-listen, open-data, tier-raw, speed-fast]
+
+- id: fu-rad-wow-revised-field-hi-test
+  title: "Test the Wow! signal: is there a hydrogen cloud at its revised position?"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    [[mendez2025arecibo]] revised the Wow! signal using recovered Ohio State records. The
+    source is in one of two adjacent fields at RA 19h25m02s or 19h27m55s (+-3 s), Dec -26d57m
+    (+-20 arcmin) (J2000), at 1420.726 +- 0.005 MHz, with peak flux density above 250 Jy.
+    [[mendez2024arecibo]] proposed that the event was a brief, maser-like brightening of a small,
+    cold HI cloud, triggered by a transient such as a magnetar flare. That hypothesis makes a
+    prediction that public all-sky HI surveys can test: a cold HI component must lie inside the
+    Big Ear beam at the signal's radial velocity.
+
+    1. Fix the velocity. If 1420.726 MHz is a rest-frame (LSR) frequency, the radial velocity is
+       c(1 - f/f0) = -67.6 km/s (f0 = 1420.405752 MHz). If the published frequency is
+       topocentric or in another frame, convert it to LSR for 1977 Aug 15 at the Big Ear site.
+       The frame must be established from the papers and stated with its uncertainty. The fields
+       lie at about l = 11.6 deg, b = -18.8 deg and l = 11.9 deg, b = -19.4 deg.
+    2. Extract HI4PI (16.2 arcmin beam, 1.49 km/s channels) and GASS (Parkes, 14.4 arcmin,
+       0.82 km/s) spectra over both fields (the Big Ear beam is about 8 x 40 arcmin) and over
+       control fields at the same latitude.
+    3. Search for an HI component within +-5 km/s of the signal velocity with width at most
+       about 4 km/s (cold gas). If it is absent, give the 3-sigma limit on N_HI x (beam filling
+       factor). As an illustration, N_HI = 1.823e18 x integral(T_B dv) cm^-2 gives about
+       5e17 cm^-2 for T_B = 0.13 K over 2 km/s. The real limit comes from the measured rms.
+    4. Secondary checks: list magnetars (McGill catalogue) and other known transient sources
+       within the fields; state whether the candidate star 2MASS 19281982-2640123
+       ([[caballero2022approximation]]) lies inside either revised field.
+
+    Pre-registered outcomes: a cold component at the right velocity in the source field and not in
+    the controls supports the natural cloud-flare class (**known astrophysical class
+    plausible**, though not proven). No HI down to the limit means the hypothesis needs a cloud
+    smaller or fainter than the limit, and that requirement should be stated in numbers. HI at the
+    right velocity everywhere along this latitude is uninformative. None of these outcomes bears on
+    an artificial origin. This test only checks whether a published natural explanation is
+    consistent with public data.
+  background: |
+    The Wow! event ([[ehman2011wow]]) has been searched for repeatedly without success
+    ([[gray1994search]], [[gray2001vla]], [[gray2002search]], [[harp2020ata]]).
+    [[kipping2022could]] found a stochastic repeater in 2.4-sigma tension with that follow-up. The
+    existing problem radio-wow-followup-recompute redoes that exposure for the revised position.
+    [[mendez2024arecibo]] (arXiv:2408.08513) found faint, about 10 kHz wide HI features from cold
+    clouds in Arecibo 2020 drift scans. [[mendez2025arecibo]] (arXiv:2508.10657) revised the
+    position and frequency and noted that the new frequency implies a larger radial velocity
+    than assumed before. Neither abstract reports a check of public HI surveys at the revised
+    position and velocity (read 2026-12-07). At b = -19 deg toward l = 12 deg, gas at -68 km/s
+    would not follow simple Galactic rotation, so finding cold HI there, or not finding it, is
+    informative either way. HI4PI (HI4PI Collaboration 2016, A&A 594, A116,
+    doi:10.1051/0004-6361/201629178) and GASS (McClure-Griffiths et al. 2009, ApJS 181, 398,
+    doi:10.1088/0067-0049/181/2/398) are public and cover the field. The same test can be applied
+    to the 1420 MHz META candidates ([[horowitz1993five]], [[lazio2002megachannel]]) as a small
+    population check of the cloud-flare idea.
+
+    **Volume and compute.** Shard = one sky field (each of the two revised Wow! fields and each control
+    field at the same latitude). Test shard: the HI4PI spectra over the RA 19h25m02s field, a cut-out of
+    about 2 x 2 deg (a few MB). Volume: HI4PI and GASS cut-outs of the 2 source fields and about 10
+    control fields, under 1 GB in total (estimate; the full-sky cubes are not needed). Compute: under 1
+    CPU-h for extraction, Gaussian decomposition and the frame conversion (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the velocity frame and value with uncertainty, the source and control apertures, the velocity window and line-width limit, the detection threshold, and the outcome rules, before the HI spectra of the source fields are examined."
+    - "The frequency-to-LSR-velocity conversion is written out, citing where the frame of 1420.726 MHz is stated in mendez2025arecibo, and is checked against an independent calculation (astropy or equivalent) for 1977-08-15 at the Big Ear site."
+    - "Spectra from both HI4PI and GASS are shown for both revised fields and at least 10 control apertures at the same Galactic latitude; the rms per channel is measured, not assumed."
+    - "Injection test: a synthetic cold component (Gaussian, FWHM 2 km/s) is added to the cubes at the target velocity, and the recovered 50% detection column density is reported for a filled beam and for filling factors 0.1 and 0.01."
+    - "A written verdict states which pre-registered outcome applies and what it implies for the cloud-flare hypothesis, with the McGill-catalogue check and the 2MASS 19281982-2640123 position check reported."
+  deliverables:
+    - "Notebook extracting the HI spectra and computing the limits"
+    - "Figure: HI spectra of both fields and controls with the signal velocity marked"
+    - "Short note (one page) suitable for sending to the Arecibo Wow! authors"
+  references: [mendez2024arecibo, mendez2025arecibo, kipping2022could, ehman2011wow, gray1994search, gray2001vla, gray2002search, harp2020ata, caballero2022approximation, horowitz1993five, lazio2002megachannel]
+  data_resources:
+    - name: "HI4PI full-sky HI survey cubes (VizieR J/A+A/594/A116)"
+      url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/A+A/594/A116"
+    - name: "GASS Parkes Galactic All-Sky Survey (Bonn HI survey server)"
+      url: "https://www.astro.uni-bonn.de/hisurvey/gass/"
+    - name: "Arecibo Wow! II preprint (revised position and frequency)"
+      url: "https://arxiv.org/abs/2508.10657"
+    - name: "McGill Online Magnetar Catalog"
+      url: "https://www.physics.mcgill.ca/~pulsar/magnetar/main.html"
+  tags: [follow-up, wow-signal, hydrogen-line, natural-false-positives, hi-surveys, open-data, tier-catalog, speed-fast]
+
+# ---------------------------------------------------------------------------
+# optical-ir
+# ---------------------------------------------------------------------------
+
+- id: fu-oir-harps-tier5-laser-spikes
+  title: "Re-check the three unexplained laser spikes in HARPS"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[fields2025star]] searched one archival HARPS spectrum of each of 2,821 stars for unresolved
+    emission spikes. They vetted nine candidates by airglow comparison and by a same-night check
+    of other stars. Three remain unexplained:
+    - GJ 317 (M3.5V), 2018-04-10, 4662.77 A;
+    - HIP 87607 (M0V), 2012-10-22, 3784.09 A, with a second spike at 4042.74 A in the same
+      exposure whose status the paper leaves unclear;
+    - CD-31 2415 (oscillating red giant), 2018-02-11, 3931.24 A.
+
+    The authors recommended optimal extraction, cosmic-ray and airglow filters, and activity
+    tests. None of these has been done. The public ESO archive now holds more data on these stars:
+    HIP 87607 has HARPS spectra up to MJD 61277 (2026); GJ 317 has 157 HARPS spectra up to MJD
+    60648 and 54 NIRPS spectra (2024-2025); CD-31 2415 has 5 HARPS spectra (archive query
+    2026-12-07).
+
+    Run four tests on each spike:
+    1. **Frame test.** Convert every candidate wavelength in the paper (all nine) to topocentric
+       air wavelength. Compare them with each other and with the UVES sky-emission atlas. Note
+       that the HD 96673 spike, attributed to airglow, is at 3931.31 A, within 0.07 A of the
+       CD-31 2415 spike. Check whether both lie at the same observed-frame wavelength.
+    2. **Raw-frame test.** In the raw HARPS frames, check whether the spike's profile across
+       and along the order matches the fibre-A stellar trace and the instrumental line-spread
+       function, as a real optical line must. A cosmic ray or detector defect is sharper or offset.
+       Check fibre B (sky or simultaneous reference) at the same position.
+    3. **Later-epoch test.** Search all later spectra of each star at the same stellar-frame
+       wavelength (and at the same topocentric wavelength) with the same detector and thresholds.
+    4. **Natural-emission test.** Compare with chromospheric indicators in the same exposure
+       (Ca II H and K, H-alpha, He I) and with flare catalogues or TESS light curves where they
+       overlap in time.
+
+    Outcomes: fails the raw-frame test, or matches sky or another star's spike in the observed
+    frame -> **artefact**. Coincides with a flare signature or a known stellar emission line in
+    the stellar frame -> **known astrophysical**. Passes all four, with a line-spread-function
+    profile and no repeat -> **unexplained after checks**. Then give the laser power for the
+    measured flux (P = 4 pi d^2 F / G with G = (pi D / lambda)^2 for a stated D) and the repeat
+    limit from the later epochs.
+  background: |
+    Spectroscopic laser searches with Keck, APF, HARPS and other instruments have found no
+    accepted candidate ([[tellis2017search]], [[zuckerman2023breakthrough]],
+    [[marcy2022monochromatic]]). [[fields2025star]] (arXiv:2508.08628; code at
+    github.com/goodmanj/optical_seti) is the only recent survey that leaves named spikes
+    unexplained after vetting. Its Tier-5 check showed that four of the nine candidates appeared
+    at the same Earth-frame position in other stars observed the same night, which points to
+    terrestrial or instrumental sources. Only the same-night check and an airglow list were
+    applied to the three survivors. Two of them are M dwarfs, which flare, and one is a pulsating
+    giant. The raw frames are public, which makes a decisive instrumental test possible. Sky
+    lines are checked against the UVES sky atlas (Hanuschik 2003, A&A 407, 1157,
+    doi:10.1051/0004-6361:20030885).
+
+    **Volume and compute.** Shard = one candidate spike: one star, its candidate exposure (raw frame
+    plus reduced products and same-night calibrations) and its later spectra. Test shard: GJ 317, HARPS
+    exposure of 2018-04-10 (raw frame about 30-35 MB, reduced e2ds and s1d products a few MB; estimate).
+    Volume: the nine candidate exposures with calibrations (about 1 GB) plus the later spectra of the
+    three survivors (GJ 317: 157 HARPS and 54 NIRPS; CD-31 2415: 5 HARPS; HIP 87607: count with the
+    archive query), about 250-400 reduced spectra at 3-10 MB, so 1-5 GB in total (estimate). Raw frames
+    are needed only for the candidate nights. Compute: optimal re-extraction of a few raw frames and a
+    line search in a few hundred spectra, under 20 CPU-h (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes, for each spike, the wavelength tolerances in the stellar and topocentric frames, the raw-frame profile statistic and its pass threshold, the later-epoch detection threshold, and the outcome rules."
+    - "All nine published candidate wavelengths are tabulated in the topocentric air frame with the barycentric correction used, and the pairwise coincidences (in particular 3931.24 versus 3931.31 A) are reported with uncertainties."
+    - "For each of the three survivors, cut-outs of the raw 2-D frame around the spike (fibre A and fibre B) are shown together with the profile fit; the cosmic-ray and hot-pixel tests are run on at least 100 random spectral positions in the same frames to calibrate the statistic."
+    - "Every later public spectrum of each star (HARPS, NIRPS if the band applies, and any other ESO instrument) is searched; per-epoch upper limits at the candidate wavelength are tabulated after injection-recovery of synthetic spikes with the HARPS line-spread function."
+    - "Each spike gets one disposition (artefact / known astrophysical / unexplained after checks) with its evidence, plus the implied laser power and the repeat limit if it survives."
+  deliverables:
+    - "Notebook that pulls the ESO raw and reduced files by query and runs all four tests"
+    - "Table of the nine candidates in both frames, and per-spike disposition table"
+    - "Figures: raw-frame cut-outs and the later-epoch stacks"
+  references: [fields2025star, tellis2017search, zuckerman2023breakthrough, marcy2022monochromatic]
+  data_resources:
+    - name: "ESO Science Archive (raw and reduced HARPS, NIRPS spectra)"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "ESO archive ObsCore TAP service"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "Fields and Goodman search code"
+      url: "https://github.com/goodmanj/optical_seti"
+    - name: "UVES sky emission atlas"
+      url: "https://www.eso.org/observing/dfo/quality/UVES/pipeline/sky_spectrum.html"
+    - name: "TESS light curves at MAST (flare check)"
+      url: "https://mast.stsci.edu/tesscut/"
+  tags: [follow-up, laser-line, harps, archival-spectra, candidates, open-data, tier-raw, speed-fast]
+
+- id: fu-oir-stanton-double-pulse-conjunctions
+  title: "Re-check the double light pulses toward HD 89389 and 51 Peg: what passed in front?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    [[stanton2025unexplained]] (Acta Astronautica 233, 302, open access) reports a pair of fast,
+    nearly identical brightness pulses 4.4 s apart in the light of HD 89389. A similar pair was
+    found in archival data of HD 217014 (51 Peg) taken four years earlier. The author compares
+    them with aircraft, satellites, meteors, lightning, scintillation, birds and noise. He
+    proposes edge diffraction by an occulting object, and suggests telescope arrays to measure
+    its distance ([[stanton2025telescope]]). The diffraction idea makes a prediction that public
+    catalogues can test: a known orbiting object might have crossed the line of sight at those
+    times.
+
+    1. From the paper, extract the UTC times, site coordinates, pulse widths, rise times, the
+       4.4 s separation and the photometer bandpass. If any of these is missing, stop and
+       record what is missing; do not guess.
+    2. Diffraction geometry. For an occulter at distance D, the Fresnel scale is
+       F = sqrt(lambda D / 2), and a fringe lasts about F / v_perp. At lambda = 500 nm:
+       low Earth orbit (D = 500 km, v = 7 km/s) gives F = 0.35 m and 50 microseconds;
+       geostationary (D = 3.6e4 km, apparent v about 3 km/s) gives F = 3 m and about 1 ms;
+       an asteroid at 1 AU (v = 20 km/s) gives F = 6 m and 0.3 ms. The 4.4 s spacing then implies
+       an edge separation of v x 4.4 s (31 km, 13 km and 88 km respectively). Fit the measured
+       pulse profiles to Fresnel straight-edge and disc models to obtain the allowed (D, v, size)
+       region.
+    3. Conjunction check. Query JPL small-body identification (sb_ident) and the MPC orbit
+       catalogue for all known minor planets within 1 arcmin of each star at each epoch. Check
+       catalogued artificial objects with historical element sets (Space-Track, which needs a free
+       account that the operator, not the agent, must hold; CelesTrak SATCAT for object sizes).
+       Propagate with SGP4 to the event times.
+
+    Outcomes: a catalogued object whose track, distance and size match the allowed region ->
+    **known (terrestrial or Solar System) occultation**. No catalogued object, but the allowed
+    region is consistent with uncatalogued debris or small bodies -> the event stays
+    **unexplained after checks**, with the population that would explain it stated. Profiles
+    inconsistent with any diffraction model -> the diffraction hypothesis fails and the
+    instrumental and atmospheric tests must be repeated.
+  background: |
+    Optical SETI with small telescopes was argued for by [[stanton2019exploring]]. Professional
+    nanosecond-pulse searches have reported isolated, never-repeated coincidences, for example
+    HIP 107395 in [[howard2004search]]. Those cannot be tested now because no public data exist at
+    nanosecond resolution. The Stanton events are different: they last milliseconds or longer, are
+    double, and come with a specific physical hypothesis that predicts measurable geometry. As
+    far as we know (corpus search, 2026-12), nobody has checked them against catalogued
+    satellites or minor planets. The test needs only the published event data and public orbital
+    catalogues. It is cheap and could close the case either way.
+
+    **Volume and compute.** Shard = one event (one star, one epoch). Test shard: the HD 89389 double
+    pulse. Volume: the open-access paper, JPL sb_ident responses, the MPC orbit file (MPCORB.DAT, about
+    0.3 GB uncompressed) and historical element sets for the two epochs (tens of MB): under 1 GB
+    (estimate). Compute: SGP4 propagation of every catalogued object over a few-minute window takes
+    seconds; Fresnel profile fits and the (D, v, size) grid need under 5 CPU-h (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the profile models, the fit statistic, the conjunction search radius and time window, and the outcome rules, before any catalogue is queried for the event times."
+    - "All event parameters used are quoted with their location in the source paper; missing parameters are listed explicitly and the dependent steps are marked not done."
+    - "The allowed (distance, transverse speed, size) region from the profile fits is shown, with the Fresnel calculation written out and checked numerically for the three benchmark distances."
+    - "The minor-planet search is reproducible (exact API queries saved) and reports every object found within the search radius with its predicted separation and distance; the artificial-object search reports the catalogue epochs used and, if element sets were not available, says so."
+    - "A verdict per event (known occultation / unexplained after checks / diffraction hypothesis rejected) with the evidence."
+  deliverables:
+    - "Notebook with the profile fits and conjunction queries"
+    - "Figure: allowed region in (D, v) with catalogued objects overplotted"
+    - "Short note listing which observations (e.g. simultaneous telescopes at a stated baseline) would decide the remaining cases"
+  references: [stanton2025unexplained, stanton2025telescope, stanton2019exploring, howard2004search]
+  data_resources:
+    - name: "Stanton 2025, open-access paper with the event data"
+      url: "https://doi.org/10.1016/j.actaastro.2025.04.044"
+    - name: "JPL SSD small-body identification API (sb_ident)"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sb_ident.html"
+    - name: "Minor Planet Center orbit catalogue (MPCORB)"
+      url: "https://minorplanetcenter.net/iau/MPCORB.html"
+    - name: "Space-Track historical element sets (free account)"
+      url: "https://www.space-track.org/"
+    - name: "CelesTrak SATCAT (object sizes and launch data)"
+      url: "https://celestrak.org/satcat/search.php"
+  tags: [follow-up, optical-pulses, occultation, diffraction, satellites, open-data, tier-catalog, speed-fast]
+
+- id: fu-oir-borra-modulation-independent-spectra
+  title: "Re-check the 234 SDSS stars with 'periodic spectral modulation' in new spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[borra2016discovery]] Fourier-analysed about 2.5 million SDSS spectra. They reported 234
+    stars, almost all F2-K1, whose spectra carry a modulation at a single period. They discussed
+    pulsed emission as one interpretation ([[borra2012searching]]). Two later papers addressed the
+    claim. [[isaacson2019breakthrough]] found no modulation in high-resolution APF and Levy
+    spectra of the three brightest stars. [[hippke2019periodic]] showed that the non-random
+    spacing of absorption lines in solar-type spectra produces such a peak even in noiseless
+    synthetic spectra. Neither paper tested the 234 stars in independent spectra at similar
+    resolution, which is the decisive test. LAMOST DR12 v2.0 (R about 1800; world-public since
+    11 Sep 2026) and DESI DR1 (R about 2000-5500) now provide such spectra, and SDSS DR20
+    (30 Jul 2026) includes repeat spectra on different plates and spectrographs, among them
+    SDSS-V BOSS spectra of Milky Way Mapper stars from both hemispheres.
+
+    1. Reproduce Borra's pipeline on the original SDSS spectra: resampling to uniform frequency,
+       continuum removal, FFT and the significance rule. Confirm the published period from the
+       paper. The corresponding comb spacing is delta_lambda = lambda^2 / (c T); it must be
+       resolved by any spectrum used.
+    2. Run the identical pipeline on (a) every LAMOST, DESI and repeat-SDSS spectrum of the 234
+       stars; (b) control stars matched in Teff, log g, [Fe/H] and S/N; (c) synthetic spectra of
+       matched parameters.
+    3. Test the two hypotheses on the detection rates.
+
+    Pre-registered outcomes: the peak appears at the same rate in matched controls and synthetic
+    spectra, scaling with line content -> **known astrophysical** (line-spacing effect, as Hippke
+    argued). The peak is present in SDSS but not in independent instruments for the same stars ->
+    **artefact** of SDSS processing. The peak persists in independent spectra of the 234 at a rate
+    well above matched controls, and is absent from synthetic spectra -> **unexplained after
+    checks**.
+  background: |
+    The claim drew wide attention in 2016 and is often listed as resolved. The two follow-ups are
+    real but partial. The APF test covered three stars at much higher resolution and a different
+    noise regime, and the line-spacing explanation was shown on synthetic spectra rather than on
+    the 234 stars themselves. Hippke noted that in his reanalysis the pulses appear in SDSS
+    spectra but not in spectra from another telescope, which itself needs testing on the full
+    sample. Running the pipeline on the full sample in independent public spectra at matched
+    resolution, with matched controls, separates the three readings in one analysis. Spectra
+    total a few GB.
+
+    **Volume and compute.** Shard = one of the 234 stars with its matched controls (about 10 per star)
+    and all their spectra. Test shard: the first star of the Borra (2016) table, with its SDSS spec-lite
+    file (about 0.2 MB) and any LAMOST DR12 or DESI DR1 spectra of the same star. Volume: about 2,600
+    stars x a few spectra x 0.1-0.3 MB, about 2-5 GB (estimate); synthetic spectra are generated
+    locally. Compute: an FFT per spectrum takes milliseconds; the synthetic grid and the significance
+    calibration need about 10-50 CPU-h (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the pipeline (resampling, windowing, FFT, significance), the control-matching rule, the spectra included, and the rate comparison test with its threshold, before results on the 234 stars in new data are examined."
+    - "The original SDSS result is reproduced: the fraction of the 234 stars recovered with the published pipeline is reported, and the published period is confirmed or corrected."
+    - "Cross-matches of the 234 stars to LAMOST DR12, DESI DR1 and repeat SDSS (DR20) spectra are tabulated (star, survey, spectrum id, S/N); stars without independent spectra are listed."
+    - "Injection-recovery: a modulation of the published form is injected into real LAMOST and DESI spectra at a range of amplitudes, giving the amplitude recovered at 50% and 90%, so a non-detection in independent spectra is quantitative."
+    - "Detection rates with binomial uncertainties are reported for the 234 in each dataset, for the matched controls and for the synthetic spectra, with a verdict on the pre-registered outcome."
+  deliverables:
+    - "Reimplemented pipeline with a test on synthetic spectra"
+    - "Cross-match table and rate table"
+    - "Two-page note stating which explanation the data support"
+  references: [borra2016discovery, borra2012searching, isaacson2019breakthrough, hippke2019periodic]
+  data_resources:
+    - name: "SDSS DR20 SkyServer (spectra and repeat observations)"
+      url: "https://skyserver.sdss.org/dr20/"
+    - name: "LAMOST DR12 v2.0 (world-public since 11 Sep 2026)"
+      url: "https://www.lamost.org/dr12/v2.0/"
+    - name: "DESI DR1 public data"
+      url: "https://data.desi.lbl.gov/doc/releases/dr1/"
+    - name: "Gaia Archive (stellar parameters for control matching)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [follow-up, spectral-modulation, sdss, archival-spectra, reproducibility, open-data, tier-timedomain, speed-fast]
+
+# ---------------------------------------------------------------------------
+# artifacts
+# ---------------------------------------------------------------------------
+
+- id: fu-art-random-transiter-tess-gaia-dr4
+  title: "Re-check the Random Transiter HD 139139: are its strange dips back in TESS?"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    In 87 days of K2 Campaign 15 (2017), HD 139139 showed 28 transit-like dips. All but two were
+    200 +- 80 ppm deep and lasted 0.75-7.4 h, with no periodicity. Every transit scenario
+    examined failed (Rappaport et al. 2019, MNRAS 488, 2455, doi:10.1093/mnras/stz1772). Two
+    stars, a likely bound pair, share the K2 aperture, and the host of the dips is unknown. TESS
+    observed the field again in Sector 91 (2025, full-frame images; checked with TESScut
+    2026-12-07). Gaia DR4 (2026) gives epoch astrometry, epoch photometry and non-single-star
+    solutions for both stars.
+
+    1. **Rate test.** At the K2 rate (28 in 87 d), a 27-day sector should contain about 8.7 dips.
+       Build the Sector 91 light curve with apertures and detrending fixed in advance. Measure
+       its noise on the 0.75-7.4 h timescales, and compute by injection the probability of
+       detecting a 200 ppm, 2 h dip. Then count dips above the pre-registered threshold and
+       compare with the Poisson expectation times the recovery fraction.
+    2. **Host test.** Use the TESS pixel-level centroid of any detected dips and Gaia DR4
+       non-single-star solutions, RUWE and epoch astrometry of both stars. Ask whether either
+       star has a companion whose orbit could produce aperiodic events, and which star the
+       dips sit on.
+    3. Reanalyse the K2 data with the same dip finder, so that rates are compared like for like.
+
+    Outcomes: the rate in Sector 91 is consistent with K2 and the centroid sits on one star ->
+    the phenomenon persists on a known host. That is **unexplained after checks** unless the
+    host's variability class explains it. A rate significantly below K2 (if the test has the
+    power to see it) -> episodic behaviour, with the limit stated. The test cannot reach 200 ppm ->
+    report the achieved depth limit and say the question stays open. Dips with a centroid on a
+    third, contaminating source -> **artefact** of blending.
+  background: |
+    Breakthrough Listen observed HD 139139 at C band and found no narrowband signal above about
+    10 TW EIRP ([[brzycki2019breakthrough]]). An AAS abstract, "Demystifying the Random Transiter"
+    ([[scigliani2025demystifying]], January 2025), reports further work. Its content could not be
+    read for this draft, and it predates the release of Sector 91. Contributors must read it
+    first and state what it covered. Aperiodic, shallow dips of this kind are one of the
+    transit-anomaly families discussed for occulters in general ([[wright2016families]],
+    [[boyajian2016planet]] for KIC 8462852). Only new photometry can test whether the dips recur.
+    The star is bright (an HD star near V = 10), so ZTF saturates and ASAS-SN lacks the precision. TESS and
+    Gaia are the usable new data.
+
+    **Volume and compute.** Shard = one light-curve source (TESS Sector 91, or K2 Campaign 15). Test
+    shard: a TESScut 30 x 30 pixel cut-out of HD 139139 in Sector 91 (camera 3, CCD 1 per TESScut,
+    2026-12-07; 200-s full-frame images, about 100-150 MB, estimate). Volume: that cut-out, the K2 C15
+    target-pixel file (tens of MB) and Gaia DR4 epoch data for the two stars (MB): under 1 GB. Compute:
+    about 10^4 injections into a 27-day light curve plus the K2 reanalysis, about 10-20 CPU-h
+    (estimate).
+  acceptance_criteria:
+    - "The content of scigliani2025demystifying (and any later paper on the star) is summarised first, and the problem statement is narrowed if part of it has been done."
+    - "A timestamped pre-registration fixes the aperture, detrending, dip-detection statistic and threshold, the injected dip population (depth 200 +- 80 ppm, durations 0.75-7.4 h) and the rate-comparison test, before the Sector 91 light curve is searched."
+    - "Injection-recovery on the real Sector 91 data gives the recovery fraction versus depth and duration; the expected number of detected dips under the K2 rate is computed from it."
+    - "The observed count, its Poisson probability under the K2 rate, and the depth limit are reported; any detected dip has a pixel-level centroid analysis against Gaia DR4 positions of both stars and neighbours."
+    - "Gaia DR4 astrometric and photometric results for both stars are tabulated, with a written assessment of whether either shows a companion consistent with the K2 dips."
+  deliverables:
+    - "Notebook producing the Sector 91 and reprocessed K2 light curves with the same pipeline"
+    - "Dip table for both datasets with injection-recovery curves"
+    - "Short verdict note with the host assessment"
+  references: [brzycki2019breakthrough, scigliani2025demystifying, wright2016families, boyajian2016planet]
+  data_resources:
+    - name: "TESScut (Sector 91 full-frame cut-outs)"
+      url: "https://mast.stsci.edu/tesscut/"
+    - name: "K2 Campaign 15 data at MAST"
+      url: "https://archive.stsci.edu/missions-and-data/k2"
+    - name: "Gaia DR4 release page"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive (DR4 TAP and DataLink)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Discovery paper (Rappaport et al. 2019, arXiv:1906.11268)"
+      url: "https://arxiv.org/abs/1906.11268"
+  tags: [follow-up, transit-anomalies, aperiodic-dips, tess, gaia-dr4, open-data, tier-timedomain, speed-fast]
+
+- id: fu-art-schmidt-slow-dippers-modern-photometry
+  title: "Re-check Schmidt's slow dippers, cousins of Boyajian's star, in modern sky surveys"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Schmidt searched NSVS photometry (1999-2000) for stars with infrequent dips like those of
+    KIC 8462852. He confirmed candidates with ASAS-SN and listed slow dippers in Paper I
+    (Schmidt 2019, ApJL 880, L7) and 15 more in [[schmidt2022search]] (dec +22 to +68 deg). They
+    dip at 0-0.8 per year, occupy a narrow region of the HR diagram, and nine of them cluster
+    near RA 280 deg, Dec +45 deg within a narrow distance range. Schmidt proposed the clump as a
+    SETI target. Both the dips and the clump rest on NSVS and ASAS-SN alone. Public data with far
+    better precision and coverage now exist: ZTF DR24 (2018-2025, about 2-day cadence), TESS
+    northern sectors (several stars near the Kepler field are covered many times), Gaia DR4
+    epoch photometry (2014-2020) and ASAS-SN g-band to the present.
+
+    1. Collect all light curves for every slow dipper from both papers. Run one pre-registered
+       dip finder over all of them, with ZTF and Gaia quality masks.
+    2. **Rate test.** Each star's published dip rate predicts a number of dips in the new
+       baseline, after correcting for cadence and season gaps. Compare it with the count.
+    3. **Colour test.** For any confirmed dip, measure the g-r (ZTF) or BP-RP (Gaia) colour
+       change. Dust gives reddening that depends on grain size; large opaque bodies give grey
+       dips.
+    4. **Clump test.** With Gaia DR4 positions, parallaxes and proper motions, test whether the
+       nine clump stars are a kinematic group or a chance alignment. Compare their density
+       with the NSVS selection function (which sky tiles had good photometry).
+
+    Outcomes: dips not recovered at the predicted rate in any modern survey -> **artefact** of
+    NSVS/ASAS-SN systematics, for that star. Dips recovered with dust-like reddening -> **known
+    astrophysical** (circumstellar dust dipper). Dips recovered, grey, aperiodic and on a clean
+    source -> **unexplained after checks**. The clump test is reported separately: kinematic
+    group, selection artefact or unexplained overdensity.
+  background: |
+    Boyajian's star ([[boyajian2016planet]]) was eventually shown to dim chromatically, which
+    points to dust ([[wright2016families]], [[wright2018reassessment]]). [[lacki2016high]] argued
+    that the rate of such anomalies constrains what they can be. Schmidt's lists are the main
+    published attempt to find analogs, and the 2022 paper suggests the clump as a SETI target. We
+    found no follow-up of these candidates with ZTF, TESS or Gaia epoch photometry in the corpus
+    (2026-12). A recent ZTF search for Boyajian-like dippers exists, but whether it re-examined
+    these stars is not known. The first criterion below therefore requires a literature check.
+    NSVS photometry comes from small lenses with large pixels, so blending and edge effects can
+    create isolated dips. That makes independent confirmation the necessary first step.
+
+    **Volume and compute.** Shard = one slow dipper (all its light curves). Test shard: one of the nine
+    clump stars near RA 280 deg, Dec +45 deg: its ZTF DR24 light curve (about 0.5-1 MB), Gaia DR4 epoch
+    photometry (kB) and its TESS cut-outs (about 100 MB per sector). Volume: about 35 stars from the two
+    papers (estimate) x (ZTF, ASAS-SN and Gaia light curves of a few MB, plus TESS cut-outs for up to
+    about 20 sectors near the Kepler field): a few GB without TESS, 20-60 GB with every sector
+    (estimate). The clump test needs one Gaia DR4 cone of a few degrees from gaiadr4.gaia_source with
+    `unreliable_astrometry = 'false'` (MB). Compute: dip finding with injections, under 50 CPU-h
+    (estimate).
+  acceptance_criteria:
+    - "A literature check (ADS/arXiv, citations of schmidt2022search and Schmidt 2019) is reported first; any star already followed up is marked and the analysis concentrates on the rest."
+    - "A timestamped pre-registration fixes the dip finder, quality masks, per-survey thresholds, the expected-count calculation, the colour statistic and the outcome rules."
+    - "Injection-recovery of dips with the published depth and duration ranges into each survey's real light curves gives per-star detection efficiencies, used in the expected counts."
+    - "A per-star table gives the predicted and observed dip counts by survey, the Poisson probability, colour measurements for any dip, and a disposition."
+    - "The clump test reports the Gaia DR4 kinematics of the nine stars against a matched field sample, and an estimate of how the NSVS coverage map shapes the apparent overdensity."
+  deliverables:
+    - "Light-curve collection and dip-finding code"
+    - "Per-star disposition table and light-curve figures"
+    - "Clump analysis notebook"
+  references: [schmidt2022search, boyajian2016planet, wright2016families, wright2018reassessment, lacki2016high]
+  data_resources:
+    - name: "ZTF light-curve API (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html"
+    - name: "TESScut full-frame cut-outs (MAST)"
+      url: "https://mast.stsci.edu/tesscut/"
+    - name: "Gaia Archive (DR4 epoch photometry via DataLink)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "ASAS-SN Sky Patrol"
+      url: "https://asas-sn.osu.edu/"
+    - name: "Kepler data at MAST (for stars in the Kepler field)"
+      url: "https://archive.stsci.edu/missions-and-data/kepler"
+  tags: [follow-up, dippers, boyajian-analogs, ztf, tess, gaia-dr4, open-data, tier-timedomain, speed-fast]
+
+- id: fu-art-przybylski-actinide-line-epochs
+  title: "Is Przybylski's star salted with short-lived elements? Re-check its actinide lines"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Gopka et al. (2008, Kinematics and Physics of Celestial Bodies 24, 89,
+    doi:10.3103/S0884591308020049) identified lines of short-lived actinides (Ac, Pu, Am, Es and
+    others) in HD 101065, Przybylski's star. Isotopes such as Es-254 (half-life 276 d), Es-252
+    (472 d) and Ac-227 (21.8 yr) would need continuous replenishment. That is why the star is cited
+    as a stellar-pollution technosignature candidate ([[whitmire1980nuclear]]). Natural
+    explanations include decay chains of hypothetical long-lived superheavy nuclei (Dzuba,
+    Flambaum and Webb 2017, Phys. Rev. A 95, 062515, doi:10.1103/PhysRevA.95.062515) and
+    misidentification in a crowded lanthanide-rich spectrum. A recent re-analysis did not find
+    technetium (Andrievsky, Korotin and Werner 2023, Astron. Nachr. 344,
+    doi:10.1002/asna.20230077).
+
+    The ESO archive holds public spectra spanning more than two decades (query 2026-12-07):
+    32 UVES spectra (MJD 52061-57867, 2001-2017), 970 HARPS spectra (MJD 53067-54869,
+    2004-2009) and 20 CRIRES spectra (MJD 59518-60764, 2021-2025). This allows a test nobody has
+    run: line-strength **constancy**.
+
+    1. **Identification test.** For each line attributed to a short-lived species, fit spectrum
+       syntheses with and without the species, using current line lists (VALD, NIST) and a model
+       atmosphere for the star. Record whether the line is needed and whether a known
+       lanthanide or other line accounts for it instead.
+    2. **Constancy test.** For lines that survive step 1, measure equivalent widths per epoch,
+       averaged over the star's 12-minute roAp pulsation cycle. Normalise them to stable
+       comparison lines of similar strength and excitation. Fit a constant and an exponential
+       decay with the isotope's half-life.
+
+    Outcomes: lines not required, or better explained by known species -> **artefact** of line
+    identification. Lines required and constant over 2001-2025 -> consistent with steady natural
+    production; **known astrophysical** in class, though the mechanism stays open. Lines required
+    and varying beyond the measured scatter of comparison lines -> **unexplained after checks**,
+    with the measured timescale compared with the half-lives.
+  background: |
+    The star is regularly cited in technosignature reviews as an unexplained candidate. Popular
+    accounts (for example Centauri Dreams, May 2026) note that no follow-up of the actinide
+    claim has been published. The 2023 technetium paper addressed one element only. The
+    stellar-pollution idea ([[whitmire1980nuclear]]) and its detectability
+    ([[haqqmisra2024challenge]]) are treated as population searches elsewhere in SETI Commons (for
+    example cg-apogee-galah-abundance-concordance-outliers). This problem is the single-object follow-up
+    that public multi-epoch spectra now permit. A second star, HD 25354, has been mentioned for
+    short-lived species. It can be added as an extension if public spectra exist.
+
+    **Volume and compute.** Shard = one instrument's spectra of one night. Test shard: the 32 UVES
+    spectra (2001-2017; ESO reduced 1D products of a few MB each, about 0.1-0.3 GB in total, estimate).
+    Volume: 970 HARPS reduced spectra at about 3-6 MB (3-6 GB) and 20 CRIRES spectra (under 1 GB): under
+    10 GB in total (estimate). Compute: spectrum syntheses with and without each species for a few tens
+    of lines need about 20-100 CPU-h; equivalent widths per epoch are negligible (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the list of lines tested (with their Gopka et al. identifications), the synthesis setup, the line-needed criterion, the comparison lines, and the constancy and decay test statistics, before epoch-by-epoch measurements are inspected."
+    - "Each tested line is reported with the best fit with and without the short-lived species, the competing identifications considered, and a verdict (needed / not needed / ambiguous)."
+    - "For needed lines, an epoch table of normalised equivalent widths with uncertainties is given for UVES and HARPS (and CRIRES where infrared lines apply), with the scatter of comparison lines as the null distribution."
+    - "The constancy test reports the chi-square of a constant model and the likelihood ratio against decay at each relevant half-life, with the minimum detectable fractional change over the baseline."
+    - "A summary verdict per species on the artefact / known astrophysical / unexplained ladder."
+  deliverables:
+    - "Spectrum-synthesis setup and line table"
+    - "Epoch-resolved equivalent-width table and plots"
+    - "Short paper-style note with the verdicts"
+  references: [whitmire1980nuclear, haqqmisra2024challenge, carrigan2012interstellar]
+  data_resources:
+    - name: "ESO Science Archive (UVES, HARPS and CRIRES spectra of HD 101065)"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "ESO archive ObsCore TAP service"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "VALD atomic line database"
+      url: "https://vald.astro.uu.se/"
+    - name: "NIST Atomic Spectra Database lines"
+      url: "https://physics.nist.gov/PhysRefData/ASD/lines_form.html"
+  tags: [follow-up, stellar-pollution, actinides, chemically-peculiar-stars, archival-spectra, open-data, tier-timedomain, speed-fast]
+
+- id: fu-art-polluted-wd-processed-composition
+  title: "Re-check the white dwarfs whose pollution looks processed, with new abundances"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    [[huang2026calibrated2]] compared photospheric abundance sets of polluted white dwarfs with a
+    meteorite-calibrated natural model and with a mixture that includes a siderophile-enriched
+    "processed" template. A few records favour the mixture. On the photospheric track:
+    SDSS J074153.45+314620.4 (Bayes factor about 1400, 5 elements), SDSS J104319.84+351641.6
+    (about 180, 5 elements), WDJ183352.68+321757.25 (about 90, 4 elements), and three sparse
+    records (G165-7, G157-35, WD 1202-232). On the diffusion-corrected track: GD 362 (about 26,
+    9 elements), WD 1202-232, WD 2216-657, HE 0106-3253 and others. The authors call these
+    follow-up priorities, not claims. They say robust discrimination needs about five or more
+    elements, ideally Fe, Mg, Cr, Ti plus Ni, Si or Na, and that the natural alternatives
+    (core-mantle differentiation, partial melting, sulfide partitioning) were not modelled per
+    star.
+
+    1. Add a natural **differentiated-fragment** model, for example mixtures of core-like and
+       mantle-like material with free core fraction. Recompute the evidence for each candidate
+       with three models: natural rock, natural plus differentiated fragment, natural plus
+       processed template.
+    2. Add new abundance information from public spectra not used in the paper: SDSS DR19 and
+       DESI DR1 optical spectra, HST spectra at MAST, and later papers listed in PEWDD. Each new
+       measurement or upper limit is documented.
+    3. For diffusion-corrected candidates, check ongoing-accretion indicators the paper did not
+       apply: infrared excess (WISE/unWISE, Spitzer) and gas emission lines in public spectra.
+
+    Outcomes: the processed preference disappears once differentiated fragments are allowed ->
+    **known astrophysical** (planetary differentiation). The preference disappears with more
+    elements -> it came from sparse panels and was not robust. The preference persists against the
+    differentiation model with five or more elements -> **unexplained after checks**, with the
+    specific element ratios responsible stated.
+  background: |
+    Chemical technosignatures in white-dwarf pollution are one of the few anomalous-spectrum
+    classes with a published, calibrated candidate list. The paper (arXiv:2605.29811, accepted in
+    ApJ) gives its data sources: the PEWDD abundance compilation, meteorite analyses from the
+    Astromaterials Data System, and the Montreal White Dwarf Database for atmospheric parameters.
+    It does not give a code repository. Siderophile enrichment is also the signature that
+    iron-core fragments of differentiated planetesimals leave in white-dwarf atmospheres. The
+    competing natural model is therefore the necessary control. Infrared-excess checks here are
+    used only as accretion indicators for named white dwarfs, not as a waste-heat search.
+
+    **Volume and compute.** Shard = one white dwarf. Test shard: SDSS J074153.45+314620.4 (its PEWDD
+    abundance record and its SDSS and DESI spectra, a few MB). Volume: about 20 candidates x (SDSS
+    spectra of about 0.2 MB, DESI rows, HST COS or STIS x1d files of 1-10 MB), plus the PEWDD and
+    meteorite tables: under 2 GB (estimate). Compute: nested-sampling evidences for three models per
+    star, about 1-5 CPU-h each, so 60-300 CPU-h in total (estimate).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the three models, priors, the differentiated-fragment parameterisation, the evidence computation and the decision thresholds, before the candidates are refitted."
+    - "The published Bayes factors for at least the top three photospheric and top three diffusion-corrected records are reproduced to within 0.5 in ln BF before any change is made."
+    - "Every added abundance or upper limit is tabulated with source (paper or spectrum id), method and uncertainty; for spectra measured by the contributor, the fitting method and a check on one literature star are shown."
+    - "Injection-recovery: synthetic abundance sets drawn from the processed template and from differentiated fragments, with the candidates' element coverage and errors, show how often each model is recovered."
+    - "A per-star verdict table gives ln BF for all model pairs, the accretion indicators found, and the disposition."
+  deliverables:
+    - "Refit code with the three models"
+    - "Candidate table with new abundances and verdicts"
+    - "Short note on which element measurements would decide each remaining case"
+  references: [huang2026calibrated2]
+  data_resources:
+    - name: "PEWDD polluted white dwarf abundance compilation"
+      url: "https://github.com/jamietwilliams/PEWDD"
+    - name: "Montreal White Dwarf Database"
+      url: "https://www.montrealwhitedwarfdatabase.org/"
+    - name: "SDSS DR19 SkyServer"
+      url: "https://skyserver.sdss.org/dr19/"
+    - name: "DESI DR1 public data"
+      url: "https://data.desi.lbl.gov/doc/releases/dr1/"
+    - name: "MAST search (HST spectra)"
+      url: "https://mast.stsci.edu/search/ui/#/hst"
+    - name: "WISE and unWISE at IRSA (accretion-disc infrared check)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+  tags: [follow-up, white-dwarfs, chemical-technosignatures, abundances, bayesian, open-data, tier-catalog, speed-fast]
+
+- id: fu-art-starseti-per-cycle-timing-residuals
+  title: "Re-check the eight pulsating stars with unexplained timing quirks in new TESS data"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[guillochon2026listening]] timed 97,725 light curves of Cepheids, RR Lyrae and beta Cephei
+    stars. The aim was to test the proposal of [[learned2008cepheid]] that pulsators could carry
+    phase-coded beacons. No decoded word survived. Eight stars with per-cycle (TESS or Kepler)
+    timing kept structure the vetting could not attribute. Their proposed explanations are:
+    - TIC 152825245 (RRc) and TIC 142240683 (RRc): alias of a prewhitened mode;
+    - TIC 240268877 (BD+46 3337): multi-mode interference, probably SPB-like;
+    - TIC 467480241 and TIC 114228663 (beta Cep): beats at 3.4 d and 3.2 d;
+    - TIC 235416406 (beta Cep) and TIC 347799445 (RRc): unresolved beats;
+    - TIC 10931356 (RRab): not explained by the data the authors held.
+
+    These explanations make predictions that a longer baseline can test. An alias or beat
+    predicts a stationary peak in the O-C periodogram, at a frequency fixed by the pulsation
+    modes, that sharpens as the baseline grows. A cumulative code predicts step-like O-C changes
+    that need not repeat. New public data: TESS sectors released after the paper's data cut
+    (determine which), and Gaia DR4 epoch photometry (2014-2020), which extends the
+    block-averaged baseline.
+
+    1. Reproduce each star's O-C series with the released Star SETI code.
+    2. Add new TESS sectors and Gaia DR4 photometry. Recompute the light-curve frequency
+       spectrum, resolving the proposed second mode where the baseline now allows. Predict the
+       O-C periodicity and amplitude from the modes, then compare with the measured O-C.
+    3. For TIC 10931356, also test light-travel-time orbits (with Gaia DR4 astrometric
+       acceleration), Blazhko modulation and contamination (TESS 21 arcsec pixels against Gaia
+       DR4 neighbours).
+
+    Outcomes: the O-C structure is fully predicted by resolved modes or an orbit -> **known
+    astrophysical**. It is traced to a neighbour or a systematic shared with other stars on the
+    same CCD -> **artefact**. Neither, and the residual is non-stationary across the extended
+    baseline -> **unexplained after checks**, with the residual passed back through the paper's
+    decoder.
+  background: |
+    The only earlier dedicated test of the pulsator-beacon idea was a single Kepler RR Lyrae star,
+    KIC 5520878, whose timing pattern was traced to two simultaneous modes
+    ([[hippke2015pulsation]]). The survey-scale search (arXiv:2610.31860; code and notes at
+    github.com/guillochon/starseti) leaves eight per-cycle residuals with proposed but not
+    demonstrated explanations. It lists harmonic-sideband and population tests as next steps but
+    no star-specific follow-up. Gaia DR4 (December 2026) and newer TESS sectors came out after the
+    paper's data were assembled. A longer baseline is exactly what separates a beat from
+    non-stationary structure.
+
+    **Volume and compute.** Shard = one of the eight stars. Test shard: TIC 10931356, all its TESS
+    sectors (SPOC light curves of a few MB per sector, or FFI cut-outs of about 100 MB per sector) plus
+    its Gaia DR4 epoch photometry (kB). Volume: 8 stars x up to about 30 sectors, 1-5 GB with cut-outs
+    (estimate). Compute: reproducing the O-C series with the released code, periodograms and orbit fits,
+    under 20 CPU-h (estimate).
+  acceptance_criteria:
+    - "The eight stars' O-C series are reproduced from the released code, with differences from the paper's values reported."
+    - "A timestamped pre-registration fixes, for each star, the predicted O-C frequency and amplitude under its proposed explanation, the stationarity test, and the decision rule, before the new data are added."
+    - "The TESS sectors and Gaia DR4 data added are listed per star (sector numbers, cadence, number of new cycles timed)."
+    - "Injection-recovery: synthetic beats with the proposed parameters and synthetic step codes are injected into the extended light curves; the rate at which the pipeline tells them apart is reported."
+    - "Each star gets a disposition with evidence; for TIC 10931356 the orbit, Blazhko and contamination tests are each reported."
+  deliverables:
+    - "Extended O-C series and frequency spectra for the eight stars"
+    - "Notebook with predictions and tests"
+    - "Disposition table suitable for adding to the Star SETI record"
+  references: [guillochon2026listening, learned2008cepheid, hippke2015pulsation]
+  data_resources:
+    - name: "Star SETI code and research notes"
+      url: "https://github.com/guillochon/starseti"
+    - name: "TESScut / MAST TESS light curves"
+      url: "https://mast.stsci.edu/tesscut/"
+    - name: "Gaia DR4 release page"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive (DR4 epoch photometry via DataLink)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [follow-up, pulsators, timing-residuals, beacons, tess, gaia-dr4, open-data, tier-timedomain, speed-fast]

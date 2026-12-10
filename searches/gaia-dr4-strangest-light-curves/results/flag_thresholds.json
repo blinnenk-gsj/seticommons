@@ -1,0 +1,79 @@
+{
+ "percentile": 99.5,
+ "models": {
+  "VADE_FAINT": {
+   "n_sample": 2000,
+   "n_annotated": 2000,
+   "limits": {
+    "phot_g_scanangle_sig24": 50.413,
+    "abs_corr_ipd": 0.9589,
+    "abs_corr_exf": 0.9252
+   },
+   "n_values": {
+    "phot_g_scanangle_sig24": 1925,
+    "abs_corr_ipd": 2000,
+    "abs_corr_exf": 2000
+   },
+   "quantiles_50_90_99": {
+    "phot_g_scanangle_sig24": [
+     6.717,
+     21.406,
+     43.758
+    ],
+    "abs_corr_ipd": [
+     0.2805,
+     0.8548,
+     0.9524
+    ],
+    "abs_corr_exf": [
+     0.194,
+     0.5633,
+     0.8933
+    ]
+   },
+   "fixed_check_rates": {
+    "few_transits": 0.0,
+    "crowded": 0.016,
+    "unreliable_g_photometry": 0.0,
+    "unreliable_astrometry": 0.0235
+   }
+  },
+  "VADE_BRIGHT": {
+   "n_sample": 2000,
+   "n_annotated": 2000,
+   "limits": {
+    "phot_g_scanangle_sig24": 27.594,
+    "abs_corr_ipd": 0.9357,
+    "abs_corr_exf": 0.898
+   },
+   "n_values": {
+    "phot_g_scanangle_sig24": 1880,
+    "abs_corr_ipd": 2000,
+    "abs_corr_exf": 2000
+   },
+   "quantiles_50_90_99": {
+    "phot_g_scanangle_sig24": [
+     3.432,
+     13.065,
+     25.397
+    ],
+    "abs_corr_ipd": [
+     0.1548,
+     0.6723,
+     0.9219
+    ],
+    "abs_corr_exf": [
+     0.1567,
+     0.5967,
+     0.8744
+    ]
+   },
+   "fixed_check_rates": {
+    "few_transits": 0.0,
+    "crowded": 0.036,
+    "unreliable_g_photometry": 0.0,
+    "unreliable_astrometry": 0.0
+   }
+  }
+ }
+}

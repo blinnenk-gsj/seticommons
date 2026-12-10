@@ -1,0 +1,50 @@
+{
+ "stars": 125,
+ "left_out_periodic": 3,
+ "shuffles_per_star": 1000,
+ "trials": 125000,
+ "seed": 20261207,
+ "target_per_star": 1e-08,
+ "by_z_cut": {
+  "12.0": {
+   "classes": {
+    "unpaired": 40,
+    "red": 43,
+    "single_band": 68,
+    "untestable": 2
+   },
+   "grey": 0,
+   "grey_rate_upper95": 2.3965858188431914e-05
+  },
+  "15.0": {
+   "classes": {
+    "unpaired": 38,
+    "red": 41,
+    "single_band": 62,
+    "untestable": 1
+   },
+   "grey": 0,
+   "grey_rate_upper95": 2.3965858188431914e-05
+  },
+  "20.0": {
+   "classes": {
+    "unpaired": 30,
+    "red": 34,
+    "single_band": 55
+   },
+   "grey": 0,
+   "grey_rate_upper95": 2.3965858188431914e-05
+  },
+  "30.0": {
+   "classes": {
+    "unpaired": 3,
+    "red": 2,
+    "single_band": 5
+   },
+   "grey": 0,
+   "grey_rate_upper95": 2.3965858188431914e-05
+  }
+ },
+ "shard": "hpx6-28149",
+ "runtime_s": 69.4
+}

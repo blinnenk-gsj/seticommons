@@ -1,0 +1,177 @@
+{
+ "shard": "s01-Proxima-Cen",
+ "shifts_days": [
+  30,
+  60,
+  91,
+  122,
+  152,
+  183,
+  213,
+  244,
+  274,
+  305,
+  335
+ ],
+ "per_shift": [
+  {
+   "shift_days": 30,
+   "seconds": 3.2,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 882,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 21,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 60,
+   "seconds": 2.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 784,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 22,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 91,
+   "seconds": 2.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 974,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 32,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 122,
+   "seconds": 2.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 924,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 24,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 152,
+   "seconds": 2.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 983,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 32,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 183,
+   "seconds": 1.9,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 941,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 39,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 213,
+   "seconds": 2.0,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 857,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 36,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 244,
+   "seconds": 2.2,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 769,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 29,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 274,
+   "seconds": 2.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 897,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 17,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 305,
+   "seconds": 2.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 873,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 21,
+    "nvss": 1
+   }
+  },
+  {
+   "shift_days": 335,
+   "seconds": 3.1,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "ps1": 1082,
+    "nvss": 1
+   },
+   "single": {
+    "ps1": 50,
+    "nvss": 1
+   }
+  }
+ ],
+ "false_links_per_null": {},
+ "false_links_total": 0,
+ "false_candidates_per_null": {},
+ "false_candidates_total": 0,
+ "upper95_false_links_per_shard_if_zero": 0.2727
+}

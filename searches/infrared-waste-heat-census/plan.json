@@ -1,0 +1,74 @@
+{
+ "title": "Infrared waste-heat census of the Gaia DR4 stars within 300 pc",
+ "summary": "A pre-registered, distributed census of mid-infrared waste heat around the 5.3 million Gaia DR4 stars within 300 pc with reliable astrometry. Each of 3072 HEALPix sky shards matches its stars to 2MASS and AllWISE at their own epochs, predicts each main-sequence star's photosphere in W1-W4 from 2MASS Ks and an empirical colour locus, and reports for every scored star the largest fraction gamma of its light that a swarm re-radiating at 150, 300 or 600 K could intercept without being seen (gamma_95), and the smallest that would have been flagged (gamma_det). Significant excesses are classed artefact, extended, blend, nebular, young, confused (chance alignment with background sources likely) or clean; only clean excesses are candidates, and each goes to one independent vetter whose decisive check is whether the infrared centroid moves with the star. Nothing is called artificial; the guaranteed outcome is a per-star limit table and a population limit.",
+ "body_extra": "Why this search. A technology that uses a fraction gamma of its star's light must radiate that power as heat; at 150-600 K it appears at 12 and 22 micron, where WISE mapped the whole sky. Gaia DR4 gives distances and colours for every star within 300 pc, so each star's photosphere in the WISE bands can be predicted from 2MASS Ks and an empirical colour locus. Earlier selections from Gaia, 2MASS and WISE produced handfuls of candidates that later imaging tied to background sources; this search instead measures every star and budgets the chance alignments in advance.\n\nPer shard. Five archive queries (Gaia DR4 sample at ESA; AllWISE, 2MASS, Gaia DR3 neighbours and AllWISE source counts at IRSA) of about 1.9 MB in total, then a few seconds of pure-Python computing. The output has one row per sample star with status, chi per band, gamma_95 and gamma_det at 150/300/600 K, the excess class and the chance-alignment expectation. Measured on test shard hpx4-1000: 1.35 MB downloaded in 8-9 requests, 60-75 s wall (all of it archive time), under 1 s CPU, 54 MB peak memory; two live runs and the offline rerun from saved inputs gave the same digest.\n\nCalibration. The photosphere locus was measured on 96 calibration shards (167,736 stars) before submission. On them the chance-alignment budget of the clean class (90 expected) exceeds the 68 clean excesses found, except for blue stars (11 found, 0.4 expected; debris discs are the expected cause). So almost all clean excesses are expected to be background sources or discs, and the decisive vetting check is whether the infrared centroid moves with the star.",
+ "references": [
+  "suazo2022project",
+  "suazo2024project",
+  "contardo2024datadriven",
+  "cotten2016comprehensive",
+  "patel2014sensitive",
+  "kennedy2012confusion",
+  "ren2024background",
+  "ren2025high",
+  "ren2026archival",
+  "zackrisson2026project",
+  "meisner2023untimely",
+  "marocco2021catwise2020",
+  "schlafly2019unwise",
+  "wright2014ghat2",
+  "wright2020dyson",
+  "carrigan2009iras",
+  "slysh1985search",
+  "wright2010wide",
+  "skrutskie2006two"
+ ],
+ "data_urls": [
+  "https://gea.esac.esa.int/tap-server/tap",
+  "https://irsa.ipac.caltech.edu/TAP",
+  "https://irsa.ipac.caltech.edu/data/WISE/docs/release/All-Sky/expsup/sec4_4h.html",
+  "https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt"
+ ],
+ "search": {
+  "id": "infrared-waste-heat-census",
+  "title": "Infrared waste-heat census of Gaia DR4 stars within 300 pc (AllWISE, 2MASS)",
+  "tier": "catalog",
+  "dataset": {
+   "name": "Gaia DR4 gaia_source (ESA TAP) cross-matched with AllWISE allwise_p3as_psd, 2MASS fp_psc and Gaia DR3 gaia_dr3_source (IRSA TAP)",
+   "url": "https://irsa.ipac.caltech.edu/Missions/wise.html",
+   "version": "Gaia DR4 (released 2026-12-02); AllWISE Source Catalog (2013); 2MASS All-Sky Point Source Catalog; Gaia DR3",
+   "volume_gb": 5.7
+  },
+  "preregistration_file": "preregistration.md",
+  "pipeline": {
+   "data_hosts": ["gea.esac.esa.int", "irsa.ipac.caltech.edu", "www.ivoa.net"],
+   "code_url": "https://github.com/OWNER/openseti-infrared-waste-heat-census",
+   "commit": "0000000000000000000000000000000000000000",
+   "command": "python search.py --shard {shard} --out out",
+   "ram_gb": 0.5,
+   "outputs": "out/{shard}.csv (canonical CSV, one row per sample star; sha256 = shard digest) and out/{shard}.answer.json (shard answer with a summary of counts)",
+   "download_gb": 0.002
+  },
+  "shards": {
+   "sky_level": 4
+  },
+  "test_shard": "hpx4-1000",
+  "vetting_checks": [
+   "co-motion: propagate the Gaia DR4 position to 2MASS, Spitzer, AllWISE and unWISE/NEOWISE epochs; does the infrared centroid (or the excess component) follow the star or stay fixed on the sky; give fitted offsets per epoch",
+   "background-source: deep optical and infrared images and catalogues (Legacy Surveys, Pan-STARRS, DES, unWISE, CatWISE, Spitzer SEIP) for a galaxy or red source within 6 arcsec; compare with the shard's bg_expect",
+   "image-artefact: WISE W1-W4 image cutouts and single exposures: diffraction spikes, latents, ghosts, scattered moonlight, saturation of a nearby star; is the source point-like in W3/W4",
+   "debris-disc: debris-disc and infrared-excess catalogues, Spitzer MIPS/IRS, Herschel PACS, AKARI and IRAS; does a dust model with plausible temperature and fractional luminosity fit the excess",
+   "young-star: membership of a young moving group or star-forming region, lithium, H-alpha emission, rotation, Gaia DR4 youth and variability indicators; disc colours of class II or III objects",
+   "companion: RUWE, Gaia DR4 non-single-star solutions and resolved pairs, radial-velocity trends; could a cool or brown-dwarf companion explain the W1-W3 colours",
+   "nebulosity: IRAS 100 micron or Planck dust intensity and WISE W3/W4 images around the star; is the excess structured sky emission or cirrus",
+   "photosphere: refit the photosphere with a model atmosphere or the Gaia DR4 XP spectrum, check reddening, metallicity and giant or dwarf status; does the excess survive",
+   "known-object: SIMBAD, VSX and catalogues of AGB, post-AGB, Be and emission-line stars, carbon stars and galaxies within 6 arcsec",
+   "excess-fit: fit a blackbody (100-1000 K) to the excess in all bands; give T, gamma and the spectral shape; compare with warm dust (silicate features in any IRS spectrum)",
+   "natural-explanation: the most plausible natural cause with the numbers that rule it in or out, and the observation that would decide it (JWST or ALMA imaging, mid-infrared spectrum)"
+  ],
+  "null_result_limit": "Every scored star gets gamma_95 at 150, 300 and 600 K: the largest fraction of its light a swarm radiating at that temperature could intercept with all WISE bands within 2 sigma of the photosphere (projected median 0.017, 0.0064, 0.010). With no candidate unexplained after vetting, the fraction of stars with gamma above a value is below 3/N_eff, where N_eff counts scored stars without an excess whose gamma_det is at or below that value: projected f < 1.2e-5 for gamma >= 1e-3 and f < 3.2e-6 for gamma >= 1e-2 at 300 K, from about 3.9 million scored stars.",
+  "completeness": "completeness.py injects blackbody swarms (gamma 1e-6 to 1, 150/300/600 K) into the AllWISE photometry of every scored star of a shard and re-runs the unchanged pipeline. On test shard hpx4-1000 the stars recovered as clean candidates match the analytic gamma_det for every star up to gamma 0.03 and at least 98% of stars at every gamma (the rest saturate or change photometric quality at gamma near 1). gamma_det includes the S/N threshold, chi >= 5 and the local confusion limit; stars with flagged bands do not count. Each shard answer reports N_eff per gamma."
+ },
+ "canonical_path": "out/{shard}.csv",
+ "answer_path": "out/{shard}.answer.json"
+}

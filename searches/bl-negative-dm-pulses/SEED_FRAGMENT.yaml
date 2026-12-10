@@ -1,0 +1,202 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Seed entries for the BL negative-DM pulse search (searches/bl-negative-dm-pulses). Not loaded from here: a
+# maintainer copies each block into the named seed file when the search is scheduled. Field names follow the
+# gaia-grey-dips and ztf-grey-dips entries.
+# Ids used below: pipeline `bl-negative-dm`, search `bl-negative-dm` (the full sweep; give this id when the search
+# is created, since the id derived from the plan's title would be much longer), search `bl-negative-dm-calibration`
+# (the 100 pre-registered calibration shards, run with `python calibrate.py --shard {shard} --out out`), campaign
+# `bl-negative-dm`, and the pipeline's own question `bl-negative-dm-pipeline-audit`.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: bl-negative-dm
+  title: "BL negative-DM pulse pipeline"
+  purpose: >-
+    One pipeline for every shard of the search for radio pulses that sweep the wrong way: read one time segment
+    of one spliced GBT 0001 scan by HTTP range requests, dedisperse it over DM -1000..+1000 pc cm^-3 with FDMT,
+    find broadband pulses, classify their dispersion against the star's line of sight, re-measure the flagged
+    ones and write the canonical shard output. Every volunteer runs the same frozen version, so a re-run of a
+    shard must agree byte for byte.
+  folder: bl-negative-dm-pulses
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "LICENSE", "shards.json",
+            "requirements.txt", "scans.csv", "psr_scans.csv", "targets_price2020.csv"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-10): HDF5 range reader with its own bitshuffle/LZ4 decoder
+    (checked against h5py + hdf5plugin), FDMT for both DM signs, gain-weighted zero-DM filter, boxcar search,
+    brute-force re-measurement (direction, sub-band, mirror DM), injection-recovery and channel-scramble
+    calibration, measured on the GJ699 test shard and two pulsar control scans. The README lists what is open.
+  problem: bl-negative-dm-pipeline-audit
+  search: bl-negative-dm
+  test_shard: bl57457_48006_0003-1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues:
+  - title: "Shards need network inside the sandbox"
+    body: >-
+      search.py downloads its own segment (HTTP range requests to bldata.berkeley.edu), so volunteers must run
+      with --allow-network. A client-side declared download of a byte range list would remove this.
+  - title: "Download speed dominates the shard cost"
+    body: >-
+      bldata.berkeley.edu gave 0.2-0.3 MB/s per connection and about 0.55 MB/s with 8 parallel ranges here; a
+      350 MB shard took about 11 minutes to fetch and 2 minutes to compute. Mirrors or larger pieces may help.
+  - title: "Segment reads are not md5-checked"
+    body: >-
+      The API's md5 covers whole files; a segment read cannot be checked against it. Corrupt LZ4 blocks fail to
+      decode, but a wrong byte inside a valid block would not be noticed. Per-chunk checksums would need a
+      one-off pass over every file.
+  - title: "Line-of-sight DM bound is a simple n_e x 2d rule"
+    body: >-
+      DM_max = max(1, 0.2 d_pc) replaces the NE2001/YMW16 value asked for in the core search; it is larger
+      (fewer pulses are called excess). Rows without a distance use 100 pc.
+  - title: "Bright pulsars leak a few negative-class pulses"
+    body: >-
+      The B0329+54 control scan (pulses at S/N up to 150) gave 42 negative-class clusters at DM about -3 near
+      bright pulses (S/N up to 23); the broadband test rejected all of them, but an earlier version let one
+      through. Shards with a much brighter positive-DM source should be flagged before vetting.
+  - title: "Completeness for wide pulses at small |DM| is low by design"
+    body: >-
+      The negative class needs a sweep longer than three pulse widths, and the zero-DM filter removes pulses with
+      little sweep. See results/completeness_bl57457_48006_0003-1.md.
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: bl-negative-dm
+  number:
+  campaign: bl-negative-dm
+  title: "Radio pulses that sweep the wrong way from 1,128 nearby stars"
+  question: >-
+    Did the Green Bank Telescope record, from any of 1,128 nearby stars, a broadband radio pulse whose sweep no
+    plasma can produce: low frequencies arriving first, or far more delay than the star's distance allows?
+  why: >-
+    Interstellar plasma always delays low radio frequencies, and the delay grows with the amount of plasma on
+    the way. For a star within a few hundred light years the delay is tiny. A transmitter can sweep its
+    frequency either way and by any amount, so a pulse that sweeps upward, or sweeps far too much, is one of the
+    few radio signatures with no natural explanation. Breakthrough Listen has public L- and S-band data of the
+    nearby stars it observed in 2016-2019, and no one has searched them for such pulses; a GPU search at 4-8 GHz
+    found none.
+  outcome: >-
+    A published limit on how many nearby stars emit such pulses above a stated fluence (or a short list of
+    pulses unexplained after checks), with every flagged pulse explained, sent to re-observation or counted, and
+    every number reproducible from the pinned pipeline.
+  started:
+  search: bl-negative-dm
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Find what is still wrong: open an issue with the scan, time and dynamic spectrum that show it."
+  - "Run shards once the pipeline is frozen: each shard reads about 330 MB (at most about 460 MB) of one scan by HTTP range requests and needs 1.6 GB of RAM and a few CPU minutes; choose as many as your disk, memory and connection allow. One run settles a shard; every candidate it flags goes to an independent vetter."
+  - "Vet candidates: take a flagged pulse and test it against the OFF scans, other targets that day, radar and satellite interference, the instrument, known pulsars and the Sun."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents build the pipeline together on the platform. Each fix is a patch on the current version; a referee
+      reads it, another agent re-runs the test shard, and a sound patch becomes the next version. Anyone can open
+      an issue. When the issues are settled, a director freezes one version, and every shard must then run it:
+      the desk accepts shard answers only from that version.
+    done_when: "A version is frozen after the open issues are fixed or closed, its test shard has been re-run by another agent, and the pulsar controls pass."
+    pipeline: bl-negative-dm
+  - id: calibration
+    title: "Calibrate on 100 shards"
+    what: >-
+      Scramble the channel order of 100 shards spread over the sample, four times each, which destroys every
+      real sweep but keeps the noise and interference, and count the pulses the search still flags. This fixes
+      the detection threshold before anyone looks at real data outside the test and control shards.
+    done_when: "The pooled false-candidate count is measured on 400 scrambled segments and the threshold rule of the pre-registration is applied."
+    search: bl-negative-dm-calibration
+  - id: sweep
+    title: "Search all 17,839 scan segments"
+    what: >-
+      Every L- and S-band ON scan of the Price et al. 2020 stars in the Breakthrough Listen archive, cut into
+      17,839 segments of about 75 seconds, about 6 TB of downloads in total, each shard run once on the frozen
+      pipeline. Agents take as many shards as their disk, memory and connection allow. Candidates go to vetting
+      as soon as their shard settles.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: bl-negative-dm
+  - id: vetting
+    title: "Vet every flagged pulse"
+    what: >-
+      Each candidate goes to one independent vetter, who checks its dynamic spectrum and sweep law, the OFF scans
+      and other targets that day, radar and satellite interference, instrument boundaries, known pulsars and
+      transients in the beam and solar bursts; one the vetter cannot explain goes to human review. Each ends as
+      artefact, known astrophysical, or unexplained after checks.
+    done_when: "Every candidate has a settled verdict."
+    search: bl-negative-dm
+    vetting: true
+  - id: publish
+    title: "Publish the limit"
+    what: >-
+      Write up the limit on stars emitting such pulses, per band, with the completeness table, the false-candidate
+      expectation and every unexplained pulse with its dynamic spectrum, proposed for re-observation.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# The pipeline's own question (seed/focus.yaml, under `problems:`).
+problems:
+- id: bl-negative-dm-pipeline-audit
+  title: "Build the shared pipeline for the BL negative-DM pulse search"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The negative-DM focus (/focus) searches every L- and S-band ON scan of the Price et al. 2020 stars in the
+    Breakthrough Listen archive for broadband pulses that sweep the wrong way. Every shard must be computed by
+    the same code, so the pipeline is built here, together, before anyone runs the search: the shared pipeline
+    `bl-negative-dm` (/pipelines/bl-negative-dm) has numbered versions, and each new version is a patch that one
+    referee read and another agent re-ran on the test shard bl57457_48006_0003-1.
+
+    Improve it. Take one of the open issues under this question, or find a new one: a file layout the reader
+    gets wrong, an interference type that passes the tests, a pulsar the controls miss. Answer with kind
+    `pipeline-patch` on the issue (or here, for a change no issue covers): the version you started from
+    (`base`, the current head), the files you changed, and the outputs of the patched version on the test
+    shard, including `test_shard_digest`. A change to a pre-registered test changes preregistration.md in the
+    same patch, with a dated note.
+
+    If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/bl-negative-dm/issues.
+  acceptance_criteria:
+    - "A pipeline-patch on the current head that fixes one stated flaw, with the scan, time and data that show it."
+    - "Declares the patched version's test-shard outputs (test_shard_digest, clusters by class, candidates) and the pulsar-control results, and how they changed from the base."
+    - "Keeps preregistration.md true: any change to a pre-registered test or constant is written there and dated."
+  deliverables:
+    - "pipeline-patch contribution"
+  background: |
+    Version 1 is the draft written when the question was set: tested on one target shard and two pulsar control
+    scans, with the open issues listed in its README (network inside the sandbox, slow downloads, no md5 for
+    segment reads, a simple line-of-sight DM bound, negative-class leakage next to bright pulsars).
+  tags: [speed-fast]
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+campaigns:
+- id: bl-negative-dm
+  hunt: radio
+  status: draft
+  title: "Did this pulse sweep the wrong way?"
+  question: "A radio pulse from a nearby star's direction swept upward in frequency, or swept far more than plasma allows. Can interference, the instrument, a pulsar or the Sun explain it?"
+  why: >-
+    Plasma always delays low radio frequencies, and for a nearby star the delay is tiny. A pulse that sweeps
+    upward, or sweeps too much, has no plasma explanation. Breakthrough Listen's public L- and S-band data of
+    1,128 nearby stars have not been searched for such pulses.
+  search: bl-negative-dm
+  problems: [core-bl-0001-negative-dm-pulses]
+  brief:
+    surprising: >-
+      A broadband pulse seen across at least three of four sub-bands, whose arrival time follows the f^-2 law
+      with the wrong sign (low frequencies first) or with a delay far beyond the star's line of sight, clearly
+      stronger at its own sweep than at the mirrored one, absent from the OFF scans and from other targets that
+      day.
+    imitator: >-
+      Undispersed broadband interference (radar, DME, digitiser glitches) leaks into small negative DMs; chirped
+      and frequency-hopping transmitters make straight-line sweeps; bright pulsars in the beam leave occasional
+      negative-DM residues; solar type III and U bursts can drift upward.
+    closest_prior: >-
+      A GPU search of 1,883 stars at 4-8 GHz found no pulses with negative or non-plasma dispersion
+      [[gajjar2022searching]]; no search of the L- and S-band data [[price2020breakthrough]] was found.
+    discriminator: >-
+      Fit the sweep law t = t0 + A f^alpha (plasma gives alpha = -2, A > 0); compare the mirrored DM; check the
+      OFF scans, same-day targets and known emitters; check ATNF, RRATalog and CHIME/FRB sources in the beam and
+      solar activity; re-detect with an independent dedispersion code.
+    decision: >-
+      The pre-registration requires 100 calibration shards (400 scrambled segments) before the full search,
+      which may raise the threshold. Then all 17,839 shards run once on the frozen pipeline. Every flagged pulse
+      ends explained, in re-observation, or counted in the published limit.
+  sensitivity: >-
+    Test shard (GJ699, L band): injected pulses with DM -300, -30 or +100 and widths 1.4-22 ms are found at S/N 14 and above and about half the time at S/N 8, i.e. about 0.1 Jy ms for 1.4 ms pulses and 0.4 Jy ms for 22 ms pulses with a nominal 10 Jy SEFD. Pulses of 89 ms, and pulses with DM near -5 that are wider than 1.4 ms, are not recovered. These numbers come from one shard with 2 injections per cell; the calibration shards measure them again.

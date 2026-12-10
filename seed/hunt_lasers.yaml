@@ -1,0 +1,1272 @@
+# SETI Commons hunt "Laser lines" (HUNT_ID lasers): new questions from the coverage map in seed/maps/lasers.yaml.
+# Drafted 2026-12-07/08. Every new question fills a cell of that map that was marked "gap".
+#
+# Measured for this file (User-Agent "SETICommons-kit"):
+#   - ESO TAP (https://archive.eso.org/tap_obs, ivoa.ObsCore, 2026-12-07): HARPS 356,361 Phase 3 products,
+#     9,713 target names, MJD 52901-61380, sum(access_estsize) 1,962 GB; ESPRESSO 28,029 products; XSHOOTER
+#     collection 189,286 spectra of 14,874 target names, 299-2479 nm, mean resolving power 6,843, 216 GB;
+#     NIRPS 37,122 spectra of 918 target names, 966-1923 nm, R 80,000, MJD 60035-61380; GIRAFFE collection
+#     1,183,071 spectra of 288,203 target names, 362-954 nm, mean R 16,880, 306 GB; GAIAESO collection
+#     179,592 GIRAFFE and 14,830 UVES spectra (110,207 and 7,028 target names); MUSE collection 24,209 cubes
+#     of 8,238 target names plus 1,805 MUSE-DEEP cubes. Sizes assume access_estsize is in kB.
+#   - GAVO TAP (https://dc.g-vo.org/tap, table carmenes.data, 2026-12-07): 18,267 CARMENES DR1 VIS spectra of
+#     345 targets, 513.6-1063.1 nm, 61 orders each.
+#   - CADC TAP (https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus, caom2, 2026-12-07): public calibrated
+#     (calibrationLevel 2) science planes, collection CFHT: ESPaDOnS 125,472 planes of 6,708 target names;
+#     SPIRou 303,519 planes of 1,266 target names (a plane is one product type of one exposure, so exposures
+#     are fewer than planes).
+#   - MAST CAOM TAP (https://mast.stsci.edu/vo-tap/api/v0.1/caom, 2026-12-07): IUE spectrum product rows SWP
+#     507,720 / LWP 287,447 / LWR 160,267 (12,112 / 7,826 / 5,168 target names); HST spectra at calib_level >= 2:
+#     COS/FUV 297,141 rows (4,503 targets), COS/NUV 39,427 (618), STIS/CCD 93,832 (3,252), STIS/FUV-MAMA
+#     12,662 (2,881), STIS/NUV-MAMA 10,886 (2,387). Rows are products, not exposures; the IUE archive page
+#     (https://archive.stsci.edu/iue/) gives "over 104,000" spectra, 1150-3200 A, high dispersion 0.1-0.3 A.
+#   - Gaia DR4 CDN _catalogue_sizes.txt (2026-12-07): xp_epoch_spectrum 119 TB (not in bulk),
+#     xp_epoch_spectrum_golden_sample 7.3 TB, xp_continuous_mean_spectrum 22 TB, rvs_mean_spectrum 1.8 TB,
+#     ap_emission 4.5 GB.
+#   - NASA Exoplanet Archive TAP (2026-12-07): 99 planets discovered by imaging (default_flag=1), 89 hosts;
+#     31 within 50 pc.
+#   - DESI DR1 release page: 18,659,804 useful main-survey spectra, of which 13,049,402 galaxies.
+#   - SDSS DR17 scope page: 1,021,843 optical stellar spectra and 2,863,635 galaxy spectra (all programmes).
+#   - GALAH DR4 spectra page (https://www.galah-survey.org/dr4/the_spectra/): over 3.5 million per-camera FITS
+#     files, about 385 GB unpacked, each with sky, telluric, scattered-light and cross-talk extensions.
+# Laser power conversion used throughout: a diffraction-limited launcher of diameter D at wavelength lambda
+# has gain G = (pi D / lambda)^2 and, for line flux F at distance d, power P = 4 pi d^2 F / G. Example
+# numbers in the problems are illustrative and must be replaced by measured thresholds.
+
+papers:
+
+- id: ribas2023carmenes
+  title: "The CARMENES search for exoplanets around M dwarfs. Guaranteed time observations Data Release 1 (2016-2020)"
+  authors: ["Ribas, I.", "Reiners, A.", "Zechmeister, M.", "et al."]
+  year: 2023
+  venue: "A&A 670, A139"
+  doi: "10.1051/0004-6361/202244879"
+  arxiv: "2302.10528"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Public release of the CARMENES guaranteed-time survey of nearby M dwarfs: 19,633 spectra of 362 targets taken in 2016-2020, with radial velocities and activity indicators. The target list includes about 70% of the M dwarfs within 10 pc visible from Calar Alto."
+  key_claims:
+    - text: "19,633 spectra of 362 M dwarfs were collected in 2016-2020 and made public with pipeline products and 18,642 precise radial velocities for 345 targets."
+      type: empirical
+  gaps: "Built for radial velocities; no search for narrow emission features that are not stellar activity lines."
+  verified: "arxiv"
+
+- id: buder2024galah
+  title: "The GALAH Survey: Data Release 4"
+  authors: ["Buder, S.", "Kos, J.", "Wang, E. X.", "et al."]
+  year: 2024
+  venue: "arXiv preprint 2409.19858"
+  doi: null
+  arxiv: "2409.19858"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Fourth data release of the GALAH high-resolution survey with the HERMES spectrograph on the AAT: stellar parameters and up to 32 element abundances for 917,588 stars with Gaia astrometry, and the reduced spectra in four wavelength windows."
+  key_claims:
+    - text: "DR4 provides abundances of up to 32 elements for 917,588 stars, fitted with neural networks across the whole observed wavelength range."
+      type: empirical
+  gaps: "Emission features that the stellar model does not predict are not catalogued."
+  verified: "arxiv"
+
+- id: gilmore2022gaiaeso
+  title: "The Gaia-ESO Public Spectroscopic Survey: Motivation, implementation, GIRAFFE data processing, analysis, and final data products"
+  authors: ["Gilmore, G.", "Randich, S.", "Worley, C. C.", "et al."]
+  year: 2022
+  venue: "A&A 666, A120"
+  doi: "10.1051/0004-6361/202243134"
+  arxiv: "2208.05432"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes the Gaia-ESO survey of about 100,000 stars with VLT FLAMES (GIRAFFE and UVES), including about 60 open clusters, and the processing of the GIRAFFE spectra into the final public products."
+  key_claims:
+    - text: "The survey targeted about 100,000 stars, including samples in about 60 open clusters plus 20 archival clusters, with homogeneous parameters and abundances."
+      type: empirical
+  gaps: "No search for unexplained narrow emission in the released spectra."
+  verified: "arxiv"
+
+- id: petit2014polarbase
+  title: "PolarBase: a data base of high resolution spectropolarimetric stellar observations"
+  authors: ["Petit, P.", "Louge, T.", "Theado, S.", "et al."]
+  year: 2014
+  venue: "PASP 126, 469"
+  doi: "10.1086/676976"
+  arxiv: "1401.1082"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Database of reduced ESPaDOnS and NARVAL spectra in intensity and in circular or linear polarisation. In early 2014 it held about 2,000 stellar objects, with Stokes V signatures detected in more than 300 stars and linear polarisation in 35."
+  key_claims:
+    - text: "Most observations include simultaneous circular polarisation (Stokes V) spectra; linear polarisation was detected in 35 targets."
+      type: empirical
+  gaps: "Polarisation is analysed through line-averaged profiles of stellar lines; narrow polarised features outside stellar lines are not searched."
+  verified: "arxiv"
+
+- id: desi2025data
+  title: "Data Release 1 of the Dark Energy Spectroscopic Instrument"
+  authors: ["DESI Collaboration", "Abdul Karim, M.", "Adame, A. G.", "et al."]
+  year: 2025
+  venue: "arXiv preprint 2503.14745"
+  doi: null
+  arxiv: "2503.14745"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes DESI DR1, the first 13 months of the main survey plus earlier validation data: about 18.7 million useful main-survey spectra of galaxies, quasars and stars at 360-982 nm."
+  key_claims:
+    - text: "The main-survey part of DR1 contains 18,659,804 useful spectra: 13,049,402 galaxies, 1,553,713 quasars and 4,056,689 stars (counts from the DR1 release page)."
+      type: empirical
+  gaps: "Galaxy spectra are fitted with redshift templates; unresolved lines that no template has are not catalogued."
+  verified: "arxiv"
+
+problems:
+
+# ------------------------------------------------------------------ first light and shared tools
+
+- id: h-lasers-coverage-ledger-50pc
+  title: "Build the laser ledger: which stars within 50 pc have had their spectra checked?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Builds on `oseti-unified-completeness` and the `search-ledger-schema` tool; feeds every search in
+    the Laser lines hunt. Published laser searches and SETI Commons questions each report their own star
+    list, but nobody can answer the simplest question a volunteer asks: for star X, which public
+    spectra exist, at which wavelengths and epochs, and which of them has a laser search actually
+    covered? Build that table for the nearest stars, from archive metadata only (no spectra are
+    downloaded).
+
+    **Prior work.** Survey-level completeness is the subject of `oseti-unified-completeness`
+    (published surveys in one metric). The star lists of [[reines2002optical]] (577 stars),
+    [[tellis2017search]] (5,600 stars) and [[fields2025star]] (2,821 HARPS stars, one spectrum each)
+    exist in the papers. No per-star table across archives exists (SETI Commons seed and corpus checked
+    2026-12-07).
+
+    **Data.** Star list: Gaia DR4 TAP (`gaia-dr4`), `gaiadr4.gaia_source` with parallax > 20 mas,
+    parallax_over_error > 10 and `unreliable_astrometry = 'false'`; report the row count. Metadata
+    per star (cone of 5 arcsec, epoch-propagated to the observation date for high proper motion):
+    ESO ObsCore (https://archive.eso.org/tap_obs; HARPS, ESPRESSO, FEROS, UVES, XSHOOTER, NIRPS, GIRAFFE,
+    MUSE); MAST CAOM obscore (https://mast.stsci.edu/vo-tap/api/v0.1/caom; IUE, HST STIS/COS, JWST);
+    CADC caom2 (https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus; ESPaDOnS, SPIRou); GAVO
+    `carmenes.data` (https://dc.g-vo.org/tap); LAMOST DR12 v2.0 TAP; DESI DR1 and SDSS through the
+    NOIRLab Data Lab SQL API; Gaia DR4 RVS and XP availability flags from `gaia_source`. Columns:
+    source_id, archive, instrument, n_spectra, wavelength range, resolving power, first and last MJD,
+    and `searched_by` (paper id or SETI Commons question id, else empty).
+
+    **Volume and compute.** About 10^4 stars times 8 services = about 10^5 cone queries; at a polite 2
+    queries per second this is 14 hours of wall time, under 1 GB of results, under 1 CPU-hour. Shard
+    = 500 stars. Test shard: the 100 nearest stars in the sample.
+
+    **Test (pre-register before running).** Fix the star cuts, the cone radius, the instrument list
+    and the rule for `searched_by` (a star counts as searched in an instrument only if a cited paper
+    lists it or a SETI Commons search shard reports it). Report: the fraction of stars with at least one
+    high-resolution (R > 20,000) optical spectrum, with any near-infrared spectrum, with any UV
+    spectrum; the fraction already searched for lasers; and the 100 nearest stars that have public
+    high-resolution spectra but no laser search.
+
+    **What a result buys.** No candidate comes out of this question. It produces the hunt's scoreboard
+    at the star level, and the ranked list of nearby stars that are cheapest to search next.
+  background: |
+    The Laser lines hunt counts spectra searched, but a volunteer needs to know which stars are
+    still untouched. A metadata-only ledger is cheap and turns into the shared input of every
+    archival search in the hunt.
+  acceptance_criteria:
+    - "The star cuts and instrument list are timestamped before the first query, and the final star count is reported."
+    - "The test shard of the 100 nearest stars is published with every column filled or explicitly null."
+    - "Every `searched_by` entry cites a paper id or a SETI Commons question id; the rule is applied identically to all stars."
+    - "A summary table gives, per instrument, the number of stars with spectra and the number already searched."
+  deliverables:
+    - "Parquet and CSV ledger (one row per star and instrument), with query timestamps"
+    - "Script that regenerates the ledger from the archives"
+    - "Ranked list of the 100 nearest unsearched stars with public high-resolution spectra"
+  references: [reines2002optical, tellis2017search, fields2025star]
+  data_resources:
+    - name: "ESO ObsCore TAP"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "MAST CAOM TAP"
+      url: "https://mast.stsci.edu/vo-tap/api/v0.1/caom"
+    - name: "CADC TAP (argus)"
+      url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-lasers, first-light, laser-line, coverage, gaia-dr4, eso-archive-harps-espresso, jwst-mast, nearby-stars, tool, speed-fast]
+
+- id: h-lasers-carmenes-dr1-m-dwarf-lines
+  title: "Search for laser signals from the nearest red dwarfs in 18,267 CARMENES spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Builds on the `laser-line-finder` tool and the false-positive rules of
+    `oseti-spectroscopic-false-positive-taxonomy`. CARMENES DR1 holds the spectra of about 70% of the
+    M dwarfs within 10 pc visible from Calar Alto ([[ribas2023carmenes]]), each observed tens of times.
+    An M dwarf is faint below 700 nm, so a laser line stands out against little continuum, and the
+    many epochs per star allow a test of lines that switch on and off. Search all public DR1 VIS
+    spectra for unresolved emission lines that the star does not explain, epoch by epoch, and publish
+    per-star limits.
+
+    **Prior searches.** M-dwarf laser searches: Proxima Centauri with HARPS/ESPRESSO-class data
+    ([[marcy2021search]]), the HPF near-infrared search of M dwarfs (conference abstracts
+    [[kanodia2021searching]], [[fan2024search]], [[nielsen2026search]]; no published limits), and the
+    one-spectrum-per-star HARPS survey [[fields2025star]]. No search of CARMENES spectra was found
+    (arXiv and web search 2026-12-07).
+
+    **Data.** GAVO data centre, TAP https://dc.g-vo.org/tap, table `carmenes.data` (18,267 rows, 345
+    target names, 513.6-1063.1 nm, 61 orders per spectrum, measured 2026-12-07); each row has
+    `accref` (FITS URL under http://dc.g-vo.org/getproduct/carmenes/data/), `ssa_dateObs` (MJD),
+    `ssa_snr`, `rv_drift` and `datalink`. Example query:
+    `SELECT accref, ssa_targname, ssa_dateObs, ssa_snr FROM carmenes.data WHERE ssa_targname = 'J11477+008'`.
+    Only spectra used in the time series are published (GAVO resource note). The NIR arm is not in
+    DR1 at GAVO; note that the VIS range stops at 1063.1 nm, just short of the 1064 nm Nd:YAG line.
+
+    **Volume and compute.** About 1 MB per spectrum (accsize column), so about 18 GB in total, about
+    25 minutes at 100 Mbit/s; line search at about 1 s per spectrum is 5 CPU-hours. Shard = one star.
+    Test shard: the ten nearest stars in the table (by Gaia DR4 parallax).
+
+    **Test (pre-register before running).**
+    1. Per spectrum and order, divide by a per-star median template built from all epochs in the
+       stellar rest frame (using the DR1 radial velocities); flag peaks with the width of the
+       instrumental profile (R about 94,600 in VIS; measure it from the spectra) above 5 sigma.
+    2. Mask the telluric and airglow lines in the topocentric frame (UVES sky atlas) and the
+       stellar activity lines (H alpha, Ca II IRT, He I D3, Na D, K I) at the stellar velocity.
+    3. Classify each surviving peak: steady (in at least half the epochs, stellar frame), transient
+       (in one epoch only, absent below 2 sigma in the others), or frame-fixed (stays at a fixed
+       topocentric wavelength: instrumental or sky).
+    4. Injection-recovery: inject unresolved lines at 20 wavelengths per star into real spectra; give
+       completeness against line flux and wavelength.
+    5. Limit: per star, the line flux recovered at 90% completeness, converted to power. For d = 5 pc,
+       D = 10 m and lambda = 800 nm, G = 1.5e15 and P = 4 pi d^2 F / G = 194 W for an illustrative
+       F = 1e-18 W m^-2.
+
+    **Detection and null.** A candidate is a peak with the instrumental width, at a fixed
+    stellar-frame wavelength, absent from the sky and from other stars on the same night; the
+    transient class needs the raw frame check of `fu-oir-harps-tier5-laser-spikes` step 2. A null
+    result gives the first per-epoch laser limits for about 345 of the nearest M dwarfs, with a
+    duty-cycle limit from the tens of epochs per star.
+  background: |
+    The nearest M dwarfs are the most observed planet hosts and the cheapest targets for a laser
+    search: low continuum, many epochs, small data volume. CARMENES DR1 is public, indexed and small
+    enough for one session.
+  acceptance_criteria:
+    - "The thresholds, masks and classification rules are timestamped before the full run."
+    - "All 18,267 spectra (or the exact subset reachable, with reasons for any missing file) are processed and listed by accref."
+    - "Injection-recovery completeness is reported per star against line flux at no fewer than 20 wavelengths."
+    - "Every steady or transient survivor is listed with its epochs, S/N, sky-frame and stellar-frame wavelengths, and an evidence-ladder class."
+    - "Per-star power limits and a duty-cycle limit are published."
+  deliverables:
+    - "Notebook from the GAVO TAP query to the candidate table for one star"
+    - "Candidate and per-spectrum threshold tables (Parquet)"
+    - "Per-star limit table"
+  references: [ribas2023carmenes, marcy2021search, fields2025star, kanodia2021searching, fan2024search, nielsen2026search]
+  data_resources:
+    - name: "CARMENES DR1 spectra at GAVO (TAP table carmenes.data)"
+      url: "https://dc.g-vo.org/browse/carmenes/q"
+    - name: "CARMENES DR1 paper (Ribas et al. 2023)"
+      url: "https://arxiv.org/abs/2302.10528"
+  tags: [hunt-lasers, first-light, laser-line, carmenes, m-dwarfs, nearby-stars, multi-epoch, transient-lines, open-data, speed-fast]
+
+- id: h-lasers-iue-nearby-star-uv-lines
+  title: "Search for ultraviolet laser signals from stars within 25 pc in IUE spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Feeds `h-lasers-hst-uv-cool-star-lines`. Every spectroscopic laser search so far is optical or
+    infrared. In the ultraviolet a cool star is extremely faint, so a laser line there would have very
+    high contrast against the photosphere. Human high-power ultraviolet lasers sit at a few fixed
+    wavelengths: ArF 193 nm, KrF 248 nm, XeCl 308 nm and frequency-quadrupled Nd:YAG near 266 nm. The
+    IUE archive holds high-dispersion spectra (0.1-0.3 A) of many nearby stars. Search the
+    high-dispersion spectra of stars within 25 pc for unresolved emission lines that are not
+    chromospheric or geocoronal, with a pre-registered look at the four laser wavelengths, and publish
+    line-flux limits.
+
+    **Prior searches.** None in the UV: [[reines2002optical]], [[tellis2017search]] and
+    [[fields2025star]] start near 370 nm or redder. An arXiv and web search (2026-12-07) found no
+    ultraviolet laser-line search.
+
+    **Data.** MAST IUE archive (https://archive.stsci.edu/iue/; "over 104,000" spectra, 1150-3200 A).
+    MAST CAOM TAP (https://mast.stsci.edu/vo-tap/api/v0.1/caom), `ivoa.obscore` with
+    obs_collection = 'IUE' and instrument_name in ('SWP', 'LWP', 'LWR'): 507,720 / 287,447 / 160,267
+    product rows (several products per exposure). Select high-dispersion NEWSIPS (MXHI) products of
+    stars whose Gaia DR4 parallax is above 40 mas; the cone list comes from
+    `h-lasers-coverage-ledger-50pc` if it exists.
+
+    **Volume and compute.** Expected a few thousand high-dispersion spectra of a few hundred stars
+    (count them in step 1), each well under 1 MB: below 5 GB and a few CPU-hours. Test shard: alpha
+    Cen A and B, Procyon and epsilon Eri.
+
+    **Test (pre-register before running).**
+    1. Count and list the spectra; record camera, aperture (large or small) and exposure time.
+    2. Mask chromospheric and transition-region lines at the stellar velocity (a fixed list: Mg II
+       h and k, C IV, Si IV, C II, He II, O I, N V, Fe II multiplets, Lyman alpha) and the geocoronal
+       Lyman alpha and O I 1304 lines.
+    3. Flag peaks with the instrumental width above 5 sigma; require presence in at least two
+       exposures or in both IUE apertures if available; reject reseau marks and camera artefacts
+       using the NEWSIPS quality flags.
+    4. Report the line flux at 5 sigma at 193, 248, 266 and 308 nm (where covered) for every star,
+       and the general candidate list.
+    5. Power: for d = 10 pc, D = 10 m, lambda = 248 nm, G = 1.6e16; an illustrative F = 1e-16 W m^-2
+       gives P = 7.5e3 W.
+
+    **Detection and null.** A detection is an unresolved line present in two independent exposures
+    at the stellar velocity and on no list of known stellar or geocoronal lines. A null gives the
+    first ultraviolet laser-line limits for nearby stars and calibrates whether the HST search is worth
+    running.
+  background: |
+    Ultraviolet lasers have a large gain for a given aperture (G scales as 1/lambda^2) and face a
+    faint photosphere. The ultraviolet window is closed to ground telescopes, so only space archives
+    can test it, and IUE is the widest.
+  acceptance_criteria:
+    - "The star list, masks and the four pre-registered wavelengths are timestamped before the search."
+    - "Every high-dispersion spectrum of the sample is listed with its processing outcome."
+    - "Per-star 5-sigma line-flux limits at the four wavelengths are given, with the conversion to power."
+    - "Every survivor has both-exposure evidence and an evidence-ladder class."
+  deliverables:
+    - "Spectrum list and per-star limit table (CSV)"
+    - "Notebook from the MAST query to the limit for one star"
+    - "Candidate table with plots"
+  references: [reines2002optical, tellis2017search, fields2025star]
+  data_resources:
+    - name: "MAST IUE archive"
+      url: "https://archive.stsci.edu/iue/"
+    - name: "MAST CAOM TAP"
+      url: "https://mast.stsci.edu/vo-tap/api/v0.1/caom"
+  tags: [hunt-lasers, first-light, laser-line, ultraviolet, iue, nearby-stars, open-data, speed-fast]
+
+# ------------------------------------------------------------------ high-resolution archives
+
+- id: h-lasers-harps-all-epochs-transient-lines
+  title: "Search for laser signals in 356,361 HARPS spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Builds on `fu-oir-harps-tier5-laser-spikes`, `oseti-spectroscopic-false-positive-taxonomy` and the
+    `laser-line-finder` tool. [[fields2025star]] searched one HARPS spectrum of each of 2,821 stars. The
+    ESO archive holds 356,361 HARPS Phase 3 products of 9,713 target names (ESO TAP, 2026-12-07): about
+    100 times more spectra than were searched. A laser that is on for a few percent of the time would
+    have been missed by a one-spectrum search, but is within reach of a search over all epochs. Search
+    every public HARPS spectrum for unresolved emission lines, classify them as steady, transient or
+    frame-fixed, and publish a duty-cycle limit per star.
+
+    **Prior searches.** [[fields2025star]] (one spectrum per star, three unexplained spikes, followed up
+    in `fu-oir-harps-tier5-laser-spikes`); Keck HIRES searches [[reines2002optical]] and
+    [[tellis2017search]]; the APF pipeline [[zuckerman2023breakthrough]]. The planet-frame co-add
+    `r3-oir-planet-frame-laser-coadd` uses HARPS for persistent lines on planets, not for transient
+    lines at the star. No all-epoch HARPS search exists (arXiv search 2026-12-07).
+
+    **Data.** ESO TAP https://archive.eso.org/tap_obs, `ivoa.ObsCore` with instrument_name = 'HARPS':
+    356,361 products, MJD 52901-61380, sum of access_estsize 1,962 GB. Query:
+    `SELECT obs_publisher_did, access_url, target_name, s_ra, s_dec, t_min, snr FROM ivoa.ObsCore WHERE instrument_name = 'HARPS'`.
+    Each product is a 1-D merged spectrum (378-691 nm, R 115,000). Fibre B carries the sky, a
+    ThAr lamp or a Fabry-Perot reference depending on the mode; read the mode from the header.
+
+    **Volume and compute.** About 2 TB; at 100 Mbit/s about 45 hours of download. Shard = one target
+    name (median tens of spectra). Line search at about 1 s per spectrum is about 100 CPU-hours;
+    injection-recovery on 1% of spectra adds 50. Test shard: GJ 317 (157 HARPS spectra, one of the
+    three Fields-Goodman spikes), which also tests the follow-up.
+
+    **Test (pre-register before running).**
+    1. Per target, build a stellar-frame median template from all its spectra; residual = spectrum /
+       template. Flag peaks of instrumental width at 6 sigma.
+    2. Reject: lines at fixed topocentric wavelength in more than one target on the same night
+       (sky, lamp leakage); lines matching the UVES sky atlas; lines that coincide with a bright
+       ThAr or Fabry-Perot line when fibre B carried a lamp; single-pixel events (cosmic rays).
+    3. Classify survivors: steady (in at least 50% of epochs), transient (one epoch at 6 sigma, all
+       other epochs below 2 sigma at the same stellar-frame wavelength), recurrent (two or more
+       epochs).
+    4. Injection-recovery at 30 wavelengths per shard, in real spectra.
+    5. Limit: per star, the line flux at 90% completeness per epoch and the duty-cycle limit: with N
+       epochs and no transient, a laser on for a fraction f of the time is excluded at 95% when
+       (1 - f)^N < 0.05. Power: for d = 50 pc, D = 10 m, lambda = 550 nm, G = 3.3e15 and an illustrative
+       F = 1e-17 W m^-2, P = 9e4 W.
+
+    **Detection and null.** A transient candidate must also pass the raw-frame test of
+    `fu-oir-harps-tier5-laser-spikes`. A null gives per-epoch limits and duty-cycle limits for up to
+    9,713 targets, against 2,821 single snapshots so far.
+  background: |
+    The largest public high-resolution spectral archive has been searched once per star. Its real
+    value for a laser search is time: up to hundreds of epochs over 23 years for the same stars.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes thresholds, rejection rules and classes before any file beyond the test shard is searched."
+    - "The GJ 317 test shard is processed end to end and its candidate table, including the 2018-04-10 spectrum, is published."
+    - "Injection-recovery completeness is reported against line flux and wavelength."
+    - "Every steady, recurrent and transient survivor is listed with archive ids, nights and evidence-ladder class."
+    - "Per-star per-epoch thresholds and duty-cycle limits are published for every processed target."
+  deliverables:
+    - "Pipeline from the ESO TAP query to a per-target candidate table"
+    - "Candidate tables and per-star limits (Parquet)"
+    - "Injection-recovery table and plot"
+  references: [fields2025star, reines2002optical, tellis2017search, zuckerman2023breakthrough]
+  data_resources:
+    - name: "ESO archive TAP (ObsCore)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "Fields and Goodman 2025, HARPS 2821-star search"
+      url: "https://arxiv.org/abs/2508.08628"
+  tags: [hunt-lasers, laser-line, harps, eso-archive-harps-espresso, transient-lines, duty-cycle, multi-epoch, open-data, tier-raw, speed-medium]
+
+- id: h-lasers-harpsn-northern-echelle-lines
+  title: "Search for laser signals from northern stars in the HARPS-N archive"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on `h-lasers-harps-all-epochs-transient-lines` (same pipeline) and `fu-oir-harps-tier5-laser-spikes`.
+    HARPS-N on the 3.6 m TNG is a near copy of HARPS in the northern sky (383-693 nm, R about 115,000).
+    It has observed northern planet hosts, Kepler and K2 fields and the Sun for over a decade. Search
+    every public HARPS-N spectrum for unresolved emission lines with the HARPS pipeline, and publish
+    per-star and duty-cycle limits.
+
+    **Prior searches.** None of HARPS-N for lasers (arXiv and web search 2026-12-07); the southern HARPS
+    has [[fields2025star]].
+
+    **Data.** TNG archive at IA2 (http://archives.ia2.inaf.it/tng/, reachable 2026-12-07): reduced
+    HARPS-N DRS products (merged 1-D spectra, CCFs and radial velocities) are public after the
+    proprietary period. Step 1 of this problem is to count public HARPS-N science spectra and targets
+    through the archive query form and record the count; papers report downloading DRS 3.8 reduced
+    products from it. Skip the solar telescope feed (thousands of spectra of the Sun), except as a
+    false-positive control.
+
+    **Volume and compute.** Expected to be about a quarter to a half of HARPS (to be measured):
+    hundreds of GB, tens of CPU-hours. Test shard: one bright Kepler planet host with more than 50
+    spectra.
+
+    **Test (pre-register).** As in `h-lasers-harps-all-epochs-transient-lines` steps 1-5, with the
+    solar-feed spectra of the same nights as an extra sky and instrument control: a line in a star that
+    also appears in the solar feed on the same night is terrestrial or instrumental.
+
+    **Detection and null.** As for HARPS. A null extends per-star limits to the northern planet hosts,
+    many of them not reachable from La Silla.
+  background: |
+    The northern sky's best-studied planet hosts were observed with HARPS-N, not HARPS; a search with
+    the same pipeline adds those stars with no new method.
+  acceptance_criteria:
+    - "The public spectrum and target counts are reported with the query date before the search."
+    - "The same pre-registered thresholds as the HARPS search are used, or changes are justified."
+    - "Survivors are listed with solar-feed cross-checks and evidence-ladder classes."
+    - "Per-star and duty-cycle limits are published."
+  deliverables:
+    - "Archive harvest list"
+    - "Candidate and limit tables"
+  references: [fields2025star]
+  data_resources:
+    - name: "TNG archive at IA2"
+      url: "http://archives.ia2.inaf.it/tng/"
+  tags: [hunt-lasers, laser-line, harps-n, tng, northern-sky, multi-epoch, open-data, speed-medium]
+
+- id: h-lasers-koa-hires-beyond-cps
+  title: "Search for laser signals in Keck spectra of stars nobody has checked"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on the method of [[tellis2017search]] and `oseti-spectroscopic-false-positive-taxonomy`.
+    [[reines2002optical]] and [[tellis2017search]] searched Keck HIRES spectra of 577 and 5,600 FGKM
+    stars from the California planet search. The Keck Observatory Archive (KOA) also holds public HIRES
+    data from every other programme: white dwarfs, brown dwarfs, young stars, cluster members, metal-poor
+    giants, and spectra taken after those searches. Search the public KOA extracted HIRES spectra of all
+    stellar targets that the two published searches did not cover.
+
+    **Prior searches.** [[tellis2017search]] reported thresholds of 3 kW to 13 MW for a 10 m launcher
+    across 5,600 stars; [[reines2002optical]] reported about 50 kW for 577 stars. Neither covered other
+    programmes.
+
+    **Data.** KOA (https://koa.ipac.caltech.edu): public HIRES raw frames and MAKEE-extracted browse
+    spectra per order, with per-order quality grades (KOA HIRES extracted-spectra user guide,
+    https://koa.ipac.caltech.edu/UserGuide/HIRES/extracted.html). KOA describes them as browse products,
+    so survivors must be re-extracted from the raw frames. Query by instrument and date through the KOA
+    TAP service or the PyKOA client; remove targets in the published star lists by Gaia DR4 cross-match.
+
+    **Volume and compute.** Count first (step 1). Older figures quote about 136,000 HIRES science files
+    in 2014 (Berriman et al., KOA design paper); expect a few TB of extracted spectra and about 100
+    CPU-hours. Test shard: 20 white dwarfs with HIRES spectra.
+
+    **Test (pre-register).** Per order, divide by a per-target median (or a smooth continuum for single
+    epochs); peaks of instrumental width above 6 sigma; reject sky (in the slit's sky rows, measured on
+    the raw frame for survivors), cosmic rays (single-frame) and lines at fixed topocentric wavelength in
+    other targets of the same night. Report line-flux limits per target and power (illustrative: d =
+    100 pc, D = 10 m, lambda = 600 nm, F = 1e-18 W m^-2 gives 4e4 W).
+
+    **Detection and null.** A candidate must survive raw-frame re-extraction. A null adds faint and
+    unusual targets, where a laser stands out more, to the Keck limits.
+  background: |
+    The Keck searches are the deepest published, but they used only the planet-search targets; the rest
+    of the public HIRES archive has never been searched.
+  acceptance_criteria:
+    - "The list of KOA spectra searched, minus the published samples, is published with the query date."
+    - "Thresholds, masks and rejection rules are pre-registered."
+    - "Every survivor is re-extracted from raw frames and assigned an evidence-ladder class."
+    - "Per-target limits are published."
+  deliverables:
+    - "Target list and cross-match to the published samples"
+    - "Candidate and limit tables"
+  references: [tellis2017search, reines2002optical, tellis2015search]
+  data_resources:
+    - name: "Keck Observatory Archive"
+      url: "https://koa.ipac.caltech.edu"
+    - name: "KOA HIRES extracted spectra guide"
+      url: "https://koa.ipac.caltech.edu/UserGuide/HIRES/extracted.html"
+  tags: [hunt-lasers, laser-line, keck, hires, white-dwarfs, open-data, tier-raw, speed-medium]
+
+- id: h-lasers-nirps-spirou-telecom-lines
+  title: "Search for telecom-band laser signals from nearby red dwarfs in infrared spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on `oseti-apogee-1550nm-laser-lines` (same science case at R 22,500) and the `laser-line-finder`
+    tool. Two near-infrared echelle spectrographs observe nearby M dwarfs at very high resolution:
+    NIRPS on the ESO 3.6 m (966-1923 nm, R 80,000) and SPIRou on the CFHT (about 0.98-2.35 micron, R
+    about 70,000). They cover the Nd:YAG line at 1064 nm, the 1550 nm telecom band where human
+    high-power fibre lasers work, and the 2 micron thulium band. M dwarfs are the most common planet
+    hosts within 10 pc. Search every public spectrum of both instruments for unresolved emission lines,
+    with pre-registered windows at 1064, 1530-1565 nm and 1900-2050 nm, and publish per-star limits.
+
+    **Prior searches.** APOGEE H band (1514-1696 nm, R 22,500): conference abstracts on anomalous lines
+    ([[isaacson2023breakthrough]], [[hand2024identifying]]) and the open `oseti-apogee-1550nm-laser-lines`;
+    HPF near-infrared M-dwarf searches (abstracts [[kanodia2021searching]], [[fan2024search]],
+    [[nielsen2026search]]). An unrefereed public code repository
+    (https://github.com/CharlesCNorton/seti-tools) lists a NIRPS/SPIRou telecom-band recipe but reports
+    no searched spectra or limits on its front page (read 2026-12-07). No published NIRPS or SPIRou
+    laser search was found.
+
+    **Data.**
+    - NIRPS: ESO TAP https://archive.eso.org/tap_obs, `ivoa.ObsCore` with instrument_name = 'NIRPS':
+      37,122 spectra of 918 target names, 966-1923 nm, R 80,000, MJD 60035-61380 (measured
+      2026-12-07).
+    - SPIRou: CADC TAP https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus, caom2 with collection 'CFHT'
+      and instrument_name 'SPIRou': 303,519 public calibrated planes of 1,266 target names (several
+      planes per exposure: e.fits extracted, t.fits telluric-corrected, s.fits 1-D, v.fits velocities;
+      see the CFHT SPIRou CADC page). Use the e.fits (before telluric correction) and t.fits pairs: a
+      telluric-correction residual appears in one but not the other.
+
+    **Volume and compute.** NIRPS: the summed access_estsize is about 1.7 TB (the files include
+    calibration extensions); SPIRou: count the e/t pairs and sizes in step 1, expect a few TB. Line
+    search about 2 s per spectrum, under 500 CPU-hours. Test shard: Barnard's star or Proxima Centauri
+    (whichever has the most public spectra in each instrument).
+
+    **Test (pre-register before running).**
+    1. Per star, median template in the stellar frame; peaks of instrumental width above 6 sigma.
+    2. Reject OH airglow and telluric residuals (fixed topocentric wavelength, or present in t.fits but
+       not e.fits or the reverse), lines seen in other stars the same night, and detector persistence
+       (a feature at the same detector position after a bright exposure; check the preceding frame).
+    3. Classify steady, transient and recurrent as in `h-lasers-harps-all-epochs-transient-lines`.
+    4. Injection-recovery inside the three pre-registered windows and outside them.
+    5. Power: for d = 10 pc, D = 10 m, lambda = 1550 nm, G = 4.1e14; an illustrative F = 1e-18 W m^-2
+       gives P = 2.9e3 W.
+
+    **Detection and null.** A candidate survives both instruments' cross-checks where a star has data
+    in both. A null gives the first per-star limits at R of about 75,000 in the band that a technology
+    like ours would use for optical communication.
+  background: |
+    The near-infrared telecom band is where our own laser communication works, and M dwarfs are faint
+    enough there that a modest laser competes with the star. Both instruments' archives are public and
+    target exactly those stars.
+  acceptance_criteria:
+    - "Target and file lists for both instruments are published with query dates."
+    - "The three pre-registered windows and all thresholds are fixed before the search."
+    - "Telluric, airglow and persistence rejection are each documented with the number of features they remove."
+    - "Every survivor is listed with both-instrument evidence where available and an evidence-ladder class."
+    - "Per-star limits inside the three windows are published."
+  deliverables:
+    - "Harvest scripts for ESO NIRPS and CADC SPIRou"
+    - "Candidate and per-star limit tables"
+    - "Injection-recovery plot per window"
+  references: [isaacson2023breakthrough, hand2024identifying, kanodia2021searching, fan2024search, nielsen2026search, hippke2018interstellar]
+  data_resources:
+    - name: "ESO archive TAP (NIRPS)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "CADC TAP (SPIRou)"
+      url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+    - name: "CFHT SPIRou CADC access notes"
+      url: "https://www.cfht.hawaii.edu/Instruments/SPIRou/CADCAccess.php"
+  tags: [hunt-lasers, laser-line, near-infrared, 1550nm, 1064nm, nirps, spirou, m-dwarfs, nearby-stars, open-data, speed-medium]
+
+- id: h-lasers-xshooter-archive-lines
+  title: "Search for laser signals in 189,286 X-shooter spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on the `laser-line-finder` tool and `oseti-spectroscopic-false-positive-taxonomy`. X-shooter
+    on the VLT records 300-2480 nm at once (UVB, VIS and NIR arms, mean resolving power about 6,800 in
+    the archive). Its targets are often faint: white dwarfs, brown dwarfs, young stars and the X-shooter
+    Spectral Library. It is the only large archive that covers 1064 nm, 1550 nm and 2 micron at the same
+    moment as the optical. Search every public X-shooter Phase 3 spectrum of a stellar target for
+    unresolved emission lines, and publish limits per target and per band.
+
+    **Prior searches.** None (arXiv and web search 2026-12-07). Optical echelle searches
+    ([[tellis2017search]], [[fields2025star]]) stop near 700-1000 nm.
+
+    **Data.** ESO TAP https://archive.eso.org/tap_obs, `ivoa.ObsCore` with obs_collection = 'XSHOOTER':
+    189,286 spectra of 14,874 target names, 299-2479 nm, 216 GB (measured 2026-12-07); plus the XSL
+    collection (2,634 spectra of 902 stars). Each arm is a separate product. Select stellar targets
+    by SIMBAD object type or a Gaia DR4 match within 2 arcsec; exclude galaxies and quasars.
+
+    **Volume and compute.** At most 216 GB; line search about 0.5 s per spectrum, about 30
+    CPU-hours. Test shard: the XSL collection.
+
+    **Test (pre-register).** Smooth-continuum residuals (or a per-target median for repeat
+    observations); unresolved peaks above 6 sigma; reject OH and other sky lines with the ESO sky model
+    (SkyCalc) at the observation's airmass and time, and lines found at the same observed wavelength in
+    other targets of the same night; mask known stellar emission lines at the target velocity. Report
+    line-flux limits per arm and the pre-registered values at 1064, 1550 and 2000 nm. Power example: d
+    = 100 pc, D = 10 m, lambda = 1064 nm, F = 1e-18 W m^-2 gives 1.4e5 W.
+
+    **Detection and null.** A candidate must also be present in the 2-D product of the same exposure
+    with the spatial profile of the star. A null gives the first broad-band, simultaneous optical and
+    near-infrared laser limits for about 10^4 targets.
+  background: |
+    Most laser searches pick one band. A civilisation's choice of wavelength is unknown, so an archive
+    that sees 300-2480 nm in one exposure tests many choices at once.
+  acceptance_criteria:
+    - "The stellar target selection and thresholds are pre-registered."
+    - "The XSL test shard is processed and published end to end."
+    - "Per-target, per-arm limits and the values at 1064, 1550 and 2000 nm are published."
+    - "Every survivor has a 2-D check and an evidence-ladder class."
+  deliverables:
+    - "Target selection list"
+    - "Candidate and limit tables (Parquet)"
+  references: [tellis2017search, fields2025star]
+  data_resources:
+    - name: "ESO archive TAP (X-shooter Phase 3)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "ESO SkyCalc sky model"
+      url: "https://www.eso.org/observing/etc/skycalc/"
+  tags: [hunt-lasers, laser-line, xshooter, near-infrared, 1064nm, 1550nm, white-dwarfs, brown-dwarfs, open-data, speed-fast]
+
+- id: h-lasers-hst-uv-cool-star-lines
+  title: "Search for ultraviolet laser signals from cool stars in Hubble spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on `h-lasers-iue-nearby-star-uv-lines` (same masks and wavelengths). HST STIS and COS have
+    observed hundreds of nearby M, K and G dwarfs in the ultraviolet, many of them planet hosts (for
+    example in the MUSCLES and related treasury programmes). A cool star's ultraviolet continuum is
+    orders of magnitude fainter than its optical one, and HST is far more sensitive than IUE. Search all
+    public STIS and COS spectra of stars with Teff < 6,500 K for unresolved lines that no chromospheric,
+    transition-region or geocoronal line explains.
+
+    **Prior searches.** None in the ultraviolet (arXiv search 2026-12-07).
+
+    **Data.** MAST CAOM TAP https://mast.stsci.edu/vo-tap/api/v0.1/caom, `ivoa.obscore` with
+    obs_collection = 'HST', dataproduct_type = 'spectrum', calib_level >= 2: COS/FUV 297,141 product rows
+    (4,503 targets), COS/NUV 39,427 (618), STIS/FUV-MAMA 12,662 (2,881), STIS/NUV-MAMA 10,886 (2,387)
+    (measured 2026-12-07; rows are products). Select cool stars by Gaia DR4 match and Teff; use x1d
+    files; prefer echelle modes (E140M, E230M, E230H) for resolving power above 30,000.
+
+    **Volume and compute.** A few thousand x1d files of a few hundred stars, a few GB; a few CPU-hours.
+    Test shard: the M dwarfs of the MUSCLES treasury survey.
+
+    **Test (pre-register).** As in `h-lasers-iue-nearby-star-uv-lines`, adding COS-specific artefacts
+    (gain sag, detector segment gaps, fixed-pattern noise: require the line in at least two FP-POS
+    positions) and the airglow lines of N I 1200, O I 1304 and 1356. Report limits at 193, 248, 266 and
+    308 nm where covered. Power example: d = 10 pc, D = 10 m, lambda = 248 nm, F = 1e-17 W m^-2 gives
+    750 W.
+
+    **Detection and null.** A candidate must appear in two FP-POS positions or two visits. A null gives
+    ultraviolet laser limits deeper than any optical limit for the same star at the same launcher size.
+  background: |
+    The gain of a laser launcher grows as 1/lambda^2 and the stellar background of a cool star drops
+    steeply into the ultraviolet; the band has never been searched.
+  acceptance_criteria:
+    - "The star selection and masks are pre-registered."
+    - "Per-star limits at the pre-registered wavelengths are published."
+    - "Every survivor is listed with FP-POS or visit evidence and an evidence-ladder class."
+  deliverables:
+    - "Star and file list"
+    - "Candidate and limit tables"
+  references: []
+  data_resources:
+    - name: "MAST CAOM TAP"
+      url: "https://mast.stsci.edu/vo-tap/api/v0.1/caom"
+  tags: [hunt-lasers, laser-line, ultraviolet, hst, stis, cos, m-dwarfs, nearby-stars, open-data, speed-fast]
+
+- id: h-lasers-espadons-polarised-lines
+  title: "Search for polarised laser signals in 125,000 ESPaDOnS spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on the `laser-line-finder` tool. A laser line is usually strongly polarised; a stellar line
+    shows polarisation only through the Zeeman effect, with an antisymmetric Stokes V shape spread over
+    the width of the line. An unresolved feature in Stokes V, Q or U at a wavelength with no stellar line,
+    or a narrow emission feature in Stokes I with a large polarisation fraction, has no natural
+    counterpart in a normal star. ESPaDOnS on the CFHT records Stokes I with V (or Q, U) at R about
+    65,000, 370-1050 nm. Search every public reduced ESPaDOnS spectropolarimetric observation for
+    narrow polarised features, and every intensity spectrum for unresolved emission lines.
+
+    **Prior searches.** Laser-line searches use intensity only ([[tellis2017search]],
+    [[fields2025star]]). PolarBase ([[petit2014polarbase]]) analyses polarisation through averaged
+    stellar line profiles. No search for polarised narrow features as a technosignature was found (arXiv
+    and web search 2026-12-07).
+
+    **Data.** CADC TAP https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus, caom2 with collection 'CFHT' and
+    instrument_name 'ESPaDOnS': 125,472 public calibrated (level 2) planes of 6,708 target names (measured
+    2026-12-07); the reduced polarimetric products (Upena/LibreEsprit, files ending in p.fits) contain I,
+    V (or Q/U) and two null spectra. PolarBase (http://polarbase.irap.omp.eu) mirrors many of them;
+    it refused connections on 2026-12-07, so use CADC.
+
+    **Volume and compute.** Count polarimetric sequences in step 1; at about 2-5 MB per reduced file the
+    whole archive is of order 0.5 TB (estimate); polarisation search about 1 s per spectrum. Test shard:
+    50 bright inactive FGK stars with at least 4 sequences each.
+
+    **Test (pre-register).**
+    1. In each p.fits, find features in V (or Q/U) of instrumental width above 5 sigma, in both
+       directions, and require the two null spectra (N1, N2) to show nothing at that wavelength (the
+       null spectra cancel the real polarisation and keep instrumental artefacts).
+    2. Reject features inside stellar lines whose shape fits a Zeeman signature; reject telluric
+       wavelengths.
+    3. In Stokes I, run the standard unresolved-emission search and report polarisation fraction for
+       every I-candidate.
+    4. Injection-recovery with fully circularly and linearly polarised unresolved lines.
+
+    **Detection and null.** A candidate is narrow, polarised, absent from the null spectra, repeated in
+    a second sequence. A null result gives the first limit on polarised laser lines, and a vetting
+    channel that no intensity-only search has.
+  background: |
+    Polarisation is a second, independent property of laser light that stars rarely mimic in a narrow
+    line; a public archive of spectropolarimetry lets it be tested at no observing cost.
+  acceptance_criteria:
+    - "Thresholds, the null-spectrum rule and the Zeeman rejection are pre-registered."
+    - "The test shard is published with all V/Q/U and I candidates."
+    - "Every survivor shows the null spectra and a second sequence where one exists, with an evidence-ladder class."
+    - "Limits on polarised line flux per star are published."
+  deliverables:
+    - "CADC harvest list of polarimetric sequences"
+    - "Candidate and limit tables"
+    - "Injection-recovery results for polarised lines"
+  references: [petit2014polarbase, tellis2017search, fields2025star]
+  data_resources:
+    - name: "CADC TAP (ESPaDOnS)"
+      url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+    - name: "PolarBase"
+      url: "http://polarbase.irap.omp.eu"
+  tags: [hunt-lasers, laser-line, polarisation, spectropolarimetry, espadons, novel-signal, open-data, speed-medium]
+
+# ------------------------------------------------------------------ large stellar surveys
+
+- id: h-lasers-galah-dr4-hermes-lines
+  title: "Search for laser signals from 917,588 stars in GALAH spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on the `laser-line-finder` tool and the fibre-coincidence vetting of
+    `oir-desi-dr1-laser-coincidence-search`. GALAH DR4 ([[buder2024galah]]) gives reduced HERMES spectra
+    of 917,588 stars in four windows (blue, green, red and near-infrared cameras, roughly 471-490,
+    565-587, 648-674 and 759-789 nm; read exact ranges from the headers) at a resolving power of about
+    28,000, the highest of any survey of this size. Each per-camera FITS file includes the sky spectrum
+    that was subtracted, plus telluric, scattered-light and cross-talk extensions. Search all of them for
+    unresolved emission lines not explained by the star, the sky or the fibre neighbours.
+
+    **Prior searches.** Surveys at lower resolution are posed as open questions (`r2-oir-lamost-mrs-timedomain-laser-lines`,
+    `cg-rave-dr6-laser-lines-fibre-coincidence`, `oir-desi-dr1-laser-coincidence-search`); echelle
+    searches reach a few thousand stars ([[tellis2017search]], [[fields2025star]]). No search of GALAH
+    spectra for lasers was found (arXiv and web search 2026-12-07; the unrefereed seti-tools repository
+    lists GALAH only for composition searches).
+
+    **Data.** GALAH DR4 spectra page https://www.galah-survey.org/dr4/the_spectra/: per-camera FITS files
+    named <sobject_id><camera>.fits (over 3.5 million files, about 385 GB unpacked), served by Data
+    Central through SSA (https://datacentral.org.au/vo/slink/links?ID=<sobject_id>&DR=...&IDX=0&FILT=<B|G|R|I>&RESPONSEFORMAT=fits;
+    the page's example uses DR=galah_dr3, check the DR4 key) and bulk download by sobject_id list. The
+    sobject_id encodes date, field and fibre, which gives the same-exposure fibre sets directly.
+
+    **Volume and compute.** 385 GB; at the page's rule of thumb of 10 minutes per 10,000 objects, the
+    full download is about 15 hours. Line search at about 0.2 s per file is about 200 CPU-hours. Shard =
+    one observing night. Test shard: the first night in DR4 with more than 1,000 spectra.
+
+    **Test (pre-register before running).**
+    1. Residual = normalised flux divided by the DR4 model spectrum where provided, else a running
+       median; peaks of the LSF width (from the resolution_profile extension) above 6 sigma.
+    2. Reject a peak if the sky extension has a line at that observed wavelength above a set
+       fraction, if it is present in 3 or more fibres of the same exposure, if it matches the
+       cross-talk extension, or if it is a single pixel.
+    3. Mask stellar emission lines at the stellar velocity (H alpha, H beta, Li, K I, Ca II IRT if
+       inside a window).
+    4. Injection-recovery in 10^4 real spectra across Teff and S/N.
+    5. Per-star line-flux and power limits. Example: d = 500 pc, D = 10 m, lambda = 650 nm, F = 1e-17
+       W m^-2 gives P = 1.3e7 W.
+
+    **Detection and null.** Survivors go to repeat-epoch spectra (GALAH re-observed some stars) and to
+    the cross-survey recurrence test `h-lasers-cross-survey-line-recurrence`. A null gives the largest
+    high-resolution laser limit so far: about 9e5 stars versus 5,600.
+  background: |
+    GALAH combines a large sample with echelle-like resolution and a stored sky spectrum for every
+    exposure, which makes vetting a laser-line candidate cheap.
+  acceptance_criteria:
+    - "The DR4 SSA key, the file list and all thresholds are pre-registered."
+    - "The test night is processed end to end and published."
+    - "Injection-recovery completeness is reported against line flux, camera and Teff."
+    - "Every survivor is listed with sky, cross-talk and fibre-neighbour checks and an evidence-ladder class."
+    - "Per-star limits for all processed stars are published."
+  deliverables:
+    - "Download and search pipeline keyed by sobject_id"
+    - "Candidate and per-star limit tables (Parquet)"
+  references: [buder2024galah, tellis2017search, fields2025star]
+  data_resources:
+    - name: "GALAH DR4 spectra access"
+      url: "https://www.galah-survey.org/dr4/the_spectra/"
+    - name: "GALAH DR4 paper"
+      url: "https://arxiv.org/abs/2409.19858"
+  tags: [hunt-lasers, laser-line, galah, hermes, fibre-coincidence, large-survey, open-data, speed-medium]
+
+- id: h-lasers-eso-giraffe-gaia-eso-lines
+  title: "Search for laser signals in 1.36 million GIRAFFE spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Builds on the fibre-coincidence vetting of `oir-desi-dr1-laser-coincidence-search` and the
+    `laser-line-finder` tool. FLAMES-GIRAFFE on the VLT feeds about 130 fibres (including sky fibres) to
+    one spectrograph at R of 6,000-30,000 in short wavelength settings between 370 and 950 nm. The ESO
+    archive holds 1,183,071 reduced GIRAFFE spectra of 288,203 target names, and the Gaia-ESO survey
+    ([[gilmore2022gaiaeso]]) adds 179,592 GIRAFFE and 14,830 UVES spectra of about 110,000 stars, many in
+    open clusters at known distance and age. Search all of them for unresolved emission lines, vetted by
+    the other fibres of the same exposure, and turn the cluster samples into per-cluster limits.
+
+    **Prior searches.** None of GIRAFFE or Gaia-ESO (arXiv and web search 2026-12-07). Cluster searches
+    exist only for MUSE globular clusters (`r2-oir-muse-globular-cluster-lasers`, open).
+
+    **Data.** ESO TAP https://archive.eso.org/tap_obs, `ivoa.ObsCore`:
+    obs_collection = 'GIRAFFE' (1,183,071 spectra, 362-954 nm overall, mean R 16,880, 306 GB) and
+    obs_collection = 'GAIAESO' (179,592 GIRAFFE spectra, 403-898 nm, mean R about 20,000; 14,830 UVES
+    spectra), measured 2026-12-07. Each product has target_name, t_min, em_min, em_max, em_res_power and
+    snr. Group products into exposures by t_min and instrument setting.
+
+    **Volume and compute.** About 325 GB; about 70 hours download at 100 Mbit/s; about 200 CPU-hours.
+    Shard = one exposure (all fibres). Test shard: the Gaia-ESO spectra of one open cluster with
+    more than 500 members (for example NGC 6253, whose spectra appear in the archive).
+
+    **Test (pre-register).**
+    1. Residual against a smooth continuum or a per-star template (repeat setups); unresolved peaks
+       above 6 sigma.
+    2. Coincidence: reject a peak present at the same observed wavelength in 3 or more fibres of the
+       exposure or in its sky fibres; reject peaks at the wavelengths of the UVES sky atlas.
+    3. Repeat test: where a star was observed in another exposure with the same setting, report
+       whether the line is present.
+    4. Injection-recovery per setting.
+    5. Per-cluster limit: with N members searched at completeness C and no survivor, the 95% limit on
+       the fraction of members with a laser above threshold is 3/(N C). Power example: d = 1 kpc,
+       D = 10 m, lambda = 600 nm, F = 1e-18 W m^-2 gives 4.4e6 W.
+
+    **Detection and null.** A candidate is in one fibre only and repeats in another exposure if one
+    exists. A null gives laser limits for about 4e5 targets and the first cluster-by-cluster limits in
+    open clusters.
+  background: |
+    The single largest high-resolution multi-fibre archive in the south has never been searched for
+    lasers, and its multi-fibre design gives a vetting test for free.
+  acceptance_criteria:
+    - "Exposure grouping, thresholds and coincidence rule are pre-registered."
+    - "The test cluster is processed end to end with per-member limits."
+    - "Every survivor is listed with coincidence and repeat-exposure evidence and an evidence-ladder class."
+    - "Per-target and per-cluster limits are published."
+  deliverables:
+    - "Exposure-grouped harvest list"
+    - "Candidate, per-target and per-cluster limit tables"
+  references: [gilmore2022gaiaeso]
+  data_resources:
+    - name: "ESO archive TAP (GIRAFFE and GAIAESO collections)"
+      url: "https://archive.eso.org/tap_obs"
+  tags: [hunt-lasers, laser-line, giraffe, gaia-eso, open-clusters, fibre-coincidence, large-survey, open-data, speed-medium]
+
+- id: h-lasers-sdss-optical-stellar-lines
+  title: "Search for laser signals in one million SDSS star spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Builds on `oir-desi-dr1-laser-coincidence-search` (same method, applied to SDSS) and excludes the
+    white dwarfs and ultracool dwarfs of `r3-oir-white-dwarf-ultracool-laser-lines`. SDSS DR17 holds
+    1,021,843 optical stellar spectra (SDSS DR17 scope page), from SEGUE, BOSS and eBOSS, at R about
+    1,800-2,200 over 360-1040 nm, and SDSS-V adds Milky Way Mapper BOSS spectra (DR19 and DR20). Each
+    spectrum is the coadd of several 15-minute exposures, and the per-exposure, per-fibre calibrated
+    frames are public. Search every stellar spectrum for unresolved emission lines, test each candidate
+    in the individual exposures and in the other fibres of the same plate.
+
+    **Prior searches.** SDSS was searched for periodic spectral modulation ([[borra2016discovery]]), not
+    for single laser lines, except the white-dwarf and ultracool subset posed in
+    `r3-oir-white-dwarf-ultracool-laser-lines`. No full SDSS stellar laser-line search was found (arXiv
+    search 2026-12-07).
+
+    **Data.** SDSS SAS (dataset `sdss`): spec-lite files, e.g.
+    https://data.sdss.org/sas/dr17/sdss/spectro/redux/26/spectra/lite/0266/spec-0266-51602-0001.fits
+    (verified in datasets.yaml); per-exposure calibrated frames (spCFrame) in the BOSS reduction
+    directories under https://data.sdss.org/sas/dr17/eboss/spectro/redux/ (format in the SDSS data model,
+    https://data.sdss.org/datamodel/files/BOSS_SPECTRO_REDUX/RUN2D/PLATE4/spCFrame.html; data.sdss.org
+    timed out when this path was re-checked on 2026-12-08, so confirm it in step 1). Star list from
+    SpecObj with class = 'STAR' through SkyServer or the Data Lab SQL API.
+
+    **Volume and compute.** About 1e6 spec-lite files of about 170 kB: about 170 GB, about 40 hours
+    download; per-exposure frames only for plates with candidates. About 100 CPU-hours.
+
+    **Test (pre-register).** As in `oir-desi-dr1-laser-coincidence-search`: unresolved peaks above 6
+    sigma in the coadd residual; present at 3 sigma in each covering exposure; absent from sky fibres
+    and from 3 or more other fibres of the same exposure; outside sky-line masks. Injection-recovery on
+    10^4 spectra. Power example: d = 1 kpc, D = 10 m, lambda = 600 nm, F = 1e-19 W m^-2 gives 4.4e5 W.
+
+    **Detection and null.** A candidate is then checked in LAMOST and DESI spectra of the same star
+    (`h-lasers-cross-survey-line-recurrence`). A null adds 1e6 stars, 2000-2020 epochs, to the limits.
+  background: |
+    The method exists (DESI) and the data are public with per-exposure frames; SDSS adds a decade-earlier
+    epoch for many stars that DESI and LAMOST observed later.
+  acceptance_criteria:
+    - "The star list and thresholds are pre-registered; the spCFrame path is confirmed and documented."
+    - "Every survivor has per-exposure and same-plate evidence and an evidence-ladder class."
+    - "Per-star limits for all processed spectra are published."
+  deliverables:
+    - "Pipeline from SpecObj query to candidate table"
+    - "Candidate and limit tables"
+  references: [borra2016discovery]
+  data_resources:
+    - name: "SDSS Science Archive Server"
+      url: "https://data.sdss.org/sas/"
+    - name: "SDSS DR17 scope"
+      url: "https://www.sdss4.org/dr17/scope/"
+  tags: [hunt-lasers, laser-line, sdss, fibre-coincidence, large-survey, open-data, tier-timedomain, speed-medium]
+
+- id: h-lasers-gaia-dr4-epoch-xp-transient-bumps
+  title: "Catch a laser switched on during a single Gaia pass"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Builds on `cg-gaia-xp-sampled-unresolved-line-census` (the mean-spectrum version) and complements
+    stage 2 of `oir-gaia-rvs-laser-lines` (epoch RVS spectra, 846-870 nm only). Gaia DR4 publishes a
+    BP/RP spectrum for each transit (`xp_epoch_spectrum`, 119 TB; the Golden sample with G < 16 is in bulk,
+    7.3 TB, per the DR4 _catalogue_sizes.txt read 2026-12-07). A laser that was on during a few of the
+    roughly 40-70 transits of a star would be diluted in the mean spectrum but shows as an
+    LSF-shaped bump in those transits only, anywhere in 330-1050 nm. Search the Golden sample epoch
+    spectra for such bumps and publish a per-star limit.
+
+    **Prior searches.** Mean XP spectra are posed in `cg-gaia-xp-sampled-unresolved-line-census`; no
+    use of epoch XP spectra for technosignatures was found (arXiv search 2026-12-07).
+
+    **Data.** Bulk: https://cdn.gea.esac.esa.int/Gaia/gdr4/Golden_sample/XpEpochSpectrumGoldenSample/
+    (with _MD5SUM.txt and _data_file_sizes.txt); full product via DataLink (RETRIEVAL_TYPE =
+    EPOCH_SPECTRUM_XP), which returned HTTP 503 on 2026-12-06/07. Check from the DR4 documentation
+    whether epoch spectra are sampled or basis coefficients, and the per-transit flags (crowding is in
+    `xp_epoch_crowding`, golden sample 40 GB).
+
+    **Volume and compute.** 7.3 TB; about 160 hours download at 100 Mbit/s. Shard = one bulk file.
+    Compute: compare each transit with the star's median, about 1 ms per transit: of order 10^3
+    CPU-hours for 10^8-10^9 transits (count them from the first files). Test shard: the first bulk file.
+
+    **Test (pre-register).**
+    1. Per star, median epoch spectrum; residual per transit; matched filter with the XP LSF at each
+       wavelength.
+    2. A transit bump above 6 sigma counts only if (a) the same transit has no crowding flag, (b) BP
+       and RP agree where they overlap (640-680 nm), (c) the star's G-band epoch photometry at that
+       transit is not anomalous by more than the bump's integrated flux implies (a flare raises the
+       continuum, a line does not), and (d) no other source within 10 arcsec has a bump in the same
+       transit.
+    3. Injection-recovery of single-transit lines.
+    4. Duty-cycle limit as in `h-lasers-harps-all-epochs-transient-lines`.
+
+    **Detection and null.** Survivors go to the RVS epoch spectra (if in 846-870 nm) and to ground
+    spectra. A null gives a duty-cycle limit over 5.5 years for every Golden-sample star, the widest
+    time-domain laser search possible with current data.
+  background: |
+    Epoch spectra are new in DR4. They turn Gaia into a time-domain spectroscopic monitor of tens of
+    millions of stars, a regime no laser search has had.
+  acceptance_criteria:
+    - "The format of the epoch spectra and the transit count are documented from the DR4 files."
+    - "Thresholds and the four transit-level checks are pre-registered."
+    - "The test file is processed end to end with injection-recovery."
+    - "Every survivor has the four checks and an evidence-ladder class; per-star duty-cycle limits are published."
+  deliverables:
+    - "Reader for the epoch XP bulk files"
+    - "Candidate and per-star limit tables"
+  references: []
+  data_resources:
+    - name: "Gaia DR4 bulk CDN"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+    - name: "Gaia DR4 documentation"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+  tags: [hunt-lasers, laser-line, gaia-dr4, gaia-xp, epoch-spectra, transient-lines, duty-cycle, open-data, tier-timedomain, speed-slow]
+
+# ------------------------------------------------------------------ new signal shapes and places
+
+- id: h-lasers-imaged-companion-spectra
+  title: "Search for laser signals from directly imaged planets in JWST spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Builds on `cg2-jwst-tso-integration-ir-laser-lines` (the same detector modes) and complements
+    `hunt-sphere-ifs-single-channel-sources` (which needs a point in one IFS channel). For a planet that
+    is spatially resolved from its star, the spectrum has no stellar glare, so a laser on that planet
+    competes only with the planet's own faint thermal emission. JWST NIRSpec (IFU and fixed slit) and
+    MIRI MRS have taken spectra of many directly imaged planets and wide substellar companions. Search
+    every public spectrum of such companions for unresolved emission lines that molecular models of
+    the companion do not explain.
+
+    **Prior searches.** [[vides2019model]] modelled coronagraphic laser limits with GPI; no spectrum of a
+    directly imaged companion has been searched for lasers (arXiv search 2026-12-07).
+
+    **Data.** Targets: NASA Exoplanet Archive TAP, `ps` with default_flag = 1 and discoverymethod =
+    'Imaging' (99 planets, 89 hosts; 31 within 50 pc; measured 2026-12-07), plus wide brown-dwarf
+    companions from the literature list used by the MAST programmes. Spectra: MAST CAOM TAP
+    (https://mast.stsci.edu/vo-tap/api/v0.1/caom), obs_collection = 'JWST', instrument_name in
+    ('NIRSPEC/IFU', 'NIRSPEC/SLIT', 'MIRI/IFU'), calib_level 3, cone search on each companion's host
+    with 10 arcsec radius; companion spectra extracted from the s3d cubes at the companion position.
+
+    **Volume and compute.** Expected tens to a few hundred cubes, each 0.1-2 GB: tens to a few hundred
+    GB; extraction and search a few CPU-hours per cube. Test shard: one well-observed companion (for
+    example VHS 1256 b or the HR 8799 planets if public).
+
+    **Test (pre-register).** Fit a smooth or model-grid baseline (or a principal-component speckle model
+    around the star for close companions); search for peaks of instrumental width above 5 sigma at
+    the companion's position only; require that the peak is absent in apertures at the same separation
+    elsewhere (speckles) and in the star's own spectrum (leakage). Power example: d = 40 pc, D = 10 m,
+    lambda = 3 micron, F = 1e-19 W m^-2 gives P = 1.7e4 W.
+
+    **Detection and null.** A candidate is a line at the companion's position and velocity, absent
+    elsewhere in the cube, repeated in a second dither. A null gives the first laser limits for planets
+    seen directly, where the host-star contrast problem of every other search is gone.
+  background: |
+    Directly imaged planets are few but are the only planets whose own light is separated from the star.
+    Every other laser search pays the stellar-continuum penalty.
+  acceptance_criteria:
+    - "The companion list and cube list are published with query dates."
+    - "Speckle and leakage rejection are pre-registered."
+    - "Per-companion line-flux limits across the covered range are published."
+    - "Every survivor has a second-dither check and an evidence-ladder class."
+  deliverables:
+    - "Companion and cube list"
+    - "Extraction and search notebook"
+    - "Limit and candidate tables"
+  references: [vides2019model]
+  data_resources:
+    - name: "NASA Exoplanet Archive TAP"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+    - name: "MAST CAOM TAP"
+      url: "https://mast.stsci.edu/vo-tap/api/v0.1/caom"
+  tags: [hunt-lasers, laser-line, jwst-mast, direct-imaging, exoplanets, brown-dwarfs, infrared, open-data, speed-fast]
+
+- id: h-lasers-muse-archive-line-only-sources
+  title: "Search for lone points of laser light in 26,000 MUSE cubes"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Extends `r2-oir-muse-globular-cluster-lasers` (globular clusters only) to the whole MUSE archive,
+    and is the optical counterpart of `cg3-spherex-deep-field-line-only-point-sources`. A laser beacon
+    that is not on top of a bright star appears in an integral-field cube as a point that is bright at
+    one wavelength and dark at all others. Such points are common in MUSE, but almost all are
+    distant galaxies (Lyman-alpha emitters, [O II] doublets, [O III] pairs) whose lines are resolved
+    (a few hundred km/s) or come in multiplets. Search every public MUSE wide-field cube for point
+    sources with a single line no wider than the instrumental profile and no continuum, and give a
+    sky-area limit on monochromatic point sources.
+
+    **Prior searches.** MUSE emission-line source catalogues (deep fields) target galaxies; the
+    globular-cluster laser search is open. No search for instrumentally unresolved line-only point
+    sources was found (arXiv search 2026-12-07).
+
+    **Data.** ESO TAP https://archive.eso.org/tap_obs: obs_collection = 'MUSE' 24,209 cubes of 8,238
+    target names and 'MUSE-DEEP' 1,805 cubes (measured 2026-12-07; the instrument total, including
+    other products, sums to about 100 TB). Each cube has a variance extension. Wavelength 465-930 nm,
+    resolving power about 1,800-3,600 (about 80-170 km/s).
+
+    **Volume and compute.** About 100 TB in total; start with MUSE-DEEP (deepest, fewest cubes) and a
+    random 10% of wide-field cubes. A matched-filter search on one cube is about 0.5 CPU-hour (estimate,
+    to be measured). Test shard: 10 MUSE-DEEP cubes.
+
+    **Test (pre-register).**
+    1. Continuum-subtract each spaxel with a running median; 3-D matched filter with the PSF and the
+       line-spread function.
+    2. Keep sources with spectral width consistent with the LSF (fit width < 1.2 x LSF), no second line
+       at the [O II], [O III], H alpha/[N II] or Lyman-alpha/companion-line spacings, and no continuum
+       above 3 sigma.
+    3. Reject sky residuals (same wavelength in many spaxels), cosmic rays (in one exposure only when
+       the cube has several), and known moving objects.
+    4. Report the sky area searched, the line-flux limit per wavelength and the candidate list.
+       Isotropic power for a source at 1 Mpc with F = 1e-21 W m^-2 is 1.2e25 W (illustrative).
+
+    **Detection and null.** A candidate is unresolved in wavelength and space, single-line, and present
+    in independent exposures. Unresolved Lyman-alpha emitters are the main confuser and are part of
+    the expected false-positive rate. A null gives a sky-surface density limit on monochromatic point
+    sources at 465-930 nm.
+  background: |
+    Searches at a star suffer its glare; a beacon away from any star only has to beat the sky. MUSE
+    gives the deepest optical sample of that kind of sky.
+  acceptance_criteria:
+    - "Width, multiplet and continuum rules are pre-registered."
+    - "The MUSE-DEEP test shard is published with completeness from injected point lines."
+    - "The searched area and per-wavelength limits are reported."
+    - "Every survivor has an evidence-ladder class, with the Lyman-alpha emitter alternative explicitly assessed."
+  deliverables:
+    - "Cube search pipeline"
+    - "Candidate list and area-limit table"
+  references: [marcy2022monochromatic, stewart2017trillion]
+  data_resources:
+    - name: "ESO archive TAP (MUSE cubes)"
+      url: "https://archive.eso.org/tap_obs"
+  tags: [hunt-lasers, laser-line, muse, line-only, integral-field, monochromatic, open-data, speed-slow]
+
+- id: h-lasers-desi-galaxy-unresolved-lines
+  title: "Search for galaxy-bright laser signals in 13 million DESI galaxy spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Builds on the DESI tooling of `oir-desi-dr1-laser-coincidence-search`. A civilisation with a very
+    powerful laser beam, or many lasers at one wavelength, in another galaxy would add a line narrower
+    than the galaxy's own velocity dispersion at a wavelength that matches no nebular or stellar line at
+    the galaxy's redshift. DESI DR1 has 13,049,402 useful main-survey galaxy spectra
+    ([[desi2025data]]; DR1 release page). Search the residuals of the redshift-template fits for
+    unresolved emission lines that are not sky residuals and not known lines at the galaxy's redshift,
+    and give a limit on the fraction of galaxies hosting such a source.
+
+    **Prior searches.** Extragalactic laser searches used one galaxy each (M31: [[stewart2017trillion]],
+    [[paul2023search]]); waste-heat searches used whole-galaxy infrared (not this hunt). No search of a
+    galaxy redshift survey for unresolved unidentified lines was found (arXiv search 2026-12-07).
+
+    **Data.** DESI DR1 (dataset `desi-dr1`): coadd and redrock files under
+    https://data.desi.lbl.gov/public/dr1/spectro/redux/iron/healpix/<survey>/<program>/<group>/<healpix>/;
+    galaxy selection from zall-pix-iron.fits (22.4 GB) with spectype = 'GALAXY', zwarn = 0,
+    zcat_primary. Use the per-target best-fit template (rebuilt from redrock coefficients) or a
+    FastSpecFit model if available as a value-added catalogue.
+
+    **Volume and compute.** Coadds of the main BGS, LRG and ELG programmes are of order 10-50 TB
+    (estimate; measure from the file listing); start with the BGS bright programme at z < 0.2 where
+    lines are least blended. About 10 ms per spectrum residual search: of order 40 CPU-hours for 13e6
+    spectra, excluding I/O.
+
+    **Test (pre-register).** Residual = flux - model; unresolved peaks above 7 sigma (look-elsewhere
+    over 10^10 pixels); reject observed-frame sky lines (DESI sky masks), any line within 300 km/s of a
+    list of 60 known galaxy lines at the redshift, lines found in more than 0.1% of spectra at the same
+    rest or observed wavelength (pipeline or sky systematics), and peaks missing from any exposure.
+    Isotropic power example: z = 0.1 (about 400 Mpc), F = 1e-20 W m^-2 gives 1.9e31 W isotropic, or
+    7e15 W through a 10 m beam at 600 nm.
+
+    **Detection and null.** A candidate has an unresolved line at a fixed rest wavelength that repeats
+    in each exposure, no sky counterpart, and no known identification. Unresolved lines at a common
+    unknown rest wavelength in many galaxies would point to a missing natural line or a pipeline effect,
+    and are reported as such. A null gives the first limit on unresolved laser lines in 10^7 galaxies.
+  background: |
+    Galaxy-scale technosignature searches have used waste heat or single galaxies; galaxy redshift
+    surveys hold 10^7 spectra whose residuals have not been searched for unresolved lines.
+  acceptance_criteria:
+    - "The galaxy selection, model source, line list and thresholds are pre-registered."
+    - "A test healpix is processed end to end with injection-recovery."
+    - "Every survivor has exposure-level and sky checks and an evidence-ladder class."
+    - "A population limit 3/(N C) on galaxies with an unresolved unidentified line above threshold is stated."
+  deliverables:
+    - "Residual search pipeline for DESI galaxy coadds"
+    - "Candidate table and population limit"
+  references: [desi2025data, stewart2017trillion, paul2023search]
+  data_resources:
+    - name: "DESI DR1 public data"
+      url: "https://data.desi.lbl.gov/public/dr1/"
+  tags: [hunt-lasers, laser-line, desi, galaxies, extragalactic, residual-spectra, large-survey, open-data, speed-slow]
+
+- id: h-lasers-schelling-wavelength-stack
+  title: "Search for a shared laser colour by stacking millions of star spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Uses the residual spectra produced by `oir-desi-dr1-laser-coincidence-search`,
+    `r2-oir-lamost-mrs-timedomain-laser-lines` and `oir-gaia-rvs-laser-lines`. Single-star searches
+    need a line above about 5 sigma in one spectrum. If many transmitters in the Galaxy chose the same
+    wavelength in their own rest frame, a stack of many stars' residuals at that wavelength, shifted to
+    each star's rest frame, can reveal a population signal far below the single-star threshold. Fix a
+    short list of candidate wavelengths in advance, stack the residuals of millions of stars at those
+    wavelengths and at control wavelengths, and report a population limit.
+
+    **Prior work.** Magic-wavelength arguments for optical SETI ([[narusawa2018which]]) and the
+    frequency-choice argument of [[townes1983what]]; [[hippke2018interstellar]] discusses colour choice.
+    No stacking search exists (arXiv search 2026-12-07).
+
+    **Data.** Residual spectra from the three upstream searches (or recomputed: DESI MWS coadds and
+    RVSpecFit models from the DR1 MWS VAC; LAMOST DR12 v2.0 LRS spectra; Gaia DR4 rvs_mean_spectrum).
+    Candidate wavelengths (rest frame; approximate, register the NIST or laser-standard vacuum values):
+    Nd:YAG near 1064 nm and its doubled line near 532 nm (only 532 nm falls in DESI/LAMOST), He-Ne near
+    633 nm, ruby near 694 nm, the Rb D2 (near 780 nm) and Cs D2 (near 852 nm; inside the RVS window)
+    atomic-clock lines, the Ca+ clock line near 729 nm and the Sr clock line near 698 nm. Controls: 200 random wavelengths per window,
+    avoiding stellar lines.
+
+    **Volume and compute.** Stacking is cheap once residuals exist: about 1e7 spectra x 10 wavelengths,
+    minutes of CPU. Without upstream residuals, recompute for one survey (DESI MWS, about 0.3 TB).
+
+    **Test (pre-register).** Weighted mean residual at each wavelength in each star's rest frame, in
+    bins of Teff, distance and Galactic position; significance against the control-wavelength
+    distribution (not against Gaussian noise); repeat in the topocentric frame (a terrestrial signal
+    stacks there, a stellar-frame one does not). Population limit: the mean line flux per star at 95%,
+    converted to a fraction of stars with a laser of given power.
+
+    **Detection and null.** A stellar-frame excess at a registered wavelength, absent in the topocentric
+    stack and in control wavelengths, and present in two surveys. A null gives the first
+    population-level limit, deeper than any single-star limit by about the square root of the number of
+    stars stacked.
+  background: |
+    Every laser search so far treats stars one by one. A coordinated or conventional wavelength, if it
+    exists, is best tested by stacking, and the residuals are a by-product of searches already posed.
+  acceptance_criteria:
+    - "The wavelength list (with NIST values), the control set and the stacking weights are timestamped before any stack is computed."
+    - "Stacks are reported in both stellar and topocentric frames for every registered wavelength."
+    - "Significance is calibrated on the control wavelengths."
+    - "A population limit per wavelength and per survey is published."
+  deliverables:
+    - "Stacking code that reads the residual products of the upstream searches"
+    - "Stack plots and the limit table"
+  references: [narusawa2018which, townes1983what, hippke2018interstellar]
+  data_resources:
+    - name: "DESI DR1 MWS value-added catalogue"
+      url: "https://data.desi.lbl.gov/public/dr1/vac/dr1/mws/iron/v1.0/"
+    - name: "NIST Atomic Spectra Database"
+      url: "https://physics.nist.gov/PhysRefData/ASD/lines_form.html"
+  tags: [hunt-lasers, laser-line, stacking, schelling-point, population-limit, desi, lamost, gaia-dr4, speed-fast]
+
+- id: h-lasers-cross-survey-line-recurrence
+  title: "Seen twice? Recheck every laser candidate in a second survey"
+  area: optical-ir
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Builds on `h-lasers-coverage-ledger-50pc` and `oseti-spectroscopic-false-positive-taxonomy`; collects
+    the outputs of every search in this hunt. A real laser line sits at a fixed wavelength in the frame
+    of its star; an artefact belongs to one instrument. Millions of stars have spectra in two or more
+    surveys (Gaia RVS, LAMOST, DESI, SDSS, APOGEE, GALAH, RAVE, GIRAFFE). Define one candidate-line
+    exchange format, load the candidates of each finished search, and for every candidate test whether
+    another survey covering the same star and wavelength sees it, misses it at a known depth, or
+    does not cover it.
+
+    **Prior work.** None; each search vets its own candidates.
+
+    **Data.** Candidate tables from the searches of this hunt (as they finish); spectra of the matched
+    stars through each survey's access path (`gaia-dr4`, `lamost`, `desi-dr1`, `sdss`, GALAH Data
+    Central, ESO TAP); cross-match through Gaia DR4 source_id.
+
+    **Volume and compute.** Small: per candidate, fetch a few spectra of one star. Test shard: the three
+    HARPS spikes of `fu-oir-harps-tier5-laser-spikes`, checked against every other public spectrum of
+    GJ 317, HIP 87607 and CD-31 2415.
+
+    **Test (pre-register).** Exchange format: source_id, survey, spectrum id, MJD, stellar-frame and
+    observed vacuum wavelengths, line flux, S/N, width, threshold. For each candidate and each other
+    covering spectrum: predicted S/N given the other spectrum's noise and resolution; outcome detected,
+    not detected (with the implied duty-cycle constraint), or not covered.
+
+    **What a result buys.** A candidate confirmed in a second instrument is the strongest evidence any
+    laser search can produce from archives alone; a candidate missed where it should have been seen is
+    a transient or an artefact, and the table says which.
+  background: |
+    Independent instruments are the best vetting tool in spectroscopy and the hunt already has many;
+    what is missing is the shared table.
+  acceptance_criteria:
+    - "The exchange format is published with a validator."
+    - "The three HARPS spikes are processed against all other public spectra of their stars."
+    - "Each candidate gets one of the three outcomes with the predicted S/N stated."
+  deliverables:
+    - "Exchange format specification and validator"
+    - "Recurrence table and the test-shard report"
+  references: [fields2025star]
+  data_resources:
+    - name: "ESO archive TAP"
+      url: "https://archive.eso.org/tap_obs"
+  tags: [hunt-lasers, laser-line, vetting, cross-match, tool, speed-fast]
+
+audits: []

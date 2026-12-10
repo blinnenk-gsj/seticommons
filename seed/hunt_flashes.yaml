@@ -1,0 +1,1288 @@
+# SETI Commons, Flashes hunt (HUNT_ID flashes): new questions for the gaps in seed/maps/flashes.yaml.
+# Drafted 2026-12-07/08. Merge instructions for channels.yaml are in seed/maps/flashes_patch.yaml.
+#
+# Facts used below were checked on 2026-12-07/08 with User-Agent "SETICommons-kit" against the archives'
+# own pages, MAST download scripts, HEASARC and IRSA TAP_SCHEMA; the per-fact sources are listed in the
+# header of seed/maps/flashes.yaml. arXiv API searches on 2026-12-08 (technosignature or SETI combined with
+# NEOWISE, ATLAS, TESS pulse, Kepler short cadence, JWST time series, eROSITA, ZTF, Swift, "optical
+# flash") returned no search of the kinds posed here; the closest work is cited in each question.
+# Sizes and CPU-hours not marked as measured are estimates for a 2024 laptop (8 cores, 100 Mbit/s).
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, pipeline, cosmic-ray, satellite-glint or catalogue origin shown;
+#   2. astrophysical - explained by a known natural source (flare, eclipse, pulsation, asteroid, neighbour);
+#   3. unexplained after checks - survives every pre-registered check; reported with a request for new data.
+#
+# Gaia DR4 star samples keep only unreliable_astrometry = 'false' (a parallax cut alone admits many
+# spurious faint sources): parallax > 40 mas gives 4,677 stars, parallax > 10 mas 286,347 (TAP 2026-12-07).
+
+papers:
+
+- id: tonry2018atlas
+  title: "ATLAS: A High-cadence All-sky Survey System"
+  authors: ["Tonry, J. L.", "Denneau, L.", "Heinze, A. N.", "Stalder, B.", "et al."]
+  year: 2018
+  venue: "PASP 130, 064505"
+  doi: "10.1088/1538-3873/aabadf"
+  arxiv: "1802.00879"
+  url: null
+  areas: [methods]
+  kind: instrument
+  summary: "Describes the ATLAS survey: wide-field 0.5 m telescopes that image the visible sky in cyan and orange filters with four 30 s exposures per field spread over about an hour each night. Built for near-Earth asteroids, its repeated exposures also give light curves of every star."
+  key_claims:
+    - text: "Each field is observed four times per night in 30 s exposures over about one hour; single frames reach o ~ 19.5 and the dynamic range is about 11-19.5 mag."
+      type: empirical
+    - text: "The camera has 1.86 arcsec pixels over a 5.4 x 5.4 degree field."
+      type: empirical
+  gaps: "Not designed for sub-hour stellar variability; single-exposure brightenings of stars are filtered as artefacts by the asteroid pipeline."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: masci2019zwicky
+  title: "The Zwicky Transient Facility: Data Processing, Products, and Archive"
+  authors: ["Masci, F. J.", "Laher, R. R.", "Rusholme, B.", "Shupe, D. L.", "et al."]
+  year: 2019
+  venue: "PASP 131, 018003"
+  doi: "10.1088/1538-3873/aae8ac"
+  arxiv: "1902.01872"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes how ZTF images are calibrated, how difference-image alerts and PSF-fit source catalogues are made, and how light curves and exposure metadata are served from IRSA."
+  key_claims:
+    - text: "ZTF light curves are built from PSF photometry on 30 s exposures and served with per-epoch quality flags (catflags)."
+      type: methodological
+  gaps: "Light curves are per object and per field; exposure-level systematics shared by many stars must be found by the user."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: mainzer2014initial
+  title: "Initial Performance of the NEOWISE Reactivation Mission"
+  authors: ["Mainzer, A.", "Bauer, J.", "Cutri, R. M.", "Grav, T.", "et al."]
+  year: 2014
+  venue: "ApJ 792, 30"
+  doi: "10.1088/0004-637X/792/1/30"
+  arxiv: "1406.6025"
+  url: null
+  areas: [methods]
+  kind: instrument
+  summary: "Reports the first year of the reactivated WISE spacecraft observing at 3.4 and 4.6 micron to find near-Earth objects; single exposures are released as source tables that also record every star at each pass."
+  key_claims:
+    - text: "The reactivated survey takes simultaneous W1 and W2 exposures and covers the sky every six months."
+      type: empirical
+  gaps: "Single-exposure source tables are used for asteroids and stellar variability, not for frame-level flashes of stars."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: evans20202sxps
+  title: "2SXPS: An Improved and Expanded Swift X-Ray Telescope Point-source Catalog"
+  authors: ["Evans, P. A.", "Page, K. L.", "Osborne, J. P.", "Beardmore, A. P.", "et al."]
+  year: 2020
+  venue: "ApJS 247, 54"
+  doi: "10.3847/1538-4365/ab7db9"
+  arxiv: "1911.11710"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Catalogue of 206,335 X-ray point sources from Swift XRT data of 2005-2018, with light curves in four bands for every source and variability flags for more than 80,000."
+  key_claims:
+    - text: "Every 2SXPS source has light curves at two binnings and four energy bands, with hardness ratios."
+      type: empirical
+  gaps: "Variability is flagged statistically; shapes of brief events from nearby stars are not classified."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: evans2010chandra
+  title: "The Chandra Source Catalog"
+  authors: ["Evans, I. N.", "Primini, F. A.", "Glotfelty, K. J.", "Anderson, C. S.", "et al."]
+  year: 2010
+  venue: "ApJS 189, 37"
+  doi: "10.1088/0067-0049/189/1/37"
+  arxiv: "1005.4665"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Defines the Chandra Source Catalog, including per-observation source properties and Gregory-Loredo variability light curves for each detection."
+  key_claims:
+    - text: "Each detection has a multi-resolution light curve and a variability index from the Gregory-Loredo method."
+      type: methodological
+  gaps: "Variability indices do not distinguish flare shapes from other brief events."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: evans2024chandra
+  title: "The Chandra Source Catalog Release 2 Series"
+  authors: ["Evans, I. N.", "et al."]
+  year: 2024
+  venue: "ApJS 274, 22"
+  doi: "10.3847/1538-4365/ad6319"
+  arxiv: "2407.10799"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes CSC release 2 (2.0 and 2.1): about 400,000 X-ray sources from Chandra ACIS and HRC-I imaging made public through 2021, with per-observation light curves (lc3 products)."
+  key_claims:
+    - text: "CSC 2.1 holds 407,806 unique sources and about 1.3 million per-observation detections."
+      type: empirical
+  gaps: "No classification of stellar light-curve shapes."
+  verified: "arxiv 2026-12-07; counts from cxc.harvard.edu newsletter 35"
+
+- id: merloni2024srg
+  title: "The SRG/eROSITA all-sky survey: First X-ray catalogues and data release of the western Galactic hemisphere"
+  authors: ["Merloni, A.", "Lamer, G.", "Liu, T.", "Ramos-Ceja, M. E.", "et al."]
+  year: 2024
+  venue: "A&A 682, A34"
+  doi: "10.1051/0004-6361/202347165"
+  arxiv: "2401.17274"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "First eROSITA-DE data release: catalogues of about 930,000 soft X-ray sources from the first six-month all-sky scan of half the sky, with calibrated event files, light curves and spectra."
+  key_claims:
+    - text: "The release includes calibrated event files for every sky tile of the German half of the sky."
+      type: empirical
+  gaps: "Per-pass variability of faint stellar sources is not catalogued."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: gilliland2010initial
+  title: "Initial Characteristics of Kepler Short Cadence Data"
+  authors: ["Gilliland, R. L.", "Jenkins, J. M.", "Borucki, W. J.", "Bryson, S. T.", "et al."]
+  year: 2010
+  venue: "ApJL 713, L160"
+  doi: "10.1088/2041-8205/713/2/L160"
+  arxiv: "1001.0142"
+  url: null
+  areas: [methods]
+  kind: instrument
+  summary: "Characterises Kepler's 58.85 s short-cadence photometry, its noise and its artefacts, for up to 512 targets at a time."
+  key_claims:
+    - text: "Short cadence sums nine 6.02 s exposures (6.54 s with readout) into 58.85 s samples."
+      type: empirical
+  gaps: "Short-cadence data were used for asteroseismology, flares and transit timing; not searched for brief non-flare brightenings."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: kovacs2002box
+  title: "A box-fitting algorithm in the search for periodic transits"
+  authors: ["Kovacs, G.", "Zucker, S.", "Mazeh, T."]
+  year: 2002
+  venue: "A&A 391, 369"
+  doi: "10.1051/0004-6361:20020802"
+  arxiv: "astro-ph/0206099"
+  url: null
+  areas: [methods]
+  kind: method
+  summary: "Introduces the box least squares (BLS) periodogram, which folds a light curve at trial periods and fits a two-level box, the standard tool for finding periodic transits."
+  key_claims:
+    - text: "BLS detects periodic box-shaped signals of small duty cycle more efficiently than sinusoid-based periodograms."
+      type: methodological
+  gaps: "Used almost only for dips; the same statistic with the sign reversed finds periodic brightenings."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: loyd2018muscles
+  title: "The MUSCLES Treasury Survey. V. FUV Flares on Active and Inactive M Dwarfs"
+  authors: ["Loyd, R. O. P.", "France, K.", "Youngblood, A.", "Schneider, C.", "et al."]
+  year: 2018
+  venue: "ApJ 867, 71"
+  doi: "10.3847/1538-4357/aae2bd"
+  arxiv: "1809.07322"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Uses HST COS and STIS time-tagged far-ultraviolet photons of M dwarfs to catalogue flares, their energies and rates, for active and inactive stars."
+  key_claims:
+    - text: "Inactive M dwarfs flare in the far ultraviolet at rates comparable to active ones once scaled by quiescent flux."
+      type: empirical
+  gaps: "Only flare-shaped events were sought; no search for brief non-flare pulses in the same photon lists."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: howard2022no
+  title: "No Such Thing as a Simple Flare: Substructure and Quasi-periodic Pulsations Observed in a Statistical Sample of 20 s Cadence TESS Flares"
+  authors: ["Howard, W. S.", "MacGregor, M. A."]
+  year: 2022
+  venue: "ApJ 926, 204"
+  doi: "10.3847/1538-4357/ac426e"
+  arxiv: "2110.13155"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Studies flares of M dwarfs in TESS 20-s light curves and shows that many have substructure and quasi-periodic pulsations unresolved at 2 min."
+  key_claims:
+    - text: "Many 20-s-cadence flares show peak substructure and quasi-periodic pulsations not visible at 2-min cadence."
+      type: empirical
+  gaps: "Only flares were studied; non-flare flashes in the same data were not sought."
+  verified: "crossref+arxiv 2026-12-07"
+
+- id: caldwell2020tess
+  title: "TESS Science Processing Operations Center FFI Target List Products"
+  authors: ["Caldwell, D. A.", "Tenenbaum, P.", "Twicken, J. D.", "Jenkins, J. M.", "et al."]
+  year: 2020
+  venue: "RNAAS 4, 201"
+  doi: "10.3847/2515-5172/abc9b3"
+  arxiv: "2011.05495"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes the TESS-SPOC light curves made from full-frame images for up to 160,000 stars per sector, including all stars within 100 pc."
+  key_claims:
+    - text: "The FFI target list includes stars with Tmag <= 13.5, all 2-min targets, H <= 10 stars and stars within 100 pc, up to 10,000 per CCD."
+      type: empirical
+  gaps: "Built for transits; single-cadence positive outliers are flagged or ignored."
+  verified: "crossref 2026-12-07; arXiv id as cited in cg-tess-ffi-occulter-trains"
+
+- id: kupfer2021year
+  title: "Year 1 of the ZTF high-cadence Galactic Plane Survey: Strategy, goals, and early results on new single-mode hot subdwarf B-star pulsators"
+  authors: ["Kupfer, T.", "Prince, T. A.", "van Roestel, J.", "Bellm, E. C.", "et al."]
+  year: 2021
+  venue: "MNRAS 505, 1254"
+  doi: "10.1093/mnras/stab1344"
+  arxiv: "2105.02758"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Describes a ZTF partnership survey that monitored 64 Galactic-plane fields (about 2,990 square degrees) in r band at 40 s cadence for 1.5-6 hours per field in 2018-2019, and its first results on short-period variables."
+  key_claims:
+    - text: "Each of 64 fields was observed continuously for 1.5-6 h at a cadence of about 40 s."
+      type: empirical
+  gaps: "Searched for periodic variables, not for single brief flashes."
+  verified: "arxiv 2026-12-07"
+
+problems:
+
+# ============================================================ shared tools
+
+- id: h-flashes-tool-flash-exposure-ledger
+  title: "Build the flash ledger: how long has each nearby star been watched?"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    The Flashes hunt needs one number that moves, and every search needs the exposure it covered.
+    Build a ledger for every reliable Gaia DR4 star within 100 pc (286,347 stars): for each archive in
+    seed/maps/flashes.yaml, the time each star was observed, the sampling (exposure or frame time,
+    gaps between partner exposures), and the fluence a flash must deliver to be detected in that
+    sampling, for flash durations of 1 ms, 0.1 s, 1 s, 10 s, 60 s and 10 min. Then mark which parts have
+    been searched (by published papers or finished SETI Commons questions). The hunt scoreboard becomes
+    "stars within 100 pc with a published flash limit", and every null result can be placed on one
+    fluence-duration plot. Builds on `core-tool-gaia-dr4-reliable-star-crossmatch` and feeds every
+    search in this hunt.
+
+    **Prior work.** Coverage functions exist only for nanosecond optical SETI
+    (oseti-pulse-duty-cycle-coverage, a Background design question) and for radio
+    (radio-unified-search-ledger). No time-domain archive has been summarised per star for flashes.
+
+    **Data.**
+    - Stars: Gaia DR4 TAP https://gea.esac.esa.int/tap-server/tap, gaiadr4.gaia_source with
+      parallax > 10 and unreliable_astrometry = 'false' (286,347 rows, 2026-12-07); positions propagated
+      with proper motions to each archive epoch.
+    - TESS: sector coverage per position from the TESSCut sector API
+      (https://mast.stsci.edu/tesscut/api/v0.1/sector?ra=..&dec=..&radius=..) and the 20-s and 2-min
+      target lists in the per-sector curl scripts (tesscurl_sector_<N>_fast-lc.sh, _lc.sh).
+    - Kepler/K2 short cadence: the MAST scripts kepler_lightcurves_Q<NN>_short.sh and the K2
+      cN_lc_all_wget.txt lists (24,381 and 1,803 _slc files).
+    - ZTF: exposure metadata from IRSA TAP ztf.ztf_current_meta_sci (field, ccd, obsjd, exptime,
+      maglimit); NEOWISE: frame metadata via IRSA TAP (neowiser_p1bs_frm, check the name in TAP_SCHEMA);
+      2MASS: scan table pscan_dat_c and fp_psc ndet; Gaia DR4: number_of_fov_transits in
+      vari_summary or the epoch tables; GALEX: visit list in the gPhoton2 raw_data_urls.parquet;
+      Swift/XMM/Chandra/eROSITA: HEASARC TAP master tables (swiftmastr, swiftuvlog, xmmmaster,
+      chanmaster) and the eROSITA DR1 exposure maps.
+    - Fluence thresholds: each archive's single-sample 5-sigma limit from its documentation or
+      measured on a test shard, divided into photon fluence with the filter width.
+
+    **Volume and compute.** Metadata only: about 2-5 GB of tables. Per star and archive the work is
+    a few interval operations; 286,347 stars x about 15 archives is about 4 million rows, under
+    10 CPU-h. Shard = one HEALPix level-3 pixel (768 shards). Test shard: the 100 nearest stars.
+
+    **Method (pre-register the fluence conventions).**
+    1. Fix, per archive, the sampling model: integration time per sample, dead time, onboard
+       clipping (TESS 2-min and FFI drop the highest of ten 2-s frames per pixel, so flashes in one
+       2-s frame are lost), and the partner-exposure rule used by the searches.
+    2. Per star and archive: total observed time T, number of samples, and the detection fluence
+       F_min(duration) = (5-sigma flux limit) x max(sample time, duration) / efficiency, where the
+       efficiency is the fraction of a top-hat flash of that duration inside one sample.
+    3. Searched status per (star, archive, duration): published (paper id), openseti (question id
+       with finished shards), or unsearched.
+    4. Union: for each star the lowest F_min at each duration and the summed exposure; convert to a
+       rate limit 3 / T for zero events and to an isotropic-equivalent energy 4 pi d^2 F_min.
+    5. Publish the hunt counter: stars with at least one searched archive at any duration.
+
+    **Pitfalls.** Saturation of bright stars (ATLAS below m ~ 11, ZTF ~ 12.5, NEOWISE W1 ~ 8) removes
+    them from the ledger for that archive; high-proper-motion stars move several arcsec between
+    epochs; overlapping coverage counts exposure once per time interval, not once per archive.
+
+    **Evidence ladder.** This is a tool; it produces exposures and thresholds, not candidates.
+  background: |
+    Every finished search in this hunt states a limit in its own units ([[cabrales2024searching]],
+    [[abeysekara2016search]], [[maire2019search]]). Without a common ledger the hunt cannot say how
+    much of the space between nanosecond pulses and hour-long brightenings is covered.
+  acceptance_criteria:
+    - "The ledger covers all 286,347 stars and at least ten archives of seed/maps/flashes.yaml, with the sampling model of each archive written down before the numbers are computed."
+    - "For the 100 nearest stars a second agent reproduces the exposure and F_min columns to within 5%."
+    - "A fluence-versus-duration plot shows each archive's coverage and the published nanosecond limits on the same axes."
+    - "The hunt counter (stars with at least one searched archive) is computed from question status, not from task assignments."
+  deliverables:
+    - "Parquet ledger: source_id, archive, T_observed, n_samples, F_min at six durations, searched status, reference"
+    - "Code to update the ledger when a search finishes"
+    - "Coverage plot and a one-paragraph summary of the largest unsearched exposure"
+  references: [cabrales2024searching, abeysekara2016search, maire2019search, howard2004search]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "TESSCut sector API"
+      url: "https://mast.stsci.edu/tesscut/api/v0.1/sector"
+    - name: "IRSA TAP (ZTF, WISE, 2MASS metadata)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "HEASARC TAP"
+      url: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
+  tags: [hunt-flashes, tooling-shared, coverage, ledger, gaia-dr4, open-data, speed-fast]
+
+- id: h-flashes-tool-optical-glint-vetter
+  title: "Build the glint checker: rule out satellites behind every flash candidate"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Every flash search in this hunt meets the same impostor: sunlight glinting off satellites and
+    debris. Geosynchronous objects alone produce 0.1-0.3 s flashes of magnitude 9-11 at a rate of
+    about 30-40 per square degree per day at declinations -20 to +10 degrees, outside the
+    geostationary belt itself ([[nir2021high]]); in a 30 s exposure such a glint looks like a 14-16 mag
+    point source. Build one tool that, given a candidate (UTC time, exposure length, observer = ground
+    site or spacecraft, RA, Dec, search radius), returns (a) every catalogued Earth-orbiting object
+    within the radius during the exposure, with its angular rate and whether it was sunlit, and
+    (b) the geometric glint probability for an uncatalogued object: distance to the geostationary
+    belt seen from that observer, whether points at 20,000 km (GNSS) and 36,000 km along the line of
+    sight were sunlit, and the expected glint rate from [[nir2021high]] scaled to the exposure.
+    Builds on `rad-satellite-ephemeris-hit-attribution` (radio) and serves
+    `fu-oir-stanton-double-pulse-conjunctions`, `cg2-panstarrs-dr2-intranight-single-exposure-flashes`,
+    `cg3-2mass-allsky-single-frame-triband-flashes` and the new single-exposure searches.
+
+    **Data.** CelesTrak SATCAT and current GP elements (https://celestrak.org/, public); historical
+    element sets from Space-Track gp_history (https://www.space-track.org/, free account held by the
+    operator, never by the agent; if none, the tool falls back to geometry only and says so). Site
+    coordinates for Haleakala, Palomar, Mauna Loa, Sutherland, El Sauce, Siding Spring, Mt Hopkins,
+    CTIO; spacecraft positions for WISE (NORAD 36119) and TESS from their element sets or SPICE
+    kernels. Propagation with SGP4 (python-sgp4 or skyfield); solar position from astropy.
+
+    **Volume and compute.** Element-set history for all catalogued objects is a few GB; each query
+    propagates about 30,000 objects over one exposure, about 1 s with vectorised SGP4. Expected use:
+    thousands of candidates per search, a few CPU-hours.
+
+    **Method and validation (pre-register).**
+    1. Implement both outputs; propagation error budget stated per element-set age (km and arcsec).
+    2. Validation set: (a) 20 satellite streaks or glints identified by eye in public ZTF or
+       Pan-STARRS images, with times and positions recorded before running the tool; the tool must
+       attribute at least 15 to a catalogued object within 1 arcmin; (b) 1,000 random (time, position)
+       pairs give the chance-coincidence rate, which sets the radius for "attributed".
+    3. Run the geometry module on the candidate lists of the existing flash questions once they exist,
+       and publish the attribution rate.
+
+    **Pitfalls.** Old element sets drift by kilometres per day in low orbits; objects launched and
+    decayed between catalogue snapshots; classified objects are absent from public catalogues (the
+    geometry module must cover them); WISE and TESS are spacecraft observers, so parallax to
+    Earth-orbiting objects is large.
+
+    **Evidence ladder.** This is a tool: it assigns candidates to the artefact class or leaves them
+    open; it never promotes a candidate.
+  background: |
+    Glints have mimicked astrophysical flashes since the Perseus flasher ([[schaefer1987perseus]]);
+    [[nir2021high]] measured the geosynchronous rate with 25 Hz imaging. Optical pulse reports
+    ([[stanton2025unexplained]]) and every single-exposure search need the same check.
+  acceptance_criteria:
+    - "The validation set and the attribution radius are fixed before the tool is run on it; at least 15 of 20 known streaks are attributed."
+    - "The chance-coincidence rate for 1,000 random queries is published with the radius."
+    - "The tool returns a documented answer for ground sites and for the WISE and TESS spacecraft, and states when it ran in geometry-only mode."
+  deliverables:
+    - "Python package with a command-line and function interface, tests and the validation table"
+    - "A short note with the expected glint rate per exposure for ZTF, ATLAS, Pan-STARRS, 2MASS and NEOWISE sampling"
+  references: [nir2021high, schaefer1987perseus, stanton2025unexplained]
+  data_resources:
+    - name: "CelesTrak SATCAT and GP elements"
+      url: "https://celestrak.org/"
+    - name: "Space-Track (historical elements; operator account)"
+      url: "https://www.space-track.org/"
+  tags: [hunt-flashes, tooling-shared, glints, satellites, vetting, open-data, speed-fast]
+
+# ============================================================ first light
+
+- id: h-flashes-fl-tess-onboard-crm-clipping
+  title: "How much of a short flash does TESS erase on board? Fix every TESS flash search"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    For 2-min and full-frame data, TESS removes onboard the highest and the lowest value of every
+    pixel in each block of ten 2-s frames before summing the other eight; 20-s data are ten 2-s
+    frames summed with nothing removed (HEASARC TESS cosmic-ray primer,
+    https://heasarc.gsfc.nasa.gov/docs/tess/TESS-CosmicRayPrimer.html). A flash shorter than one
+    2-s frame is therefore deleted from 2-min and FFI data, and flashes of a few seconds are cut.
+    Measure the surviving fraction as a function of flash duration and amplitude, so that every TESS
+    search in this hunt states a correct limit. Builds on `cg-tess-20s-subminute-flashes`.
+
+    **Data.** Stars observed at both 20 s and 2 min in the same sector (every 20-s target also has a
+    2-min light curve): SPOC files from the MAST scripts tesscurl_sector_<N>_fast-lc.sh and _lc.sh
+    (one 20-s file about 11.4 MB, one 2-min file about 1.9 MB). Take 20 known flare stars with
+    20-s data in sectors 27-100 (e.g. from [[howard2022no]]) and every flare they show.
+
+    **Volume and compute.** About 20 stars x 2-4 sectors: under 1 GB; minutes of CPU. One session.
+
+    **Test (pre-register).**
+    1. Simulation: for top-hat flashes of 0.1, 0.5, 1, 2, 4, 8, 20 s at random phase and amplitudes
+       of 0.1-100 times the pixel's quiescent signal, apply the clipping rule per pixel with a
+       realistic PSF (4 pixels sharing the flux) and report the surviving fraction.
+    2. Data: for every flare peak in the 20-s light curve, predict the 2-min flux as the sum of the
+       six 20-s cadences scaled by 8/10 and compare with the observed 2-min value; the deficit at the
+       steepest rise is the clipped part. Fit the simulation to the measured deficits.
+    3. Report the duration below which a flash is lost entirely and the factor for 2-8 s flashes.
+
+    **What a result buys.** A correction table that turns the 2-min and FFI searches
+    (h-flashes-tess-2min-periodic-pulse-trains, h-flashes-tess-ffi-single-cadence-nearby-stars,
+    r3-oir-opposition-synchronised-archive-and-tess) into honest limits, and the not-possible cells
+    of the coverage map into measured ones.
+  background: |
+    The clipping was designed against cosmic rays; its effect on astrophysical fast transients is
+    rarely quantified. [[howard2022no]] showed that 20-s data reveal flare substructure lost at
+    2 min; this measures the part lost onboard rather than by binning.
+  acceptance_criteria:
+    - "The simulation code and the list of stars and sectors are fixed before the data comparison."
+    - "A table gives the surviving fraction versus duration (0.1-20 s) and amplitude, with the data-derived points overplotted."
+    - "The duration below which a flash is fully removed is stated with its uncertainty."
+  deliverables:
+    - "Notebook with the simulation and the 20-s versus 2-min comparison"
+    - "CSV table of surviving fraction for use by the other TESS searches"
+  references: [howard2022no, ricker2014transiting]
+  data_resources:
+    - name: "TESS per-sector download scripts (MAST)"
+      url: "https://archive.stsci.edu/missions/tess/download_scripts/sector/"
+    - name: "TESS cosmic-ray mitigation primer (HEASARC)"
+      url: "https://heasarc.gsfc.nasa.gov/docs/tess/TESS-CosmicRayPrimer.html"
+  tags: [hunt-flashes, first-light, tess, cosmic-ray-mitigation, calibration, optical-flashes, open-data, speed-fast]
+
+- id: h-flashes-fl-opposition-night-ztf-25pc
+  title: "Catch a signal timed for Earth: 4,677 nearby stars on their opposition night in ZTF"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    [[corbet2003synchronized]] proposed that a sender would time its signal to arrive when Earth is
+    between the Sun and the sender's star, i.e. when the star is at opposition on our sky. The time
+    is fixed by the star's ecliptic longitude to minutes, so ground surveys, which observe stars near
+    opposition best, already hold photometry taken on that night. For every reliable Gaia DR4 star
+    within 25 pc in the ZTF sky (dec > -30), compare ZTF photometry within +/- 0.5 d of each year's
+    opposition with all other nights and publish per-star limits on opposition-timed brightenings.
+    Builds on `r3-oir-opposition-synchronised-archive-and-tess`, which tests past SETI archive timing
+    and TESS; ground photometry is not part of it.
+
+    **Data.** Stars: Gaia DR4 TAP, parallax > 40, parallax_over_error > 10,
+    unreliable_astrometry = 'false' (4,677 rows, 2026-12-07); keep dec > -30 and G between 13 and 20.5
+    (ZTF saturates near 12.5). Light curves: IRSA ZTF API
+    https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE <ra> <dec> 0.0014&COLLECTION=ztf_dr24&FORMAT=csv
+    with positions propagated to 2021.5 (high-proper-motion stars may split into several objectids:
+    merge by time within 5 arcsec of the moving position).
+
+    **Volume and compute.** About 3,000 stars x one API call of a few seconds and tens to hundreds of
+    kB: under 1 GB, a few hours of wall time; analysis minutes. One session.
+
+    **Test (pre-register).**
+    1. Opposition time per star and year: the instant the Sun's geocentric ecliptic longitude equals
+       the star's longitude + 180 deg (astropy), corrected for the light-travel geometry being
+       negligible at Earth (state the size).
+    2. For each star: robust median and scatter per band; an "excursion" is |m - median| > 5 sigma with
+       catflags = 0. Statistic: excursion rate inside the window versus outside, pooled over stars,
+       with a permutation null that shifts each star's window by random whole numbers of days
+       within the same observing season (keeps airmass and seasonal systematics).
+    3. Per star: the brightening amplitude excluded at 95% inside the window, and the number of
+       opposition nights actually observed.
+
+    **Detection and null.** A significant pooled excess, or a single star with excursions on two or
+    more opposition nights and none elsewhere, goes to the evidence ladder (flare stars are expected
+    to give single excursions at random times). A null gives the first published limit on
+    opposition-timed optical signals from the 25 pc sample, per star.
+  background: |
+    Opposition timing has been tested only against radio archive timing and TESS
+    (r3-oir-opposition-synchronised-archive-and-tess). Ellipsoid timing uses Gaia, TESS and ZTF
+    ([[davenport2022searching]], [[cabrales2024searching]], [[gallay2025technosignature]]).
+  acceptance_criteria:
+    - "The star list, window width, excursion threshold and permutation null are fixed before any light curve is inspected."
+    - "Per-star table: opposition nights observed, excursions in and out of the window, 95% amplitude limit."
+    - "Pooled statistic with its permutation p-value; every in-window excursion is listed with its evidence-ladder class."
+  deliverables:
+    - "Notebook from Gaia query to limits"
+    - "CSV of per-star limits and the excursion list"
+  references: [corbet2003synchronized, masci2019zwicky, bellm2018zwicky, gallay2025technosignature, davenport2022searching, cabrales2024searching]
+  data_resources:
+    - name: "IRSA ZTF light-curve API"
+      url: "https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-flashes, first-light, opposition, schelling-points, ztf, gaia-dr4, time-domain, open-data, speed-fast]
+
+- id: h-flashes-fl-uvot-event-mode-nearest-stars
+  title: "Search for millisecond ultraviolet pulses from the stars within 10 pc"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Swift's UV/optical telescope can time-tag every photon at 11.03 ms; the HEASARC log swiftuvlog
+    lists Event or Image/Event mode for 31,770 observation ids (HEASARC TAP, 2026-12-07). XMM-Newton's
+    Optical Monitor in fast mode samples a 10.5 x 10.5 arcsec window on the target every 0.5 s. Nearby
+    stars appear in both archives as targets and as field stars, but their sub-second ultraviolet light
+    curves have never been searched for pulses. For every reliable Gaia DR4 star within 10 pc, find
+    every UVOT event-mode exposure and every OM fast-mode window that contains it, build light curves
+    at 11 ms (UVOT) and 0.5 s (OM), and search for pulses of 11 ms to 10 s that are not flare-shaped.
+
+    **Data.** Stars: Gaia DR4 TAP, parallax > 100 and unreliable_astrometry = 'false' (count is step 0).
+    UVOT: HEASARC TAP https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync, table swiftuvlog
+    (operation_mode in ('Event','Image/Event'), pointing positions; UVOT field about 17 arcmin), event
+    files sw<obsid>u<filter><window>po_uf.evt at
+    https://heasarc.gsfc.nasa.gov/FTP/swift/data/obs/<YYYY_MM>/<obsid>/uvot/event/ . OM: XMM Science
+    Archive pipeline products P*TIMESR*.FIT for fast-mode exposures (default pipeline sampling 10 s;
+    re-extract at 0.5 s from the fast-mode event lists with SAS omfchain, or report the 10 s products
+    only).
+
+    **Volume and compute.** Expected tens to a few hundred exposures (counted in step 0); event files
+    are MB to tens of MB. Under 5 GB and a few CPU-hours. One session for UVOT; OM as stage 2.
+
+    **Test (pre-register).**
+    1. Aperture photometry on the event list (5 arcsec radius, background annulus), coincidence-loss
+       corrected; bins of 11 ms, 0.1 s, 1 s.
+    2. Event: a bin >= 6 sigma above the local Poisson or measured background-plus-star rate, with
+       false-alarm probability < 1% over all bins searched (trial factor counted exactly).
+    3. Shape: flare-like if the decay after peak is slower than the rise and lasts >= 5 times the rise;
+       non-flare events are candidates.
+    4. Null: the same statistic on background apertures and on the 1-s-shifted event list; inject
+       top-hat pulses to measure completeness.
+
+    **False positives.** Spacecraft settling ('sd' files are excluded), readout streaks of bright
+    stars, coincidence loss at high count rates (modulates rates on 11 ms frame scale), hot pixels,
+    stellar flares (shape), and the known 11 ms frame periodicity.
+
+    **Detection and null.** A non-flare pulse on a star within 10 pc goes to the evidence ladder
+    with a request for a new event-mode observation; a null gives the first ultraviolet pulse limits
+    at 11 ms resolution for the nearest stars.
+  background: |
+    Nanosecond optical searches ([[howard2004search]], [[abeysekara2016search]]) and second-scale
+    ultraviolet searches (cg-galex-gphoton2-subminute-nonflare-uv-pulses) leave the millisecond range
+    in the ultraviolet unsearched. [[loyd2018muscles]] used HST photon lists only for flares.
+  acceptance_criteria:
+    - "Step 0 publishes the star list and every matching UVOT event-mode and OM fast-mode exposure, with counts."
+    - "Thresholds, bin sizes and the shape rule are fixed before light curves are inspected."
+    - "Per star and band: exposure time searched and the 95% pulse-fluence limit at 11 ms, 0.1 s and 1 s."
+  deliverables:
+    - "Notebook from HEASARC query to light curves and limits"
+    - "Table of exposures, events found and their evidence-ladder class"
+  references: [howard2004search, abeysekara2016search, loyd2018muscles]
+  data_resources:
+    - name: "HEASARC TAP (swiftuvlog)"
+      url: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync"
+    - name: "Swift data archive (event files)"
+      url: "https://heasarc.gsfc.nasa.gov/FTP/swift/data/obs/"
+    - name: "XMM-Newton OM fast-mode thread"
+      url: "https://www.cosmos.esa.int/web/xmm-newton/sas-thread-omf"
+  tags: [hunt-flashes, first-light, swift-uvot, xmm-om, ultraviolet, millisecond, gaia-dr4, open-data, speed-fast]
+
+# ============================================================ optical and infrared searches
+
+- id: h-flashes-atlas-quad-30s-flashes
+  title: "Search for 30-second flashes from nearby stars in a decade of ATLAS data"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    ATLAS images each field four times a night in 30 s exposures spread over about an hour
+    ([[tonry2018atlas]]), every night between declinations -50 and +50 since its southern units began
+    in 2022 and every two nights from Hawaii since 2015. A star therefore has thousands of 30 s
+    exposures with three partners within the hour: a brightening seen in one exposure and not in its
+    partners lasted less than about 15 minutes. That is more short-baseline repeats of nearby stars
+    than any other optical survey offers. Search the ATLAS forced photometry of nearby stars for such
+    single-exposure flashes, measure the chance rate, and publish per-star fluence limits. Builds on
+    `h-flashes-tool-optical-glint-vetter`; it is the high-cadence counterpart of
+    `cg2-panstarrs-dr2-intranight-single-exposure-flashes` (12 epochs per filter there, thousands here).
+
+    **Prior searches.** Pan-STARRS pairs are posed in cg2-panstarrs-dr2-intranight-single-exposure-flashes;
+    ZTF alerts were used for Ellipsoid and transit-zone selections ([[gallay2025technosignature]]). We
+    found no technosignature use of ATLAS photometry (arXiv API search 2026-12-08).
+
+    **Data.**
+    - ATLAS forced photometry server, https://fallingstar-data.com/forcedphot/ (API guide
+      /forcedphot/apiguide/): token from api-token-auth/ (registration required; the operator holds
+      the account), jobs queued fair-share with at most 8 concurrent per user, HTTP 429 with
+      Retry-After when throttled. Output columns: MJD (start of the 30 s exposure), m, dm, uJy, duJy,
+      F (c or o), err, chi/N, RA, Dec, x, y, maj, min, phi, apfit, mag5sig, PA_DEG, Sky, Obs.
+    - Stage 1 sample: reliable Gaia DR4 stars within 25 pc (4,677; keep G 12-18.5, between saturation
+      near m ~ 11 and the single-frame limit o ~ 19.5). Stage 2: FGK dwarfs and white dwarfs within
+      100 pc in the same magnitude range (count in step 0), which flare far less than M dwarfs.
+    - Checks: Gaia DR4 neighbours within 10 arcsec, JPL small-body identification
+      (https://ssd-api.jpl.nasa.gov/sb_ident.api) for asteroids, the glint vetter, ZTF light curves.
+
+    **Volume and compute.** Per star about 1,000-3,000 exposures per year: 5,000-20,000 rows, under
+    2 MB of text. Stage 1: about 4,000 jobs, about 5 GB; at the 8-job limit the queue, not CPU,
+    sets the time (estimate 2-5 days). Analysis: millions of rows per CPU-minute; under 5 CPU-h.
+    Shard = 200 stars (one queue batch). Test shard: the 200 nearest stars with 12 < G < 18.5.
+
+    **Test (pre-register before any light curve is inspected).**
+    1. Group exposures by star, night and filter; keep nights with >= 3 exposures within 90 min.
+    2. Reference flux per star and filter: robust median and scatter of all exposures, with an error
+       floor from stars of the same magnitude on the same Obs (exposure) id.
+    3. Event: one exposure >= 6 sigma and >= 10% above the reference, all same-night partners within
+       2 sigma, chi/N < 3, maj and min within 20% of the exposure's typical PSF, no Gaia neighbour
+       brighter than the star minus 3 mag within 15 arcsec.
+    4. Exposure test: if two or more stars of the whole sample (including controls) have an event on
+       the same Obs id, set all aside as an exposure-level systematic.
+    5. Null: (a) the same pipeline on the negative side (one exposure 6 sigma fainter) gives the
+       symmetric-noise rate; (b) control stars matched in magnitude and colour beyond 1 kpc give the
+       chance rate of astrophysical and instrumental events per exposure; (c) injected single-exposure
+       excesses of 5-100% give completeness per star.
+    6. Recurrence: count events per star; test event times for a common period (Rayleigh test,
+       0.1-1,000 d) for stars with >= 3 events.
+    7. Secondary, pre-registered: event rate inside SETI Ellipsoid windows from
+       `core-tool-seti-ellipsoid-crossing-catalogue` and within +/- 0.5 d of each star's opposition,
+       against the rest.
+    8. Limit per star: in-band fluence limit = (excess flux limit) x 30 s, isotropic energy
+       4 pi d^2 x fluence, and the number of exposures searched.
+
+    **False positives.** Satellite glints (14-16 mag in 30 s from geosynchronous objects; about 2
+    expected near any 4,677 stars over 10 years from the [[nir2021high]] rate within a 4 arcsec
+    radius, a number the glint vetter refines); asteroids near the ecliptic; cosmic rays and hot
+    pixels (PSF shape); flares of M dwarfs (most 25 pc stars: a 30 s spike with normal partners
+    15 min later is possible for short flares, so M-dwarf events are reported but ranked below
+    FGK and white-dwarf events); diffraction spikes and ghosts of bright stars.
+
+    **Evidence ladder.** artefact (exposure-level, PSF, glint, ghost) / astrophysical (asteroid,
+    flare, neighbour, catalogued variable) / unexplained after checks (point-like flash on a quiet star,
+    normal partners, no satellite or asteroid; with a request for high-cadence monitoring).
+  background: |
+    Brief optical flashes are predicted for pulsed beacons and for light-sail leakage
+    ([[guillochon2026optical]]); dedicated instruments search nanoseconds on few stars
+    ([[howard2004search]], [[acharyya2023veritas]], [[korzoun2026first]]). Survey archives cover the
+    seconds-to-minutes range for all stars but have been searched only in Pan-STARRS-style pairs
+    (posed, not done) and TESS 20-s data (posed).
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes samples, thresholds, null tests and the secondary Ellipsoid and opposition tests before results are inspected."
+    - "The test shard is processed and its event table published with the queue and CPU time used."
+    - "Chance rates from the negative-side and control-star nulls are reported per exposure and per magnitude."
+    - "Every event on a sample star is listed with its partner exposures, PSF parameters, glint-vetter and asteroid results and evidence-ladder class."
+    - "Per-star fluence limits and exposure counts are delivered for every star processed."
+  deliverables:
+    - "Code from Gaia sample to ATLAS job submission (with backoff) to event table"
+    - "Event tables, null and injection results, per-star limit table (Parquet)"
+    - "A short report with the stage 1 limit and the candidates, if any"
+  references: [tonry2018atlas, nir2021high, gallay2025technosignature, guillochon2026optical, howard2004search, acharyya2023veritas, korzoun2026first, corbet2003synchronized]
+  data_resources:
+    - name: "ATLAS forced photometry server and API guide"
+      url: "https://fallingstar-data.com/forcedphot/apiguide/"
+    - name: "JPL small-body identification API"
+      url: "https://ssd-api.jpl.nasa.gov/sb_ident.api"
+  tags: [hunt-flashes, atlas, single-exposure, optical-flashes, gaia-dr4, glints, time-domain, open-data, speed-medium]
+
+- id: h-flashes-ztf-same-night-single-exposure-flashes
+  title: "Search for optical flashes from 286,000 nearby stars in ZTF"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    ZTF's public survey observes each field in g and r on the same night, the two exposures at least
+    40 min apart, every two or three nights since March 2018; DR24 (2026-01-22) holds public data to
+    2025-10-22 and partnership data to July 2024, all in 30 s exposures for the public survey. Search
+    every reliable Gaia DR4 star within 100 pc in the ZTF sky for single exposures much brighter than
+    the star's norm while another exposure the same night is normal. Stage 2: in 2018-2019 the
+    partnership high-cadence Galactic-plane survey observed 64 fields at 40 s cadence for 1.5-6 h
+    ([[kupfer2021year]]); if those data are in DR24 (programid 2; step 0 checks by counting nights
+    with more than 20 exposures), search them for flashes resolved in 2-10 consecutive exposures.
+    Builds on `h-flashes-tool-optical-glint-vetter`; complements `cg-ztf-common-night-coincidences`
+    (many stars on one night) and `cg2-alerce-periodic-top-hat-brightenings` (periodic pulses).
+
+    **Data.** IRSA ZTF light-curve API
+    https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE <ra> <dec> 0.0014&COLLECTION=ztf_dr24&FORMAT=csv
+    (columns include oid, hmjd, mag, magerr, catflags, filtercode, exptime, programid, field, ccdid,
+    qid, limitmag), or the DR24 bulk Parquet files when a shard covers a whole field
+    (https://irsa.ipac.caltech.edu/data/ZTF/lc/lc_dr24/). Exposure metadata: IRSA TAP
+    ztf.ztf_current_meta_sci. Stars: Gaia DR4, parallax > 10 and unreliable_astrometry = 'false'
+    (286,347), dec > -30, 13 < G < 20.5; positions propagated to 2021.5, merging objectids along
+    the proper-motion track. ZTF objects are per field and quadrant, so a star can have several oids.
+
+    **Volume and compute.** About 200,000 stars in the ZTF sky x 50-300 kB per API response: 10-40 GB;
+    at a few seconds per call, about 10 days single-threaded, so shards of 2,000 stars (one HEALPix
+    level-4 pixel or less) run in parallel within IRSA's polite-use limits. Analysis under 20 CPU-h.
+    Test shard: stars within 25 pc (4,677, overlapping h-flashes-fl-opposition-night-ztf-25pc, whose
+    downloads can be reused). Stage 2: 64 fields of bulk Parquet, a few hundred GB (estimate).
+
+    **Test (pre-register).**
+    1. Per star, band: robust reference magnitude and scatter; colour term from the star's median g-r
+       to compare g and r exposures on the same night.
+    2. Event: one exposure >= 6 sigma and >= 0.15 mag brighter than the reference, catflags = 0, at
+       least one same-night exposure (either band, colour-corrected) within 2 sigma of the reference,
+       limitmag of the event exposure within 0.5 mag of the field's typical value.
+    3. Exposure test: event exposures shared by >= 2 sample or control stars (same field, ccd, hmjd)
+       are set aside.
+    4. Nulls: negative-side events; control stars beyond 1 kpc matched in magnitude, colour and field;
+       injected single-exposure excesses (completeness per magnitude).
+    5. Stage 2: in high-cadence sequences, matched filters of 1-10 exposures; flare-shape test as in
+       cg-tess-20s-subminute-flashes; neighbours in the same quadrant must be quiet.
+    6. Limits: per star, the fluence limit for flashes shorter than 30 s and the number of
+       partner-checked exposures; for stage 2, the rate limit per star-hour for 1-10 min flashes.
+
+    **False positives.** Glints (the vetter), asteroids (sb_ident), ghosts and crosstalk of bright
+    stars, M-dwarf flares (ranked as in the ATLAS question), unflagged cosmic rays (PSF in the
+    difference image of the candidate epoch, via IRSA image cutouts), and reference-image problems.
+
+    **Detection and null.** Unexplained events are listed with cutouts and a follow-up request; a null
+    gives per-star fluence limits for 200,000 nearby stars and, if stage 2 runs, the first rate limit on
+    minute-long flashes from Galactic-plane stars at 40 s sampling.
+  background: |
+    ZTF data have been used for technosignature selection through brokers ([[gallay2025technosignature]],
+    [[iskandarli2026anomaly]]) and for Ellipsoid windows (oir-seti-ellipsoid-multi-event-ztf), but not
+    for single-exposure flashes of quiet stars. Data products are described in [[masci2019zwicky]]
+    and [[bellm2018zwicky]].
+  acceptance_criteria:
+    - "Step 0 reports whether the high-cadence plane data are in DR24 (counts of nights with > 20 exposures per field)."
+    - "Thresholds, nulls and the colour-term rule are pre-registered; the 25 pc test shard is processed first."
+    - "Chance rates from both nulls and injection completeness are published per magnitude bin."
+    - "Every event is listed with partner exposures, cutout links, glint-vetter and asteroid results and evidence-ladder class."
+    - "A per-star limit table covers every star processed."
+  deliverables:
+    - "Code from Gaia sample to API queries to event table, sharded"
+    - "Event, null, injection and per-star limit tables (Parquet)"
+    - "Stage 2 results or a note explaining why it could not run"
+  references: [masci2019zwicky, bellm2018zwicky, kupfer2021year, gallay2025technosignature, iskandarli2026anomaly, nir2021high]
+  data_resources:
+    - name: "IRSA ZTF light-curve API"
+      url: "https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html"
+    - name: "ZTF DR24 bulk light curves"
+      url: "https://irsa.ipac.caltech.edu/data/ZTF/lc/lc_dr24/"
+  tags: [hunt-flashes, ztf, single-exposure, high-cadence, optical-flashes, gaia-dr4, time-domain, open-data, speed-medium]
+
+- id: h-flashes-neowise-two-band-single-frame-flashes
+  title: "Search for infrared flashes from nearby stars in 14 years of WISE images"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    WISE exposes its 3.4 and 4.6 micron detectors (W1, W2) simultaneously through dichroics for 7.7 s,
+    takes a frame every 11 s, and sees each sky position in 12 or more frames spread over about a day,
+    every six months; the NEOWISE survey (2013-2024) gave about 21 sky coverages and 26.9 million W1/W2
+    frame sets, and the 2010 cryogenic survey recorded W1-W4 at once. A cosmic ray hits one detector; a
+    flash from the sky brightens the same position in both bands in the same frame. For every reliable
+    Gaia DR4 star within 100 pc, find frames in which the star is far brighter in both W1 and W2 than in
+    the other frames of the same visit, and publish per-star infrared flash limits. This is the
+    infrared, decade-long counterpart of `cg3-2mass-allsky-single-frame-triband-flashes` (one epoch,
+    1.3 s frames). Builds on `h-flashes-tool-optical-glint-vetter` (spacecraft observer mode).
+
+    **Data.** IRSA TAP https://irsa.ipac.caltech.edu/TAP (async; tables confirmed in TAP_SCHEMA
+    2026-12-08): neowiser_p1bs_psd (NEOWISE-R single-exposure detections; columns include ra, dec,
+    mjd, w1mpro, w1sigmpro, w1snr, w1rchi2, w2mpro, w2sigmpro, w2snr, w2rchi2, w1flux, w2flux, cc_flags,
+    ph_qual, sso_flg, qual_frame, saa_sep, moon_masked, frame_num, scan_id, w1sat, w2sat),
+    allsky_4band_p1bs_psd (2010 cryogenic, W1-W4), allwise_p3as_mep (AllWISE multi-epoch photometry).
+    A 10 arcsec sync cone took about 2 min on 2026-12-08: use async queries with table upload
+    (TAP_UPLOAD) of star positions in batches. Stars: Gaia DR4, parallax > 10,
+    unreliable_astrometry = 'false' (286,347), with positions propagated to each visit's epoch
+    (WISE detections are at the epoch position; use a 3 arcsec match to the moving position).
+
+    **Volume and compute.** Per star about 250-400 detections (21+ visits x 12+ frames; more near the
+    ecliptic poles): about 10^8 rows and 10-20 GB of selected columns for 286,347 stars (estimate).
+    Shard = 5,000 stars (one upload). Test shard: the 2,000 nearest stars with W1 > 8 (below
+    saturation). Analysis under 10 CPU-h.
+
+    **Test (pre-register).**
+    1. Per star and visit (frames within 3 days): reference flux and scatter per band from the visit's
+       frames, with a floor from all visits.
+    2. Event: one frame with W1 and W2 each >= 5 sigma above the visit reference and >= 20% brighter,
+       all other frames of the visit within 2 sigma, cc_flags = '00' in both bands, qual_frame > 0,
+       moon_masked = '00', w1rchi2 and w2rchi2 < 3, no saturation, sso_flg = 0.
+    3. Chance coincidence of cosmic rays: from the rate of single-band single-frame excesses of the
+       same size, compute the expected number of two-band coincidences; it must be < 0.1 over the
+       search or the threshold is raised before unblinding.
+    4. Nulls: negative-side events; control stars beyond 1 kpc matched in W1 and ecliptic latitude;
+       injected two-band single-frame excesses (completeness).
+    5. Glints: for each event, the glint vetter with WISE (NORAD 36119) as observer; asteroids via
+       SkyBoT or sb_ident at the frame time.
+    6. Limits: per star, the W1 and W2 fluence limit for flashes shorter than 7.7 s, the number of
+       frames searched, and 4 pi d^2 x fluence.
+
+    **False positives.** Cosmic-ray coincidences (step 3), Earth-orbiting objects passing through the
+    beam (vetter), asteroids, latent images (cc_flags 'p'), diffraction spikes and halos of bright
+    stars (cc_flags 'd','h'), South Atlantic Anomaly passages (saa_sep), scattered moonlight, and
+    flares of M dwarfs, which are bluer and weaker in W2 than W1 (a flare colour test from the
+    event's W1-W2 excess ratio).
+
+    **Detection and null.** A two-band single-frame flash on a quiet star, not a satellite, not an
+    asteroid, is reported with its frame cutouts (IRSA IBE single-exposure images) and a request for
+    infrared monitoring. A null gives the first infrared flash limits for the 100 pc sample over 14
+    years, filling the infrared column of the hunt's coverage map.
+  background: |
+    Near-infrared nanosecond pulses were searched with NIROSETI ([[maire2019search]],
+    [[wright2014nearinfrared]]); infrared beacons are favoured for low extinction
+    ([[hippke2018interstellar]]). WISE single exposures have served asteroid and variability work
+    ([[mainzer2014initial]]) but not flash searches.
+  acceptance_criteria:
+    - "Thresholds, the cosmic-ray coincidence budget and nulls are pre-registered; the test shard runs first."
+    - "The expected number of chance two-band cosmic-ray coincidences is published and is below 0.1 at the adopted threshold."
+    - "Every event on a sample star is listed with frame ids, both-band fluxes, cc_flags, glint-vetter and asteroid results and evidence-ladder class."
+    - "Per-star W1/W2 fluence limits and frame counts are delivered for every star processed."
+  deliverables:
+    - "Async TAP upload code and the shard tables"
+    - "Event, null, injection and per-star limit tables (Parquet)"
+    - "Report with the infrared flash limit for the 100 pc sample"
+  references: [mainzer2014initial, maire2019search, wright2014nearinfrared, hippke2018interstellar, nir2021high]
+  data_resources:
+    - name: "IRSA TAP (neowiser_p1bs_psd, allsky_4band_p1bs_psd, allwise_p3as_mep)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "NEOWISE explanatory supplement"
+      url: "https://irsa.ipac.caltech.edu/data/WISE/docs/release/NEOWISE/expsup/"
+  tags: [hunt-flashes, neowise, wise, near-infrared, single-frame, flashes, gaia-dr4, open-data, speed-medium]
+
+- id: h-flashes-tess-ffi-single-cadence-nearby-stars
+  title: "Search for one-frame flashes from every star within 100 pc in TESS"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Since sector 56, TESS full-frame images are taken every 200 s, and the TESS-SPOC light curves
+    include every star within 100 pc on silicon ([[caldwell2020tess]]). A star is watched for about 27
+    days per sector without gaps longer than the data downlink, so a flash lasting seconds to minutes
+    raises one or two cadences out of about 10,000. Search the TESS-SPOC FFI light curves of all
+    reliable Gaia DR4 stars within 100 pc for single- or double-cadence brightenings that are not
+    flare-shaped, not shared by neighbours on the same camera, and not cosmic rays. Flashes shorter
+    than one 2-s frame are deleted onboard: use the survival table of
+    `h-flashes-fl-tess-onboard-crm-clipping` to state the limit. Builds on the shards of
+    `cg-tess-ffi-occulter-trains` (same files, sectors 56-86), whose download can be shared.
+
+    **Data.** HLSP TESS-SPOC, files hlsp_tess-spoc_tess_phot_<TIC>-s<NNNN>_tess_v1_lc.fits from the
+    per-sector scripts https://archive.stsci.edu/hlsps/tess-spoc/download_scripts/hlsp_tess-spoc_tess_phot_s<NNNN>_tess_v1_dl-lc.sh
+    (sector 70: 159,883 files; one file 1.13 MB, both measured 2026-12-07). Select files by TIC
+    cross-match to the Gaia DR4 100 pc sample (TIC v8.2 carries Gaia DR2 ids; map with
+    gaiadr4.dr3_neighbourhood and DR2-DR3 neighbourhood tables). Pixels for candidates: TESSCut.
+
+    **Volume and compute.** Stars within 100 pc are a few percent of TESS-SPOC targets: an estimated
+    5,000-10,000 light curves per sector, 31 sectors, about 200,000-300,000 files, 0.25-0.35 TB.
+    Shard = one sector and camera. Detector per file under 0.1 s; total under 20 CPU-h; download
+    dominates. Test shard: sector 70, camera 1.
+
+    **Test (pre-register).**
+    1. SAP flux, running median of 15 cadences (50 min), z = excess / (1.4826 x MAD); QUALITY = 0,
+       not within 3 cadences of momentum dumps or scattered-light flags.
+    2. Event: 1- or 2-cadence matched filter z >= 7, threshold raised until the negative-side
+       (dip) search gives < 1 expected event over the whole search.
+    3. Flare-shape test as in cg-tess-20s-subminute-flashes; flare-like events catalogued, not candidates.
+    4. Common-mode: reject if >= 3 other TESS-SPOC stars on the same camera and cadence have z >= 4.
+    5. Candidates: TESSCut pixels, PSF centroid on target, no moving source across neighbouring pixels
+       in adjacent cadences (asteroids, satellites), no bright neighbour within 2 pixels.
+    6. Limits: per star, fluence limit versus duration (2 s-400 s) after the onboard-clipping
+       correction, and the observed time.
+
+    **False positives.** Residual cosmic rays (clipping leaves rare double hits), spacecraft
+    pointing jitter and momentum dumps (common-mode), Earth and Moon scattered light, asteroids
+    (slow: hours per pixel, but bright ones crossing a 21 arcsec pixel take about an hour; check
+    sb_ident), flares of the target or neighbours, eclipsing binaries' egress (shape).
+
+    **Detection and null.** Unexplained events are reported with pixel data; a null sets per-star
+    flash limits for every star within 100 pc observed by TESS since 2022, the largest nearby-star
+    exposure in any archive (estimate: 200,000-300,000 star-sectors, about 15,000-22,000 star-years).
+  background: |
+    The 20-s light curves cover about 1,000-3,000 stars per sector (cg-tess-20s-subminute-flashes);
+    FFI light curves cover all nearby stars at a coarser sampling. Prior TESS technosignature work
+    used FFIs for Ellipsoid windows ([[cabrales2024searching]]) and a GRB ring ([[seto2026tess]]).
+  acceptance_criteria:
+    - "The star list, thresholds and the common-mode rule are pre-registered; the test shard runs first."
+    - "The negative-side null and injection completeness (2-400 s flashes, after the clipping correction) are published."
+    - "Every candidate is listed with pixel-level vetting and evidence-ladder class."
+    - "Per-star limits and observed time are delivered for every star processed."
+  deliverables:
+    - "Sharded code (shared download with cg-tess-ffi-occulter-trains where possible)"
+    - "Event, null, injection and per-star limit tables"
+  references: [caldwell2020tess, ricker2014transiting, cabrales2024searching, seto2026tess, howard2022no]
+  data_resources:
+    - name: "TESS-SPOC HLSP"
+      url: "https://archive.stsci.edu/hlsp/tess-spoc"
+    - name: "TESSCut"
+      url: "https://mast.stsci.edu/tesscut/"
+  tags: [hunt-flashes, tess, ffi, single-exposure, optical-flashes, gaia-dr4, open-data, speed-medium]
+
+- id: h-flashes-tess-2min-periodic-pulse-trains
+  title: "Search for pulsing beacons in 1.76 million TESS light curves"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A cheap beacon would pulse: short, flat-topped brightenings at a fixed period with a small duty
+    cycle. That is the shape of a transit turned upside down, and transit searches already have the
+    tool: the box least squares periodogram ([[kovacs2002box]]) with the sign reversed. Run it on every
+    SPOC 2-min light curve (about 1.76 million files in sectors 1-109, counted from the MAST scripts),
+    for periods of 10 min to 13 days and durations of 2 min to 2 h, and list the stars with significant
+    periodic brightenings that no natural template (pulsator, reflection, heartbeat binary, spot
+    modulation) fits better. Builds on `cg2-alerce-periodic-top-hat-brightenings` (the same test on
+    sparse ZTF data) and uses `h-flashes-fl-tess-onboard-crm-clipping` for pulses shorter than 4 s.
+
+    **Data.** SPOC 2-min light curves, per-sector scripts
+    https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_<N>_lc.sh
+    (exact counts: sector 10 19,999, sector 50 19,996, sector 90 12,995 files; one file about 1.9 MB),
+    also s3://stpubdata/tess. Columns: TIME, PDCSAP_FLUX, SAP_FLUX, QUALITY, MOM_CENTR1/2.
+    Identification: TIC, Gaia DR4 vari_classifier_result, SIMBAD and VSX (mirrors listed in
+    seed/datasets.yaml).
+
+    **Volume and compute.** About 1.76 million x 1.9 MB = 3.3 TB, downloaded and discarded shard by
+    shard (shard = 2,000 files of one sector, about 4 GB; about 900 shards). A GPU or vectorised BLS
+    over ~20,000 cadences and ~10^5 period-duration trials takes about 1-3 s per light curve:
+    about 500-1,500 CPU-h in total (estimate; measure on the test shard: sector 50, first 2,000 files).
+
+    **Test (pre-register).**
+    1. Detrend PDCSAP flux with a 12 h biweight; mask QUALITY flags and momentum dumps.
+    2. Reversed BLS (brightening boxes only), periods 10 min-13 d, durations 2 min-2 h, duty cycle
+       < 20%; signal detection efficiency SDE >= 12 and at least 3 pulses.
+    3. Null: the ordinary (dip) BLS on the same light curves gives the empirical distribution of
+       box signals from noise and systematics; the brightening threshold is set so the expected
+       number from the dip-side distribution's tail, mirrored, is < 1.
+    4. Shape: compare the folded profile with a top hat, a sinusoid plus harmonics, a heartbeat and a
+       reflection model (BIC); candidates are those where the top hat wins by Delta BIC >= 10 and the
+       pulse edges are shorter than 20% of the duration.
+    5. Vetting: centroid motion in pulse (neighbour), the same period in other stars of the same
+       camera (systematic), presence in other sectors, Gaia DR4 classification.
+    6. Limit: injection of periodic top-hat pulses into 1% of light curves gives completeness versus
+       amplitude, period and duration; convert to a per-star limit on pulsed in-band power.
+
+    **False positives.** Eclipsing binaries contaminating with the inverse shape (flux is normalised
+    so a contaminating eclipse appears as a dip, not a pulse, but heartbeat stars and flare-like
+    periodic activity exist); rotating spotted stars with sharp features; scattered-light periodicity
+    at the 13.7-day orbit; momentum-dump periodicity; blended pulsators.
+
+    **Detection and null.** Strictly periodic top-hat brightenings that survive vetting go to the
+    evidence ladder with all sectors; a null gives the first limit on periodic optical pulse trains for
+    about 500,000 bright stars (the unique-star count is part of the deliverable).
+  background: |
+    Periodic pulses were proposed as cheap beacons (cg2-alerce-periodic-top-hat-brightenings; see
+    [[gallay2025technosignature]] for broker use). BLS ([[kovacs2002box]]) has been run on TESS
+    for transits only.
+  acceptance_criteria:
+    - "Search grid, thresholds, the mirrored null and the shape test are pre-registered; the test shard runs first and its CPU time is reported."
+    - "Injection completeness is published versus amplitude, period and duration."
+    - "Every candidate is listed with folded light curves from all sectors, centroid tests and evidence-ladder class."
+    - "The number of unique stars searched and their per-star limits are delivered."
+  deliverables:
+    - "Sharded reversed-BLS code with the mirrored null"
+    - "Candidate list, injection tables, per-star limits"
+  references: [kovacs2002box, ricker2014transiting, gallay2025technosignature]
+  data_resources:
+    - name: "TESS per-sector download scripts (MAST)"
+      url: "https://archive.stsci.edu/missions/tess/download_scripts/sector/"
+  tags: [hunt-flashes, tess, periodic-pulses, beacons, bls, optical-flashes, open-data, speed-slow]
+
+- id: h-flashes-kepler-k2-short-cadence-flashes
+  title: "Search for flashes and pulsing beacons in four years of one-minute Kepler data"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Kepler's short cadence sums nine 6.02 s exposures into 58.85 s samples ([[gilliland2010initial]])
+    with no onboard cosmic-ray clipping (cosmic rays are removed on the ground, Kepler Instrument
+    Handbook 4.16), for 5,337 stars observed for months to four years; K2 added 1,610 targets. These
+    are the longest continuous one-minute light curves of any stars. Search all of them for flashes
+    of one to three cadences that are not flare-shaped, and for periodic top-hat pulse trains with
+    the reversed box search of `h-flashes-tess-2min-periodic-pulse-trains`. Builds on
+    `cg-tess-20s-subminute-flashes` (detector and shape test) and differs from
+    `cg2-kepler-transit-synchronised-flashes`, which stacks only at transit phases of KOIs.
+
+    **Data.** MAST download scripts https://archive.stsci.edu/missions/kepler/download_scripts/lightcurves/
+    (kepler_lightcurves_Q<NN>_short.sh: 24,381 _slc.fits files of 5,337 KIC targets, one file about
+    4.95 MB) and https://archive.stsci.edu/missions/k2/download_scripts/lightcurves/all/
+    (cN_lc_all_wget.txt: 1,803 _slc files, 1,610 EPIC targets). File URL pattern
+    .../kepler/lightcurves/<kic[:4]>/<kic>/kplr<kic>-<timestamp>_slc.fits. Columns: SAP_FLUX,
+    PDCSAP_FLUX, SAP_QUALITY, MOM_CENTR1/2. Target pixel files for candidates.
+
+    **Volume and compute.** 24,381 x 4.95 MB = 121 GB plus about 10 GB for K2. Flash detector about
+    0.5 s per file; reversed BLS about 5-20 s per file for 45,000 cadences. Under 150 CPU-h.
+    Shard = one quarter's files (512-1,536). Test shard: Q10.
+
+    **Test (pre-register).**
+    1. Flashes: SAP flux divided by a running median of 31 cadences; matched filters of 1-3 cadences;
+       z_cut fixed so the negative-side search gives < 1 event over the whole data; SAP_QUALITY = 0;
+       flare-shape test as in cg-tess-20s-subminute-flashes.
+    2. Pulse trains: reversed BLS, periods 5 min-30 d, durations 1 min-3 h, with the mirrored null.
+    3. Vetting: centroid shift, target pixel file PSF of the event, other short-cadence targets on the
+       same module at the same cadence (common mode), known artefacts (thermal events after safe
+       modes, reaction-wheel heater cycles, the 'Argabrightening' events, which brighten whole modules).
+    4. Injection: top-hat flashes of 6-180 s and pulse trains; per-star fluence and pulsed-power limits.
+
+    **False positives.** Argabrightening and other module-wide brightenings (common-mode test),
+    residual cosmic rays (centroid, PSF), flares, asteroids in the K2 ecliptic fields (sb_ident),
+    rolling-band pattern noise, pulsators with sharp maxima (RR Lyrae, delta Scuti: shape test).
+
+    **Detection and null.** Candidates are reported with pixel data; a null gives flash and pulse-train
+    limits for 6,947 stars at one-minute sampling over up to four years.
+  background: |
+    Kepler short cadence served asteroseismology, flares and transit timing
+    ([[gilliland2010initial]]); technosignature work on Kepler used transit shapes
+    ([[wright2016ghat4]], [[giles2020density]]) and transit-timed stacking
+    (cg2-kepler-transit-synchronised-flashes), not flashes.
+  acceptance_criteria:
+    - "Detector settings, nulls and the artefact list are pre-registered; Q10 is processed first."
+    - "Negative-side null rates and injection completeness are published for both searches."
+    - "Every candidate is listed with pixel-level vetting and evidence-ladder class."
+    - "Per-star flash and pulse-train limits are delivered for all 6,947 targets processed."
+  deliverables:
+    - "Code and shard tables for Kepler and K2"
+    - "Candidate list, null and injection tables, per-star limits"
+  references: [gilliland2010initial, kovacs2002box, wright2016ghat4, giles2020density]
+  data_resources:
+    - name: "Kepler light-curve download scripts (MAST)"
+      url: "https://archive.stsci.edu/missions/kepler/download_scripts/lightcurves/"
+    - name: "K2 light-curve download scripts (MAST)"
+      url: "https://archive.stsci.edu/missions/k2/download_scripts/lightcurves/all/"
+  tags: [hunt-flashes, kepler, k2, short-cadence, optical-flashes, periodic-pulses, open-data, speed-medium]
+
+- id: h-flashes-hst-timetag-uv-pulses
+  title: "Search for ultraviolet pulses from nearby stars in Hubble's photon-by-photon data"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    HST's COS and STIS record ultraviolet photons one by one in TIME-TAG mode: COS at 32 ms resolution,
+    STIS MAMA at 125 microseconds. Hundreds of nearby stars, many of them planet hosts and M dwarfs,
+    have been observed this way, and the photon lists were used to study flares ([[loyd2018muscles]]).
+    Search every public TIME-TAG exposure of a reliable Gaia DR4 star within 100 pc for pulses of
+    125 us (STIS) or 32 ms (COS) up to 60 s that are not flare-shaped, and for strict periodicities,
+    and publish per-star ultraviolet pulse limits. Spectral time-tag data also allow a line test:
+    a pulse confined to a few resolution elements is a monochromatic flash.
+
+    **Data.** MAST HST search (https://mast.stsci.edu/search/ui/#/hst) with operating mode TIME-TAG,
+    or astroquery MastMissions(mission='hst').query_criteria(...) on sci_instrume and target
+    coordinates (confirm the operating-mode column with get_column_list() first). Products: COS
+    *_corrtag_a/b.fits (TIME, XCORR, YCORR, WAVELENGTH, EPSILON, DQ), STIS *_tag.fits (EVENTS table:
+    TIME in 125 us ticks, AXIS1, AXIS2; GTI table). Stars: Gaia DR4 within 100 pc, positions
+    propagated to the exposure epoch, matched within 5 arcsec of the aperture position.
+
+    **Volume and compute.** Step 0 counts exposures (expected a few thousand; corrtag files MB to
+    a few hundred MB). Estimate under 500 GB; event-list binning and searches under 50 CPU-h.
+    Shard = one proposal id. Test shard: the MUSCLES proposals.
+
+    **Test (pre-register).**
+    1. Per exposure: extract source photons (cross-dispersion window, DQ = 0), background from the
+       off-source region; light curves at 125 us (STIS), 32 ms (COS), 1 s, 10 s.
+    2. Pulse: a bin with Poisson false-alarm probability < 1e-3 after the exact trial factor over all
+       bins and scales; shape test against flare profiles (fast rise, slower decay, FUV line
+       enhancement first); a non-flare pulse is a candidate.
+    3. Monochromatic test: for each candidate, the wavelength distribution of pulse photons against
+       the quiescent spectrum (chi-square); a pulse confined to < 1 nm is flagged.
+    4. Periodicity: Rayleigh/Z^2 on photon arrival times, 1 ms-1,000 s, excluding the COS 4 s
+       time-marker artefact and STIS buffer periods.
+    5. Nulls: background photons and time-shuffled photons; injection of pulses for completeness.
+
+    **False positives.** Detector bursts and hot spots (DQ, background region shows them too), the
+    COS 32 ms marker periodicity at 4 s, STIS buffer dumps for bright sources (up to 128 ms
+    clumping), geocoronal airglow lines, flares (shape and line behaviour).
+
+    **Detection and null.** Unexplained ultraviolet pulses are reported with their photon lists; a null
+    gives the first per-star ultraviolet pulse limits from 125 us to 60 s for the nearby stars HST has
+    observed, a timescale range no other public archive covers in the ultraviolet.
+  background: |
+    Pulsed optical SETI looks at nanoseconds with photomultipliers ([[howard2004search]],
+    [[abeysekara2016search]]); ultraviolet photon lists exist only from GALEX
+    (cg-galex-gphoton2-subminute-nonflare-uv-pulses) and HST, which has been used for flares only
+    ([[loyd2018muscles]]).
+  acceptance_criteria:
+    - "Step 0 lists every TIME-TAG exposure of a 100 pc star with exposure time and instrument."
+    - "Thresholds, trial-factor accounting and the artefact list are pre-registered."
+    - "Every candidate is listed with its photon list, wavelength distribution and evidence-ladder class."
+    - "Per-star pulse-fluence limits are given at 125 us or 32 ms, 1 s and 10 s."
+  deliverables:
+    - "Code from MAST query to limits"
+    - "Exposure table, candidate list, per-star limits"
+  references: [loyd2018muscles, howard2004search, abeysekara2016search]
+  data_resources:
+    - name: "MAST HST search"
+      url: "https://mast.stsci.edu/search/ui/#/hst"
+    - name: "COS time-tag data handbook"
+      url: "https://hst-docs.stsci.edu/cosdhb/chapter-5-cos-data-analysis/5-4-working-with-time-tag-data"
+    - name: "STIS time-tag data handbook"
+      url: "https://hst-docs.stsci.edu/stisdhb/chapter-5-stis-data-analysis/5-6-working-with-time-tag-data"
+  tags: [hunt-flashes, hst, cos, stis, ultraviolet, time-tag, millisecond, open-data, speed-medium]
+
+- id: h-flashes-jwst-tso-ramp-flashes-and-transient-lines
+  title: "Search for flashes and brief laser signals in JWST watches of nearby planet hosts"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    JWST's time-series observations stare at nearby planet hosts for hours and read the detector every
+    0.16 s (MIRI LRS slitless), 0.90 s (NIRSpec BOTS SUB2048), 1.4-5.3 s (NIRCam grism) or 2.2-5.5 s
+    (NIRISS SOSS). The pipeline's jump step flags any pixel whose ramp steps up between reads and
+    treats it as a cosmic ray. A flash from the star steps up every pixel of the spectral trace in the
+    same group; a seconds-long laser line steps up only the columns at its wavelength. Search the
+    public ramp-level (uncal) TSO data for both: trace-wide coincident jumps and wavelength-confined
+    coincident jumps, then turn the null into per-target limits on infrared flashes and transient lines.
+    Complements `cg2-jwst-miri-mrs-co2-co-laser-combs` (steady lines) and is the only cell of the
+    coverage map that resolves wavelength and seconds together.
+
+    **Data.** MAST API https://mast.stsci.edu/api/v0/invoke, services Mast.Jwst.Filtered.Niriss,
+    .Nirspec, .Nircam, .Miri with exp_type in (NIS_SOSS, NRS_BRIGHTOBJ, NRC_TSGRISM, MIR_LRS-SLITLESS)
+    and tsovisit = 't'; drop the jwNNNNN-o... Level-3 rows. On 2026-12-07 these tables listed about
+    1,270 TSO exposures and about 3,700 public hours. Request all product levels to get *_uncal.fits
+    (public after the exclusive period, 12 months for small and medium GO programs). Pipeline: jwst
+    package detector1 steps up to jump, run locally.
+
+    **Volume and compute.** Uncal files are large (a NIRSpec BOTS exposure is tens of GB; estimate
+    10-50 GB per exposure, measure in step 0): the full public set is tens of TB. Phase 1: 50 exposures
+    of stars within 50 pc, chosen before processing (about 1-2 TB, about 200 CPU-h for detector1 and the
+    coincidence search). Shard = one exposure.
+
+    **Test (pre-register).**
+    1. Run detector1 to jump with default thresholds; keep the per-group jump flags (GROUPDQ) for
+       pixels in the trace and in a background region.
+    2. Trace-wide flash: in one group, the number of trace pixels flagged exceeds the 1e-4 tail of the
+       per-group distribution measured on the same exposure, the jump amplitudes follow the trace's
+       spectrum (flux-weighted), and the background region shows no excess.
+    3. Transient line: flagged pixels in one group confined to <= 3 spectral columns across the full
+       spatial profile of the trace, with matching amplitudes; the expected cosmic-ray rate of such
+       column-confined coincidences is computed from random pixel positions.
+    4. Nulls: the same statistics on background regions of the same groups; injection of flashes and
+       lines into raw ramps for completeness.
+    5. Limits: per exposure, the fluence of a flash and of a line flash detectable at 95%, in photons
+       m^-2 (and isotropic energy at the target distance), and the total time searched.
+
+    **False positives.** Cosmic-ray showers and snowballs (large, round, flagged as such), detector
+    resets and the first groups of each integration, high-gain antenna moves and tilt events (whole-
+    trace flux steps, also seen in the background), persistence, 1/f noise stripes along rows (NIRCam,
+    NIRISS), MIRI reset anomaly.
+
+    **Detection and null.** A coincident step across the trace or in a few columns, not in the
+    background, not a known event, is reported with its groups and a request for the program's next
+    visit to be checked. A null gives the first infrared flash and line-flash limits at second-scale
+    resolution for the nearby planet hosts JWST has watched.
+  background: |
+    Laser lines are searched in steady spectra (cg2-jwst-miri-mrs-co2-co-laser-combs,
+    [[tellis2017search]]); flashes in imaging surveys. No archive besides JWST TSOs records
+    wavelength-resolved spectra of nearby stars every second for hours.
+  acceptance_criteria:
+    - "Step 0 publishes the TSO exposure list with uncal sizes; the 50 phase-1 exposures are chosen and pre-registered before processing."
+    - "Thresholds and the cosmic-ray coincidence model are fixed in advance; background-region nulls are published."
+    - "Every candidate is listed with group-level images and evidence-ladder class."
+    - "Per-exposure flash and line-flash fluence limits are delivered."
+  deliverables:
+    - "Code from MAST query to jump flags to coincidence tables"
+    - "Phase-1 candidate list, nulls, injection results, limits"
+  references: [tellis2017search, hippke2018interstellar]
+  data_resources:
+    - name: "MAST API"
+      url: "https://mast.stsci.edu/api/v0/"
+    - name: "JWST pipeline jump step"
+      url: "https://jwst-pipeline.readthedocs.io/en/latest/jwst/jump/description.html"
+  tags: [hunt-flashes, jwst, time-series, near-infrared, mid-infrared, transient-lines, open-data, speed-slow]
+
+# ============================================================ X-ray
+
+- id: h-flashes-chandra-2sxps-nearby-star-xray-transients
+  title: "Search for X-ray flashes from stars within 100 pc in two big X-ray archives"
+  area: communication
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Extend `cg-xmm-nearby-star-nonflare-xray-transients` (XMM-Newton only) to the two other large X-ray
+    light-curve archives: the Chandra Source Catalog, whose lc3 products give a Gregory-Loredo light
+    curve for each detection and observation (CSC 2.1: 407,806 sources, about 1.3 million detections;
+    [[evans2024chandra]]), and the Swift XRT catalogue 2SXPS, which gives light curves in four bands
+    for all 206,335 sources ([[evans20202sxps]]). Classify every light curve of a star within 100 pc
+    (then 500 pc) as quiescent, flare, rotational or eclipse modulation, or other, using the same
+    shape and hardness rules as the XMM question so the three archives combine into one limit, and
+    examine the "other" class for pulses, boxcars, symmetric bursts and strict periodicities.
+
+    **Data.** CSC 2.1 TAP http://cda.cfa.harvard.edu/csc21tap/sync (tables csc21.master_source and
+    per-observation tables; ADQL CIRCLE is not supported, so cross-match by position ranges and then
+    distance in code; CSC 2.2, released October 2026, at https://cda.cfa.harvard.edu/csc22tap/ can be
+    used instead if its tables are stable). Light curves: lc3 FITS per detection and band
+    (LIGHTCURVE and BKGLIGHTCURVE extensions), from the CSC per-source products. 2SXPS: HEASARC TAP
+    table swift2sxps (206,335 rows) and per-source light curves at https://www.swift.ac.uk/2SXPS/.
+    Stars: Gaia DR4 reliable sample (parallax > 10, then > 2 mas), propagated to the X-ray epoch.
+
+    **Volume and compute.** Cross-matches return an estimated few thousand detections within 100 pc
+    (step 0 counts them); light curves are kB each: under 5 GB, under 10 CPU-h.
+
+    **Test (pre-register; same rules as cg-xmm-nearby-star-nonflare-xray-transients).**
+    1. Bayesian-block segmentation of each light curve; classes from block shapes: flare (fast rise,
+       slower decay, hardening at peak), modulation (sinusoid fits), eclipse (dip), other.
+    2. "Other" candidates: symmetric or flat-topped bursts, single-block pulses shorter than 3 frames
+       (Chandra 3.24 s frames) or one Swift snapshot, strict periodicities (Z^2 on events for Chandra
+       candidates).
+    3. Nulls: the same classification on matched extragalactic and background sources; injected
+       non-flare pulses for completeness.
+    4. Limits: per star, X-ray pulse fluence limit and total exposure, combined with the XMM results.
+
+    **False positives.** Pile-up in bright Chandra sources (grade migration, flat-topped clipped
+    light curves), dithering across chip gaps (periodic at the 707 s and 1,000 s dither periods),
+    Swift snapshot gaps (orbital 96 min), background flares, flares of unresolved M-dwarf companions.
+
+    **Detection and null.** Non-flare X-ray pulses on nearby stars are reported for follow-up; a null
+    combined with the XMM census gives the X-ray flash limit for the 100 pc sample over three missions.
+  background: |
+    X-ray beacons and data links were argued for by [[hippke2018benchmarking]] and
+    [[lacki2025possibilities]]. The XMM census is posed in cg-xmm-nearby-star-nonflare-xray-transients;
+    catalogues are described in [[evans2010chandra]], [[evans2024chandra]] and [[evans20202sxps]].
+  acceptance_criteria:
+    - "Step 0 publishes the cross-match counts for both catalogues at 100 and 500 pc."
+    - "Classification rules are identical to the XMM question (or differences are stated before running)."
+    - "Every 'other'-class light curve is listed with plots, hardness, pile-up assessment and evidence-ladder class."
+    - "Combined per-star limits across XMM, Chandra and Swift are delivered."
+  deliverables:
+    - "Code for both catalogues, reusing the XMM classifier"
+    - "Classification tables, candidate list, combined limits"
+  references: [evans2010chandra, evans2024chandra, evans20202sxps, hippke2018benchmarking, lacki2025possibilities]
+  data_resources:
+    - name: "Chandra Source Catalog"
+      url: "https://cxc.cfa.harvard.edu/csc/"
+    - name: "2SXPS"
+      url: "https://www.swift.ac.uk/2SXPS/"
+  tags: [hunt-flashes, x-ray, chandra, swift-xrt, nearby-stars, time-domain, open-data, speed-fast]
+
+- id: h-flashes-erass1-single-pass-xray-flashes
+  title: "Search for X-ray flashes from quiet nearby stars in eROSITA's all-sky scans"
+  area: communication
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    eROSITA scans great circles every 4 hours, so each position is crossed in passes of about 40 s
+    spaced 4 h apart, for about a day per six-month survey (much longer near the ecliptic poles).
+    The DR1 release ([[merloni2024srg]]) gives calibrated event files for all 2,447 sky tiles of the
+    German half of the sky. For every reliable Gaia DR4 FGK dwarf and white dwarf within 100 pc in that
+    half (classes that rarely flare in X-rays), extract per-pass photon counts and find stars that are
+    bright in one pass and faint or undetected in all others, then test those events against flare
+    spectra and set per-star limits. Builds on `core-tool-gaia-dr4-reliable-star-crossmatch`.
+
+    **Data.** eROSITA-DE DR1 https://erosita.mpe.mpg.de/dr1/ : per-tile event files (3.6 x 3.6 deg
+    tiles with 20 arcmin overlap; tile list and naming in the eSASS4DR1 products description),
+    the eRASS1 main catalogue (about 930,000 sources) and exposure maps. Stars: Gaia DR4 within 100 pc
+    with Galactic longitude 180-360 deg, FGK dwarfs from ap_xp teff and logg, white dwarfs from a
+    published Gaia white-dwarf catalogue mapped to DR4.
+
+    **Volume and compute.** Only tiles containing sample stars are needed; event files per tile are
+    tens to hundreds of MB (total volume not verified; measure on the test tile). Estimate 0.5-2 TB
+    for all tiles, under 20 CPU-h for photon extraction (counts within 30 arcsec per pass).
+    Test shard: the tile containing the south ecliptic pole region (many passes).
+
+    **Test (pre-register).**
+    1. Per star: passes defined from the event times and the attitude (gaps > 1 h); counts and
+       exposure per pass in 0.2-2.3 keV, background from an annulus.
+    2. Event: one pass with Poisson false-alarm probability < 1e-4 (trial factor over all passes of all
+       stars) given the star's mean rate over the other passes.
+    3. Spectral test: hardness of event photons versus coronal flare spectra (flares soften during
+       decay and are dominated by thermal emission below 2 keV); a hard or narrow-band event is ranked
+       first.
+    4. Nulls: the same statistic for matched positions with no star; injection of single-pass bursts.
+    5. Limits: per star, the X-ray fluence limit for flashes shorter than 40 s and the number of passes.
+
+    **False positives.** Flares of unresolved M-dwarf companions (check Gaia RUWE and the colour),
+    solar-wind charge exchange and background flares (in the annulus too), optical loading for bright
+    stars (eROSITA light leak), cosmic-ray events, satellite position glitches.
+
+    **Detection and null.** A single-pass hard X-ray flash from a quiet FGK star or white dwarf with no
+    companion is reported with its photons; a null gives the first X-ray flash limit for quiet nearby
+    stars from an all-sky survey.
+  background: |
+    X-ray signalling and bursts from nearby stars as targets: [[lacki2025possibilities]],
+    [[hippke2018benchmarking]]; band-confined steady X-ray sources in eROSITA are posed in
+    cg2-erass1-band-confined-xray-sources. Single-pass flashes were not studied.
+  acceptance_criteria:
+    - "The star sample, pass definition and thresholds are pre-registered; the test tile is processed first and its size reported."
+    - "Empty-position nulls and injection completeness are published."
+    - "Every event is listed with photon energies, pass times, companion checks and evidence-ladder class."
+    - "Per-star X-ray fluence limits are delivered for every star processed."
+  deliverables:
+    - "Per-tile photon extraction code"
+    - "Event list, nulls, per-star limits"
+  references: [merloni2024srg, lacki2025possibilities, hippke2018benchmarking]
+  data_resources:
+    - name: "eROSITA-DE DR1"
+      url: "https://erosita.mpe.mpg.de/dr1/"
+  tags: [hunt-flashes, x-ray, erosita, single-pass, white-dwarfs, gaia-dr4, open-data, speed-medium]
+
+audits: []

@@ -1,0 +1,34 @@
+# Merge instructions for seed/channels.yaml, channel "stars". Drafted 2026-12-07/08.
+# Questions in seed/hunt_stars.yaml; coverage map in seed/maps/stars.yaml.
+
+add_questions:
+  - {id: h-stars-nearest-3d-acceleration-census, headline: "Do any of the 359 nearest stars accelerate with nothing pulling?", hook: "Gaia DR4 lists 3-D accelerations of every star within 29 pc, down to 1e-9 m/s^2: a thousand times below the only stellar-engine search."}
+  - {id: h-stars-gaia-gspspec-lanthanide-salting, headline: "Stars salted with fission products, in Gaia DR4 chemistry", hook: "Gaia measured Nd, Ce, Sm and Zr for up to 264,000 stars; dumped reactor waste would push these up together. Nobody has looked."}
+  - {id: h-stars-gaia-alert-grey-fades, headline: "Gaia's own alarms: which ordinary stars faded grey?", hook: "10,852 Gaia alerts are now tied to DR4 sources; a quiet star dimming equally in blue and red is what an opaque occulter would trigger."}
+  - {id: h-stars-gaia-rv-trend-thrust, headline: "Stars pushed along our line of sight, in Gaia DR4", hook: "36,784 stars have a straight-line velocity trend; a companion that causes one must be far and heavy, and Gaia can often rule it out."}
+  - {id: h-stars-harps-rvbank-precision-thrust, headline: "Steady pushes measured to a metre per second per decade", hook: "18 years of HARPS velocities for 5,239 stars reach 1e-9 m/s^2, engine-scale thrust, along the axis Gaia astrometry cannot see."}
+  - {id: h-stars-gaia-epoch-astrometry-velocity-kinks, headline: "Stars that changed course once", hook: "A manoeuvre bends a star's path into two straight lines; Gaia DR4's per-transit positions of 180,855 nearby stars can show the kink."}
+  - {id: h-stars-wide-binary-escape-and-twins, headline: "Star pairs drifting apart faster than gravity allows", hook: "An engine on one star of a wide binary would unbind it; a lifted star would age unlike its twin. Both tests run on a million Gaia pairs."}
+  - {id: h-stars-gaia-dr4-grey-secular-trends, headline: "Stars fading equally in every colour, in Gaia DR4", hook: "A slowly growing screen dims a star without reddening it; Gaia's three colours at mmag precision can tell it from dust and spots."}
+  - {id: h-stars-kepler-ffi-secular-fading, headline: "Is Boyajian's slow fade unique? Every Kepler star, four years", hook: "Kepler's monthly full images kept the slow fading its pipeline erased; only 4,000 of about 200,000 stars have been measured."}
+  - {id: h-stars-rubin-grey-dip-filter, headline: "Catch an opaque object in front of its star, live", hook: "Every dip found so far was years old; a Rubin alert filter for grey dips gives a chance to take spectra while it is happening."}
+  - {id: h-stars-white-dwarf-occulters, headline: "Structures in front of white dwarfs, in TESS and ZTF", hook: "A white dwarf is Earth-sized, so a 1,000 km object blocks 1% of its light; only 313 polluted ones were searched, for natural bodies."}
+  - {id: h-stars-k2-random-transiter-analogues, headline: "More Random Transiters hiding in K2?", hook: "HD 139139's 28 unexplained dips were found by eye; a systematic search of every K2 light curve can tell if it is one of a kind."}
+  - {id: h-stars-ogle-gaia-pulsator-phase-codes, headline: "Slow codes in pulsating stars, over 20 years", hook: "The beacon search of 77,596 pulsators used baselines of about a decade; OGLE's two-decade light curves can reveal slower codes."}
+
+rewrite:
+  - {id: cg-hgca-stellar-thrust-25yr-baseline, headline: "Stellar thrust over 25 years, Hipparcos to Gaia", hook: "Hipparcos-Gaia proper-motion changes reach accelerations 100 to 10,000 times smaller than the only previous stellar-engine search."}
+
+next_moves:
+  - h-stars-nearest-3d-acceleration-census
+  - h-stars-gaia-gspspec-lanthanide-salting
+  - h-stars-gaia-alert-grey-fades
+  - r2-meth-gaia-dr4-technosignature-selection-function
+  - r2-art-gaia-dr4-grey-dips
+  - h-stars-gaia-dr4-grey-secular-trends
+  - h-stars-gaia-rv-trend-thrust
+  - cg-gaia-dr4-jerk-free-accelerations
+  - h-stars-harps-rvbank-precision-thrust
+  - fu-art-random-transiter-tess-gaia-dr4
+
+retire: []

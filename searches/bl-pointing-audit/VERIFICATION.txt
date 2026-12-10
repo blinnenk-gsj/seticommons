@@ -1,0 +1,128 @@
+INDEPENDENT VERIFICATION OF THE BL POINTING AUDIT (REPORT.md)
+Date: 2026-12-10. The checker did not import audit.py or use its caches. Sample choice used results/*.csv only
+for target names and MJDs. Every recorded position was fetched again from the BL API, and every star position was
+resolved again from SIMBAD (TAP, CfA mirror; CDS was down), with proper motion applied to the epoch.
+Scripts: verify.py, headers.py, price_check.py, hemi.py and gj866.py, in the checker's scratch directory.
+Downloads: about 10 MB of API metadata, 1.6 MB of file headers (10 files, HTTP range reads) and the 1.7 MB
+arXiv e-print of Price et al. 2020.
+
+VERDICT: REVISE. The central finding holds. Before anything is sent to BL, fix one false statement in the draft note
+and several overstatements or descriptions (items 1-8 below).
+
+------------------------------------------------------------------------------------------------------------
+A. WHAT WAS CONFIRMED
+------------------------------------------------------------------------------------------------------------
+1. Random sample of affected pointings, fetched afresh: 32 resolved (4 PROXCEN/ALPHACEN picks were skipped
+   because the checker's own name resolver had no aliases).
+   - 28 mechanism cases: 15 GBT B (2016, 2017, 2018, 2021; L and S), 3 GBT F, 4 Parkes A, 2 Parkes UWL B and
+     4 APF A. The checker's own A/B/F code reproduces every recorded Dec. Residuals: median 0.4", 26 of 28 at
+     4" or less. The largest is 12" (an F case, explained below). Offsets are 1.06-16.8 FWHM for A/B and
+     189-244 FWHM for F. Dec only: the RA agrees within 0.32'. The best fit is usually the J2000 position
+     without proper motion, which suggests the input was a J2000 catalogue position.
+   - 1 Parkes "undecoded" case (HIP83522, -2920.007) and 3 GBT X/C "unexplained" small offsets (0.7-1.15 FWHM,
+     no formula) were also confirmed as the audit describes them.
+   - Worked examples were reproduced exactly. HIP78353 S 2017-05-29 is recorded at -8.42472 (B), and Price lists
+     -08:15:11. HIP33955 is at -5:52:38 in both L 2016-02 and S 2016-12, and correct in the C-band filterbank.
+     HIP99711 is recorded at +00:51:56.
+2. Controls: 10 unflagged southern pointings. 9 are correct (offset at most 0.62', at most 0.39 FWHM). The tenth
+   (HIP36210_S, Parkes 21 cm multibeam) looked 50' off only because the checker took an outer-beam record. The
+   audit's nearest-beam record is correct, so this is not an audit error. Of 4 northern GBT pointings, 3 are
+   correct to 0.06' or better. The fourth is an X-band 0.72 FWHM "unexplained" case, which is not a sign error.
+3. Hemisphere and era, recomputed with the checker's own B and A code from pointings.csv:
+   - GBT, distinguishable southern pointings (shift > 0.5 FWHM), formula match / correct:
+     2016: 1743 / 75; 2017: 771 / 352; 2018: 43 / 62; 2019: 6 / 48; 2020: 8 / 0; 2021: 105 / 0; 2022: 0 / 9.
+     This agrees with the report's era description. In 2016 the correct southern pointings are mostly raw
+     (baseband) files (Feb-Mar 2016) or stars whose B shift is small (arcminutes near 20').
+   - All 20 southern GBT baseband (raw) pointings are correct. All 2,588 GBT B pointings are HDF5 products, and
+     there are no GBT filterbank B pointings.
+   - No northern pointing matches any formula.
+4. Price et al. 2020: the transcription published/price2020_cadences.csv matches the arXiv:1906.07750 source tables
+   (TABLE_*_sorted_mjd.out) row for row: 1014 + 1071 + 948 rows, 0 differences. Eight Price cadences were checked
+   against fresh API records and SIMBAD:
+     HIP72622 L (2 cadences, B), HIP76603 S 57860 (B), HIP78353 S (B), HIP105090 Parkes (7 cadences, A):
+       Price's Dec is the correct one (within 0.02-0.33' of SIMBAD at epoch), and the archive's Dec is wrong.
+     HIP76603 S 58013: archive correct (same star, later epoch).
+     HIP32851 S and HIP99711 L (F, -00 deg): Price repeats the wrong sign (+00:32:30, +00:51:56).
+     HIP44899 Parkes: one cadence has an undecoded Dec (-3309000), and another has position (0, 0) in the archive.
+5. File headers (10 files, HTTP range reads only):
+   - HIP78353 GBT gpuspec .h5: src_dej = -8.424724 deg, the same as the API.
+   - HIP102671 GBT .h5 (F): src_dej = +13.4886, the same as the API.
+   - HIP7464 GBT 2021 rawspec .h5: src_dej = -6.27172 (B), the same as the API.
+   - HIP33499_S Parkes 10 cm .h5: src_dej = -43.70889 (A), the same as the API.
+   - HIP83522 Parkes .h5: src_dej = -2920.0073667, the same as the API.
+   - GJ866 scan 0003 .h5: src_dej = +29.6108, the same as the API.
+   - Parkes UWL .fil HIP116491_S: src_dej = -476483.0, which is exactly -48*10000 + 35*100 + 17 for the true
+     -48:35:17.6. Its _R scan has src_dej = -479483.0, which is -48:05:17 packed the same way. MECHANISM B IS
+     DIRECTLY CONFIRMED IN THE HEADER. The value is not valid sexagesimal (64', 83"), so the writer was given the
+     star's true position and packed it wrongly.
+   - HIP33955 GBT 2017-11 gpuspec .fil (a correct scan): src_dej = -64802.16, correctly packed.
+   - APF ucb-aog189.fits (HIP26563): FITS DEC = '-7:12:47.0', which is CORRECT, while the API gives -6.7869
+     (mechanism A). The header EL = 45.403 at HA = -0:08:32 matches the true Dec (computed 45.40). With the
+     API Dec it would be 45.83. So the APF telescope was on target, and the APF error comes from the archive/API
+     reading the sexagesimal string. This is proven for this file, and is no longer an inference.
+6. GJ 866 cadence (MJD 57628.27, S band): the first four scans (GJ866 0003, HIP110663 0004, GJ866 0005,
+   HIP110741 0006) are recorded at Dec +29.6. Converted to Az/El they sit at a fixed Az 287.69, El 27.00 (within
+   0.003 deg), and their apparent Dec is constant at 29.622. This is a stationary antenna, or a frozen position
+   feed. The small drift of the J2000 Dec is due to precession.
+
+------------------------------------------------------------------------------------------------------------
+B. ERRORS AND OVERSTATEMENTS TO FIX
+------------------------------------------------------------------------------------------------------------
+1. Draft note, "(ra, decl, which agree with the file headers)": the audit read no headers (see its own caveat),
+   and for APF the statement is FALSE. The APF FITS header has the correct Dec, and the API has mechanism A. For
+   GBT and Parkes the API does equal the header (6 HDF5 and 2 filterbank files checked here). Suggested wording:
+   "For GBT and Parkes the recorded values are those in the file headers. For the APF the FITS headers hold the
+   correct declination, and the error enters when the archive reads them." The same claim appears in the
+   audit.py docstring.
+2. GJ 866: the report says "the ON scans ... are all recorded at Dec +29.6". Wrong: the third ON (scan 0007,
+   06:59:43 UT, 13.6 min after the last OFF) is recorded at -15.3858. That is GJ 866's mechanism-B position,
+   5.8' or 1.06 FWHM from the star, and audit.py itself classifies it as B. The archive has five scans
+   (ON, OFF, ON, OFF, ON) and no third OFF. Suggested wording: "The first two ON scans and both OFFs are
+   recorded at a fixed Az 287.7 / El 27.0 (Dec +29.6, RA advancing at the sidereal rate). The third ON is
+   recorded at the star's B-shifted position." Also say that a frozen status feed fits the metadata as well as
+   a stopped antenna does.
+3. The "about 90%" figure blends two telescopes. GBT southern: 2,798 of 3,523 (79%), strongly epoch-dependent
+   (about 95% in 2016, 67% in 2017, about 40% in 2018, about 5% in 2019, 100% of 2021 rawspec). Parkes: 4,680 of
+   4,768 (98%). Give the two figures separately in the Summary and in the note.
+4. Star counts in the draft note: "about 7,500 star pointings (about 1,800 stars)" mixes populations. 1,774 is
+   the count of flagged stars and includes the 619 unexplained pointings. Sign-mechanism pointings more than
+   0.5 FWHM off: 7,225 radio pointings of 1,413 stars (GBT 1,154 stars, Parkes 264). All formula matches,
+   including small shifts: 7,478 radio pointings. APF: 640 pointings of 183 stars. Use those numbers.
+5. Mechanism F description ("mostly stars at -00 deg xx'"): 145 of 210 are at -00 deg. The other 65 (31%) are
+   full sign flips of stars at -10 to -19 deg, GBT L band, 2016-04-30 to 2016-05-22 (MJD 57508-57530), with
+   offsets of 20-40 deg (e.g. HIP23512 recorded +17:22, HIP102671 +13:29). For these, Price's table has the
+   CORRECT sign (e.g. HIP23512 -17:22:31). The residuals of those records track proper motion over about 25 yr,
+   so the input was a J1991.25 (Hipparcos-epoch) catalogue position (HIP23932 -35", HIP71253 +14",
+   HIP23512 -12"). This is a separate episode and needs its own line. It also limits the "sign lost also in
+   Price's table" point to the -00 deg stars.
+6. "Telescope or record?" for GBT: the argument that "GBT _OFF positions undo to exactly 2.000 deg" is not
+   evidence for a record-side error. The OFF differs from the ON by a whole number of degrees, so B (and F)
+   shift both by the same amount, and the recorded ON-OFF separation is 2.000 deg whether the antenna or only the
+   record was wrong. Replace it with the stronger argument: B outputs decode to invalid sexagesimal (minutes and
+   seconds of 60 or more, e.g. 7 deg 84' 89"), which can only come from wrongly packing the TRUE position. The
+   Parkes UWL header shows this directly (src_dej -476483). The Parkes A _R argument (0.5 versus 1.5 deg) is
+   non-trivial and can stay, but the phrase "much the likeliest place" is stronger than it supports. For APF,
+   cite the FITS header evidence (B5 above) instead of the slit-width argument.
+7. "B appears in GBT gpuspec and rawspec products (HDF5 and filterbank)": at GBT, B is seen only in HDF5 (2,588
+   of 2,588). Filterbank B is Parkes UWL only. Raw (baseband) GBT files from 2016 are correct, but no raw and
+   reduced pair from the same scan exists, so this does not settle where the GBT error arises.
+8. "Undecoded packed value ... raw ddmmss digits (about -3,202,000)": the values are DDMM of the mechanism-A
+   output, times 1000 or times 1, plus the seconds as a fraction (e.g. HIP83522 -2920.0074 = A-value -29:20:26.5;
+   HIP38910 -3202000.016 = A(-33:57:03) = -32:02:57). This group is therefore Parkes mechanism A again. Say so;
+   this also places it under the 2017 Parkes A episode.
+9. Minor: the HIP33955 correct C-band scan is 2017-11-03 (MJD 58060), not 2017-10. Phrases such as "recovers
+   the star's position to the arcsecond" should read "to a few arcsec" (26 of 28 sampled are within 4"; the
+   rest are explained by the catalogue epoch). The caveat "This audit has not yet been checked by an
+   independent agent" should be updated.
+
+------------------------------------------------------------------------------------------------------------
+C. ALTERNATIVE EXPLANATIONS TESTED
+------------------------------------------------------------------------------------------------------------
+- API field differs from header: yes for APF (header correct, API wrong); no for GBT and Parkes.
+- Frame or epoch confusion: no. The formulas fit to sub-arcsec to a few arcsec, while precession over 16 yr
+  would give arcminutes in a pattern that depends on RA. The checker's code reproduces the result from raw API
+  decimals with no sexagesimal parsing on the audit's side.
+- Audit parsing bug: no. The checker's independent code reproduces every case.
+- ON/OFF mis-grouping: no case found. GBT OFFs sit 2.000 deg and Parkes _R 0.5 deg from the true star (checked
+  HIP33955, HIP54155, HIP116491, HIP33499).
+- Name mis-resolution: no case found in the sample.

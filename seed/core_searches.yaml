@@ -1,0 +1,1074 @@
+# SETI Commons problems, "core searches" (drafted 2026-12-07): searches and shared tools that a review found
+# missing from the seed although they use the largest public technosignature datasets.
+#
+# Scope:
+#   1. The Breakthrough Listen (BL) GBT/Parkes open archive, until now used only for object-specific
+#      problems: a high-drift narrowband search in the mid-resolution 0002 product, per-pointing bycatch
+#      EIRP limits for every public pointing, a negative/unphysical-dispersion pulse search in the 0001
+#      product, and a shared frozen injection set (tooling).
+#   2. A live Rubin alert-broker filter.
+#   3. Three Gaia DR4 tables no problem used: vari_short_timescale, vari_unsupervised and
+#      gaia_exoplanet_candidates.
+#   4. Archival coverage of the solar-gravitational-lens (SGL) antipodes of the nearest stars.
+#   5. Two shared tools: a reliable Gaia DR4 star sample cross-matched to radio, X-ray and IR catalogues,
+#      and a SETI-Ellipsoid crossing-time catalogue.
+#
+# Left out on purpose (already seeded): BL hit-table work (radio-turboseti-selection-function,
+# radio-cadence-filter-false-positive-rate, rad-published-event-recurrence-test,
+# rad-satellite-ephemeris-hit-attribution), object-specific BL searches (rad-borisov-archival-narrowband-search,
+# rad-3i-atlas-ephemeris-matched-joint-search, fu-rad-ma2023-soi-archival-epochs), the Galactic-model
+# bycatch reproduction (thy-bycatch-limits-all-radio-surveys), the ZTF top-hat search
+# (cg2-alerce-periodic-top-hat-brightenings), Gaia per-CCD flashes (r2-oir-gaia-dr4-ccd-subminute-flashes),
+# the HARPS/ESPRESSO planet-frame co-add for known planets (r3-oir-planet-frame-laser-coadd) and the
+# ETZ enrichment test across catalogues (r3-meth-earth-transit-zone-anomaly-enrichment). The problems
+# below say how they feed or extend these.
+#
+# Measured on 2026-12-07 (User-Agent "SETICommons-kit"):
+#   - BL API (http://seti.berkeley.edu/opendata/api/): list-targets returned 12,087 names. query-files
+#     records carry ra, decl, mjd, center_freq, telescope, file_type, size, md5sum and url. In a random
+#     sample of 60 target names, 48 had 0002 files; GBT 0002 files averaged 0.26 GB (102 files, 26.6 GB),
+#     GBT 0001 files 1.1 GB (96 files, 104.6 GB), Parkes 0002 files 0.22 GB (518 files); MJDs ran from
+#     57415 to 59884 (January 2016 to October 2022). Example file sizes: GJ699 L band 0000 12.8 GB, 0001
+#     1.3 GB, 0002 0.20 GB (HDF5); LHS1140 C band 0002 1.14 GB and X band 0002 1.57 GB (filterbank).
+#     LHS1140 does have 0002 files, contrary to an earlier internal note.
+#   - Gaia DR4 TAP: vari_short_timescale 8,386,659 rows; vari_unsupervised 101,836,005 rows (models
+#     VADE_BRIGHT and VADE_FAINT, 18-dimensional latent_coordinates); gaia_exoplanet_candidates 9,595 rows
+#     (1,095 with solution_type 'planetary transit'). Bulk sizes from _catalogue_sizes.txt:
+#     vari_short_timescale 242 MB, vari_unsupervised 16 GB, gaia_exoplanet_candidates 138 kB. Reliable
+#     samples: parallax > 10 mas and unreliable_astrometry = 'false': 286,347 rows; parallax > 1 mas,
+#     parallax_over_error > 5 and unreliable_astrometry = 'false': 63,001,070 rows. The DR4 Cross_match
+#     bulk folder holds only dr3_neighbourhood (29 GB); the external best-neighbour tables
+#     (allwise_best_neighbour, tmass_psc_xsc_best_neighbour, panstarrs1_best_neighbour ...) exist only in
+#     the gaiadr3 schema.
+#   - Rubin (https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers): seven
+#     full-stream brokers (ALeRCE, AMPEL, ANTARES, Babamul, Fink, Lasair, Pitt-Google); alert packets are
+#     "world public and have no proprietary period".
+# Every arXiv id cited below was opened on export.arxiv.org on 2026-12-07. Sizes and CPU-hours not
+# marked as measured are estimates for a 2024 laptop (8 cores, 16 GB RAM, 100 Mbit/s, i.e. about
+# 45 GB per hour of download), to be replaced by pilot-shard measurements.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, RFI, calibration, pipeline, catalogue or software origin shown;
+#   2. astrophysical - explained by a known natural source or process within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with a request
+#                      for new observations, and nothing more is claimed.
+
+problems:
+
+- id: core-bl-0002-high-drift-narrowband
+  title: "Search for fast-drifting radio signals from fast-spinning planets in Breakthrough Listen"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Almost every narrowband search of the public Breakthrough Listen (BL) GBT data used the
+    high-frequency-resolution 0000 product (2.79 Hz x 18.25 s) with drift rates up to about
+    +/-4 Hz/s. A transmitter on a rapidly rotating or close-in planet drifts much faster:
+    [[sheikh2019choosing]] ([arXiv:1910.01148](https://arxiv.org/abs/1910.01148)) recommends
+    searching to 200 nHz, i.e. 200e-9 x nu, which is 300-380 Hz/s at L band (1.1-1.9 GHz),
+    about 540 Hz/s at the top of S band and about 2,300 Hz/s at 11.6 GHz. In the 0000 product
+    such a signal crosses hundreds of channels within one integration and is smeared below
+    threshold. The mid-resolution 0002 product (2.86 kHz x 1.07 s,
+    [[lebofsky2019breakthrough]], [arXiv:1906.07391](https://arxiv.org/abs/1906.07391)) does not
+    smear until about 2,860 Hz / 1.07 s = 2,670 Hz/s, and it is 50-60 times smaller per scan.
+    Search the 0002 files of the BL GBT nearby-star cadences for narrowband signals with
+    |drift| between 4 Hz/s and 200 nHz x nu, with an ON-OFF cadence filter, and publish
+    injection-calibrated limits.
+
+    **Prior searches.** [[enriquez2017breakthrough]] and [[price2020breakthrough]]
+    ([arXiv:1906.07750](https://arxiv.org/abs/1906.07750)) searched 1,327 stars at 1.1-3.45 GHz
+    to +/-4 Hz/s; [[painter2025novel]] ([arXiv:2412.05786](https://arxiv.org/abs/2412.05786))
+    searched 6,630 cadences of 2,623 stars at L, S, C and X bands, also to about +/-4 Hz/s;
+    [[choza2024breakthrough]] ([arXiv:2312.03943](https://arxiv.org/abs/2312.03943)) searched 97
+    galaxies to +/-4 Hz/s; [[margot2023search]] ([arXiv:2308.02712](https://arxiv.org/abs/2308.02712))
+    reached about +/-9 Hz/s on separate GBT data. Machine-learning and anomaly searches of the same
+    archive ([[ma2023deep]], [arXiv:2301.12670](https://arxiv.org/abs/2301.12670); Pardo et al.,
+    [arXiv:2505.03927](https://arxiv.org/abs/2505.03927); Jacobson-Bell et al.,
+    [arXiv:2411.16556](https://arxiv.org/abs/2411.16556)) work on 0000-derived spectrograms and do not
+    target high drift. COSMIC searched to +/-50 Hz/s but its data are not public. The seed problem
+    radio-drift-rate-coverage measures the gap and radio-public-data-reanalysis-targets ranks
+    reanalyses; neither runs this search. We found no published search of the BL 0002 product
+    above +/-10 Hz/s (arXiv search, 2026-12-07).
+
+    **Data.** BL open archive (dataset id `breakthrough-listen-open-data`), API
+    `http://seti.berkeley.edu/opendata/api/query-files?target=<name>`; file names end in
+    `.gpuspec.0002.h5` or `.gpuspec.0002.fil`. HTTPS on seti.berkeley.edu failed with an expired
+    certificate on 2026-12-06/07; use plain HTTP for the API and check every download against the
+    `md5sum` the API returns. Files are served from `bldata.berkeley.edu` (HTTPS) and
+    `blpd*.ssl.berkeley.edu`. Sample: the GBT cadences of the 1,327 stars of [[price2020breakthrough]]
+    at L and S bands (target list in that paper; OFF scans are separate target names). Measured 0002
+    sizes: 0.20-0.26 GB per L/S-band scan (HDF5); 1.1-1.9 GB per C/X-band scan (filterbank).
+
+    **Volume and compute.** Shard = one cadence (6 scans, one band). Test shard: GJ699 at L band,
+    MJD 57457 (three ON scans `..._GJ699_0003/0005/0007` and three OFF scans `..._GJ699_OFF_...`,
+    about 1.3 GB in total). Core sample: 1,327 stars x 2 bands x about 1.4 GB = about 3.7 TB
+    (estimate from the measured per-scan sizes), about 80 hours of download at 100 Mbit/s;
+    process each file as it arrives and delete it. De-Doppler cost: at L band one 0002 scan is about
+    280,000 channels x 280 spectra; the drift step is 2,860 Hz / 300 s = 9.5 Hz/s, so +/-380 Hz/s is
+    about 80 drift trials and fits in one tree pass. Budget 2-5 CPU-minutes per scan with turboSETI or
+    an equivalent tree de-Doppler, i.e. about 500-1,300 CPU-h for 16,000 scans, plus about 100 CPU-h
+    for injections. The C and X bands of the [[painter2025novel]] sample (where the 200 nHz limit
+    reaches 1,600-2,300 Hz/s) are a phase-2 extension of about 20 TB.
+
+    **Test (pre-register before running).**
+    1. Fix the target list, bands, file list (url + md5), drift range (|drift| from 4 Hz/s to
+       200 nHz x nu, both signs), S/N threshold (10 over the combined ON scans) and the cadence rule
+       (present in all three ONs, absent in all three OFFs at the extrapolated frequency, using the
+       same drift).
+    2. Run the search on each scan with the drift grid fixed above; record every hit with
+       frequency, drift, S/N and scan.
+    3. Injection-recovery: inject drifting tones with setigen ([[brzycki2022setigen]],
+       [arXiv:2203.09668](https://arxiv.org/abs/2203.09668)) into the real 0002 cadences at drift
+       rates 4-2,600 Hz/s and S/N 5-50, and report completeness against drift and S/N. Use the
+       shared injection set (core-tool-bl-frozen-injection-set) when it exists.
+    4. Sensitivity: report the minimum detectable flux density of a 1 Hz-wide signal for each
+       band from the measured noise per channel, and the EIRP threshold at each star's Gaia DR4
+       distance. For an unresolved, non-drifting signal the 0002 threshold is about
+       sqrt(2,860 / 2.79) = 32 times the 0000 threshold; at drift rates where the 0000 product smears
+       across many channels the penalty is smaller. Report both the threshold and the factor.
+    5. Limit: with N stars searched, completeness C and zero surviving events, the 95% limit on
+       the fraction of stars hosting such a transmitter is 3/(N C).
+
+    **False positives.** Low-Earth-orbit and GNSS satellites produce exactly this range of drift
+    rates (radial accelerations of tens of m/s^2 give hundreds of Hz/s at L band), so the RFI load
+    at high drift is far larger than below 4 Hz/s; run every survivor through the satellite
+    ephemeris attribution of rad-satellite-ephemeris-hit-attribution. Others: intermodulation
+    products that pass ON-OFF filters (the blc1 case); scan-boundary artefacts where a signal
+    turns on or off at file edges; the coarse-channel DC spike and polyphase-filterbank scalloping
+    at coarse-channel edges; broadband impulsive RFI that the tree de-Doppler turns into
+    high-drift lines.
+
+    **Evidence ladder.** Artefact: the signal appears in an OFF at lower S/N, sits on a
+    coarse-channel edge, matches a known RFI band or a satellite pass, or appears in unrelated
+    cadences on the same day. Astrophysical: a known maser or spectral line at the observed
+    frequency in the target direction (rare at these drift rates). Unexplained after checks:
+    survives all of the above and the satellite check; reported with dynamic spectra and a request
+    for re-observation at the same frequency and drift.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    The drift-rate gap is documented (radio-drift-rate-coverage) and the 0002 product makes it
+    cheap to close: a few TB instead of the hundreds of TB that a 0000 search at these drift rates
+    would read. A null result gives the first public-data limit on narrowband transmitters with
+    drift between 4 Hz/s and 200 nHz x nu at about 1,300 nearby stars, at a flux threshold roughly
+    30 times higher than the low-drift searches, which is the price of the coarser channels.
+  acceptance_criteria:
+    - "A timestamped pre-registration lists the targets, bands, files (url and md5), drift grid, S/N threshold and cadence rule before any real file is searched."
+    - "The GJ699 L-band test shard is processed end to end and its hit table is published together with the run time per scan."
+    - "Injection-recovery completeness is reported as a function of drift rate (at least 4, 50, 200, 500 and 2,000 Hz/s) and S/N for at least one L-band and one S-band cadence."
+    - "The per-band flux-density and EIRP thresholds are reported, together with the factor relative to the 0000-product searches."
+    - "Every cadence-filter survivor is listed with its dynamic-spectrum plots, the satellite-attribution result and an evidence-ladder class."
+    - "A population limit 3/(N C) is stated with N and C taken from the run, not from estimates."
+  deliverables:
+    - "Notebook or script from a BL API query to a hit table for one cadence, with the drift grid as a parameter"
+    - "Hit and event tables for all processed cadences (Parquet), with file md5 for every row"
+    - "Injection-recovery table and plot (completeness vs drift and S/N)"
+    - "Per-star EIRP limit table and the population limit"
+  references: [sheikh2019choosing, lebofsky2019breakthrough, enriquez2017breakthrough, price2020breakthrough, painter2025novel, choza2024breakthrough, margot2023search, ma2023deep, brzycki2022setigen, enriquez2019turboseti]
+  data_resources:
+    - name: "Breakthrough Listen open data API (plain HTTP; check md5)"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "BL data formats and products (Lebofsky et al. 2019, arXiv:1906.07391)"
+      url: "https://arxiv.org/abs/1906.07391"
+    - name: "Maximum drift rate guideline (Sheikh et al. 2019, arXiv:1910.01148)"
+      url: "https://arxiv.org/abs/1910.01148"
+    - name: "setigen (signal injection)"
+      url: "https://github.com/bbrzycki/setigen"
+  tags: [core-search, breakthrough-listen-open-data, gaia-dr4, narrowband, drift-rate, gbt, injection-recovery, open-data, tier-timedomain, speed-medium]
+
+- id: core-bl-per-pointing-bycatch-eirp-limits
+  title: "Count every star Breakthrough Listen has already heard by accident in its beams"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A radio pointing at one star also covers every other star inside the primary beam. Build a
+    machine-readable table that lists, for every public BL GBT and Parkes pointing, each reliable
+    Gaia DR4 star inside the beam, its distance, its offset from the beam centre, the beam
+    attenuation at that offset, and the resulting EIRP threshold for a narrowband signal, flagged by
+    whether a published or SETI Commons search has actually been run on those files.
+
+    **Prior work.** Wlodarczyk-Sroka, Garrett & Siemion
+    ([arXiv:2006.09756](https://arxiv.org/abs/2006.09756)) and Mason et al.
+    ([arXiv:2511.20231](https://arxiv.org/abs/2511.20231), modelling 6,182,364 stellar objects in
+    1,229 pointings of the Enriquez/Price survey with the Besancon Galactic model) turned bycatch
+    into population limits for published survey samples. The seed problem
+    thy-bycatch-limits-all-radio-surveys reproduces and extends that method across published surveys
+    using a Galactic model. Nobody has published a per-star, per-file table for the whole public
+    archive, which includes thousands of Parkes Galactic-plane pointings and GBT targets outside the
+    published samples, and no table uses Gaia DR4 (released 2 December 2026).
+
+    **Data.** BL API (dataset `breakthrough-listen-open-data`): `list-targets` (12,087 names,
+    measured) and `query-files?target=<name>`, whose records carry `ra`, `decl`, `mjd`,
+    `center_freq`, `telescope`, `file_type`, `size`, `md5sum` and `url` (measured). Gaia DR4 TAP
+    (`gaia-dr4`, gaiadr4.gaia_source) cone searches around each unique pointing centre with
+    `unreliable_astrometry = 'false'` and `parallax_over_error > 5`. Beam widths: GBT FWHM about
+    12.6 arcmin x (1 GHz / nu) (about 8.4 arcmin at 1.5 GHz); Parkes per-receiver values from the
+    observatory documentation. System equivalent flux densities per receiver from
+    [[enriquez2017breakthrough]], [[price2020breakthrough]] and the Parkes papers; state the value
+    used per band.
+
+    **Volume and compute.** Shard = 500 target names: 500 API calls (JSON, a few MB) plus one
+    Gaia cone query per unique pointing centre. Test shard: the 60 target names drawn with
+    `random.seed(20261207); random.sample(names, 60)` from the list-targets output with the empty
+    name removed. Total: 12,087 API calls (under 1 GB of JSON, a few hours at a polite 1 request
+    per second) and roughly 10^4 Gaia cone queries of radius up to 10 arcmin (a few GB). CPU under
+    5 CPU-h. No data files are downloaded.
+
+    **Method (pre-register).**
+    1. Harvest file metadata for all targets; group files into pointings (telescope, receiver,
+       position rounded to 1 arcsec, MJD within one session); drop calibrator and pulsar-diagnostic
+       targets (names starting `CAL`, `DIAG_`, `PSR_`) into a separate table.
+    2. For each pointing, query Gaia DR4 within 1.5 x the half-power radius; keep stars with
+       `unreliable_astrometry = 'false'` and `parallax_over_error > 5`; distance 1/parallax with
+       the parallax zero-point correction stated.
+    3. EIRP threshold per star: EIRP_min = 4 pi d^2 S_min Delta nu / B(theta), with S_min from the
+       band's SEFD, the integration time actually present in the files, the product resolution
+       and the S/N threshold of the search that covered the files; B(theta) is the Gaussian
+       beam response at the star's offset.
+    4. Search status per file: `published` (in the [[price2020breakthrough]],
+       [[enriquez2017breakthrough]], [[painter2025novel]] or other stated samples, with that
+       paper's drift range), `openseti` (searched by a SETI Commons problem, with the run id), or
+       `unsearched` (threshold only; not a limit). Only the first two give limits.
+    5. Population: for `published` and `openseti` rows, the 95% limit on the fraction of stars
+       above EIRP_min is 3/N_eff with N_eff the number of distinct stars weighted by completeness.
+
+    **False positives and pitfalls.** Duplicate targets (`_R`, `_S`, `_OFF` suffixes and repeated
+    sessions) must not double-count stars; OFF scans of one target are often ON scans of another;
+    API coordinates may be the commanded position, not the tracked one (check a few against the
+    file headers); Gaia crowding near the Galactic plane leaves faint companions with poor
+    parallaxes, which the reliability cut removes; beam sidelobes are not covered.
+
+    **Evidence ladder.** This problem produces limits, not candidates. If a published hit lies at
+    a bycatch star, classify it as artefact (cadence or RFI evidence in the original paper),
+    astrophysical, or unexplained after checks, and send the last class to
+    rad-published-event-recurrence-test.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at
+    parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP
+    counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    The table turns the BL archive into a star-level coverage map that every radio problem can
+    reuse: which stars were in a beam, when, at which frequencies and with what threshold. It is
+    also the pointing table that core-sgl-antipode-archival-coverage and the high-drift search
+    need, and it gives thy-bycatch-limits-all-radio-surveys an empirical Gaia DR4 count to compare
+    with its Galactic-model counts.
+  acceptance_criteria:
+    - "The harvested metadata covers all 12,087 target names (or lists every name that failed, with the HTTP status)."
+    - "Pointing grouping rules, beam model, SEFD values and S/N thresholds are fixed in a pre-registration before the Gaia queries are run."
+    - "The per-star table has one row per (pointing, star) with source_id, distance, offset, beam factor, EIRP_min and search status, and the counts per status are reported."
+    - "On the test shard, two agents running the published code obtain identical row counts."
+    - "Population limits are given only for rows with status published or openseti, and each states the drift range and band of the search it rests on."
+  deliverables:
+    - "Harvest script for the BL API with retries and md5 bookkeeping"
+    - "Pointing table (Parquet): telescope, receiver, centre, MJD span, files, total integration"
+    - "Per-star bycatch table (Parquet) and a summary of stars per distance bin and per band"
+    - "Population-limit notebook"
+  references: [enriquez2017breakthrough, price2020breakthrough, painter2025novel, wright2018much]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Mason et al., Simulating the Stellar Bycatch (arXiv:2511.20231)"
+      url: "https://arxiv.org/abs/2511.20231"
+  tags: [core-search, breakthrough-listen-open-data, gaia-dr4, bycatch, eirp-limits, prevalence, gbt, parkes, open-data, tier-catalog, speed-fast]
+
+- id: core-bl-0001-negative-dm-pulses
+  title: "Search for radio pulses that sweep the wrong way in Breakthrough Listen data"
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    Plasma always delays low frequencies (dispersion measure, DM > 0), and for a star within
+    100 pc the line-of-sight DM is only a few pc cm^-3. A broadband pulse that sweeps the other way
+    (DM < 0), or whose sweep is far larger than the star's line of sight allows while the pulse
+    still shows the star's position, has no plasma explanation. Search the BL GBT 0001 product
+    (366 kHz x 349 microsecond resolution) of nearby-star cadences at L and S bands for such pulses.
+
+    **Prior searches.** [[gajjar2022searching]] ([arXiv:2205.02964](https://arxiv.org/abs/2205.02964))
+    searched 1,883 stars at 4-8 GHz with the GBT for broadband pulses with negative and other
+    non-plasma dispersion, using a convolutional classifier on GPUs, and found nothing (fewer than
+    about 1 in 1,000 stars with power densities above about 1e5 W/Hz repeating within 500 s).
+    No equivalent search of the L-band and S-band BL data (where dispersive sweeps are 10-40 times
+    longer for the same DM and are easier to separate from RFI) or of Parkes data was found (arXiv
+    search for negative dispersion together with SETI, 2026-12-07). The seed problem
+    radio-non-narrowband-morphology-map asks for exactly such an uncovered morphology;
+    rad-frb-dispersion-law-artificial-sweep-test tests the sweep law of CHIME FRBs, not stars.
+
+    **Data.** BL open archive (`breakthrough-listen-open-data`), files ending
+    `.gpuspec.8.0001.h5` or `.gpuspec.8.0001.fil`; measured sizes 0.7-1.3 GB per L/S-band scan
+    (HDF5) and 3.4-11 GB per C/X-band scan (filterbank). Use plain HTTP for the API and check md5.
+    Sample: the ON scans of the [[price2020breakthrough]] stars at L and S bands. Line-of-sight DM
+    upper bounds from NE2001 or YMW16 at each star's Gaia DR4 distance.
+
+    **Volume and compute.** Shard = one ON scan. Test shard: GJ699 L band, scan
+    `spliced_blc02030405_2bit_guppi_57457_48006_GJ699_0003.gpuspec.8.0001.h5` (1.29 GB, measured).
+    Core sample: 1,327 stars x 2 bands x 3 ON scans x about 1.1 GB = about 8.8 TB (estimate), about
+    200 hours of download. Dedispersion over DM from -1,000 to +1,000 pc cm^-3 with about 2,000
+    trials: about 0.3-1 CPU-h per scan with an FDMT or tree code on CPU (estimate), i.e. about
+    2,500-8,000 CPU-h on CPU for 8,000 scans; a CUDA GPU with heimdall cuts this by 10-50 times.
+    Start with the 100 nearest stars at L band (about 330 GB, about 300 CPU-h), then scale.
+
+    **Test (pre-register).**
+    1. Fix the star list, bands, scans, DM grid (negative and positive), pulse-width grid
+       (0.35-100 ms), S/N threshold and the "unphysical" rule: DM < -1 pc cm^-3, or
+       DM > DM_max(star) + 3 sigma, where DM_max is the model line-of-sight value to 2 x the star's
+       distance.
+    2. Dedisperse with an open code (`your`, PRESTO or heimdall run as separate processes; they
+       are GPL-licensed) and cluster candidates in (time, DM, width).
+    3. Cadence and multi-beam logic: a candidate must be absent in the adjacent OFF scans at the
+       same DM; candidates appearing in many targets on one day are RFI.
+    4. Injections: inject dispersed pulses with negative and positive DM into real 0001 scans
+       (from core-tool-bl-frozen-injection-set when available) and report recovery against DM,
+       width and fluence.
+    5. Positive control: the pulsar diagnostic scans in the archive (target names starting
+       `DIAG_PSR_` or `PSR_`) must be recovered at their catalogue DM (ATNF Pulsar Catalogue).
+    6. Limit: 3/(N C) on the fraction of stars emitting such pulses above the fluence threshold
+       within the observed time, and a rate limit per star-hour.
+
+    **False positives.** Impulsive RFI swept by the polyphase filterbank or by receiver ringing;
+    aircraft radar and DME pulses at L band; digitiser glitches at coarse-channel boundaries; RFI
+    "chirps" from frequency-hopping systems that mimic negative DM; Galactic pulsars or FRBs in
+    the beam (positive DM, natural); solar bursts in sidelobes.
+
+    **Evidence ladder.** Artefact: present in OFF scans, in other targets on the same day, or
+    tied to a known RFI emitter or band edge. Astrophysical: positive DM matching a pulsar, RRAT
+    or FRB in the beam (check ATNF and CHIME/FRB), or a solar burst. Unexplained after checks: a
+    negative or unphysical-DM pulse that survives everything; reported with the dynamic spectrum
+    and a request for re-observation.
+  background: |
+    Negative dispersion is one of the few radio signatures that no natural plasma produces, so a
+    clean null at L and S bands is directly interpretable. The 0001 product is about ten times
+    smaller than 0000 at L band and has never been searched this way at the low frequencies, where
+    sweeps are long. The cost is dominated by download volume, so the problem is staged.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes stars, bands, scans, DM and width grids, the S/N threshold and the unphysical-DM rule."
+    - "The test shard is processed and its candidate list published with run time."
+    - "At least three pulsar diagnostic scans are recovered at their catalogue DM within the DM grid spacing."
+    - "Injection recovery for negative and positive DM is reported as a function of fluence and width."
+    - "Every candidate surviving the cadence rule is listed with plots and an evidence-ladder class."
+    - "Per-star fluence limits and a population limit are published for every scan processed."
+  deliverables:
+    - "Pipeline script from a BL 0001 file to clustered candidates over the signed DM grid"
+    - "Candidate table and diagnostic plots"
+    - "Injection-recovery table; pulsar positive-control table"
+    - "Per-star fluence-limit table"
+  references: [gajjar2022searching, lebofsky2019breakthrough, price2020breakthrough]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "Gajjar et al. 2022, broadband pulsed beacons from 1,883 stars (arXiv:2205.02964)"
+      url: "https://arxiv.org/abs/2205.02964"
+    - name: "ATNF Pulsar Catalogue (positive controls)"
+      url: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
+  tags: [core-search, breakthrough-listen-open-data, gaia-dr4, atnf-pulsar-catalogue, broadband-pulses, dispersion, negative-dm, gbt, open-data, tier-raw, speed-slow]
+
+- id: core-tool-bl-frozen-injection-set
+  title: "Build the injection set every radio search is scored on"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Radio problems in the seed each plan their own injections, so their completeness numbers
+    cannot be compared, and published machine-learning searches of the same archive were scored on
+    different, unpublished injection sets. Build one shared, frozen injection set on public BL GBT
+    cadences: a fixed list of real background files (url + md5), a deterministic injection recipe,
+    a development subset with released truth, a sealed evaluation subset whose truth is committed
+    by hash and revealed only after a scoring deadline, and one scoring script.
+
+    **Prior work.** setigen ([[brzycki2022setigen]],
+    [arXiv:2203.09668](https://arxiv.org/abs/2203.09668)) injects synthetic signals into real
+    spectrograms. Methods that would be scored: turboSETI ([[enriquez2019turboseti]]), the
+    statistical filter of [[painter2025novel]] ([arXiv:2412.05786](https://arxiv.org/abs/2412.05786)),
+    the autoencoder of [[ma2023deep]] ([arXiv:2301.12670](https://arxiv.org/abs/2301.12670)),
+    anomaly ranking (Pardo et al., [arXiv:2505.03927](https://arxiv.org/abs/2505.03927)) and
+    HDBSCAN clustering (Jacobson-Bell et al., [arXiv:2411.16556](https://arxiv.org/abs/2411.16556)).
+    [[margot2023search]] ([arXiv:2308.02712](https://arxiv.org/abs/2308.02712)) reports that an
+    incoherent-sum pipeline recovers only a small fraction of injected signals, which shows why a
+    common yardstick matters. Brzycki et al. ([arXiv:2307.08793](https://arxiv.org/abs/2307.08793))
+    give a scintillation model that the set should include. No shared, sealed injection set on
+    public BL data exists.
+
+    **Design (to be fixed in version 1.0).**
+    - Backgrounds: 100 GBT cadences in the 0002 product (25 per band L, S, C, X), 20 cadences in the
+      0000 product (L and S), 20 cadences in the 0001 product (L and S), chosen by a published random
+      seed from cadences with all six scans present; listed by url and md5.
+    - Signal families: non-drifting and drifting tones (drift 0 to +/-2,600 Hz/s), pulsed tones,
+      scintillated tones, broadband pulses with positive and negative DM, and null cadences with no
+      injection (at least 20%).
+    - Truth: development subset (30%) released with parameters; evaluation subset (70%) whose
+      parameters are generated from a secret seed held by a human maintainer outside the repository;
+      only the SHA-256 commitment of the truth file is published.
+    - Delivery: consumers regenerate injected files locally from the recipe (background url +
+      parameter file + setigen version), so nothing large is re-hosted.
+    - Scoring: one script giving completeness against S/N, drift and family, false-alarm rate per
+      cadence, and a ranked leaderboard per family; the hidden truth is revealed after each scoring
+      round, and a new evaluation subset is cut for the next.
+
+    **Volume and compute.** Shard = one background cadence. Test shard: GJ699 L band at MJD 57457,
+    0002 product (about 1.3 GB). Total backgrounds: 0002 about 300 GB, 0000 about 1.8 TB (6 x 13-17 GB
+    per L/S cadence, measured file sizes), 0001 about 150 GB: about 2.3 TB, about 50 hours of
+    download. Injection itself is cheap (minutes per file); a turboSETI baseline score on the 0000
+    and 0002 subsets is about 200-400 CPU-h.
+
+    **False positives and pitfalls.** Real signals already in the backgrounds (RFI, and any
+    unvetted hit) count as false alarms unless a background-only pass is run first: score against
+    a pre-computed background hit list. Injection at coarse-channel edges or in flagged bands must
+    be either excluded or reported separately. Leakage of the hidden truth (through file sizes,
+    timestamps or metadata) must be tested.
+
+    **Evidence ladder.** This is a tool: it produces no candidates. Any non-injected signal found
+    while building it is classified artefact, astrophysical or unexplained after checks and sent
+    to the relevant search problem.
+  background: |
+    A frozen set makes every radio search's completeness comparable and lets a new method prove
+    itself on the same yardstick as turboSETI. It is consumed by radio-turboseti-selection-function,
+    meth-cnn-detector-cadence-aware-benchmark, radio-cadence-filter-false-positive-rate,
+    pd-blind-injection-drill, rad-borisov-archival-narrowband-search,
+    rad-3i-atlas-ephemeris-matched-joint-search, fu-rad-ma2023-soi-archival-epochs,
+    radio-non-narrowband-morphology-map, core-bl-0002-high-drift-narrowband and
+    core-bl-0001-negative-dm-pulses.
+  acceptance_criteria:
+    - "Version 1.0 publishes the background list (url, md5, product, band), the recipe, the development truth and the SHA-256 commitment of the evaluation truth."
+    - "An independent agent regenerates three injected development files from the recipe and gets bit-identical arrays (or identical checksums of the injected arrays)."
+    - "A background-only hit list is published for every background cadence."
+    - "The scoring script reproduces a turboSETI baseline score on the development subset to within 1% when run by a second agent."
+    - "After the first scoring round the evaluation truth is revealed and its hash matches the commitment."
+  deliverables:
+    - "Background manifest (CSV) and parameter files (JSON) for each injection"
+    - "Regeneration script pinned to a setigen version"
+    - "Scoring script and baseline leaderboard (turboSETI on 0000 and 0002)"
+    - "README stating what each consumer problem should report"
+  references: [brzycki2022setigen, enriquez2019turboseti, painter2025novel, ma2023deep, margot2023search, lebofsky2019breakthrough]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "setigen"
+      url: "https://github.com/bbrzycki/setigen"
+    - name: "Brzycki et al. 2023, scintillation in narrowband SETI (arXiv:2307.08793)"
+      url: "https://arxiv.org/abs/2307.08793"
+  tags: [core-search, tooling-shared, breakthrough-listen-open-data, injection-recovery, benchmark, reproducibility, gbt, open-data, tier-raw, speed-medium]
+
+- id: core-rubin-live-broker-filter
+  title: "Catch beacons live: build a Rubin alert filter for flashes and timed signals"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Rubin (LSST) alerts are the only world-public Rubin product at survey scale before DR1
+    (expected 2028), and a candidate is only useful while it can still be observed again. Write,
+    deploy and run for at least 90 nights a public broker filter that flags, in near real time:
+    (a) any alert on a star inside its pre-computed SETI-Ellipsoid crossing window;
+    (b) objects whose alert history fits a strictly periodic, flat-topped brightening (period
+        stable to better than 1e-5, duty cycle under 20%) better than any natural template;
+    (c) point sources that vary in one Rubin filter while forced photometry in the other filters at
+        nearly the same time is consistent with zero, the signature of a narrow emission line or
+        laser inside one bandpass.
+    Each flag goes to a follow-up queue with a pre-written observing request.
+
+    **Prior work.** Gallay, Davenport & Croft ([[gallay2025technosignature]],
+    [arXiv:2506.14744](https://arxiv.org/abs/2506.14744)) showed that alert brokers can run
+    Earth-transit-zone and SETI-Ellipsoid searches on ZTF and called for Rubin-era filters.
+    Davenport et al. searched the SN 1987A Ellipsoid with Gaia
+    ([arXiv:2206.04092](https://arxiv.org/abs/2206.04092)) and proposed real-time strategies with
+    SN 2023ixf ([arXiv:2306.03118](https://arxiv.org/abs/2306.03118)); Nilipour et al. extended the
+    Ellipsoid to Gaia DR3 ([arXiv:2308.00066](https://arxiv.org/abs/2308.00066)) and Cabrales et al.
+    to TESS ([arXiv:2402.11037](https://arxiv.org/abs/2402.11037)). The seed problem
+    oseti-rubin-technosignature-selection-function computes what Rubin can detect but deploys
+    nothing; cg2-alerce-periodic-top-hat-brightenings searches the ZTF archive after the fact. No
+    live Rubin technosignature filter has been published (arXiv search for Rubin together with
+    technosignature, 2026-12-07).
+
+    **Data and access.** Rubin lists seven full-stream brokers (ALeRCE, AMPEL, ANTARES, Babamul,
+    Fink, Lasair, Pitt-Google) and states that alert packets are world public with no proprietary
+    period (Rubin alerts-and-brokers page, read 2026-12-07). Rubin images and data previews are
+    restricted to data-rights holders; this filter uses alerts only. Access routes:
+    - Lasair: filters are SQL; running a filter in the web page needs no login, but saving it and
+      making it an active filter that streams matches by Kafka or email needs a Lasair account
+      (Lasair documentation, read 2026-12-07; written for the ZTF instance, so confirm for
+      Lasair-LSST). Needs an account (human creates it).
+    - Fink: the livestream service sends alerts that pass Fink filters to `fink-client`; credentials
+      come from a registration form (fink-client documentation). New filters are added to Fink's
+      code base. Needs an account (human creates it).
+    - ANTARES, AMPEL, Pitt-Google, Babamul, ALeRCE: access terms for Rubin not checked; confirm
+      before choosing.
+    Fallback with no account: poll a broker's public REST API (ALeRCE and Fink expose one for ZTF;
+    their Rubin endpoints are unverified) every hour for objects near the pre-computed star list,
+    accepting hours instead of minutes of latency; the Rubin Prompt Products Database (released
+    30 November 2026) is public in content but queryable only on the Rubin Science Platform, which
+    needs Rubin data rights, so it is not a no-account route.
+    Star lists: Ellipsoid windows from core-tool-seti-ellipsoid-crossing-catalogue; star positions
+    and proper motions from core-tool-gaia-dr4-reliable-star-crossmatch (`gaia-dr4`).
+
+    **Volume and compute.** Shard = one night of filtered alerts. Test shard: replay one night of
+    public ZTF alerts through the same logic using the ALeRCE API (`alerce-ztf`) before going
+    live. The broker does the stream work; locally, the Ellipsoid star list (10^5-10^6 stars,
+    under 1 GB) and the period fits on filtered objects (under 1 CPU-h per night). Total for 90
+    nights: under 20 GB and under 50 CPU-h.
+
+    **Test (pre-register before going live).**
+    1. Fix the broker, filter code (commit hash), star list version, crossing-window width
+       (+/- 1 sigma of the crossing time and at least +/- 30 days), the period-fit rule (top-hat
+       model preferred over sinusoid, eclipsing-binary and RR Lyrae templates by Delta BIC > 30),
+       the single-band rule (at least 3 detections in one filter, at least 3 forced-photometry
+       points in each of two other filters within 3 days with |flux| < 3 sigma), and the latency
+       target.
+    2. Calibrate on ZTF replay and on synthetic alerts injected in the local pipeline (top-hat
+       light curves; single-band flashes; Ellipsoid-window brightenings).
+    3. Report every night: number of alerts seen, passed, flagged, and the latency from exposure to
+       flag.
+    4. Follow-up path: each flag creates a record with coordinates, light curve and the requested
+       observation (same-band and other-band photometry within 48 h; a spectrum for a single-band
+       outlier). A human maintainer reviews within 24 h and decides whether to request observations
+       or report the object (for example to the Transient Name Server as an unclassified
+       transient). Agents never post publicly or contact facilities themselves.
+    5. Limit: for (a), the fraction of crossing-window stars brightening above the alert threshold
+       is below 3/N_windows observed; for (b) and (c), the rate per star-night monitored.
+
+    **False positives.** Satellite streaks and glints (single-epoch, often single-band: a major
+    source for rule c); difference-image artefacts near bright or saturated stars (Rubin saturates
+    around 16-17 mag in a visit, estimate); moving objects (check the Solar System object
+    association in the alert); flares (fast rise, slow decay, multi-band); eclipsing binaries and
+    pulsators for rule (b); cataclysmic variables and Be stars with strong H-alpha in r band for
+    rule (c); dipole subtraction residuals from proper motion of nearby stars.
+
+    **Evidence ladder.** Artefact: shape, streak, bright-star or subtraction flags, or a satellite
+    match. Astrophysical: a known variable class, a flare, a Solar System object, or emission-line
+    star. Unexplained after checks: survives all checks and the follow-up request goes out; nothing
+    more is claimed.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    Every archival time-domain search in the seed finds candidates months or years late. A live
+    filter is the only way to get a candidate while it is still observable, and Rubin is the
+    deepest public alert stream there will be for a decade. The Ellipsoid list costs little to
+    match against the stream once precomputed, and the other two rules target morphologies that
+    natural variables rarely make.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes broker, filter commit, star-list version, window widths, the period-fit and single-band rules and the latency target before going live."
+    - "The ZTF replay of at least one night is published with counts per rule and recovery of injected synthetic alerts."
+    - "The filter runs for at least 90 nights with a nightly log of alerts seen, passed and flagged, and measured latency."
+    - "Every flag has a follow-up record and an evidence-ladder class within 7 days."
+    - "Limits for each rule are reported with the number of star-windows or star-nights actually monitored."
+  deliverables:
+    - "Filter code (broker-side SQL or module, plus local post-processing) under version control"
+    - "ZTF replay notebook with injection results"
+    - "Nightly log and flag table"
+    - "Follow-up request template and the final limit table"
+  references: [gallay2025technosignature]
+  data_resources:
+    - name: "Rubin alerts and brokers"
+      url: "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers"
+    - name: "Lasair filter documentation"
+      url: "https://lasair.readthedocs.io/en/main/core_functions/make_filter.html"
+    - name: "fink-client (livestream)"
+      url: "https://github.com/astrolabsoftware/fink-client"
+    - name: "Gallay, Davenport & Croft 2025, technosignature searches with alert brokers (arXiv:2506.14744)"
+      url: "https://arxiv.org/abs/2506.14744"
+  tags: [core-search, rubin, lsst, alert-brokers, seti-ellipsoid, periodic-pulses, single-band-outliers, gaia-dr4, alerce-ztf, real-time, needs-account, tier-catalog, speed-fast]
+
+- id: core-gaia-dr4-short-timescale-beacon-prefilter
+  title: "Search for flashes and pulsing beacons among 8.4 million fast-varying Gaia stars"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Gaia DR4 publishes `gaiadr4.vari_short_timescale` (8,386,659 rows, measured 2026-12-07):
+    sources whose per-CCD G photometry varies on timescales down to tens of seconds. Its columns
+    (from TAP_SCHEMA) are `variogram_char_timescales` (days), `variogram_values`,
+    `variogram_num_points`, `frequency` (1/day), `amplitude_estimate` (95th minus 5th percentile of
+    per-CCD G, mag), `mean_of_fov_abbe_values` and `number_of_fov_transits`. Use these catalogue
+    values to rank sources whose variability looks like short flashes or strictly periodic
+    pulses rather than flares, eclipses or pulsations, then check the top-ranked sources in their
+    per-CCD epoch photometry.
+
+    **Prior work.** The seed problem r2-oir-gaia-dr4-ccd-subminute-flashes searches per-CCD
+    photometry directly, but that product is 23 TB and mostly behind DataLink; it needs a target
+    list. r3-meth-earth-transit-zone-anomaly-enrichment counts short-timescale variables in the
+    Earth Transit Zone but does not look at their shape. Nilipour et al.
+    ([arXiv:2308.00066](https://arxiv.org/abs/2308.00066)) used Gaia DR3 variables for Ellipsoid
+    timing, not short-timescale features. No technosignature use of the short-timescale table
+    was found (arXiv search, 2026-12-07; the table is new in DR4).
+
+    **Data.** Gaia DR4 (`gaia-dr4`): bulk `Variability/` folder (vari_short_timescale 242 MB,
+    measured), joined to gaia_source (position, G, BP-RP, parallax, RUWE, unreliable_astrometry)
+    and to `vari_classifier_result` and `spurious_signal`. Per-CCD photometry
+    (`EPOCH_PHOTOMETRY_CCD`) from the bulk Golden sample (G < 16) or DataLink (about 50 sources per
+    anonymous call; DataLink returned HTTP 503 on 2026-12-06/07).
+
+    **Volume and compute.** Shard = one HEALPix level-3 pixel of the table plus its gaia_source
+    join (a few MB). Test shard: HEALPix-3 pixel 0. Total: 242 MB table plus a 1-2 GB join;
+    ranking under 2 CPU-h; per-CCD photometry for the top 2,000 sources (about 5-10 GB) and their
+    vetting about 10 CPU-h. Total about 12 GB and under 15 CPU-h.
+
+    **Test (pre-register).**
+    1. Score each source on: shortest characteristic timescale; amplitude; per-FoV Abbe value
+       (low values mean smooth variation within a 45-s transit, as a flash would give); and the
+       stability of `frequency` against Gaia scanning-law aliases (the 6-hour spin gives 4 c/d and
+       harmonics; the two fields of view are 106.5 min apart).
+    2. Remove sources classified by `vari_classifier_result` as flaring stars, eclipsing binaries,
+       delta Scuti, RR Lyrae, or with `spurious_signal` entries, and sources within 10 arcsec of a
+       brighter star.
+    3. Rank the rest by a pre-registered score; pull per-CCD photometry for the top 2,000 and a
+       random control set of 2,000 from the same table.
+    4. In each light curve, search for flashes confined to a few consecutive CCDs and for
+       strictly periodic pulse trains; compare the rate with the control set.
+    5. Publish the ranked list as input for r2-oir-gaia-dr4-ccd-subminute-flashes and the
+       vetting result for the top sources.
+
+    **False positives.** Cosmic rays (single CCD); Solar System objects crossing the window
+    (check `sso_observation`); bright neighbours entering the window at some scan angles;
+    truncated windows at transit edges; flares of M dwarfs (fast rise, exponential decay);
+    contact binaries and delta Scuti stars with periods of an hour or less; scan-law aliases.
+
+    **Evidence ladder.** Artefact: one CCD only, scan-angle dependence, a Solar System object, a
+    neighbour, or a `spurious_signal` entry. Astrophysical: a flare profile, an eclipsing or
+    pulsating light curve, or a known variable class in SIMBAD or ZTF. Unexplained after checks:
+    reported with its per-CCD data and a request for high-cadence photometry.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    The short-timescale table compresses 23 TB of per-CCD photometry into a few columns per
+    source. Ranking on those columns is cheap and tells the flash search where to spend its
+    scarce DataLink requests.
+  acceptance_criteria:
+    - "The pre-registration fixes the score, the exclusions and the size of the top and control sets before per-CCD data are requested."
+    - "The row counts after each cut are tabulated, starting from 8,386,659."
+    - "Per-CCD photometry for the top and control sets is analysed with the same code, and the flash and periodic-pulse rates are compared."
+    - "Every top-ranked source that survives vetting is listed with plots and an evidence-ladder class."
+    - "The ranked list is published in a form r2-oir-gaia-dr4-ccd-subminute-flashes can read (source_id, score)."
+  deliverables:
+    - "Ranking notebook from the bulk table to a scored list"
+    - "Per-CCD analysis of the top and control sets"
+    - "Candidate table with ladder classes"
+  references: []
+  data_resources:
+    - name: "Gaia DR4 bulk data"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [core-search, gaia-dr4, flashes, beacons, short-timescale, time-domain, open-data, tier-catalog, speed-fast]
+
+- id: core-gaia-dr4-unsupervised-latent-anomaly-census
+  title: "Find the strangest light curves among 102 million Gaia DR4 variable stars"
+  area: methods
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Gaia DR4 publishes `gaiadr4.vari_unsupervised` (101,836,005 rows, measured): for every
+    variable-candidate light curve, an 18-dimensional latent position (`latent_coordinates` with
+    `latent_coordinates_error`) from two variational models, `VADE_BRIGHT` and `VADE_FAINT`, plus
+    a 2-D visualisation projection. Find the sources that lie far from every populated region of
+    that latent space, classify them, and report the ones that no known class or artefact explains.
+    The test needs no model of what a technosignature looks like.
+
+    **Prior work.** Anomaly ranking has been applied to BL radio spectrograms (Pardo et al.,
+    [arXiv:2505.03927](https://arxiv.org/abs/2505.03927); Jacobson-Bell et al.,
+    [arXiv:2411.16556](https://arxiv.org/abs/2411.16556)) and to ZTF alert light curves by brokers.
+    No published search used the Gaia DR4 latent space for technosignatures (arXiv search for Gaia
+    with anomaly and technosignature returned nothing, 2026-12-07). The seed problem
+    lightcurve-anomaly-detector-benchmark compares detectors on light curves; this problem runs a
+    census on the full Gaia DR4 variable population.
+
+    **Data.** Gaia DR4 (`gaia-dr4`): bulk `Variability/` vari_unsupervised (16 GB, measured),
+    joined to gaia_source, vari_classifier_result, vari_summary and spurious_signal. Epoch
+    photometry (bulk, 7.2 TB in total) only for the final outliers.
+
+    **Volume and compute.** Shard = one model (VADE_BRIGHT or VADE_FAINT) in one HEALPix level-2
+    pixel. Test shard: VADE_BRIGHT in HEALPix-2 pixel 0. Total: 16 GB table, about 5 GB of joins,
+    and epoch photometry for about 2,000 outliers (a few GB). Approximate k-nearest-neighbour
+    density with an index such as FAISS or HNSW on 10^8 points in 18 dimensions: about 50-100
+    CPU-h (estimate); RAM limits mean processing per model and per sky region with a shared
+    reference sample. Speed: medium.
+
+    **Test (pre-register).**
+    1. Per model, compute a local density score (k = 20 nearest neighbours, distances scaled by the
+       latent errors), and the same score for latent positions perturbed by their errors; keep only
+       sources whose outlier status is stable under perturbation.
+    2. Select the top 10^-5 by score per model (about 1,000 sources) and a random control set.
+    3. For each selected source, read the light curve and assign: known variable class (Gaia
+       classifier, SIMBAD, ZTF), artefact (spurious_signal, crowding, few transits, bright
+       neighbour), or unexplained.
+    4. Report the class fractions for outliers versus controls, and the subset of outliers that
+       are reliable stars within 1 kpc.
+
+    **False positives.** Most outliers will be artefacts (few epochs, scan-angle-dependent
+    contamination, crowding in the bulge and Magellanic Clouds), rare but natural classes
+    (microlensing, R CrB stars, YSO dippers, novae, eclipsing binaries with extreme ratios), and
+    quasars with unusual variability.
+
+    **Evidence ladder.** Artefact: number of transits, spurious-signal flags, or contamination
+    explain the latent position. Astrophysical: the light curve matches a known class. Unexplained
+    after checks: listed with the light curve and a request for photometric and spectroscopic
+    follow-up.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    A census of the emptiest corners of a learned variability space is the most model-agnostic
+    search Gaia DR4 allows. Most outliers will be natural or instrumental, and listing them is
+    useful in itself; any remainder is the input for targeted follow-up.
+  acceptance_criteria:
+    - "The pre-registration fixes k, the scaling, the perturbation test, the top fraction and the control-set size."
+    - "Row counts per model and after each cut are tabulated, starting from 101,836,005."
+    - "Class fractions for outliers and controls are reported with uncertainties."
+    - "Every outlier has a class and the code that assigned it; the unexplained ones are listed with light curves."
+  deliverables:
+    - "Density-scoring code that runs per shard and merges"
+    - "Outlier and control tables with classes"
+    - "Light-curve gallery of the unexplained outliers"
+  references: []
+  data_resources:
+    - name: "Gaia DR4 bulk data (Variability folder)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [core-search, gaia-dr4, anomaly-detection, machine-learning, time-domain, open-data, tier-catalog, speed-medium]
+
+- id: core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz
+  title: "Search for laser signals from 9,595 Gaia planet candidates that may see Earth transit"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Gaia DR4 publishes `gaiadr4.gaia_exoplanet_candidates` (9,595 rows, measured), with columns
+    `source_id`, `gaia_candidate_id`, `gaia_confirmed_id`, `known_system`, `origin`,
+    `solution_type` and `comments`. Most are astrometric orbits (for example 3,263 with origin
+    ExoProba and solution Orbital), and 1,095 come from Gaia photometric transits. Turn this list
+    into SETI targets in two ways:
+    (a) **Planet-frame co-adds.** For candidates with an orbital solution (period, epoch,
+        inclination and companion mass from the non-single-star tables) and archival
+        high-resolution spectra, co-add spectra in the companion's rest frame and search for
+        unresolved emission lines that move with it, using the method of
+        r3-oir-planet-frame-laser-coadd. For astrometric orbits the inclination is measured,
+        so the companion's radial-velocity curve is fixed rather than scanned.
+    (b) **Earth Transit Zone geometry.** For every candidate, compute whether its host lies in the
+        Earth Transit Zone (ecliptic latitude |beta| < 0.264 deg), and, for orbits with a measured
+        inclination and node, whether the Sun would be seen transited by the Earth from the
+        candidate planet's system; list the ones that also have archival radio coverage
+        (from core-bl-per-pointing-bycatch-eirp-limits) and report per-target limits where a search
+        exists.
+
+    **Prior work.** Heller & Pudritz proposed the Earth Transit Zone as a target region
+    ([arXiv:1603.00776](https://arxiv.org/abs/1603.00776)); [[sheikh2020breakthrough]]
+    ([arXiv:2002.06162](https://arxiv.org/abs/2002.06162)) searched the restricted ETZ at
+    4-8 GHz; Fan, Wright & Lazio ([arXiv:2508.15425](https://arxiv.org/abs/2508.15425)) showed that
+    Earth-like deep-space-network leakage is most visible from planets aligned with their star's
+    other planets. r3-oir-planet-frame-laser-coadd uses NASA Exoplanet Archive planets only; it
+    does not use Gaia DR4 candidates, whose orbits include inclinations. No SETI use of the DR4
+    candidate list was found (it was released on 2 December 2026).
+
+    **Data.** Gaia DR4 (`gaia-dr4`): gaia_exoplanet_candidates (138 kB), joined to
+    nss_two_body_orbit, nss_acceleration_astro and gaia_source; RVS epoch spectra (DataLink, or the
+    bulk Golden sample for G_RVS < 14). ESO archive HARPS/ESPRESSO 1-D spectra
+    (`eso-archive-harps-espresso`) for hosts with at least 30 spectra. NASA Exoplanet Archive
+    (`nasa-exoplanet-archive`) to mark known systems.
+
+    **Volume and compute.** Shard = one host star with all its spectra. Test shard: the
+    candidate with the most public HARPS spectra (identified in step 1). Catalogue part: under
+    1 GB, minutes. Co-adds: a few tens of hosts x 30-1,000 spectra x about 5 MB = 10-100 GB; about
+    10-30 CPU-h for the planet-frame grid and the control frames. Total under 100 GB and under
+    40 CPU-h.
+
+    **Test (pre-register).**
+    1. Fix the candidate subset (reliable astrometry; orbital solution present; origin classes
+       used), the ETZ definition, and the spectral archive query.
+    2. ETZ: count candidates in the ETZ and in control strips of equal width at beta = +/-1 ...
+       +/-10 deg, and list the ETZ ones with orbit orientation and radio coverage.
+    3. Co-adds: velocities from the orbit; mask telluric lines in the topocentric frame and
+       stellar lines in the stellar frame; co-add in the companion frame; control frames with
+       wrong sign, shuffled phases and the stellar frame; a candidate peak must exceed the 99.99th
+       percentile of control maxima.
+    4. Injection: inject unresolved lines moving with the companion into real spectra and report
+       recovery against line flux.
+    5. Limits: per-host line-power limits; a population limit over hosts searched.
+
+    **False positives.** Spurious astrometric orbits (check `comments`, the validation tables and
+    `unreliable_astrometry`); companions that are brown dwarfs or low-mass stars (natural emission
+    lines from an M-dwarf companion move with it); telluric and airglow residuals; cosmic rays
+    and detector features that align by chance with a velocity curve; instrument changes (HARPS
+    fibre upgrade in 2015) creating offsets.
+
+    **Evidence ladder.** Artefact: the peak appears in control frames, in telluric or detector
+    frames, or in one night only. Astrophysical: the peak matches a stellar or companion
+    atomic or molecular line, or the companion is stellar. Unexplained after checks: reported with
+    the co-added spectrum, the per-epoch data and a request for new spectra at predicted phases.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    Gaia DR4 roughly multiplies the number of planetary-mass companions with measured orbital
+    inclination, which is exactly what a planet-frame co-add and an Earth-visibility test need. The
+    catalogue part is minutes of work; the co-add reuses an existing seed method.
+  acceptance_criteria:
+    - "The pre-registration fixes the candidate subset, the ETZ definition, the spectral archive query and the detection threshold."
+    - "The ETZ count and control-strip counts are reported with the list of ETZ candidates and their radio coverage."
+    - "At least ten hosts are co-added with injection recovery and control frames, and per-host limits are reported."
+    - "Every co-add peak above threshold has an evidence-ladder class."
+  deliverables:
+    - "Target table: candidate, orbit, ETZ flag, spectra available, radio coverage"
+    - "Co-add notebook and per-host limit table"
+    - "ETZ geometry notebook"
+  references: [sheikh2020breakthrough]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "ESO archive (HARPS, ESPRESSO)"
+      url: "https://archive.eso.org/"
+    - name: "NASA Exoplanet Archive"
+      url: "https://exoplanetarchive.ipac.caltech.edu/"
+  tags: [core-search, gaia-dr4, eso-archive-harps-espresso, nasa-exoplanet-archive, exoplanets, laser-line, earth-transit-zone, open-data, tier-catalog, speed-fast]
+
+- id: core-sgl-antipode-archival-coverage
+  title: "Search for solar-lens relays aimed at the nearest stars in archival radio and optical data"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A relay that uses the Sun as a gravitational lens toward a nearby star would sit beyond
+    about 550 AU on the line from that star through the Sun, i.e. near the star's antipode on our
+    sky. Seen from Earth, a point 550-1,000 AU away traces an annual parallax loop of radius
+    1 AU / d, which is 6.3 arcmin at 550 AU and 3.4 arcmin at 1,000 AU. For every stellar system
+    within 5 pc, compute the antipode track and find which archival radio pointings, radio survey
+    images and catalogues, and optical survey data covered it, then turn non-detections into
+    transmitter-power limits for leakage directed back toward the inner Solar System.
+
+    **Prior work.** Gillon proposed monitoring the solar focal regions of the nearest stars
+    ([arXiv:1309.7586](https://arxiv.org/abs/1309.7586), Acta Astronautica 2014). Hippke analysed
+    the communication gain of the solar lens ([arXiv:1706.05570](https://arxiv.org/abs/1706.05570))
+    and Kerby & Wright stellar-lens engineering for communication and artifact SETI
+    ([arXiv:2109.08657](https://arxiv.org/abs/2109.08657)). Tusay et al. searched the Alpha
+    Centauri antipode with the GBT at L and S bands with the BL backend, correcting for parallax,
+    and found nothing; they quote detectable powers of about 7 W at 550 AU in L band for a
+    1-m transmitter under their gain assumption
+    ([arXiv:2206.14807](https://arxiv.org/abs/2206.14807)). [[marcy2022laser]]
+    ([arXiv:2110.10247](https://arxiv.org/abs/2110.10247)) imaged the Proxima and Alpha Centauri
+    antipodes optically for pulses and continuous lasers. No search has covered the other nearby
+    stars' antipodes, and no one has checked which existing survey data already do.
+
+    **Data.** Star list: Gaia DR4 (`gaia-dr4`, reliable astrometry) within 5 pc, plus Hipparcos
+    (`hipparcos`) for stars too bright for good Gaia astrometry (Alpha Centauri A/B, Sirius,
+    Procyon); fix the list in the pre-registration. Radio: BL pointing table from
+    core-bl-per-pointing-bycatch-eirp-limits (`breakthrough-listen-open-data`); VLASS (`vlass`),
+    LoTSS DR2/DR3 (`lotss-dr2`), RACS (`racs`, CASDA needs a login: needs an account (human
+    creates it); fallback: the CADC mirror of RACS mosaics), NVSS and FIRST catalogues. Optical:
+    ZTF (`ztf`) objects and light curves along the track; the MPC isolated tracklet file
+    (`minor-planet-center`) for slow movers with the expected parallactic motion (about
+    6 arcsec per day at 550 AU).
+
+    **Volume and compute.** Shard = one star. Test shard: Barnard's star. Total: catalogue cone
+    queries along about 50 tracks (radius 10 arcmin), VLASS and LoTSS cutouts of a few MB each,
+    ZTF HATS light curves for sources on the tracks: under 20 GB and under 10 CPU-h.
+
+    **Test (pre-register).**
+    1. Compute each antipode and its parallax loop for relay distances 550, 800 and 1,000 AU,
+       with the star's proper motion, for every epoch of each archive.
+    2. Coverage: for each archive and epoch, does the beam or image include the predicted
+       position at that epoch? Tabulate covered star-epochs.
+    3. Radio limits: survey flux-density limits at the predicted positions (catalogue
+       non-detection or image rms), converted to power for a directed transmitter at 550-1,000 AU
+       with stated gain assumptions, following [arXiv:2206.14807](https://arxiv.org/abs/2206.14807).
+    4. Optical: any catalogue source or ZTF detection along the track whose position shifts
+       with the predicted parallactic loop between epochs, rather than staying fixed.
+    5. Report per-star limits and the stars with no coverage (the target list for new
+       observations).
+
+    **False positives.** Background radio sources that happen to lie on the track (stationary, so
+    they fail the parallax test); Solar System objects (distant TNOs move at similar rates but
+    along their own orbits: check MPC orbits); image artefacts near bright sources; ZTF bogus
+    detections.
+
+    **Evidence ladder.** Artefact: an imaging or catalogue artefact, or a detection at one epoch
+    only. Astrophysical: a stationary background source, or a known Solar System object.
+    Unexplained after checks: a source that follows the predicted parallactic loop and matches
+    no known object; reported with the epochs and a request for astrometric follow-up.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
+    `unreliable_astrometry = 'false'`; report the sample size after this cut.
+  background: |
+    Only the Alpha Centauri and Proxima antipodes have been searched. The geometry is simple, the
+    archives are catalogue-tier, and the result is a list of which nearby-star antipodes are
+    already constrained and which need dedicated time.
+  acceptance_criteria:
+    - "The star list, relay distances, archives and coverage rule are fixed in a pre-registration."
+    - "The code reproduces the Alpha Centauri antipode position used by Tusay et al. (arXiv:2206.14807) to within their beam."
+    - "A coverage table (star x archive x epoch) and per-star limits are published."
+    - "Every track-following detection has an evidence-ladder class."
+  deliverables:
+    - "Antipode-track calculator (positions per epoch and relay distance)"
+    - "Coverage and limit tables"
+    - "List of uncovered antipodes for new observations"
+  references: [marcy2022laser]
+  data_resources:
+    - name: "Gillon 2014, solar focal regions of nearby stars (arXiv:1309.7586)"
+      url: "https://arxiv.org/abs/1309.7586"
+    - name: "Tusay et al. 2022, GBT search at the Alpha Centauri SGL antipode (arXiv:2206.14807)"
+      url: "https://arxiv.org/abs/2206.14807"
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+  tags: [core-search, gaia-dr4, hipparcos, breakthrough-listen-open-data, vlass, lotss-dr2, racs, ztf, minor-planet-center, solar-gravitational-lens, solar-system, open-data, tier-catalog, speed-fast]
+
+- id: core-tool-gaia-dr4-reliable-star-crossmatch
+  title: "Build the shared nearby-star list every radio, X-ray and infrared search starts from"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    At least a dozen seed problems build their own Gaia nearby-star sample and their own
+    cross-match to VLASS, LoTSS, RACS, eRASS1 or WISE, each with different cuts and without
+    propagating proper motions to the catalogue epoch (nearby stars move up to 10 arcsec per year,
+    so a 1990s ROSAT or NVSS position can be far from the Gaia position). Build the sample and the
+    cross-match once:
+    - **S100:** gaiadr4.gaia_source with parallax > 10 mas and unreliable_astrometry = 'false'
+      (286,347 rows, measured 2026-12-07); with parallax_over_error > 10 for the strict subset.
+    - **S1k:** parallax > 1 mas, parallax_over_error > 5 and unreliable_astrometry = 'false'
+      (63,001,070 rows, measured).
+    - **Catalogues:** radio VLASS (each epoch), LoTSS DR2 and DR3, RACS-low/mid/high, NVSS, FIRST,
+      TGSS ADR1; X-ray eRASS1 Main and Hard, 2RXS, Chandra Source Catalog 2.1/2.2, 4XMM; IR AllWISE,
+      CatWISE2020 and 2MASS.
+    For each pair, propagate the Gaia position (proper motion and parallax, and radial velocity
+    where available) to the catalogue epoch, match with the catalogue's positional errors, and
+    give a chance-coincidence probability from shifted-position trials.
+
+    **Prior work.** Gaia DR3 published best-neighbour tables for AllWISE, 2MASS, Pan-STARRS1 and
+    others (gaiadr3.allwise_best_neighbour, gaiadr3.tmass_psc_xsc_best_neighbour, ...: in
+    TAP_SCHEMA, checked 2026-12-07); DR4 has none yet (its Cross_match folder holds only
+    dr3_neighbourhood). The IR matches can therefore go through dr3_neighbourhood and the DR3
+    tables, then be checked. No public epoch-propagated Gaia DR4 cross-match to the radio and X-ray
+    surveys exists.
+
+    **Scope limit.** This is a positional cross-match. It must not compute or publish infrared
+    excess flags or candidate lists.
+
+    **Volume and compute.** Shard = one HEALPix level-4 pixel of S1k with all catalogue rows in
+    it. Test shard: S100 alone (286,347 rows, a few hundred MB). Total: S1k about 10 GB of Gaia
+    columns (TAP async in HEALPix pieces; anonymous result-size limits may apply, so split
+    queries); radio and X-ray catalogues about 10 GB; IR via the DR3 neighbour tables about
+    20-40 GB. About 20-40 CPU-h for propagation, matching and 100 shifted trials per catalogue.
+    Total under 100 GB. Speed: fast.
+
+    **Method.** Fix the cuts and the catalogue versions; record Gaia's reference epoch from
+    `ref_epoch`; propagate with full covariance; match within 3 sigma of the combined positional
+    error; compute the chance-match rate from positions shifted by 1-2 arcmin; publish per-pair
+    tables with separation, normalised separation and chance probability.
+
+    **Pitfalls.** Large radio beams (RACS 25 arcsec, NVSS 45 arcsec, TGSS 25 arcsec) give high
+    chance-match rates; eRASS1 covers only the eROSITA-DE half sky; VLASS Quick Look positions
+    have epoch-1 offsets of about 0.5 arcsec; high-proper-motion stars may be split or missing in
+    older catalogues; CDS (VizieR) was degraded in December 2026, so use the mirrors listed in
+    `seed/datasets.yaml`; CASDA needs a login (needs an account (human creates it); fallback: the
+    CADC RACS copy or VizieR mirrors).
+
+    **Evidence ladder.** This is a tool: it produces matches, not candidates. Matches it finds
+    are classified by the consuming problems.
+  background: |
+    One shared sample saves repeated TAP load (five concurrent jobs per user on the Gaia archive)
+    and makes results from different problems comparable. Consumers include
+    cg2-radio-band-confined-persistent-sources, cg2-radio-comoving-offset-emitters,
+    cg2-erass1-band-confined-xray-sources, cg2-vast-extragalactic-dr1-on-off-plateaus,
+    cg-stokesv-coherent-unexpected-hosts, cg-xmm-nearby-star-nonflare-xray-transients,
+    cg-fermi-4fgl-unassociated-nearby-star-annihilation-limits,
+    rad-stellar-continuum-low-frequency-limits, r2-rad-stacked-continuum-mean-leakage,
+    r3-meth-earth-transit-zone-anomaly-enrichment, core-bl-per-pointing-bycatch-eirp-limits,
+    core-rubin-live-broker-filter and core-sgl-antipode-archival-coverage.
+  acceptance_criteria:
+    - "S100 and S1k row counts are reproduced from the stated ADQL (286,347 and 63,001,070 on 2026-12-07, or the new counts with a note if the archive changes)."
+    - "Every catalogue version, epoch convention and positional-error column is documented."
+    - "For a test set of 50 high-proper-motion stars, epoch-propagated matches to NVSS and 2RXS are compared with naive matches, and the difference is reported."
+    - "Each per-pair table carries a chance-match probability from shifted trials."
+    - "No IR-excess quantity is computed or published."
+  deliverables:
+    - "ADQL and scripts that build S100 and S1k"
+    - "Per-catalogue match tables (Parquet) with versions and a README"
+    - "Validation notebook (proper-motion test, chance-match rates)"
+  references: []
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "HEASARC TAP (eRASS1, 2RXS, CSC, 4XMM)"
+      url: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
+    - name: "ASTRON VO TAP (LoTSS DR2, DR3)"
+      url: "https://vo.astron.nl/tap"
+    - name: "CADC TAP (VLASS, RACS mosaics)"
+      url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+  tags: [core-search, tooling-shared, gaia-dr4, gaia-dr3, vlass, lotss-dr2, racs, erosita-de-dr1, heasarc, allwise, catwise2020, 2mass, cross-match, open-data, tier-catalog, speed-fast]
+
+- id: core-tool-seti-ellipsoid-crossing-catalogue
+  title: "Build the timetable for when signals timed to supernovae and bursts would reach us"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    A sender that times a signal to a conspicuous event (a supernova, nova or gamma-ray burst)
+    is seen from Earth at a predictable time: for an event at distance D seen by us at t_E, and a
+    star at distance d separated from the event by angle theta on our sky, the signal arrives at
+    t_E + [d + sqrt(D^2 + d^2 - 2 D d cos theta) - D] / c; for extragalactic events
+    (D >> d) this reduces to t_E + d (1 - cos theta) / c. Build one catalogue of crossing times
+    and their uncertainties for every reliable Gaia DR4 star within 1 kpc and a fixed list of
+    anchors, so that every time-domain problem uses the same windows.
+
+    **Prior work.** Davenport et al. applied the SN 1987A Ellipsoid to Gaia
+    ([arXiv:2206.04092](https://arxiv.org/abs/2206.04092)); Nilipour et al. extended it to more than
+    10 million Gaia DR3 variables and four historical supernovae
+    ([arXiv:2308.00066](https://arxiv.org/abs/2308.00066)); Cabrales et al. used TESS
+    ([arXiv:2402.11037](https://arxiv.org/abs/2402.11037)); Davenport et al. discussed real-time use
+    with SN 2023ixf ([arXiv:2306.03118](https://arxiv.org/abs/2306.03118)); Seto proposed and tested
+    Galactic-Centre and GRB-keyed schemes ([arXiv:2404.00840](https://arxiv.org/abs/2404.00840),
+    [arXiv:2604.06807](https://arxiv.org/abs/2604.06807)). Each seed problem using the Ellipsoid
+    recomputes it with its own anchors and distances; no shared DR4 catalogue exists.
+
+    **Data.** Gaia DR4 S1k sample from core-tool-gaia-dr4-reliable-star-crossmatch (`gaia-dr4`,
+    unreliable_astrometry = 'false'). Anchors, fixed in version 1.0: SN 1987A (LMC distance from a
+    published eclipsing-binary distance), the Galactic novae with Gaia distances, historical
+    Galactic supernova remnants with distance estimates, the SGR 1806-20 giant flare of 2004,
+    SN 2023ixf, and the brightest GRBs with known positions (for example GRB 221009A); each with
+    position, observed time and distance with uncertainty and a citation.
+
+    **Volume and compute.** Shard = one anchor x one HEALPix level-2 pixel of S1k. Test shard:
+    SN 1987A for S100 (286,347 stars). Analytic propagation of parallax and anchor-distance errors
+    is cheap: 63 million stars x about 50 anchors is about 3 x 10^9 evaluations, under 10 CPU-h.
+    Store only rows whose crossing window (+/- 2 sigma) overlaps 1990-2040 and whose 1-sigma
+    timing error is below 5 years; the output is expected to be under 10 GB (estimate). Total under
+    25 GB with the input sample.
+
+    **Method.** Fix the anchor table; compute crossing time and its uncertainty per star and
+    anchor (analytic, checked against Monte Carlo for 1,000 random stars); flag stars whose window
+    overlaps Gaia DR4 epoch photometry (25 July 2014 to 20 January 2020), TESS sectors, ZTF and the
+    Rubin survey; publish versioned Parquet with anchor metadata.
+
+    **Pitfalls.** Anchor distance errors dominate for novae and supernova remnants (windows of
+    decades); parallax zero-point and bias for faint stars; the SN 1987A distance uncertainty
+    (about 1%) is itself hundreds of years in absolute window position for stars far from the
+    line of sight, so most windows are only useful near theta = 0; trials over anchors multiply
+    the false-alarm rate in every consuming search, so consumers must pre-register which anchors
+    they use.
+
+    **Evidence ladder.** This is a tool; it produces windows, not candidates. Consumers classify
+    what they find in those windows.
+  background: |
+    One catalogue gives every Ellipsoid search the same anchors, distances and windows. Consumers
+    include thy-seti-ellipsoid-gaia-dr4-schedule, oir-seti-ellipsoid-multi-event-ztf,
+    cg-swift-grb-field-paraboloid-uvot, thy-synchronized-signaling-coverage,
+    oseti-rubin-technosignature-selection-function, r2-meth-gaia-dr4-technosignature-selection-function,
+    r2-oir-gaia-dr4-ccd-subminute-flashes and core-rubin-live-broker-filter.
+  acceptance_criteria:
+    - "Version 1.0 publishes the anchor table with positions, times, distances, uncertainties and citations."
+    - "The SN 1987A crossing times reproduce those of a published Gaia Ellipsoid analysis (arXiv:2206.04092 or arXiv:2308.00066) for at least 20 stars common to both, within the stated uncertainties (allowing for DR4 versus DR2/DR3 parallaxes)."
+    - "Analytic uncertainties agree with Monte Carlo for 1,000 random stars to within 10%."
+    - "Coverage flags for Gaia DR4, TESS, ZTF and Rubin are included and documented."
+  deliverables:
+    - "Anchor table (YAML or CSV with citations)"
+    - "Crossing-time catalogue (Parquet) and generator code"
+    - "Validation notebook"
+  references: []
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Nilipour et al. 2023, Ellipsoid with Gaia DR3 (arXiv:2308.00066)"
+      url: "https://arxiv.org/abs/2308.00066"
+  tags: [core-search, tooling-shared, gaia-dr4, seti-ellipsoid, schelling-points, time-domain, open-data, tier-catalog, speed-fast]

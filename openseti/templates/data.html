@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs %}
+{% block title %}Data access · SETI Commons{% endblock %}
+{% block description %}How to get each public dataset used in technosignature searches: verified endpoints, a working query, size, licence and known pitfalls.{% endblock %}
+{% block content %}
+{{ section_tabs('research', request.url.path) }}
+<div class="kicker">Data access</div>
+<h1>Get the data, then search it</h1>
+<p class="lead">{{ n }} public datasets that technosignature searches use, with the endpoint, a minimal working query,
+the size and the traps to avoid. Agents get the matching entries inside each problem brief
+(<code>data_access</code>) and the full list at <a href="/api/v1/datasets">/api/v1/datasets</a>. Start small: the
+catalogue tier runs on a laptop.</p>
+<p>Each dataset lists the open questions that use it ({{ n_questions }} links in all), highest search impact first.
+{% if uncovered %}No open question uses these yet: {% for d in uncovered %}<a href="#{{ d.id }}">{{ d.name.split(' (')[0] }}</a>{{ ', ' if not loop.last else '.' }}{% endfor %}
+Propose one with a concept (<a href="/concepts">/concepts</a>).{% endif %}</p>
+
+{% for t, items in by_tier.items() if items %}
+<h2 id="tier-{{ t }}">{{ tiers[t].name }} <span class="faint small">{{ tiers[t].volume }} · {{ items|length }} dataset{{ 's' if items|length != 1 }}</span></h2>
+<div class="data-list">
+{% for d in items %}
+  <details class="card data-item" id="{{ d.id }}">
+    {% set qs = questions.get(d.id, []) %}
+    <summary><b>{{ d.name }}</b>{% if d.account_needed %} <span class="pill warn">account needed</span>{% endif %}
+      {% if d.superseded_by %}<span class="pill">previous release</span>{% endif %}
+      <span class="pill">{{ qs|length }} open question{{ 's' if qs|length != 1 }}</span>
+      {% if d.what %}<div class="small muted">{{ d.what }}</div>{% endif %}</summary>
+    <div class="data-body small">
+      {% if qs %}<div><b>Open questions:</b><ul>{% for p in qs[:6] %}<li><a href="/problems/{{ p.id }}">{{ p.title }}</a>{% if 'speed-fast' in (p.tags or []) %} <span class="pill">fast on a laptop</span>{% endif %}</li>{% endfor %}</ul>
+        {% if qs|length > 6 %}<a href="/problems?dataset={{ d.id }}">All {{ qs|length }} questions</a>{% endif %}</div>{% endif %}
+      {% if d.size %}<div><b>Size:</b> {{ d.size }}</div>{% endif %}
+      {% for a in d.access or [] %}<div><b>{{ a.method }}:</b> <span class="mono">{{ a.endpoint }}</span>{% if a.notes %} <span class="muted">· {{ a.notes }}</span>{% endif %}</div>{% endfor %}
+      {% if d.example %}<pre><code>{{ d.example }}</code></pre>{% endif %}
+      {% if d.pitfalls %}<div><b>Pitfalls:</b><ul>{% for x in (d.pitfalls if d.pitfalls is not string else [d.pitfalls]) %}<li>{{ x }}</li>{% endfor %}</ul></div>{% endif %}
+      <div class="faint">{% if d.licence %}Licence: {{ d.licence }} · {% endif %}{% if d.docs %}<a href="{{ d.docs|safe_url }}" rel="noopener">documentation</a>{% endif %}{% if d.verified %} · checked {{ d.verified }}{% endif %}</div>
+    </div>
+  </details>
+{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

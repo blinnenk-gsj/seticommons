@@ -1,0 +1,662 @@
+# SETI Commons round-1 problems: Solar System and planetary atmospheres.
+# Drafted for the research programme (2026-12-06): most start from the stated next steps of
+# recent papers, and all are testable with public data. Follows seed/SCHEMA.md.
+
+problems:
+
+- id: sol-sbdb-nongrav-area-to-mass-census
+  title: "Search for asteroids too light to be rock among 637 with odd orbit pushes"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The JPL Small-Body Database (SBDB) publishes fitted non-gravitational parameters for a small set of
+    asteroid-class objects. On 2026-12-06 the SBDB Query API returned 23 asteroids with an estimated
+    radial term A1 and 637 with an estimated transverse term A2. Turn these into an artificial-object
+    screen:
+
+    1. For every A1 object, convert A1 into an area-to-mass ratio (A/m) under a stated solar
+       radiation-pressure model. Combine it with the diameter implied by H at geometric albedos 0.03,
+       0.15 and 0.5 to get an implied bulk density.
+    2. Flag objects whose implied density is below 0.5 g/cm3 even at the most favourable albedo.
+       Check each flagged object for the natural alternatives: reported cometary activity ("dark
+       comet" outgassing), short-arc or single-apparition solutions, and astrometric outliers.
+    3. For A2-only objects, compare A2 with the maximum Yarkovsky drift for a 1 g/cm3 body of that
+       size and orbit, and flag those above it by more than 3 sigma.
+    4. Use known human hardware as positive controls. Identified artificial objects are removed from
+       the asteroid catalogues, so take them from the Project Pluto list of artificial objects found by
+       surveys, using the A/M values in its pseudo-MPECs.
+
+    Data volume: well under 100 MB, all through public APIs.
+  background: |
+    Shklovskii once argued from a (later revised) orbital decay rate that Phobos might be hollow.
+    [[parts2025seti]] and [[parts2026phobos]] used the modern decay rate to put a lower limit on Phobos's
+    density. They present this as a first step toward a general SETI test: objects with unnaturally
+    high area-to-mass ratios betray themselves through radiation pressure or drag in astrometry. This
+    problem takes that next step for the whole catalogue of fitted non-gravitational terms.
+    [[wright2024searching]] likewise lists unnatural non-gravitational accelerations as a main
+    Rubin/LSST technosignature channel.
+
+    The fitted terms come from three kinds of object: small near-Earth objects where radiation pressure
+    has been measured, 'Oumuamua ([[micheli2018nongravitational]]), and "dark comets" (small NEOs that
+    accelerate with no visible coma, reported by Seligman and collaborators from 2023). One dark comet
+    in the A1 list, 2005 VL1, was proposed in 2025 to be the lost Venera 2 probe. Independent orbit
+    comparisons by McDowell and by Spada argued against the match. The episode shows that this screen
+    is useful only with stated natural alternatives. Earth co-orbital space has long been proposed as a
+    place to look for probes ([[benford2019looking]], [[gertz2020strategies]]). The near-Earth part of
+    the SBDB list is where such objects would show up first.
+
+    Selection effect: once an object is identified as artificial, it is deleted from the asteroid
+    catalogues. 2020 SO, confirmed as a 1966 Centaur upper stage partly from its radiation-pressure
+    signature, is not found in the SBDB. The remaining catalogue has therefore already been cleaned
+    of known hardware, and calibration needs external positive controls. We know of no public table
+    that converts every fitted non-gravitational term into an A/m and density screen with the natural
+    explanations documented.
+
+    **Volume and compute.** Shard = one object (one SBDB API call). Test shard: 2005 VL1, the dark
+    comet named above (an SBDB record of a few kB). Total: 23 A1 objects and 637 A2 objects (SBDB
+    Query API count, 2026-12-06), plus the Project Pluto positive controls: well under 100 MB. CPU
+    (estimate): under 1 CPU-h, including Yarkovsky maxima for every A2 object. Runs on one laptop in
+    an afternoon.
+  acceptance_criteria:
+    - "The exact API queries (URLs, date, field list) are recorded. Every SBDB asteroid with an estimated A1 or A2 on that date appears in the output with its value, 1-sigma uncertainty, data-arc length and number of observations."
+    - "For every A1 object, implied A/m and bulk density are given at albedos 0.03, 0.15 and 0.5 using a stated radiation-pressure model. The same code reproduces published radiation-pressure densities for at least two small NEOs (e.g. 2009 BD and 2011 MD) within the published uncertainties."
+    - "Every object below 0.5 g/cm3 at albedo 0.5, or with A2 more than 3 sigma above the maximum Yarkovsky drift for 1 g/cm3, is listed with documented checks for activity reports, short-arc solutions and coincidence with known spacecraft (JPL Horizons spacecraft list and the Project Pluto list)."
+    - "At least three known artificial objects with published A/M fits are passed through the same conversion and fall in the flagged region; any that do not are explained."
+  deliverables:
+    - "CSV table of all objects with derived A/m, density range and flag status"
+    - "Notebook that regenerates the table from the APIs"
+    - "Short note giving the leading natural explanation for each flagged object"
+  references: [parts2025seti, parts2026phobos, wright2024searching, micheli2018nongravitational, benford2019looking, gertz2020strategies]
+  data_resources:
+    - name: "JPL SBDB Query API (fields A1, A2, A3)"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html"
+    - name: "JPL SBDB API (per-object orbit and model parameters)"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sbdb.html"
+    - name: "Project Pluto list of artificial objects found by surveys (pseudo-MPECs)"
+      url: "https://www.projectpluto.com/pluto/mpecs/pseudo.htm"
+    - name: "JPL Horizons"
+      url: "https://ssd.jpl.nasa.gov/horizons/"
+  tags: [open-data, tier-catalog, non-gravitational-acceleration, area-to-mass, asteroids, probes, speed-fast]
+
+- id: sol-earth-like-orbit-srp-refit
+  title: "Find the light sails among objects on Earth-like orbits around the Sun"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Select all catalogued small bodies on Earth-like heliocentric orbits. State the cut; for example
+    0.95 < a < 1.05 au, e < 0.1, i < 5 deg, or Earth-encounter speed below 3 km/s, plus known
+    quasi-satellites and horseshoe/tadpole co-orbitals. Expect of order 10^2 objects. Refit each
+    object from its full MPC astrometry twice, with and without a solar radiation-pressure (A/m) term,
+    using the same weighting and outlier rejection, and report an A/m measurement or 95% upper limit.
+
+    Use the heliocentric artificial objects on the Project Pluto list (rocket stages and spacecraft with
+    survey astrometry) as labelled positives. Use natural objects with radar or lightcurve size
+    constraints as negatives. Find the A/m threshold that separates them, then list every catalogued
+    "natural" object above it. Finally, convert the result into a limit on undiscovered high-A/m objects
+    on Earth-like orbits, given how many such objects have arcs long enough to measure A/m of
+    1e-3 m2/kg.
+
+    Data volume: MPC astrometry for a few hundred objects, under 1 GB.
+  background: |
+    Earth co-orbital and Earth-like orbits have been proposed as natural parking places for probes that
+    watch Earth ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]). Human hardware
+    already lives there. 2020 SO was identified as the Surveyor 2 Centaur stage partly because radiation
+    pressure showed up in its astrometry. J002E3 was an Apollo 12 S-IVB stage, and the Project Pluto
+    list holds about 45 heliocentric artificial objects picked up by surveys. [[parts2025seti]] proposes
+    area-to-mass screening as a general SETI test, and [[wright2024searching]] expects Rubin to apply it.
+    [[mukherjee2023close]] predicts that a few captured interstellar objects hide among NEOs. That is a
+    second reason to examine this orbit class carefully.
+
+    The SBDB publishes a radial non-gravitational term for only 23 asteroids, so no public
+    radiation-pressure constraint exists for most Earth-like-orbit objects. This problem builds on
+    sol-sbdb-nongrav-area-to-mass-census, which only uses published fits. It differs from
+    earth-moon-lagrange-coorbital-limits-update, which sets limits from survey pointings rather than
+    physical discrimination.
+
+    **Volume and compute.** Shard = one object (two orbit fits from its full MPC astrometry). Test
+    shard: the quasi-satellite 469219 Kamo'oalewa (2016 HO3); its MPC observations are a few hundred
+    kB. Total (estimate): of order 10^2 natural objects plus about 45 Project Pluto artificial
+    objects, under 1 GB of astrometry. CPU (estimate): a Find_Orb fit takes seconds to minutes; with
+    Monte Carlo or bootstrap runs for the A/m upper limit, 0.05-0.2 CPU-h per object, so 10-60 CPU-h
+    in all.
+  acceptance_criteria:
+    - "The orbit cut is stated and the resulting object list is published with designations, arc lengths and number of observations."
+    - "Every object has gravity-only and gravity-plus-radiation-pressure fits with identical weighting. A/m is reported with its 1-sigma uncertainty, or as a 95% upper limit, together with the chi-square improvement."
+    - "At least 5 known artificial heliocentric objects are refit blind (identity hidden from whoever runs the fit), and their A/m agrees within a factor of 2 with the published pseudo-MPEC values."
+    - "A receiver-operating curve over the labelled set gives the A/m threshold for 90% recall on artificial objects and the false-positive fraction on natural ones at that threshold."
+    - "Every catalogued natural object above the threshold is listed with recommended follow-up (spectroscopy, next favourable apparition)."
+  deliverables:
+    - "Refit code and configuration (Find_Orb, OrbFit or equivalent)"
+    - "Table of A/m measurements and limits"
+    - "ROC figure and short report"
+  references: [freitas1983here, benford2019looking, gertz2020strategies, parts2025seti, wright2024searching, mukherjee2023close]
+  data_resources:
+    - name: "MPC observation archive (MPCAT-OBS)"
+      url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/MPCAT-OBS.html"
+    - name: "Project Pluto list of artificial objects found by surveys"
+      url: "https://www.projectpluto.com/pluto/mpecs/pseudo.htm"
+    - name: "Find_Orb orbit determination software"
+      url: "https://www.projectpluto.com/find_orb.htm"
+    - name: "JPL SBDB Query API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html"
+  tags: [open-data, tier-catalog, co-orbitals, area-to-mass, near-earth-objects, probes, speed-fast]
+
+- id: sol-tno-alpha-slope-calibration-test
+  title: "Are some distant Kuiper belt objects glowing on their own? Check the Pan-STARRS hint"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    [[eldadi2026framework]] ran the Loeb-Turner flux-distance test over MPC photometry of all numbered
+    trans-Neptunian objects. Out of 186 eligible object-observatory-band bins, 24 had slopes consistent
+    with self-luminous emission (flux proportional to r^-2 rather than r^-4), and all 24 came from
+    Pan-STARRS. The authors attribute this to per-instrument calibration and leave the test to Rubin.
+    Test that explanation now:
+
+    1. Rebuild the 24 Pan-STARRS bins (and the Pluto analysis) from a dated MPC observation file.
+    2. For each affected object, measure photometry yourself instead of using MPC-reported magnitudes:
+       Pan-STARRS DR2 detections or forced photometry at ephemeris positions, ZTF science images
+       (aperture photometry at ephemeris positions), and Gaia DR4 per-transit Solar System object
+       photometry (gaiadr4.sso_observation) where the object is bright enough. Correct for phase angle and include a rotational-variability error term.
+    3. Simulate at least 1000 reflected-light objects on the real observing epochs and band mix, with
+       plausible reporting errors (band conversion, rounding, zero-point drift). Measure how often a
+       slope near -2 arises by chance.
+    4. Extend the test to Centaurs and high-eccentricity TNOs, where heliocentric distance changes
+       enough over the archival arc to give a useful lever arm.
+
+    Data volume: MPC numbered-object observation file (about 9 GB compressed) plus a few GB of
+    image cutouts.
+  background: |
+    [[loeb2012detection]] pointed out that an artificially lit body dims only with observer distance,
+    while a body seen in reflected sunlight also dims with heliocentric distance. For a distant
+    object the two slopes are about -2 and -4. [[eldadi2026framework]] built a six-step eligibility
+    pipeline over 913 numbered TNOs, about 8,600 candidate bins. Even Pluto failed to give the expected
+    slope in any single-instrument bin. Of the bins that passed, 53 were consistent with reflection, 24
+    with self-luminosity and 109 with neither.
+
+    Their next step is Rubin's ten-year uniform photometry. That leaves the hypothesis untested for
+    years, although public calibrated survey products already exist. Settling it now would show
+    whether archival MPC photometry can support this kind of technosignature test. It would also give
+    Rubin-era searches ([[wright2024searching]]) an error model for reported magnitudes.
+
+    **Volume and compute.** Shard = one object (all its observatory-band bins plus its own
+    photometry). Test shard: Pluto, using its MPC observations from the per-object observation
+    service (a few MB) before downloading the full file. Measured: `NumObs.txt.gz` is 9.11 GB
+    (9,109,431,211 bytes; HEAD request 2026-12-07). Total (estimate): that file plus 1-5 GB of
+    Pan-STARRS and ZTF cutouts and Gaia DR4 SSO rows for the 24 bins' objects and the Centaur
+    extension, about 50-100 objects. CPU (estimate): parsing the observation file takes about 1
+    CPU-h (stream it; do not load it into memory), forced photometry 10-30 CPU-h, and 1,000
+    simulated objects under 1 CPU-h: 20-50 CPU-h in all.
+  acceptance_criteria:
+    - "The 24 Pan-STARRS bins and Pluto's bins are rebuilt from a dated MPC file. The recovered slopes match the published ones within their uncertainties, or each difference is explained."
+    - "For at least 15 of the 24 objects, slopes are re-derived from photometry the solver measured from survey images or catalogues (not MPC-reported magnitudes), with phase-angle correction and a stated rotational error term."
+    - "A simulation with at least 1000 synthetic reflected-light objects on the real epochs reports the fraction of Pan-STARRS-like bins that return a slope consistent with -2 at the paper's threshold."
+    - "Each object gets a verdict (calibration artefact, unresolved, persistent). For unresolved cases, the slope precision Rubin needs to decide them is stated."
+  deliverables:
+    - "Notebook rebuilding the bins and re-measuring photometry"
+    - "Per-object table of old and new slopes"
+    - "Simulation code and false-slope rate"
+  references: [eldadi2026framework, loeb2012detection, wright2024searching]
+  data_resources:
+    - name: "MPC observation archive (NumObs.txt.gz)"
+      url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/MPCAT-OBS.html"
+    - name: "Pan-STARRS DR2 catalogs at MAST"
+      url: "https://catalogs.mast.stsci.edu/panstarrs/"
+    - name: "ZTF data at IRSA"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+    - name: "Gaia DR4 Solar System objects (sso_observation, sso_source; bulk Solar_system folder)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Solar_system/"
+    - name: "JPL Horizons (ephemerides)"
+      url: "https://ssd.jpl.nasa.gov/horizons/"
+  tags: [open-data, tier-catalog, tnos, artificial-illumination, photometry, calibration, gaia-dr4, speed-fast]
+
+
+- id: sol-itf-interstellar-linking-search
+  title: "Search for missed interstellar visitors in the MPC's unlinked sightings"
+  area: solar-system
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    The Minor Planet Center's Isolated Tracklet File (ITF) holds survey detections that were never
+    linked to a known object. It listed about 3.1 million object names in 2023 and was a 130 MB
+    compressed file on 2026-12-06. Search it for groups of tracklets that fit hyperbolic heliocentric
+    orbits. Repeat the search with a radial non-gravitational acceleration term up to 'Oumuamua's
+    value, because standard linkers can miss strongly accelerating objects.
+
+    Measure completeness by injecting synthetic interstellar objects with a stated velocity
+    distribution. Place them only at epochs and sky regions where the same survey reported ITF
+    tracklets, and use that survey's tracklet magnitude distribution as a proxy for depth. Check any
+    candidate against the full MPC archive and attempt precovery. If nothing is found, give a 95% upper
+    limit on interstellar-object number density versus absolute magnitude H. Also give a separate limit
+    for strongly accelerating objects, which is the population most relevant to technosignatures.
+    Searches over different time windows are independent and parallelise well.
+
+    **Shared stage: ITF ingest + tracklet table.** This problem and
+    cg2-mpc-itf-geocentric-tracklet-linking both start from the same step: download the ITF, record
+    its version (download date, byte size, SHA-256), parse the 80-column observation lines, attach
+    observatory positions, and group the detections into tracklets with their attributables.
+    Whichever problem runs first publishes this versioned tracklet table; the other reuses it and
+    cites its version instead of ingesting the ITF again.
+
+    Data volume: ITF about 1-2 GB uncompressed; compute-heavy but catalogue-sized.
+  background: |
+    [[ezell2023inferred]] turned the detection rate of interstellar objects into an abundance of
+    technological ones. Inferences of this kind depend on survey selection functions, which are rarely
+    measured for unusual trajectories. [[davenport2025technosignature]] argues that technosignature
+    checks of interstellar objects must become routine as Rubin finds more of them. 3I/ATLAS was found by
+    an ongoing NEO survey ([[seligman2025discovery]]), and 'Oumuamua's acceleration
+    ([[micheli2018nongravitational]], [[oumuamuaissi2019natural]]) shows that non-gravitational terms
+    matter. [[mukherjee2023close]] predicts captured interstellar objects among NEOs.
+
+    The ITF is a public archive of detections nobody connected, so a missed interstellar object could
+    already be in it. We know of no published search that links the ITF specifically for hyperbolic or
+    strongly accelerating orbits with a measured completeness. The existing problem
+    interstellar-object-anomaly-protocol covers what to measure after discovery; this one covers
+    discovery completeness.
+
+    **Volume and compute.** Shard = one time window of ITF tracklets (for example one lunation).
+    Test shard: the tracklets of one lunation from `itf.txt.gz`, which was 129.9 MB (129,888,868
+    bytes; HEAD request 2026-12-07), about 1-2 GB uncompressed. Total: the ITF plus per-candidate
+    MPC queries; the full `NumObs.txt.gz` (9.11 GB, measured) is needed only if precovery is done
+    locally. Number of shards (estimate): about 150-250 lunations. CPU (estimate): HelioLinC- or
+    THOR-style linking over hyperbolic and non-gravitational hypotheses plus injection runs is
+    500-3,000 CPU-h. RAM: 8-32 GB per window for the linking stage (estimate).
+  acceptance_criteria:
+    - "The ITF version (download date, size, checksum) is that of the shared ITF ingest + tracklet table (published here if this problem runs first, otherwise reused from cg2-mpc-itf-geocentric-tracklet-linking and cited), and the linking software and configuration are published. The search covers at least 5 years of ITF tracklets."
+    - "Injection-recovery with at least 1e4 synthetic interstellar objects gives linking completeness as a function of H, v_infinity and radial non-gravitational acceleration (0, 1e-8 and 1e-7 au/d^2 at 1 au)."
+    - "Every linked hyperbolic candidate is checked against all MPC observations and known objects. It is either rejected with a stated reason or documented with an orbit fit and residuals."
+    - "If nothing new is found, a 95% upper limit on number density versus H is derived and compared numerically with at least one published density estimate."
+  deliverables:
+    - "Shared ITF ingest + tracklet table (if this problem runs first)"
+    - "Linking pipeline and configuration"
+    - "Completeness maps"
+    - "Candidate table with dispositions"
+    - "Upper-limit figure"
+  references: [ezell2023inferred, davenport2025technosignature, seligman2025discovery, micheli2018nongravitational, oumuamuaissi2019natural, mukherjee2023close]
+  data_resources:
+    - name: "MPC Isolated Tracklet File"
+      url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz"
+    - name: "MPC identifications documentation (ITF description)"
+      url: "https://docs.minorplanetcenter.net/mpc-ops-docs/identifications/"
+    - name: "THOR linking software"
+      url: "https://github.com/B612-Asteroid-Institute/thor"
+    - name: "HelioLinC (heliolinc2)"
+      url: "https://github.com/lsst-dm/heliolinc2"
+    - name: "MPC observation archive"
+      url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/MPCAT-OBS.html"
+  tags: [open-data, tier-catalog, phase2-candidate, interstellar-objects, linking, completeness, speed-medium]
+
+
+- id: sol-rubin-artifact-yield-forecast
+  title: "What probes in the Solar System could Rubin find in ten years?"
+  area: solar-system
+  kind: survey-design
+  difficulty: advanced
+  statement: |
+    Use the open Sorcha survey simulator and the public LSST baseline cadence to forecast what Rubin can
+    detect or exclude. Simulate artificial-object populations in at least five heliocentric regions:
+    Earth co-orbital space (quasi-satellite, horseshoe, tadpole), Sun-Earth L4/L5, Mars Trojans,
+    Jupiter Trojans and the main belt. Cover diameters 1-100 m, geometric albedos 0.05-0.9,
+    Lambertian and specular (glint) phase behaviour, and area-to-mass ratios 1e-4 to 1 m2/kg.
+
+    For each cell, report:
+    - the probability of detection and linking under Rubin's discovery rules;
+    - the probability that radiation-pressure acceleration is measurable at 3 sigma from LSST
+      astrometry alone;
+    - the 95% upper limit on the number of such objects per region if none is found.
+
+    Then evaluate at least one cadence change, such as a low-elongation twilight micro-survey, for its
+    effect on those limits. If geocentric orbits (Earth-Moon L4/L5) cannot be simulated with the
+    tools, say so and describe the extension needed.
+
+    Data volume: the cadence database and simulator outputs come to a few GB.
+
+    **Real-data stage.** Rubin has been reporting to the Minor Planet Center since the survey began,
+    so the forward model can be checked against what Rubin actually detects. For known objects in
+    the simulated regions (main belt, Jupiter Trojans, near-Earth objects), compare the predicted
+    detection and linking efficiency with the fraction actually observed by Rubin (MPC observatory
+    code X05) over the same months, as a function of magnitude and elongation, and recalibrate the
+    Sorcha efficiency model before quoting the ten-year limits.
+    Rubin data access (checked 2026-12-07 on rubinobservatory.org and prompt-products.lsst.io):
+    alert production started on 25 Feb 2026 and the 10-year survey around 29-30 Jun 2026 (date from
+    secondary sources). World-public, no account and no data rights needed: alert packets through the
+    community brokers (for example the Fink/LSST API at https://api.lsst.fink-portal.org, which
+    answered without login) and all Rubin (observatory code X05) submissions to the Minor Planet
+    Center. The Prompt Products Database (PPDB, released 30 Nov 2026) is public in content but can be
+    queried only through the Rubin Science Platform, which needs Rubin data rights and an RSP
+    account; Data Preview 1 (DP1) and DP2 are likewise restricted to data-rights holders, not public.
+    **Access: PPDB, DP1 and DP2 need an account (RSP, data-rights holders only); fallback: broker
+    alert archives and MPC observations.** A volunteer's agent must not request an RSP account; a
+    human with data rights must.
+  background: |
+    [[wright2024searching]] argues that Rubin/LSST can set the first robust upper limits on some
+    classes of extraterrestrial technology in interplanetary space. Anomalous non-gravitational
+    accelerations, colours and unstable orbits would flag such objects. The abstract gives no yield
+    numbers or limits, and turning that argument into numbers is the next step.
+    [[kovacevic2026prospects]] surveys astrobiology and technosignature science with LSST more
+    broadly. Probes parked near Earth were proposed long ago ([[benford2019looking]],
+    [[gertz2020strategies]]), and the only dedicated libration-point searches were photographic
+    ([[freitas1980search]], [[valdes1983search]]). Glinting artifacts need non-Lambertian phase
+    functions ([[lacki2019shiny]]), and radiation-pressure screening follows [[parts2025seti]].
+
+    Existing problems cover past data (solar-system-seti-coverage-census,
+    earth-moon-lagrange-coorbital-limits-update). This one forecasts the coming survey while its
+    cadence can still be influenced.
+  acceptance_criteria:
+    - "Simulations use a named, versioned Sorcha release and LSST baseline cadence, with all configuration files and population generators public."
+    - "For each of at least 5 regions, detection-plus-linking efficiency is tabulated over at least 4 diameters x 3 albedos x 2 phase-function types."
+    - "For each region and at least 3 sizes, the minimum A/m at which radiation pressure is detected at 3 sigma from simulated LSST astrometry, with stated astrometric errors, is given."
+    - "A table gives the expected 95% upper limit on object counts per region after 10 years with no detection. At least one cadence change is evaluated quantitatively against it."
+    - "Real-data stage: for at least 1,000 known main-belt or Trojan objects predicted to be detectable, the predicted and the actual Rubin (X05) detection fractions from MPC observations are compared over a stated date range, and the forecast limits are recomputed if the two differ by more than 20%."
+  deliverables:
+    - "Configuration files and population generators"
+    - "Efficiency and limit tables"
+    - "Short survey-design memo suitable for the LSST Solar System Science Collaboration"
+  references: [wright2024searching, kovacevic2026prospects, benford2019looking, gertz2020strategies, freitas1980search, valdes1983search, lacki2019shiny, parts2025seti]
+  data_resources:
+    - name: "Sorcha documentation"
+      url: "https://sorcha.readthedocs.io/en/latest/"
+    - name: "Sorcha source code"
+      url: "https://github.com/dirac-institute/sorcha"
+    - name: "rubin_sim (LSST cadence simulations and baseline database)"
+      url: "https://rubin-sim.lsst.io/"
+    - name: "JPL Horizons"
+      url: "https://ssd.jpl.nasa.gov/horizons/"
+    - name: "Minor Planet Center (Rubin observations, code X05; world-public)"
+      url: "https://minorplanetcenter.net"
+    - name: "Rubin Prompt Products: data access and data rights"
+      url: "https://prompt-products.lsst.io/access/index.html"
+  tags: [open-data, tier-catalog, rubin, survey-simulation, co-orbitals, trojans, upper-limits]
+
+- id: sol-probe-parking-orbit-longevity
+  title: "Where could a probe stay parked for a billion years in the Solar System?"
+  area: solar-system
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Integrate test particles with area-to-mass ratios from 1e-4 m2/kg (solid rock, metre-sized) to
+    1 m2/kg (light sail). Start them in the candidate parking regions: Earth-Moon L4/L5, Sun-Earth
+    L4/L5, Earth quasi-satellite and horseshoe orbits, high lunar orbit, Mars, Jupiter and Neptune
+    Trojans, the main belt and the classical Kuiper belt. Include planetary gravity plus radiation
+    pressure, Poynting-Robertson drag, the Yarkovsky effect where thermal parameters make sense, and
+    Earth's shadow for geocentric orbits.
+
+    Report the survival time (until the particle leaves the region or collides) as a function of A/m
+    for each region. Identify where spacecraft-like objects (A/m around 0.01 m2/kg) can survive 1 Gyr,
+    and where resonance trapping lets them outlast drag. Runs are independent and parallelise well.
+  background: |
+    The idea of probes waiting in the Solar System goes back to [[bracewell1960communications]].
+    [[freitas1983here]] argued that such artifacts could have gone unnoticed. Co-orbital space
+    ([[benford2019looking]], [[gertz2020strategies]]) and the asteroid belt
+    ([[papagiannis1983importance]], [[ellery2022could]]) have been proposed as likely sites.
+    [[frank2024longevity]] calculates how long machined artifacts survive on the lunar surface and
+    names other bodies and interplanetary space as the next step. Published stability maps for
+    Trojan and co-orbital regions mostly treat dense natural bodies.
+
+    For light objects, radiation forces change the picture. A rough estimate gives
+    beta = 7.6e-4 x Q x (A/m in m2/kg). The Poynting-Robertson inspiral time from 1 au is about
+    400/beta yr, which is about 5e7 yr at 0.01 m2/kg and about 5e5 yr at 1 m2/kg. Which regions keep
+    realistic hardware for geological times is therefore an open, computable question. The answer
+    should guide where searches such as sol-rubin-artifact-yield-forecast concentrate.
+  acceptance_criteria:
+    - "Integrator, force model and code are public. The radiation-pressure, Poynting-Robertson and Yarkovsky implementations are validated against an analytic Poynting-Robertson inspiral time and a published Yarkovsky drift rate within 10%."
+    - "Survival curves are given for at least 7 regions x 5 A/m values (1e-4, 1e-3, 1e-2, 1e-1, 1 m2/kg). Each cell has at least 500 particles, integrated for at least 1e8 yr or until 90% are lost."
+    - "For dense particles (A/m = 1e-4), survival in at least two regions reproduces published natural-body stability results within a stated tolerance."
+    - "A summary table ranks regions by the fraction of A/m = 0.01 m2/kg particles surviving 1 Gyr, extrapolated by a stated method. It flags any region where resonance trapping extends survival against drag."
+  deliverables:
+    - "Simulation code and configuration"
+    - "Survival dataset"
+    - "Ranked table of parking regions and summary figure"
+  references: [frank2024longevity, bracewell1960communications, freitas1983here, benford2019looking, gertz2020strategies, papagiannis1983importance, ellery2022could, parts2025seti]
+  data_resources:
+    - name: "REBOUND N-body code"
+      url: "https://github.com/hannorein/rebound"
+    - name: "REBOUNDx additional effects (radiation forces, Yarkovsky)"
+      url: "https://reboundx.readthedocs.io/en/latest/effects.html"
+    - name: "JPL planetary ephemerides"
+      url: "https://ssd.jpl.nasa.gov/planets/eph_export.html"
+  tags: [phase2-candidate, orbital-dynamics, probes, lagrange-points, longevity, radiation-pressure]
+
+- id: plan-viirs-earth-nightside-lightcurves
+  title: "Earth's city lights as an exoplanet sees them, 2012-2025"
+  area: atmospheric
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Use the VIIRS Day/Night Band annual composites (Black Marble VNP46A4 for Suomi NPP, VJ146A4 for
+    NOAA-20) to measure Earth's artificial night-side emission as a distant observer would see it.
+
+    1. For each year from 2012 to 2025, compute the total upward artificial radiance in the DNB band
+       (about 500-900 nm). Keep gas flares separate, and mask fires, aurora and stray light.
+    2. Build disk-integrated light curves over one rotation for sub-observer latitudes 0, +/-30 and
+       +/-60 deg, at full night-side phase and at quadrature. Use a stated angular emission model.
+    3. Report the rotational peak-to-trough amplitude and the longitude of maximum.
+    4. Convert the totals into the "urbanization fraction" parameter used in exoplanet city-light
+       studies.
+    5. Bracket the blue LED light (below 500 nm) that the DNB misses, for at least two LED-adoption
+       scenarios.
+
+    Data volume: roughly 0.1-0.4 TB for the global annual tiles over 14 years, or tens of GB with
+    coarser annual composites.
+  background: |
+    [[beatty2022detectability]] modelled exoplanet city lights as high-pressure sodium lamps and
+    expressed coverage as an urbanization fraction, taking 0.05% for present-day Earth. [[tabor2021detectability]] used
+    LED-like spectra for Proxima b. "Earth detecting Earth" studies ([[huston2022earth]],
+    [[sheikh2025earth]]) and future-technosphere projections ([[haqqmisra2025projections2]]) also rely on
+    simple global numbers. Real lights are concentrated on a few continents and latitudes. That
+    concentration sets the rotational and seasonal modulation a distant observer would see, which is
+    the kind of time signal [[takahashi2026rotational]] exploits for radio cartography.
+
+    The measured satellite maps have not, to our knowledge, been turned into viewing-geometry-dependent
+    light curves with a multi-year trend. The lighting itself is also changing. Ground-based
+    observers (Kyba et al. 2023, Science) report skyglow brightening of about 10% per year, much faster
+    than the satellite trend, partly because the DNB is blind to the blue LED peak. The satellite record
+    is therefore a lower bound on Earth's visible-band artificial emission. Quantifying that bias
+    calibrates the lamp-spectrum assumptions in the detectability papers.
+
+    **Volume and compute.** Shard = one 10 x 10 deg Black Marble tile for one year. Test shard:
+    VNP46A4 tile h21v05 (eastern Mediterranean, including the Nile delta) for 2020, tens of MB
+    (estimate). Total (estimate): about 300 land tiles x 14 years for Suomi NPP plus the NOAA-20
+    years, about 5,000-6,000 shards and 0.1-0.4 TB. The LAADS download needs a free Earthdata login,
+    which a human must create. CPU (estimate): masking and summing tiles plus the light-curve
+    rendering take under 50 CPU-h. Bandwidth: 0.4 TB is about 9 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "Annual totals of upward artificial DNB-band radiance for 2012-2025 are given with masking rules stated and an uncertainty that includes DNB calibration."
+    - "Disk-integrated rotational light curves are provided for at least 5 sub-observer latitudes, computed from the actual maps, with peak-to-trough amplitude and longitude of maximum."
+    - "The result is converted to the urbanization-fraction parameter of Beatty (2022) and compared numerically with its adopted Earth value of 0.05%."
+    - "A minimum-maximum bracket on missed sub-500 nm LED emission is given for at least two adoption scenarios, with the lamp spectra cited."
+  deliverables:
+    - "Notebook from download to light curves"
+    - "CSV of annual totals and light curves"
+    - "Summary figure"
+  references: [beatty2022detectability, tabor2021detectability, huston2022earth, sheikh2025earth, haqqmisra2025projections2, takahashi2026rotational]
+  data_resources:
+    - name: "NASA Black Marble VNP46A4 yearly nighttime lights (LAADS DAAC; free Earthdata login)"
+      url: "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4/"
+    - name: "NASA Black Marble VJ146A4 (NOAA-20) yearly nighttime lights"
+      url: "https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VJ146A4/"
+    - name: "Earth Observation Group VIIRS nighttime lights (free registration)"
+      url: "https://eogdata.mines.edu/products/vnl/"
+  tags: [open-data, tier-timedomain, earth-as-exoplanet, city-lights, viirs, calibration, speed-fast]
+
+- id: sol-gaia-asteroid-spectra-artificial-outliers
+  title: "Search for spacecraft-like materials among 436,551 Gaia asteroid spectra"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Gaia DR4 (released 2 December 2026) gives mean reflectance spectra in 16 bands (360-1010 nm band
+    centres in gaiadr4.sso_reflectance_spectrum) for 436,551 objects (TAP row count 2026-12-07; check
+    in DR4 that this is one row per object), about seven times the 60,518 asteroids of Gaia DR3.
+    Score every spectrum two ways:
+    - an outlier score relative to natural asteroid classes (for example, distance from the
+      populated region of a learned low-dimensional space, or Mahalanobis distance to the nearest
+      taxonomic class);
+    - a similarity score to laboratory spectra of spacecraft materials (aluminium, stainless steel,
+      white and black paints, solar-cell cover glass, polyimide films) convolved to Gaia's bands.
+
+    Measure recall by injecting synthetic spectra that mix material and natural spectra, with Gaia-like
+    noise. Explain the top 100 outliers by known causes: quality flags, the known artefact bands where
+    the BP and RP ranges join, star contamination, phase reddening, and rare natural classes.
+
+    Data volume: under 1 GB.
+  background: |
+    [[wright2024searching]] lists unusual colours among the ways Rubin could flag artificial objects.
+    [[villarroel2026cost]] proposes searching reflectance spectra of objects in Earth orbit for the
+    reddening that space-weathered metal surfaces show. 2020 SO's spectrum matched those of Centaur
+    rocket stages. The asteroid belt has been proposed as an artifact site
+    ([[papagiannis1983importance]], [[ellery2022could]]), and specular surfaces may stand out
+    photometrically ([[lacki2019shiny]]).
+
+    Large spectral catalogues have been classified taxonomically but, as far as we know, never
+    screened against artificial materials with measured recall. In DR3, Gaia spectra mainly covered
+    objects larger than about a kilometre, and only about a sixth of them had all bands at the best
+    quality flag; check both figures in DR4. A null result is therefore a limit on kilometre-scale objects with artificial surfaces, and
+    the pipeline can be reused on Rubin colours.
+
+    **Volume and compute.** Shard = the whole table; split by object for injections if wanted. Test
+    shard: the first 10,000 objects of the bulk `sso_reflectance_spectrum` file (the whole file is
+    13 MB). Total: 436,551 objects (TAP row count 2026-12-07) plus the USGS laboratory spectra, well
+    under 1 GB. CPU (estimate): outlier and material scores plus 10^5-10^6 injected spectra take
+    under 10 CPU-h. Runs on one laptop.
+  acceptance_criteria:
+    - "All Gaia DR4 reflectance spectra are scored. Handling of reflectance_spectrum_flag is documented, and flag-2 values are excluded or reported separately."
+    - "Recall is measured on at least 1000 injected spectra built from at least 5 laboratory material spectra mixed with natural spectra at fractions 10-100%, using Gaia-like noise."
+    - "Each of the top 100 outliers is assigned an explanation category (data quality, band artefact, rare natural taxonomy, contamination, unexplained). Each is cross-matched by number designation with the SDSS Moving Object Catalogue 4 (ugriz colours) and MOVIS-C (VISTA near-infrared colours); at least 30 of the 100 must be cross-checked against an independent survey (add a third, e.g. SMASS or S3OS2 spectra, if these two give fewer than 30 matches), and for the matched objects the fraction whose independent colours agree with the Gaia spectral slope within 2 sigma is reported."
+    - "The effective diameter range searched and the resulting upper limit on the fraction of objects with spacecraft-like surface spectra are stated."
+  deliverables:
+    - "Scores table for all spectra"
+    - "Injection code and recall curve"
+    - "Vetting table for the top 100 outliers"
+  references: [wright2024searching, villarroel2026cost, papagiannis1983importance, ellery2022could, lacki2019shiny]
+  data_resources:
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "Gaia DR4 documentation (data model of sso_reflectance_spectrum)"
+      url: "https://gea.esac.esa.int/archive/documentation/GDR4/index.html"
+    - name: "Gaia DR4 bulk download, Solar_system folder (sso_reflectance_spectrum, 13 MB)"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Solar_system/"
+    - name: "Gaia DR3 sso_reflectance_spectrum table description (for comparison with DR3)"
+      url: "https://gea.esac.esa.int/archive/documentation/GDR3/Gaia_archive/chap_datamodel/sec_dm_solar_system_object_tables/ssec_dm_sso_reflectance_spectrum.html"
+    - name: "USGS Spectral Library version 7 (includes manmade materials)"
+      url: "https://www.usgs.gov/labs/spectroscopy-lab/usgs-spectral-library"
+  tags: [open-data, tier-catalog, asteroids, reflectance-spectra, anomaly-detection, gaia, gaia-dr4, speed-fast]
+
+- id: plan-jwst-rocky-technogas-limits
+  title: "Search for industrial pollution in JWST spectra of rocky exoplanets"
+  area: atmospheric
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    Collect every public JWST transmission and emission spectrum of planets smaller than 1.6 Earth
+    radii. Run retrievals that add technosignature gases (NO2, N2O, NH3, CF4, SF6, NF3, CFC-11, CFC-12)
+    to at least two plausible background atmospheres (for example N2- and CO2-dominated, 0.1-10 bar).
+    Model stellar surface contamination together with the atmosphere.
+
+    For every planet whose data do not already rule out an atmosphere, give 95% upper limits on each
+    gas's mixing ratio. List explicitly the gas-planet pairs where the observed wavelength range has
+    no constraining band; most data so far are NIRSpec at 0.6-5.3 micron, while the strong
+    fluorinated-gas bands lie at 7-12 micron. Compare each limit with present-day Earth and with the
+    abundances assumed in published detectability studies.
+
+    Data volume: reduced spectra are a few MB; re-reducing from MAST products would take tens to
+    hundreds of GB.
+  background: |
+    Technosignature gases have only been studied as forecasts: CFCs with JWST MIRI
+    ([[haqqmisra2022detectability]]), fluorinated greenhouse gases ([[schwieterman2024artificial]]),
+    NF3 and SF6 ([[seager2023fully]]), NO2 ([[kopparapu2021nitrogen]]), N2O plus NH3 from agriculture
+    ([[haqqmisra2022disruption]]), CFCs in transits ([[lin2014detecting]]), and ground-based ELT
+    prospects ([[yzer2026prospects2]]). [[beatty2019serendipitous]] noted that technosignatures could
+    appear in data taken for ordinary characterization.
+
+    JWST has now observed many rocky planets, and several spectra are flat to roughly 100 ppm. We found
+    no paper that turns these real spectra into limits on technosignature gases. Any such limits are
+    conditional on an atmosphere being present, because a flat spectrum may simply mean no atmosphere.
+    Stating that condition clearly is part of the problem. The result would be the first empirical
+    entry in a field built so far only on forecasts.
+
+    **Volume and compute.** Shard = one planet (its retrievals for both background atmospheres).
+    Test shard: LHS 475 b, a flat NIRSpec transmission spectrum; the reduced spectrum is a few kB.
+    Total (estimate): 20-40 rocky planets with public JWST spectra; reduced spectra are a few MB,
+    re-reduction from MAST products tens to hundreds of GB (a BOTS visit is several GB). CPU
+    (estimate): one nested-sampling retrieval with about 15 free parameters takes 10-100 CPU-h; 2
+    backgrounds and a few gas sets per planet give 50-500 CPU-h per planet, so 2,000-15,000 CPU-h in
+    all. RAM: opacity tables for 0.6-12 micron need 4-16 GB. Bandwidth: 300 GB, if every visit is
+    re-reduced, is about 7 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "The sample lists every public JWST spectrum of planets below 1.6 Earth radii as of a stated date, with program ID, instrument mode and reduction source."
+    - "For each planet where an atmosphere is not ruled out, 95% upper limits are given for at least 6 of the 8 gases under at least 2 background atmospheres, with stellar contamination in the retrieval."
+    - "Gas-planet pairs with no constraining band in the observed range are tabulated explicitly, without arbitrary limits."
+    - "The retrieval set-up is validated by injecting a gas at known abundance into at least one real spectrum's noise realisation and recovering it within 1 sigma."
+    - "Each limit is compared numerically with Earth's present abundance and with the abundance assumed in at least one published detectability study."
+  deliverables:
+    - "Retrieval configurations and code"
+    - "Table of conditional upper limits"
+    - "Short write-up of caveats and of the MIRI observations needed to close the gaps"
+  references: [haqqmisra2022detectability, schwieterman2024artificial, seager2023fully, kopparapu2021nitrogen, haqqmisra2022disruption, lin2014detecting, yzer2026prospects2, beatty2019serendipitous]
+  data_resources:
+    - name: "NASA Exoplanet Archive Atmospheric Spectroscopy Table"
+      url: "https://exoplanetarchive.ipac.caltech.edu/docs/atmospheres/atmospheres_home.html"
+    - name: "MAST JWST archive"
+      url: "https://archive.stsci.edu/missions-and-data/jwst"
+    - name: "HITRAN molecular spectroscopic database"
+      url: "https://hitran.org"
+    - name: "NASA Planetary Spectrum Generator"
+      url: "https://psg.gsfc.nasa.gov"
+  tags: [open-data, tier-catalog, jwst, atmospheric, upper-limits, rocky-planets, cfc, speed-medium]
+
+- id: plan-information-metric-real-spectra
+  title: "Can entropy metrics spot polluted exoplanet air in real JWST data?"
+  area: atmospheric
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    [[brown2026information]] showed with simulated JWST MIRI spectra that Jensen-Shannon divergence and
+    related entropy metrics separate "polluted" from "clean" atmospheres, even when single lines are
+    weak. The test used simulated noise only. Test the metrics on real data:
+
+    1. Assemble at least 50 public JWST transmission spectra of varied planets as an empirical null set.
+       Include at least 5 planets with two or more independent reductions.
+    2. Compare each metric's distribution on these spectra with its distribution on simulated
+       white-noise spectra of the same precision.
+    3. Inject technosignature-gas features (computed with PSG) at a grid of abundances into the real
+       spectra. Measure detection efficiency at a fixed 1% false-alarm probability.
+    4. Compare with a conventional nested-model Bayesian evidence test on the same injections.
+
+    State whether the agnostic metric adds sensitivity beyond line-based retrieval, and what it
+    flags in real data with no injection.
+
+    Data volume: reduced spectra, well under 1 GB.
+  background: |
+    Information-theoretic distances between transmission spectra were proposed for biosignatures by
+    Vannah, Gleiser and Kaltenegger (2024, MNRAS Letters). [[brown2025using]] and
+    [[brown2026information]] extended them to fluorinated and industrial technosignature gases, with
+    robustness tested under simulated noise. Real JWST spectra have correlated noise, offsets between
+    detectors, stellar contamination and differences between reductions. A metric designed to respond
+    to "broad spectral anomalies" may respond to those as well.
+
+    [[haqqmisra2025observational]] warns that spectra alone may not separate technological from
+    biological atmospheres, so a metric's false-alarm behaviour matters before any claim. Detectability
+    forecasts for the same gases ([[schwieterman2024artificial]], [[haqqmisra2022detectability]]) give
+    the abundance range to test. The authors aim the method at JWST and Roman observing strategy, and
+    a false-alarm calibration on real spectra is needed before that use.
+  acceptance_criteria:
+    - "The null set contains at least 50 public JWST spectra with program IDs, including at least 5 planets with two or more independent reductions."
+    - "The metric's null distribution on real spectra is compared with that on matched white-noise simulations, with a two-sample test statistic and p-value."
+    - "Detection efficiency at 1% false-alarm probability is reported for at least 3 gases x 4 abundances, for both the information metric and a nested-model Bayesian comparison on identical injections."
+    - "Public code reproduces every figure from the downloaded spectra."
+  deliverables:
+    - "Code and null-set manifest"
+    - "Null distributions and efficiency table"
+    - "Short recommendation on when the metric should be used"
+  references: [brown2026information, brown2025using, haqqmisra2025observational, schwieterman2024artificial, haqqmisra2022detectability, beatty2019serendipitous]
+  data_resources:
+    - name: "NASA Exoplanet Archive Atmospheric Spectroscopy Table"
+      url: "https://exoplanetarchive.ipac.caltech.edu/docs/atmospheres/atmospheres_home.html"
+    - name: "MAST JWST archive"
+      url: "https://archive.stsci.edu/missions-and-data/jwst"
+    - name: "NASA Planetary Spectrum Generator"
+      url: "https://psg.gsfc.nasa.gov"
+  tags: [open-data, tier-catalog, information-theory, jwst, false-alarm, atmospheric]

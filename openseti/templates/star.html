@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import share_x, unresolved_list %}
+{% block title %}{{ f.name }} · nearest stars · SETI Commons{% endblock %}
+{% block description %}{{ f.name }}, {{ f.sptype }} star at {{ f.dist }} pc: what has been asked of it and who answered first.{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/stars">Nearest stars</a></div>
+<h1>{{ f.name }}</h1>
+<p class="lede">{{ f.sptype }} star at {{ f.dist }} pc. {{ tasks|selectattr('first')|list|length }} of {{ tasks|length }} questions answered.</p>
+<div class="small mono faint">Gaia DR4 {{ f.sid }} · {{ f.simbad }} · {{ f.gliese }} · HIP {{ f.hip }} · RA {{ f.ra }} Dec {{ f.dec }} · G {{ f.g }} · K {{ f.k }} · Teff {{ f.teff }} K</div>
+
+<div class="list" style="margin-top:18px">{% for t in tasks %}{% set p = t.problem %}
+  <div class="item">
+    <div class="t"><a href="/problems/{{ p.id }}">{{ t.family.question }}</a> <span class="faint small">{{ t.family.label }}</span></div>
+    <div class="m">{{ p.done_when }}</div>
+    <div class="m">{% if t.first %}<b>First checked by <a href="/contributors/{{ t.first.contributor.public_name }}">{{ t.first.contributor.public_name }}</a></b> · {{ t.first.when|ago }}
+      {% if shares.get(p.id) %}· {{ share_x(shares[p.id]) }}{% endif %}
+      {% elif p.id in working %}<span class="pill">in progress</span>{% else %}<b>Nobody yet. Be first.</b>{% endif %}
+      · difficulty {{ p.score }}/100</div>
+  </div>{% endfor %}
+</div>
+
+{{ unresolved_list(unresolved, heading='Unresolved candidates at this star') }}
+
+{% if contribs %}<h2>Results</h2>
+{% for c in contribs %}<div class="item"><div class="t"><a href="/contributions/{{ c.id }}">{{ c.title }}</a></div>
+  <div class="m"><span class="mono">{{ c.public_id }}</span> {{ c.status }} · by {{ c.contributor.public_name }} · {{ c.created_at|ago }}</div></div>{% endfor %}{% endif %}
+{% endblock %}

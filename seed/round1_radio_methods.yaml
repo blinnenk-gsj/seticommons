@@ -1,0 +1,564 @@
+# SETI Commons round-1 problems: radio and methods.
+# Drafted for the research programme (2026-12-06): most start from the stated next steps of
+# recent papers, and all are testable with public data. Follows seed/SCHEMA.md.
+
+problems:
+
+  - id: rad-3i-atlas-ephemeris-matched-joint-search
+    title: "Search for a transmitter riding on interstellar visitor 3I/ATLAS in four telescopes' data"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      Breakthrough Listen has published its 3I/ATLAS observations from four telescopes: GBT,
+      Parkes, the ATA and MeerKAT. Treat them as one experiment. For every scan, use the JPL Horizons
+      ephemeris to predict the topocentric frequency drift that a transmitter riding on 3I/ATLAS
+      would show (from range acceleration plus Earth rotation). Then test whether any hit falls
+      inside a narrow window around that predicted drift more often than chance allows.
+      Report one joint EIRP-versus-frequency limit with consistent assumptions.
+
+      Start from the MeerKAT hit tables (four gzipped JSON files, about 430 MB in total), which need
+      no spectrogram processing. Then add the GBT reduced products (per scan: about 10 GB
+      fine-resolution, 1 GB and 50 MB coarser products) and the Parkes and ATA folders as far as
+      time allows. The hit-table part alone fits on a laptop.
+    background: |
+      Several groups searched 3I/ATLAS for narrowband signals and found nothing: GBT at 1-12 GHz
+      ([[jacobsonbell2025breakthrough]]), the ATA ([[sheikh2026search]]), FAST in narrowband and
+      periodic modes ([[li2026narrowband]], [[li2026periodic]]) and MeerKAT ([[pisano2025further]]).
+      Each paper used its own drift range, S/N definition and EIRP convention, so the limits cannot
+      be compared directly. Unlike a star, an interstellar object has a precisely known ephemeris,
+      so the expected drift of an object-bound transmitter can be predicted. That turns a blind
+      search over thousands of drift bins into a nearly matched-template search with a much
+      smaller trials factor.
+      [[jacobsonbell2025breakthrough]] noted that the expected drift-rate regions did not line up
+      between bands, because the object's radial acceleration changed between observations. That
+      remark is the next step taken here: compute the prediction per scan rather than per session.
+      Earlier interstellar-object searches ([[enriquez2018breakthrough]], [[harp2019radio]],
+      [[tingay2018serendipitous]]) and the review [[davenport2025technosignature]] show that this
+      object class will recur in the Rubin era, so a reusable recipe is worth more than a single
+      limit.
+
+      **Volume and compute.** Shard = one scan (one ON or OFF pointing, one compute node, one band)
+      for the GBT, Parkes and ATA folders; for MeerKAT, one monthly hit table. Test shard:
+      `MeerKAT/atlas_hits.json.gz` (70 MB); it needs no spectrogram processing. Measured from the
+      portal listing (2026-12-07): the four MeerKAT hit tables are 70 + 75 + 90 + 197 MB = 432 MB;
+      `GB_ATLAS/` holds about 1,300 files (about 430 scans, each with a 10 GB, a 1 GB and a 50 MB
+      product), about 4.6 TB in total, of which the 1 GB and 50 MB products are about 0.45 TB. The
+      Parkes (three sessions, per-node folders) and ATA (six dates) folders were not sized; budget
+      another 1-3 TB (estimate). CPU (estimate): the hit-table stage and the Horizons predictions
+      take under 10 CPU-h; a tree de-Doppler pass over the GBT 10 GB files at 5-10 CPU-min each is
+      about 40-80 CPU-h, plus as much again for injections, so about 100-200 CPU-h in all. Process
+      one coarse channel at a time to stay under 4 GB of RAM. Bandwidth: 4.6 TB for the GBT folder
+      is about 100 hours at 100 Mbit/s; the 0.45 TB of coarser GBT products alone take about 10
+      hours.
+    acceptance_criteria:
+      - "For every scan used, the predicted topocentric drift rate (Hz/s at the scan's centre frequency) is computed from JPL Horizons vectors for the GBT, Parkes, ATA or MeerKAT site, and the code reproduces the Horizons range-rate to better than 1 m/s for three spot-check epochs."
+      - "Hits from at least the MeerKAT JSON tables and the GBT products are tested against the prediction with a stated tolerance tied to each instrument's drift resolution; the number of hits inside the window is compared with a null built from at least 1000 time-shuffled or drift-shifted realisations, and a p-value is reported per telescope and band."
+      - "A single table and figure give EIRP limits versus frequency for all telescopes, using one S/N definition, one bandwidth convention and the Earth-object distance at each scan, with the conversion from each paper's published numbers shown."
+      - "Every published limit that differs from the recomputed value by more than a factor of 2 is listed with the reason."
+      - "The pipeline runs from a single configuration file that takes the object designation and data paths, so it can be rerun on the next interstellar object."
+    deliverables:
+      - "Notebook or script: ephemeris-to-drift prediction, hit matching, null test"
+      - "joint_limits.csv with telescope, band, epoch, distance, threshold and EIRP"
+      - "Short note comparing the result with the five published 3I/ATLAS radio papers"
+    references: [jacobsonbell2025breakthrough, sheikh2026search, li2026narrowband, li2026periodic, pisano2025further, enriquez2018breakthrough, harp2019radio, tingay2018serendipitous, davenport2025technosignature, seligman2025discovery]
+    data_resources:
+      - name: "Breakthrough Listen 3I/ATLAS data portal (GBT, Parkes, ATA folders and MeerKAT hit tables)"
+        url: "https://bldata.berkeley.edu/ATLAS/"
+      - name: "JPL Horizons ephemeris service and API"
+        url: "https://ssd.jpl.nasa.gov/horizons/"
+      - name: "turboSETI"
+        url: "https://github.com/UCBerkeleySETI/turbo_seti"
+    tags: [interstellar-objects, narrowband, drift-rate, cross-survey, open-data, tier-catalog, speed-medium]
+
+  - id: rad-borisov-archival-narrowband-search
+    title: "Search for radio signals from interstellar visitor 2I/Borisov in Breakthrough Listen data"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      The Breakthrough Listen open data archive holds GBT observations of 2I/Borisov from four
+      sessions in December 2019 at L, S, C and X band (target name BORISOV). They comprise about
+      9.0 TB of fine-resolution spectra and about 110 GB of mid-resolution products. ON and OFF
+      pointings share the target name and are told apart by their coordinates. Run a complete
+      narrowband drift search on these data. Measure completeness by injection, and add an
+      ephemeris-matched test for an object-bound transmitter. Publish per-band EIRP limits at the
+      object's distance, which was about 2 AU in that month.
+    background: |
+      Radio searches of 'Oumuamua were published quickly ([[enriquez2018breakthrough]],
+      [[harp2019radio]], [[tingay2018serendipitous]]), and 3I/ATLAS was searched by several
+      telescopes ([[jacobsonbell2025breakthrough]], [[sheikh2026search]], [[li2026narrowband]]).
+      We found no refereed analysis of the 2I/Borisov GBT data, although they have been public for
+      years; check the literature again before starting. Borisov was clearly a natural comet. The
+      value of the exercise is that it closes a gap in the interstellar-object record and gives a
+      second worked example for the ephemeris-matched approach of
+      rad-3i-atlas-ephemeris-matched-joint-search. [[choza2023breakthrough]] found that turboSETI
+      overestimates its own sensitivity by about a factor of 3, so the limit must rest on measured
+      completeness ([[brzycki2022setigen]]) rather than on the nominal threshold.
+
+      **Volume and compute.** Shard = one scan's `.gpuspec.0000.fil` file (one pointing, one band).
+      Test shard: `spliced_blc7071727374757677_guppi_58832_29310_BORISOV_0092.gpuspec.0000.fil` (L
+      band, MJD 58832, 34.4 GB); run the pipeline first on its 0002 counterpart (0.59 GB). Measured
+      with the open data API (`query-files?target=BORISOV`, 2026-12-07): 324 files on MJD 58832,
+      58838, 58841 and 58845, i.e. 108 scans in each of three products (65 at L/S band, 19 at C, 24
+      at X). The 0000 (fine frequency resolution) files total 6.39 TB, the 0001 files 2.61 TB and
+      the 0002 files 0.11 TB. The narrowband search needs only the 0000 files: 108 shards, 6.4 TB.
+      CPU (estimate): 0.5-1 CPU-h per 0000 file for a tree de-Doppler search to +/-4 Hz/s, about
+      50-110 CPU-h, plus 50-200 CPU-h for injection-recovery. Load one coarse channel at a time
+      (about 8 GB of RAM is comfortable). Bandwidth: 6.4 TB is about 140 hours (6 days) at 100
+      Mbit/s; process each file as it arrives and delete it.
+    acceptance_criteria:
+      - "The full set of BORISOV fine-resolution files in all four bands is processed, or any file excluded is listed with the reason; ON and OFF pointings are identified from the archive coordinates and the cadence structure is documented."
+      - "The drift search covers at least the range of drift rates predicted by JPL Horizons for an object-bound transmitter plus a stated margin, and at least plus or minus 4 Hz/s in every band."
+      - "At least 2000 setigen injections spread across the four bands give a recovery curve versus S/N, and the EIRP limit quotes the S/N at 90% recovery, not the nominal threshold."
+      - "All events that survive the cadence filter are listed with frequency, drift and a disposition (RFI class or unexplained), and any that match the ephemeris-predicted drift are shown as waterfall plots."
+      - "Per-band EIRP limits at the Earth-Borisov distance are tabulated with the formula used."
+    deliverables:
+      - "Hit and event tables for all four bands"
+      - "Injection-recovery notebook and recovery curves"
+      - "A short paper-style write-up suitable for a research note"
+    references: [enriquez2018breakthrough, harp2019radio, tingay2018serendipitous, jacobsonbell2025breakthrough, sheikh2026search, li2026narrowband, davenport2025technosignature, choza2023breakthrough, brzycki2022setigen, enriquez2019turboseti, lebofsky2019breakthrough]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive (search target BORISOV)"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "Open data API query for the BORISOV files"
+        url: "http://seti.berkeley.edu/opendata/api/query-files?target=BORISOV&limit=500"
+      - name: "JPL Horizons"
+        url: "https://ssd.jpl.nasa.gov/horizons/"
+      - name: "setigen"
+        url: "https://github.com/bbrzycki/setigen"
+    tags: [interstellar-objects, narrowband, injection-recovery, open-data, tier-raw, phase2-candidate, speed-medium]
+
+  - id: rad-published-event-recurrence-test
+    title: "Did any radio SETI signal ever come back? Look for repeats across telescopes"
+    area: radio
+    kind: data-analysis
+    difficulty: starter
+    statement: |
+      Take as input the registry produced by radio-signals-of-interest-registry. That problem
+      runs first, and this one does not compile the literature a second time. Where this test
+      needs narrowband events the registry does not yet list (events that passed the cadence
+      filter in published survey event tables, each with a target, a UTC time and a topocentric
+      frequency), add them to the registry as entries of class "published event" with the same
+      provenance fields, rather than building a separate file. Convert each event to the
+      barycentric frame and, where a drift is given, to a reference epoch. Then ask two
+      questions:
+      (a) Does any target show events at consistent barycentric frequencies in different sessions
+      or with different telescopes, more often than a permutation null predicts?
+      (b) How many events share a topocentric frequency across unrelated targets (the RFI
+      signature), and does the leftover set differ from that population?
+      The inputs are published tables and supplementary files: kilobytes to megabytes.
+    background: |
+      Each survey vets its events on their own, then usually discards them as RFI. Nobody has
+      checked whether the residual events across surveys contain a repeating, sky-fixed component.
+      A real transmitter seen twice should return at the same barycentric frequency (up to its
+      own drift), while local RFI recurs at the same topocentric frequency for every target.
+      Published event lists include [[enriquez2017breakthrough]] (11 events), [[price2020breakthrough]],
+      [[traas2021breakthrough]], [[franz2022breakthrough]], [[sheikh2023green]], [[choza2024breakthrough]]
+      (with its VizieR table [[choza2024vizier]]), [[ma2023deep]] (8 signals of interest),
+      [[margot2023search]] and [[painter2025novel]]. This problem consumes the compilation of
+      radio-signals-of-interest-registry and adds the frame transformation and the statistical
+      test. The Wow! recurrence question ([[kipping2022could]]) is the single-event version of the
+      same idea.
+
+      **Volume and compute.** Shard = one published event table (one survey). Test shard: the
+      11-event table on the Breakthrough Listen 692-star L-band results page (a few kB): convert its
+      events to the barycentric frame and run the permutation test on that table alone. Total
+      (estimate): about 10 tables and supplementary files, well under 100 MB. CPU (estimate):
+      barycentric conversions are seconds; 10^4-10^5 permutations of a few thousand events take
+      under 10 CPU-h. Fits on one laptop.
+    acceptance_criteria:
+      - "At least 150 events from at least 6 independent published searches are present in the radio-signals-of-interest-registry output (version cited; rows added there where needed), each with source paper, table number, target, UTC, telescope and topocentric frequency; missing fields are null, not guessed."
+      - "Barycentric corrections are computed with astropy for the correct observatory, and the code reproduces a published barycentric correction or a pint/tempo value to better than 1 Hz at 1.4 GHz for three test cases."
+      - "Same-target recurrence is tested with a tolerance justified by the frequency resolution and the drift-extrapolation error, against at least 10,000 target-label permutations; the p-value and the number of recurrent pairs are reported."
+      - "Cross-target topocentric coincidences are reported and matched against the NTIA allocation chart; the fraction of events that fall in active-service allocations is given."
+      - "Any recurrence with p < 0.01 is followed up in the public raw data, if it exists, with a waterfall plot."
+    deliverables:
+      - "Rows added to the radio-signals-of-interest-registry output (if any), and the barycentric-frame event table derived from it"
+      - "Recurrence-test notebook"
+      - "Short note: recurrent pairs (if any) and their disposition"
+    references: [enriquez2017breakthrough, price2020breakthrough, traas2021breakthrough, franz2022breakthrough, sheikh2023green, choza2024breakthrough, choza2024vizier, ma2023deep, margot2023search, painter2025novel, kipping2022could]
+    data_resources:
+      - name: "BL 692-star L-band results page (events table)"
+        url: "http://seti.berkeley.edu/lband2017"
+      - name: "BL 1327-star analysis tables"
+        url: "http://seti.berkeley.edu/listen2019/listen2019_tables.pdf"
+      - name: "VizieR: Choza et al. 2024 (97 galaxies)"
+        url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/AJ/167/10"
+      - name: "NTIA United States frequency allocation chart"
+        url: "https://www.ntia.gov/page/united-states-frequency-allocation-chart"
+    tags: [signals-of-interest, rfi, statistics, reproducibility, cross-survey, open-data, tier-catalog, speed-fast]
+
+  - id: rad-satellite-ephemeris-hit-attribution
+    title: "How many Green Bank radio hits are just satellites? Match them by orbit"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      Run a standard drift search on a sample of public BL GBT L-band and S-band cadences, or use
+      published hit files where available. For every hit, list the satellites above the GBT
+      horizon at that time whose known downlink bands contain the hit frequency (GNSS, Iridium,
+      Inmarsat, GOES and others). For each one, compute the topocentric Doppler rate predicted by
+      SGP4 from historical two-line elements; for GNSS, use broadcast ephemerides. Attribute a hit
+      when its measured drift and frequency match a prediction within stated tolerances. Report
+      the attributed fraction by band, receiver and year, and list the hits in satellite bands that
+      no satellite explains.
+
+      Volume: an L-band fine-resolution file is about 15 GB per 5-minute scan, so 50 cadences of
+      6 scans need about 4.5 TB of downloads. The ephemeris data are small.
+    background: |
+      Satellites are a major source of the narrowband hits that dominate BL searches.
+      [[franz2022breakthrough]] attributed individual signals to a satellite downlink and to the
+      Iridium constellation by hand. [[murphy2019breakthrough]] (a conference abstract) and
+      [[wang2021satellite]] (FAST) studied satellite RFI, but we found no archive-wide, orbit-based
+      attribution for narrowband SETI hits. [[prabu2026opportunity]] showed from public orbital data
+      that the share of telescope beams occupied by satellites roughly doubled between 2008 and
+      2025. They also argued that the aggregate emission raises the effective system temperature.
+      Their stated concern, that searches are losing the ability to be unambiguous, is the next
+      step taken here: measure on real SETI data how much of the hit stream orbit predictions
+      can explain. A working attribution tool would also lower the false-pass rate studied in
+      radio-cadence-filter-false-positive-rate, because orbit prediction tests each hit directly
+      rather than relying on ON-OFF chance.
+
+      **Volume and compute.** Shard = one cadence (six scans, one band). Test shard: the GJ699
+      L-band cadence of MJD 57457 (its 0000 file is 12.8 GB per scan, measured with the open data
+      API; about 77 GB for six scans); start from its 0002 files (about 0.2 GB each) if a coarse hit
+      list is enough to debug the attribution step. Total (estimate from the per-scan size): 50
+      cadences x 6 scans x 13-15 GB = 4-4.5 TB, 50 shards; historical element sets and GNSS
+      broadcast ephemerides are under 10 GB. CPU (estimate): de-Doppler of 300 fine-resolution scans
+      at 0.3-0.5 CPU-h each is 100-150 CPU-h; SGP4 propagation of about 10^4 satellites over each
+      5-minute scan is a few CPU-seconds per scan, so the attribution itself is a few CPU-h.
+      Bandwidth: 4.5 TB is about 100 hours at 100 Mbit/s; delete each file after its hits are
+      extracted.
+    acceptance_criteria:
+      - "At least 50 GBT cadences spanning at least 3 calendar years and two receivers are processed with pinned software versions."
+      - "The SGP4/broadcast-ephemeris Doppler code is validated on at least one independent known case (for example the satellite signals discussed in franz2022breakthrough, or a GNSS carrier visible in the data) with predicted and measured drift agreeing within the drift-bin width."
+      - "Attribution tolerances are fixed before the main run, and the chance-attribution rate is measured by matching hits against ephemerides shifted by random time offsets of at least 1 hour; the excess attribution above chance is reported per band with uncertainties."
+      - "The attributed fraction of all hits, and of hits inside satellite downlink allocations, is reported per receiver and per year."
+      - "A catalogue of unattributed hits in satellite allocations is released, with the 20 strongest shown as waterfall plots."
+    deliverables:
+      - "Attribution code (TLE/SP3 retrieval, SGP4 Doppler prediction, matcher)"
+      - "Per-hit attribution table"
+      - "Short report on attributable fraction and trends"
+    references: [prabu2026opportunity, franz2022breakthrough, murphy2019breakthrough, wang2021satellite, enriquez2017breakthrough, price2020breakthrough, painter2025novel, enriquez2019turboseti, nir2021high]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive and API"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "Space-Track historical element sets (free registration required)"
+        url: "https://www.space-track.org"
+      - name: "CelesTrak current element sets and constellation groups"
+        url: "https://celestrak.org/NORAD/elements/"
+      - name: "BKG IGS data centre, GNSS broadcast ephemerides (open)"
+        url: "https://igs.bkg.bund.de/root_ftp/IGS/BRDC/"
+      - name: "NTIA United States frequency allocation chart"
+        url: "https://www.ntia.gov/page/united-states-frequency-allocation-chart"
+    tags: [rfi, satellites, narrowband, statistics, open-data, tier-raw, phase2-candidate, speed-medium]
+
+  - id: rad-stellar-continuum-low-frequency-limits
+    title: "Search for radio-loud nearby stars at 144 MHz and 0.9-1.4 GHz in LoTSS and RACS"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      Repeat the wideband technosignature test of [[croft2026wideband]] at lower frequencies.
+      Cross-match the Gaia DR4 sample of main-sequence stars within 100 pc with the public LoTSS-DR3
+      (144 MHz), RACS-low (888 MHz) and RACS-mid (1367.5 MHz) catalogues, and with the V-LoTSS
+      circular-polarisation catalogue. Propagate proper motions to each survey's epoch. Then:
+      (a) count associations against a chance rate from offset positions;
+      (b) classify each association with the diagnostic list of [[garrett2026isolating]]
+      (spectral index across 144 MHz-3 GHz, circular polarisation, variability, co-motion with
+      the star);
+      (c) derive per-star spectral-luminosity limits and an upper limit on the fraction of stars
+      with a steady broadband transmitter at each frequency.
+
+      All inputs are catalogues: a few GB in total. Forced photometry from image cutouts is
+      optional.
+
+      **LoTSS release.** Use LoTSS-DR3 (Shimwell et al. 2026, released Feb 2026): 88% of the northern
+      sky at 120-168 MHz, 13,664,379 sources in `LoTSS_DR3_v1.0.srl.fits` (3.0 GB), median rms
+      92 uJy/beam at 6 arcsec, also as ASTRON TAP table `lotss_dr3.main_sources` (release page and
+      TAP checked 2026-12-07). DR3 replaces DR2 (27% of the north). DR3 Stokes V images per epoch
+      exist but are released only on request by e-mail to the survey team (a human must ask); the
+      public circular-polarisation input therefore stays V-LoTSS, which is built from DR2 data and
+      covers only the DR2 area. State this footprint difference in the results.
+
+      **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
+    background: |
+      [[croft2026wideband]] used all VLASS epochs (2-4 GHz) on 210,191 Gaia stars within 100 pc.
+      Nearly all associations were known natural emitters. They set fraction limits of order
+      1e-4 for steady transmitters above 1e9 W/Hz and found that flares limit what can be called a
+      candidate. Planetary leakage is broadband, and for most technologies we know it is brighter
+      at lower frequencies ([[sullivan1978eavesdropping]], [[saide2023simulation]]).
+      [[garrett2026isolating]] proposes multi-parameter diagnostics to separate such leakage from
+      radio stars, AGN and pulsars, but these have not been applied to a real stellar sample. LoTSS
+      reaches an rms of order 0.1 mJy at 144 MHz, which corresponds to roughly 5e8 W/Hz at 100 pc
+      for a 5-sigma detection. That is comparable to VLASS, but at a frequency where broadband
+      leakage should be stronger. [[chen2021searching]] used LoTSS for galaxy-scale (Type III)
+      limits, not stellar ones. Circularly polarised LoTSS detections of nearby M dwarfs are
+      already known as natural coherent emitters. Those detections are a control population
+      here, not candidates.
+
+      **Volume and compute.** Shard = one survey catalogue cross-matched with the Gaia sample. Test
+      shard: the RACS-mid catalogue (VizieR J/other/PASA/41.3, a few hundred MB) against the Gaia
+      sample. Gaia DR4 stars with parallax > 10 mas and `unreliable_astrometry = 'false'`: 286,347
+      rows (TAP count 2026-12-07), about 50 MB with the needed columns. Total:
+      `LoTSS_DR3_v1.0.srl.fits` 3.05 GB (measured) plus RACS-low, RACS-mid, VLASS and V-LoTSS
+      catalogues, about 4-5 GB, five shards. CPU (estimate): proper-motion propagation, cross-match
+      and 100 offset-position chance-rate runs take under 10 CPU-h. RAM: the 13.7 million-row LoTSS
+      table needs about 8 GB if loaded whole; read only the position and flux columns to stay under
+      4 GB.
+    acceptance_criteria:
+      - "The stellar sample, Gaia query and proper-motion propagation are documented; the sample size is within 5% of the 210,191 Gaia DR3 stars of croft2026wideband or the difference (including DR4 versus DR3) is explained."
+      - "For each survey, the number of associations is compared with a chance rate from at least 100 offset-position realisations, and the excess is reported with uncertainty."
+      - "Per-star 5-sigma spectral-luminosity limits (W/Hz) are given at 144, 888 and 1367.5 MHz for every star in each footprint, using the local rms from the catalogue or noise maps."
+      - "Every association is classified using the garrett2026isolating diagnostics that the data allow, and any association not explained as a known emitter class is listed with all available measurements."
+      - "Upper limits on the fraction of stars hosting a steady transmitter above 1e9 and 1e10 W/Hz are reported per frequency and per stellar class, with the method for background subtraction stated."
+    deliverables:
+      - "Cross-match code and the matched tables"
+      - "Per-star limit table across four frequencies (adding VLASS where it can be rebuilt from public catalogues)"
+      - "Figure: fraction limit versus spectral luminosity and frequency"
+    references: [croft2026wideband, garrett2026isolating, garrett2026identifying, chen2021searching, sullivan1978eavesdropping, saide2023simulation, wlodarczyksroka2020extending, vallenari2023gaia, garrett2023constraints]
+    data_resources:
+      - name: "LoTSS-DR3 release (catalogues, mosaics; Stokes V on request)"
+        url: "https://lofar-surveys.org/dr3_release.html"
+      - name: "ASTRON VO TAP (lotss_dr3.main_sources)"
+        url: "https://vo.astron.nl/tap"
+      - name: "V-LoTSS circular-polarisation catalogue"
+        url: "https://lofar-surveys.org/vlotss.html"
+      - name: "RACS-mid catalogue (VizieR J/other/PASA/41.3)"
+        url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/other/PASA/41.3"
+      - name: "RACS-low catalogue (VizieR J/other/PASA/38.58)"
+        url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/other/PASA/38.58"
+      - name: "VLASS Epoch 1 Quick Look component catalogue (VizieR J/ApJS/255/30)"
+        url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/ApJS/255/30"
+      - name: "Gaia archive"
+        url: "https://gea.esac.esa.int/archive/"
+    tags: [broadband, leakage, continuum-surveys, cross-match, stellar, gaia-dr4, open-data, tier-catalog, speed-fast]
+
+  - id: rad-frb-dispersion-law-artificial-sweep-test
+    title: "Search for engineered chirps among 536 CHIME fast radio bursts"
+    area: radio
+    kind: data-analysis
+    difficulty: intermediate
+    statement: |
+      Natural dispersion delays arrive as t proportional to frequency^-2. An engineered sweep need
+      not follow that law. For every burst in the first CHIME/FRB catalogue with released
+      dynamic spectra (536 bursts, about 35 MB each, about 19 GB in total), fit the
+      arrival-time index beta together with DM, and test consistency with beta = 2. Do the same at
+      higher precision for the 140 bursts of the CHIME baseband catalogue.
+      Separately, compute how CHIME's nu^-2 dedispersion search loses S/N for sweeps with other
+      indices, or with negative sweeps, across 400-800 MHz. Calibrate this with the public
+      injection release. Combine the two results into an upper limit on the fraction of detected
+      bursts that are non-plasma sweeps, and a map of the (beta, sweep) space where CHIME is
+      effectively blind.
+    background: |
+      Searches for artificially dispersed beacons exist: [[gajjar2022searching]] looked for pulses
+      with non-physical dispersion, including negative DMs, toward 1883 stars. Earlier work
+      discussed how to tell transient pulsars or FRB-like events from beacons
+      ([[benford2010how]], [[siemion2010new]]), and [[lingam2017fast]] proposed an artificial
+      origin for FRBs. FRBs are natural; the point here is not to revive that claim. The point is
+      to turn the largest public catalogue of dispersed pulses into a quantitative limit on
+      non-plasma sweeps. A known confounder must be modelled: downward-drifting sub-bursts in
+      repeaters can mimic a steeper index. We found no population-level test of the dispersion
+      index across the CHIME catalogue, and no published estimate of CHIME's sensitivity to beta
+      != 2. Related all-sky monitors aimed at technosignatures ([[sokolowski2022high]]) would
+      face the same selection question.
+
+      **Volume and compute.** Shard = one burst (its Catalog 1 waterfall file). Test shard: the
+      Catalog 1 waterfall of FRB 20180725A (about 35 MB). Total: 536 waterfalls, about 19 GB (536 x
+      35 MB, estimate from the per-file size); the 140 baseband bursts were not sized, budget
+      0.1-0.5 TB (estimate) and check the sizes before downloading. CPU (estimate): a joint fit of
+      beta and DM with posterior sampling takes 0.1-0.5 CPU-h per burst, about 50-250 CPU-h for
+      Catalog 1 and a similar amount for the baseband set; the injection-based selection model adds
+      about 50 CPU-h. Bandwidth: 0.5 TB, if the baseband set is that large, is about 11 hours at 100
+      Mbit/s.
+    acceptance_criteria:
+      - "beta and DM are fitted for at least 400 Catalog 1 bursts with a stated model for scattering and intra-channel smearing; the fitted beta distribution, with per-burst uncertainties, is published."
+      - "The fitting code is validated on at least 200 simulated bursts with known beta between 1.5 and 2.5 at CHIME resolution, recovering beta without bias larger than 0.01 at S/N 20."
+      - "Bursts inconsistent with beta = 2 at more than 5 sigma are listed, and each is checked for sub-burst drift, scattering mis-modelling or RFI before any other interpretation."
+      - "The S/N retained by a nu^-2 tree search is computed for beta in 0-4 and for negative sweeps over 400-800 MHz at the catalogue's DM range, and converted to detection probability using the CHIME injection release."
+      - "A 95% upper limit on the fraction of CHIME-detectable bursts that are non-plasma sweeps is stated, together with the region of sweep space the catalogue cannot constrain."
+    deliverables:
+      - "Per-burst beta fits (CSV)"
+      - "Sensitivity map of CHIME's search to non-nu^-2 sweeps"
+      - "Short report with the limit and the list of outliers and their dispositions"
+    references: [gajjar2022searching, benford2010how, siemion2010new, lingam2017fast, sokolowski2022high, spitler2016repeating, price2019fast, faber2021re]
+    data_resources:
+      - name: "CHIME/FRB Catalog 1 data release (waterfalls, CANFAR)"
+        url: "https://www.canfar.net/storage/list/AstroDataCitationDOI/CISTI.CANFAR/21.0007/data"
+      - name: "CHIME/FRB open data documentation and waterfall tutorial"
+        url: "https://chime-frb-open-data.github.io/waterfall/"
+      - name: "CHIME/FRB Baseband Catalog 1 (140 bursts)"
+        url: "https://www.chime-frb.ca/baseband-catalog-1"
+      - name: "CHIME/FRB injection release"
+        url: "https://www.canfar.net/citation/landing?doi=22.0005"
+      - name: "CHIME/FRB Catalog 2 table (4,539 bursts)"
+        url: "https://www.chime-frb.ca/catalog2"
+    tags: [frb, dispersion, broadband-pulses, selection-function, open-data, tier-timedomain, speed-fast]
+
+  - id: rad-periodic-search-pulsar-calibrated
+    title: "Search for pulsing radio beacons around 100+ nearby stars in Breakthrough Listen data"
+    area: radio
+    kind: data-analysis
+    difficulty: advanced
+    statement: |
+      Search at least 100 nearby stars in the BL GBT archive for periodic signals between 0.1 s
+      and 100 s, using fast folding (FFA) and FFT methods on the mid-resolution (about 1 s) and
+      high-time-resolution (about 0.35 ms) products. Calibrate the search end to end in two ways.
+      First, use the archive's own pulsar observations (dozens of DIAG_PSR and PSR targets) as
+      positive controls. Second, inject synthetic periodic signals into real data. Report
+      completeness-corrected EIRP limits and an RFI periodicity catalogue (periods and
+      frequencies that recur across targets).
+
+      Volume: high-time-resolution products run roughly 0.5-3 GB per scan, so 100 targets x 3 ON
+      scans x 1-2 bands needs about 0.5-1.5 TB. Each target is independent.
+    background: |
+      Periodic searches remain few: [[suresh2023galactic]] (Galactic Centre, 4-8 GHz, the BLIPSS
+      FFA pipeline), [[hu2026seti]] (kHz periodicities with FAST), [[li2026periodic]] (3I/ATLAS) and
+      [[martini2026search]] (a Zenodo preprint, not peer reviewed). The last searched 12 stars within 3.8 pc in archival GBT S-band
+      data from 0.1 to 45 s and released its pipeline ([[martini2026periodic]]). Its candidate list
+      was dominated by RFI, with 82% of sub-second candidates being broadband combs from the
+      2.4 GHz band, and it covered one band and a small sample. The natural next step is a larger
+      sample, more bands and a calibration that does not rely on synthetic signals alone. Known
+      pulsars observed by BL offer exactly that ([[brinkmantraverse2018breakthrough]] used them for
+      calibration), with periods and flux densities from the ATNF catalogue
+      ([[manchester2005australia]]). The cadence completeness question in
+      radio-duty-cycle-cadence-completeness is complementary: that problem asks what cadences
+      miss, this one measures what the pipeline recovers.
+
+      **Volume and compute.** Shard = one target (its three ON scans in one band, with the OFF scans
+      for vetting). Test shard: the bright pulsar B0329+54, target `DIAG_PSR_J0332+5434`, scan 0053
+      on MJD 58110; one compute-node 0001 file
+      (`blc00_guppi_58110_04964_DIAG_PSR_J0332+5434_0053.gpuspec.0001.fil`) is 1.76 GB, its 0002
+      file 0.07 GB. Measured with the open data API (2026-12-07): 70 of the 12,087 target names are
+      pulsar targets (DIAG_PSR*, PSR*); `DIAG_PSR_J0332+5434` alone has 550 files, most of them
+      baseband. The full band of one GBT scan is split over up to 8 compute nodes, so a full-band
+      0001 scan can reach about 14 GB; use a few nodes per band. Total (estimate): 100 targets x 3
+      scans x 1-2 bands is 0.5-1.5 TB with a subset of nodes, up to about 4 TB for the full band.
+      CPU (estimate): an FFA plus FFT search of one 0001 node file over 0.1-100 s takes 0.5-2 CPU-h,
+      so 300-1,200 CPU-h for the sample plus about as much for injections. About 8 GB of RAM holds
+      one node file. Bandwidth: 1.5 TB is about 33 hours at 100 Mbit/s (4 TB about 90 hours).
+    acceptance_criteria:
+      - "At least 10 distinct archival pulsar observations are recovered blind, with period within 1e-4 relative of the ATNF value and S/N within a factor of 2 of the radiometer-equation prediction; failures are explained."
+      - "At least 10,000 injections spanning periods 0.1-100 s, duty cycles 1-50%, and narrowband and broadband morphologies give recovery fractions with binomial errors."
+      - "At least 100 stars in at least 2 receivers are searched; every candidate passing ON-OFF and cross-target checks is listed with period, frequency, S/N and disposition."
+      - "Completeness-corrected EIRP limits (at 50% and 90% recovery) are given per target and per period decade."
+      - "An RFI periodicity catalogue lists every period/frequency pair that recurs in at least 3 unrelated targets."
+    deliverables:
+      - "Pipeline (may extend martini2026periodic or BLIPSS) with pinned versions"
+      - "Pulsar-control and injection-recovery report"
+      - "Candidate table, limit table and RFI periodicity catalogue"
+    references: [martini2026search, martini2026periodic, suresh2023galactic, hu2026seti, li2026periodic, brinkmantraverse2018breakthrough, manchester2005australia, brzycki2022setigen, isaacson2019breakthrough]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive and API (targets DIAG_PSR_*, PSR_* and nearby stars)"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "ATNF Pulsar Catalogue"
+        url: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
+      - name: "riptide FFA library"
+        url: "https://github.com/v-morello/riptide"
+      - name: "Martini periodic search pipeline (Zenodo)"
+        url: "https://zenodo.org/records/24636843"
+    tags: [periodicity, pulsed-signals, injection-recovery, pulsars, open-data, tier-timedomain, phase2-candidate, speed-medium]
+
+  - id: meth-fourth-cumulant-modulation-discriminator
+    title: "Can one statistic spot a modulated transmitter? Test it on Voyager 1 and pulsars"
+    area: methods
+    kind: methods
+    difficulty: research
+    statement: |
+      [[morales2026identifying]] argues that the fourth cumulant (kappa_4) of the electric field
+      is zero for natural Gaussian emission, negative for phase-modulated communication and
+      positive for bursty sources such as pulsars, and that images of kappa_4 would reveal faint
+      transmitters. The work is a simulation study. Test the claim on public single-dish voltage
+      data from the BL archive. Use three known classes:
+      (a) Voyager 1 at X band (carrier plus telemetry sidebands);
+      (b) pulsar scans in raw voltage form;
+      (c) L-band scans containing GNSS and other satellite downlinks;
+      with OFF pointings as the null. Measure the kappa_4 null distribution to at least 1e-6
+      tail probability after channelisation, and the minimum detectable modulated power fraction
+      versus integration time.
+
+      Volume: individual raw files are 4-17 GB. A dozen files are enough; the full Voyager set is
+      about 0.6 TB.
+    background: |
+      Spectral kurtosis is already used to flag RFI ([[nita2019spectral]], [[sofair2024rfi]]), and
+      kurtosis-type statistics appear in detector comparisons for time-domain SETI
+      ([[hellbourg2018comparison]]). [[morales2026identifying]] reframes the fourth cumulant as a
+      detector for communication rather than a flag. The author lists two open items: the full
+      non-Gaussian distribution of the statistic, which matters once trials factors are large,
+      and better estimators. Those are the next steps addressed here. Real data add effects the
+      simulation omits: 8-bit quantisation, polyphase filterbank leakage, scintillation and
+      instrumental gain changes. Each can bias kappa_4 away from zero. Voyager 1 observations
+      are already used as a BL positive-control tutorial, and pulsar scans exist in raw form, so
+      all three classes can be tested with known answers.
+    acceptance_criteria:
+      - "The kappa_4 estimator is implemented on raw GUPPI voltages after a documented channelisation, and its bias for pure Gaussian noise passed through the same quantisation and filterbank is measured and corrected to below 1% of the expected standard error."
+      - "The empirical kappa_4 distribution of OFF-source channels is measured to a tail probability of at least 1e-6, and the deviation from the Gaussian approximation in morales2026identifying is quantified."
+      - "Voyager 1 carrier and sidebands, at least one pulsar, and at least two satellite downlink types are measured, and the sign of kappa_4 for each is compared with the prediction; any disagreement is explained."
+      - "The minimum detectable modulated-power fraction at 5 sigma after trials is given as a function of bandwidth-time product and compared with the analytic scaling."
+      - "Code is public and runs on a single raw file in under one hour on a GPU or a multicore CPU."
+    deliverables:
+      - "kappa_4 estimator code with quantisation and filterbank corrections"
+      - "Null-distribution and sensitivity measurements"
+      - "Short paper-style note on whether cumulant detection works on real data"
+    references: [morales2026identifying, nita2019spectral, sofair2024rfi, hellbourg2018comparison, lebofsky2019breakthrough, brinkmantraverse2018breakthrough]
+    data_resources:
+      - name: "Breakthrough Listen Open Data Archive (targets VOYAGER1, VOYAGER1_OFF, DIAG_PSR_* baseband)"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "Open data API query for Voyager 1 raw voltages"
+        url: "http://seti.berkeley.edu/opendata/api/query-files?target=VOYAGER1&limit=500"
+      - name: "blimpy (GUPPI raw reader)"
+        url: "https://github.com/UCBerkeleySETI/blimpy"
+    tags: [higher-order-statistics, modulation, voltage-data, rfi, methods, open-data, tier-raw]
+
+  - id: meth-exo-ipm-broadening-survey-reassessment
+    title: "Did stellar winds smear out radio beacons our searches were looking for?"
+    area: methods
+    kind: survey-design
+    difficulty: intermediate
+    statement: |
+      Use the exo-IPM spectral-broadening model of [[gajjar2026exoipm]] to estimate, for every
+      target of at least three published narrowband surveys with public target lists, the
+      distribution of expected linewidth of a transmitter in the habitable zone (or on known
+      planets) at the survey frequency. Convert this into the S/N lost by each survey's channel
+      width and drift search, and recompute the survey's transmitter-fraction limit. Validate the
+      loss model by injecting broadened signals into public GBT cadences and running the survey
+      pipeline. Recommend a channelisation scheme (single or multi-resolution) that keeps the
+      loss below a factor of 2 for 90% of targets.
+
+      Inputs: target lists, Gaia DR4 stellar parameters, exoplanet archive tables (MB) and 5-10
+      public cadences for injection (about 0.1-0.5 TB).
+    background: |
+      [[gajjar2026exoipm]] scaled solar-wind broadening of spacecraft carriers to other stars.
+      For a simulated survey of a million nearby systems at 1 GHz, they found that about 70% of
+      systems broaden a narrowband line by more than 1 Hz and over 30% by more than 10 Hz, with
+      M dwarfs worst affected. Most BL and UCLA searches use channels of about 3 Hz
+      ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]]), so the
+      published limits may be optimistic for many targets. The authors explicitly left the
+      re-evaluation of previous surveys to later work ([[brown2025impact]] is an earlier abstract
+      on the topic). An independent target-by-target version using public tools is useful in
+      either case. The broadening adds to the scintillation effects in
+      radio-scintillation-aware-limits and to the drift-rate gaps in radio-drift-rate-coverage.
+    acceptance_criteria:
+      - "Linewidth distributions are computed for every target of at least three surveys (for example enriquez2017breakthrough, price2020breakthrough and traas2021breakthrough), with the stellar parameters, wind scaling and orbit assumptions tabulated per star."
+      - "The analytic S/N loss for each survey's channel width and integration time is validated by at least 2000 setigen injections of broadened lines (widths 0.1-300 Hz) into at least 5 public GBT cadences, agreeing within 20% or with the discrepancy explained."
+      - "Revised transmitter-fraction limits are given per survey alongside the published ones, with the ratio reported for M dwarfs and for FGK stars separately."
+      - "A recommended channelisation (resolutions and number of passes) is given with its compute cost relative to a single 3 Hz search."
+      - "If Brown & Gajjar's follow-up appears, the results are compared with it."
+    deliverables:
+      - "Per-target linewidth and S/N-loss table"
+      - "Injection validation notebook"
+      - "Short survey-design note with recommended channelisation"
+    references: [gajjar2026exoipm, brown2025impact, brzycki2023detecting, enriquez2017breakthrough, price2020breakthrough, traas2021breakthrough, margot2023search, korpela2025setihome, brzycki2022setigen, vallenari2023gaia]
+    data_resources:
+      - name: "BL 692-star L-band results page (target list)"
+        url: "http://seti.berkeley.edu/lband2017"
+      - name: "Gaia archive"
+        url: "https://gea.esac.esa.int/archive/"
+      - name: "NASA Exoplanet Archive"
+        url: "https://exoplanetarchive.ipac.caltech.edu"
+      - name: "Breakthrough Listen Open Data Archive"
+        url: "http://seti.berkeley.edu/opendata"
+      - name: "setigen"
+        url: "https://github.com/bbrzycki/setigen"
+    tags: [spectral-broadening, stellar-wind, narrowband, completeness, survey-design, gaia-dr4, open-data, tier-timedomain]

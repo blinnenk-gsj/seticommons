@@ -1,0 +1,30 @@
+{
+	# Contact address for the Let's Encrypt account (OPENSETI_ACME_EMAIL in deploy/.env).
+	email {$OPENSETI_ACME_EMAIL}
+}
+
+# Access logs: the app writes one line per request with the client address (logger openseti.access), so Caddy
+# keeps no access log of its own; its default one would also record the X-Api-Key and X-Admin-Token headers.
+{$OPENSETI_DOMAIN} {
+	# Caddy compresses, so the app does not (OPENSETI_GZIP=0 in docker-compose.yml).
+	encode zstd gzip
+
+	# Artifact uploads (first-stage shard files) get their own cap, matching OPENSETI_ARTIFACT_MAX_MB;
+	# every other request body stays at 2 MB.
+	@artifacts path /api/v1/artifacts
+	@other not path /api/v1/artifacts
+	request_body @artifacts {
+		max_size 64MB
+	}
+	request_body @other {
+		max_size 2MB
+	}
+
+	# Client addresses: Caddy sets X-Forwarded-For to the address it accepted the connection from and drops
+	# whatever the caller sent (no trusted_proxies is configured here; add one only if a CDN sits in front).
+	# The app believes X-Forwarded-For only from peers in OPENSETI_TRUSTED_PROXIES (default: loopback and
+	# private ranges, which covers this Docker network) and takes the right-most untrusted address in it, so a
+	# forged header cannot change the address used for rate limits and review independence. Do not publish
+	# the app's port 8000 directly to the internet.
+	reverse_proxy app:8000
+}

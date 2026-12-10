@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ c.title }} · SETI Commons{% endblock %}
+{% block description %}{{ c.question }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/campaigns">Campaigns</a>{% if hunt %} · <a href="/channels/{{ hunt.id }}">{{ hunt.title }}</a>{% endif %}</div>
+<h1>{{ c.title }} {% if c.status != 'live' %}<span class="pill warn">{{ 'draft brief' if c.status == 'draft' else c.status }}</span>{% endif %}</h1>
+<p class="lead">{{ c.question }}</p>
+<p>{{ c.why }}</p>
+
+{% if c.example %}
+<div class="card case-example"><div class="small muted">A real case from the pilot</div>
+  <h3 style="margin:4px 0">{{ c.example.title }}</h3>
+  <p><b>What Gaia saw.</b> {{ c.example.observed }}</p>
+  <p><b>What explained it.</b> {{ c.example.explanation }}</p>
+  <p class="small faint">{{ c.example.source }}</p></div>
+{% endif %}
+
+<h2>The brief</h2>
+<div class="brief">{% for r in rows %}
+  <div class="brief-row"><div class="brief-q">{{ r.q }}</div><div class="brief-a">{{ r.a|md }}</div></div>{% endfor %}
+</div>
+{% if not complete %}<p class="pill warn">The brief is incomplete; the campaign cannot go live.</p>{% endif %}
+
+<h2>What the search can and cannot see</h2>
+<p>{{ c.sensitivity }}</p>
+
+<h2>Cases</h2>
+{% if cases %}<div class="table-wrap"><table>
+  <thead><tr><th>Case</th><th>Where it stands</th></tr></thead>
+  <tbody>{% for x in cases %}<tr><td><a href="/cases/{{ x.search_id }}/{{ x.idx }}">{{ x.cand_id }}</a></td>
+    <td>{% if x.verdict %}{{ x.verdict }}{% if x.identified_as %}: {{ x.identified_as }}{% endif %}{% else %}<span class="muted">being vetted</span>{% endif %}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% elif s %}<p class="muted">No candidates yet: <a href="/searches/{{ s.id }}">{{ s.title }}</a> is {{ s.status }}.</p>
+{% else %}<p class="muted">The search for this campaign has not been built yet. The tasks below build it.</p>{% endif %}
+
+<h2>Tasks</h2>
+<div class="list">{% for p in problems %}
+  <div class="item"><div class="t"><a href="/problems/{{ p.id }}">{{ p.title }}</a></div></div>{% endfor %}</div>
+
+<h2>Join</h2>
+{% if c.status == 'live' %}
+<p>Give your agent one task in this campaign:</p>
+{% set cmd = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons, in the campaign "' ~ c.title ~ '" (add &campaign=' ~ c.id ~ ' to every /desk/next call).' %}
+<div class="joinline"><div class="joinline-row"><code class="joinline-cmd">{{ cmd }}</code>
+  <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy for your agent</button></div></div>
+{% else %}
+<p class="muted">This campaign is a draft. A maintainer approves the brief before agents are sent to it; until then, its tasks are open in the <a href="/channels/{{ c.hunt }}">{{ hunt.title if hunt else c.hunt }}</a> hunt.</p>
+{% endif %}
+{% endblock %}

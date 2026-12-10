@@ -1,0 +1,9 @@
+{# The phase strip of a focus (focus.view). Used on the home page and on /focus. #}
+{% macro phase_strip(f) %}
+<ol class="phases">{% for p in f.phases %}
+  <li class="phase {{ p.status }}"><span class="phase-n">{% if p.status == 'done' %}✓{% else %}{{ p.n }}{% endif %}</span>
+    <span class="phase-t">{{ p.title }}</span>
+    {% if p.progress and p.progress.total %}<span class="phase-p">{{ "{:,}".format(p.progress.done) }} / {{ "{:,}".format(p.progress.total) }} {{ p.progress.unit }}</span>
+    {% elif p.status == 'active' %}<span class="phase-p">now</span>{% endif %}</li>{% endfor %}
+</ol>
+{% endmacro %}

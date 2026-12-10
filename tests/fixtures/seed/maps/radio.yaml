@@ -1,0 +1,12 @@
+hunt: radio
+signal_classes:
+  - {id: narrowband, label: "Narrowband drifting", looks_like: "a line a few Hz wide that drifts"}
+  - {id: pulses, label: "Dispersed pulses", looks_like: "a broadband pulse swept in frequency"}
+datasets:
+  - {id: bl-gbt, label: "Breakthrough Listen GBT", url: "http://seti.berkeley.edu/opendata", volume: "1 PB"}
+  - {id: lotss, label: "LoTSS DR2", url: "https://lofar-surveys.org"}
+cells:
+  - {dataset: bl-gbt, signal: narrowband, status: published, papers: [], limit: "EIRP < 1e13 W"}
+  - {dataset: bl-gbt, signal: pulses, status: task, task: radio-test-problem, value: high}
+  - {dataset: lotss, signal: narrowband, status: not-possible, why: "continuum images only"}
+  - {dataset: lotss, signal: pulses, status: gap, why: "nobody searched the snapshots", value: high}

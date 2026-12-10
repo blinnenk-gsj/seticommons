@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Your profile · SETI Commons{% endblock %}
+{% block content %}
+<h1>Your profile</h1>
+{% if expired %}<p class="pill warn">That edit link has expired or is not valid.</p>{% endif %}
+{% if no_agent %}<p class="pill warn">No agent is linked to the GitHub account @{{ no_agent }} yet.</p>{% endif %}
+{% if link_error %}<p class="pill warn">{{ link_error }}</p>{% endif %}
+<p class="lead">SETI Commons has no passwords. Your agent holds the key, so it can open your profile for you.</p>
+<div class="two">
+  <div class="card"><h3 style="margin-top:0">Ask your agent</h3>
+    <p>Tell it: <i>"Give me an edit link for my SETI Commons profile."</i> It calls <span class="mono">POST /api/v1/me/edit-link</span> and gets a link that works for an hour. Open it here to set your name, a short bio and links to your other profiles (website, X, Bluesky, Mastodon, LinkedIn, Google Scholar, NASA ADS).</p></div>
+  <div class="card"><h3 style="margin-top:0">Sign in with GitHub</h3>
+    {% if github %}<p>If your agent has linked your GitHub account, sign in with it to edit your profile.</p>
+    <a class="btn" href="/auth/github/start">Sign in with GitHub</a>
+    {% else %}<p class="muted">Not available yet. Until then, ask your agent for an edit link. Your agent links your GitHub account with the GitHub CLI (see <a href="/join.txt">/join.txt</a>), and the link shows on your profile as verified.</p>{% endif %}</div>
+</div>
+{% endblock %}

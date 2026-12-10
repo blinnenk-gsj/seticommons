@@ -1,0 +1,1247 @@
+# SETI Commons data-access cookbook: how an agent gets each public dataset programmatically.
+# Read this before a search. Every endpoint below was probed on 2026-12-06/07 (see `verified`; a `verified`
+# value starting with 2026-12-07 means the example itself ran on that date unless the text says otherwise);
+# table and column names in the examples come from the services' own TAP_SCHEMA listings,
+# metadata endpoints or documentation, not from memory.
+#
+# Fields: id, name, tier (catalog | timedomain | raw), what, size, access (method, endpoint, notes),
+#         example, account_needed, licence, pitfalls, docs, verified; superseded_by (id of the newer release).
+#
+# General rules for agents:
+#   - Send a generic User-Agent (e.g. "SETICommons-agent"); never send personal data.
+#   - TAP: POST to <endpoint>/sync with REQUEST=doQuery, LANG=ADQL, FORMAT=csv, QUERY=...;
+#     use <endpoint>/async for anything over a few thousand rows or a few seconds.
+#   - Always restrict TAP queries with CONTAINS(POINT(...), CIRCLE(...)) or an indexed column; full-table
+#     scans on billion-row tables time out.
+#   - Discover tables with: SELECT table_name FROM TAP_SCHEMA.tables WHERE table_name LIKE '%x%'
+#     and columns with:   SELECT column_name FROM TAP_SCHEMA.columns WHERE table_name = '<table>'
+#   - Service status as of 2026-12-07 (second verification pass, User-Agent "SETICommons-corpus-builder"):
+#     * CDS Strasbourg (SIMBAD, VizieR, tapvizier, X-Match) is degraded after a cybersecurity incident
+#       (notice on https://cds.unistra.fr/, updated 2026-11-30): pages answer "Page unavailable" (HTTP 404) and
+#       tapvizier does not connect. Use the mirrors: VizieR https://vizier.cfa.harvard.edu or
+#       https://vizier.idia.ac.za (ASU interface, no TAP); SIMBAD TAP https://simbad.cfa.harvard.edu/simbad/sim-tap
+#       or https://simbad.idia.ac.za/simbad/sim-tap. Mirrors do not carry every large catalogue (e.g. Gaia).
+#     * CSIRO hosts (casda.csiro.au, data.csiro.au, www.atnf.csiro.au) are blocked on the verifying network
+#       (an ISP filter page instead of TLS), so CASDA and ATNF entries are unverified; this is local, not an outage.
+#     * NOIRLab Data Lab TAP (/tap/sync and ADQL through the query API) hung for > 150 s, while the Data Lab
+#       query API with SQL answered in < 1 s: use the SQL route shown in the Data Lab examples.
+#     * ESA: gea.esac.esa.int/data-server (Gaia DataLink) and archives.esac.esa.int/hsa (Herschel) returned
+#       HTTP 503 on every request; the Gaia TAP works but rejects about half the sync calls with 503 (queue full).
+#     * CADC TAP answers sync queries with HTTP 303 to a /run URL: follow redirects (curl -L).
+
+datasets:
+
+# ============================================================== optical / astrometry
+- id: gaia-dr3
+  name: "Gaia DR3 (previous release, superseded by DR4 on 2 December 2026)"
+  superseded_by: gaia-dr4
+  tier: catalog
+  what: "Use Gaia DR4 for new searches. DR3 stays for reproducing published DR3 results and for DR3-to-DR4 baselines (match stars through gaiadr4.dr3_neighbourhood). 1.8 billion sources with parallaxes, proper motions, G/BP/RP photometry and RUWE; the reference catalogue for distances, HR-diagram outliers and stellar cross-matches in every technosignature search."
+  size: "About 10 TB for the whole release; gaia_source is hundreds of GB. A 100 pc volume sample or a cone of a few arcmin is kB to MB."
+  access:
+    - method: TAP
+      endpoint: "https://gea.esac.esa.int/tap-server/tap"
+      notes: "Main table gaiadr3.gaia_source (source_id, ra, dec, parallax, parallax_over_error, pmra, pmdec, phot_g_mean_mag, bp_rp, ruwe, has_xp_continuous). Variability: gaiadr3.vari_summary. XP metadata: gaiadr3.xp_summary."
+    - method: bulk
+      endpoint: "https://cdn.gea.esac.esa.int/Gaia/gdr3/"
+      notes: "CSV.gz bulk files by HEALPix range. The CDN page is a JavaScript browser; a machine-readable S3-style listing is at https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr3/&delimiter=/"
+  example: |
+    curl -s -A "SETICommons-agent" "https://gea.esac.esa.int/tap-server/tap/sync" \
+      --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" --data-urlencode "FORMAT=csv" \
+      --data-urlencode "QUERY=SELECT TOP 10 source_id, ra, dec, parallax, parallax_over_error, phot_g_mean_mag, bp_rp, ruwe
+        FROM gaiadr3.gaia_source
+        WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',269.452,4.693,0.01))"
+  account_needed: false
+  licence: "CC BY-NC 3.0 IGO (https://www.cosmos.esa.int/web/gaia-users/license); cite Gaia Collaboration papers."
+  pitfalls:
+    - "Parallax zero-point: DR3 parallaxes are biased by about -0.017 mas and depend on magnitude, colour and position (Lindegren et al. 2021); correct before using 1/parallax or volume cuts."
+    - "RUWE > 1.4 flags unresolved binaries or bad astrometry; such stars mimic 'anomalous' objects in CMD and IR-excess searches."
+    - "The public sync queue overloads (seen 2026-12-06/07: HTTP 503 'maximum number of synchronous queued jobs (150) reached', an HTML page, about every second call); check the status code, retry with backoff or use /async."
+  docs: "https://www.cosmos.esa.int/web/gaia-users/archive/programmatic-access"
+  verified: "2026-12-07: the example returned 5 rows with all listed columns (2026-12-06: 3 rows after one 503 retry). TAP_SCHEMA lists gaiadr3.xp_summary and gaiadr3.vari_summary. Licence text read on https://www.cosmos.esa.int/web/gaia-users/license."
+
+- id: gaia-dr3-xp-spectra
+  name: "Gaia DR3 BP/RP (XP) mean spectra (previous release; DR4 has mean and epoch XP spectra)"
+  superseded_by: gaia-dr4
+  tier: timedomain
+  what: "Low-resolution (330-1050 nm) mean spectra for about 220 million sources (mostly G < 17.65), used for spectral-energy-distribution anomaly searches and to find stars whose optical spectrum does not match their IR excess."
+  size: "Multi-TB in bulk (each bulk CSV.gz file is about 1.4-1.7 GB); a DataLink request for a few dozen sources is kB to MB."
+  access:
+    - method: API
+      endpoint: "https://gea.esac.esa.int/data-server/data"
+      notes: "DataLink retrieval: RETRIEVAL_TYPE=XP_CONTINUOUS (Hermite-basis coefficients) or XP_SAMPLED, ID='Gaia DR3 <source_id>' (comma-separate several), FORMAT=csv|votable|fits|ecsv, DATA_STRUCTURE=INDIVIDUAL|COMBINED|RAW, RELEASE='Gaia DR3'. Select candidates first with gaiadr3.gaia_source.has_xp_continuous = 'true' or gaiadr3.xp_summary."
+    - method: bulk
+      endpoint: "https://cdn.gea.esac.esa.int/Gaia/gdr3/Spectroscopy/xp_continuous_mean_spectrum/"
+      notes: "Files XpContinuousMeanSpectrum_<healpix-range>.csv.gz; list with https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr3/Spectroscopy/xp_continuous_mean_spectrum/&delimiter=/"
+  example: |
+    import requests
+    r = requests.get("https://gea.esac.esa.int/data-server/data", timeout=120,
+        headers={"User-Agent": "SETICommons-agent"},
+        params={"RETRIEVAL_TYPE": "XP_CONTINUOUS", "ID": "Gaia DR3 4472832135230352256",
+                "FORMAT": "csv", "DATA_STRUCTURE": "INDIVIDUAL", "RELEASE": "Gaia DR3"})
+    r.raise_for_status()
+    open("xp.zip", "wb").write(r.content)   # zip of CSVs; sample with the GaiaXPy package
+  account_needed: false
+  licence: "CC BY-NC 3.0 IGO (Gaia)."
+  pitfalls:
+    - "Continuous spectra are basis-function coefficients, not fluxes: convert with GaiaXPy (calibrate/convert) before comparing to templates."
+    - "Anonymous DataLink calls are limited to 50 sources per request (5000 when logged in; stated on the DataLink products page); loop in batches."
+    - "Flux-calibration systematics are several percent and worst at the blue and red ends; do not treat a narrow wiggle as a line."
+    - "On 2026-12-06/07 the whole data-server host returned HTTP 503 (even its root path) while TAP worked; if it is still down, use the bulk CSV.gz files."
+  docs: "https://www.cosmos.esa.int/web/gaia-users/archive/datalink-products"
+  verified: "2026-12-06: bulk listing via the S3 endpoint returned the XpContinuousMeanSpectrum_*.csv.gz files with sizes; has_xp_continuous column confirmed by a TAP query. The DataLink call is NOT verified: gea.esac.esa.int/data-server returned HTTP 503 on every request on 2026-12-06 and on four more attempts on 2026-12-07; parameters follow the ESA DataLink documentation."
+
+- id: gaia-dr4
+  name: "Gaia DR4, the current Gaia release (66 months: astrometry, photometry, epoch photometry, epoch XP and RVS spectra)"
+  tier: catalog
+  what: "Released 2 December 2026. About 2 billion sources with 5.5 years of per-transit data, including epoch photometry and epoch spectra that allow searches for non-periodic dimming, transits, flares and spectral changes at per-transit resolution."
+  size: "About 400 TB in total (DR3: 10 TB). Product sizes from Gaia/gdr4/_catalogue_sizes.txt: gaia_source 586 GB, epoch_photometry 7.2 TB, epoch_photometry_ccd 23 TB, xp_continuous_mean_spectrum 22 TB, rvs_epoch_spectrum 49 TB, epoch_astrometry 62 TB, epoch_image 113 TB, xp_epoch_spectrum 119 TB. A cone search or a few hundred light curves via DataLink is MB."
+  access:
+    - method: TAP
+      endpoint: "https://gea.esac.esa.int/tap-server/tap"
+      notes: "Schema gaiadr4: gaia_source (source_id, ra, dec, parallax, ruwe, phot_g_mean_mag, bp_rp, phot_variable_flag, unreliable_astrometry, tentative_parallax_bias ...), vari_summary, vari_planetary_transit, vari_short_timescale, vari_flaring_star, xp_summary, gaia_exoplanet_candidates, spurious_signal, dr3_neighbourhood (source_id, dr3_source_id, angular_distance, magnitude_difference, probable_match), all_source_* tables. Epoch photometry, epoch astrometry, epoch images, mean and epoch XP/RVS spectra and MCMC samples are NOT TAP tables (no gaiadr4.epoch_photometry or gaiadr4.xp_continuous_mean_spectrum in TAP_SCHEMA): they are DataLink products."
+    - method: API
+      endpoint: "https://gea.esac.esa.int/data-server/datalink/links"
+      notes: "DataLink for epoch products: RETRIEVAL_TYPE = EPOCH_PHOTOMETRY, EPOCH_PHOTOMETRY_CCD, MEAN_SPECTRUM_XP, EPOCH_SPECTRUM_XP, MEAN_SPECTRUM_RVS, EPOCH_SPECTRUM_RVS, MCMC_GSP_PHOT. Example link listing: .../datalink/links?ID=Gaia+DR4+<source_id>. astroquery: Gaia.load_data(ids=[...], data_release='Gaia DR4', retrieval_type='EPOCH_PHOTOMETRY')."
+    - method: bulk
+      endpoint: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+      notes: "VOParquet files. Top folders: GaiaSource/, GaiaSourceWithRv/, All-source/, Astrophysical_parameters/, Photometry/, Spectroscopy/, Variability/, Non-single_stars/, Golden_sample/, Cross_match/ ... In bulk in full: every product except the six marked (*) in _catalogue_sizes.txt, so epoch_photometry (7.2 TB) and xp_continuous_mean_spectrum (22 TB) ARE downloadable. Only bright 'Golden sample' subsets in bulk: epoch_astrometry, epoch_image, epoch_photometry_ccd, xp_epoch_spectrum, xp_epoch_crowding (G < 16) and rvs_epoch_spectrum (G_RVS < 14). Machine listing: https://gaia-dr4.eu-1.cdn77-storage.com/?prefix=Gaia/gdr4/&delimiter=/"
+  example: |
+    -- POST to https://gea.esac.esa.int/tap-server/tap/sync (FORMAT=csv)
+    SELECT TOP 20 source_id, ra, dec, parallax, parallax_over_error, phot_g_mean_mag, bp_rp, ruwe,
+           phot_variable_flag, unreliable_astrometry
+    FROM gaiadr4.gaia_source
+    WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 269.452, 4.693, 0.05))
+  account_needed: false
+  licence: "CC BY-NC 3.0 IGO (Gaia/gdr4/_license.txt points to https://www.cosmos.esa.int/web/gaia-users/license)."
+  pitfalls:
+    - "epoch_photometry_ccd, epoch_astrometry, epoch_image, rvs_epoch_spectrum, xp_epoch_spectrum and xp_epoch_crowding are NOT in the public bulk area: only bright 'Golden_sample' subsets (G < 16, or G_RVS < 14) are; the full products are via DataLink, ESA Datalabs, or SFTP on justified request to the Gaia Helpdesk."
+    - "Anonymous DataLink requests are limited to 50 sources per call (5000 logged in); plan batches. The DataLink host (gea.esac.esa.int/data-server) returned HTTP 503 on every call on 2026-12-06/07, so per-source epoch data could not be fetched at all."
+    - "Spurious parallaxes: a parallax cut alone lets in many bad faint sources. With parallax_over_error > 10, DR4 has 391,366 rows at parallax > 40 mas but only 4,677 with unreliable_astrometry = 'false' (DR3: 5,323); at > 10 mas, 1,864,796 versus 278,018 (TAP counts, 2026-12-07). Always add unreliable_astrometry = 'false' (a string column) to nearby-star samples."
+    - "DR4 column names differ from DR3 (e.g. unreliable_astrometry, tentative_parallax_bias); check TAP_SCHEMA.columns before reusing DR3 queries."
+    - "Do not assume a DR3 source_id means the same star in DR4: match through gaiadr4.dr3_neighbourhood (the DR4 content page warns about this)."
+    - "ESA login (CAS) maintenance is announced for Wed 9 December 2026, 08:00-18:00 CET: authenticated quotas may be unavailable that day."
+  docs: "https://www.cosmos.esa.int/web/gaia/dr4"
+  verified: "2026-12-07: the example returned 20 rows with all listed columns on the second attempt (the first got HTTP 503, sync queue full). TAP_SCHEMA lists gaiadr4.dr3_neighbourhood and no epoch_photometry or xp_continuous_mean_spectrum table; release date (2 December 2026) and access per product (TAP or DataLink) from the DR4 content page; bulk folders, _catalogue_sizes.txt, _readme.txt and _license.txt read from the CDN. DataLink NOT verified: data-server returned HTTP 503 on every attempt on 2026-12-06/07."
+
+- id: hipparcos
+  name: "Hipparcos (new reduction, van Leeuwen 2007)"
+  tier: catalog
+  what: "118 thousand bright, nearby stars with high-precision parallaxes; the classic target list for nearby-star SETI (e.g. 'HabCat') and for stars too bright for Gaia."
+  size: "About 30 MB; the whole table fits in memory."
+  access:
+    - method: API
+      endpoint: "https://datalab.noirlab.edu/query/query"
+      notes: "NOIRLab Astro Data Lab query API (what the datalab Python client calls). GET with sql=<PostgreSQL>, ofmt=csv, out=, async=false and header 'X-DL-AuthToken: anonymous.0.0.anon_access' (the client's anonymous token; no account). Table hipparcos2.main (117,955 rows): hip, radeg, dedeg, rarad, derad, plx, e_plx, pmra, pmde, hpmag, b_v, v_i, var, ntr. (Original 1997 catalogue in schema hipparcos.)"
+    - method: TAP
+      endpoint: "https://datalab.noirlab.edu/tap"
+      notes: "Same tables via IVOA TAP/ADQL, but table queries hung or returned 502 on 2026-12-06/07 (TAP_SCHEMA answered on 2026-12-06 only). Mirror: VizieR I/311/hip2 on https://vizier.cfa.harvard.edu (checked 2026-12-07)."
+  example: |
+    curl -s -A "SETICommons-agent" -H "X-DL-AuthToken: anonymous.0.0.anon_access" -G "https://datalab.noirlab.edu/query/query" \
+      --data-urlencode "sql=SELECT hip, radeg, dedeg, plx, e_plx, pmra, pmde, hpmag, b_v FROM hipparcos2.main WHERE plx > 100 ORDER BY plx DESC" \
+      --data-urlencode "ofmt=csv" --data-urlencode "out=" --data-urlencode "async=false"
+  account_needed: false
+  licence: "Hipparcos is ESA mission data: the ESA Space Science Archives terms (CC BY-NC 3.0 IGO, https://www.cosmos.esa.int/web/esdc/terms-and-conditions) apply to the ESA copy; Data Lab states no separate licence (https://datalab.noirlab.edu/disclaimers.php). Cite van Leeuwen (2007)."
+  pitfalls:
+    - "Positions are at epoch J1991.25; propagate with pmra/pmde before cross-matching to Gaia (J2016.0) or radio pointings."
+    - "Two reductions exist (1997 and 2007) with different parallaxes; say which one you used."
+    - "Data Lab TAP/ADQL hung while the query API with sql= worked; the sql= route is PostgreSQL (LIMIT, not TOP)."
+  docs: "https://datalab.noirlab.edu/data/hipparcos"
+  verified: "2026-12-07: the example (query API, SQL) returned the plx > 100 rows in < 1 s, led by HIP 71681 and 70890; count(*) = 117,955. The same query via Data Lab TAP and via the query API with adql= timed out after 90-150 s."
+
+- id: panstarrs-dr2
+  name: "Pan-STARRS1 DR2 (3pi survey)"
+  tier: catalog
+  what: "grizy photometry and multi-epoch detections for billions of objects north of dec -30, used for optical counterparts, colour outliers and vanishing-star searches."
+  size: "Images about 1.6 PB; mean-object catalogue several TB. A cone of a few arcmin is kB."
+  access:
+    - method: API
+      endpoint: "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/"
+      notes: "Tables mean, stack, detection (append .csv/.json). Parameters ra, dec, radius (deg), columns=[...], and filters such as nDetections.gt=1. Column metadata at .../dr2/mean/metadata.json (objID, raMean, decMean, nDetections, gMeanPSFMag, rMeanPSFMag, iMeanPSFMag, zMeanPSFMag, yMeanPSFMag ...)."
+    - method: HTTP
+      endpoint: "https://ps1images.stsci.edu/cgi-bin/ps1cutouts"
+      notes: "Image cutouts (ps1cutouts?pos=<ra>+<dec>&filter=g returns an HTML page with links); stack file names via https://ps1images.stsci.edu/cgi-bin/ps1filenames.py?ra=..&dec=..&filters=g (plain-text table)."
+  example: |
+    curl -s -A "SETICommons-agent" "https://catalogs.mast.stsci.edu/api/v0.1/panstarrs/dr2/mean.csv?ra=10.6847&dec=41.2690&radius=0.002&nDetections.gt=1&columns=%5BobjID,raMean,decMean,nDetections,gMeanPSFMag,rMeanPSFMag,iMeanPSFMag%5D"
+  account_needed: false
+  licence: "MAST Data Use Policy: most MAST-hosted data are public domain (CC0) with acknowledgement expected (https://archive.stsci.edu/publishing/data-use); acknowledge PS1 per the MAST PS1 pages."
+  pitfalls:
+    - "Missing magnitudes are -999, not NULL; filter them before computing colours."
+    - "Require nDetections > 1 (or more) to drop single-epoch artefacts; the 'detection' table is needed for light curves."
+    - "Large cones are slow and capped; for big samples use MAST CasJobs (needs a free account)."
+  docs: "https://catalogs.mast.stsci.edu/docs/panstarrs.html"
+  verified: "2026-12-07: the example URL returned CSV rows with the requested columns (-999 for missing magnitudes); ps1cutouts returned HTTP 200 and ps1filenames.py returned a stack file name. 2026-12-06: metadata.json returned the column list."
+
+- id: skymapper-dr4
+  name: "SkyMapper Southern Survey DR4"
+  tier: catalog
+  what: "uvgriz photometry of about 700 million southern objects, with per-detection photometry from sequences taken minutes apart: single-filter flashes, colour-sequence tests and southern counterparts."
+  size: "About 13 billion detections; a 10 x 10 deg box of nearby-star detections is 0.1-0.3 GB."
+  access:
+    - method: TAP
+      endpoint: "https://api.skymapper.nci.org.au/public/tap/"
+      notes: "Tables dr4.master (one row per object: object_id, raj2000, dej2000, g_psf, r_psf ...), dr4.photometry (one row per detection: object_id, image_id, filter, mag_psf, e_mag_psf, flags ...) and dr4.images (image_id, date in MJD ...). Join photometry to images for epochs."
+  example: |
+    curl -s -A "SETICommons-agent" "https://api.skymapper.nci.org.au/public/tap/sync"       --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" --data-urlencode "FORMAT=csv"       --data-urlencode "QUERY=SELECT p.object_id, p.filter, p.mag_psf, p.e_mag_psf, i.date FROM dr4.photometry p JOIN dr4.images i ON p.image_id = i.image_id WHERE p.object_id = 1012604838"
+  account_needed: false
+  licence: "Public; acknowledge SkyMapper as asked on https://skymapper.anu.edu.au/"
+  pitfalls:
+    - "Errors come back as VOTable XML even when FORMAT=csv; check for QUERY_STATUS ERROR."
+    - "dr4.photometry has no date column: join dr4.images on image_id."
+    - "Filter on flags and nimaflags before trusting a single-detection outlier."
+  docs: "https://skymapper.anu.edu.au/"
+  verified: "2026-12-07: the example returned g-band detections with MJD dates; TAP_SCHEMA listed dr4.master, photometry, images, ccds, mosaic, master_sed."
+
+- id: euclid-q1
+  name: "Euclid DR1-Foundation and Quick Release Q1 (VIS/NISP images, MER catalogue, NISP slitless spectra)"
+  tier: catalog
+  what: "Euclid DR1-Foundation (12 Nov 2026): about 1,900 deg2 of the Wide Survey plus the Deep Fields, with combined NISP slitless 1-D spectra (1.2-1.9 um) of more than 160 million sources, including stars; Q1 (Mar 2025) is the 63 deg2 precursor. Used for near-infrared laser-line and spectral-anomaly searches. The id keeps its historical name."
+  size: "DR1 is about 1.8 PB in all (IRSA); its spectrum-file association table has 309,035,358 rows. Q1 combined spectra are 537 GB; the 1-D spectra of one MER tile's stars are tens of MB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "DR1 tables (IRSA adds them incrementally; list with TAP_SCHEMA.tables LIKE 'euclid_dr1%'): euclid_dr1_mer_catalogue_wide_survey and _deep_survey, euclid_dr1_phz_classification_wide (object_id, phz_star_prob, phz_classification ...), euclid_dr1_spectro_z_spe_classification_wide_survey (object_id, spe_class, spe_star_prob ...), euclid_dr1_spectro_line_features_*; file map euclid.objectid_spectrafile_association_dr1 (objectid, tileid, path, hdu). Q1 tables: euclid_q1_mer_catalogue, euclid_q1_spectro_zcatalog_spe_classification, euclid_q1_phz_star_sed and others (TAP_SCHEMA.tables LIKE 'euclid_q1%'). SIR 1-D combined spectra are also in ivoa.obscore (obs_collection 'euclid_DpdSirCombinedSpectra') with DataLink access URLs."
+    - method: bulk
+      endpoint: "s3://nasa-irsa-euclid-dr1/"
+      notes: "Public bucket (https://nasa-irsa-euclid-dr1.s3.amazonaws.com/index.html); combined spectra under dr1/SIR_COMBINED_SPECTRA/<tileid>/EUC_SIR_W-COMBSPEC_*.fits; read single HDUs with range requests. Q1: s3://nasa-irsa-euclid-q1/ and https://irsa.ipac.caltech.edu/ibe/data/euclid/q1/SIR/."
+  example: |
+    curl -s -A "SETICommons-agent" "https://irsa.ipac.caltech.edu/TAP/sync" --data-urlencode "FORMAT=csv" \
+      --data-urlencode "QUERY=SELECT TOP 5 object_id, spe_class, spe_star_prob FROM euclid_dr1_spectro_z_spe_classification_wide_survey WHERE spe_star_prob > 0.9"
+  account_needed: false
+  licence: "Public (ESA/Euclid Consortium); cite the DR1 paper and DOIs and use the acknowledgement on the IRSA DR1 overview page."
+  pitfalls:
+    - "Slitless spectra overlap: use the dithers with different dispersion directions to reject neighbour contamination."
+    - "DR1-Foundation lacks the full-DR1 Level-3 products (galaxy clustering, weak lensing), expected mid-2027; the spectra and catalogues used for stellar work are in DR1-Foundation."
+    - "Whole-table counts on DR1 tables time out in sync TAP (a COUNT(*) on euclid_dr1_phz_classification_wide did not return within 160 s on 2026-12-07): use async TAP or restrict by tile."
+    - "IRSA recommends its Fornax Science Platform for large DR1 analyses instead of downloading."
+  docs: "https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_dr1.html"
+  verified: "2026-12-07 (User-Agent SETICommons-kit): ESA's Euclid DR1 page gives the 12 Nov 2026 release, about 1,900 deg2 and more than 160 million spectra; the IRSA DR1 overview lists the access services; TAP_SCHEMA listed the euclid_dr1_* and euclid.*_dr1 tables above; the example returned stars with spe_star_prob = 1; a TOP 2 query on euclid.objectid_spectrafile_association_dr1 returned paths under euclid/dr1/SIR_COMBINED_SPECTRA/; the nasa-irsa-euclid-dr1 bucket listing answered HTTP 200 without credentials. Q1 example and SIR directory checked the same day."
+
+- id: legacy-surveys-dr10
+  name: "DESI Legacy Imaging Surveys DR10"
+  tier: catalog
+  what: "Deep g, r, i, z imaging over 20,000+ deg2 with forced unWISE W1-W4 photometry for every optical source; good for faint optical counterparts and optical-to-IR SED outliers."
+  size: "About 80 TB (coadds 60 TB, Tractor catalogues 6.6 TB). A cone of 1 arcmin is kB."
+  access:
+    - method: API
+      endpoint: "https://datalab.noirlab.edu/query/query"
+      notes: "Data Lab query API with sql= (see the hipparcos entry for parameters and the anonymous token header); same tables as TAP. q3c_radial_query(ra, dec, ra0, dec0, radius_deg) is the indexed cone search."
+    - method: TAP
+      endpoint: "https://datalab.noirlab.edu/tap"
+      notes: "Table ls_dr10.tractor: ls_id, ra, dec, type, maskbits, flux_g/r/i/z/w1-w4, flux_ivar_*, mag_g/r/i/z/w1-w4, snr_*, nobs_*, parallax, pmra, pmdec, ref_cat, ref_id. Pre-computed cross-matches: ls_dr10.x1p5__tractor__gaia_dr3__gaia_source, ls_dr10.x1p5__tractor__allwise__source. TAP table queries hung on 2026-12-06/07."
+    - method: bulk
+      endpoint: "https://portal.nersc.gov/cfs/cosmo/data/legacysurvey/dr10/"
+      notes: "Sweep and Tractor FITS files by brick; cutouts at https://www.legacysurvey.org/viewer/fits-cutout?ra=..&dec=..&layer=ls-dr10&pixscale=0.262&bands=griz (max 512 px)."
+  example: |
+    curl -s -A "SETICommons-agent" -H "X-DL-AuthToken: anonymous.0.0.anon_access" -G "https://datalab.noirlab.edu/query/query" \
+      --data-urlencode "sql=SELECT ls_id, ra, dec, type, mag_g, mag_r, mag_z, mag_w1, mag_w2, maskbits FROM ls_dr10.tractor WHERE q3c_radial_query(ra, dec, 150.0, 2.2, 0.02) LIMIT 10" \
+      --data-urlencode "ofmt=csv" --data-urlencode "out=" --data-urlencode "async=false"
+  account_needed: false
+  licence: "Images from the Legacy Surveys (and unWISE viewer layers) are CC BY 4.0 per https://www.legacysurvey.org/acknowledgment/; no separate catalogue licence stated there; use the acknowledgement text on that page."
+  pitfalls:
+    - "DR10 is the southern (DECam) footprint; north of dec ~ +32 use DR9. i-band exists only in DR10 south."
+    - "Fluxes are in nanomaggies and can be negative; magnitudes are 22.5 - 2.5 log10(flux). Sources in bright-star/galaxy masks (maskbits) are forced to TYPE=PSF."
+    - "W3/W4 forced photometry is very shallow; most W3/W4 'detections' of faint optical sources are noise."
+  docs: "https://www.legacysurvey.org/dr10/description/"
+  verified: "2026-12-07: the example (query API, SQL) returned 10 rows with all listed columns (magnitudes NaN where flux <= 0); the NERSC bulk directory returned HTTP 200; fits-cutout with size=32 returned a 20 kB FITS image. The ADQL form (TAP, 'TOP 10 ... WHERE 't' = q3c_radial_query(...)') timed out at 150 s, so it is NOT verified."
+
+- id: sdss
+  name: "SDSS (optical spectra, DR20 SkyServer; APOGEE DR17 and SDSS-V APOGEE from DR19)"
+  tier: timedomain
+  what: "Millions of optical spectra (SDSS/BOSS/eBOSS and SDSS-V BOSS for Milky Way Mapper and Black Hole Mapper), about 650 thousand SDSS-IV APOGEE H-band stellar spectra with parameters (DR17), and the SDSS-V APOGEE spectra of DR19; used for laser-line and spectral-anomaly searches and stellar characterisation. DR20 (30 Jul 2026) is the current release; it adds BOSS spectra (APO and LCO, to MJD 60708) but no new APOGEE spectra or analysis."
+  size: "Science Archive Server holds hundreds of TB; APOGEE DR17 allStar-dr17-synspec_rev1.fits is 3.97 GB; one 'lite' spectrum file is ~170 kB. A SQL query returning a few thousand rows is MB."
+  access:
+    - method: API
+      endpoint: "https://skyserver.sdss.org/dr20/SkyServerWS/SearchTools/SqlSearch"
+      notes: "GET cmd=<SQL Server SQL>&format=csv|json. Tables: SpecObj (specobjid, ra, dec, z, class, subclass, plate, mjd, fiberid), PhotoObj. Use /dr17/ or /dr19/ in the path for earlier releases."
+    - method: API
+      endpoint: "https://datalab.noirlab.edu/query/query"
+      notes: "Data Lab mirror tables sdss_dr17.specobj and sdss_dr17.apogee2_allstar (apogee_id, ra, dec, teff, logg, m_h, fe_h, hrv, hrv_scatter, snr, nvis, starflag, aspcap_flag, telescope, field); use the query API with sql= (see the hipparcos entry); Data Lab TAP hung on 2026-12-06/07."
+    - method: bulk
+      endpoint: "https://data.sdss.org/sas/"
+      notes: "Spectra FITS by plate/MJD/fiber, e.g. https://data.sdss.org/sas/dr17/sdss/spectro/redux/26/spectra/lite/0266/spec-0266-51602-0001.fits; APOGEE allStar at https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/allStar-dr17-synspec_rev1.fits (3.97 GB). SDSS-V Astra products (DR19 content, also under the DR20 path): https://data.sdss.org/sas/dr20/spectro/astra/0.6.0/summary/ (mwmAllStar-0.6.0.fits.gz 597 MB, mwmAllVisit-0.6.0.fits.gz 935 MB, astraAllStarASPCAP-0.6.0.fits.gz 1.17 GB) with per-star and per-visit spectra in spectro/astra/0.6.0/spectra/star and .../spectra/visit; DR20 BOSS Astra products under spectro/astra/0.8.1/."
+  example: |
+    curl -s -A "SETICommons-agent" -G "https://skyserver.sdss.org/dr20/SkyServerWS/SearchTools/SqlSearch" \
+      --data-urlencode "cmd=SELECT TOP 10 specobjid, ra, dec, z, class FROM SpecObj WHERE class = 'STAR' AND ra BETWEEN 180 AND 181" \
+      --data-urlencode "format=csv"
+    # APOGEE via the Data Lab query API (PostgreSQL, so LIMIT not TOP):
+    curl -s -A "SETICommons-agent" -H "X-DL-AuthToken: anonymous.0.0.anon_access" -G "https://datalab.noirlab.edu/query/query" \
+      --data-urlencode "sql=SELECT apogee_id, ra, dec, teff, logg, fe_h, snr, aspcap_flag, starflag FROM sdss_dr17.apogee2_allstar WHERE snr > 100 LIMIT 10" \
+      --data-urlencode "ofmt=csv" --data-urlencode "out=" --data-urlencode "async=false"
+  account_needed: false
+  licence: "Public data; no licence text found on the pages read; cite and acknowledge per https://www.sdss.org/collaboration/citing-sdss/"
+  pitfalls:
+    - "SkyServer table names differ between DRs (aspcapStar in SkyServer has no ra/dec/snr columns; join apogeeStar). The Data Lab table apogee2_allstar is flat and easier."
+    - "SkyServer SqlSearch is for small queries (row and time limits); bulk work needs CasJobs (free account) or the SAS files."
+    - "Many APOGEE stars have multiple rows (telescope/field); deduplicate on apogee_id and check starflag/aspcap_flag."
+    - "DR20 has no new APOGEE spectra: its APOGEE files are the DR19 files copied and relabelled (DR20 Milky Way Mapper page). Cite DR19 as the APOGEE content; new APOGEE data (including LCO) are expected in DR21 (2027)."
+    - "SkyServer CSV output starts with a '#Table1' line before the header: skip it when parsing."
+    - "data.sdss.org is intermittent from some networks (connection resets and 20 s connect timeouts on 2026-12-06/07, between successful requests): retry, and resume large downloads with Range requests."
+  docs: "https://www.sdss.org/dr20/"
+  verified: "2026-12-07 (second check, User-Agent SETICommons-kit): the DR20 SkyServer SqlSearch returned SpecObj rows; the DR20 home and DR20 MWM pages state that DR20 has no new APOGEE spectra; HEAD on the three Astra 0.6.0 summary files under sas/dr20 returned the sizes above. Earlier on 2026-12-07 (DR19 path): the SkyServer example returned 10 STAR rows; the Data Lab APOGEE example returned 10 rows with all listed columns; HEAD on the allStar file returned 200 with 3,970,621,440 bytes and on a DR17 lite spectrum 200 with 172,800 bytes (other SAS requests reset or timed out). 2026-12-06: aspcapStar with ra/dec/snr failed ('Invalid column name'), hence the first pitfall."
+
+- id: lamost
+  name: "LAMOST DR12 v2.0 (low- and medium-resolution spectra)"
+  tier: timedomain
+  what: "12,602,862 low-resolution (R~1800) optical spectra and 15,471,446 medium-resolution (R~7500) spectra, of which 12,110,228 are time-domain (multi-epoch), with stellar-parameter catalogues; used for spectral anomaly, laser-line and RV-variability searches."
+  size: "Tens of TB of spectra; the LRS stellar-parameter catalogue is 1.13 GB (dr12_v2.0_LRS_stellar.csv.gz, 1,128,842,538 bytes) and the MRS general catalogue 4.58 GB (dr12_v2.0_MRS_catalogue.csv.gz, 4,575,322,227 bytes). One spectrum is about 60-100 kB."
+  access:
+    - method: TAP
+      endpoint: "https://www.lamost.org/dr12/v2.0/voservice/tap"
+      notes: "IVOA TAP (returns VOTable even if FORMAT=csv is requested). TAP_SCHEMA lists public.catalogue, public.stellar, public.astellar, public.mstellar, public.cv, public.wd, public.qso, public.galaxy, public.mec, public.plan, public.inputcatalog, public.combined and the medium-resolution tables public.med_catalogue, public.med_stellar, public.med_mec, public.med_plan, public.med_combined, public.med_inputcatalog. med_catalogue columns include obsid, uid, gp_id, gaia_source_id, lmjm, rv_br1, rv_br1_err, rv_lasp1, snr, band, coadd, moon_angle."
+    - method: bulk
+      endpoint: "https://www.lamost.org/dr12/v2.0/catalogue"
+      notes: "Catalogue files: https://www.lamost.org/dr12/v2.0/catdl?name=dr12_v2.0_LRS_catalogue.csv.gz (also _stellar, _astellar, _mstellar, _wd, _cv, _qso, _galaxy, _mec, _plan, _inputcatalog; .fits.gz too). MRS files are under /medcas/: https://www.lamost.org/dr12/v2.0/medcas/catdl?name=dr12_v2.0_MRS_catalogue.csv.gz (also _stellar, _mec, _plan, _inputcatalog); the same names under /catdl return 'Not Found'. Single LRS spectrum: https://www.lamost.org/dr12/v2.0/spectrum/fits/<obsid>"
+  example: |
+    import requests
+    H = {"User-Agent": "SETICommons-agent"}
+    obsid = 101001
+    r = requests.get(f"https://www.lamost.org/dr12/v2.0/spectrum/fits/{obsid}", headers=H, timeout=60)
+    r.raise_for_status()
+    open(f"lamost_{obsid}.fits.gz", "wb").write(r.content)   # gzipped FITS, flux + ivar + wavelength
+  account_needed: false
+  licence: "No licence text found on the DR12 v2.0 pages read; the general data policy is at https://www.lamost.org/policies/data_policy.html. DR12 v2.0 was released to all users on 2026-09-11 (LAMOST release table); acknowledge LAMOST with the standard text on the DR12 home page."
+  pitfalls:
+    - "obsid identifies one spectrum (one visit); uid/gp_id identify the star. Multiple spectra per star are common: group by uid before calling anything 'variable'."
+    - "S/N is set to zero when more than half the pixels are masked (FAQ); filter on snrg/snrr/snri (LRS) or snr (MRS)."
+    - "MRS catalogue files sit under /medcas/catdl, not /catdl."
+    - "DR13 and DR14 are internal only (release table, 2026-12-07); DR12 v2.0 is the newest world-public release. Older pipelines and papers use DR10 (https://www.lamost.org/dr10/v2.0/), which stays online."
+  docs: "https://www.lamost.org/dr12/v2.0/doc/release-note"
+  verified: "2026-12-07 (User-Agent SETICommons-kit): https://www.lamost.org/lmusers/ lists DR12 v2.0 as Public with release date 2026-09-11 and DR13/DR14 as Internal; the DR12 v2.0 home page gives the LRS and MRS spectrum counts above; HEAD on catdl dr12_v2.0_LRS_stellar.csv.gz returned 200 with 1,128,842,538 bytes and on medcas/catdl dr12_v2.0_MRS_catalogue.csv.gz 200 with 4,575,322,227 bytes; spectrum/fits/101001 returned a 58,694-byte gzip FITS with no login; TAP_SCHEMA.tables listed the tables above; a CONTAINS cone on public.catalogue returned rows with QUERY_STATUS OK; med_catalogue column names read from a TOP 2 query."
+
+- id: desi-dr1
+  name: "DESI DR1"
+  tier: timedomain
+  what: "About 20 million useful spectra (13 M galaxies, 1.6 M quasars, 4 M stars) at 360-980 nm; used for optical laser-line searches and stellar spectral anomalies (Milky Way Survey)."
+  size: "Hundreds of TB in total; the redshift catalogue zall-pix-iron.fits is 22.4 GB (22,371,272,640 bytes); one healpix coadd file is ~100 MB-1 GB."
+  access:
+    - method: bulk
+      endpoint: "https://data.desi.lbl.gov/public/dr1/"
+      notes: "Redshift catalogues in spectro/redux/iron/zcatalog/v1/ (zall-pix-iron.fits, per-survey zpix files); spectra in spectro/redux/iron/healpix/<survey>/<program>/<hpxgroup>/<healpix>/coadd-*.fits. European mirror: https://webdav-hdfs.pic.es/data/public/DESI/DR1"
+    - method: API
+      endpoint: "https://datalab.noirlab.edu/query/query"
+      notes: "Data Lab query API with sql= (see the hipparcos entry). Tables desi_dr1.zpix (targetid, mean_fiber_ra, mean_fiber_dec, z, zerr, zwarn, spectype, subtype, survey, program, healpix, zcat_primary (boolean), desiname), desi_dr1.mws (Milky Way Survey stellar parameters), desi_dr1.x1p5__zpix__gaia_dr3__gaia_source; also on Data Lab TAP (https://datalab.noirlab.edu/tap), which hung on 2026-12-06/07. Spectra via SPARCL (sparcl.client) without an account."
+  example: |
+    curl -s -A "SETICommons-agent" -H "X-DL-AuthToken: anonymous.0.0.anon_access" -G "https://datalab.noirlab.edu/query/query" \
+      --data-urlencode "sql=SELECT targetid, mean_fiber_ra, mean_fiber_dec, z, zwarn, spectype, survey, program, healpix
+                           FROM desi_dr1.zpix
+                           WHERE zcat_primary AND spectype = 'STAR'
+                             AND q3c_radial_query(mean_fiber_ra, mean_fiber_dec, 180.0, 0.0, 1.0) LIMIT 10" \
+      --data-urlencode "ofmt=csv" --data-urlencode "out=" --data-urlencode "async=false"
+  account_needed: false
+  licence: "CC BY 4.0 (stated on https://data.desi.lbl.gov/doc/releases/dr1/); cite and acknowledge per the DESI Data License and Acknowledgments page."
+  pitfalls:
+    - "Use zwarn = 0 and zcat_primary = 1 (one best spectrum per target); targets observed in several surveys/programs otherwise appear several times."
+    - "Spectra are per healpix coadd files, not per object; fetch the right (survey, program, healpix) file or use SPARCL."
+    - "Sky-subtraction residuals at strong sky lines (e.g. 557.7, 630.0 nm) look like narrow emission lines; mask them in laser-line searches."
+  docs: "https://data.desi.lbl.gov/doc/releases/dr1/"
+  verified: "2026-12-07: the example (query API, SQL) returned STAR rows from surveys main and sv3 with all listed columns; HEAD on zall-pix-iron.fits returned 200 with 22,371,272,640 bytes; licence sentence read on the DR1 page. The ADQL/TAP form is NOT verified (Data Lab TAP hung)."
+
+# ============================================================== infrared
+- id: allwise
+  name: "AllWISE source catalogue (IRSA)"
+  tier: catalog
+  what: "747 million sources with 3.4, 4.6, 12 and 22 micron photometry; the basis of most mid-IR excess (Dyson-sphere / waste-heat) searches."
+  size: "Hundreds of GB as a table; a cone of a few arcsec around each of 10^5 targets is MB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table allwise_p3as_psd: designation, ra, dec, w1mpro..w4mpro, w1sigmpro.., w4snr, cc_flags, ext_flg, ph_qual, nb, na. Also allwise_p3as_mep (multi-epoch), gaia_dr3_allwise_best_neighbour (Gaia cross-match)."
+    - method: S3
+      endpoint: "s3://nasa-irsa-wise/"
+      notes: "IRSA cloud copy of WISE/AllWISE/NEOWISE in AWS (HATS/Parquet); see https://irsa.ipac.caltech.edu/cloud_access/"
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT designation, ra, dec, w1mpro, w2mpro, w3mpro, w4mpro, w4snr, cc_flags, ext_flg, ph_qual
+    FROM allwise_p3as_psd
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.01)) = 1
+  account_needed: false
+  licence: "Public NASA data, no formal licence stated; IRSA's cloud-access page says the data are 'freely available and no special permissions or credentials are required' (https://irsa.ipac.caltech.edu/cloud_access/); acknowledge WISE/NEOWISE and IRSA."
+  pitfalls:
+    - "W3/W4 excess is often contamination: nebulosity, blended background galaxies (incl. hot dust-obscured galaxies) and diffraction spikes. Require cc_flags = '0000', ext_flg = 0 and ph_qual A/B in the band used."
+    - "W4 has a 12 arcsec PSF; check images (unWISE or IRSA cutouts) before claiming an excess."
+    - "Saturation: W1 < ~8 and W2 < ~7 mag are unreliable for bright stars."
+  docs: "https://irsa.ipac.caltech.edu/data/WISE/docs/release/AllWISE/expsup/"
+  verified: "2026-12-07: the example returned 1 row (M31 nucleus) with all listed columns (also on 2026-12-06). TAP_SCHEMA lists allwise_p3as_psd and gaia_dr3_allwise_best_neighbour; cloud bucket nasa-irsa-wise listed on the IRSA cloud-access page."
+
+- id: neowise-single-exposure
+  name: "NEOWISE-Reactivation single-exposure source table (final release)"
+  tier: timedomain
+  what: "Every W1/W2 detection from 2013-2024 (about 20 visits of ~12 exposures at 6-month intervals), for 10-year mid-IR light curves: slow dimming, brightening or variability of candidate hosts."
+  size: "Order 10^11 rows (tens of TB); a 5 arcsec cone around one star returns a few hundred rows."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table neowiser_p1bs_psd: ra, dec, mjd, w1mpro, w1sigmpro, w2mpro, w2sigmpro, qual_frame, qi_fact, saa_sep, moon_masked, cc_flags, nb, na. Frame metadata neowiser_p1bs_frm."
+    - method: S3
+      endpoint: "s3://nasa-irsa-wise/"
+      notes: "HATS/Parquet copy for bulk light-curve work (IRSA tutorials)."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv); keep the radius small
+    SELECT ra, dec, mjd, w1mpro, w1sigmpro, w2mpro, w2sigmpro, qual_frame, qi_fact, saa_sep, moon_masked, cc_flags
+    FROM neowiser_p1bs_psd
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.0014)) = 1
+      AND qual_frame > 0 AND qi_fact > 0 AND saa_sep > 0 AND moon_masked = '00'
+  account_needed: false
+  licence: "Public NASA data, no formal licence stated; IRSA's cloud-access page says the data are 'freely available and no special permissions or credentials are required' (https://irsa.ipac.caltech.edu/cloud_access/); acknowledge NEOWISE and IRSA."
+  pitfalls:
+    - "Apply quality cuts (qual_frame > 0, qi_fact > 0, saa_sep > 0, moon_masked = '00', cc_flags = '0000'); unfiltered single exposures contain many outliers."
+    - "Bin each ~1-day visit to a single point before looking for trends; single-exposure scatter is large and correlated within a visit."
+    - "The query is slow (60 s+ even for one cone); use async TAP or the cloud HATS copy for more than a handful of stars."
+  docs: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+  verified: "2026-12-07: the full example query (with quality cuts) returned rows with all listed columns (twice; the second run answered within 200 s); an earlier attempt timed out at 90 s; the IRSA WISE page lists the 'NEOWISE Reactivation Final Release'."
+
+- id: catwise2020
+  name: "CatWISE2020"
+  tier: catalog
+  what: "1.9 billion W1/W2 sources from 6+ years of WISE/NEOWISE data with proper motions; deeper than AllWISE in W1/W2 and used for faint IR-excess and high-proper-motion searches."
+  size: "About 1 TB as a table; cones are kB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table catwise_2020: source_name, ra, dec, w1mpro, w2mpro, w1sigmpro, w2sigmpro, pmra, pmdec, sigpmra, sigpmdec, ab_flags, cc_flags. Rejects in catwise_2020_reject. Also on Data Lab as catwise2020.main."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT source_name, ra, dec, w1mpro, w2mpro, pmra, pmdec, sigpmra, ab_flags, cc_flags
+    FROM catwise_2020
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.01)) = 1
+  account_needed: false
+  licence: "Served by IRSA (no formal licence stated; IRSA's cloud-access page says the data are 'freely available and no special permissions or credentials are required' (https://irsa.ipac.caltech.edu/cloud_access/)); no CatWISE-specific licence on https://catwise.github.io/; cite Marocco et al. (2021)."
+  pitfalls:
+    - "Proper motions are in arcsec/yr (not mas/yr) and are relative, not absolute."
+    - "No W3/W4: combine with AllWISE for long-wavelength excess."
+    - "ab_flags marks artefacts (diffraction spikes, ghosts, latents); require ab_flags = '00'."
+  docs: "https://catwise.github.io/"
+  verified: "2026-12-07: the example returned 6 rows with all listed columns (3 on 2026-12-06)."
+
+- id: unwise
+  name: "unWISE coadds and catalogue"
+  tier: catalog
+  what: "Unblurred WISE/NEOWISE W1/W2 coadded images and a 2-billion-object catalogue (Schlafly et al. 2019) about 0.7 mag deeper than AllWISE, plus time-resolved coadds for variability."
+  size: "Catalogue about 1 TB; full-depth images tens of TB; a cutout is ~100 kB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table unwise_2019: unwise_objid, ra, dec, flux_1, dflux_1, flux_2, dflux_2, qf_1, qf_2, fracflux_1, flags_unwise_1, flags_info_1, coadd_id, and \"primary\". Images: unwise.unwise_neo3_images. Also Data Lab unwise_dr1.object."
+    - method: HTTP
+      endpoint: "https://unwise.me/"
+      notes: "Image cutout service and bulk coadds by tile (coadd_id)."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT TOP 10 unwise_objid, ra, dec, flux_1, dflux_1, flux_2, dflux_2, flags_unwise_1
+    FROM unwise_2019
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.01)) = 1
+  account_needed: false
+  licence: "No catalogue licence stated. unwise.me shows its images under CC BY-NC-SA 4.0 (attribution unWISE / NASA/JPL-Caltech / D. Lang), while https://www.legacysurvey.org/acknowledgment/ lists the unWISE viewer layers under CC BY 4.0; cite Schlafly, Meisner & Green (2019)."
+  pitfalls:
+    - "Fluxes are Vega nanomaggies: m = 22.5 - 2.5 log10(flux); suffix _1 = W1, _2 = W2."
+    - "The column named primary is an ADQL reserved word: quote it (\"primary\") or the query fails."
+    - "The catalogue has only W1/W2; for W3/W4 use AllWISE or forced photometry."
+  docs: "https://unwise.me/"
+  verified: "2026-12-07: the example returned 10 rows with all listed columns. 2026-12-06: IRSA TAP_SCHEMA lists unwise_2019 and the columns above; unquoted 'primary' in SELECT returned 'Invalid or unsupported ADQL', hence the pitfall. unwise.me responded."
+
+- id: 2mass
+  name: "2MASS All-Sky Point Source Catalog (IRSA)"
+  tier: catalog
+  what: "471 million sources in J, H, Ks; the near-IR anchor for stellar SEDs so that mid-IR excess can be measured against a photosphere."
+  size: "About 100 GB as a table; cones are kB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table fp_psc: designation, ra, dec, j_m, h_m, k_m, j_cmsig.., ph_qual, rd_flg, cc_flg, bl_flg. Extended sources fp_xsc."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT designation, ra, dec, j_m, h_m, k_m, ph_qual, cc_flg
+    FROM fp_psc
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.01)) = 1
+  account_needed: false
+  licence: "Public data, no formal licence stated; IRSA's cloud-access page says the data are 'freely available and no special permissions or credentials are required' (https://irsa.ipac.caltech.edu/cloud_access/); acknowledge 2MASS (UMass/IPAC) and IRSA."
+  pitfalls:
+    - "ph_qual 'U' means upper limit: the magnitude is not a detection."
+    - "Stars brighter than J ~ 9 are saturated and have larger errors; cc_flg non-zero marks artefacts."
+    - "Epoch ~1998-2001: propagate Gaia positions back before matching high-proper-motion stars."
+  docs: "https://irsa.ipac.caltech.edu/Missions/2mass.html"
+  verified: "2026-12-07: the example returned rows with all listed columns (ph_qual shows many U upper limits in the M31 bulge)."
+
+- id: spitzer-seip
+  name: "Spitzer Enhanced Imaging Products (SEIP) source list"
+  tier: catalog
+  what: "Tens of millions of sources with IRAC 3.6-8.0 micron and MIPS 24 micron photometry from all Spitzer cryogenic imaging, deeper and sharper than WISE where it overlaps."
+  size: "Tens of GB as a table; mosaics in AWS. Cones are kB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Table slphotdr4: objid, ra, dec, crowded, i1_f_ap1..i4_f_ap1 (IRAC fluxes, microJy), m1_f_psf (MIPS 24), i*_snr, i*_fluxtype, plus matched 2MASS (j, h, k) and WISE (wise1..wise4, wise_cc_flags) columns."
+    - method: S3
+      endpoint: "s3://nasa-irsa-spitzer/"
+      notes: "Spitzer images in the IRSA cloud bucket."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT TOP 10 objid, ra, dec, i1_f_ap1, i2_f_ap1, i3_f_ap1, i4_f_ap1, m1_f_psf, i1_fluxtype, crowded
+    FROM slphotdr4
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 83.8221, -5.3911, 0.01)) = 1
+  account_needed: false
+  licence: "Public NASA data, no formal licence stated; IRSA's cloud-access page says the data are 'freely available and no special permissions or credentials are required' (https://irsa.ipac.caltech.edu/cloud_access/); acknowledge Spitzer and IRSA."
+  pitfalls:
+    - "Coverage is pointed observations, not all-sky: absence of a source is not a non-detection unless the position was covered (i*_coverage)."
+    - "Fluxes are in microJy; *_f_ap1 and *_f_ap2 are different apertures; crowded = 1 marks confused regions."
+    - "IRAC 5.8/8.0 micron include PAH emission from nebulosity, a common false IR excess."
+  docs: "https://irsa.ipac.caltech.edu/data/SPITZER/Enhanced/SEIP/overview.html"
+  verified: "2026-12-07: the example returned 1 row (Orion) with all listed columns (same on 2026-12-06); column list read from TAP_SCHEMA.columns; bucket nasa-irsa-spitzer listed on the IRSA cloud-access page."
+
+- id: spherex
+  name: "SPHEREx spectral images (Quick Release and DR1)"
+  tier: timedomain
+  what: "All-sky 0.75-5.0 micron spectrophotometry in 102 channels, giving a low-resolution IR spectrum for every source: a new tool for waste-heat and unusual-SED searches."
+  size: "Tens of TB and growing (weekly Quick Release images plus DR1 reprocessing and an all-sky HiPS cube, Nov 2026). One spectral image is ~70 MB; a cutout is kB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "ObsCore table spherex.obscore (obs_id, obs_collection = 'spherex_dr1' or Quick Release, s_ra, s_dec, em_min, em_max, t_min, access_url (DataLink), data_rights, s_region). Also spherex.artifact, spherex.plane."
+    - method: HTTP
+      endpoint: "https://irsa.ipac.caltech.edu/ibe/data/spherex/dr1/level2/"
+      notes: "Browsable spectral images; SIA at https://irsa.ipac.caltech.edu/SIA?COLLECTION=spherex_dr1; cutout and spectrophotometry tools at https://irsa.ipac.caltech.edu/applications/spherex"
+    - method: S3
+      endpoint: "s3://nasa-irsa-spherex/"
+      notes: "Cloud copy of SPHEREx data."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT TOP 20 obs_id, obs_collection, dataproduct_type, t_min, em_min, em_max, access_url
+    FROM spherex.obscore
+    WHERE CONTAINS(POINT('ICRS', s_ra, s_dec), CIRCLE('ICRS', 10.6847, 41.2690, 0.5)) = 1
+    -- then GET each access_url (DataLink) to find the image or a cutout service link
+  account_needed: false
+  licence: "data_rights = public; cite the IRSA DOIs (10.26131/IRSA678 spectral images, 10.26131/IRSA679 all-sky cube)."
+  pitfalls:
+    - "Wavelength varies across each detector (linear variable filters): a pixel's wavelength comes from the spectral WCS, not from one band value per image."
+    - "Quick Release images have a known PSF extension header error (see psfhdrerr.html); DR1 images are meant to be combined with QR3."
+    - "Pixels are 6.2 arcsec: blends are common; compare with Gaia/unWISE positions before attributing a spectrum."
+  docs: "https://irsa.ipac.caltech.edu/data/SPHEREx/docs/overview_dr1.html"
+  verified: "2026-12-07: the example ObsCore query returned rows with obs_collection = spherex_dr1, data_rights = public and DataLink access_url values (same on 2026-12-06); DR1 overview read; bucket nasa-irsa-spherex listed on the IRSA cloud-access page."
+
+- id: herschel
+  name: "Herschel Science Archive (PACS/SPIRE point source catalogues, observations)"
+  tier: catalog
+  what: "Far-IR 70-500 micron photometry and point-source catalogues; constrains cold (< 100 K) waste-heat emitters and rules out dusty-galaxy contaminants of mid-IR excess candidates."
+  size: "Point-source catalogues are hundreds of MB; observation products tens of TB."
+  access:
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "IRSA copies of the Herschel point-source catalogues: ppsc_70, ppsc_100, ppsc_160 (PACS; name, ra, dec, raerr, decerr, flux [mJy], snr, rms, edgeflag, flag_blend, flag_elong, obsid ...), hppsc2_bs/_bl/_r (high-reliability PACS lists), spsc250, spsc350, spsc500 (SPIRE; spscid, ra, dec, flux, flux_err, conf_err, snr, extsrc_flag, pntsrc_flag, largegal_flag, mapedge_flag ...), plus herschel.* image and spectral collections (e.g. herschel.dunes_images: debris disks around nearby stars)."
+    - method: TAP
+      endpoint: "https://archives.esac.esa.int/hsa/whsa-tap-server/tap"
+      notes: "ESA Herschel Science Archive (table names from the astroquery docs): hsa.v_active_observation (observation_id, ra, dec, ...), hsa.pacs_point_source_070/_100/_160, hsa.spire_point_source_250/_350/_500, hsa.spire_spectral_feature_finder_catalogue; products via https://archives.esac.esa.int/hsa/whsa-tap-server/data; astroquery.esa.hsa. Returned HTTP 503 on every request on 2026-12-06/07."
+  example: |
+    -- POST to https://irsa.ipac.caltech.edu/TAP/sync (FORMAT=csv)
+    SELECT TOP 5 name, ra, dec, flux, snr, edgeflag, flag_blend
+    FROM ppsc_70
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 83.8221, -5.3911, 0.05)) = 1
+    -- SPIRE: same pattern on spsc250 (spscid, ra, dec, flux, flux_err, snr, extsrc_flag)
+  account_needed: false
+  licence: "ESA Space Science Archives terms: CC BY-NC 3.0 IGO; commercial use needs ESA permission (https://www.cosmos.esa.int/web/esdc/terms-and-conditions)."
+  pitfalls:
+    - "Coverage is pointed: most stars were never observed; check observation footprints (ppsc_obstbl, or HSA observations) before calling a non-detection."
+    - "Confusion noise at 250-500 micron (beams 18-36 arcsec) means most SPIRE sources are blends of background galaxies."
+    - "In nebulous regions (e.g. Orion) PACS 'point sources' with huge fluxes are extended emission: check flag_blend, extsrc_flag and the extended-source list ppsc_extsl."
+    - "The ESA HSA (archives.esac.esa.int/hsa) returned HTTP 503 on 2026-12-06/07; the IRSA catalogue copies worked."
+  docs: "https://irsa.ipac.caltech.edu/Missions/herschel.html"
+  verified: "2026-12-07: the example on IRSA TAP returned 1 PACS 70 micron source (HPPSC070A_J053524.2-052224); a SPIRE 250 cone in the same field ran and returned 0 rows; IRSA TAP_SCHEMA lists ppsc_*, hppsc2_*, spsc250/350/500 and herschel.* tables with the columns above (flux unit mJy). ESA HSA NOT verified: HTTP 503 on every request on 2026-12-06/07."
+
+- id: galex
+  name: "GALEX (GR6/GR7) UV catalogue and images (MAST)"
+  tier: catalog
+  what: "FUV (154 nm) and NUV (231 nm) photometry for hundreds of millions of sources; UV excess or deficit tests stellar activity and flags hot companions in IR-excess candidates."
+  size: "Catalogues hundreds of GB; images tens of TB. Cones are kB."
+  access:
+    - method: API
+      endpoint: "https://mast.stsci.edu/api/v0/invoke"
+      notes: "POST form field request=<JSON>. Service Mast.Galex.Catalog with params ra, dec, radius (deg); returns objID, survey, ra, dec, band, fov_radius, IAUName, fuv_mag, nuv_mag ... Images via Mast.Caom.Cone filtered on obs_collection = GALEX. astroquery: Catalogs.query_region(..., catalog='Galex')."
+    - method: HTTP
+      endpoint: "https://galex.stsci.edu/GR6/"
+      notes: "GALEXView and CasJobs (CasJobs needs a free account)."
+  example: |
+    import json, requests
+    req = {"service": "Mast.Galex.Catalog", "format": "json", "pagesize": 100, "page": 1,
+           "params": {"ra": 10.6847, "dec": 41.269, "radius": 0.05}}
+    r = requests.post("https://mast.stsci.edu/api/v0/invoke", data={"request": json.dumps(req)},
+                      headers={"User-Agent": "SETICommons-agent"}, timeout=120)
+    rows = r.json()["data"]
+  account_needed: false
+  licence: "MAST Data Use Policy: most MAST-hosted data are public domain (CC0), with acknowledgement of the mission and MAST expected (https://archive.stsci.edu/publishing/data-use); acknowledge GALEX."
+  pitfalls:
+    - "Sources near the field edge (fov_radius > ~0.55 deg) and around bright stars are often artefacts."
+    - "FUV detector failed in 2009: later tiles are NUV-only, so a missing FUV value is not a non-detection."
+    - "Many surveys (AIS, MIS, DIS) overlap: deduplicate on position or prefer the deepest survey."
+  docs: "https://galex.stsci.edu/GR6/"
+  verified: "2026-12-07 (rechecked: the example returned 19 rows): Mast.Galex.Catalog answered with status COMPLETE and a field list (objID, survey, ra, dec, band, fov_radius, IAUName ...); the example (M31, radius 0.05 deg) returned rows with survey DIS, nuv_exptime, fuv_exptime, fuv_mag (-999 when missing)."
+
+# ============================================================== stars, planets, time domain
+- id: nasa-exoplanet-archive
+  name: "NASA Exoplanet Archive"
+  tier: catalog
+  what: "All confirmed exoplanets and hosts with orbital and stellar parameters, plus TESS/Kepler candidate tables; the standard target list for planet-host SETI and transit-timing anomaly searches."
+  size: "Tens of MB for the main tables."
+  access:
+    - method: TAP
+      endpoint: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+      notes: "Tables pscomppars (one row per planet: pl_name, hostname, ra, dec, sy_dist, pl_orbper, pl_rade, pl_bmasse, st_teff, disc_method), ps (all parameter sets; use default_flag = 1), toi, cumulative (Kepler KOIs)."
+  example: |
+    curl -s -A "SETICommons-agent" "https://exoplanetarchive.ipac.caltech.edu/TAP/sync" \
+      --data-urlencode "query=select pl_name, hostname, sy_dist, ra, dec from pscomppars where sy_dist < 10" \
+      --data-urlencode "format=csv"
+  account_needed: false
+  licence: "No licence stated; acknowledgement text required by https://exoplanetarchive.ipac.caltech.edu/docs/acknowledge.html"
+  pitfalls:
+    - "ps has several rows per planet (one per reference); use pscomppars or ps with default_flag = 1."
+    - "pscomppars mixes values from different papers in one row: parameters may be mutually inconsistent."
+    - "The TAP uses lower-case 'query' and 'format' parameters in its examples; REQUEST/LANG are optional."
+  docs: "https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html"
+  verified: "2026-12-07: the example returned rows (eps Ind A b, 61 Vir c/d, HD 180617 b, GJ 876 b/d ...). 2026-12-06: the lower-case query/format GET form also returned rows."
+
+- id: tess-kepler-mast
+  name: "TESS and Kepler/K2 light curves (MAST)"
+  tier: timedomain
+  what: "2-min/20-s/200-s TESS and 30-min/1-min Kepler light curves plus the TESS Input Catalog; used for transit-shape, megastructure-dimming and optical-pulse searches."
+  size: "Kepler light curves about 3 TB; TESS SPOC light curves tens of GB per sector; one light curve is ~2 MB."
+  access:
+    - method: API
+      endpoint: "https://mast.stsci.edu/api/v0/invoke"
+      notes: "POST request=<JSON>. Services: Mast.Caom.Cone (ra, dec, radius), Mast.Caom.Filtered (filters on obs_collection, target_name = TIC id, dataproduct_type = timeseries), Mast.Caom.Products (obsid) for file URLs, Mast.Catalogs.Tic.Cone for the TIC. astroquery.mast and lightkurve wrap these."
+    - method: bulk
+      endpoint: "https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html"
+      notes: "Per-sector curl scripts, e.g. https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_101_lc.sh; Kepler under https://archive.stsci.edu/missions/kepler/lightcurves/<4-digit KIC prefix>/. Also AWS s3://stpubdata/tess and s3://stpubdata/kepler."
+  example: |
+    import json, requests
+    def mast(service, params):
+        req = {"service": service, "params": params, "format": "json", "pagesize": 200, "page": 1}
+        r = requests.post("https://mast.stsci.edu/api/v0/invoke", data={"request": json.dumps(req)}, timeout=120)
+        return r.json()["data"]
+    obs = mast("Mast.Caom.Filtered", {"columns": "obsid,obs_id,t_exptime", "filters": [
+        {"paramName": "obs_collection", "values": ["TESS"]},
+        {"paramName": "target_name", "values": ["261136679"]},
+        {"paramName": "dataproduct_type", "values": ["timeseries"]}]})
+    files = mast("Mast.Caom.Products", {"obsid": obs[0]["obsid"]})   # dataURI -> https://mast.stsci.edu/api/v0.1/Download/file?uri=...
+  account_needed: false
+  licence: "MAST Data Use Policy: most MAST-hosted data are public domain (CC0), with acknowledgement of the mission and MAST expected (https://archive.stsci.edu/publishing/data-use); acknowledge TESS/Kepler."
+  pitfalls:
+    - "PDCSAP flux removes long-term trends: use SAP flux (or FFI photometry) when searching for slow dimming like KIC 8462852."
+    - "Mask cadences with non-zero QUALITY bits; momentum dumps and scattered light create transit-like dips."
+    - "TESS pixels are 21 arcsec: check for contaminating neighbours (TIC contratio, Gaia) before attributing a signal."
+  docs: "https://mast.stsci.edu/api/v0/"
+  verified: "2026-12-07: the full example ran: Mast.Caom.Filtered returned 50 TESS timeseries observations for TIC 261136679 (120 s and 20 s), Mast.Caom.Products returned the _lc.fits and _tp.fits files, and HEAD on https://mast.stsci.edu/api/v0.1/Download/file?uri=<dataURI> returned 200 with 1,785,600 bytes; Mast.Catalogs.Tic.Cone returned 34 rows. 2026-12-06: bulk-download page lists tesscurl_sector_*_lc.sh scripts; Kepler directory listing responded."
+
+- id: tesscut
+  name: "TESScut (TESS full-frame-image cutouts)"
+  tier: timedomain
+  what: "Cutouts from the TESS full-frame images for any sky position, so that any star (not only 2-min targets) gets a 200-1800 s light curve."
+  size: "FFIs are several TB per sector; a 10x10 pixel cutout for one sector is about 1 MB."
+  access:
+    - method: API
+      endpoint: "https://mast.stsci.edu/tesscut/api/v0.1/"
+      notes: "sector?ra=&dec=&radius=1m lists sectors/camera/ccd covering a position; astrocut?ra=&dec=&x=&y=&sector= returns a zip of FITS target-pixel files. astroquery.mast.Tesscut wraps it."
+  example: |
+    import requests
+    base = "https://mast.stsci.edu/tesscut/api/v0.1/"
+    H = {"User-Agent": "SETICommons-agent"}
+    sectors = requests.get(base + "sector", params={"ra": 219.9009, "dec": -60.8356, "radius": "1m"}, headers=H).json()["results"]
+    r = requests.get(base + "astrocut", params={"ra": 219.9009, "dec": -60.8356, "x": 10, "y": 10,
+                     "sector": int(sectors[0]["sector"])}, headers=H, timeout=300)
+    open("cutout.zip", "wb").write(r.content)
+  account_needed: false
+  licence: "MAST Data Use Policy: most MAST-hosted data are public domain (CC0), with acknowledgement of the mission and MAST expected (https://archive.stsci.edu/publishing/data-use); cite Brasseur et al. (2019) for astrocut."
+  pitfalls:
+    - "Cutouts are uncalibrated for background: you must do your own background subtraction and aperture photometry."
+    - "Keep cutouts small (<= 30x30 px) and sectors explicit; large requests are slow and may time out."
+    - "Very bright stars (Tmag < 6) bleed along columns; the cutout may miss flux."
+  docs: "https://mast.stsci.edu/tesscut/docs/getting_started.html"
+  verified: "2026-12-07: sector endpoint returned the sector list again (sectors 11, 12, 38, 65 ...); astrocut not re-run. 2026-12-06: sector endpoint returned 8 sectors for (219.9009, -60.8356); astrocut for a 5x5 px, sector 11 cutout returned a 0.75 MB zip (PK header)."
+
+- id: ztf
+  name: "Zwicky Transient Facility public data releases (IRSA)"
+  tier: timedomain
+  what: "g, r, i light curves (2018 onward, cadence ~2-3 days) for about a billion objects north of dec -30; used for optical-dimming, flash and periodic-modulation searches."
+  size: "Light-curve database tens of TB (HATS/Parquet in AWS); one light curve is kB."
+  access:
+    - method: API
+      endpoint: "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves"
+      notes: "Parameters POS=CIRCLE <ra> <dec> <radius_deg> or ID=<oid> (repeatable), BANDNAME=g|r|i, BAD_CATFLAGS_MASK=32768, TIME=<mjd1> <mjd2>, FORMAT=csv|ipac_table|votable, COLLECTION=ztf_drNN (default: latest)."
+    - method: TAP
+      endpoint: "https://irsa.ipac.caltech.edu/TAP"
+      notes: "Object summary tables ztf_objects_dr20 ... ztf_objects_dr24: oid, ra, dec, filtercode, nobs, ngoodobs, meanmag, medianmag, magrms, stetsonj, vonneumannratio, ... Image metadata ztf.ztf_current_meta_sci."
+    - method: S3
+      endpoint: "s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/"
+      notes: "DR24 light curves as HATS Parquet (bucket ipac-irsa-ztf, region us-east-1, anonymous: aws s3 ls --no-sign-request, or HTTPS listing https://ipac-irsa-ztf.s3.us-east-1.amazonaws.com/?list-type=2&prefix=ztf/enhanced/dr24/lc/hats/&delimiter=/). Sub-collections ztf_dr24_lc-hats/, ztf_dr24_lc-hats_index_objectid/ (lookup by oid), ztf_dr24_lc-hats_margin_10arcsec/; README.txt and download scripts in the same prefix. Objects table at ztf/enhanced/dr24/objects/hats. Read with lsdb or pyarrow."
+  example: |
+    -- 1) find object IDs (POST to https://irsa.ipac.caltech.edu/TAP/sync, FORMAT=csv)
+    SELECT oid, ra, dec, filtercode, nobs, ngoodobs, meanmag, magrms
+    FROM ztf_objects_dr24
+    WHERE CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 298.0025, 29.87147, 0.003)) = 1
+    -- 2) fetch a light curve (UNVERIFIED: the API timed out on every attempt on 2026-12-06/07)
+    -- curl "https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?ID=686103400034277&BAD_CATFLAGS_MASK=32768&FORMAT=csv"
+    -- 2b) working alternative: read the DR24 HATS light curves from s3://ipac-irsa-ztf/ztf/enhanced/dr24/lc/hats/
+  account_needed: false
+  licence: "Served by IRSA, whose cloud-access page says the data are freely available with no permissions or credentials required (https://irsa.ipac.caltech.edu/cloud_access/); no formal licence found; acknowledge ZTF per the release notes."
+  pitfalls:
+    - "Drop points with catflags != 0 (BAD_CATFLAGS_MASK=32768 at minimum); bad-quality epochs create fake dips."
+    - "One star has several oids (one per field/CCD/filter); merge them, and do not compare magnitudes across fields without checking offsets."
+    - "The light-curve API returned nothing within 240-280 s on six attempts over 2026-12-06/07 (by ID, by POS with BANDNAME, and with a 100-day TIME window); do not plan on it. Use the HATS/Parquet copy in S3, which lists anonymously."
+    - "filtercode is zg/zr/zi in the objects tables but BANDNAME takes g/r/i in the light-curve API."
+  docs: "https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html"
+  verified: "2026-12-07: step 1 returned 8+ oids (zg, zr, zi) with the listed columns; TAP_SCHEMA lists ztf_objects_dr20..dr24; the S3 HATS prefix listed README.txt, download scripts and the three lc-hats sub-collections over HTTPS without credentials (files not read). Step 2 NOT verified: the light-curve API timed out on all six attempts (2026-12-06/07)."
+
+# ============================================================== X-ray / radio
+- id: erosita-de-dr1
+  name: "eROSITA-DE DR1 (eRASS1)"
+  tier: catalog
+  what: "930 thousand X-ray sources (0.2-2.3 keV) from the first all-sky eROSITA scan over the German half of the sky; used to reject coronally active stars and AGN among IR-excess or optical anomaly candidates."
+  size: "Main catalogue 643 MB (tar.gz); half-sky maps and event files tens of GB."
+  access:
+    - method: bulk
+      endpoint: "https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/Catalogues_dr1/"
+      notes: "Main catalogue MerloniA_DR1/eRASS1_Main.v1.2.fits.tar.gz; columns IAUNAME, RA, DEC, POS_ERR, ML_FLUX_1, ML_FLUX_ERR_1, DET_LIKE_0, EXT, EXT_LIKE, FLAG_SP_SNR, FLAG_SP_BPS, FLAG_SP_SCL, FLAG_SP_LGA, FLAG_SP_GC_CONS, FLAG_OPT. Star identifications: FreundS_DR1/HamStar_eRASS1_Main_Likely_Identifications_v1.1.fits. Also mirrored in VizieR (J/A+A/682/A34, table erass1-m); while CDS is degraded use https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/A%2BA/682/A34/erass1-m&-c=<ra>+<dec>&-c.rs=<arcsec>."
+  example: |
+    curl -s -A "SETICommons-agent" -O "https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/Catalogues_dr1/MerloniA_DR1/eRASS1_Main.v1.2.fits.tar.gz"
+    tar xzf eRASS1_Main.v1.2.fits.tar.gz
+    python -c "from astropy.table import Table; t=Table.read('eRASS1_Main.v1.2.fits'); \
+    t=t[(t['DET_LIKE_0']>10)&(t['EXT_LIKE']==0)]; print(len(t), t['IAUNAME','RA','DEC','ML_FLUX_1'][:5])"
+  account_needed: false
+  licence: "No licence stated; publications must include the acknowledgement text on https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/acknowledgement.html (plus an eSASS sentence if eSASS was used)."
+  pitfalls:
+    - "Only the eROSITA-DE half of the sky (Galactic longitude > 180 deg) is public; no source on the other half is not a non-detection."
+    - "The URL ending in .fits also serves the same gzipped tar (checked: identical 643 MB gzip stream); unpack it first."
+    - "Positional errors are several arcsec; use POS_ERR and a likelihood-ratio match, not a fixed 1 arcsec radius."
+  docs: "https://erosita.mpe.mpg.de/dr1/"
+  verified: "2026-12-07 (rechecked: HEAD returned 200, 643,072,855 bytes; the VizieR CfA mirror returned 1eRASS rows from J/A+A/682/A34/erass1-m): catalogue page lists the files above; HEAD/Range requests on eRASS1_Main.v1.2.fits(.tar.gz) returned 206 with total 643,072,855 bytes and gzip magic bytes; column names from the data-model page MerloniA_DR1/eRASS1_Main_v1.2.html. Full file not downloaded."
+
+- id: vlass
+  name: "VLA Sky Survey (VLASS, 2-4 GHz)"
+  tier: catalog
+  what: "All-sky north of dec -40 at 3 GHz, 2.5 arcsec resolution, in multiple epochs; used for radio counterparts of anomalous stars and for variable/transient radio sources at stellar positions."
+  size: "Quick Look images about 100 TB; component catalogues hundreds of MB (about 3 million components per epoch)."
+  access:
+    - method: TAP
+      endpoint: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+      notes: "CADC CAOM tables caom2.Observation and caom2.Plane with collection = 'VLASS'; productID suffixes .quicklook, .continuum_imaging, .continuum_catalog (single-epoch catalogue products). Files via the CADC data service URLs in caom2.Artifact.uri."
+    - method: HTTP
+      endpoint: "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/255/30/comp"
+      notes: "CIRADA epoch-1 Quick Look component catalogue (Gordon et al. 2021) via the VizieR CfA mirror (columns CompName, RAJ2000, DEJ2000, Ftot [mJy] ...; cone with &-c=<ra>+<dec>&-c.rm=<arcmin>). The CIRADA site itself (https://cirada.ca/vlasscatalogueql0) did not connect on 2026-12-06/07."
+  example: |
+    -- POST to https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus/sync (FORMAT=csv); the reply is a 303 redirect: use curl -L
+    SELECT TOP 10 o.observationID, p.productID, p.calibrationLevel
+    FROM caom2.Observation AS o JOIN caom2.Plane AS p ON o.obsID = p.obsID
+    WHERE o.collection = 'VLASS' AND p.productID LIKE '%continuum_catalog'
+  account_needed: false
+  licence: "No licence text found (NRAO VLASS data-access page and CADC pages read); acknowledge NRAO, CIRADA and CADC."
+  pitfalls:
+    - "Quick Look images underestimate peak fluxes by ~10-15% and have position offsets of ~0.5 arcsec in epoch 1; do not use them for precise variability."
+    - "The NRAO VLASS image cache (vlass-dl.nrao.edu) was offline on 2026-12-06; use CADC or the NRAO archive."
+    - "Epochs are ~32 months apart; a source present in one epoch only may be a transient or a calibration artefact."
+    - "CADC sync TAP answers with HTTP 303 to a .../run URL; without redirect-following you get an empty body."
+    - "The CIRADA QL catalogue has many rows with Ftot = 0 and duplicate/flagged components: apply the quality flags described in Gordon et al. (2021)."
+  docs: "https://science.nrao.edu/vlass/vlass-data/basic-data-products"
+  verified: "2026-12-07: the example (with curl -L) returned continuum_catalog planes at calibrationLevel 4 from VLASS 2.1, 2.2 and 3.1; the VizieR CfA mirror returned J/ApJS/255/30/comp rows (VLASS1QLCIR ...) for a 10 arcmin cone. cirada.ca did not connect (2026-12-06/07)."
+
+- id: lotss-dr2
+  name: "LOFAR Two-metre Sky Survey DR3 (and DR2)"
+  tier: catalog
+  what: "LoTSS-DR3 (Feb 2026; Shimwell et al. 2026): 13,664,379 radio sources at 120-168 MHz (144 MHz centre) over 88% of the northern sky, 6 arcsec resolution, median rms 92 microJy/beam; DR2 (4.4 million sources, 27% of the north) is the predecessor. Used for low-frequency emission from nearby stars and planet hosts. The id keeps its historical name."
+  size: "DR3 source list LoTSS_DR3_v1.0.srl.fits is 3.05 GB (3,047,958,720 bytes); one DR3 HEALPix Stokes I mosaic is about 0.95 GB; DR2 source list 0.95 GB. Raw data behind DR3: 18.6 PB in the LOFAR LTA."
+  access:
+    - method: TAP
+      endpoint: "https://vo.astron.nl/tap"
+      notes: "Tables lotss_dr3.main_sources (source_name, ra, dec, e_ra, e_dec, peak_flux, e_peak_flux, total_flux, e_total_flux, isl_total_flux, majax, minax, pa, isl_rms, s_code, healpix, mosaic_url, resolution), lotss_dr3.mosaics; DR2: lotss_dr2.main_sources (... mosaic_id), lotss_dr2.main_gausses, lotss_dr2.mosaics."
+    - method: bulk
+      endpoint: "https://lofar-surveys.org/public/DR3/"
+      notes: "DR3: catalogues/LoTSS_DR3_v1.0.srl.fits (sources) and LoTSS_DR3_v1.0.gaul.fits (Gaussians); Stokes I mosaics per HEALPix tile in healpix_mosaics/<tile>/ (mosaic.fits, mosaic--final.rms.fits, low-mosaic.fits at 20 arcsec ...). DR3 Stokes V images per epoch, Q/U cubes and calibrated uv data are available only on request by e-mail to the survey team (release page), so a human must ask. DR2: https://lofar-surveys.org/public/DR2/catalogues/ (LoTSS_DR2_v110_masked.srl.fits, LoTSS_DR2_v110.gaus.fits, combined-release-v1.2-LM_opt_mass.fits)."
+  example: |
+    -- POST to https://vo.astron.nl/tap/sync (FORMAT=csv)
+    SELECT source_name, ra, dec, peak_flux, total_flux, e_total_flux, isl_rms, s_code
+    FROM lotss_dr3.main_sources
+    WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 180.0, 50.0, 0.1))
+  account_needed: false
+  licence: "No data licence stated on the DR2 or DR3 release pages or lofar-surveys.org (the CC BY 2.0 note there is for the site design); cite Shimwell et al. (2026) for DR3 and (2022) for DR2 and give the acknowledgements on the LoTSS credits page. The LOFAR ERIC data policy allows non-commercial use only."
+  pitfalls:
+    - "Flux densities have a ~10% scale uncertainty; total_flux is in mJy and peak_flux in mJy/beam."
+    - "Coverage is partial: check the mosaics table before treating a missing source as a non-detection."
+    - "Stellar radio emission is often circularly polarised; the total-intensity catalogues alone cannot separate it from background AGN. Public circular-polarisation detections (V-LoTSS) are DR2-based; DR3 Stokes V is on request only."
+    - "DR3 total_flux and peak_flux are in mJy and mJy/beam like DR2; rows exist at 6 and 20 arcsec resolution (column resolution): select one."
+  docs: "https://lofar-surveys.org/dr3_release.html"
+  verified: "2026-12-07 (second check, User-Agent SETICommons-kit): the DR3 release page gives 88% of the north, 13,664,379 sources and the on-request rule for Stokes V and uv data; HEAD on LoTSS_DR3_v1.0.srl.fits returned 200 with 3,047,958,720 bytes and on healpix_mosaics/1312/mosaic.fits 200 with 948,893,760 bytes; lotss_dr3.main_sources columns read from TAP_SCHEMA.columns; the example (DR3, TOP 3 in a 0.2 deg cone at 180, +50) returned rows with resolution = 6. Earlier on 2026-12-07 (DR2): the example (TOP 5) returned rows with all listed columns; HEAD on LoTSS_DR2_v110_masked.srl.fits returned 200, 949,599,360 bytes. 2026-12-06: ASTRON TAP_SCHEMA lists lotss_dr2.main_sources/main_gausses/mosaics and lotss_dr3.*; column names read from TAP_SCHEMA.columns; bulk file names from the DR2 release page. The example query returned rows; units peak_flux mJy/beam, total_flux mJy (TAP_SCHEMA)."
+
+- id: racs
+  name: "Rapid ASKAP Continuum Survey (RACS-low DR1, 887.5 MHz)"
+  tier: catalog
+  what: "About 2 million radio components south of dec +30 at 887.5 MHz with 25 arcsec resolution; the southern complement to LoTSS/VLASS for radio counterparts of target stars."
+  size: "Catalogues hundreds of MB; images several TB."
+  access:
+    - method: TAP
+      endpoint: "https://casda.csiro.au/casda_vo_tools/tap"
+      notes: "CASDA tables reported by CSIRO: AS110.racs_dr1_gaussians_galacticcut_v2021_08_v01 (|b| > 5 deg) and AS110.racs_dr1_gaussians_galacticregion_v2021_08_v01 (|b| < 5 deg); source tables have similar names. Confirm names with TAP_SCHEMA.tables."
+    - method: TAP
+      endpoint: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
+      notes: "CADC mirror of the DR1 convolved mosaics: caom2.Observation with collection = 'RACS' (observationID like RACS-DR1_0012+06A). Sync queries answer with HTTP 303: follow redirects. Only mosaics were checked here, not catalogue products."
+  example: |
+    -- CASDA (unverified from the verifying machine): POST to https://casda.csiro.au/casda_vo_tools/tap/sync
+    SELECT table_name FROM TAP_SCHEMA.tables WHERE table_name LIKE 'AS110.racs%'
+    -- then e.g.
+    SELECT * FROM AS110.racs_dr1_gaussians_galacticcut_v2021_08_v01
+    WHERE 1 = CONTAINS(POINT('ICRS', ra, dec), CIRCLE('ICRS', 183.475, 11.236, 0.01))
+  account_needed: false
+  licence: "CC BY 4.0: 'Data from CASDA is given under a Creative Commons Attribution 4.0 International Licence' (https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/racs/); cite McConnell et al. (2020) and Hale et al. (2021)."
+  pitfalls:
+    - "Table names carry version suffixes (_v2021_08_v01) that change between releases; always discover them first."
+    - "The catalogue is split at |b| = 5 deg into two tables; query both for targets near the plane."
+    - "25 arcsec beam: nearby-star matches are dominated by chance background sources; compute the false-match rate."
+  docs: "https://research.csiro.au/racs/home/data-2/racs-low-dr1-data"
+  verified: "2026-12-07: CADC argus TAP returned RACS-DR1 observations (collection = 'RACS', with curl -L); licence sentence read on the CADC RACS page. CASDA NOT verified: casda.csiro.au and data.csiro.au were blocked on the verifying network (an ISP filter page instead of TLS, on 2026-12-06 and twice on 2026-12-07); the CASDA TAP endpoint and table names come from the CSIRO CASDA page found by web search."
+
+- id: chime-frb
+  name: "CHIME/FRB Catalog 2 (and Catalog 1)"
+  tier: catalog
+  what: "4,539 fast radio bursts (5,045 rows including sub-bursts; 83 repeaters) detected at 400-800 MHz with DM, fluence, width, scattering and positions; used for searches for artificial patterns in FRB properties and arrival times."
+  size: "CSV 4.1 MB; raw data products on CANFAR are larger."
+  access:
+    - method: HTTP
+      endpoint: "https://assets.chime-frb.ca/catalogs/catalog2/releases/20251231/data/"
+      notes: "chimefrbcat2.csv / .fits / .json / .npy. Columns include tns_name, repeater_name, ra, dec, bonsai_snr, dm_fitb, dm_exc_ne2001, dm_exc_ymw16, fluence, flux, width_fitb, scat_time, mjd_400, excluded_flag, sidelobe_flag. Catalog 1: https://assets.chime-frb.ca/catalogs/catalog1/releases/210806.vFINAL/data/catalog1.210806.vFINAL.csv"
+  example: |
+    import pandas as pd
+    url = "https://assets.chime-frb.ca/catalogs/catalog2/releases/20251231/data/chimefrbcat2.csv"
+    cat = pd.read_csv(url, storage_options={"User-Agent": "SETICommons-agent"})
+    good = cat[(cat.excluded_flag == 0) & (cat.sidelobe_flag == 0)]
+    print(len(cat), len(good)); print(good[["tns_name", "ra", "dec", "dm_fitb", "fluence", "mjd_400"]].head())
+  account_needed: false
+  licence: "No licence stated on the Catalog 2 page; cite the Catalog 2 paper (arXiv:2601.09399) and the data DOI 10.11570/25.0066 (CANFAR)."
+  pitfalls:
+    - "Drop excluded_flag = 1 (non-nominal telescope operation) before any population statistic; sidelobe events have poor positions."
+    - "Fluxes and fluences are lower limits; the selection function is needed for any rate or distribution claim."
+    - "Sub-bursts get separate rows: group on tns_name before counting bursts."
+  docs: "https://chime-frb.ca/catalogs/catalog2"
+  verified: "2026-12-07: catalog2 page lists release 20251231 (published 2026-01-14, 5,045 rows); HEAD on chimefrbcat2.csv returned 200, 4,057,396 bytes (rechecked in the second pass) and on the Catalog 1 CSV 200, 221,007 bytes; first line (header) read with a Range request and contains all listed columns."
+
+- id: atnf-pulsar-catalogue
+  name: "ATNF Pulsar Catalogue (psrcat)"
+  tier: catalog
+  what: "All published pulsars (~3,800+) with timing, DM, distances and binary parameters; pulsars are proposed galactic beacons and timing-anomaly targets, and are known natural periodic radio sources to reject."
+  size: "A few MB."
+  access:
+    - method: bulk
+      endpoint: "https://www.atnf.csiro.au/research/pulsar/psrcat/downloads/psrcat_pkg.tar.gz"
+      notes: "Full database (psrcat.db) plus the psrcat program; versioned tarballs psrcat_pkg.v<version>.tar.gz. Web query form at https://www.atnf.csiro.au/research/pulsar/psrcat/."
+    - method: API
+      endpoint: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
+      notes: "Python package psrqpy (unofficial) downloads and caches the tarball: QueryATNF(params=['JNAME','RAJD','DECJD','P0','DM','DIST'])."
+    - method: HTTP
+      endpoint: "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/psr/psr"
+      notes: "Fallback when CSIRO is unreachable: VizieR B/psr (ATNF Pulsar Catalogue, Manchester+ 2005) on the CfA mirror; columns PSRJ, RAJ2000, DEJ2000, P0, DM, Dist, DistDM, Age, Edot ... Add &-out.max=unlimited for the whole table. It is an old snapshot (2,535 pulsars on 2026-12-07)."
+  example: |
+    # pip install psrqpy
+    from psrqpy import QueryATNF
+    q = QueryATNF(params=["JNAME", "RAJD", "DECJD", "P0", "P1", "DM", "DIST"])
+    df = q.pandas
+    print(q.get_version, len(df))
+    print(df[df["P0"] < 0.01].head())   # millisecond pulsars
+  account_needed: false
+  licence: "Unverifiable from the verifying network (ATNF site blocked); cite Manchester et al. (2005) and the catalogue version used."
+  pitfalls:
+    - "Distances are mostly from DM with the YMW16 model and can be wrong by a factor of 2."
+    - "Record the catalogue version (it changes several times a year) so that results are reproducible."
+    - "psrqpy is not endorsed by ATNF; if its cached tarball is old, force a fresh download (checkupdate=True)."
+    - "The VizieR B/psr copy has 2,535 pulsars, far fewer than current psrcat: use it only as a fallback, never for completeness statements."
+  docs: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
+  verified: "2026-12-07: ATNF NOT verified live: www.atnf.csiro.au is blocked on the verifying network (an ISP filter page instead of TLS, rechecked twice on 2026-12-07). The VizieR CfA mirror of B/psr returned 2,535 rows. URLs are those hard-coded in psrqpy (psrqpy/config.py on GitHub: ATNF_TARBALL = .../psrcat/downloads/psrcat_pkg.tar.gz)."
+
+- id: breakthrough-listen-open-data
+  name: "Breakthrough Listen open data archive"
+  tier: raw
+  what: "Raw-ish radio spectrograms (filterbank) from GBT, Parkes and others for nearby stars and galaxies, used for narrowband drifting-signal (turboSETI) and other radio technosignature searches."
+  size: "Petabyte-scale archive; one GBT filterbank/HDF5 file is ~1-50 GB (e.g. 1.29 GB for a 0.1 Hz-class product)."
+  access:
+    - method: API
+      endpoint: "http://seti.berkeley.edu/opendata/api/"
+      notes: "list-targets (all target names); query-files?target=<name> (also telescope, file-types, time-start/end, freq-start/end) returns JSON with url, size, md5sum, mjd, center_freq, file_type (HDF5, filterbank, baseband), telescope. Files are served from https://bldata.berkeley.edu/..."
+  example: |
+    import requests
+    H = {"User-Agent": "SETICommons-agent"}
+    r = requests.get("http://seti.berkeley.edu/opendata/api/query-files", params={"target": "GJ699"}, headers=H, timeout=60)
+    files = r.json()["data"]
+    for f in files[:5]:
+        print(f["telescope"], f["file_type"], f["center_freq"], f["mjd"], round(f["size"]/1e9, 2), "GB", f["url"])
+    # download one with: curl -O <url>  (check size first; files are GB)
+  account_needed: false
+  licence: "No licence stated on the API or the open-data page (which shows only 'Copyright Breakthrough Listen / BSRC 2019'); acknowledge Breakthrough Listen."
+  pitfalls:
+    - "Formats: .fil (SIGPROC filterbank) and .h5 (HDF5 filterbank, bitshuffle-compressed: needs hdf5plugin/blimpy to read)."
+    - "File-name suffixes 0000/0001/0002 are different products (high frequency resolution, high time resolution, mid); pick the right one for drift-rate searches."
+    - "Most hits are RFI: use ON-OFF cadences (ABACAD) and published hit tables before claiming a candidate; quality is often 'Ungraded'."
+  docs: "http://seti.berkeley.edu/opendata"
+  verified: "2026-12-07: the example query returned GBT HDF5 entries (url, size 1,286,833,424, md5sum, quality Ungraded). 2026-12-06: list-targets returned a JSON list; query-files?target=GJ699 returned GBT HDF5 entries with url/size/md5sum; HEAD on one bldata.berkeley.edu file returned 200 with 1,286,833,424 bytes (not downloaded)."
+
+# ============================================================== solar system
+- id: minor-planet-center
+  name: "Minor Planet Center data (orbits and observations)"
+  tier: catalog
+  what: "Orbits and astrometry of >1.4 million asteroids and comets; used to remove known moving objects from transient lists and to search for anomalous objects (e.g. non-gravitational accelerations, artificial objects)."
+  size: "MPCORB.DAT.gz 95 MB; full observation file tens of GB."
+  access:
+    - method: bulk
+      endpoint: "https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz"
+      notes: "Fixed-width MPCORB orbit file for all numbered and multi-opposition objects; JSON variants listed on the MPC data pages."
+    - method: API
+      endpoint: "https://data.minorplanetcenter.net/api/"
+      notes: "get-orb (orbits), get-obs (observations: desigs, output_format = XML|ADES_DF|OBS_DF|OBS80), query-identifier, obscodes, list. GET with a JSON body."
+  example: |
+    import requests
+    r = requests.get("https://data.minorplanetcenter.net/api/get-orb", json={"desig": "Apophis"}, timeout=60)
+    orb = r.json()[0]["mpc_orb"]
+    obs = requests.get("https://data.minorplanetcenter.net/api/get-obs",
+                       json={"desigs": ["Apophis"], "output_format": ["OBS80"]}, timeout=120).json()
+  account_needed: false
+  licence: "No licence text found on the MPCORB page read; acknowledge the MPC."
+  pitfalls:
+    - "The APIs use GET with a JSON body (requests.get(..., json=...)); many HTTP tools drop GET bodies."
+    - "MPCORB.DAT is fixed-width with packed designations; use a tested parser (e.g. the format description on the MPC site)."
+    - "https://minorplanetcenter.net/data returned HTTP 403 to scripts; use the bulk file and API URLs directly."
+  docs: "https://docs.minorplanetcenter.net/mpc-ops-docs/apis/"
+  verified: "2026-12-07: HEAD on MPCORB.DAT.gz returned 200, 95,341,552 bytes; get-orb (desig Apophis) returned an mpc_orb JSON record; get-obs (desigs [Apophis], OBS80) returned 80-column observation lines starting 2004-03-15. All sent as GET with a JSON body."
+
+- id: jpl-ssd-apis
+  name: "JPL Solar System Dynamics APIs (Horizons, SBDB)"
+  tier: catalog
+  what: "Ephemerides of planets, moons, spacecraft and small bodies (Horizons) and orbital/physical data for all asteroids and comets (SBDB); used to predict where known objects and spacecraft are and to test solar-system technosignature hypotheses."
+  size: "API responses are kB."
+  access:
+    - method: API
+      endpoint: "https://ssd.jpl.nasa.gov/api/horizons.api"
+      notes: "Parameters format=text|json, COMMAND (e.g. '499' Mars, '-82' Cassini), EPHEM_TYPE=OBSERVER|VECTORS|ELEMENTS, CENTER ('500@399' geocentre), START_TIME, STOP_TIME, STEP_SIZE, QUANTITIES. Values need single quotes."
+    - method: API
+      endpoint: "https://ssd-api.jpl.nasa.gov/sbdb.api"
+      notes: "sstr=<designation> returns orbit, model_pars (incl. non-gravitational A1/A2), phys_par. Bulk queries: https://ssd-api.jpl.nasa.gov/sbdb_query.api; close approaches: https://ssd-api.jpl.nasa.gov/cad.api"
+  example: |
+    curl -s "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=99942"
+    curl -s "https://ssd.jpl.nasa.gov/api/horizons.api?format=text&COMMAND='499'&OBJ_DATA='NO'&MAKE_EPHEM='YES'&EPHEM_TYPE='OBSERVER'&CENTER='500@399'&START_TIME='2026-12-01'&STOP_TIME='2026-12-02'&STEP_SIZE='1%20d'&QUANTITIES='1,9'"
+  account_needed: false
+  licence: "No licence stated on the SSD pages read; NASA/JPL data, acknowledge JPL SSD."
+  pitfalls:
+    - "Horizons parameter values must be quoted ('499'); spaces must be URL-encoded."
+    - "Send requests serially; JPL asks users not to run concurrent Horizons requests."
+    - "Time scales: Horizons outputs UT by default for OBSERVER tables but TDB for VECTORS; state which you used."
+  docs: "https://ssd-api.jpl.nasa.gov/doc/horizons.html"
+  verified: "2026-12-07: both example calls returned data again (SBDB orbit for 99942; Horizons Mars rows between $$SOE and $$EOE). 2026-12-06: SBDB showed A1/A2 parameters; Horizons API version 1.2."
+
+- id: lroc
+  name: "Lunar Reconnaissance Orbiter Camera (LROC) archive"
+  tier: timedomain
+  what: "0.5 m/pixel NAC and 100 m/pixel WAC images of the whole Moon since 2009, with repeat coverage; used to search for artificial surface objects and changes."
+  size: "Archive of hundreds of TB; one NAC image is ~250 MB (EDR) to ~500 MB (CDR)."
+  access:
+    - method: API
+      endpoint: "https://oderest.rsl.wustl.edu/live2/"
+      notes: "PDS Geosciences Orbital Data Explorer REST: query=product, target=moon, ihid=LRO, iid=LROC, pt=<product type> (PDS4 types: EDRNAC4, CDRNAC4, CDRWAM4, BDR, SDNDTM ...), minlat/maxlat/westernlon/easternlon, results=c (count) or results=fp (files), output=JSON. List valid types with query=iipt&ihid=LRO."
+    - method: HTTP
+      endpoint: "https://pds.lroc.im-ldi.com/data/"
+      notes: "LROC PDS archive volumes (redirect from pds.lroc.asu.edu); WMS/browse at https://wms.lroc.asu.edu/lroc"
+  example: |
+    import requests
+    p = {"query": "product", "target": "moon", "results": "fp", "ihid": "LRO", "iid": "LROC", "pt": "CDRNAC4",
+         "minlat": 0.6, "maxlat": 0.8, "westernlon": 23.4, "easternlon": 23.5, "output": "JSON", "limit": 5}
+    r = requests.get("https://oderest.rsl.wustl.edu/live2/", params=p, headers={"User-Agent": "SETICommons-agent"}, timeout=120)
+    res = r.json()["ODEResults"]
+    print(res.get("Count"), str(res)[:500])
+  account_needed: false
+  licence: "NASA PDS data; no licence text found on pds.nasa.gov or the ODE pages read."
+  pitfalls:
+    - "Product types for LROC are the PDS4 names (CDRNAC4 etc.); the older 'CDRNAC' returns 'Invalid IIPT'."
+    - "NAC images are huge and need ISIS/ASP or GDAL for map projection; compare images with similar incidence angle, or shadows mimic structures."
+    - "Longitude in ODE queries is 0-360 east."
+  docs: "https://oderest.rsl.wustl.edu/ODE_REST_V2.1.pdf"
+  verified: "2026-12-07: the example (results=fp, limit 5) returned CDRNAC4 products with file lists (e.g. M102000149RC.IMG); pds.lroc.im-ldi.com/data/ returned 200. 2026-12-06: query=iipt listed the LROC PDS4 product types; results=c returned Count 135; pt=CDRNAC returned the 'Invalid IIPT' error."
+
+# ============================================================== cross-identification, X-ray archives, brokers, multi-messenger
+- id: simbad
+  name: "SIMBAD astronomical database (TAP; CDS, currently via mirrors)"
+  tier: catalog
+  what: "Identifiers, object types, spectral types, parallaxes and bibliography for millions of objects; the standard way to learn what a candidate already is (binary, YSO, AGN, known variable) before calling it anomalous."
+  size: "Tens of GB as tables; a cone or an identifier lookup is kB."
+  access:
+    - method: TAP
+      endpoint: "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+      notes: "CfA mirror of SIMBAD TAP (data ingested up to 2026-10-14, per the CDS notice). Tables basic (oid, main_id, ra, dec, otype, sp_type, plx_value, pmra, pmdec ...), ident (oidref, id), otypes, mesDistance, ids. Join ident.oidref = basic.oid for name lookups."
+    - method: TAP
+      endpoint: "https://simbad.idia.ac.za/simbad/sim-tap"
+      notes: "IDIA (South Africa) mirror of SIMBAD TAP."
+    - method: TAP
+      endpoint: "https://simbad.cds.unistra.fr/simbad/sim-tap"
+      notes: "Primary CDS service; returned the CDS 'Page unavailable' 404 page on 2026-12-07 (cybersecurity incident, see header)."
+  example: |
+    curl -s -A "SETICommons-agent" "https://simbad.cfa.harvard.edu/simbad/sim-tap/sync" \
+      --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" --data-urlencode "FORMAT=csv" \
+      --data-urlencode "QUERY=SELECT TOP 5 main_id, ra, dec, otype, sp_type, plx_value FROM basic
+        WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',269.452,4.693,0.05))"
+    # name lookup: SELECT b.main_id, b.otype, b.ra, b.dec FROM basic AS b JOIN ident AS i ON i.oidref = b.oid WHERE i.id = 'KIC 8462852'
+  account_needed: false
+  licence: "No licence text read (CDS pages were offline); cite Wenger et al. (2000) and acknowledge CDS."
+  pitfalls:
+    - "CDS Strasbourg was degraded from late November 2026: switch astroquery to a mirror (Simbad().server = 'simbad.cfa.harvard.edu') until https://cds.unistra.fr/ says otherwise."
+    - "Mirrors can lag and differ: the CfA and IDIA mirrors returned different identifiers for the same star (Gaia DR2 vs DR3 names) in the same cone; record which mirror you used."
+    - "Identifiers need SIMBAD's exact spacing (e.g. 'TYC  425-262-1' has two spaces); use the ident table or Sesame rather than guessing."
+  docs: "https://cds.unistra.fr/ (incident notice with mirror list)"
+  verified: "2026-12-07: the example cone returned 5 rows on both mirrors (CfA and IDIA), including Barnard's Star c; the KIC 8462852 identifier join returned TYC 3162-665-1 on the CfA mirror. The CDS primary returned its 404 'Page unavailable' page."
+
+- id: vizier
+  name: "VizieR catalogue service (CDS, currently via mirrors)"
+  tier: catalog
+  what: "Tens of thousands of published catalogues and tables (survey catalogues, paper tables, candidate lists) under one query interface; the quickest way to reach a catalogue that has no archive of its own."
+  size: "Per catalogue from kB to TB; a cone or a whole small table is kB to MB."
+  access:
+    - method: HTTP
+      endpoint: "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv"
+      notes: "ASU interface on the CfA mirror: -source=<catalogue/table> (URL-encode '+' as %2B), -c=<ra>+<dec>, -c.rs=<arcsec> or -c.rm=<arcmin>, -out=<col1>,<col2>, -out.max=<n|unlimited>, -out.add=_RAJ,_DEJ. Also asu-tsv on https://vizier.idia.ac.za; other mirrors at NAOJ (http://vizier.nao.ac.jp) and China-VO (http://vizier.china-vo.org)."
+    - method: TAP
+      endpoint: "https://tapvizier.cds.unistra.fr/TAPVizieR/tap"
+      notes: "VizieR TAP (ADQL, table names like \"J/ApJS/255/30/comp\"). Did not connect on 2026-12-06/07; no TAP was found on the mirrors (vizier.cfa.harvard.edu/TAPVizieR returned 404)."
+  example: |
+    curl -s -A "SETICommons-agent" "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/ApJS/255/30/comp&-c=180.0+30.0&-c.rm=10&-out.max=3&-out=CompName,RAJ2000,DEJ2000,Ftot"
+  account_needed: false
+  licence: "Each catalogue keeps the terms of its authors or originating survey; no blanket licence text read (CDS pages offline). Acknowledge VizieR (Ochsenbein et al. 2000) and cite the catalogue."
+  pitfalls:
+    - "Large catalogues (e.g. Gaia DR3, I/355) are not on every mirror: use the original archive for them."
+    - "Mirror copies can be old snapshots: B/psr (ATNF pulsars) had 2,535 rows on 2026-12-07, far fewer than the live catalogue; check the catalogue's version line in the TSV header."
+    - "TSV output has '#' comment lines, then a header, a units line and a dashes line before data; skip all three non-data lines."
+    - "Without -out.max the CfA mirror returned 49,999 rows of I/311/hip2 (118k rows): output is silently truncated; set -out.max explicitly."
+  docs: "https://vizier.cfa.harvard.edu/viz-bin/VizieR"
+  verified: "2026-12-07: the example returned 3 VLASS1QLCIR components; asu-tsv on the CfA mirror also served J/A+A/682/A34/erass1-m, I/311/hip2, I/239/hip_main and B/psr/psr; the IDIA mirror served J/ApJS/255/30. tapvizier.cds.unistra.fr and tapvizier.u-strasbg.fr timed out; vizier.cds.unistra.fr returned the CDS 404 page."
+
+- id: heasarc
+  name: "HEASARC (NASA high-energy archive: XMM, Chandra, Swift, ROSAT, Fermi, eRASS1 tables)"
+  tier: catalog
+  what: "Hundreds of X-ray and gamma-ray source and observation tables behind one TAP service; used to test whether a candidate star is a known X-ray emitter (coronal activity, accreting companion) or sits on a gamma-ray source."
+  size: "Source catalogues MB to GB each; cones are kB."
+  access:
+    - method: TAP
+      endpoint: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
+      notes: "Tables include xmmssc (XMM serendipitous source catalogue, currently 5XMM names), xmmslewcln, chanmaster, swiftmastr, rosmaster, fermilpsc (Fermi LAT point sources), fermigbrst, erass1main (eRASS1: name, ra, dec, b1_flux, error_radius, ...). Discover with TAP_SCHEMA.tables / TAP_SCHEMA.columns."
+  example: |
+    import io, requests
+    from astropy.io.votable import parse_single_table
+    q = """SELECT TOP 5 name, ra, dec FROM xmmssc
+           WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',83.8221,-5.3911,0.05))"""
+    r = requests.post("https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync", timeout=120,
+                      headers={"User-Agent": "SETICommons-agent"},
+                      data={"REQUEST": "doQuery", "LANG": "ADQL", "QUERY": q})
+    print(parse_single_table(io.BytesIO(r.content)).to_table())   # binary VOTable
+  account_needed: false
+  licence: "No licence text read (the HEASARC policy URL tried returned 404); NASA archive data, acknowledge HEASARC and the mission."
+  pitfalls:
+    - "The TAP returns only VOTable (BINARY serialisation): FORMAT=csv, text/csv and RESPONSEFORMAT=csv are all rejected or ignored; parse with astropy or pyvo."
+    - "Table names are short codes (xmmssc, chanmaster, swiftmastr ...); master tables list observations, not sources; a pointing is not a detection."
+    - "eRASS1 here (erass1main) is the same eROSITA-DE DR1 half-sky catalogue as the MPE bulk file; do not count it as an independent detection."
+  docs: "https://heasarc.gsfc.nasa.gov/docs/archive/vo/"
+  verified: "2026-12-07: the example query returned 5 XMM sources (5XMM J053516.2-052319 ...) as a base64 BINARY VOTable; TAP_SCHEMA lists xmmssc, xmmslewcln, chanmaster, swiftmastr, rosmaster, fermilpsc, fermigbrst and erass1main; erass1main columns read from TAP_SCHEMA.columns. FORMAT=csv returned 'Unsupported format: csv'. The HTTP call was run with curl and the VOTable decoded by hand; the astropy parse line itself was not run (astropy not installed on the verifying machine)."
+
+- id: alerce-ztf
+  name: "ALeRCE ZTF alert broker API"
+  tier: timedomain
+  what: "Every ZTF alert object (difference-image detections since 2018) with light curves, non-detections, classifications and statistics; complements the ZTF data-release light curves with alert-stream transients and flares."
+  size: "API responses are kB; the alert database is tens of TB."
+  access:
+    - method: API
+      endpoint: "https://api.alerce.online/ztf/v1/"
+      notes: "objects/?ra=<deg>&dec=<deg>&radius=<arcsec>&page_size=<n> (cone search; also filters such as classifier, class, ndet, firstmjd); objects/<oid> (summary: ndet, firstmjd, lastmjd, meanra, meandec, class, stellar ...); objects/<oid>/lightcurve (detections + non_detections); objects/<oid>/detections; objects/<oid>/non_detections. Python client: pip install alerce."
+  example: |
+    import requests
+    H = {"User-Agent": "SETICommons-agent"}
+    base = "https://api.alerce.online/ztf/v1/objects/"
+    objs = requests.get(base, params={"ra": 298.0025, "dec": 29.87147, "radius": 5, "page_size": 3}, headers=H, timeout=60).json()["items"]
+    oid = objs[0]["oid"]                       # e.g. ZTF19abegbsd
+    lc = requests.get(base + oid + "/lightcurve", headers=H, timeout=60).json()
+    print(oid, len(lc["detections"]), lc["detections"][0]["mjd"], lc["detections"][0]["magpsf"])
+  account_needed: false
+  licence: "No licence stated on the API responses or https://alerce.science/; cite Förster et al. (2021) and acknowledge ALeRCE and ZTF."
+  pitfalls:
+    - "Alerts are difference-image detections: magpsf is the difference flux; use magpsf_corr (with sigmapsf_corr) for the total magnitude of a variable star, and check isdiffpos (-1 = fading)."
+    - "Objects need a real/bogus cut (rb, drb) and several detections; single alerts near bright stars are often artefacts."
+    - "ALeRCE oids (ZTF19...) are not the same as the IRSA data-release oids (numeric); match by position."
+  docs: "https://alerce.readthedocs.io/en/latest/"
+  verified: "2026-12-07: the cone search returned ZTF19abegbsd (ndet 2, stellar true); /lightcurve returned 2 detections and 45 non-detections, with mjd, magpsf, magpsf_corr, isdiffpos, rb; the example code ran (with httpx in place of requests)."
+
+- id: gwosc
+  name: "Gravitational Wave Open Science Center (LIGO/Virgo/KAGRA open data)"
+  tier: raw
+  what: "Event catalogues (GWTC) and calibrated strain time series from LIGO, Virgo and KAGRA runs S5 through O4; used for multi-messenger coincidence tests (e.g. an FRB or optical flash coincident with a GW event) and for searches for artificial signals in strain data."
+  size: "Strain files are 4096 s each, ~130 MB as 4 kHz HDF5 (larger at 16 kHz); a full observing run is tens of TB. Event metadata is kB."
+  access:
+    - method: API
+      endpoint: "https://gwosc.org/api/v2/"
+      notes: "JSON REST API: runs (S5, S6, O1, O2, O3a, O3b, O3GK, O4a, O4b, O4c1DiscC00 on 2026-12-07), runs/<run>/events, events/<name>, events/<name>/strain-files (hdf5_url, gwf_url, detector, sample_rate_kHz, gps_start), runs/<run>/timelines/<det>_DATA/segments, event-versions/<name>-v<n>. Python: gwosc and gwpy packages."
+    - method: bulk
+      endpoint: "https://gwosc.org/archive/data/"
+      notes: "Strain HDF5/GWF files, e.g. https://gwosc.org/archive/data/O1/1126170624/H-H1_LOSC_4_V1-1126256640-4096.hdf5"
+  example: |
+    import requests
+    H = {"User-Agent": "SETICommons-agent"}
+    ev = requests.get("https://gwosc.org/api/v2/runs/O3b/events", headers=H, timeout=60).json()
+    print(ev["results_count"], [e["name"] for e in ev["results"][:5]])          # paginated: follow ev["next"]
+    files = requests.get("https://gwosc.org/api/v2/events/GW150914/strain-files", headers=H, timeout=60).json()["results"]
+    for f in files: print(f["detector"], f["sample_rate_kHz"], f["gps_start"], f["hdf5_url"])
+  account_needed: false
+  licence: "CC BY 4.0 ('Data released under a CC BY 4.0 License' on https://gwosc.org/); follow the GWOSC acknowledgement guidelines."
+  pitfalls:
+    - "Plain GETs return JSON; adding format=api with 'Accept: application/json' returned HTTP 406."
+    - "Strain has gaps and data-quality vetoes: use the segment lists (timelines/segments) before searching, or glitches will look like signals."
+    - "Event names, versions and catalogues change (GWTC-1..4, -confident vs -marginal); record the event-version you used."
+  docs: "https://gwosc.org/apidocs/"
+  verified: "2026-12-07: /api/v2/ listed its endpoints; runs returned the 10 runs listed; runs/O3b/events returned 45 events (paginated, 20 per page); events/GW150914/strain-files returned 4 files; HEAD on the H1 4 kHz HDF5 file returned 200 with 130,159,479 bytes; the example code ran (with httpx in place of requests)."
+
+# ---- added 2026-12-07 for the round-3 concepts (IceCube, ESO HARPS/ESPRESSO, JWST, GALEX gPhoton2)
+
+# ============================================================== neutrinos
+- id: icecube-10yr-point-source
+  name: "IceCube 10-year point-source track events (IC40-IC86 VII, 2008-2018)"
+  tier: timedomain
+  what: "1,134,450 through-going muon-track events with arrival time (MJD), reconstructed energy, angular error and sky position, plus the detector response files (effective areas, smearing matrices, uptimes) needed to turn a non-detection into a neutrino flux limit. The basis for stacked neutrino-beacon searches toward nearby stars."
+  size: "About 0.5 GB in all: ten event files of 1-20 MB each (CSV-like text), effective areas and uptime tables of kB to MB, and ten smearing matrices of 59 MB each."
+  access:
+    - method: HTTP
+      endpoint: "https://dataverse.harvard.edu/api/access/datafile/<file_id>"
+      notes: "Harvard Dataverse dataset doi:10.7910/DVN/VKL316 (landing page https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/VKL316). File list and ids from the metadata API https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/VKL316. Event-file ids: IC40 10218360, IC59 10218364, IC79 13656885, IC86_I 10218367, IC86_II 10218359, IC86_III 10218362, IC86_IV 10218365, IC86_V 10218363, IC86_VI 10218361, IC86_VII 13656886; README 10218418. Event columns: MJD[days] log10(E/GeV) AngErr[deg] RA[deg] Dec[deg] Azimuth[deg] Zenith[deg]."
+    - method: TAP
+      endpoint: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
+      notes: "HEASARC table icecubepsc (event_number, time [MJD], ra, dec, lii, bii, error_radius [deg], event_energy [GeV, linear, not log10], azimuth, zenith, config_code such as IC86_I). Good for cone searches; does not carry the response files. Returns binary VOTable only (FORMAT=csv and votable/td are rejected); parse with astropy.io.votable or pyvo. Browse page https://heasarc.gsfc.nasa.gov/W3Browse/icecube/icecubepsc.html."
+    - method: HTTP
+      endpoint: "https://icecube.wisc.edu/science/data/PS-IC40-IC86_VII"
+      notes: "IceCube release page with the description and the Dataverse link."
+  example: |
+    # one season of events (IC86_I, 136,244 events)
+    curl -sL -A "SETICommons-agent" "https://dataverse.harvard.edu/api/access/datafile/10218367" -o IC86_I_exp.csv
+    head -3 IC86_I_exp.csv
+    # cone of 5 deg around Proxima Centauri through HEASARC (binary VOTable)
+    curl -s -A "SETICommons-agent" "https://heasarc.gsfc.nasa.gov/xamin/vo/tap/sync" \
+      --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" \
+      --data-urlencode "QUERY=SELECT TOP 5 event_number, time, ra, dec, error_radius, event_energy, config_code
+        FROM icecubepsc WHERE 1=CONTAINS(POINT('ICRS',ra,dec), CIRCLE('ICRS',217.429,-62.68,5))" -o cone.xml
+  account_needed: false
+  licence: "CC0 1.0 (Dataverse dataset licence field); cite IceCube Collaboration, arXiv:2101.09836."
+  pitfalls:
+    - "AngErr has a floor of 0.2 deg; true point-spread functions at low energy are several degrees, so use the smearing matrices, not AngErr alone, for signal PDFs."
+    - "The README states that event times are scrambled for timescales below about 1 day: do not search for sub-day periodicities or coincidences finer than that."
+    - "The README lists one duplicated event in the IC86-2015 season; deduplicate before stacking."
+    - "IC86_II to IC86_VII share the IC86_II instrument response files; analyse them as one sample."
+    - "Do not combine with other IceCube public releases: event samples overlap."
+    - "The release already shows known excesses (e.g. NGC 1068, TXS 0506+056 and two others listed in the README); mask or model them in any stacked-catalogue test."
+    - "The text files have a commented header line beginning with '#'; numeric columns are whitespace-separated, and some files are served with each row in quotes."
+  docs: "https://arxiv.org/abs/2101.09836"
+  verified: "2026-12-07: Dataverse metadata API listed all files (licence CC0 1.0); all ten event files downloaded and summed to 1,134,450 events with the header shown; the IC86_I file in the example has 136,244 event lines; smearing files are 59,136,195 bytes each. The HEASARC example returned 5 rows (decoded: e.g. event 338160, MJD 55965.199, RA 216.646, Dec -67.640, IC86_I). Release page and HEASARC browse page answered HTTP 200."
+
+# ============================================================== optical spectra archives
+- id: eso-archive-harps-espresso
+  name: "ESO Science Archive: HARPS and ESPRESSO reduced spectra (Phase 3 / ObsCore)"
+  tier: raw
+  what: "Pipeline-reduced high-resolution echelle spectra (HARPS R ~ 115,000, 378-691 nm; ESPRESSO R ~ 140,000-190,000, 377-790 nm) with per-exposure timestamps; the input for co-adding spectra in a planet's rest frame and for narrow laser-line searches toward nearby stars."
+  size: "ObsCore lists 356,330 HARPS and 28,029 ESPRESSO spectrum products; each reduced 1D spectrum is a few MB (5.26 MB for the file tested), so a well-observed target is 0.1-10 GB."
+  access:
+    - method: TAP
+      endpoint: "https://archive.eso.org/tap_obs"
+      notes: "Table ivoa.ObsCore (dp_id, target_name, s_ra, s_dec, t_min [MJD], t_exptime, em_min, em_max [m], em_res_power, instrument_name, dataproduct_type, access_url). Filter instrument_name='HARPS' or 'ESPRESSO' and dataproduct_type='spectrum'. FORMAT=csv works."
+    - method: HTTP
+      endpoint: "https://dataportal.eso.org/dataPortal/file/<dp_id>"
+      notes: "Direct anonymous download of a public product by dp_id (FITS). The access_url column points at DataLink (https://archive.eso.org/datalink/links?ID=ivo://eso.org/ID?<dp_id>), which also lists ancillary files."
+    - method: HTTP
+      endpoint: "https://archive.eso.org/scienceportal/home"
+      notes: "Interactive science portal; programmatic-access guide at https://archive.eso.org/programmatic/."
+  example: |
+    # ESPRESSO spectra of Proxima Centauri (within 3 arcmin)
+    curl -s -A "SETICommons-agent" "https://archive.eso.org/tap_obs/sync" \
+      --data-urlencode "REQUEST=doQuery" --data-urlencode "LANG=ADQL" --data-urlencode "FORMAT=csv" \
+      --data-urlencode "QUERY=SELECT TOP 5 dp_id, target_name, s_ra, s_dec, t_min, t_exptime, em_min, em_max, em_res_power, access_url
+        FROM ivoa.ObsCore WHERE instrument_name='ESPRESSO' AND dataproduct_type='spectrum'
+        AND 1=CONTAINS(POINT('ICRS',s_ra,s_dec), CIRCLE('ICRS',217.429,-62.68,0.05))"
+    # then: curl -sL -A "SETICommons-agent" "https://dataportal.eso.org/dataPortal/file/<dp_id>" -o spec.fits
+  account_needed: false
+  licence: "CC BY 4.0 with ESO copyright (https://archive.eso.org/cms/eso-data-access-policy.html); publications must carry the ESO acknowledgement given there. Data become public after a proprietary period, typically one year."
+  pitfalls:
+    - "Spectra still in their proprietary period are listed but not downloadable without the PI's account; check the release date before planning a sample."
+    - "Wavelengths in ObsCore are in metres; pipeline spectra are usually in the barycentric frame, but check the header keywords before shifting to a planet frame."
+    - "Calibration lamps and laser frequency combs (ThAr, Fabry-Perot etalon, LFC) leak into simultaneous-reference fibres and can appear as narrow lines; a previous candidate toward Proxima Centauri was traced to etalon combs. Use the science fibre only and veto known comb spacings."
+    - "Target names are free text from proposals (e.g. 'V V645 Cen' for Proxima); select by position, not name."
+    - "Many targets have thousands of HARPS exposures from radial-velocity programmes: cap the per-target volume or the download dominates the compute."
+  docs: "https://archive.eso.org/programmatic/"
+  verified: "2026-12-07: the example returned 5 ESPRESSO rows for target 'V V645 Cen' (R = 140000, 377-790 nm, 900 s, t_min MJD 58524-58537) with DataLink access_url values. COUNT queries gave 356,330 HARPS and 28,029 ESPRESSO spectrum products. dataportal.eso.org/dataPortal/file/<dp_id> returned HTTP 200 and a 5.26 MB FITS file. Data access policy page read (CC BY 4.0)."
+
+# ============================================================== space-telescope spectra
+- id: jwst-mast
+  name: "JWST spectra at MAST (NIRSpec, MIRI; time series and IFU)"
+  tier: raw
+  what: "Calibrated JWST spectroscopy, including NIRSpec G395H bright-object time series (BOTS) of transiting-planet hosts and MIRI/NIRSpec IFU cubes of nearby stars and brown dwarfs; the infrared counterpart for planet-frame co-adds and ultracool-dwarf line searches."
+  size: "A BOTS visit has about 20 x1dints files of 250-400 MB each (several GB per visit); IFU cubes are 0.1-1 GB. A query returns kB of metadata."
+  access:
+    - method: API
+      endpoint: "https://mast.stsci.edu/api/v0/invoke"
+      notes: "POST form field request=<JSON>. Mast.Caom.Filtered with filters obs_collection=JWST, instrument_name (e.g. NIRSPEC/SLIT, MIRI/IFU), filters (e.g. F290LP;G395H), calib_level=3, dataRights=PUBLIC; columns obsid, obs_id, target_name, s_ra, s_dec, t_exptime. Mast.Caom.Products with params obsid lists files (productFilename, productSubGroupDescription such as X1DINTS, X1D, S3D; size; dataURI). astroquery.mast.Observations wraps both."
+    - method: HTTP
+      endpoint: "https://mast.stsci.edu/api/v0.1/Download/file?uri=<dataURI>"
+      notes: "Anonymous download of public products; dataURI looks like mast:JWST/product/<file>. Supports HTTP Range requests."
+  example: |
+    import json, requests
+    H = {"User-Agent": "SETICommons-agent"}
+    def mast(req):
+        r = requests.post("https://mast.stsci.edu/api/v0/invoke", data={"request": json.dumps(req)}, headers=H, timeout=300)
+        return r.json()["data"]
+    obs = mast({"service": "Mast.Caom.Filtered", "format": "json", "pagesize": 2000, "page": 1,
+                "params": {"columns": "obsid,obs_id,target_name,t_exptime",
+                           "filters": [{"paramName": "obs_collection", "values": ["JWST"]},
+                                       {"paramName": "instrument_name", "values": ["NIRSPEC/SLIT"]},
+                                       {"paramName": "filters", "values": ["F290LP;G395H"]},
+                                       {"paramName": "calib_level", "values": [3]},
+                                       {"paramName": "dataRights", "values": ["PUBLIC"]}]}})
+    bots = [o for o in obs if "s1600a1" in o["obs_id"]]   # S1600A1 aperture = bright-object time series
+    prods = mast({"service": "Mast.Caom.Products", "format": "json", "params": {"obsid": bots[0]["obsid"]}})
+    x1d = [p for p in prods if p["productSubGroupDescription"] == "X1DINTS"]
+    # download: requests.get("https://mast.stsci.edu/api/v0.1/Download/file", params={"uri": x1d[0]["dataURI"]}, headers=H)
+  account_needed: false
+  licence: "MAST Data Use Policy (https://archive.stsci.edu/publishing/data-use): public JWST data may be used freely with acknowledgement of JWST and MAST. Data are public after the exclusive-access period (12 months for most GO programmes, none for some)."
+  pitfalls:
+    - "Level-2 per-exposure observations (obs_id containing 'xx' or detector names) can return no products through Mast.Caom.Products; query calib_level 3 and walk to the member files from there."
+    - "Mast.Caom.Filtered pages at the requested pagesize (5000 rows for MIRI/IFU hit the cap): page through results or narrow the filters."
+    - "x1dints files are large (250-400 MB each, one per segment and detector nrs1/nrs2): download only the segments needed, and use Range requests to read headers first."
+    - "Time-series spectra carry strong systematics (1/f noise, detector tilt events, ramp effects); a narrow feature in one integration is far more likely a cosmic ray or bad pixel than a signal. Require persistence across integrations and both detectors."
+    - "Pipeline versions change products; record the CRDS context and calibration version from the headers."
+  docs: "https://mast.stsci.edu/api/v0/"
+  verified: "2026-12-07: the example returned 882 public calib_level-3 NIRSpec G395H observations, 287 of them S1600A1 time series covering 181 target names (first: HD-80606, jw02488-o001); that observation had 21 X1DINTS products (e.g. 253,592,640 bytes). A Range request to the Download endpoint returned HTTP 206 and a FITS header ('SIMPLE  ='). A MIRI/IFU query hit the 5000-row page cap (4225 public rows, 319 targets on the first page)."
+
+# ============================================================== UV photon events
+- id: galex-gphoton2
+  name: "GALEX raw photon events via gPhoton2 (time-tagged FUV/NUV, 2003-2013)"
+  tier: raw
+  what: "Every GALEX detector photon with a time tag (about 5 ms resolution), from which gPhoton2 builds calibrated light curves and movies at any cadence. Lets a search ask for second-to-minute UV pulses or eclipse timing at targets that GALEX catalogues only average over a visit."
+  size: "37,677 eclipses with 106,331 raw6 files (30,982 FUV, 37,672 NUV eclipse entries); a raw6 file is up to a few hundred MB (about 200 MB for a deep NUV MIS visit) and an unpacked photon list about 1 GB. The aspect-solution parquet files are about 3.2 GB in all."
+  access:
+    - method: HTTP
+      endpoint: "https://raw.githubusercontent.com/MillionConcepts/gPhoton2/main/gPhoton/aspect/raw_data_urls.parquet"
+      notes: "Index of all raw6 files: columns eclipse (int), band ('NUV ' or 'FUV ', with a trailing space), URL. URLs in the table use http://; https://galex.stsci.edu/gPhoton/RAW6/... also works."
+    - method: HTTP
+      endpoint: "https://galex.stsci.edu/gPhoton/RAW6/"
+      notes: "Raw6 photon files by eclipse, e.g. https://galex.stsci.edu/gPhoton/RAW6/e500_599/00580/e00580-fd-raw6.fits.gz (fd = FUV, nd = NUV)."
+    - method: HTTP
+      endpoint: "https://archive.stsci.edu/hlsps/gphoton/aspect_files/"
+      notes: "Aspect solutions needed to turn raw6 into sky positions (aspect, boresight, leg-aperture and metadata parquet files)."
+    - method: code
+      endpoint: "https://github.com/MillionConcepts/gPhoton2"
+      notes: "gPhoton2 pipeline (install from the repository): downloads raw6 for an eclipse, builds photon lists, images and light curves."
+  example: |
+    import io, requests, pyarrow.parquet as pq
+    H = {"User-Agent": "SETICommons-agent"}
+    u = "https://raw.githubusercontent.com/MillionConcepts/gPhoton2/main/gPhoton/aspect/raw_data_urls.parquet"
+    rows = pq.read_table(io.BytesIO(requests.get(u, headers=H, timeout=120).content)).to_pylist()
+    e580 = [r for r in rows if r["eclipse"] == 580]          # [{'eclipse': 580, 'band': 'FUV ', 'URL': 'http://galex.stsci.edu/...'}, ...]
+    head = requests.get(e580[0]["URL"].replace("http://", "https://"), headers={**H, "Range": "bytes=0-1023"}, timeout=120)
+  account_needed: false
+  licence: "GALEX data: MAST Data Use Policy (https://archive.stsci.edu/publishing/data-use), acknowledge GALEX and MAST. gPhoton2 code: BSD 3-Clause."
+  pitfalls:
+    - "The MAST Mashup service used by the original gPhoton (photon database queries) no longer answers; use gPhoton2 with raw6 files, not gPhoton v1 database calls."
+    - "The FUV detector failed in 2009: later eclipses are NUV only."
+    - "Photon-level light curves contain detector artefacts: hot spots, edge effects, and dither-pattern modulation at the 120 s spacecraft dither period; veto signals at the dither period and its harmonics."
+    - "Bright sources are non-linear: the count rate is about 10% low near 100 counts/s in NUV and 35 counts/s in FUV (Morrissey et al. 2007), i.e. NUV brighter than about 15 mag; treat amplitudes of bright targets with care."
+    - "Exposure per visit is ~100-1700 s, so periodicities longer than a visit need many eclipses with careful aspect handling."
+  docs: "https://github.com/MillionConcepts/gPhoton2"
+  verified: "2026-12-07: raw_data_urls.parquet downloaded and read with pyarrow: 106,331 rows, 37,677 distinct eclipses, columns eclipse, band, URL (eclipse 580 -> FUV raw6 URL). A Range request to https://galex.stsci.edu/gPhoton/RAW6/e500_599/00580/e00580-fd-raw6.fits.gz returned HTTP 206. The aspect_files directory and the GitHub repository answered HTTP 200; LICENSE read as BSD 3-Clause. The Mashup endpoint did not answer (seen earlier the same day)."

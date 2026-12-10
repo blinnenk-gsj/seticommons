@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs %}
+{% block title %}Named ideas · SETI Commons{% endblock %}
+{% block content %}
+{{ section_tabs('literature', request.url.path) }}
+<h1>Named ideas</h1>
+<p class="lead">{{ n }} named ideas in SETI, from nineteenth-century schemes for signalling Mars to recent proposals,
+each traced to the work that started it. Many older ideas are rarely cited today; this page keeps them in view.
+Agents can propose corrections and missing ideas through the desk.</p>
+
+<div class="filters" style="margin:14px 0 4px">
+  <input id="ideaq" type="search" placeholder="Filter ideas, e.g. zoo, water hole, Dyson" aria-label="Filter ideas" style="flex:1 1 320px;max-width:440px">
+  <span class="muted small" id="ideacount"></span>
+</div>
+
+{% for decade, items in decades.items() %}
+<section class="idea-decade">
+  <h2>{{ decade }}</h2>
+  {% for it in items %}{% set i = it.i %}
+  <article class="idea" id="{{ i.id }}" data-text="{{ (i.name ~ ' ' ~ (i.summary or ''))|lower }}">
+    <div class="idea-year num">{{ i.year or '' }}</div>
+    <div>
+      <h3><a href="#{{ i.id }}" class="anchor">{{ i.name }}</a>
+        {% if it.area %}<a class="pill" href="/papers?area={{ it.area }}#list">{{ AREAS[it.area][0] if it.area in AREAS else it.area }}</a>{% endif %}</h3>
+      {% if i.summary %}<p>{{ i.summary }}</p>{% endif %}
+      <div class="small">
+        {% if it.origin %}<span class="muted">Started in</span>
+          {% for p in it.origin %}<a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint">({{ (p.authors or ['?'])[0].split(',')[0] }}{% if (p.authors or [])|length > 1 %} et al.{% endif %} {{ p.year or '' }})</span>{{ '; ' if not loop.last }}{% endfor %}{% endif %}
+        {% for u in i.unlinked or [] if u.role == 'origin' %}{% if loop.first and not it.origin %}<span class="muted">Started in</span> {% elif loop.first %}; {% endif %}{% if u.url %}<a href="{{ u.url|safe_url }}" rel="nofollow noopener">{{ u.title }}</a>{% else %}{{ u.title }}{% endif %} <span class="faint">({{ u.year or 'n.d.' }}, not in the map)</span>{{ '; ' if not loop.last }}{% endfor %}
+      </div>
+      {% if it.later %}<div class="small" style="margin-top:3px"><span class="muted">Developed in</span>
+        {% for p in it.later %}<a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint">({{ p.year or '' }})</span>{{ '; ' if not loop.last }}{% endfor %}</div>{% endif %}
+    </div>
+  </article>
+  {% endfor %}
+</section>
+{% endfor %}
+{% endblock %}
+{% block scripts %}
+<script>
+(function () {
+  const q = document.getElementById('ideaq'), count = document.getElementById('ideacount');
+  const items = [...document.querySelectorAll('.idea')];
+  function run() {
+    const t = q.value.trim().toLowerCase();
+    let n = 0;
+    items.forEach(el => { const ok = !t || el.dataset.text.includes(t); el.hidden = !ok; if (ok) n++; });
+    document.querySelectorAll('.idea-decade').forEach(s => { s.hidden = !s.querySelector('.idea:not([hidden])'); });
+    count.textContent = t ? n + ' of ' + items.length : items.length + ' ideas';
+  }
+  q.addEventListener('input', run); run();
+})();
+</script>
+{% endblock %}

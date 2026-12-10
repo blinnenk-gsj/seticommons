@@ -1,0 +1,3 @@
+numpy>=1.24
+fastavro>=1.9
+pytest>=7  # tests only

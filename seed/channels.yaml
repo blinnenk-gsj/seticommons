@@ -1,0 +1,1034 @@
+# The discovery channels of SETI Commons (docs/DISCOVERY.md). Re-seeding reads this file; questions not in any
+# channel are Background.
+channels:
+- id: radio
+  number: 1
+  title: Radio signals
+  hunt: "Hunt for a radio signal from another star in Breakthrough Listen's archive and in radio bands nobody has ever searched."
+  why_now: |
+    Almost every search of the public Breakthrough Listen data looked only for narrow signals drifting slower than
+    about 4 Hz/s, and almost none looked for pulses that sweep the wrong way. The same files hold the faster drifts
+    and the pulses, unsearched. Archives from MeerKAT, uGMRT, MWA, LOFAR and the VLA also cover bands where no
+    narrowband search with stated limits exists, and large sky surveys can now be compared for sources that shine
+    at one frequency only.
+  unit: star-bands
+  target: 2465
+  datasets:
+  - breakthrough-listen-open-data
+  - gaia-dr4
+  - vlass
+  - lotss-dr2
+  - racs
+  - chime-frb
+  - atnf-pulsar-catalogue
+  - herschel
+  next_moves:
+  - h-radio-bl-archive-coverage-ledger
+  - core-tool-bl-frozen-injection-set
+  - h-radio-tool-new-morphology-injections
+  - core-bl-per-pointing-bycatch-eirp-limits
+  - rad-satellite-ephemeris-hit-attribution
+  - core-bl-0002-high-drift-narrowband
+  - core-bl-0001-negative-dm-pulses
+  - h-radio-bl-0001-linear-chirps
+  - h-radio-bl-subscan-narrowband-bursts
+  - h-radio-askap-hi-cube-spikes
+  questions:
+  - id: core-bl-0002-high-drift-narrowband
+    headline: Fast-drifting beacons the Breakthrough Listen searches filtered out
+    hook: Signals drifting 4-380 Hz/s, as from a fast-spinning or close-in planet, were never searched in the public Green Bank data of 1,138 nearby stars.
+  - id: core-bl-0001-negative-dm-pulses
+    headline: Radio pulses that sweep the wrong way
+    hook: Space plasma always delays low frequencies; a pulse from a nearby star sweeping backwards would have no natural cause.
+  - id: core-bl-per-pointing-bycatch-eirp-limits
+    headline: Every star in every Breakthrough Listen beam, with its limit
+    hook: A table of each Gaia DR4 star inside each public BL pointing, its power threshold, and whether those files were searched yet.
+  - id: core-tool-bl-frozen-injection-set
+    headline: One shared set of fake signals to score every radio search
+    hook: A sealed set of injected signals on real GBT data, so every radio search reports what it would have caught on one yardstick.
+  - id: core-tool-gaia-dr4-reliable-star-crossmatch
+    headline: One clean nearby-star list matched to radio, X-ray and IR surveys
+    hook: The Gaia DR4 star sample and epoch-correct cross-matches that a dozen searches need, built once and shared.
+  - id: rad-satellite-ephemeris-hit-attribution
+    headline: Which Green Bank radio hits are just satellites?
+    hook: Match each narrowband hit to satellites overhead by predicted Doppler drift, so a real candidate is not buried in orbital interference.
+  - id: rad-periodic-search-pulsar-calibrated
+    headline: Lighthouse beacons around 100+ nearby stars
+    hook: Periodic signals of 0.1-100 s in archival BL data could reveal a rotating beacon; pulsars in the same archive calibrate the search.
+  - id: fu-rad-ma2023-soi-archival-epochs
+    headline: 'Eight AI-flagged radio signals: do they show up anywhere else?'
+    hook: Check the eight deep-learning signals of interest against other targets and other epochs in the public BL archive.
+  - id: ub-ugmrt-band3-archive-narrowband
+    headline: 'The empty 271-470 MHz decade: a first narrowband search'
+    hook: No narrowband search with stated limits covers 271-470 MHz; public uGMRT Band-3 data could give the first.
+  - id: ub-meerkat-uhf-archive-narrowband
+    headline: MeerKAT below 704 MHz, a band almost nobody has searched
+    hook: Public MeerKAT UHF data cover 544-1088 MHz, where only one short single-star narrowband search has looked.
+  - id: ub-mwa-archive-72-90-and-271-300
+    headline: Both untouched edges of the MWA band
+    hook: MWA archive data at 72-103 MHz and 270-300 MHz lie outside every published MWA SETI search.
+  - id: ub-lofar-lba-lolss-narrowband
+    headline: First deep narrowband search below 90 MHz, with LOFAR
+    hook: Archived LOFAR sky-survey data at 42-66 MHz could give the first deep narrowband limits in a band with almost none.
+  - id: ub-vla-k-ka-q-archive-bycatch
+    headline: Stars caught by chance in VLA 12-50 GHz spectral-line data
+    hook: VLA spectral-line archives above 12 GHz contain Gaia stars in their beams, in a range where only thin slivers were searched.
+  - id: ub-vla-ku-x-continuum-archive-lines
+    headline: The whole Ku band at once, in VLA continuum data
+    hook: Sources confined to a few channels in public VLA 11-18 GHz data would be found by the first search of this band.
+  - id: ub-alma-calibrator-scan-bycatch
+    headline: ALMA calibrator scans as a free millimetre-wave SETI survey
+    hook: Public high-resolution ALMA calibrator scans at 35-116 GHz could hold narrowband signals nobody has looked for.
+  - id: cg-gleam-subband-spectral-spikes
+    headline: Sources bright in one 7.7 MHz slice of the GLEAM sky
+    hook: Natural sources cannot rise and fall within 5% in frequency; a GLEAM source bright in one sub-band only could be a transmitter.
+  - id: cg-mgps-plane-spectral-spikes
+    headline: Band-limited emitters in the crowded Galactic plane
+    hook: MeerKAT's 14-plane Galactic Plane Survey cubes could show compact sources that shine in one frequency plane only.
+  - id: cg2-radio-band-confined-persistent-sources
+    headline: Radio sources that exist at one frequency only
+    hook: Comparing nine sky surveys could expose steady sources present at one frequency and missing at the neighbours, unlike natural ones.
+  - id: cg2-vast-extragalactic-dr1-on-off-plateaus
+    headline: Radio sources that switch between two flat levels
+    hook: A transmitter switched on and off gives flat plateaus; 0.5 million VAST light curves can be searched for that shape.
+  - id: cg2-radio-comoving-offset-emitters
+    headline: Radio sources that travel with a nearby star
+    hook: An emitter on a companion or a structure would move with its star across FIRST, NVSS, RACS and VLASS epochs.
+  - id: cg-stokesv-coherent-unexpected-hosts
+    headline: Coherent radio emission from stars that should be quiet
+    hook: Strong circular polarisation from X-ray-quiet Sun-like dwarfs or white dwarfs in V-LoTSS, RACS and VAST would need an explanation.
+  - id: rad-stellar-continuum-low-frequency-limits
+    headline: Broadband radio leakage from nearby stars at 144 MHz-1.4 GHz
+    hook: Extend the VLASS wideband test to LoTSS and RACS for Gaia stars within 100 pc, and list any that are unexpectedly loud.
+  - id: r2-rad-stacked-continuum-mean-leakage
+    headline: Do nearby stars leak a little radio on average?
+    hook: Stacking LoTSS, RACS and VLASS cutouts of many stars could reveal, or rule out, faint leakage no single image shows.
+  - id: hunt-galfa-hi4pi-hydrogen-line-spikes
+    headline: Point-like spikes at the hydrogen line, in the best 21 cm maps
+    hook: GALFA-HI and HI4PI map the classic SETI frequency but were never searched for compact single-channel sources.
+  - id: r2-rad-splash-oh-waterhole-galactic-plane
+    headline: A water-hole search of the inner Galactic plane
+    hook: Public SPLASH hydroxyl cubes cover the 1612-1720 MHz lines that bound the water hole; unexplained narrow points would stand out.
+  - id: hunt-nda-jupiter-track-ecliptic-lines
+    headline: Thirty-six years of the ecliptic at 10-40 MHz
+    hook: Nancay's Jupiter archive points along the ecliptic, where stars that see Earth transit lie; a steady sidereal line would be odd.
+  - id: hunt-wind-stereo-hf-common-lines
+    headline: 'Below the ionosphere: narrow lines seen by two spacecraft'
+    hook: Wind and STEREO record 1-14 MHz from space; a narrow line seen by both and fixed on the sky would be worth chasing.
+  - id: cg3-herschel-hifi-off-position-narrowband
+    headline: A blind submillimetre search in 9,323 'empty' Herschel spectra
+    hook: Herschel/HIFI recorded 480-1910 GHz spectra of blank reference positions; any narrow line there is unexplained.
+  - id: cg3-herschel-hifi-spectral-scan-unidentified-narrow-lines
+    headline: Unidentified narrow lines in Herschel's submillimetre scans
+    hook: Sub-thermal or comb-like features in HIFI spectral scans could be unlisted molecules, or something less ordinary.
+  - id: cg3-herschel-spire-fts-unassigned-features
+    headline: Unassigned far-infrared features that repeat or form combs
+    hook: Check whether unassigned features in the SPIRE FTS catalogue recur across observations or sit evenly spaced, as a comb would.
+  - id: cg-chime-cat2-repeater-intratransit-commensurability
+    headline: Do repeating fast radio bursts keep a hidden clock?
+    hook: Test whether bursts within one CHIME transit arrive at whole multiples of one period, for all 83 Catalog 2 repeaters.
+  - id: rad-frb-dispersion-law-artificial-sweep-test
+    headline: Fast radio bursts that break the plasma law
+    hook: An engineered chirp need not follow plasma's 1/f^2 delay; test 536 CHIME bursts for sweeps plasma cannot make.
+  - id: rad-3i-atlas-ephemeris-matched-joint-search
+    headline: 'Interstellar object 3I/ATLAS: one radio search, four telescopes'
+    hook: Treat public GBT, Parkes, ATA and MeerKAT data on 3I/ATLAS as one experiment, following its exact Doppler track.
+  - id: rad-borisov-archival-narrowband-search
+    headline: First full narrowband search of interstellar comet 2I/Borisov
+    hook: About 9 TB of public GBT data on 2I/Borisov have never been fully searched for narrowband signals.
+  - id: fu-rad-wow-revised-field-hi-test
+    headline: Was the Wow! signal a flaring hydrogen cloud?
+    hook: Look for cold hydrogen at the revised Wow! position and velocity in HI4PI and GASS, testing a natural explanation.
+  - id: radio-wow-followup-recompute
+    headline: Has the revised Wow! position really been re-observed?
+    hook: Recompute which follow-ups covered the revised Wow! field, and what that says about a source that repeats rarely.
+  - id: rad-published-event-recurrence-test
+    headline: Do any reported radio events recur at the same frequency?
+    hook: Compare published radio SETI events across epochs and telescopes in the Sun's rest frame; a repeat would deserve a second look.
+  - id: radio-signals-of-interest-registry
+    headline: Every reported radio signal of interest, and what became of it
+    hook: A structured registry of past candidates, from Wow! to blc1, that the recurrence test and vetting agents read from.
+  - id: radio-blc1-lookalike-census
+    headline: An archive-wide hunt for blc1-style interference lookalikes
+    hook: Find narrowband signals tied to local oscillator frequencies, so false candidates like blc1 are caught early.
+  - id: radio-cadence-filter-false-positive-rate
+    headline: How often does interference pass the ON-OFF test by chance?
+    hook: Null tests on public data measure how many fake candidates the standard cadence filter lets through.
+  - id: radio-turboseti-selection-function
+    headline: What does turboSETI actually miss?
+    hook: Inject signals into public BL cadences and map recovery against strength and drift for turboSETI and its successors.
+  - id: radio-drift-rate-coverage
+    headline: Which drift rates have radio surveys covered?
+    hook: Map searched drift ranges against what spinning and orbiting planets produce, and list the known planets whose signals would fall in the gaps.
+  - id: thy-bycatch-limits-all-radio-surveys
+    headline: Limits from every background star in past radio surveys
+    hook: Each telescope beam also covered thousands of stars behind the target; counting them turns four more surveys into limits on bright transmitters.
+  - id: h-radio-bl-archive-coverage-ledger
+    headline: What the Breakthrough Listen archive holds, and what was searched
+    hook: 'A table of every star, band, epoch and file product in the public archive, flagged by search: the scoreboard''s denominator, built from the API alone.'
+  - id: h-radio-bl-chirp-detector-pilot
+    headline: Can we see a radar-like chirp in one Green Bank scan?
+    hook: Build and calibrate a detector for straight frequency sweeps on one public file; nobody has measured this sensitivity before.
+  - id: h-radio-htrus-one-beam-pilot
+    headline: One Parkes pulsar-survey beam on a nearby star
+    hook: Prove a 1 GB public pulsar-survey file can be searched for backwards-sweeping pulses, with 13 beams to reject local interference.
+  - id: h-radio-tool-new-morphology-injections
+    headline: Fake bursts, data carriers and chirps for every radio search
+    hook: Add the three unsearched signal shapes to the shared injection set, so the new searches report limits on one yardstick.
+  - id: h-radio-bl-subscan-narrowband-bursts
+    headline: Radio tones that last seconds, not minutes
+    hook: Every search averaged five-minute scans; a 20-second tone was diluted 16-fold. Searching each 18 s slice is 4 times more sensitive to it.
+  - id: h-radio-bl-modulated-carrier-widths
+    headline: Signals that carry data, not pure tones
+    hook: A carrier with information is 10 Hz to 3 kHz wide; searches tuned to 3 Hz lines lose most of its power. This search is matched to the width.
+  - id: h-radio-bl-0001-linear-chirps
+    headline: Radar-like sweeps around a thousand nearby stars
+    hook: Straight sweeps of kHz/s to GHz/s fall between drift and dispersion searches; the files are already downloaded for two core searches.
+  - id: h-radio-bl-multi-epoch-star-frame-coincidence
+    headline: Faint radio lines that return at the same frequency years later
+    hook: A beacon held steady in its own star's frame repeats exactly; two weak hits at one frequency in two epochs are hard to get by chance.
+  - id: h-radio-bl-baseband-cyclostationary
+    headline: Hidden rhythms in raw radio voltages of nearby stars
+    hook: Spread-spectrum signals hide below the noise in spectra but show a symbol-rate rhythm in raw voltages, which Breakthrough Listen made public.
+  - id: h-radio-bl-parkes-high-drift
+    headline: Fast-drifting beacons around southern stars
+    hook: The Parkes half of the Breakthrough Listen archive was searched only to 4 Hz/s; about 250 GB would push it to 700 Hz/s.
+  - id: h-radio-htrus-nearby-star-pulse-bycatch
+    headline: Backwards pulses from thousands of nearby stars, in a pulsar survey
+    hook: Parkes recorded the southern sky at 64 us and searched only for natural dispersion; 13 beams reject Earth-made pulses directly.
+  - id: h-radio-askap-hi-cube-spikes
+    headline: One-channel radio points in 3,000 square degrees of ASKAP cubes
+    hook: Public ASKAP cubes at 712-1000 and 1295-1440 MHz reach about 5e12 W at 10 pc; a point in one 18.5 kHz channel has no natural cause.
+  - id: h-radio-alfalfa-hipass-cube-spikes
+    headline: Point-like spikes across 100 MHz of the Arecibo and Parkes HI maps
+    hook: The classic SETI band was mapped over 7,000 square degrees at 24 kHz resolution, and single-channel points were thrown away as interference.
+  - id: h-radio-lotss-hba-narrowband-nearby-stars
+    headline: First narrowband limits at 120-168 MHz from LOFAR's sky survey
+    hook: LoTSS kept 12 kHz channels for 27% of the northern sky; no one has imaged them channel by channel at nearby stars.
+  target_why: 'Upper bound until the archive ledger counts real observations: Price et al. 2020 observed 1,138 stars at Green Bank in up to two bands (L, S) and 189 at Parkes in one, so at most 1,138 x 2 + 189 = 2,465 star-bands. Not every star has both Green Bank bands; h-radio-bl-archive-coverage-ledger replaces this with the count of target-band observations the pipelines can read.'
+- id: lasers
+  number: 2
+  title: Lasers
+  hunt: "Hunt for a laser pointed our way: a line of light too narrow for any star, hidden in millions of public star spectra."
+  why_now: |
+    Gaia DR4 (2 December 2026) released about 250 million stellar spectra, and for the first time a separate
+    spectrum for each pass over nearby stars, so a laser that switches on and off would show. DESI, LAMOST, APOGEE,
+    Euclid and JWST have added millions more spectra, and most have never been searched for laser lines. Earlier
+    laser searches covered a few thousand stars, mostly in one spectrograph.
+  unit: spectra
+  target: 250022127
+  datasets:
+  - gaia-dr4
+  - gaia-dr3-xp-spectra
+  - desi-dr1
+  - lamost
+  - sdss
+  - euclid-q1
+  - eso-archive-harps-espresso
+  - jwst-mast
+  - spherex
+  - erosita-de-dr1
+  next_moves:
+  - fu-oir-harps-tier5-laser-spikes
+  - h-lasers-coverage-ledger-50pc
+  - oseti-spectroscopic-false-positive-taxonomy
+  - h-lasers-carmenes-dr1-m-dwarf-lines
+  - oir-gaia-rvs-laser-lines
+  - h-lasers-harps-all-epochs-transient-lines
+  - oir-desi-dr1-laser-coincidence-search
+  - h-lasers-galah-dr4-hermes-lines
+  - h-lasers-nirps-spirou-telecom-lines
+  - h-lasers-cross-survey-line-recurrence
+  questions:
+  - id: oir-gaia-rvs-laser-lines
+    headline: Laser lines in 250 million new Gaia spectra
+    hook: Gaia DR4 spectra, including the first per-pass spectra of 27,524 nearby stars, could show narrow lines no star makes.
+  - id: fu-oir-harps-tier5-laser-spikes
+    headline: Three unexplained emission spikes in HARPS spectra
+    hook: Spikes in GJ 317, HIP 87607 and CD-31 2415 survived the first checks; raw frames and later epochs could settle them.
+  - id: oseti-spectroscopic-false-positive-taxonomy
+    headline: Everything that fakes a laser line, with rates per spectrum
+    hook: Cosmic rays, airglow, hot pixels and more, with measured rates, so every laser search rejects them the same way.
+  - id: oir-desi-dr1-laser-coincidence-search
+    headline: Laser lines in 4 million DESI stellar spectra
+    hook: DESI DR1 publishes all 5,000 fibres of each exposure, so a line seen in one star's fibre and no other can be checked fast.
+  - id: cg-gaia-xp-sampled-unresolved-line-census
+    headline: Narrow bumps in 34.5 million Gaia low-resolution spectra
+    hook: A laser aimed at us would add one unresolved bump to its star's Gaia XP spectrum; scan them all and set a limit per star.
+  - id: r2-oir-lamost-mrs-timedomain-laser-lines
+    headline: Laser lines that come and go in LAMOST repeat spectra
+    hook: LAMOST observed the same fields many times; a line in one epoch and absent in the others could be a switching laser.
+  - id: oseti-apogee-1550nm-laser-lines
+    headline: Telecom-band laser lines in APOGEE infrared spectra
+    hook: APOGEE covers 1550 nm, our own fibre-laser band, for over half a million stars; no laser limit from it has been published.
+  - id: cg2-euclid-nisp-stellar-laser-lines
+    headline: First near-infrared laser search in Euclid space spectra
+    hook: Euclid's slitless 1.2-1.9 micron spectra of stars have no atmosphere in the way, so narrow lines there would be clean.
+  - id: cg-desi-dr1-residual-spectral-comb
+    headline: Pulsed lasers as combs in DESI spectra
+    hook: A steady pulse train leaves an even ripple across frequency; search DESI stellar spectra after the stellar model is removed.
+  - id: fu-oir-borra-modulation-independent-spectra
+    headline: 'The 234 ''modulated'' SDSS stars: real signal or pipeline?'
+    hook: Check whether the periodic spectral modulation reported in 234 SDSS stars appears in LAMOST, DESI and repeat SDSS spectra.
+  - id: r3-oir-planet-frame-laser-coadd
+    headline: Lasers that move with their planet
+    hook: Co-add archival HARPS and ESPRESSO spectra in each known planet's rest frame, where a planet-based laser would add up.
+  - id: core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz
+    headline: Gaia's 9,595 new planet candidates as laser targets
+    hook: Co-add spectra in the frame of Gaia DR4 planet candidates, and flag the systems that can see Earth cross the Sun.
+  - id: r3-oir-white-dwarf-ultracool-laser-lines
+    headline: Laser lines where the host star is faint
+    hook: Next to a white dwarf or ultracool dwarf a laser stands out hundreds of times more; search their SDSS and LAMOST spectra.
+  - id: cg-eso-feros-uves-laser-lines
+    headline: Laser lines in 205,000 FEROS and UVES spectra
+    hook: The ESO echelle archive beyond HARPS was never searched for lasers; raw 2-D frames can test any survivor.
+  - id: cg-rave-dr6-laser-lines-fibre-coincidence
+    headline: Laser lines in 518,000 RAVE spectra from before Gaia
+    hook: RAVE saw the Gaia RVS window in 2003-2013; a line on then and off in Gaia, or the reverse, would be a switching source.
+  - id: hunt-sphere-ifs-single-channel-sources
+    headline: Laser points next to nearby stars in coronagraph data
+    hook: A laser on a planet would show as a point in one wavelength channel of SPHERE or GPI cubes, close to the masked star.
+  - id: r2-oir-muse-globular-cluster-lasers
+    headline: Single-colour points in dense star clusters
+    hook: MUSE cubes of globular clusters hold a spectrum at every pixel; a point bright at one wavelength only would be odd.
+  - id: cg3-spherex-deep-field-line-only-point-sources
+    headline: Infrared points with a line and no star, in SPHEREx
+    hook: A beacon without a star would appear in one of SPHEREx's 102 channels only; its deep fields allow a second look.
+  - id: cg2-jwst-tso-integration-ir-laser-lines
+    headline: Infrared laser lines in JWST planet-host time series
+    hook: JWST takes thousands of 0.6-5 micron spectra per visit to a planet host; a line in a few of them would be worth a look.
+  - id: cg2-jwst-miri-mrs-co2-co-laser-combs
+    headline: 'The 10.6 micron question: CO2 laser lines in JWST spectra'
+    hook: Townes proposed CO2 lasers at 10.6 micron in 1983; public MIRI MRS spectra of stars can now test it.
+  - id: cg2-erass1-band-confined-xray-sources
+    headline: X-ray sources whose light sits in one narrow band
+    hook: Narrowband X-rays near 1 keV have been argued to suit signalling; test every eROSITA source for counts in one band only.
+  - id: h-lasers-coverage-ledger-50pc
+    headline: Which nearby stars has anyone searched for lasers?
+    hook: A star-by-star table of every public spectrum within 50 pc and which ones a laser search has used; it shows where to look next.
+  - id: h-lasers-carmenes-dr1-m-dwarf-lines
+    headline: Laser lines from 345 of the nearest red dwarfs
+    hook: '18,267 public CARMENES spectra, tens per star: faint stars make a laser stand out, and many epochs catch one that switches.'
+  - id: h-lasers-iue-nearby-star-uv-lines
+    headline: Ultraviolet lasers near the Sun, in IUE spectra
+    hook: Cool stars are almost dark in the ultraviolet, so a laser there would stand out; nobody has looked in this band.
+  - id: h-lasers-harps-all-epochs-transient-lines
+    headline: All 356,000 HARPS spectra, not one per star
+    hook: The only HARPS laser search used one spectrum per star; the archive has up to hundreds per star, enough to catch a laser that blinks.
+  - id: h-lasers-harpsn-northern-echelle-lines
+    headline: Laser lines in the northern twin of HARPS
+    hook: HARPS-N watched the northern sky's best planet hosts for a decade, and its archive has never been searched for lasers.
+  - id: h-lasers-koa-hires-beyond-cps
+    headline: Keck spectra that the laser searches skipped
+    hook: Keck laser searches used planet-search stars only; white dwarfs, brown dwarfs and other targets in the public archive are untouched.
+  - id: h-lasers-nirps-spirou-telecom-lines
+    headline: Fibre-laser colours from nearby red dwarfs
+    hook: NIRPS and SPIRou cover 1064 and 1550 nm, the colours of our own lasers, at very high resolution for hundreds of nearby M dwarfs.
+  - id: h-lasers-xshooter-archive-lines
+    headline: Laser lines from ultraviolet to infrared at once
+    hook: X-shooter records 300-2480 nm in one exposure for 15,000 targets, so one search tests many possible laser colours.
+  - id: h-lasers-hst-uv-cool-star-lines
+    headline: Ultraviolet laser lines in Hubble spectra of cool stars
+    hook: Hubble is far more sensitive than IUE in the ultraviolet, where a cool star's own light almost vanishes.
+  - id: h-lasers-espadons-polarised-lines
+    headline: 'Polarised narrow lines: a laser test stars rarely pass'
+    hook: Laser light is usually polarised; 125,000 public ESPaDOnS spectra record polarisation, which no laser search has used.
+  - id: h-lasers-galah-dr4-hermes-lines
+    headline: Laser lines in 917,000 GALAH stars
+    hook: The largest high-resolution stellar survey, with the sky spectrum of every exposure stored, so false lines are easy to reject.
+  - id: h-lasers-eso-giraffe-gaia-eso-lines
+    headline: 1.3 million VLT fibre spectra, including whole star clusters
+    hook: Each GIRAFFE exposure holds 130 fibres; a line in one star's fibre only, in a cluster at known distance, would be odd.
+  - id: h-lasers-sdss-optical-stellar-lines
+    headline: One million SDSS stars, searched exposure by exposure
+    hook: SDSS stellar spectra predate DESI and LAMOST by up to 20 years and keep per-exposure frames to test every line.
+  - id: h-lasers-gaia-dr4-epoch-xp-transient-bumps
+    headline: A laser that was on during one Gaia pass
+    hook: Gaia DR4 kept a low-resolution spectrum from every pass; a bump in one pass and no other would be a switching light.
+  - id: h-lasers-imaged-companion-spectra
+    headline: Laser lines from planets we can see directly
+    hook: For directly imaged planets the star's glare is gone, so a modest laser would stand out in public JWST spectra.
+  - id: h-lasers-muse-archive-line-only-sources
+    headline: Points of one colour with no star, in all MUSE cubes
+    hook: A beacon away from a star only has to beat the sky; 26,000 MUSE cubes can be searched for single-colour points.
+  - id: h-lasers-desi-galaxy-unresolved-lines
+    headline: A laser bright enough to see in another galaxy
+    hook: 13 million DESI galaxy spectra have unexplained residuals; an unresolved line no template explains would be a first.
+  - id: h-lasers-schelling-wavelength-stack
+    headline: 'If many choose the same colour: stack millions of stars'
+    hook: Stacking millions of spectra at a few agreed laser and clock wavelengths reaches far below any single-star limit.
+  - id: h-lasers-cross-survey-line-recurrence
+    headline: Seen twice by different telescopes
+    hook: One table of every laser candidate from every survey, checked in the other surveys that observed the same star.
+  target_why: 250,022,127 rows of the Gaia DR4 rvs_mean_spectrum table (DR4 release page, quoted in oir-gaia-rvs-laser-lines); spectra from the other surveys count toward the bar as they are searched.
+- id: flashes
+  number: 3
+  title: Flashes
+  hunt: "Catch a nearby star blinking at us: flashes of a second to a minute in years of TESS, ZTF, WISE and X-ray data."
+  why_now: |
+    Gaia DR4 published per-CCD photometry that samples each star every 4.5 seconds, and a new table of 8.4 million
+    sources that vary on timescales down to tens of seconds. TESS has recorded about 19 billion 20-second
+    measurements of nearby stars. Optical SETI instruments look for nanosecond pulses and are blind to flashes of
+    seconds to minutes, so this range is largely unsearched.
+  unit: stars within 100 pc with a flash limit
+  target: 286347
+  datasets:
+  - gaia-dr4
+  - tess-kepler-mast
+  - tesscut
+  - ztf
+  - alerce-ztf
+  - panstarrs-dr2
+  - skymapper-dr4
+  - 2mass
+  - spherex
+  - galex
+  - galex-gphoton2
+  - heasarc
+  next_moves:
+  - h-flashes-fl-tess-onboard-crm-clipping
+  - h-flashes-tool-optical-glint-vetter
+  - h-flashes-tool-flash-exposure-ledger
+  - core-gaia-dr4-short-timescale-beacon-prefilter
+  - cg-tess-20s-subminute-flashes
+  - h-flashes-atlas-quad-30s-flashes
+  - h-flashes-neowise-two-band-single-frame-flashes
+  - h-flashes-ztf-same-night-single-exposure-flashes
+  - core-tool-seti-ellipsoid-crossing-catalogue
+  - r2-oir-gaia-dr4-ccd-subminute-flashes
+  questions:
+  - id: core-gaia-dr4-short-timescale-beacon-prefilter
+    headline: Rank 8.4 million fast-varying Gaia stars for flash-like behaviour
+    hook: Gaia DR4's new short-timescale table flags variation down to tens of seconds; pick out flashes and strict pulses, not flares.
+  - id: core-tool-seti-ellipsoid-crossing-catalogue
+    headline: When would a signal timed to a supernova reach us from each star?
+    hook: A shared table of SETI Ellipsoid crossing times for Gaia DR4 stars, anchored on SN 1987A, novae and gamma-ray bursts.
+  - id: cg-tess-20s-subminute-flashes
+    headline: Sub-minute flashes in all 162,085 TESS 20-second light curves
+    hook: 20-s data are the only TESS product with no onboard clipping; a one-to-three-cadence brightening without a flare's shape could be a beacon.
+  - id: r2-oir-gaia-dr4-ccd-subminute-flashes
+    headline: Seconds-long flashes in Gaia's per-CCD photometry
+    hook: Gaia samples each star every 4.5 s as it crosses the focal plane, so flashes of seconds to a minute are resolved in time.
+  - id: oir-seti-ellipsoid-multi-event-ztf
+    headline: Stars that change on schedule with several cosmic events
+    hook: Signals timed to SN 1987A or novae arrive on computable dates; check ZTF and ASAS-SN light curves on exactly those dates.
+  - id: cg2-panstarrs-dr2-intranight-single-exposure-flashes
+    headline: Flashes shorter than fifteen minutes in Pan-STARRS
+    hook: Pan-STARRS took exposures in pairs minutes apart; a quiet Gaia star bright in only one of them could be a brief flash.
+  - id: cg3-2mass-allsky-single-frame-triband-flashes
+    headline: Sub-second infrared flashes across the whole sky in 2MASS
+    hook: 2MASS saw each spot six times in 8 s, in three bands at once; a source in one frame only, in all bands, could be a flash.
+  - id: fu-oir-stanton-double-pulse-conjunctions
+    headline: The twin optical pulses from HD 89389 and 51 Peg
+    hook: Two pairs of near-identical pulses 4.4 s apart; test whether a passing satellite or a known occulter explains them.
+  - id: cg2-skymapper-dr4-single-filter-flashes
+    headline: Stars that brightened in one colour only, in SkyMapper
+    hook: SkyMapper takes six filters within minutes; a laser raises one of them and leaves the rest alone, unlike a flare.
+  - id: cg-galex-gphoton2-subminute-nonflare-uv-pulses
+    headline: Second-long ultraviolet pulses from stars within 25 pc
+    hook: GALEX time-tagged every UV photon for a decade; rebuild 1-s light curves and look for pulses that are not flares.
+  - id: cg3-spherex-two-fpa-coincident-flashes
+    headline: SPHEREx as a two-colour flash detector
+    hook: SPHEREx images each field on two detectors at once; a flash seen by both at the same spot cannot be a cosmic ray.
+  - id: cg3-2mass-calfield-one-scan-transients-repeaters
+    headline: 'Seen once in 3,000 scans: flashes in 2MASS calibration fields'
+    hook: 35 small fields were scanned up to 3,692 times in 1997-2001; one-scan sources and repeating flashes there are unexplored.
+  - id: cg2-kepler-transit-synchronised-flashes
+    headline: Signals timed to a planet's transit
+    hook: A sender could signal while its planet transits, when we are already watching; stack Kepler data at those times for 9,564 KOIs.
+  - id: r3-oir-opposition-synchronised-archive-and-tess
+    headline: Signals timed to arrive when Earth is at opposition
+    hook: A sender could aim for the moment Earth passes between it and its Sun; test past archives and TESS images at those times.
+  - id: thy-seti-ellipsoid-gaia-dr4-schedule
+    headline: SETI Ellipsoid crossings inside Gaia DR4 light curves
+    hook: Find Gaia DR4 stars whose measurements already cover their predicted crossing times, and schedule the crossings still to come.
+  - id: cg-swift-grb-field-paraboloid-uvot
+    headline: Replies to gamma-ray bursts, at predicted times
+    hook: Stars that answered a burst would be seen signalling at a fixed, computable delay; Swift UVOT and XRT already cover some.
+  - id: cg-ztf-common-night-coincidences
+    headline: Do unrelated stars change on the same night?
+    hook: Coordinated senders could time signals to arrive together; test whether ZTF stars across the sky deviate together beyond chance.
+  - id: cg2-alerce-periodic-top-hat-brightenings
+    headline: Periodic flat-topped brightenings in ZTF
+    hook: A cheap beacon would pulse in abrupt, flat-topped flashes; search the ZTF objects that the ALeRCE classifier cannot place.
+  - id: core-rubin-live-broker-filter
+    headline: A live Rubin alert filter for beacons and timed signals
+    hook: Run a public filter on Rubin alerts for Ellipsoid crossings, strict periodic pulses and single-band outliers, while follow-up is possible.
+  - id: cg-xmm-nearby-star-nonflare-xray-transients
+    headline: X-ray brightenings of nearby stars that are not flares
+    hook: Classify every XMM-Newton light curve of stars within 100 pc and list brightenings with no flare shape.
+  - id: cg2-fermi-lat-photon-multiplets-nearby-stars
+    headline: Bursts of gamma rays from the 4,677 stars within 25 pc
+    hook: A cluster of GeV photons from a quiet nearby star in 18 years of Fermi data would be unexplained; otherwise it sets a limit.
+  - id: h-flashes-tool-flash-exposure-ledger
+    headline: How long has each nearby star been watched, and how closely?
+    hook: A per-star ledger of every archive's exposure and flash threshold turns scattered nulls into one limit and gives the hunt its real scoreboard.
+  - id: h-flashes-tool-optical-glint-vetter
+    headline: Was it a satellite? One tool for every flash candidate
+    hook: Sunlit satellites make thousands of brief flashes a day; a shared check of orbits and geometry clears them before anyone gets excited.
+  - id: h-flashes-fl-tess-onboard-crm-clipping
+    headline: How much of a short flash does TESS throw away?
+    hook: TESS deletes the brightest 2-second frame in every 20 seconds onboard; measure what that does to flashes so every TESS limit is honest.
+  - id: h-flashes-fl-opposition-night-ztf-25pc
+    headline: Do the nearest stars change on the night we pass in front?
+    hook: A sender could time a signal to Earth's passage between it and its sun; ZTF already observed most nearby stars on those nights.
+  - id: h-flashes-fl-uvot-event-mode-nearest-stars
+    headline: Millisecond ultraviolet light curves of the nearest stars
+    hook: Swift time-tagged every UV photon at 11 ms in 31,770 observations; the stars within 10 pc in them were never searched for pulses.
+  - id: h-flashes-atlas-quad-30s-flashes
+    headline: Bright in one 30-second shot, normal in the other three
+    hook: 'ATLAS shoots every star four times an hour, most nights since 2015: thousands of chances per nearby star to catch a brief flash.'
+  - id: h-flashes-ztf-same-night-single-exposure-flashes
+    headline: Single-shot flashes of 200,000 nearby stars in ZTF
+    hook: Every ZTF star has a second exposure the same night; a quiet star bright in only one of them flashed for under 40 minutes.
+  - id: h-flashes-neowise-two-band-single-frame-flashes
+    headline: Infrared flashes caught in one WISE frame, in two colours at once
+    hook: WISE saw two infrared bands at the same instant for 14 years; a flash in both bands in one 7.7 s frame cannot be a cosmic ray.
+  - id: h-flashes-tess-ffi-single-cadence-nearby-stars
+    headline: Every star within 100 pc, one 200-second frame at a time
+    hook: TESS watched all nearby stars for weeks at 200 s; a flash in one frame of ten thousand, on a quiet star, would stand out.
+  - id: h-flashes-tess-2min-periodic-pulse-trains
+    headline: Stars that blink on a strict schedule, in TESS 2-minute data
+    hook: A cheap beacon blinks with flat-topped pulses; the transit-search tool turned upside down finds exactly that shape.
+  - id: h-flashes-kepler-k2-short-cadence-flashes
+    headline: Four years of one-minute photometry, searched for flashes
+    hook: Kepler watched 7,000 stars every minute for months to years with no onboard clipping; only flares were ever looked for.
+  - id: h-flashes-hst-timetag-uv-pulses
+    headline: Ultraviolet pulses in Hubble's photon-by-photon data
+    hook: Hubble timed each UV photon from hundreds of nearby stars to microseconds; the data were mined for flares, never for pulses.
+  - id: h-flashes-jwst-tso-ramp-flashes-and-transient-lines
+    headline: Second-long laser lines inside JWST's planet-transit data
+    hook: JWST reads planet hosts every second for hours; a flash or laser line shows as a jump in every pixel or one column at once.
+  - id: h-flashes-chandra-2sxps-nearby-star-xray-transients
+    headline: Non-flare X-ray bursts of nearby stars in Chandra and Swift
+    hook: Over 600,000 X-ray sources already have light curves; extend the XMM search so three missions give one X-ray flash limit.
+  - id: h-flashes-erass1-single-pass-xray-flashes
+    headline: Quiet stars caught in one eROSITA pass
+    hook: eROSITA crosses each star every 4 hours for 40 s; a quiet Sun-like star or white dwarf bright in one pass is unexplained.
+  target_why: 'The current target adds Gaia sources and TESS light curves, two different units. Every flash search here can state a per-star limit, and the reliable Gaia DR4 sample within 100 pc (parallax > 10 mas, unreliable_astrometry = ''false'': 286,347 stars, TAP 2026-12-07) is the population all of them share. A star counts once any finished search of any archive in seed/maps/flashes.yaml has published its limit; h-flashes-tool-flash-exposure-ledger keeps the count.'
+- id: stars
+  number: 4
+  title: Engineered stars
+  hunt: "Find a star that someone has moved, shaded or salted: pushed by a stellar engine, dimmed by a megastructure, or carrying elements no star makes."
+  why_now: |
+    Gaia DR4 gives 66 months of three-colour light curves and astrometry for over a billion stars, double the
+    baseline of DR3, with acceleration and jerk solutions and millions of new orbits. A grey dip, a steady push or a
+    wobble too large for any companion can now be tested star by star. Large spectroscopic surveys measure the
+    elements in millions of stars, so a star salted with an element it cannot make would stand out.
+  unit: stars
+  target: 63001070
+  datasets:
+  - gaia-dr4
+  - hipparcos
+  - ztf
+  - tess-kepler-mast
+  - tesscut
+  - sdss
+  - lamost
+  - eso-archive-harps-espresso
+  - nasa-exoplanet-archive
+  - atnf-pulsar-catalogue
+  - heasarc
+  - icecube-10yr-point-source
+  next_moves:
+  - h-stars-nearest-3d-acceleration-census
+  - h-stars-gaia-gspspec-lanthanide-salting
+  - h-stars-gaia-alert-grey-fades
+  - r2-meth-gaia-dr4-technosignature-selection-function
+  - r2-art-gaia-dr4-grey-dips
+  - h-stars-gaia-dr4-grey-secular-trends
+  - h-stars-gaia-rv-trend-thrust
+  - cg-gaia-dr4-jerk-free-accelerations
+  - h-stars-harps-rvbank-precision-thrust
+  - fu-art-random-transiter-tess-gaia-dr4
+  questions:
+  - id: r2-art-gaia-dr4-grey-dips
+    headline: Stars dimmed by something grey, in Gaia DR4
+    hook: A large opaque object dims all colours equally; dust and spots do not. Search 66 months of Gaia G, BP and RP light curves.
+  - id: fu-art-random-transiter-tess-gaia-dr4
+    headline: 'The Random Transiter: are its odd dips back?'
+    hook: HD 139139 showed 28 unexplained dips in K2; TESS Sector 91 and Gaia DR4 can test whether they recur and which star has them.
+  - id: r2-meth-gaia-dr4-technosignature-selection-function
+    headline: What Gaia DR4 can catch, sky patch by sky patch
+    hook: A shared map of recovery odds for dips, flashes and beacons, so every Gaia search can state a real limit.
+  - id: cg-gaia-dr4-jerk-free-accelerations
+    headline: Stars pushed by a steady force, in Gaia DR4
+    hook: A stellar engine gives a constant push with no curvature; Gaia DR4's 66-month solutions with jerk terms can tell it from an orbit.
+  - id: cg-hgca-stellar-thrust-25yr-baseline
+    headline: Stellar thrust over 25 years, Hipparcos to Gaia
+    hook: Hipparcos-Gaia proper-motion changes reach accelerations 100 to 10,000 times smaller than the only previous stellar-engine search.
+  - id: cg-gaia-dr4-light-without-mass-orbits
+    headline: Wobbles too big for any companion
+    hook: Gaia DR4 orbits whose light centre moves more than the star's velocity allows could point to something bright but light.
+  - id: core-gaia-dr4-unsupervised-latent-anomaly-census
+    headline: The oddest of 102 million Gaia light curves
+    hook: Gaia DR4 places each light curve in a learned 18-D space; the loneliest points there are where the unexpected would sit.
+  - id: r3-art-multisurvey-achromatic-dips
+    headline: Grey dips confirmed across ZTF, ATLAS and Gaia
+    hook: Days-long dips fall between Gaia visits; ZTF and ATLAS colours can find grey dimming and confirm it independently.
+  - id: cg-tess-ffi-occulter-trains
+    headline: Trains of dips in 5 million TESS light curves
+    hook: A swarm on one orbit would pass as a cluster of odd dips, as in Boyajian's star; search TESS full-frame light curves for trains.
+  - id: cg-koi-toi-transit-shape-census
+    headline: Transits with the wrong shape among all KOIs and TOIs
+    hook: Non-spherical occulters make odd ingress, egress and floors; check every Kepler and TESS candidate, false positives included.
+  - id: fu-art-schmidt-slow-dippers-modern-photometry
+    headline: 'Boyajian''s star lookalikes: do the dips hold up?'
+    hook: Schmidt's slow dippers were found in 1999-2000 data; ZTF, TESS and Gaia DR4 can confirm or dismiss them.
+  - id: cg-asassn-brightness-steps
+    headline: Stars whose brightness stepped once and stayed
+    hook: A screen moved into the line of sight would make an abrupt, lasting step; search 9.4 million ASAS-SN light curves, check in ZTF.
+  - id: cg2-apogee-lamost-persistent-rv-steps
+    headline: Stars that changed speed once
+    hook: Orbits come back; a velocity that jumps to a new flat level and stays does not. Search 12 years of APOGEE and LAMOST visits.
+  - id: cg2-vizier-rv-line-of-sight-thrust
+    headline: Stellar thrust along the line of sight
+    hook: Compare radial velocities from the 1980s-90s with Gaia for 16,682 nearby Sun-like stars to look for a steady push.
+  - id: cg-gaia-dr4-vim-offset-variable-light
+    headline: Where is the variable light? 4,100 Gaia DR4 puzzles
+    hook: In these sources the varying light sits offset from the rest; a census could find cases no known kind of binary explains.
+  - id: cg-apogee-galah-abundance-concordance-outliers
+    headline: Stars salted with one element, confirmed by two surveys
+    hook: Find single-element anomalies that APOGEE and GALAH both see; dumped waste or a deliberate marker would show up this way.
+  - id: cg-eso-technetium-promethium-dwarfs
+    headline: Technetium in stars that cannot make it
+    hook: Technetium decays within millions of years; finding it in ordinary dwarfs in HARPS or FEROS spectra would need a source.
+  - id: cg-apogee-dr17-linelist-stacking-salting
+    headline: 'Any element, any star: stacking APOGEE residuals'
+    hook: Stack fit residuals at the lines of every atomic species to find stars carrying an element their model does not predict.
+  - id: fu-art-przybylski-actinide-line-epochs
+    headline: 'Przybylski''s star: are the short-lived element lines real?'
+    hook: Reported lines of short-lived actinides in HD 101065 can be checked for existence and constancy in 2001-2025 spectra.
+  - id: fu-art-polluted-wd-processed-composition
+    headline: White dwarfs that swallowed processed metal?
+    hook: A few polluted white dwarfs favour a processed composition; new abundances and a better natural model could remove that.
+  - id: cg-kepler-tess-transit-sequence-structure
+    headline: Do transit times carry a message?
+    hook: A sender owning a transiting body could shift or skip transits in a pattern; test 295,187 Kepler and 8,667 TESS transit times.
+  - id: fu-art-starseti-per-cycle-timing-residuals
+    headline: Eight pulsating stars with odd cycle timing
+    hook: The Star SETI pulsator search left eight unexplained timing anomalies; new TESS sectors and Gaia DR4 can re-test them.
+  - id: art-angular-momentum-slow-rotators
+    headline: Stars spinning too slowly for their kind
+    hook: Drawing energy from a star's spin would slow it without any infrared sign; extend the Kepler pilot to Gaia DR4 rotators.
+  - id: cg-atnf-intrinsic-spinup-census
+    headline: Isolated pulsars that speed up
+    hook: An isolated pulsar can only spin down; after removing motion effects, any that spin up would need an explanation.
+  - id: clarke-exobelt-empirical-limits
+    headline: Satellite belts around planets, in transit light curves
+    hook: A dense belt of satellites would leave a mark around each transit; fit Kepler and TESS residuals and set limits.
+  - id: art-photometric-pipeline-slow-signal-transfer
+    headline: What slow signals do Kepler and TESS pipelines erase?
+    hook: Measure how detrending suppresses slow dimming and long single dips, so dip searches know their blind spots.
+  - id: lightcurve-anomaly-detector-benchmark
+    headline: A benchmark of fake odd transits for anomaly detectors
+    hook: Inject artificial transit shapes into 10,000 real light curves and score each detector on what it finds and misses.
+  - id: r3-meth-earth-transit-zone-anomaly-enrichment
+    headline: Are odd objects more common where stars can see Earth transit?
+    hook: Stars in a 0.5-degree band can watch Earth cross the Sun; test ten public anomaly catalogues for an excess there.
+  - id: cg-xmm-xrb-achromatic-occultations-and-lens-flashes
+    headline: Sharp eclipses of X-ray binaries by unknown bodies
+    hook: Any opaque body crossing a compact X-ray source makes a sharp, colourless eclipse; search the whole XMM-Newton archive.
+  - id: cg2-csc-extragalactic-xrb-occultation-census
+    headline: X-ray transits in every nearby galaxy Chandra observed
+    hook: Extend the three-galaxy X-ray transit search to all X-ray binaries in the Chandra Source Catalog.
+  - id: cg-fermi-4fgl-unassociated-nearby-star-annihilation-limits
+    headline: Unexplained gamma-ray sources on nearby stars?
+    hook: Test whether unassociated Fermi sources match nearby stars more often than chance, and look for antimatter-like spectra.
+  - id: r3-nu-icecube-stacked-neutrino-beacons
+    headline: Neutrino beacons at nearby stars
+    hook: Stack IceCube's public 10-year tracks on nearby stars and planet hosts for the first observational limit on neutrino signals.
+  - id: cg2-exoarchive-resonant-chain-integer-sequences
+    headline: Planetary systems that spell a number sequence
+    hook: A society could space planet periods as primes or Fibonacci numbers; a pre-registered test of all multi-planet systems.
+  - id: h-stars-nearest-3d-acceleration-census
+    headline: Do any of the 359 nearest stars accelerate with nothing pulling?
+    hook: 'Gaia DR4 lists 3-D accelerations of every star within 29 pc, down to 1e-9 m/s^2: a thousand times below the only stellar-engine search.'
+  - id: h-stars-gaia-gspspec-lanthanide-salting
+    headline: Stars salted with fission products, in Gaia DR4 chemistry
+    hook: Gaia measured Nd, Ce, Sm and Zr for up to 264,000 stars; dumped reactor waste would push these up together. Nobody has looked.
+  - id: h-stars-gaia-alert-grey-fades
+    headline: 'Gaia''s own alarms: which ordinary stars faded grey?'
+    hook: 10,852 Gaia alerts are now tied to DR4 sources; a quiet star dimming equally in blue and red is what an opaque occulter would trigger.
+  - id: h-stars-gaia-rv-trend-thrust
+    headline: Stars pushed along our line of sight, in Gaia DR4
+    hook: 36,784 stars have a straight-line velocity trend; a companion that causes one must be far and heavy, and Gaia can often rule it out.
+  - id: h-stars-harps-rvbank-precision-thrust
+    headline: Steady pushes measured to a metre per second per decade
+    hook: 18 years of HARPS velocities for 5,239 stars reach 1e-9 m/s^2, engine-scale thrust, along the axis Gaia astrometry cannot see.
+  - id: h-stars-gaia-epoch-astrometry-velocity-kinks
+    headline: Stars that changed course once
+    hook: A manoeuvre bends a star's path into two straight lines; Gaia DR4's per-transit positions of 180,855 nearby stars can show the kink.
+  - id: h-stars-wide-binary-escape-and-twins
+    headline: Star pairs drifting apart faster than gravity allows
+    hook: An engine on one star of a wide binary would unbind it; a lifted star would age unlike its twin. Both tests run on a million Gaia pairs.
+  - id: h-stars-gaia-dr4-grey-secular-trends
+    headline: Stars fading equally in every colour, in Gaia DR4
+    hook: A slowly growing screen dims a star without reddening it; Gaia's three colours at mmag precision can tell it from dust and spots.
+  - id: h-stars-kepler-ffi-secular-fading
+    headline: Is Boyajian's slow fade unique? Every Kepler star, four years
+    hook: Kepler's monthly full images kept the slow fading its pipeline erased; only 4,000 of about 200,000 stars have been measured.
+  - id: h-stars-rubin-grey-dip-filter
+    headline: Catch an opaque object in front of its star, live
+    hook: Every dip found so far was years old; a Rubin alert filter for grey dips gives a chance to take spectra while it is happening.
+  - id: h-stars-white-dwarf-occulters
+    headline: Structures in front of white dwarfs, in TESS and ZTF
+    hook: A white dwarf is Earth-sized, so a 1,000 km object blocks 1% of its light; only 313 polluted ones were searched, for natural bodies.
+  - id: h-stars-k2-random-transiter-analogues
+    headline: More Random Transiters hiding in K2?
+    hook: HD 139139's 28 unexplained dips were found by eye; a systematic search of every K2 light curve can tell if it is one of a kind.
+  - id: h-stars-ogle-gaia-pulsator-phase-codes
+    headline: Slow codes in pulsating stars, over 20 years
+    hook: The beacon search of 77,596 pulsators used baselines of about a decade; OGLE's two-decade light curves can reveal slower codes.
+  target_why: 63,001,070 Gaia DR4 stars in the shared S1k sample (parallax > 1 mas, parallax_over_error > 5, unreliable_astrometry = 'false'; measured 2026-12-07, core-tool-gaia-dr4-reliable-star-crossmatch).
+- id: visitors
+  number: 5
+  title: Probes and visitors
+  hunt: "Find a probe in our Solar System: something among the asteroids that moves, shines or glints like a machine, not a rock."
+  why_now: |
+    Gaia DR4 released 60.5 million measurements and reflectance spectra of 436,551 Solar System objects, enough to
+    spot a mirror-like glint or a metal surface. The Minor Planet Center's file of unlinked detections has only been
+    linked under the assumption of a natural orbit around the Sun, so objects bound to Earth or pushed by sunlight
+    could still be in it. The last dedicated searches of the Earth-Moon Lagrange points date from the early 1980s.
+  unit: objects
+  target: 436551
+  datasets:
+  - minor-planet-center
+  - jpl-ssd-apis
+  - gaia-dr4
+  - neowise-single-exposure
+  - lroc
+  next_moves:
+  - h-visitors-tool-orbit-fit-harness
+  - h-visitors-tool-vetting-kit
+  - h-visitors-fl-reproduce-srp-controls
+  - h-visitors-nea-blind-srp-census
+  - hunt-gaia-dr4-sso-specular-flashes
+  - h-visitors-gaia-dr4-astrometric-nongrav
+  - cg2-mpc-itf-geocentric-tracklet-linking
+  - h-visitors-fl-neocp-suspected-artificial
+  - h-visitors-fink-ssoft-phase-curve-outliers
+  - h-visitors-rubin-new-neo-screen
+  questions:
+  - id: hunt-gaia-dr4-sso-specular-flashes
+    headline: Mirror flashes among 436,551 Gaia asteroids
+    hook: Flat, smooth panels glint in sunlight and rock does not; scan 60.5 million Gaia DR4 asteroid measurements for glints.
+  - id: sol-sbdb-nongrav-area-to-mass-census
+    headline: Asteroids too light for rock
+    hook: Fitted non-gravitational pushes in JPL's database could reveal objects with more area per kilogram than any rock.
+  - id: sol-gaia-asteroid-spectra-artificial-outliers
+    headline: Asteroid spectra that look like spacecraft materials
+    hook: Gaia DR4 reflectance spectra of 436,551 objects could single out metal or solar-panel surfaces, after a false-positive budget.
+  - id: cg2-mpc-itf-geocentric-tracklet-linking
+    headline: Objects orbiting Earth, hidden in unlinked detections
+    hook: Every linker assumed an orbit around the Sun; relinking MPC isolated tracklets around Earth could find probes, minimoons or lost stages.
+  - id: sol-itf-interstellar-linking-search
+    headline: Hidden interstellar objects in unlinked detections
+    hook: Link MPC isolated tracklets on hyperbolic orbits, allowing an extra push like 'Oumuamua's, and measure what could be missed.
+  - id: cg2-mpc-neo-impulsive-orbit-breaks
+    headline: Did any near-Earth object change speed once?
+    hook: A burn or a release shows as two orbits joined by a kick; scan the astrometry of every multi-apparition NEA for one.
+  - id: sol-earth-like-orbit-srp-refit
+    headline: Objects on Earth-like orbits pushed by sunlight
+    hook: Refit every Earth-like orbit with radiation pressure, calibrated on known rocket stages, to flag hollow or thin objects.
+  - id: r2-sol-neowise-thermal-anomalies
+    headline: Minor bodies that run too hot or too cold for rock
+    hook: Metal and solar panels have unusual thermal properties; the NEOWISE size and albedo catalogue can flag non-rock objects.
+  - id: earth-moon-lagrange-coorbital-limits-update
+    headline: What is parked at the Earth-Moon L4 and L5 points?
+    hook: Modern surveys image these points but no one has searched them since the 1980s photographic plates; Sun-Earth L5 and L4 have DECam limits only.
+  - id: hunt-lasco-c3-statite-tracks
+    headline: Objects held up by sunlight near the Sun
+    hook: Thirty years of SOHO coronagraph images could show point sources on tracks that gravity alone cannot explain.
+  - id: core-sgl-antipode-archival-coverage
+    headline: 'Relays at the Sun''s lens points: has anyone looked?'
+    hook: A relay using the Sun as a lens toward a nearby star would sit opposite that star on our sky; list archival data covering those spots.
+  - id: hunt-dust-detector-fast-impactor-limits
+    headline: Have tiny fast probes hit our spacecraft?
+    hook: Ulysses and Wind dust records could set a flux limit on gram-scale objects moving far faster than natural dust.
+  - id: sol-tno-alpha-slope-calibration-test
+    headline: Self-luminous outer Solar System objects, or a calibration slip?
+    hook: Test whether the reported self-luminous trend in Pan-STARRS photometry of trans-Neptunian objects is a calibration artefact.
+  - id: cneos-velocity-error-calibration
+    headline: How reliable are fireball speeds that look interstellar?
+    hook: No CNEOS fireball is a secure interstellar object; a calibrated error model says how many hyperbolic events errors alone produce.
+  - id: h-visitors-tool-orbit-fit-harness
+    headline: 'One tested tool to ask: does this object feel more than gravity?'
+    hook: Every Visitors search refits orbits; a shared harness with injection tests makes each null a real limit on hollow or pushed objects.
+  - id: h-visitors-tool-vetting-kit
+    headline: Is it ours? A quick check for spacecraft and rocket stages
+    hook: Most odd objects will be our own hardware; a shared matcher, labelled examples and archive precovery settle that fast.
+  - id: h-visitors-fl-reproduce-srp-controls
+    headline: 'First light: weigh sunlight''s push on 2020 SO and ''Oumuamua'
+    hook: Recover the known hollow rocket stage and 'Oumuamua's push from public data, proving the method before the big screens.
+  - id: h-visitors-fl-neocp-suspected-artificial
+    headline: 'First light: ''suspected artificial'' objects nobody identified'
+    hook: The MPC dropped 49 objects as artificial in four months; check which match anything we launched, and keep the rest.
+  - id: h-visitors-fl-gaia-dr4-extreme-shapes
+    headline: 'First light: the most elongated objects in Gaia DR4'
+    hook: 1,464 Gaia DR4 objects have shapes stretched beyond 3:1; few rocks are, rocket stages are. Explain each one.
+  - id: h-visitors-fl-tess-asteroid-glints
+    headline: 'First light: mirror glints in a month of TESS asteroid watching'
+    hook: TESS watched 9,912 asteroids almost nonstop; a flat, shiny panel would flash in light curves where rock cannot.
+  - id: h-visitors-nea-blind-srp-census
+    headline: Near-Earth asteroids too light to be rock
+    hook: Only 23 asteroids were ever fitted for sunlight's push; refitting all NEAs could expose a hollow object hiding as a rock.
+  - id: h-visitors-gaia-dr4-astrometric-nongrav
+    headline: 'Gaia''s precise tracks of 436,551 objects: any extra push?'
+    hook: Gaia publishes how each transit misses a gravity-only orbit; the pattern of a sunlight push or a burn would show there.
+  - id: h-visitors-fink-ssoft-phase-curve-outliers
+    headline: Asteroids whose brightness changes like no rock
+    hook: ZTF phase-curve fits for 192,586 objects; smooth or shiny surfaces break the rules rough rock always follows.
+  - id: h-visitors-nea-self-luminous-test
+    headline: Do any near-Earth objects carry their own light?
+    hook: Sunlight fades with distance from the Sun, a lamp does not; near-Earth objects change distance enough to tell them apart.
+  - id: h-visitors-sdss-unlinked-movers
+    headline: Half a million SDSS moving dots nobody matched
+    hook: 506,200 moving sources from 1998-2009 match no known object; relink them around Earth and check colours for paint or metal.
+  - id: h-visitors-earth-departure-backtrace
+    headline: 'Things that drifted away from Earth: launch, Moon or neither?'
+    hook: Trace every slow Earth visitor back in time; a quiet departure matching no launch and not the Moon would stand out.
+  - id: h-visitors-rubin-new-neo-screen
+    headline: A weekly check of Rubin's new near-Earth objects
+    hook: Rubin finds thousands of small objects; screening each for sunlight push and Earth-like orbits catches a 2020 SO in weeks.
+  - id: h-visitors-alcdef-lightcurve-glints
+    headline: Flashes hidden in 11 million asteroid brightness measurements
+    hook: Dense amateur and pro light curves catch close approaches at angles where a flat panel's glint points at Earth.
+  target_why: 'Keep the Gaia DR4 Solar System object count: it is the one population that three questions (specular flashes, spectra, astrometric non-gravitational screen) cover in full, so ''objects screened'' is a clean counter. NEAs refitted (about 25,000, to be counted) can be a second counter once the harness exists.'
+- id: infrared
+  number: 6
+  title: Dyson spheres
+  hunt: "Find a Dyson sphere by its heat: stars and galaxies glowing warmer in the infrared than they should, from our neighbours to other galaxies."
+  why_now: |
+    Any technology that uses a lot of energy must shed it as heat, whether or not anyone wants to be
+    found. Earlier searches found candidates but no completeness: the best-known stellar candidates
+    turned out, with radio and JWST follow-up, to be background galaxies. Gaia DR4 now gives distances
+    and ages for 5.3 million reliable stars within 300 pc, and the WISE, Spitzer, AKARI, IRAS, Herschel
+    and SPHEREx archives give their infrared from 1983 to today. AKARI, the Spitzer IRS spectra, the
+    unTimely time series and the ALMA archive have never been searched for waste heat. A shared
+    photosphere model, a sealed injection set and a multi-epoch co-motion test can turn these archives
+    into per-star limits and separate circumstellar heat from background galaxies without new telescope
+    time.
+  unit: stars
+  target: 4225000
+  target_why: 'Reliable Gaia DR4 stars within 300 pc (5,314,583 with parallax_over_error > 10, TAP count 2026-12-08) times the 79.5% AllWISE match fraction measured on a 1% Gaia DR3 sample: the stars that can each get a WISE-plus-Gaia waste-heat limit.'
+  datasets:
+  - allwise
+  - unwise
+  - gaia-dr4
+  - neowise-single-exposure
+  - spitzer-seip
+  - herschel
+  - spherex
+  - desi-dr1
+  next_moves:
+  - h-ir-tool-photosphere-baseline
+  - h-ir-tool-waste-heat-injection-set
+  - h-ir-excess-comotion-centroid-test
+  - h-ir-tool-waste-heat-limit-ledger
+  - h-ir-fl-nearest-stars-waste-heat-limits
+  - h-ir-fl-akari-iras-allsky-limits
+  - artifacts-ir-excess-false-positive-rates
+  - h-ir-untimely-w1w2-secular-brightening
+  - r2-art-desi-galaxy-energy-balance
+  - art-slysh-halo-farir-limits
+  questions:
+  - id: artifacts-waste-heat-selection-function
+    headline: How many Dyson swarms would today's searches actually catch?
+    hook: 'Inject fake swarms into real Gaia, 2MASS and WISE rows and run the published pipelines: the first completeness map for stellar waste heat.'
+  - id: artifacts-ir-excess-false-positive-rates
+    headline: How many 'Dyson spheres' are just galaxies behind the star?
+    hook: Background dusty galaxies fooled the best candidates so far; a sky-density budget predicts how many fakes any infrared search should expect.
+  - id: artifacts-dyson-limits-unified-plane
+    headline: Every Dyson-sphere limit on one chart
+    hook: Forty years of IRAS, WISE and Gaia searches placed on one covering-fraction versus temperature plane, so the untested corners are plain to see.
+  - id: artifacts-extragalactic-kardashev-synthesis
+    headline: How much starlight could galaxy-wide civilisations be using?
+    hook: Combine optical, mid-IR, radio and Planck results into one allowed region, and expose the 30-100 K gap no survey has closed.
+  - id: art-white-dwarf-waste-heat-wise
+    headline: 'Swarms around white dwarfs: heat and missing light'
+    hook: Earth-sized stellar remnants with little natural dust; WISE excess and a radius deficit give two independent limits for 359,000 of them.
+  - id: art-slysh-halo-farir-limits
+    headline: First limits on cold waste heat around nearby stars
+    hook: Radiators run at 10-80 K glow at 70-500 micron; Herschel data on hundreds of nearby stars can bound them for the first time.
+  - id: art-secular-dimming-energy-balance
+    headline: Stars dimming grey while their infrared rises
+    hook: A swarm under construction must turn missing starlight into heat; ZTF fading matched to WISE brightening is that energy balance.
+  - id: art-galaxy-outskirts-resolved-waste-heat
+    headline: Waste heat in the quiet outskirts of galaxies
+    hook: Annulus by annulus, compare MaNGA star formation with unWISE mid-IR in 10,000 galaxies to find heat that no young stars explain.
+  - id: art-ir-excess-sed-model-selection
+    headline: Swarm, disc, companion or background galaxy? Odds for every candidate
+    hook: A calibrated model comparison for infrared-excess stars, checked against what JWST found for two Hephaistos candidates.
+  - id: art-relic-swarm-dust-constraints
+    headline: Do debris discs already rule out dead Dyson swarms?
+    hook: An abandoned swarm grinds itself to dust; the observed rarity of bright, warm debris discs caps how many could have existed.
+  - id: r2-art-desi-galaxy-energy-balance
+    headline: Galaxies with heat but no dust to make it
+    hook: DESI spectra say how much dust each galaxy has; a galaxy glowing in the mid-IR beyond that budget is what a galaxy-wide swarm predicts.
+  - id: r2-art-red-giant-waste-heat
+    headline: Swarms around red giants, visible across the Galaxy
+    hook: Civilisations that outlive their star's main sequence would build around a giant 100 times brighter, with distances known to a few per cent.
+  - id: r2-atm-rocky-nightside-power-limits
+    headline: How much power could rocky exoplanets be putting out?
+    hook: Spitzer and JWST nightside measurements already bound each planet's total heat output; turn them into the first watts-per-planet limits.
+  - id: h-ir-tool-photosphere-baseline
+    headline: The expected infrared glow of 5 million nearby stars
+    hook: One calibrated prediction of every star's photosphere from Gaia DR4, so any excess, and any limit, is a number every search shares.
+  - id: h-ir-tool-waste-heat-injection-set
+    headline: Fake swarms and fake galaxies to score every infrared search
+    hook: 'A sealed set of synthetic waste-heat SEDs and background-galaxy decoys in real catalogue rows: completeness and purity on one yardstick.'
+  - id: h-ir-tool-waste-heat-limit-ledger
+    headline: Every star's best waste-heat limit, in one ledger
+    hook: 'Which stars have been tested, at which temperatures, down to what covering fraction: the scoreboard that counts the hunt''s progress.'
+  - id: h-ir-excess-comotion-centroid-test
+    headline: Does the glow move with the star?
+    hook: A background galaxy stays put while a nearby star drifts past; 20 years of Spitzer and WISE positions tell which excesses are really circumstellar.
+  - id: h-ir-fl-nearest-stars-waste-heat-limits
+    headline: 'First light: how much heat could each star within 20 pc hide?'
+    hook: The 2,325 nearest Gaia sources have the best infrared data there is; one table of per-star limits from five missions.
+  - id: h-ir-fl-akari-iras-allsky-limits
+    headline: 'First light: the infrared sky survey nobody searched'
+    hook: AKARI mapped the sky at 9-160 micron in 2006 and was never searched for waste heat; under 1 GB to give limits for Gaia stars within 300 pc.
+  - id: h-ir-iras-akari-wise-forty-year-mir-change
+    headline: Stars that grew warmer between 1983 and 2010
+    hook: IRAS, AKARI and WISE measured the same bright stars three times in 27 years; a swarm being built would raise the mid-IR while the star stays steady.
+  - id: h-ir-untimely-w1w2-secular-brightening
+    headline: Hot waste heat switching on around 4 million stars
+    hook: 'Ten years of six-monthly WISE images and Gaia''s optical light curves: find stars warming in the infrared while their light stays flat.'
+  - id: h-ir-irs-featureless-warm-excess
+    headline: Heat with no dust fingerprints
+    hook: Natural warm dust shows silicate and PAH bands; 16,986 Spitzer spectra can show how often a warm excess is a plain, featureless continuum.
+  - id: h-ir-spherex-hot-waste-heat-spectra
+    headline: Hot radiators or brown dwarfs? SPHEREx can tell
+    hook: SPHEREx's 102-band spectra show methane, CO and PAH features that natural hot excess carries; a smooth 800 K glow would have none.
+  - id: h-ir-old-star-waste-heat-limits
+    headline: Waste heat around stars older than 5 billion years
+    hook: Natural warm dust has almost vanished around old stars, so they give the cleanest limits; a civilisation's heat need not fade.
+  - id: h-ir-comoving-warm-objects-too-large
+    headline: Warm companions far too big to be brown dwarfs
+    hook: A cool object moving with a nearby star has a known distance, so its glow fixes its size; anything many times Jupiter's size needs explaining.
+  - id: h-ir-glimpse-mipsgal-plane-waste-heat
+    headline: Waste heat in the crowded Galactic plane
+    hook: Most stars lie in the plane, where WISE is too blurry; Spitzer's sharper plane surveys give limits for Gaia stars out to 2 kpc.
+  - id: h-ir-magellanic-sage-stellar-waste-heat
+    headline: A star-by-star waste-heat census of another galaxy
+    hook: Spitzer catalogued 9 million sources in the Magellanic Clouds; Gaia picks out the members, giving the first per-star limits outside the Milky Way.
+  - id: h-ir-herschel-galex-irx-galaxy-imbalance
+    headline: Galaxies whose cold glow doesn't match their dust
+    hook: Dust reddens ultraviolet light and glows in the far-IR in step; swarms would add far-IR without reddening. Herschel and GALEX test it.
+  - id: h-ir-lotss-dr3-ir-radio-galaxy-excess
+    headline: Infrared glow with no radio to match, across the northern sky
+    hook: Star-forming galaxies glow in radio and infrared together; waste heat has no radio. LoTSS DR3 repeats the test on 100 times more sky.
+  - id: h-ir-alma-bycatch-cold-waste-heat
+    headline: Cold computing radiators, seen by ALMA by accident
+    hook: Nearby stars that fell inside public ALMA fields (853,247 archive entries) give the deepest limits yet on 10-50 K waste heat.
+background:
+- id: hunt-open-call-untested-public-data
+  why: open call for new datasets; no search of its own
+- id: oseti-unified-completeness
+  why: synthesis of published laser limits
+- id: oseti-pulse-duty-cycle-coverage
+  why: survey design without a data search
+- id: oseti-rubin-technosignature-selection-function
+  why: survey design (forecast)
+- id: oseti-iact-commensal-yield
+  why: theory; future instruments
+- id: oir-microsecond-beacon-survey-design
+  why: survey design for a new instrument
+- id: artifacts-gaia-dr3-subluminous-stars
+  why: Dyson-sphere distance test; not a discovery channel
+- id: artifacts-stellar-engine-signatures
+  why: theory
+- id: hwo-atmospheric-technosignature-detectability-table
+  why: atmospheric technosignatures; future telescope
+- id: technosignature-gas-false-positives
+  why: atmospheric technosignatures; literature
+- id: technosignature-persistence-after-collapse
+  why: atmospheric technosignatures; theory
+- id: plan-jwst-rocky-technogas-limits
+  why: atmospheric technosignatures
+- id: plan-information-metric-real-spectra
+  why: atmospheric method
+- id: plan-viirs-earth-nightside-lightcurves
+  why: Earth as an exoplanet; calibration, no search
+- id: technosignature-claim-false-alarm-framework
+  why: method without a search
+- id: methods-artificiality-criteria-benchmark
+  why: method without a search
+- id: unified-ambiguity-scoring-past-claims
+  why: post-detection
+- id: pd-claim-ladder-preregistration
+  why: post-detection procedure
+- id: pd-blind-injection-drill
+  why: verification drill; post-detection
+- id: pd-protocol-gap-analysis
+  why: policy
+- id: solar-system-seti-coverage-census
+  why: survey design without a data search
+- id: interstellar-object-anomaly-protocol
+  why: pre-registration protocol; no search
+- id: sol-rubin-artifact-yield-forecast
+  why: survey design (forecast)
+- id: sol-probe-parking-orbit-longevity
+  why: theory (orbital dynamics)
+- id: radio-unified-search-ledger
+  why: audit of the platform's search ledger
+- id: radio-earth-leakage-detectability
+  why: theory
+- id: radio-non-narrowband-morphology-map
+  why: survey design; the searches it asks for are channel work
+- id: radio-scintillation-aware-limits
+  why: theory
+- id: radio-figure-of-merit-harmonisation
+  why: synthesis
+- id: radio-duty-cycle-cadence-completeness
+  why: theory
+- id: radio-extragalactic-limits-consistency
+  why: theory
+- id: meth-fourth-cumulant-modulation-discriminator
+  why: method without a search
+- id: meth-exo-ipm-broadening-survey-reassessment
+  why: survey design without a data search
+- id: theory-natural-emission-frontier
+  why: theory
+- id: thy-joint-prevalence-across-modalities
+  why: theory
+- id: thy-synchronized-signaling-coverage
+  why: signalling-schedule theory
+- id: thy-earth-visibility-target-prior
+  why: target selection without a search
+- id: thy-replicating-societies-galaxy-mass-test
+  why: theory
+- id: thy-null-result-sample-size-technosignatures
+  why: theory (statistics)
+- id: thy-m-dwarf-host-model-comparison
+  why: theory
+- id: theory-galactic-settlement-benchmark
+  why: theory
+- id: theory-drake-L-posterior-null-searches
+  why: theory
+- id: theory-hard-steps-unification
+  why: theory
+- id: theory-longevity-distribution-detectability
+  why: theory
+- id: theory-ghz-modern-update
+  why: theory
+- id: comm-optimal-beacon-joint-strategy
+  why: communication theory
+- id: comm-message-decodability-benchmark
+  why: post-detection (decoding)
+- id: comm-information-metrics-discrimination
+  why: communication theory
+- id: comm-optical-link-calculator
+  why: method without a search
+- id: comm-meti-decision-model
+  why: policy (METI)
+- id: comm-meti-transmission-inventory
+  why: history (METI)
+- id: com-meti-reply-window-detectability
+  why: METI; theory
+- id: com-schelling-coordination-experiment
+  why: Already demoted; asking language models to guess frequencies says little about senders and finds nothing in data.
+- id: theory-fermi-solutions-catalogue
+  why: Already demoted; a catalogue of Fermi-paradox solutions does not touch any data.

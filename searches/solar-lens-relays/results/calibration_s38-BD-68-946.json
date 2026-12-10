@@ -1,0 +1,157 @@
+{
+ "shard": "s38-BD-68-946",
+ "shifts_days": [
+  30,
+  60,
+  91,
+  122,
+  152,
+  183,
+  213,
+  244,
+  274,
+  305,
+  335
+ ],
+ "per_shift": [
+  {
+   "shift_days": 30,
+   "seconds": 0.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 339
+   },
+   "single": {
+    "skymapper": 21
+   }
+  },
+  {
+   "shift_days": 60,
+   "seconds": 0.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 282
+   },
+   "single": {
+    "skymapper": 27
+   }
+  },
+  {
+   "shift_days": 91,
+   "seconds": 0.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 400
+   },
+   "single": {
+    "skymapper": 39
+   }
+  },
+  {
+   "shift_days": 122,
+   "seconds": 0.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 283
+   },
+   "single": {
+    "skymapper": 43
+   }
+  },
+  {
+   "shift_days": 152,
+   "seconds": 0.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 299
+   },
+   "single": {
+    "skymapper": 38
+   }
+  },
+  {
+   "shift_days": 183,
+   "seconds": 0.3,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 227
+   },
+   "single": {
+    "skymapper": 27
+   }
+  },
+  {
+   "shift_days": 213,
+   "seconds": 0.4,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 218
+   },
+   "single": {
+    "skymapper": 22
+   }
+  },
+  {
+   "shift_days": 244,
+   "seconds": 0.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 361
+   },
+   "single": {
+    "skymapper": 30
+   }
+  },
+  {
+   "shift_days": 274,
+   "seconds": 0.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 427
+   },
+   "single": {
+    "skymapper": 83
+   }
+  },
+  {
+   "shift_days": 305,
+   "seconds": 0.8,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 406
+   },
+   "single": {
+    "skymapper": 123
+   }
+  },
+  {
+   "shift_days": 335,
+   "seconds": 0.5,
+   "links": {},
+   "candidates": {},
+   "on_track": {
+    "skymapper": 273,
+    "racs_low": 1
+   },
+   "single": {
+    "skymapper": 89,
+    "racs_low": 1
+   }
+  }
+ ],
+ "false_links_per_null": {},
+ "false_links_total": 0,
+ "false_candidates_per_null": {},
+ "false_candidates_total": 0,
+ "upper95_false_links_per_shard_if_zero": 0.2727
+}

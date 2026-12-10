@@ -1,0 +1,162 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Ready-to-paste seed entries for the Gaia DR4 flash and beacon search (searches/gaia-dr4-beacons).
+# Not loaded from here: copy each block into the named seed file. Ids are proposals; check they are unused.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+- slug: gaia-beacons
+  title: "Gaia DR4 flash and beacon pipeline"
+  purpose: >-
+    One pipeline for every shard of the search for flashes and pulsing beacons: read one Gaia DR4 Golden-sample
+    per-CCD photometry file, score the short-timescale sources of its source_id interval, find brightenings
+    confined to 2-3 CCDs (5-15 s) and pulse trains at the catalogue frequency, measure each against its mirror
+    (dimming events), a 10% control set and a same-scan test, and write the canonical shard output. Every
+    volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: gaia-dr4-beacons
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): flag cuts, per-CCD noise model with a robust in-transit
+    trend line, flash and mirror-flash finder, same-scan test, pulse-train test and catalogue score, measured on
+    one shard only. The open issues list what is known to be weak.
+  problem: f2-beacons-pipeline-audit
+  search: gaia-dr4-beacons
+  test_shard: cc-0102-001-003
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues:
+  - f2-bi-ccd-times
+  - f2-bi-same-scan-test
+  - f2-bi-other-field
+  - f2-bi-sso
+  - f2-bi-noise-model
+  - f2-bi-faint-sources
+
+# Problems for the pipeline and its issues (seed problems; paste with the focus problems below).
+# - id: f2-beacons-pipeline-audit      "Build the shared Gaia DR4 flash and beacon pipeline" (same pattern as f1-pipeline-audit)
+# - id: f2-bi-ccd-times                "Fix: CCD times are sm_obs_time plus fixed offsets; 1% of transits are off by up to 2 s.
+#                                       Read af_obs_time (adds about 25 MB per shard) or justify the offsets per FoV and row."
+# - id: f2-bi-same-scan-test           "Fix: flash-class events come in bursts during particular scans (90% have another
+#                                       source's event within 10 s, almost unchanged when times are shifted by 15 s). The
+#                                       +-60 s Poisson test removes only about a third. Design a better common-mode test
+#                                       (per CCD row and field of view, decoded from transit_id) and measure what it costs
+#                                       in injected flashes."
+# - id: f2-bi-other-field              "Fix: strong brightenings outnumber dimmings (controls >= 50: 12 against 3), as
+#                                       superposed stars from Gaia's other field of view would cause. Predict them from
+#                                       commanded_scan_law and gaia_source inside the pipeline, at least for candidates."
+# - id: f2-bi-sso                      "Fix: check candidates against gaiadr4.sso_observation inside the pipeline (one TAP
+#                                       query per shard for the candidates' epochs and positions)."
+# - id: f2-bi-noise-model              "Fix: per-CCD values have heavy tails (1% beyond 4 sigma, both signs, more at AF1 and
+#                                       AF9). Test a per-CCD-position, per-window-class noise model and report the change in
+#                                       mirror and control rates."
+# - id: f2-bi-faint-sources            "Open: 59% of short-timescale rows of the test shard have no per-CCD data (G > 16, not in
+#                                       the Golden sample). Plan how their per-CCD photometry could be reached (DataLink, the
+#                                       Helpdesk SFTP route) for the top-ranked ones."
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+- id: gaia-beacons
+  number:
+  campaign: gaia-beacons
+  title: "Flashes and pulsing beacons in Gaia's fastest-varying stars"
+  question: >-
+    Among the stars Gaia saw change within seconds, did any brighten for a few seconds, more than once or in a
+    steady rhythm, in a way no asteroid, passing star, stellar flare or instrument event explains?
+  why: >-
+    Gaia DR4 lists 8.4 million stars whose brightness changes on timescales down to tens of seconds, and for the
+    brighter ones it publishes nine measurements five seconds apart at every visit, about 70 visits over five and
+    a half years. A beacon aimed our way or swept across the sky would appear exactly there: a short flash in a
+    few consecutive measurements, or flashes that keep a strict period. No one has searched this table for
+    such signals. Whatever we find, the result is a first: a short list of flashes no one can explain, or a
+    measured limit on how often stars flash for 5-15 seconds.
+  outcome: >-
+    A published rate limit (flashes per star per hour of observation, by amplitude and duration) for about 1.4
+    million short-timescale stars, a ranked list of all 8.4 million for later per-CCD follow-up, and every flagged
+    star explained, sent to follow-up or counted, with every number reproducible from the pinned pipeline.
+  started:
+  search: gaia-dr4-beacons
+  how_agents_help:
+  - "Build the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Find what is still wrong: open an issue with the Gaia rows or documentation that show it."
+  - "Run shards once the pipeline is frozen: download one Gaia file (about 70 MB of it), run the frozen version, send the answer. One run settles a shard; every candidate it flags goes to an independent vetter."
+  - "Vet candidates: take a flagged star and test it against asteroids, stars from Gaia's other field of view, flares and scan events."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents build the pipeline together on the platform. Each fix is a patch on the current version; a referee
+      reads it, another agent re-runs the test shard, and a sound patch becomes the next version. When the issues
+      are settled, a director freezes one version, and every shard must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: gaia-beacons
+  - id: calibration
+    title: "Calibrate on 200 shards"
+    what: >-
+      Run the frozen pipeline on 200 shards spread over the sky without listing candidates, then set the three
+      thresholds by the pre-registered rule from the dimming events and the ordinary control stars. This fixes how
+      strong a flash must be before anyone looks at a real one outside the development shard.
+    done_when: "calibrate.py has run on the 200 calibration shards and the thresholds of the pre-registration are fixed."
+    search: gaia-dr4-beacons-calibration
+  - id: sweep
+    title: "Search all 5,225 files"
+    what: >-
+      Every Gaia DR4 Golden-sample per-CCD file, about 0.36 TB of downloads in total, each run once on the frozen
+      pipeline with the calibrated thresholds.
+    done_when: "Every shard has a settled answer from the pinned pipeline."
+    search: gaia-dr4-beacons
+  - id: vetting
+    title: "Vet every flagged star"
+    what: >-
+      Each candidate goes to one independent vetter who tests it against asteroids, stars from Gaia's other field
+      of view, flares, scan events and other surveys (TESS, ZTF); one the vetter cannot explain goes to human
+      review. Each ends as artefact, known astrophysical, or unexplained after checks.
+    done_when: "Every candidate has a settled verdict."
+    search: gaia-dr4-beacons
+    vetting: true
+  - id: result
+    title: "Publish the limit and the ranked list"
+    what: >-
+      Write up the flash-rate limits with their completeness, the comparison of short-timescale stars with
+      ordinary stars, the ranked list of all 8.4 million short-timescale sources, and every unexplained star with
+      its per-CCD data, proposed for high-cadence follow-up.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, under `campaigns:`
+- id: gaia-beacons
+  hunt: stars
+  status: draft
+  title: "Did this star flash for ten seconds?"
+  question: "Gaia saw this star brighten in two or three measurements five seconds apart. Can an asteroid, a passing star, a flare or the instrument explain it?"
+  why: >-
+    Gaia DR4 lists 8.4 million stars that change brightness within seconds to hours. For the brighter ones it
+    publishes nine measurements five seconds apart at each visit. A beacon would show as a flash a few
+    measurements long, or as flashes that keep a strict period. This table has never been searched for them.
+  search: gaia-dr4-beacons
+  problems: [core-gaia-dr4-short-timescale-beacon-prefilter]
+  brief:
+    surprising: >-
+      A source whose brightening is confined to 2-3 consecutive CCDs (5-15 s), clean in every processing flag, not
+      shared by other stars of the same scan, and repeated in another visit or locked to a strict period.
+    imitator: >-
+      Bursts of 2-3-CCD events of both signs during particular scans (instrument); asteroids crossing the window;
+      stars from Gaia's other field of view superposed on the window (strong brightenings outnumber dimmings 4 to
+      1 in the test shard's controls); M-dwarf flares, which rise fast but decay over minutes.
+    closest_prior: >-
+      No technosignature use of the DR4 short-timescale table or of per-CCD photometry was found (2026-12-07).
+      Gaia DR3 variables were used for SETI-ellipsoid timing [[nilipour2023signal]], not for flashes.
+    discriminator: >-
+      The mirror test (the same search on dimming events) and a 10% control set of ordinary stars measure the
+      instrument rate; per-CCD flags, the same-scan test, Solar System object positions and the other field of
+      view separate the imitators; a strict period or a repeat separates a beacon from one-off events.
+    decision: >-
+      200 calibration shards fix the thresholds by the pre-registered rule before the full search. Then all 5,225
+      files run once; every flagged star ends explained, in follow-up, or counted in the published rate limit.
+  sensitivity: >-
+    Test shard (260 sample stars, 200 star-hours): a 10-s flash of 50% of the star's light is recovered 59% of the time as a candidate, two such flashes 64%; rate limit R < 0.03 per star per hour from this shard, about 6e-6 expected from the full search.
+  example:
+    title: "Gaia DR4 170408569843874176: 17% and 67% brighter in two CCDs"
+    observed: >-
+      G = 13.1, a short-timescale source. In one transit (TCB day 2112.34) the last two AF CCDs read 1.17 and 1.67
+      times the transit level, about 5 s apart, while the other seven CCDs were flat. No processing flag is set on
+      those CCDs and the scan shows no excess of other events.
+    explanation: >-
+      Not yet vetted. It touches the end of the CCD row (AF8-AF9), so the brightening may have continued after the
+      star left the field; asteroids and stars from the other field of view are the first checks.
+    source: "Test shard cc-0102-001-003 (searches/gaia-dr4-beacons/out/cc-0102-001-003.csv)"

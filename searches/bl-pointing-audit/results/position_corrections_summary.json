@@ -1,0 +1,28 @@
+{
+ "windows_mjd": {
+  "GBT": [
+   57421.2,
+   59434.5
+  ],
+  "Parkes": [
+   57777.5,
+   59338.7
+  ]
+ },
+ "counts": {
+  "GBT|B|on_star": 9373,
+  "GBT|B|same_cadence": 492,
+  "GBT|F|on_star": 636,
+  "GBT|conflict|on_star": 64,
+  "GBT|conflict|same_cadence": 4,
+  "GBT|none|on_star": 3905,
+  "GBT|unknown|on_star": 1939,
+  "Parkes|A|on_star": 14641,
+  "Parkes|A|same_cadence": 11444,
+  "Parkes|B|on_star": 12871,
+  "Parkes|B|same_cadence": 11341,
+  "Parkes|none|on_star": 3793,
+  "Parkes|unknown|on_star": 605,
+  "Parkes|unknown|same_cadence": 458
+ }
+}

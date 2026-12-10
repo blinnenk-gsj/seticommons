@@ -1,0 +1,66 @@
+{
+ "shard": "ep-0102-001-003",
+ "stars": 2428,
+ "transits": 171186,
+ "shuffles_per_star": 2000,
+ "seed": 20261207,
+ "z_cut": 12.0,
+ "brute_force": {
+  "trials": 4856000,
+  "dips_above_z_cut_by_class": {
+   "g_only": 408,
+   "red": 38,
+   "untestable": 1099
+  },
+  "grey": 0,
+  "grey_rate": 0.0,
+  "grey_rate_upper95": 6.169135653941494e-07,
+  "grey_examples": []
+ },
+ "extrapolation": {
+  "grey_outlier_transits": 8,
+  "per_transit_rate_upper95": 8.43214381736609e-05,
+  "mean_transits_per_star": 70.50494233937397,
+  "expected_false_grey_pairs_per_star": 0.0,
+  "upper95_per_star_from_q": 5.012975385166301e-07,
+  "grey_outlier_z": [
+   3.3,
+   5.8,
+   8.1,
+   9.3,
+   11.1,
+   16.3,
+   20.5,
+   34.1
+  ],
+  "false_grey_dips_per_star_by_z_cut": {
+   "8": {
+    "grey_outliers_above": 7,
+    "per_star": 1.3473210666679292e-07,
+    "per_star_upper95": 4.566177368583349e-07
+   },
+   "10": {
+    "grey_outliers_above": 6,
+    "per_star": 1.1548466285725106e-07,
+    "per_star_upper95": 4.1127175981613994e-07
+   },
+   "12": {
+    "grey_outliers_above": 5,
+    "per_star": 9.623721904770923e-08,
+    "per_star_upper95": 3.651047047261069e-07
+   },
+   "15": {
+    "grey_outliers_above": 4,
+    "per_star": 7.698977523816737e-08,
+    "per_star_upper95": 3.178903989604813e-07
+   },
+   "20": {
+    "grey_outliers_above": 3,
+    "per_star": 5.774233142862553e-08,
+    "per_star_upper95": 2.692749050823235e-07
+   }
+  }
+ },
+ "target_per_star": 1e-08,
+ "runtime_s": 13.3
+}

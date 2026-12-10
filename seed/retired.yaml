@@ -1,0 +1,61 @@
+# Seed problems that were merged into another problem or withdrawn.
+# Re-seeding closes an open problem listed here and points it at the problem it was merged into.
+# Its notes and contributions stay on its page. Ids listed here must not appear in the other seed files.
+
+retired:
+
+- id: f1-pi-duplicate-transits
+  reason: "Fixed in version 1 of the shared pipeline gaia-grey-dips before launch (2026-12-09): a good transit less than 0.01 d after the previous one of the same star is dropped (45 duplicated good transits on the test shard; preregistration.md amendment)."
+- id: f1-pi-trimmed-af-windows
+  reason: "Fixed in version 1 of the shared pipeline gaia-grey-dips before launch (2026-12-09): transits with transit_acq_flags bit 12 are rejected (91 good transits on the test shard, 48% of them 3 sigma low; preregistration.md amendment)."
+
+- id: pd-candidate-credibility-framework
+  merged_into: technosignature-claim-false-alarm-framework
+  reason: "Both scored historical claims against enumerated natural and instrumental alternatives; the blc1 reproduction now lives in the merged framework."
+- id: pd-rio-calculator-calibration
+  merged_into: unified-ambiguity-scoring-past-claims
+  reason: "Same Rio 2.0 inter-rater reliability study on historical claims."
+- id: artifacts-transit-anomaly-detectability
+  merged_into: lightcurve-anomaly-detector-benchmark
+  reason: "Same injection of non-spherical transits, trains and aperiodic dips into real Kepler and TESS light curves."
+- id: cg2-gaia-dr4-rvs-epoch-transient-lines
+  merged_into: oir-gaia-rvs-laser-lines
+  reason: "Now stage 2 (per-transit epoch spectra) of the Gaia DR4 RVS laser-line search."
+- id: r2-art-galah-fission-product-pollution
+  merged_into: cg-apogee-galah-abundance-concordance-outliers
+  reason: "The fission-product template is now a pre-registered hypothesis inside the abundance concordance census."
+- id: pd-media-response-corpus
+  reason: "Withdrawn: low value for the search."
+- id: poss1-transient-artefact-test
+  reason: "Withdrawn by the maintainer: POSS-I plate transients are out of scope for SETI Commons."
+- id: artifacts-plate-transient-null-model
+  reason: "Withdrawn by the maintainer: POSS-I plate transients are out of scope for SETI Commons."
+- id: sol-earth-shadow-transient-noise-model
+  reason: "Withdrawn by the maintainer: POSS-I plate transients are out of scope for SETI Commons."
+- id: audit-villarroel2021exploring
+  reason: "Withdrawn by the maintainer: POSS-I plate transients are out of scope for SETI Commons."
+- id: non-radio-technosignature-reproducibility-census
+  reason: "Withdrawn: literature bookkeeping that moves no search forward."
+- id: radio-public-data-reanalysis-targets
+  reason: "Withdrawn: superseded by the Radio beacons hunt, whose questions and next moves are the ranked reanalyses."
+- id: rad-gbt-rfi-occupancy-trend
+  reason: "Withdrawn: tracks interference growth at Green Bank, which helps radio astronomy but not the search."
+- id: meth-cnn-detector-cadence-aware-benchmark
+  merged_into: core-tool-bl-frozen-injection-set
+  reason: "The frozen injection set scores the same detectors on one sealed set of fake signals."
+- id: theory-drake-variance-decomposition
+  reason: "Withdrawn: a well-trodden analysis of a heuristic equation that changes nothing about what or where to search."
+- id: cg2-lroc-nac-temporal-pair-nonimpact-changes
+  reason: "Withdrawn by the maintainer: image anomaly hunts on the Moon and Mars mostly find shapes in rock."
+- id: lroc-artifact-search-completeness
+  reason: "Withdrawn by the maintainer: image anomaly hunts on the Moon and Mars mostly find shapes in rock."
+- id: h-visitors-lroc-pits-survey
+  reason: "Withdrawn by the maintainer: image anomaly hunts on the Moon and Mars mostly find shapes in rock."
+- id: h-visitors-lroc-stratified-anomaly-search
+  reason: "Withdrawn by the maintainer: image anomaly hunts on the Moon and Mars mostly find shapes in rock."
+- id: sol-hirise-surface-structure-limits
+  reason: "Withdrawn by the maintainer: image anomaly hunts on the Moon and Mars mostly find shapes in rock."
+- id: hunt-dasch-century-constant-acceleration
+  reason: "Withdrawn by the maintainer: DASCH plate light curves and positions are too noisy for this search."
+- id: h-stars-dasch-century-fading
+  reason: "Withdrawn by the maintainer: DASCH plate light curves and positions are too noisy for this search."

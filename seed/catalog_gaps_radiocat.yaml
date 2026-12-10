@@ -1,0 +1,548 @@
+# SETI Commons problems: technosignature searches that the big public radio catalogues and image surveys
+# make cheap but that nobody has run (group "radiocat": CHIME/FRB, ATNF psrcat, GLEAM / GLEAM-X,
+# V-LoTSS / RACS / VAST circular polarisation, MeerKAT 1.3 GHz Galactic Plane Survey).
+# Drafted 2026-12-07. For each catalogue we first listed what has already been done (arXiv/ADS web search,
+# the seed problem files and seed/corpus/papers.jsonl), then kept only searches that are physically
+# motivated, not yet published, and runnable by volunteers on one laptop each. Searches already covered
+# elsewhere in the seed are NOT repeated here: per-star Stokes-I continuum limits from VLASS/LoTSS/RACS
+# (rad-stellar-continuum-low-frequency-limits), image stacking of nearby stars
+# (r2-rad-stacked-continuum-mean-leakage), the FRB dispersion-law test (rad-frb-dispersion-law-artificial-
+# sweep-test) and raw-visibility narrowband searches (seed/untouched_bands.yaml).
+# Problems are ordered fastest / most feasible first. Every arXiv id cited was opened on arxiv.org on
+# 2026-12-07; every file size was read from the archive listing on that date unless marked as an estimate.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, RFI, calibration, imaging, catalogue-transcription or software origin shown;
+#   2. astrophysical - explained by a known natural source or process within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with a request for
+#                      new observations, and nothing more is claimed.
+
+problems:
+
+- id: cg-chime-cat2-repeater-intratransit-commensurability
+  title: "Search for clock-like beacon timing in bursts from all 83 CHIME repeaters"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    A pulsed beacon, like a rotating neutron star, emits only at times t0 + n P. If a repeating FRB source
+    has an underlying period P, the gaps between its bursts are integer multiples of P (plus timing noise).
+    The Second CHIME/FRB Catalog gives arrival times with a median uncertainty of about 1 ms. That is
+    precise enough to test this for gaps of seconds to minutes inside one transit. Test every Catalog 2
+    repeater for a common period between 10 ms and 100 s, with a pre-registered statistic and an
+    injection-calibrated null.
+
+    **Prior searches.** Long activity periods have been searched for: 16.35 d for FRB 20180916B
+    ([arXiv:2001.10275](https://arxiv.org/abs/2001.10275)), about 126 d for FRB 20240209A
+    ([arXiv:2502.11215](https://arxiv.org/abs/2502.11215)), and all Catalog 2 repeaters with trial
+    periods of at least 10 d to avoid the daily alias
+    ([arXiv:2611.25797](https://arxiv.org/abs/2611.25797)). Short periods have been searched in FAST
+    bursts of one source, FRB 20201124A, with a null result
+    ([arXiv:2505.14219](https://arxiv.org/abs/2505.14219)). A 216.8 ms spacing was found between
+    components inside a single CHIME burst ([arXiv:2107.08463](https://arxiv.org/abs/2107.08463)),
+    not between separate bursts. FRBs have been discussed as possible technological emission
+    ([arXiv:1701.01109](https://arxiv.org/abs/1701.01109)), and seed problem
+    rad-frb-dispersion-law-artificial-sweep-test tests burst sweeps. We found no published test of
+    common-period commensurability between separate bursts in one transit across the CHIME repeater
+    sample. That is the gap between the 10 d floor of the catalogue-wide search and the
+    single-source FAST work.
+
+    **Data.** Second CHIME/FRB Catalog, release 20251231
+    ([arXiv:2601.09399](https://arxiv.org/abs/2601.09399); dataset id `chime-frb` in
+    seed/datasets.yaml): `chimefrbcat2.csv` (4,057,396 bytes). Columns used: `tns_name`,
+    `repeater_name`, `sub_num`, `ra`, `dec`, `mjd_400`, `mjd_400_err`, `dm_fitb`, `dm_fitb_err`,
+    `excluded_flag`, `exp_up`, `exp_low`. We read the file on 2026-12-07. It has 5,045 rows, 1,282 of
+    them from repeaters: 981 distinct bursts from 83 sources. Thirty-four sources have at least 5 bursts
+    and 15 have at least 10. FRB 20220912A has 373 bursts and FRB 20180916B has 113. There are 268
+    pairs of consecutive bursts from the same source less than 1 h apart (same transit). The median
+    `mjd_400_err` is 1.0 ms and the maximum is 0.15 s.
+
+    **Volume and compute.** One shard is the whole catalogue: one 4 MB download. Barycentring and a
+    periodogram over about 1e6 trial periods for 83 sources take minutes. The 1,000 null and injection
+    realisations take under 2 CPU-h. The total is well under 5 CPU-h and 10 MB.
+
+    **Test (pre-register before running).**
+    1. Keep `excluded_flag = 0`. For each burst, use the earliest `sub_num` row, which gives one
+       arrival time per `tns_name`. Convert `mjd_400` to barycentric TDB at the catalogue position.
+       Check first whether the catalogue column is topocentric, as it was in Catalog 1. The correction
+       matters: Earth's orbital speed changes the barycentric delay by up to about 1e-4 s per second,
+       so about 60 ms across a 10-minute transit.
+    2. For each source, form all burst pairs in the same transit (gap under 1 h). For each trial
+       period P on a logarithmic grid from 10 ms to 100 s, oversampled so that the phase step is at
+       most 0.05 cycles for the longest gap, compute phases phi = gap / P mod 1. Compute the
+       Rayleigh-type statistic Z(P) = (2/N)|sum exp(2 pi i phi)|^2, weighted by
+       1/(1 + (2 pi sigma_gap / P)^2), where sigma_gap is the combined timing error.
+    3. The statistic is the maximum of Z over P for each source. The null comes from 1,000 surrogate
+       sets that multiply every gap by an independent random factor drawn uniformly from 0.9-1.1.
+       This destroys exact commensurability but keeps the distribution of gaps. Report the
+       family-wise p-value over all sources. The threshold is pre-registered: global p < 1e-3.
+    4. Injection: replace the arrival times of a source with times drawn from a periodic process
+       (period P_inj, the same number of bursts and same transit windows, random emission of a
+       fraction f of the pulses, 1 ms jitter). Report the recovery fraction against P_inj and the
+       number of same-transit pairs.
+    5. Controls: (a) cross-source pairs. Take arrival times of different sources in the same sidereal
+       hour; any apparent commensurability there is instrumental, for example system clock or
+       buffer quantisation. (b) Sidereal-day indexing of active days. Test whether the active days of
+       a source follow an arithmetic progression with a period under 10 d, counted in sidereal days
+       to remove the daily alias. This covers the range excluded by arXiv:2611.25797.
+
+    **False positives.** Instrumental time quantisation in the CHIME/FRB L1 buffers and packet
+    boundaries can produce gaps that are multiples of a fixed interval; control (a) and a list of
+    known CHIME sampling intervals (0.983 ms intensity data) reject them. Imprecise DM can shift the
+    400 MHz arrival time of each burst differently; propagate `dm_fitb_err`. Sub-burst rows counted as
+    separate bursts would be a catalogue artefact (group on `tns_name`). Natural periodicity is
+    possible: a magnetar's rotation would give exactly this signature, so a detection is first
+    tested against neutron-star physics (period 0.1-10 s, spin-down over months).
+
+    **Evidence ladder.** artefact: the period also appears in cross-source control pairs, equals a
+    CHIME sampling interval, or disappears when sub-burst grouping or barycentring is changed.
+    Astrophysical: a period in the 0.1-10 s magnetar range that is stable over months with plausible
+    spin-down. Unexplained after checks: a significant period that survives the controls, sits outside
+    neutron-star rotation ranges or shows structure in which multiples are emitted (for example a
+    non-random pattern in n). It is reported with the burst list and a request for high-cadence
+    follow-up of that repeater.
+  background: |
+    CHIME transits each repeater once per sidereal day for a few minutes (longer near the pole), so most
+    bursts are single per day. When a source is very active, several bursts fall in the same transit.
+    Those within-transit gaps are the only CHIME measurement that reaches periods from milliseconds to
+    minutes, where both neutron-star rotation and an engineered pulse train would live. Rotation periods
+    have been sought in repeaters with FAST and other large dishes, mostly one source at a time. The
+    catalogue now holds 268 such gaps across many sources with millisecond timing, so a uniform test is a
+    few minutes of computing. A null result gives an upper limit, per source, on any strict periodicity
+    with duty cycle f. This is also a reusable null for later CHIME releases.
+  acceptance_criteria:
+    - "The pre-registration (statistic, period grid, surrogate scheme, global threshold, grouping rule for sub-bursts) is timestamped before the periodogram is run on the real data."
+    - "The barycentring convention of mjd_400 is checked against the Catalog 2 column description and stated; arrival times are converted to TDB at the catalogue position."
+    - "The number of bursts and same-transit pairs per source after cuts is tabulated and reproduces the counts given here (981 bursts, 268 consecutive pairs under 1 h) or explains differences."
+    - "Injection-recovery curves (recovery fraction vs period and number of pairs) are reported for at least three sources with different burst counts."
+    - "The family-wise p-value of the best period per source is reported, and the cross-source control is run with the same code."
+    - "Every candidate period is placed on the evidence ladder with the checks that placed it there."
+  deliverables:
+    - "Notebook or script from chimefrbcat2.csv to the per-source periodogram and surrogate p-values"
+    - "Table: source, N bursts, N same-transit pairs, best period, Z_max, global p, ladder class"
+    - "Upper-limit curve: the duty cycle f excluded at 95% as a function of period for the five most active repeaters"
+  references: []
+  data_resources:
+    - name: "CHIME/FRB Catalog 2 page (release 20251231)"
+      url: "https://chime-frb.ca/catalogs/catalog2"
+    - name: "Catalog 2 CSV"
+      url: "https://assets.chime-frb.ca/catalogs/catalog2/releases/20251231/data/chimefrbcat2.csv"
+    - name: "Second CHIME/FRB Catalog paper (arXiv:2601.09399)"
+      url: "https://arxiv.org/abs/2601.09399"
+  tags: [catalog-gap, chime-frb, speed-fast, frb, periodicity, repeaters, timing, open-data]
+
+- id: cg-atnf-intrinsic-spinup-census
+  title: "Search for harnessed pulsars: isolated pulsars that spin up instead of down"
+  area: radio
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    An isolated rotation-powered pulsar can only spin down. Its observed period derivative also contains
+    kinematic terms: the Shklovskii term P mu^2 d / c and the Galactic acceleration term
+    P a_gal / c. Subtract both for every field pulsar with a measured proper motion. Then list the
+    pulsars whose intrinsic Pdot is still negative, or anomalously far below the spin-down expected for
+    a pulsar that is still emitting in radio. Pulsars have been proposed as power sources and beacons
+    that a technology could modulate or harness
+    ([arXiv:1311.4608](https://arxiv.org/abs/1311.4608); see also the pulsar-positioning papers in
+    seed/corpus). An unexplained torque on a neutron star is one of the few catalogue-level signatures
+    such engineering could leave. It is also a cheap census that natural pulsar physics would want.
+
+    **Prior searches.** The kinematic correction is routine for individual pulsars. Examples are the
+    PPTA second data release ([arXiv:2107.04609](https://arxiv.org/abs/2107.04609)) and Gaia-based
+    distances and velocities of binary pulsars
+    ([arXiv:1806.06076](https://arxiv.org/abs/1806.06076)). The ATNF catalogue itself carries `P1_I`,
+    which corrects only for the Shklovskii term. We found no population-wide census that applies both
+    corrections, with distance uncertainties, to every field pulsar and lists the spin-up residue. Nor
+    did we find any technosignature reading of such a list. In the old VizieR snapshot of the catalogue
+    (B/psr, 2,536 pulsars, read 2026-12-07), 35 pulsars have a negative observed `P1`. Of these, 31 are
+    associated with globular clusters, and 11 non-cluster pulsars have a negative `P1I`. These numbers
+    must be redone with the current catalogue; most are expected to be distance or acceleration errors.
+
+    **Data.** ATNF Pulsar Catalogue (dataset id `atnf-pulsar-catalogue`): the current versioned tarball
+    `psrcat_pkg.v<version>.tar.gz` (a few MB) or `psrqpy` with parameters JNAME, RAJD, DECJD, P0, P1,
+    P1_I, F2, PMRA, PMDEC, PX, DIST, DIST_DM, ASSOC, BINARY, PB, TYPE, and their errors. Use the VizieR
+    B/psr snapshot only to rehearse. Gaia DR4 (`gaia-dr4`; gaiadr4.gaia_source, positions at epoch
+    J2017.5, so propagate pulsar positions with their proper motions): cone searches of 5 arcsec at
+    each pulsar position, plus wide-companion searches at 1-60 arcsec matched in parallax and proper
+    motion. The
+    Galactic potential comes from galpy (McMillan 2017 model) or an equivalent analytic
+    rotation-curve-plus-vertical-acceleration model.
+
+    **Volume and compute.** One shard is the whole catalogue: under 10 MB. The B/psr snapshot has 258
+    pulsars with both `P1` and a proper motion; the current catalogue has more. Monte Carlo propagation
+    of distance and proper-motion errors (1e4 draws per pulsar) plus about 400 Gaia cone queries comes
+    to under 1 CPU-h and under 50 MB.
+
+    **Test.**
+    1. Sample: pulsars outside globular clusters (`ASSOC` not GC) with a measured proper motion and a
+       distance from parallax (PX/Gaia/VLBI) or, flagged separately, from DM (YMW16 and NE2001).
+    2. Pdot_int = Pdot_obs - P mu^2 d / c - P a_los / c, with a_los the line-of-sight difference of
+       Galactic accelerations. Propagate errors by Monte Carlo over d, mu and the potential.
+    3. Flag A (spin-up): P(Pdot_int < 0) > 0.997. Flag B (under-braked): Pdot_int is below the
+       line-of-death value for its P under a pre-registered death-line model, at the same
+       probability. The flags and model are fixed before the corrected values are examined.
+    4. For each flagged pulsar, compute the distance at which Pdot_int would become 0 (d_crit), and
+       compare it with the parallax posterior and both DM models.
+
+    **False positives.** Distance errors are the main mimic: DM distances can be off by a factor of
+    two, and the Shklovskii term grows with d. Acceleration by an unseen wide companion or a nearby
+    star can be tested with Gaia common-proper-motion searches and with the second frequency
+    derivative `F2`, which is large under acceleration. Undetected globular-cluster or open-cluster
+    membership, and local gravitational potentials such as molecular clouds, are other mimics. So are
+    timing noise or glitches in short data spans, and catalogue transcription or sign errors; check
+    them against the original reference of each entry.
+
+    **Evidence ladder.** artefact: a catalogue error, or the flag vanishes with the referenced timing
+    solution. Astrophysical: explained within 2 sigma by a plausible distance, a Gaia or timing-detected
+    companion, cluster membership or a Galactic-model uncertainty. Unexplained after checks: spin-up
+    or under-braking that survives every correction at the pre-registered confidence. It is reported
+    with d_crit, the required acceleration and a request for continued timing and a VLBI parallax.
+  background: |
+    Pulsar spin-down is the most precisely measured energy loss in astronomy. Kinematic corrections
+    are standard, but they are applied pulsar by pulsar inside timing papers, and the catalogue's
+    `P1_I` covers only the proper-motion term. A uniform census does two things. It gives the pulsar
+    community a list of the most precise apparent-acceleration measurements, which also constrain the
+    Galactic potential. And it gives technosignature searches a clean statement: no field pulsar shows
+    an unexplained spin-up at a given level. That supplies an upper limit on the torques some
+    proposals would imply, since the modulation scheme of arXiv:1311.4608 itself changes pulse
+    amplitudes, not the period. The negative-`P1` entries outside clusters in the old snapshot show
+    that the residue is not empty before correction.
+  acceptance_criteria:
+    - "The catalogue version (and date) is recorded, the sample selection reproduces the per-cut counts, and the B/psr rehearsal numbers (35 negative P1, 31 in GCs, 11 non-GC negative P1I) are reproduced or the difference explained."
+    - "Pdot_int with a 68% and 99.7% interval is tabulated for every pulsar in the sample, with the distance source (parallax or DM model) stated."
+    - "The Galactic acceleration model and its assumed uncertainty are stated and varied (at least two potentials)."
+    - "Every flagged pulsar has d_crit, a Gaia wide-companion search result, the F2 check, and the original timing reference checked, and is assigned an evidence-ladder class."
+  deliverables:
+    - "Script from the psrcat tarball to the Pdot_int table (with Monte Carlo errors)"
+    - "Table of flagged pulsars with all checks and ladder class"
+    - "Figure: P vs Pdot_int with the death line and flagged pulsars"
+  references: []
+  data_resources:
+    - name: "ATNF Pulsar Catalogue (psrcat) downloads"
+      url: "https://www.atnf.csiro.au/research/pulsar/psrcat/download.html"
+    - name: "VizieR B/psr snapshot (CfA mirror; old, for rehearsal only)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=B/psr/psr"
+    - name: "psrqpy (parameter definitions incl. P1_I)"
+      url: "https://github.com/mattpitkin/psrqpy"
+    - name: "Gaia DR4 TAP (gaiadr4.gaia_source)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [catalog-gap, atnf-pulsar-catalogue, gaia-dr4, speed-fast, pulsars, spin-down, stellar-engineering, kinematics, open-data]
+
+- id: cg-gleam-subband-spectral-spikes
+  title: "Search for TV-channel-like radio transmitters among 0.9 million GLEAM sources"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The GLEAM catalogues measure every source in twenty 7.68 MHz sub-bands from 72 to 231 MHz. Natural
+    incoherent continuum cannot rise and fall within 5% in frequency. A source that is bright in one
+    sub-band and normal or absent in the neighbouring ones is therefore either an artefact or a
+    band-limited emitter. Earth's own analogue TV and DAB channels (7 MHz wide) would look exactly like
+    this. Search the roughly 0.9 million catalogued components for such spikes, using only the
+    published tables.
+
+    **Prior searches.** MWA technosignature searches image raw visibilities at 10 kHz toward selected
+    fields: the Galactic Centre at 150 MHz ([arXiv:2202.03324](https://arxiv.org/abs/2202.03324)) and
+    an extragalactic widefield search ([arXiv:2408.10372](https://arxiv.org/abs/2408.10372)). Seed
+    problem ub-mwa-archive-72-90-and-271-300 proposes the same visibility method for archive slices.
+    The GLEAM sub-band fluxes have been used for spectral shapes of natural sources (peaked-spectrum
+    and steep-spectrum samples). A web and arXiv search on 2026-12-07 found no technosignature or
+    spike search in the GLEAM, GLEAM-X or GLEAM-SGP sub-band tables. This catalogue-level search costs
+    minutes. It covers the whole southern sky in every sub-band at once, at coarser spectral
+    resolution and higher flux limit than the visibility searches, and can feed candidates to them.
+
+    **Data.** (1) GLEAM extragalactic catalogue v2 (VizieR VIII/100, `GLEAM_EGC_v2.fits.gz`,
+    298 MB; 307,455 rows). It has per-sub-band columns `FintNNN`, `e_FintNNN`, `FpNNN`, `lrmsNNN`,
+    `resmNNN` and `resstdNNN` for NNN = 076 ... 227, plus `Fintwide`, `alpha` and `chi2`. (2) GLEAM-X
+    DR2 (VizieR VIII/113, `catalog2.dat.gz`, 851 MB; 624,866 rows; 12,892 deg^2). It has
+    `int_flux_076` ... `int_flux_227` in 7.68 MHz sub-bands and wide-band columns
+    ([arXiv:2406.06921](https://arxiv.org/abs/2406.06921)). Optionally (3) GLEAM SGP (VIII/109) and
+    GLEAM-X DR1 (VIII/110, 99 MB). Download them from the VizieR CfA mirror
+    `https://vizier.cfa.harvard.edu/ftp/cats/VIII/100/` and `.../VIII/113/` (listings read
+    2026-12-07).
+
+    **Volume and compute.** About 1.25 GB in total (298 MB + 851 MB + 99 MB). One shard is one
+    catalogue or, if wanted, one hour of RA. Computing a leave-one-out spectral fit and residuals for
+    0.93 million components x 20 sub-bands is about 2e7 small fits: under 1 CPU-h vectorised. Null
+    realisations and injections add about 2 CPU-h.
+
+    **Test (pre-register).**
+    1. For each component and sub-band k, fit the other 19 sub-band fluxes with the same model GLEAM
+       uses (power law or curved power law), predict S_k, and compute
+       z_k = (S_k - model_k) / sqrt(e_k^2 + (f_k model_k)^2). Here f_k is the empirical per-sub-band
+       calibration scatter, measured from the core of the z distribution.
+    2. Design rule: the five 30.72 MHz bands were observed at different times
+       ([arXiv:1505.06041](https://arxiv.org/abs/1505.06041) for GLEAM; check the GLEAM-X DR2 paper
+       for its scheduling). The four sub-bands within one 30.72 MHz band are simultaneous. A spike
+       must therefore stand out against its simultaneous siblings: z_k > 6, every sibling |z| < 2,
+       and S_k > 2 x model_k. This rejects variable and scintillating sources that change between
+       band observations.
+    3. Separately list components detected only in one or two adjacent sub-bands, which are possible
+       pure band-limited emitters. Such a component can enter the catalogue only through the 170-231
+       MHz wide-band detection image, where a single-sub-band signal is diluted by 7.68/61.44 = 1/8.
+       With a wide-band rms of about 10 mJy for GLEAM or 1.5 mJy for GLEAM-X, a 5 sigma detection
+       needs S_sub of roughly 0.4 Jy or 60 mJy. Report this selection function explicitly.
+    4. Null: spikes and dips have the same artefact statistics under symmetric errors, so the count
+       of z_k < -6 dips with quiet siblings is the empirical false-spike rate. Pre-register that a
+       spike excess must exceed the dip count at p < 1e-3 per sub-band. Injection: add synthetic
+       spikes of known amplitude to the catalogue rows, and optionally to one sub-band mosaic, then
+       measure recovery.
+    5. Sensitivity (to be replaced by measured values): with a sub-band rms of 50 mJy, 6 sigma is
+       0.3 Jy x 7.68 MHz = 2.3e-20 W m^-2. That is an isotropic power of about 2.8e16 W at 10 pc
+       (4 pi d^2 = 1.2e36 m^2).
+
+    **False positives.** FM broadcast at 87.5-108 MHz (sub-bands 092-107) and Australian DAB+ in
+    174-230 MHz, directly or reflected by aircraft and meteors. These are not sky-fixed, so spikes
+    that cluster in one sub-band within a few degrees or along a scan are rejected. Others are
+    satellites (ORBCOMM at 137-138 MHz falls in the 134-139 MHz gap, but harmonics may not); sidelobes
+    and blends of bright sources such as Fornax A, Pictor A and the Galactic plane edge; and
+    mosaic-edge and priorised-fitting failures (check `resmNNN` and `resstdNNN`). Natural sources that
+    can mimic a spike are pulsars with diffractive scintillation at low DM (cross-match ATNF), long
+    period radio transients and flare stars caught in one snapshot (handled by the sibling rule),
+    planets, the Sun and the Moon.
+
+    **Evidence ladder.** artefact: spatial or sub-band clustering, bad fit residuals, absence in a
+    second catalogue (GLEAM vs GLEAM-X overlap), or a mosaic edge. Astrophysical: a pulsar, a
+    catalogued variable or a solar-system body. Unexplained after checks: an isolated sky-fixed spike
+    present in both GLEAM and GLEAM-X (years apart), or present in one with a non-detection in the
+    other that its sensitivity explains. It is reported with sub-band fluxes and a request for an MWA
+    10 kHz observation, which is exactly what ub-mwa-archive-72-90-and-271-300 provides.
+  background: |
+    Wide-field low-frequency surveys measure fluxes in many simultaneous sub-bands, but source catalogues
+    compress each spectrum into one or two fit parameters. A band-limited emitter, even a strong one,
+    is then hidden in the chi^2 column. GLEAM's 7.68 MHz sub-band width is close to a terrestrial
+    broadcast channel. Earth's own television leakage, the classic eavesdropping case, is band-limited
+    at roughly this scale. A spike search over the full sub-band tables is therefore the cheapest
+    all-sky low-frequency technosignature test available. It also delivers a clean catalogue of
+    sub-band artefacts that is useful to every user of GLEAM spectra.
+  acceptance_criteria:
+    - "The selection rule (z threshold, sibling rule, amplitude ratio) and the dip-based null are timestamped before spike candidates are examined."
+    - "Row counts per catalogue after quality cuts are reported (starting from 307,455 GLEAM EGC and 624,866 GLEAM-X DR2 rows)."
+    - "Per-sub-band histograms of z (spikes and dips) are published, with the empirical calibration scatter f_k."
+    - "Injection-recovery (catalogue-level) gives completeness vs spike amplitude for at least three sub-bands, including one in 72-103 MHz."
+    - "Every candidate is assigned an evidence-ladder class, with the ATNF, SIMBAD and cross-catalogue checks recorded."
+  deliverables:
+    - "Notebook from the two VizieR files to the spike and dip tables"
+    - "Candidate table (position, sub-band, S_k, model_k, z_k, sibling z, catalogue, ladder class)"
+    - "Per-sub-band flux limit map (W m^-2) for spikes, as a function of sky position"
+  references: []
+  data_resources:
+    - name: "GLEAM EGC v2 (VizieR VIII/100, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/ftp/cats/VIII/100/"
+    - name: "GLEAM-X DR2 (VizieR VIII/113, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/ftp/cats/VIII/113/"
+    - name: "GLEAM EGC paper (arXiv:1610.08318)"
+      url: "https://arxiv.org/abs/1610.08318"
+    - name: "GLEAM-X DR2 paper (arXiv:2406.06921)"
+      url: "https://arxiv.org/abs/2406.06921"
+  tags: [catalog-gap, gleam, speed-fast, low-frequency, spectral-spike, band-limited, all-sky, open-data]
+
+- id: cg-stokesv-coherent-unexpected-hosts
+  title: "Search for radio transmitters at quiet stars that should be radio-silent"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Strong circular polarisation at metre and decimetre wavelengths, combined with a brightness
+    temperature above about 1e12 K, means coherent emission. In stars this comes from electron
+    cyclotron maser or plasma emission, which needs strong magnetic fields and activity (M dwarfs,
+    RS CVn binaries, magnetic chemically peculiar stars) or a star-planet interaction. Engineered
+    transmitters are also coherent and often circularly polarised. Measure Stokes V at the
+    proper-motion-corrected positions of stars where natural coherent emission is not expected:
+    apparently single, X-ray-quiet, chromospherically quiet A/F/G/K dwarfs and white dwarfs within
+    100 pc. Report what is found after a full natural-explanation pipeline.
+
+    **Prior searches.** Circular polarisation is the standard way to pick stars out of radio surveys.
+    Examples are RACS-low, with 33 stars ([arXiv:2102.01801](https://arxiv.org/abs/2102.01801)); VAST
+    multi-epoch data, with 36 stars ([arXiv:2312.11031](https://arxiv.org/abs/2312.11031)); V-LoTSS,
+    with 68 circularly polarised sources over 5,634 deg^2
+    ([arXiv:2212.09815](https://arxiv.org/abs/2212.09815)); the LOFAR M-dwarf population
+    ([arXiv:2110.03713](https://arxiv.org/abs/2110.03713)) and GJ 1151
+    ([arXiv:2002.08727](https://arxiv.org/abs/2002.08727)); RS CVn systems
+    ([arXiv:2107.06690](https://arxiv.org/abs/2107.06690)); and main-sequence pulse emitters
+    ([arXiv:2505.07195](https://arxiv.org/abs/2505.07195)). LoTSS emission has been studied as an
+    activity indicator ([arXiv:2312.07162](https://arxiv.org/abs/2312.07162)). One radio-emitting F
+    star was traced to an M-dwarf companion
+    ([arXiv:2512.10072](https://arxiv.org/abs/2512.10072)), which shows how such a case is resolved.
+    The VLASS stellar technosignature search ([arXiv:2611.31943](https://arxiv.org/abs/2611.31943))
+    used Stokes I only. Seed problem rad-stellar-continuum-low-frequency-limits uses V-LoTSS M dwarfs as
+    controls. All of these start from radio detections and explain the stars found. None measures
+    Stokes V at every star of a pre-defined "no natural coherent emitter expected" sample and reports
+    a limit, or a residue, for that sample. That is the gap here.
+
+    **Data.** V-LoTSS catalogue (VizieR J/A+A/670/A124; 144 MHz; median V rms about 140 microJy/beam).
+    RACS-low Stokes V images (887.5 MHz) and VAST Stokes V images from CASDA, through the CASDA SODA
+    cutout service. Pritchard et al. used these, but CASDA was unreachable from the drafting network
+    on 2026-12-07, so verify the access first. **Access: needs an account (CSIRO OPAL login for CASDA file downloads and SODA cutouts; CASDA searches and TAP catalogue queries are open); fallback: run the 144 MHz part on the V-LoTSS
+    catalogue alone (VizieR, no account) and report the 888 MHz part as not done.** A human must create the account; a volunteer's agent must not create accounts unasked. Also used: Gaia DR4 (`gaia-dr4`; epoch J2017.5) for
+    positions, proper motions and RUWE (gaiadr4.gaia_source), non-single-star solutions
+    (gaiadr4.nss_two_body_orbit, nss_acceleration_astro) and the chromospheric activity index in
+    gaiadr4.ap_emission (`activityindex` and its variants; check in DR4 which one matches the DR3
+    `activityindex_espcs` definition); eROSITA-DE DR1 (`erosita-de-dr1`) and ROSAT 2RXS for X-rays;
+    and SIMBAD for known binaries, Ap/Bp stars and variables.
+
+    **Volume and compute.** Sample (estimate): about 3.3e4 apparently single AFGK stars within 100 pc,
+    which is the size of the comparable set in arXiv:2611.31943, plus about 1e4 white dwarfs. Cutouts
+    of 2 x 2 arcmin are about 10 kB per survey-epoch. For 4.3e4 stars and an average of 3
+    survey-epochs that is about 1.3 GB, cut into shards of one HEALPix level-2 pixel (192 shards of
+    about 7 MB each). Forced photometry takes seconds per shard. The V-LoTSS catalogue part takes
+    minutes. The total is under 5 CPU-h and under 2 GB.
+
+    **Test.**
+    1. Define the sample before looking at any radio data. It contains AFGK dwarfs (pre-registered
+       colour/absolute-magnitude box) and white dwarfs with parallax over error > 10, RUWE < 1.4, no
+       Gaia DR4 non-single-star solution, no resolved common-proper-motion companion within 10^4 au, no
+       eROSITA/2RXS detection, Gaia DR4 activity index below a pre-registered quantile, and no SIMBAD
+       binary, Ap/Bp or variable class.
+    2. Propagate each position to the image epoch. Measure peak V and I and the local V rms at the
+       star. A detection is |V| > 5 sigma_V and |V|/I > 3 times the survey's measured leakage at that
+       position. A V-only detection, with I below the limit, is allowed for coherent emission.
+    3. Compute the brightness temperature for an emitting region the size of the stellar disk. For
+       example, 1 mJy at 144 MHz from a 1 R_sun star at 50 pc gives T_b of about 2.4e12 K, which is
+       coherent. A white dwarf radius raises T_b by about 1e4.
+    4. Null: the same measurement at 100 offset positions per star (10-30 arcsec for LoTSS, or
+       several beams for RACS) gives the chance rate. A control sample of known M-dwarf V emitters
+       must be recovered.
+
+    **False positives.** Unresolved M-dwarf or brown-dwarf companions are the main mimic: check with
+    Gaia RUWE and astrometric acceleration, radial-velocity archives, and the HD 220242 style analysis.
+    Others are background pulsars (ATNF, the LoTSS pulsar list in
+    [arXiv:2512.08663](https://arxiv.org/abs/2512.08663)) and CP AGN (rare, a few tenths of a percent);
+    these are rejected by co-motion between epochs when the proper motion exceeds the beam over the
+    baseline. Also: I-to-V leakage near bright sources and at field edges, magnetic chemically peculiar
+    stars missed by SIMBAD, close binaries with interaction, and chance alignment, which the offset
+    positions quantify.
+
+    **Evidence ladder.** artefact: leakage, image edge, or a detection that does not repeat in an
+    independent epoch with matching sensitivity. Astrophysical: a companion found, an Ap/Bp, RS CVn or
+    other active classification, a pulsar, or an AGN not co-moving with the star. Unexplained after
+    checks: high-T_b circularly polarised emission, co-moving with a star that passed every cut, with
+    no companion within Gaia/RV limits. It is reported with a request for follow-up with dynamic
+    spectra (LOFAR 2.0, ASKAP or MeerKAT) and high-resolution imaging.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    Coherent emission from stars without the activity or magnetic structure to drive it is rare. The
+    known puzzles (quiescent slow-rotating M dwarfs, one F star) have so far been explained by
+    star-planet interaction or companions. A pre-defined quiet-host sample turns this from anecdote
+    into a measurement: either a residue of unexplained coherent emitters or an upper limit on their
+    rate per star. The limit is directly usable as a technosignature constraint on circularly
+    polarised transmitters with luminosities above the V sensitivity. Circular polarisation has long
+    been argued to be a useful discriminator for artificial emission. This test uses the existing
+    survey products that measure it.
+  acceptance_criteria:
+    - "The quiet-host sample definition (all cuts and thresholds) is timestamped before any radio measurement, and the sample counts per cut are reported."
+    - "Per-star V and I measurements and local rms are published for every sample star in each survey-epoch footprint, including non-detections."
+    - "The chance rate from at least 100 offset positions per star and the recovery of a known M-dwarf control sample are reported."
+    - "An upper limit (95%) on the fraction of quiet hosts with coherent circularly polarised emission above a stated spectral luminosity is given per survey frequency."
+    - "Each detection is placed on the evidence ladder with the companion, leakage, co-motion and classification checks recorded."
+  deliverables:
+    - "Sample-definition query (Gaia ADQL + X-ray cross-match) and the frozen sample table"
+    - "Forced-photometry code (CASDA cutouts, V-LoTSS cross-match) and per-star measurement table"
+    - "Limit table and figure: fraction vs spectral luminosity at 144 MHz and 888 MHz"
+  references: []
+  data_resources:
+    - name: "V-LoTSS catalogue (VizieR J/A+A/670/A124)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A+A/670/A124"
+    - name: "V-LoTSS paper (arXiv:2212.09815)"
+      url: "https://arxiv.org/abs/2212.09815"
+    - name: "CASDA (RACS and VAST images; SODA cutouts)"
+      url: "https://research.csiro.au/casda/"
+    - name: "Gaia DR4 TAP (gaiadr4.gaia_source, nss_*, ap_emission)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [catalog-gap, v-lotss, racs, vast, gaia-dr4, speed-fast, circular-polarisation, coherent-emission, stellar, cross-match, open-data]
+
+- id: cg-mgps-plane-spectral-spikes
+  title: "Search for band-limited radio transmitters in MeerKAT's Galactic plane survey"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The SARAO MeerKAT 1.3 GHz Galactic Plane Survey (MGPS-1.3) covers 251-358 deg and 2-61 deg in
+    Galactic longitude at |b| <= 1.5 deg, the most star-dense part of the sky. It releases Stokes I
+    cubes with 14 frequency planes 43-74 MHz wide over 908-1656 MHz, at 8 arcsec resolution and
+    10-20 microJy/beam broadband rms ([arXiv:2312.07275](https://arxiv.org/abs/2312.07275)). All planes
+    are observed simultaneously, so a compact source bright in one plane and faint in its neighbours
+    cannot be caused by variability. Such a spike is either an artefact, a spectral line, or a
+    band-limited emitter, like Earth's GNSS downlinks (spread-spectrum signals tens of MHz wide inside
+    1559-1610 MHz). Search every compact source in the 59 released cubes for single-plane spikes, and
+    use OH 1612 MHz masers as a built-in positive control.
+
+    **Prior searches.** MGPS-1.3 has been used for compact sources, radio-star candidates and Galactic
+    structure. A web and arXiv search on 2026-12-07 found no technosignature or spectral-spike search
+    in its planes. MeerKAT technosignature work so far uses commensal beamformed or raw data, not survey
+    cubes, and the seed's MeerKAT problem (ub-meerkat-uhf-archive-narrowband) uses UHF visibilities at
+    16.6 kHz. This search trades spectral resolution for sky area and stellar density. It is the
+    L-band counterpart of cg-gleam-subband-spectral-spikes.
+
+    **Data.** MGPS-1.3 DR1 (DOI 10.48479/3wfd-e270, CC BY-NC 4.0). The S3 bucket
+    `https://archive-gw-1.kat.ac.za/public/repository/10.48479/3wfd-e270/data/` holds `MFS_cubes/`
+    (59 files, `G<lll.l>+0.0IFx_Mosaic.fits.gz`, 142.0 GB in total, median 2.48 GB, maximum 2.56 GB)
+    and `Mom0__/` (59 zeroth-moment images, 24.9 GB). List the files with
+    `?list-type=2&prefix=repository/10.48479/3wfd-e270/data/MFS_cubes/` (read 2026-12-07). Each cube
+    is a 3 x 3 deg tile, 7500 x 7500 pixels of 1.5 arcsec, with 16 planes: a weighted mean, a spectral
+    index, and 14 frequency planes. Planes 7-8 are fully flagged because of GPS interference; 1420 MHz
+    falls in plane 11 and 1612 MHz in plane 13 (derived from Table 1 of the paper).
+
+    **Volume and compute.** One shard is one tile cube: a 2.5 GB download, about 25 s per GB at 100
+    Mbit/s, so about 3.5 min. This is slightly over the 2 GB target; HTTP range reads of half-tiles
+    are possible after decompression and are not needed for a laptop. Per tile: compact-source finding
+    on the mean plane (Aegean or PyBDSF), then priorised flux in 12 planes. That takes about 20-30 CPU
+    minutes (estimate). For 59 tiles, that is about 25-30 CPU-h and 142 GB in total: a few volunteers
+    in a day.
+
+    **Test (pre-register).**
+    1. Using the source list from the mean plane, plus a separate list of Gaia DR4 stars with
+       parallax > 1 mas and unreliable_astrometry = 'false' (gaiadr4.gaia_source; forced photometry),
+       measure S_k in every unflagged plane. Correct each tile
+       for per-plane flux-scale offsets using the median ratio over all bright compact sources.
+    2. Leave-one-out power-law fit as in the GLEAM problem. Spike: z_k > 6 with both neighbouring
+       planes |z| < 2 and S_k > 2 x model_k, plus plane-only detections (sources found in a single
+       plane image and absent from the mean plane at < 3 sigma).
+    3. Null: dips (z_k < -6) estimate the artefact rate. Positive control: known OH/IR stars and OH
+       1612 MHz maser catalogues must appear as plane-13 spikes. Report their recovery and the
+       implied flux limit. A maser of 10 Jy over about 100 kHz, diluted into a 73.6 MHz plane, is
+       about 14 mJy, far above the noise.
+    4. Sensitivity (estimate, to be replaced by measured values): plane rms of about 50 microJy, so
+       6 sigma is about 0.3 mJy over 50 MHz, or 1.5e-22 W m^-2. That is an isotropic power of about
+       1.8e16 W at 100 pc and 1.8e18 W at 1 kpc.
+
+    **False positives.** Natural spectral lines: OH 1612 MHz masers (plane 13, the positive control);
+    HI 1420 MHz (plane 11), which gives absorption dips against continuum and extended emission, not
+    compact spikes; and radio recombination lines, which are too weak and spread over every plane.
+    Satellites and GNSS (L1/E1 near 1575 MHz in plane 13, Iridium near 1620 MHz) are non-sidereal
+    and smeared in mosaics, but residual sidelobes can align. Reject spikes in the same plane that
+    cluster within one tile or pointing. Other mimics are per-plane calibration offsets (removed by
+    the per-tile correction), deconvolution artefacts near bright extended emission (check residual
+    images and distance to extended sources), and pulsars with scintillation (cross-match ATNF; at
+    these DMs the decorrelation bandwidth is mostly far below a plane, so averaging suppresses it).
+
+    **Evidence ladder.** artefact: same-plane clustering, proximity to bright extended emission, or
+    failure of the per-plane flux-scale check. Astrophysical: OH maser (known, or newly found at a
+    plausible velocity), pulsar, or a catalogued line source. Unexplained after checks: a compact,
+    sky-fixed spike outside the OH 1612 plane, or in it without an OH/IR counterpart. It is reported
+    with all plane fluxes and a request for a spectral-line MeerKAT or VLA observation at kHz
+    resolution.
+  background: |
+    Continuum survey cubes are usually reduced to an in-band spectral index, which hides band-limited
+    emission. MGPS-1.3 is unusual in releasing all 14 planes for the whole survey, and in covering
+    the inner Galactic plane where most stars in any distance-limited sample lie. The built-in OH
+    1612 MHz positive control makes the completeness measurement physical rather than synthetic. A
+    null result gives the first band-limited flux limit over about 500 deg^2 of the Galactic plane
+    at L band for emitters tens of MHz wide, a class that narrowband (Hz-kHz) searches do not target.
+  acceptance_criteria:
+    - "The selection rule, the per-plane correction method, the null (dips) and the OH positive-control list are timestamped before any tile's spike list is inspected."
+    - "Per-tile and per-plane measured rms values and flux-scale corrections are published for all 59 tiles."
+    - "Recovery of known OH 1612 MHz masers in the footprint is reported (fraction recovered vs maser flux)."
+    - "The spike/dip excess per plane is reported with its significance, and every spike candidate gets an evidence-ladder class with the checks recorded."
+  deliverables:
+    - "Per-tile pipeline (download, source finding, priorised plane fluxes, spike statistics)"
+    - "Candidate and control tables; per-plane flux-limit maps (W m^-2)"
+    - "Short note on the OH maser recovery as a completeness calibration"
+  references: []
+  data_resources:
+    - name: "MGPS-1.3 data release landing page (DOI 10.48479/3wfd-e270)"
+      url: "https://archive-gw-1.kat.ac.za/public/repository/10.48479/3wfd-e270/index.html"
+    - name: "MGPS-1.3 survey paper (arXiv:2312.07275)"
+      url: "https://arxiv.org/abs/2312.07275"
+  tags: [catalog-gap, meerkat-mgps, gaia-dr4, speed-fast, galactic-plane, spectral-spike, band-limited, l-band, open-data]

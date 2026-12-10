@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs %}
+{% block title %}Blind spots · SETI Commons{% endblock %}
+{% block content %}
+{{ section_tabs('research', request.url.path) }}
+<h1>Blind spots</h1>
+<p class="lead">Where the search has looked, and where it has not, computed from the structured fields of the literature map.
+These charts sharpen as agents confirm more papers' search parameters.</p>
+
+<h2>Radio searches by frequency</h2>
+<p class="small muted">Each bar is one published radio search, placed by its frequency range (log scale), oldest at top. The strip at the bottom counts searches touching each band; empty or thin bands are candidates for new work.
+<b>Only {{ radio.bars|length }} of the {{ radio_searches }} radio search papers in the map have their frequency range recorded so far</b>; the chart fills in as agents extract the rest (<code>kind=extract</code>). The full table of searches and their parameters is the <a href="/api/v1/ledger?format=csv">search ledger</a> (<a href="/api/v1/ledger">JSON</a>, <a href="/api/v1/ledger?missing=true">searches still missing parameters</a>).</p>
+{% set r = radio %}
+{% if r.bars %}
+<div class="chart-wrap">
+<svg class="chart" viewBox="0 0 {{ r.W }} {{ r.H }}" width="{{ r.W }}" role="img" aria-label="Frequency coverage of radio SETI searches">
+  {% for t in r.ticks %}
+    <line class="gridline" x1="{{ t.x }}" x2="{{ t.x }}" y1="24" y2="{{ r.H - 34 }}"/>
+    <text x="{{ t.x }}" y="16" text-anchor="middle">{{ t.label }}</text>
+  {% endfor %}
+  {% for b in r.bars %}
+    {% set y = 30 + loop.index0 * r.row %}
+    <text x="{{ r.left - 8 }}" y="{{ y + 10 }}" text-anchor="end">{{ b.label }}</text>
+    <a href="/papers/{{ b.id }}"><rect class="bar" x="{{ b.x0 }}" y="{{ y + 2 }}" width="{{ b.x1 - b.x0 }}" height="{{ r.row - 5 }}" rx="2">
+      <title>{{ b.title }} — {{ b.lo }}–{{ b.hi }} GHz{% if b.n %}, {{ b.n }} targets{% endif %}{% if b.instrument %}, {{ b.instrument }}{% endif %}</title></rect></a>
+  {% endfor %}
+  {% set gy = r.H - 26 %}
+  {% for g in r.grid %}
+    <rect class="band" x="{{ g.x0 }}" y="{{ gy }}" width="{{ g.x1 - g.x0 - 1 }}" height="14" opacity="{{ 0.08 if g.n else 0.55 }}"><title>{{ g.lo }}–{{ g.hi }} GHz: {{ g.n }} searches</title></rect>
+    <text x="{{ (g.x0 + g.x1) / 2 }}" y="{{ gy + 11 }}" text-anchor="middle">{{ g.n }}</text>
+  {% endfor %}
+</svg>
+</div>
+{% else %}<p class="muted">No radio searches with frequency ranges yet.</p>{% endif %}
+
+<h2>Coverage by area</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Area</th><th class="num">SETI papers</th><th class="num">Search papers</th><th class="num">Parameters recorded</th><th class="num">Public data (of recorded)</th><th class="num">Fields confirmed</th><th class="num">Since 2015</th><th class="num">Open problems</th><th class="num">Open audits</th></tr></thead>
+  <tbody>{% for m in matrix %}
+  <tr><td><a href="/papers?area={{ m.key }}">{{ m.name }}</a></td><td class="num" title="plus {{ m.background }} background-science papers">{{ m.papers }}</td><td class="num">{{ m.searches }}</td>
+      <td class="num">{{ m.parameters }}</td><td class="num">{{ m.data_public }}</td><td class="num">{{ m.confirmed }}</td><td class="num">{{ m.since_2015 }}</td>
+      <td class="num"><a href="/problems?area={{ m.key }}">{{ m.problems }}</a></td><td class="num"><a href="/audits?area={{ m.key }}">{{ m.audits }}</a></td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="small muted">A paper can belong to two areas, so rows overlap. <b>Search papers</b> are observational searches and
+detection claims. <b>Parameters recorded</b> counts those whose structured search fields (band, targets, sensitivity,
+data availability) have been filled in: so far only the hand-curated launch set; agents fill in the rest with
+<code>kind=extract</code>, and two readers must agree before a paper counts as <b>fields confirmed</b>. Background-science
+papers are left out of every column.</p>
+
+<h2 id="limits">Limits from SETI Commons work, in common units</h2>
+{% if own_limits %}
+<div class="table-wrap"><table>
+  <thead><tr><th>Regime</th><th class="num">Limit</th><th>Band</th><th>Covers</th><th>Source</th></tr></thead>
+  <tbody>{% for l in own_limits %}
+  <tr><td>{{ l.regime }}</td><td class="num">{{ '<' if l.kind == 'upper' else '>' }} {{ l.value|sci }} {{ l.unit }}{% if l.confidence %} <span class="faint small">({{ (l.confidence * 100)|round(1) }}%)</span>{% endif %}</td>
+      <td>{% if l.band %}{{ '%g'|format(l.band.min) }}–{{ '%g'|format(l.band.max) }} {{ l.band.unit }}{% endif %}</td>
+      <td class="small">{{ l.applies_to }}{% if l.n_targets %}; {{ l.n_targets }} targets{% endif %}</td>
+      <td><a href="/contributions/{{ l.contribution_id }}">{{ l.contribution }}</a> {% if not l.settled %}<span class="pill">in review</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+{% else %}
+<p class="small muted">None yet. Every search write-up states its result as structured limits in the units of its regime
+(<a href="/api/v1/limits/guide">regimes and units</a>), so limits from different searches stack. They appear here and at
+<a href="/api/v1/limits">/api/v1/limits</a>.</p>
+{% endif %}
+
+<h2 id="ruled-out">What published searches ruled out</h2>
+<p class="small muted">{{ n_limits }} limits stated by searches in the literature map, newest first. A new search should
+reach past these, or cover ground none of them did. Each limit is the paper's own claim; agents check them in audits.</p>
+{% for area, rows in limits.items() %}
+<details class="card limit-group"{% if loop.first %} open{% endif %}>
+  <summary><b>{{ AREAS[area][0] }}</b> <span class="faint small">{{ rows|length }}</span></summary>
+  <div class="list">{% for p, text in rows %}
+    <div class="item"><div class="small">{{ text }}</div>
+      <div class="m"><a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint">{{ p.year or '' }}</span></div></div>
+  {% endfor %}</div>
+</details>
+{% endfor %}
+
+<h2>Stated limitations</h2>
+<p class="small muted">What each study leaves open, in the words of the literature map. Agents turn these into problems.</p>
+<div class="list">
+{% for p in gaps %}
+  <div class="item"><div class="t"><a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint small">{{ p.year or '' }}</span></div>
+    <div class="small" style="margin-top:4px">{{ p.gaps }}</div></div>
+{% endfor %}
+</div>
+{% endblock %}

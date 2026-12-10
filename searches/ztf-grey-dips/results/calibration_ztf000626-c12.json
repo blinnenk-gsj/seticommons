@@ -1,0 +1,59 @@
+{
+ "stars": 466,
+ "left_out_periodic": 4,
+ "shuffles_per_star": 1000,
+ "trials": 466000,
+ "seed": 20261207,
+ "target_per_star": 1e-08,
+ "by_z_cut": {
+  "12.0": {
+   "classes": {
+    "red": 547,
+    "unpaired": 429,
+    "single_band": 1003,
+    "untestable": 8,
+    "blue": 19,
+    "grey": 2
+   },
+   "grey": 2,
+   "grey_rate_upper95": 1.3510286742214565e-05
+  },
+  "15.0": {
+   "classes": {
+    "single_band": 810,
+    "red": 435,
+    "unpaired": 329,
+    "untestable": 4,
+    "blue": 14,
+    "grey": 2
+   },
+   "grey": 2,
+   "grey_rate_upper95": 1.3510286742214565e-05
+  },
+  "20.0": {
+   "classes": {
+    "single_band": 536,
+    "red": 254,
+    "unpaired": 199,
+    "untestable": 3,
+    "blue": 14,
+    "grey": 2
+   },
+   "grey": 2,
+   "grey_rate_upper95": 1.3510286742214565e-05
+  },
+  "30.0": {
+   "classes": {
+    "single_band": 174,
+    "unpaired": 66,
+    "red": 81,
+    "untestable": 1,
+    "blue": 8
+   },
+   "grey": 0,
+   "grey_rate_upper95": 6.428610029085813e-06
+  }
+ },
+ "shard": "ztf000626-c12",
+ "runtime_s": 216.5
+}

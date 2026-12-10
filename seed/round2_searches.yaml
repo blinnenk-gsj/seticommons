@@ -1,0 +1,893 @@
+# SETI Commons round-2 problems: searches and direct search enablers on public data.
+# Drafted 2026-12-07. Every problem is either a technosignature search or a direct enabler of
+# one (selection function, completeness map), runs on data that are public today, and turns a
+# null result into a quantitative limit. Each background states the closest published searches
+# and the gap filled. Follows seed/SCHEMA.md.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# radio
+# ---------------------------------------------------------------------------
+
+- id: r2-rad-stacked-continuum-mean-leakage
+  title: "Search for faint radio leakage from many nearby stars at once by stacking LoTSS images"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Per-star radio continuum searches ask whether any single star is a bright transmitter.
+    They cannot test the case where many stars each leak a little. Stack image cutouts of
+    nearby stars to measure the *mean* spectral luminosity per star, far below the
+    single-source threshold.
+
+    1. Select Gaia DR4 stars within 100 pc in the LoTSS-DR3 (144 MHz), RACS-low (888 MHz),
+       RACS-mid (1367.5 MHz) and VLASS (2-4 GHz) footprints. Propagate proper motions to
+       each image epoch.
+    2. Cut out a small image around each star. Stack in luminosity units, not flux. Each
+       pixel becomes L_nu = 4 pi d^2 S_nu, and the weights are inverse-variance in L_nu.
+       Use median and weighted-mean stacks in bins of spectral type, distance and age
+       indicator, and separately for known exoplanet hosts.
+    3. Predict the natural radio emission of each bin from its X-ray emission. Use eROSITA
+       DR2 fluxes (eRASS:3 Main catalogue, deeper than DR1; or stacked X-ray upper limits) and the empirical radio/X-ray relation for
+       active stars. A stacked radio excess above this prediction is a candidate signal. If
+       there is none, the stack gives an upper limit on the mean technological L_nu per star.
+
+    Illustrative scaling (to be replaced by measured noise): a single cutout with
+    rms 0.1 mJy at d = 50 pc (1.54e18 m) has a 1-sigma luminosity of
+    4 pi d^2 x 1e-30 W m^-2 Hz^-1 = 3e7 W/Hz. Stacking N = 10^4 such stars lowers this by
+    sqrt(N) to 3e5 W/Hz, until confusion noise sets a floor. The confusion floor must be
+    measured from random sky positions.
+
+    Data volume: catalogues plus about 10^5 small cutouts per survey, a few GB in total.
+
+    **Image sources and access (checked 2026-12-07).**
+    - LoTSS-DR3 (released Feb 2026; 88% of the northern sky, replacing DR2's 27%): Stokes I
+      mosaics per HEALPix tile at https://lofar-surveys.org/public/DR3/healpix_mosaics/<tile>/
+      (`mosaic.fits`, `mosaic--final.rms.fits`), no account. Cut out locally.
+    - VLASS: the NRAO image webcache (archive-new.nrao.edu/vlass, vlass-dl.nrao.edu) has been
+      unavailable since 29 Jul 2026 after a disk failure (NRAO VLASS news item, updated
+      2026-10-22). Use the CADC copy of all Quick Look epochs
+      (https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/vlass, no account) or data.nrao.edu.
+    - RACS images: **Access: needs an account (CSIRO OPAL login for CASDA downloads; CASDA
+      searches are open); fallback: the RACS-low DR1 mosaics mirrored at CADC (collection
+      'RACS', no account) and the RACS catalogues on VizieR.** A volunteer's agent must not
+      create the OPAL account; a human must create it if CASDA cutouts are wanted.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    [[croft2026wideband]] used all VLASS epochs on 210,191 Gaia stars within 100 pc. It set
+    per-star limits near 1e9 W/Hz and limits of order 1e-4 on the fraction of stars hosting
+    a steady transmitter above that level. The round-1 problem
+    rad-stellar-continuum-low-frequency-limits extends the same per-star approach to
+    LoTSS and RACS. [[chen2021searching]] used LoTSS for galaxy-scale (Type III) limits.
+    [[garrett2026isolating]] and [[garrett2026identifying]] argue that planetary-scale
+    leakage is faint, compact, broadband continuum emission, best sought with deep
+    integrations. Earth's own leakage is broadband and strongest at low frequencies
+    ([[sullivan1978eavesdropping]], [[saide2023simulation]], [[sheikh2025earth]]).
+
+    None of these computed a population-mean limit. Stacking answers a different question:
+    "what is the average leakage per star?" rather than "is any one star bright?". It reaches
+    two to three orders of magnitude deeper in luminosity than a per-star search on the same
+    images. As far as we know, no stacking analysis of radio survey images at stellar
+    positions has been published for technosignatures (web and corpus search, 2026-12).
+    Natural stellar radio emission (coronal gyrosynchrotron, coherent emission from M
+    dwarfs) will dominate any detection. That is why the X-ray-predicted natural level is
+    part of the test and not an afterthought.
+
+    **Volume and compute.** Shard = one survey image tile (one LoTSS-DR3 HEALPix mosaic, one VLASS
+    Quick Look image, one RACS tile) with the stars that fall on it. Test shard: VLASS cutouts from
+    CADC of the 1,000 nearest stars of the Gaia sample, about 50 MB (estimate); then one LoTSS-DR3
+    HEALPix mosaic with its rms map (about 0.95 GB each, measured). Gaia DR4 stars with parallax >
+    10 mas and `unreliable_astrometry = 'false'`: 286,347 rows (TAP count 2026-12-07). Total
+    (estimate): VLASS cutouts, 286,347 stars x 3 epochs x about 50 kB = about 40 GB; LoTSS-DR3 has
+    no public cutout service, so of order 10^3 mosaics x (0.95 GB + rms map) = 1-2 TB; RACS-low
+    mosaics from CADC 0.3-0.5 TB; in all 1.5-3 TB and a few thousand shards. CPU (estimate):
+    cutting, stacking and 10^3 random-position stacks for the confusion floor take 100-300 CPU-h.
+    Bandwidth: 3 TB is about 67 hours at 100 Mbit/s; extract the cutouts and delete each mosaic.
+  acceptance_criteria:
+    - "Before any stack of real stellar positions is examined, a timestamped pre-registration fixes the null hypothesis (stacked L_nu consistent with the radio emission predicted from X-rays plus zero), the bins, the stacking estimator and the detection threshold (3-sigma after a trials correction over all bins and frequencies)."
+    - "The stack noise and bias are measured from at least 1,000 stacks of random positions matched in sky distribution, and the confusion floor per survey is reported in W/Hz at 50 and 100 pc."
+    - "Injection-recovery: point sources with L_nu drawn from a stated distribution (including the case where every star has the same L_nu, and the case where a fraction f of stars do) are added to real cutouts before stacking. The recovered mean is unbiased to within 10%, and the 50% and 90% detection levels are tabulated."
+    - "False positives are rejected by: (a) removing known radio stars, AGN and resolved background sources from the stack with the masking rule fixed in advance; (b) checking that any excess is centred on the proper-motion-corrected stellar position and not on the epoch-2000 position; (c) comparing with the X-ray-predicted natural emission for the same bin."
+    - "A 95% upper limit on the mean technological spectral luminosity per star (W/Hz) is given at 144, 888, 1367.5 and 3000 MHz for each stellar bin. The limits are also converted to the limit on the fraction f of stars with leakage above L_nu, under a stated luminosity function."
+  deliverables:
+    - "Stacking code that runs per sky tile, plus the star lists and masks"
+    - "Table of per-bin stacked L_nu, noise, X-ray-predicted level and 95% limits"
+    - "Figure: mean-L_nu limit versus frequency, compared with the per-star limits of croft2026wideband"
+  references: [croft2026wideband, garrett2026isolating, garrett2026identifying, chen2021searching, sullivan1978eavesdropping, saide2023simulation, sheikh2025earth, vallenari2023gaia]
+  data_resources:
+    - name: "LoTSS-DR3 release (catalogues, HEALPix mosaics)"
+      url: "https://lofar-surveys.org/dr3_release.html"
+    - name: "VLASS Quick Look images at CADC (the NRAO webcache is down since Jul 2026)"
+      url: "https://www.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/en/vlass"
+    - name: "RACS-mid catalogue (VizieR J/other/PASA/41.3); RACS images via CASDA"
+      url: "https://cdsarc.cds.unistra.fr/viz-bin/cat/J/other/PASA/41.3"
+    - name: "CSIRO ASKAP Science Data Archive (CASDA), RACS image cutouts (download needs an OPAL account)"
+      url: "https://research.csiro.au/casda/"
+    - name: "eROSITA-DE DR2 (eRASS:3) catalogues"
+      url: "https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/Catalogues_dr2/"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [broadband, leakage, stacking, continuum-surveys, stellar, gaia-dr4, open-data, round-2, tier-catalog, phase2-candidate, speed-medium]
+
+- id: r2-rad-splash-oh-waterhole-galactic-plane
+  title: "Search for radio beacons in the water hole across the inner Galactic plane"
+  area: radio
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    The four ground-state hydroxyl (OH) lines at 1612, 1665, 1667 and 1720 MHz mark the top
+    of the "water hole", the classic preferred band for interstellar signalling. The Southern
+    Parkes Large-Area Survey in Hydroxyl (SPLASH) mapped these lines over the inner Galactic
+    plane (332 < l < 10 deg, |b| < 2 deg, plus 358 < l < 4 deg, 2 < b < 6 deg). It reaches
+    a characteristic rms of about 15 mK at 0.9 km/s velocity resolution, and the cubes are
+    public.
+
+    Search every cube for spatially unresolved, spectrally unresolved (single-channel)
+    emission that natural OH masers do not explain. A transmitter placed at an OH frequency,
+    in any rest frame, will look like a maser in these data. The search is therefore a maser
+    census with technosignature vetting:
+    1. Find all compact, narrow line sources above a fixed threshold.
+    2. Classify each by natural maser class: evolved-star 1612 MHz double peaks,
+       star-forming-region main-line masers, 1720 MHz supernova-remnant masers.
+       Classification uses line ratios, velocity structure, interferometric positions from
+       published follow-up, and infrared counterparts.
+    3. List sources that fit no class, and set a limit for the rest of the volume.
+
+    Conversion to transmitter power: for a flux-density threshold S_lim in a channel of
+    width dnu, EIRP_min = 4 pi d^2 S_lim dnu. At 1665 MHz, 0.9 km/s corresponds to
+    dnu = 1.665e9 x 900 / 3e8 = 5.0 kHz. With an assumed S_lim = 0.1 Jy (the real value comes
+    from the cubes and the survey's K-to-Jy conversion), EIRP_min = 4 pi (2.47e20 m)^2 x
+    1e-27 x 5e3 = 7.7e17 W at the Galactic Centre distance of 8 kpc, and about 1.2e16 W at
+    1 kpc. Signals narrower than one channel are diluted by their bandwidth fraction. The
+    limit applies to the channel-integrated flux.
+  background: |
+    The water-hole argument goes back to the Cyclops studies ([[oliver1979rationale]]), and
+    the first OH maser detections were briefly discussed as possible signals
+    ([[barrett1967radio]]). [[cordes1993astrophysical]] proposed natural masers as amplifiers
+    of artificial signals. [[cohen1980passive]] searched globular clusters at the OH and
+    water lines, and [[lemarchand2004high]] ran a parasitic SETI programme alongside a
+    southern-hemisphere OH maser survey.
+
+    Modern wide-area radio SETI of the Galactic plane comes from Breakthrough Listen. Its
+    Parkes multibeam survey ([[perez2022breakthrough2]], [[solaiyappan2024breakthrough]])
+    used the 21-cm multibeam receiver, which we believe stops near 1.5 GHz, below the OH
+    lines; the agent must confirm this from those papers. The Galactic Centre search
+    ([[gajjar2021breakthrough]]) covered L band but only a handful of pointings. Targeted
+    L-band stellar surveys ([[enriquez2017breakthrough]], [[margot2023search]]) cover the
+    OH frequencies only at their target stars.
+
+    No search of a modern, unbiased OH line survey for artificial emission has been
+    published as far as we know. SPLASH is far less sensitive per channel than a dedicated
+    SETI backend. Its value is complete, uniform coverage of the OH lines across about
+    150 deg^2 of the inner plane, which contains millions of stars out to the Galactic
+    Centre. The analysis is cheap enough to run first.
+
+    **Volume and compute.** Shard = one SPLASH cube (one OH line, one survey region). Test shard:
+    the 1665 MHz cube of one SPLASH region from the Data Central release, of order 0.1-0.5 GB
+    (estimate). Total (estimate): 4 lines x the survey's regions, a few tens of cubes and a few GB.
+    CPU (estimate): compact-source finding, line-ratio classification and the infrared cross-match
+    take under 20 CPU-h. Runs on one laptop.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis (every compact narrow OH source belongs to a known natural maser class or is noise), the source-finding statistic, the threshold (expected false detections from noise < 0.1 over all cubes, estimated from sign-inverted cubes), and the classification rules, before the cubes are searched."
+    - "Injection-recovery: at least 10^4 synthetic single-channel point sources at random positions, channels and the four line frequencies are injected into the real cubes. Completeness is tabulated against flux density and local continuum/brightness level, and the 50% and 90% thresholds are given in Jy and in EIRP at 1, 4 and 8 kpc."
+    - "Every detected compact narrow source is listed with its line frequencies, velocities, line ratios and classification. The catalogue is checked against the published SPLASH maser catalogues and interferometric follow-up positions, and the recovery fraction of known masers is reported."
+    - "False positives are rejected using: RFI (features at a fixed topocentric frequency or in many pixels at once), baseline and continuum-subtraction artifacts near bright continuum sources, and the natural maser classes. Each class has a written criterion."
+    - "A 95% upper limit is given on the number of continuous, isotropic transmitters at the OH frequencies within the surveyed volume, as a function of EIRP (W). It is converted to a limit per star using a stated Galactic stellar-density model."
+  deliverables:
+    - "Source-finding and injection code that runs per survey cube"
+    - "Catalogue of compact narrow OH sources with classifications and the unexplained list (possibly empty)"
+    - "Figure: EIRP limit versus distance for each OH line, compared with targeted L-band surveys"
+  references: [oliver1979rationale, barrett1967radio, cordes1993astrophysical, cohen1980passive, lemarchand2004high, perez2022breakthrough2, solaiyappan2024breakthrough, gajjar2021breakthrough, enriquez2017breakthrough, margot2023search]
+  data_resources:
+    - name: "SPLASH data release (Data Central)"
+      url: "https://docs.datacentral.org.au/splash/"
+    - name: "SPLASH data description and release paper (Dawson et al. 2022, arXiv:2203.05131)"
+      url: "https://arxiv.org/abs/2203.05131"
+    - name: "AllWISE and 2MASS for maser counterparts (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+  tags: [narrowband, water-hole, hydroxyl, galactic-plane, masers, open-data, round-2, tier-catalog, speed-fast]
+
+# ---------------------------------------------------------------------------
+# optical-ir
+# ---------------------------------------------------------------------------
+
+- id: r2-oir-lamost-mrs-timedomain-laser-lines
+  title: "Search for laser flashes that come and go in 12 million LAMOST star spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The LAMOST Medium-Resolution Survey (MRS, resolving power about 7500, blue arm about
+    495-535 nm, red arm about 630-680 nm) includes a time-domain programme. In it, the same
+    fields are observed at many epochs, giving several million spectra of variable and
+    non-variable stars. LAMOST DR12 v2.0 (world-public since 11 Sep 2026) lists 15,471,446
+    MRS spectra, of which 12,110,228 are time-domain (DR12 v2.0 home page, checked
+    2026-12-07). The low-resolution survey (LRS, 370-900 nm, R about 1800) adds 12,602,862
+    single-epoch spectra in DR12.
+
+    Search both for unresolved emission lines that the star does not explain. Use the
+    multi-epoch MRS data for the test no single-epoch laser search can make: a line that
+    appears in one epoch and not in others of the same star. Report:
+    1. per-star, per-epoch line-flux thresholds;
+    2. the duty-cycle-dependent limit on lasers (continuous, and on for a fraction of epochs);
+    3. the vetted candidate list.
+
+    Line flux converts to transmitter power for a benchmark of a diffraction-limited aperture
+    D at wavelength lambda, with gain G = (pi D / lambda)^2:
+    P = 4 pi d^2 F / G. For D = 10 m at 656 nm, G = 2.3e15. An illustrative threshold
+    F = 1e-18 W m^-2 at d = 1 kpc gives P = 4 pi (3.09e19 m)^2 x 1e-18 / 2.3e15 = 5e6 W.
+
+    Use DR12 v2.0, the newest release open worldwide (DR13 and DR14 are internal only as of
+    2026-12-07), and state the version. LAMOST releases go to domestic and partner users first
+    and to the world later. The DR12 MRS catalogue file
+    (`dr12_v2.0_MRS_catalogue.csv.gz`, 4.6 GB) lists every MRS spectrum; the TAP service has
+    `public.med_catalogue` and `public.med_stellar`. Spectra are of order a TB in total.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    Spectroscopic laser searches have grown from hundreds of stars
+    ([[reines2002optical]], [[tellis2015search]]) to thousands: [[tellis2017search]] with
+    5,600 Keck spectra, [[zuckerman2023breakthrough]] and [[ko2023searching]] with APF,
+    [[fields2025star]] with 2,821 HARPS stars, and [[yu2026searching]] within 100 pc.
+    APOGEE was searched by ALIAS ([[isaacson2023breakthrough]], [[hand2024identifying]]),
+    and open round-1 problems cover Gaia RVS (oir-gaia-rvs-laser-lines) and DESI
+    (oir-desi-dr1-laser-coincidence-search). Objective-prism and low-resolution searches of
+    the Galactic plane, Galactic Centre and M31 exist ([[marcy2022monochromatic]],
+    [[marcy2023search]], [[marcy2024search]], [[paul2023search]]).
+    [[borra2012searching]] argued early that survey spectra can be mined for artificial
+    signals.
+
+    No LAMOST laser search has been published as far as we know (web and corpus search,
+    2026-12). Almost all published searches use one spectrum per star, so they cannot tell a
+    part-time laser from a permanent one, and they lose the first when it is off. The MRS
+    time-domain survey gives tens of epochs per star for millions of stars at a resolution
+    where an unresolved line is easy to tell from broad stellar emission. That makes it the
+    first large sample for a duty-cycle-resolved laser search. The red arm contains
+    H-alpha, so chromospheric and accretion variability are the main natural impostors
+    there.
+
+    **Volume and compute.** Shard = one MRS time-domain plan (one field with all its epochs). Test
+    shard: one LAMOST-Kepler time-domain plan in the Kepler field (pick the plan with the most
+    epochs from `public.med_catalogue`), a few thousand stars x 10-50 epochs, about 1-5 GB
+    (estimate). Measured: `dr12_v2.0_MRS_catalogue.csv.gz` is 4.58 GB; DR12 v2.0 lists 15,471,446
+    MRS spectra (12,110,228 time-domain) and 12,602,862 LRS spectra. Total (estimate from 60-100 kB
+    per spectrum): MRS 0.9-1.5 TB, LRS 0.8-1.3 TB, about 2.5 TB; a few thousand plans. CPU
+    (estimate): 10-50 ms per spectrum for continuum fit and line search gives about 230 CPU-h for 28
+    million spectra; with injections 500-1,000 CPU-h. Bandwidth: 2.5 TB is about 55 hours at 100
+    Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis (no unresolved emission line beyond stellar, telluric, sky and instrumental features), the line-detection statistic and the threshold (expected noise false alarms < 1 over the full search, set from sign-flipped residuals), and the vetting cascade, before the search is run on real data."
+    - "Injection-recovery on at least 10^5 real MRS epoch spectra and 10^5 LRS spectra (spanning Teff, S/N and both MRS arms) uses lines with the instrumental line-spread function at random wavelengths and in random epochs. It tabulates 50% and 90% recovery in line flux versus S/N and wavelength."
+    - "The vetting cascade reports counts for at least: sky-line residuals; cosmic rays (single exposure in a multi-exposure epoch); features recurring at the same observed wavelength in many fibers of the same plate; stellar emission (H-alpha, Ca II, He I, forbidden lines); and known emission-line, young or cataclysmic objects from SIMBAD/VSX."
+    - "For multi-epoch stars, a transient-line test is defined and its false-alarm rate is measured on stars without injected lines. A line present in one epoch must be checked in every other epoch of the same star, with the per-epoch upper limit given."
+    - "Thresholds are converted to transmitter power with Gaia DR4 distances and the benchmark formula written out. 95% upper limits are given on the fraction of stars hosting a laser above P, for duty cycles 1, 0.3 and 0.1."
+  deliverables:
+    - "Pipeline partitioned by LAMOST plate, with injection code"
+    - "Per-star and per-epoch threshold tables and the candidate table (possibly empty)"
+    - "Methods note with the transient-line false-alarm analysis"
+  references: [reines2002optical, tellis2015search, tellis2017search, zuckerman2023breakthrough, ko2023searching, fields2025star, yu2026searching, isaacson2023breakthrough, hand2024identifying, marcy2022monochromatic, marcy2023search, marcy2024search, paul2023search, borra2012searching]
+  data_resources:
+    - name: "LAMOST DR12 v2.0 (spectra and catalogues; world-public since 11 Sep 2026)"
+      url: "https://www.lamost.org/dr12/v2.0/"
+    - name: "LAMOST DR12 v2.0 catalogue downloads (MRS files under /medcas/catdl)"
+      url: "https://www.lamost.org/dr12/v2.0/catalogue"
+    - name: "LAMOST MRS data production description"
+      url: "https://www.lamost.org/dr12/v2.0/doc/mr-data-production-description"
+    - name: "Gaia Archive (distances, cross-match)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [laser-line, lamost, multi-epoch, duty-cycle, archival-spectra, gaia-dr4, open-data, round-2, tier-timedomain, phase2-candidate, speed-medium]
+
+- id: r2-oir-muse-globular-cluster-lasers
+  title: "Search for laser signals in ancient globular clusters with MUSE"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The ESO archive holds pipeline-processed MUSE integral-field cubes for most Galactic
+    globular clusters that MUSE has observed (wide-field mode: 1 x 1 arcmin field,
+    0.2 arcsec pixels, 465-930 nm, resolving power about 1800-3600). Each cube records a
+    spectrum for every resolved star in a dense, old stellar population at a known distance,
+    plus the sky between the stars. Search these cubes for point-like sources of
+    monochromatic light. These are features that are unresolved both spatially and
+    spectrally, sit on the position of a resolved star, and are not a stellar or nebular
+    line.
+
+    Search both on the extracted stellar spectra and directly in the cube, since a beam from
+    a planet would coincide with its star within the PSF. Report:
+    1. line-flux thresholds per star and per pointing;
+    2. the candidate list after vetting;
+    3. power limits per cluster.
+
+    Conversion: for line flux F at distance d, isotropic power is 4 pi d^2 F. A beamed laser
+    with a diffraction-limited aperture D has gain G = (pi D / lambda)^2. As an illustration
+    with F = 1e-20 W m^-2 at d = 5 kpc (1.54e20 m), 4 pi d^2 F = 3.0e21 W isotropic. For
+    D = 10 m at 600 nm (G = 2.7e15) that is about 1.1e6 W. The actual F thresholds must be
+    measured from each cube's variance extension.
+  background: |
+    Globular clusters have long been proposed as SETI targets ([[distefano2016globular]],
+    [[smith2021which]], [[huang2026phase]]). They have been searched in radio:
+    [[cohen1980passive]] at OH and water lines and, recently, [[huang2026fast]] with FAST at
+    L band. Optical monochromatic searches have covered the Galactic Centre and plane with
+    objective prisms ([[marcy2022monochromatic]], [[marcy2023search]], [[marcy2024search]])
+    and M31 ([[paul2023search]]). Directed-energy imaging searches covered M31
+    ([[stewart2017trillion]], [[stewart2018optical]]).
+
+    No optical laser search of a globular cluster, and no search of integral-field data for
+    monochromatic point sources, has been published as far as we know (web and corpus
+    search, 2026-12). An IFU cube has two advantages over earlier data. Unlike a slit or
+    fiber, it covers every star in the field at once. And it gives a local sky estimate and
+    an empirical PSF in the same exposure, so a true point source can be told from sky
+    residuals and extended nebular emission. The main natural impostors are:
+    - emission-line stars in clusters (cataclysmic variables, accreting binaries, the
+      planetary nebulae known in a few clusters);
+    - background emission-line galaxies, which appear as unresolved single lines (for
+      example high-redshift Lyman-alpha emitters);
+    - cosmic rays and sky-subtraction residuals.
+    Requiring coincidence with a resolved cluster member turns the background-galaxy rate
+    into a computable chance-coincidence rate.
+
+    **Volume and compute.** Shard = one MUSE cube. Test shard: one of the three NGC 6121 (M4) cubes,
+    about 3.7 GB. Measured with the ESO TAP service (ivoa.ObsCore, instrument MUSE, product type
+    cube, 2026-12-07): 26,265 MUSE cubes, about 100 TB; within about 0.1 deg of 24 well-studied
+    Galactic globular clusters, 780 cubes and 3.56 TB (NGC 5139: 186 cubes, NGC 104: 126; smallest
+    cube 2.8 GB). CPU (estimate): PSF-fitting extraction of a few thousand stars plus the cube-level
+    search is 2-4 CPU-h per cube, so 1,500-3,000 CPU-h for 780 cubes. RAM: a cube with its variance
+    extension is 3-6 GB; plan on 16 GB, or memory-map and work in wavelength slabs with 8 GB.
+    Bandwidth: 3.6 TB is about 80 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis, the detection statistic (matched filter in the joint spatial-PSF and line-spread-function space), the threshold (expected noise false alarms < 1 over all cubes), and the vetting rules, before the cubes are searched."
+    - "Injection-recovery: at least 10^4 synthetic monochromatic point sources are placed on resolved stars at random wavelengths in at least 10 real cubes spanning crowding and exposure time. Completeness is tabulated against line flux, wavelength (including near bright sky lines) and local stellar density."
+    - "The vetting cascade reports counts for at least: sky-line residuals (wavelength match to the sky spectrum); cosmic rays (present in one exposure of a dither set); known emission-line cluster members (cataclysmic variables, X-ray sources, planetary nebulae); stellar emission lines in the star's rest frame; and background emission-line galaxies. The chance-coincidence rate of background line emitters with cluster stars is computed from off-star detections."
+    - "Every surviving candidate is shown with its cube slice, spectrum, per-exposure check and membership probability (proper motion and radial velocity)."
+    - "Per-cluster 95% upper limits are reported on the fraction of member stars hosting a continuous laser above a stated power for the 10 m benchmark (formula written out). Over all clusters, a combined limit is given against the number of stars searched."
+  deliverables:
+    - "Pipeline that runs per cube, with injection code"
+    - "Table of clusters, cubes, stars searched, thresholds and candidates"
+    - "Short methods note with completeness figures"
+  references: [distefano2016globular, smith2021which, huang2026phase, cohen1980passive, huang2026fast, marcy2022monochromatic, marcy2023search, marcy2024search, paul2023search, stewart2017trillion, stewart2018optical, tellis2017search, clark2018optical]
+  data_resources:
+    - name: "ESO Archive Science Portal (pipeline-processed MUSE cubes)"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "ESO announcement: release of pipeline-processed MUSE 3D cubes"
+      url: "https://archive.eso.org/cms/eso-archive-news/release-of-pipeline-processed-muse-3d-data-cubes.html"
+    - name: "Gaia Archive (cluster membership, proper motions)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [laser-line, globular-clusters, integral-field, muse, monochromatic, open-data, round-2, tier-timedomain, phase2-candidate, speed-medium]
+
+- id: r2-oir-gaia-dr4-ccd-subminute-flashes
+  title: "Catch seconds-long optical flashes in Gaia DR4's per-CCD photometry"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: research
+  statement: |
+    Gaia DR4 (released 2 December 2026) publishes `epoch_photometry_ccd`: G-band
+    measurements from each CCD crossing (23 TB), covering 66 months of the nominal mission.
+    In each field-of-view transit a source crosses the CCD array in about 45 s, with one
+    measurement every ~4.5 s (Wevers et al. 2018, arXiv:1710.08924). Any optical flash lasting
+    a few seconds to a minute that happens during a transit is therefore resolved in time.
+
+    Access is the bottleneck. The CCD-level light curves are not in the public bulk area
+    (only the bright "Golden sample" subsets are); the rest is served through the Gaia
+    DataLink service, about 50 sources per anonymous request, or by arrangement with the Gaia
+    Helpdesk (see /data, entry gaia-dr4). Start with the Golden sample and a pre-registered
+    random DataLink sample stratified in magnitude and sky position, state the sample in the
+    pre-registration, and scale the limit to the exposure actually searched. A full-sky
+    version is a phase-2 distributed search with DataLink batches as shards.
+
+    Search for flashes within a transit: brightenings in several consecutive CCDs with a
+    rise and decay that a stellar flare, a cosmic ray or a moving object does not explain.
+    Search also for the pair signature predicted for light-sail beaming leakage by
+    [[guillochon2026optical]] (two flashes about 87 s apart). Gaia's transit is shorter than
+    87 s, so pairs can be caught only in part. The agent must state how the 106.5-minute gap
+    between the two fields of view limits this test.
+
+    Exposure and limit (derivation): with N_s sources, mean transits per source n_t, and
+    usable window tau per transit, the total exposure is T = N_s n_t tau. For example,
+    N_s = 1e9, n_t = 70 and tau = 40 s give T = 2.8e12 s, which is about 9e4 star-years.
+    With zero events and completeness epsilon, the 95% limit on the flash rate is
+    3 / (epsilon T) per star per year. That is about 3e-5 for epsilon = 1, as a function of
+    flash peak magnitude and duration. The real N_s, n_t and tau come from the DR4 tables.
+  background: |
+    Optical flash and pulse SETI has used dedicated photon-counting instruments on single
+    targets ([[howard2004search]]), small all-sky systems ([[howard2007initial]],
+    [[wright2019panoramic]], [[maire2020panoramic]]) and Cherenkov telescopes
+    ([[abeysekara2016search]], [[williams2020searching]]). These reach nanosecond-millisecond
+    timescales on few targets or with tiny duty cycles. Time-domain SETI with Gaia so far
+    used DR3 per-transit photometry and the SETI Ellipsoid ([[davenport2022searching]],
+    [[nilipour2023signal]]). The round-1 problem thy-seti-ellipsoid-gaia-dr4-schedule asks
+    about Ellipsoid crossings, not seconds-long flashes. [[guillochon2015seti]] and
+    [[guillochon2026optical]] predict beaming-leakage flashes from light sails lasting tens
+    of seconds, but propose Roman, Rubin and Euclid, not archival data.
+
+    The seconds-to-minute window across the whole sky is essentially unsearched in
+    technosignature work. Wevers et al. 2018 showed with pre-release Gaia per-CCD data that
+    transients of 15 s to hours are detectable, and found a few candidate flares. The full
+    per-CCD light curves are public for the first time in DR4. As far as we know no
+    technosignature search of them exists (released five days ago).
+
+    Natural impostors to model:
+    - cosmic rays and CCD artifacts (confined to one CCD);
+    - Solar System objects crossing the window (predictable from ephemerides);
+    - stellar flares (characteristic fast rise and exponential decay; mostly M dwarfs);
+    - neighbouring bright stars and scan-angle-dependent blending;
+    - onboard processing artifacts tied to the window class.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis (no multi-CCD flash beyond cosmic rays, flares, moving objects and instrumental effects), the detection statistic, the threshold (expected noise false alarms < 1 over the whole catalogue, from light curves with time order scrambled within transits), and the vetting rules, before the full search runs."
+    - "Injection-recovery: at least 10^6 synthetic flashes (box, Gaussian and fast-rise-exponential-decay shapes; durations 4.5-60 s; amplitudes 0.05-3 mag) are injected into real per-CCD light curves across magnitude, sky position and window class. Completeness is tabulated against peak magnitude, duration and G."
+    - "The vetting cascade reports counts for at least: single-CCD events (cosmic rays); events coincident with Solar System objects from the DR4 `sso_observation` table or JPL ephemerides; flare-shaped events on known or photometrically identified M dwarfs; events shared by neighbouring sources in the same transit; and events correlated with known instrumental epochs."
+    - "The known-flare population recovered by the pipeline (with its rate per M dwarf per hour) is compared with published flare rates as an end-to-end check."
+    - "A 95% upper limit on the rate of non-flare flashes per star per year is given as a function of peak flux (W m^-2 in the G band) and duration. Flux is converted to the isotropic and beamed (10 m aperture) power at the source's Gaia distance, with formulas written out."
+  deliverables:
+    - "Search code partitioned by HEALPix level-5 pixel (source_id range), with injection code"
+    - "Catalogue of all classified flash events and the unexplained list (possibly empty)"
+    - "Limit figure: flash rate per star-year versus peak power and duration"
+  references: [guillochon2026optical, guillochon2015seti, howard2004search, howard2007initial, wright2019panoramic, maire2020panoramic, abeysekara2016search, williams2020searching, davenport2022searching, nilipour2023signal, prusti2016gaia]
+  data_resources:
+    - name: "Gaia DR4 content (epoch_photometry_ccd, sso_observation, commanded_scan_law)"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "JPL Small-Body Database (ephemerides for moving-object rejection)"
+      url: "https://ssd.jpl.nasa.gov/tools/sbdb_query.html"
+  tags: [optical-flashes, gaia-dr4, time-domain, light-sails, all-sky, open-data, round-2, tier-raw, phase2-candidate]
+
+# ---------------------------------------------------------------------------
+# artifacts
+# ---------------------------------------------------------------------------
+
+- id: r2-art-gaia-dr4-grey-dips
+  title: "Search for megastructure shadows: colourless dips in Gaia DR4 light curves"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Gaia DR4 `epoch_photometry` (7.2 TB) gives G, BP and RP light curves per field-of-view
+    transit for every source over 66 months. Search them for aperiodic dimming events that
+    are grey. A large opaque occulter dims all wavelengths by the same fraction. Dust and
+    starspots do not: dust reddens (deeper in BP than in RP) and spots change colour.
+
+    Define a dip as at least two consecutive low transits. This includes the pair of
+    measurements 106.5 minutes apart from Gaia's two fields of view, which rejects single
+    outliers. Require that the BP and RP fractional depths agree within errors. Exclude
+    periodic eclipsers by folding. A star with a DR4 variability classification is not
+    excluded: a grey, aperiodic dip seen in two or more transits stays a candidate, and the
+    vetters must show that the catalogued variability explains that dip.
+
+    Physical scale (derivation): an opaque occulter that blocks a fraction delta of a star
+    of radius R_* has a projected area of at least delta pi R_*^2. For delta = 0.1 on a
+    Sun-like star (R_* = 7e8 m) this is 1.5e17 m^2, a square about 3.9e5 km on a side.
+    Report the limit in occulter area as well as dip depth.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    [[arnold2005transit]] and [[wright2016ghat4]] set out the transit signatures of
+    artificial structures, including achromaticity. Searches of transit data have been
+    limited to the Kepler field ([[zuckerman2024breakthrough]]) and to finding Boyajian's-star
+    analogues ([[schmidt2022search]]). For KIC 8462852 itself, the colour dependence of the
+    dips ([[meng2017extinction]], [[deeg2018non]]) pointed to dust rather than large bodies
+    ([[boyajian2016planet]], [[wright2016families]], [[montet2016kic]]). Gaia DR3 time-domain
+    SETI used the SETI Ellipsoid ([[davenport2022searching]], [[nilipour2023signal]]), and
+    [[zackrisson2018seti]] used Gaia only for static optical deficits.
+
+    The round-1 problem art-secular-dimming-energy-balance looks for decade-scale fading
+    with a mid-infrared rise. This problem covers the complementary regime of discrete dips
+    lasting hours to weeks. Gaia DR4 is the first all-sky dataset with simultaneous
+    three-band epoch photometry for about two billion stars over 5.5 years. Kepler and TESS
+    have one band; ZTF has two bands that are not simultaneous. So DR4 gives the first
+    chromaticity test of dips at this scale, and nobody has searched it for this signature
+    yet.
+
+    The main natural impostors:
+    - eclipsing binaries with similar components (nearly grey eclipses);
+    - young-star dippers and disc occultations (large grains can be nearly grey);
+    - R CrB and Be-star events;
+    - Gaia-specific photometric systematics: scan-angle-dependent blending in crowded
+      fields, and BP/RP flux-excess problems near bright neighbours.
+
+    **Volume and compute.** Shard = one bulk Parquet file of `Photometry/EpochPhotometry/`. Test
+    shard: `data/region=000/sector_001/EpochPhotometry_000_001_001.parquet` (226 MB). Measured from
+    the bucket listing (2026-12-07): 26,777 data files in 1,288 regions, 5.66 TB in all (mean 211 MB
+    per file; the 7.2 TB in `_catalogue_sizes.txt` is the nominal product size). CPU (estimate):
+    decoding plus dip finding at about 1 ms per light curve, folding only for stars with dips, and
+    injections give 200-1,000 CPU-h. Bandwidth: 5.7 TB is about 125 hours (5 days) at 100 Mbit/s;
+    keep only the dip table from each file.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis, the dip statistic, the greyness test (with its tolerance in delta_BP/delta_RP), the threshold (expected false dips from noise < 1 per 10^8 sources, set from light curves with transit order scrambled) and the vetting rules, before the full catalogue is searched."
+    - "Injection-recovery: at least 10^6 synthetic dips (depth 1-50%, duration 1 h-30 d, grey and dust-reddened at R_V = 3.1 and with large-grain extinction) are injected into real light curves sampled at the real transit times. Completeness and greyness classification accuracy are tabulated against depth, duration, magnitude and sky position."
+    - "The vetting cascade reports counts for at least: periodic eclipsers (fold test and DR4 variability tables); known young stars and dippers; R CrB, Be and other catalogued variable classes; scan-angle systematics (dip correlated with scan direction or with a neighbour within 2 arcsec); and dips in non-grey colour."
+    - "Every surviving grey aperiodic dip is listed with its light curve in three bands, the colour-ratio test result, neighbour and blending checks, and any available ZTF/TESS cross-check."
+    - "A 95% upper limit is given on the rate of grey aperiodic dips per star per year, as a function of depth and duration, for FGK dwarfs within 1 kpc and for all stars. Depth is converted to minimum occulter area (m^2) using Gaia DR4 stellar radii (gaiadr4.ap_xp radius_flame or radius_gspphot)."
+  deliverables:
+    - "Search code partitioned by source_id range, with injection code"
+    - "Catalogue of grey dips with classifications"
+    - "Limit figure in the depth-duration plane and in occulter area"
+  references: [arnold2005transit, wright2016ghat4, zuckerman2024breakthrough, schmidt2022search, meng2017extinction, deeg2018non, boyajian2016planet, wright2016families, montet2016kic, davenport2022searching, nilipour2023signal, zackrisson2018seti]
+  data_resources:
+    - name: "Gaia DR4 content (epoch_photometry, variability tables)"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [megastructures, transits, achromatic-dimming, gaia-dr4, time-domain, open-data, round-2, tier-timedomain, phase2-candidate, speed-medium]
+
+- id: r2-art-desi-galaxy-energy-balance
+  title: "Search for galaxy-wide Dyson swarms in DESI galaxies"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A galaxy-wide Dyson swarm intercepts a fraction alpha of starlight with large opaque
+    elements and re-emits it at T of about 100-600 K. Grey interception does not redden the
+    stars and does not raise the Balmer decrement of ionised gas. Natural dust, in contrast,
+    absorbs selectively, reddens, and re-emits in proportion to the attenuation it causes.
+
+    Run the archival screens proposed by [[curtis2026g]] on DESI DR1 galaxies:
+    1. **Infrared energy balance:** predict each galaxy's W3/W4 emission from its
+       dust-corrected H-alpha star-formation rate, Balmer-decrement attenuation and AGN
+       indicators. Flag galaxies whose mid-infrared luminosity is too high for the dust
+       their optical spectrum implies.
+    2. **Dimming at fixed dynamics:** for quiescent galaxies, a swarm lowers the optical
+       luminosity at fixed stellar velocity dispersion. Measure the offset from the
+       Faber-Jackson / fundamental-plane relation.
+    Galaxies flagged in both channels are candidates. All others set a population limit.
+
+    Data: the DESI DR1 FastSpecFit value-added catalogue (emission-line fluxes, continuum fits,
+    velocity dispersions) with Legacy Surveys forced unWISE W1-W4 photometry. Optional
+    additions: eROSITA DR1 for AGN rejection, and LoTSS-DR2 radio for the radio/infrared
+    correlation. All of this is catalogue-level, tens of GB.
+
+    Expected signal (derivation): L_waste = alpha L_*. For T = 300 K the blackbody peaks
+    near 2898/300 = 9.7 micron, close to W3 (12 micron). The agent computes the W3/W4
+    flux ratio and the k-correction at each redshift for T = 150, 300 and 600 K.
+  background: |
+    The G-HAT programme ([[wright2014ghat1]], [[griffith2015ghat3]]) set limits from WISE
+    colours of about 10^5 galaxies. [[garrett2015application]] used the radio/mid-infrared
+    correlation. [[annis1999placing]] and [[zackrisson2015extragalactic]] used
+    Faber-Jackson and Tully-Fisher outliers, and [[lacki2019sunscreen]] modelled the
+    photometric signature of partly cloaked galaxies. [[huang2026wise]] turned W3/W4 into
+    per-galaxy waste-heat caps for about 22,400 2MASS Redshift Survey galaxies.
+    [[curtis2026g]] fitted 129 galaxies with a population-synthesis model that includes
+    Dyson-swarm reprocessing. It reached alpha < 0.3% in quiescent hosts, and proposed the
+    Balmer-decrement and stellar/dynamical-mass screens as the cheap next step.
+
+    None of these used spectroscopic attenuation and dynamics for millions of galaxies.
+    Colour-only searches cannot tell waste heat from star formation. Single-galaxy SED fits
+    do not scale. DESI DR1 provides, for more than ten million galaxies, exactly the two
+    numbers the screen needs (Balmer decrement and velocity dispersion) next to WISE
+    photometry. As far as we know this screen has not been run on any large spectroscopic
+    sample (web and corpus search, 2026-12). The round-1 problem
+    art-galaxy-outskirts-resolved-waste-heat covers resolved MaNGA outskirts. This problem
+    covers integrated light at about 100 times the sample size.
+
+    **Volume and compute.** Shard = one FastSpecFit catalogue file (one survey program, one nside=1
+    HEALPix pixel). Test shard: `fastspec-iron-main-bright-nside1-hp00.fits` (448 MB). Measured
+    (directory listing and HEAD requests, v3.0 catalogs, 2026-12-07): 40 files, 79.3 GB in all; the
+    largest, `fastspec-iron-main-dark-nside1-hp06.fits`, is 12.5 GB. CPU (estimate): the
+    energy-balance and Faber-Jackson regressions over about 10^7 galaxies take under 50 CPU-h. RAM:
+    read only the needed columns (fitsio or astropy with memmap); loading a whole dark-time file
+    needs more than 12 GB. Bandwidth: 79 GB is about 2 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the null hypothesis (mid-infrared luminosity consistent with the empirical relation to dust-corrected SFR, attenuation and AGN indicators, calibrated on a held-out 20% of galaxies), the outlier statistic, the threshold (e.g. 5 sigma of the calibrated scatter, trials-corrected) and the vetting rules, before the main sample is examined."
+    - "Injection-recovery: Dyson-swarm components (alpha 0.01-0.5; T = 150, 300, 600 K; grey interception, so optical luminosity is lowered without reddening) are injected into the measured photometry and line fluxes of at least 10^5 real galaxies. Recovery fractions are tabulated against alpha, T, redshift and galaxy class."
+    - "The vetting cascade reports counts for at least: AGN (BPT, WISE colours, eROSITA X-ray); blends and WISE confusion (neighbour within the W4 beam); poor line fits or low Balmer S/N; edge-on discs with optically thick dust; and radio/infrared-correlation outliers explained by radio AGN."
+    - "Candidates passing both channels are listed with spectra, WISE images and fits. The number of candidates is compared with the false-positive expectation from the calibration sample."
+    - "95% upper limits are reported on the fraction of quiescent and of star-forming galaxies with alpha above 0.05, 0.1 and 0.25 at each T. They are compared with [[huang2026wise]] and [[curtis2026g]]."
+  deliverables:
+    - "Notebook or pipeline partitioned by HEALPix, with the injection code"
+    - "Table of per-galaxy alpha upper limits and the candidate list"
+    - "Figure: population limit versus alpha and T"
+  references: [curtis2026g, huang2026wise, wright2014ghat1, griffith2015ghat3, garrett2015application, annis1999placing, zackrisson2015extragalactic, lacki2019sunscreen, wright2021dynamics]
+  data_resources:
+    - name: "DESI DR1 FastSpecFit value-added catalogue"
+      url: "https://data.desi.lbl.gov/doc/releases/dr1/vac/fastspecfit/"
+    - name: "DESI Data Release 1"
+      url: "https://data.desi.lbl.gov/doc/releases/dr1/"
+    - name: "Legacy Surveys DR9/DR10 (forced unWISE W1-W4 photometry)"
+      url: "https://www.legacysurvey.org/dr10/"
+    - name: "eROSITA-DE DR1 (eRASS1) catalogues"
+      url: "https://erosita.mpe.mpg.de/dr1/"
+  tags: [kardashev-type-iii, waste-heat, galaxies, desi, wise, energy-balance, open-data, round-2, tier-catalog, phase2-candidate, speed-fast]
+
+- id: r2-art-red-giant-waste-heat
+  title: "Search for Dyson spheres around red giants in Gaia and WISE"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A civilization around a Sun-like star that outlives its star's main-sequence phase will
+    see its star become a red giant. Red giants are luminous, so a swarm around one is
+    detectable from much farther away. They are also old (more than about 1 Gyr), and below
+    the asymptotic giant branch they produce little natural dust.
+
+    Search Gaia DR4 red-giant-branch and red-clump stars below the tip of the red giant
+    branch for mid-infrared excess consistent with a 100-600 K swarm. Use CatWISE2020/unWISE
+    W1-W2, AllWISE W3-W4 and 2MASS, and Gaia distances and astrophysical parameters. Fit a
+    star-plus-blackbody model with covering fraction gamma, as in the main-sequence
+    searches, and set per-star and population limits.
+
+    Scale (derivation): a swarm at temperature T around a star of luminosity L sits at
+    r = sqrt(L / (16 pi sigma T^4)). For L = 100 L_sun (3.8e28 W) and T = 300 K,
+    r = sqrt(3.8e28 / (16 pi x 5.67e-8 x 8.1e9)) = 1.3e12 m, about 9 AU. Red-clump stars are
+    standard candles, so their distances, and hence luminosity limits, are accurate to a few
+    per cent.
+  background: |
+    Project Hephaistos ([[suazo2022project]], [[suazo2024project]]) and
+    [[contardo2024datadriven]] searched millions of main-sequence stars with Gaia, 2MASS and
+    WISE, and limited their analysis to the main sequence. Their candidates were followed up
+    and contested ([[ren2024background]], [[blain2024did]], [[korn2026project]],
+    [[zackrisson2026project]]). Earlier IRAS-based searches looked at nearby late-type stars
+    ([[jugaku2004search]]) or at the whole IRAS catalogue ([[timofeev2000search]],
+    [[carrigan2009iras]]). They were limited to IRAS sensitivity, and the whole-sky
+    searches were dominated by natural dusty evolved stars. [[amiri2026dyson]] places
+    swarm hosts on the H-R diagram. [[wright2020dyson]] reviews the waste-heat method.
+
+    No Gaia-era waste-heat search of red giants has been published as far as we know (web
+    and corpus search, 2026-12). This leaves out the most luminous long-lived hosts and the
+    phase where an old civilization would most need to re-engineer its energy supply.
+
+    Natural infrared excess among giants below the tip is rare but not zero:
+    - lithium-rich giants with excess;
+    - post-mass-transfer binaries with circumbinary discs;
+    - early-AGB stars misplaced by distance errors;
+    - blends and background dusty galaxies, the problem that sank many main-sequence
+      candidates.
+
+    **Volume and compute.** Shard = one HEALPix level-5 pixel (12,288 pixels, a few thousand giants
+    each on average). Test shard: the giants within 1 deg of the Kepler field centre (RA 290.7, Dec
+    +44.5), a few thousand rows with their CatWISE2020, AllWISE and 2MASS matches. Rough sample
+    size: 15,557,167 Gaia DR4 sources with parallax_over_error > 5, `unreliable_astrometry =
+    'false'`, BP-RP > 0.9 and -2.5 < M_G < 2.5 (no extinction correction; TAP count 2026-12-07).
+    Total (estimate): Gaia columns 2-3 GB plus infrared cross-match rows 5-10 GB. CPU (estimate): a
+    star-plus-blackbody fit at about 20 ms per star is about 90 CPU-h; with blend checks and
+    injections 100-300 CPU-h.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the sample cuts (log g, Teff, absolute magnitude below the tip of the red giant branch, quality flags), the null hypothesis (photosphere only), the excess statistic, the threshold (5 sigma in at least two WISE bands with consistent blackbody fit) and the vetting rules, before excesses are computed."
+    - "The expected number of chance coincidences with background WISE sources is computed per band as a function of Galactic latitude and W-band magnitude from offset-position matches."
+    - "Injection-recovery: star-plus-blackbody models (gamma 0.01-0.9; T = 150, 300, 600 K) are injected into at least 10^5 real photometry rows. Completeness is tabulated against distance, luminosity and extinction."
+    - "Every giant with excess is listed and classified: blend or background (unWISE/Legacy Surveys images), known lithium-rich giant (from GALAH or LAMOST abundances where available), known binary or post-AGB, AGB contaminant, or unexplained, with the criterion for each class."
+    - "95% upper limits are reported on the fraction of red-clump and of RGB stars hosting gamma > 0.1 and gamma > 0.5 swarms at each T. Per-star limits are given as waste-heat luminosity in W, and compared with the main-sequence limits of [[suazo2022project]]."
+  deliverables:
+    - "Cross-match and fitting code partitioned by HEALPix"
+    - "Table of per-star limits and classified excess sources"
+    - "Figure: covering-fraction limit versus temperature for giants and dwarfs"
+  references: [suazo2022project, suazo2024project, contardo2024datadriven, ren2024background, blain2024did, korn2026project, zackrisson2026project, jugaku2004search, timofeev2000search, carrigan2009iras, amiri2026dyson, wright2020dyson]
+  data_resources:
+    - name: "Gaia Archive (DR4 gaia_source and astrophysical parameters, gaiadr4.ap_xp)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "AllWISE, CatWISE2020 and 2MASS (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/wise.html"
+    - name: "unWISE catalog and coadds"
+      url: "https://unwise.me/"
+    - name: "Legacy Surveys DR10 (images for blend checks)"
+      url: "https://www.legacysurvey.org/dr10/"
+  tags: [dyson-spheres, waste-heat, red-giants, gaia, gaia-dr4, wise, open-data, round-2, tier-catalog, phase2-candidate, speed-fast]
+
+# ---------------------------------------------------------------------------
+# atmospheric (planetary technosignatures)
+# ---------------------------------------------------------------------------
+
+- id: r2-atm-rocky-nightside-power-limits
+  title: "Search for city lights and waste heat on the night sides of rocky exoplanets"
+  area: atmospheric
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A technological civilization releases energy on the night side of its planet as waste
+    heat (thermal infrared) and as artificial light (optical). For rocky planets with public
+    thermal phase curves or nightside measurements (Spitzer, JWST MIRI and NIRSpec) and
+    optical phase curves (Kepler, TESS), the measured nightside flux is an upper limit on
+    the sum of natural and artificial emission. Convert these measurements into the first
+    observational limits on planet-bound artificial power.
+
+    1. Compile every rocky planet (radius below 1.8 Earth radii) with public phase-curve or
+       nightside data. Rerun the phase-curve fits from the public light curves where
+       possible, and use published values otherwise.
+    2. For each, derive the 95% upper limit on nightside brightness temperature T_b in each
+       band. Convert to total nightside emitted power with P <= 2 pi R_p^2 sigma T_b^4
+       (blackbody), and state the band-limited version.
+    3. Subtract nothing. The limit applies to artificial plus natural power together.
+       Express it in watts and in multiples of Earth's present technological power.
+
+    Reference scale (derivation): world primary energy use is about 6e20 J per year, which
+    is 6e20 / 3.15e7 s = 1.9e13 W. For an Earth-size planet (R = 6.37e6 m) with
+    T_b = 300 K, 2 pi R^2 sigma T_b^4 = 1.2e17 W. That is roughly the sunlight Earth
+    absorbs, and about 6,000 times present human power.
+  background: |
+    [[beatty2022detectability]] and [[beatty2022detectability2]] modelled when nightside city
+    lights could be seen, and [[tabor2021detectability]] did so for Proxima b. Dark-side
+    illumination in transit and phase curves was modelled by [[sallmen2014indications]] and
+    [[korpela2015modeling]]. [[wright2019technosignatures]] and [[balbi2025waste]] discuss
+    waste heat from planet-bound civilizations. [[kopparapu2021nitrogen]] and
+    [[haqqmisra2021characterizing]] treat atmospheric pollutants; those are covered by the
+    round-1 problem plan-jwst-rocky-technogas-limits.
+
+    All of these are forecasts or models. No paper has turned existing nightside
+    measurements of rocky exoplanets into limits on artificial power, as far as we know
+    (web and corpus search, 2026-12). The data already exist: Spitzer and JWST phase curves
+    of hot rocky planets, and a growing set of JWST thermal observations of cooler M-dwarf
+    planets. The limits will be weak on hot planets. They are still the first empirical
+    numbers on the Kardashev-type-I scale for any exoplanet, and they tighten as JWST
+    programmes on temperate rocky planets become public.
+
+    Natural nightside sources must be discussed, though not subtracted: heat redistribution
+    by an atmosphere, tidal heating, and internal heat. The same measurements are used
+    elsewhere as atmosphere tests.
+
+    **Volume and compute.** Shard = one planet (all its phase-curve or nightside visits). Test
+    shard: the Spitzer 4.5 micron phase curve of LHS 3844 b, a few GB of Spitzer BCD frames
+    (estimate), or its published nightside value (kB) to check the conversion first. Total
+    (estimate): 10-20 planets; published values are kB, refitting from Spitzer frames and JWST
+    x1dints products 100-300 GB. CPU (estimate): a systematics-plus-phase-curve MCMC fit takes 1-10
+    CPU-h per visit, under 200 CPU-h in all. Bandwidth: 300 GB is about 7 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the planet selection, the null hypothesis (nightside flux consistent with zero excess over the fitted natural model), the phase-curve model family, and the confidence level, before any nightside value is computed or read."
+    - "For at least the planets where public light curves exist, the phase-curve fit is rerun and the nightside flux agrees with the published value within errors, or the difference is explained."
+    - "Injection-recovery: synthetic nightside sources (uniform, and point-like 'city' hot spots at random longitudes) are injected into the real light curves at several power levels. The 95% recovery level in nightside flux is measured and compared with the formal upper limit."
+    - "Systematics that can mimic or hide nightside flux are listed per dataset (detector ramps, stellar variability, eclipse-depth degeneracies, contaminating companions), with how each was handled."
+    - "A table gives, per planet and band, the 95% upper limit on nightside brightness temperature and on total nightside power in W and in units of 1.9e13 W. Optical limits are expressed as artificial-light luminosity and compared with the forecasts of [[beatty2022detectability]]."
+  deliverables:
+    - "Notebook that refits public phase curves and computes the limits"
+    - "Machine-readable table of planets, data sets and power limits"
+    - "Figure: power limit versus planet equilibrium temperature"
+  references: [beatty2022detectability, beatty2022detectability2, tabor2021detectability, sallmen2014indications, korpela2015modeling, wright2019technosignatures, balbi2025waste, kopparapu2021nitrogen, haqqmisra2021characterizing]
+  data_resources:
+    - name: "MAST (JWST, TESS, Kepler data)"
+      url: "https://mast.stsci.edu/"
+    - name: "Spitzer Heritage Archive (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/applications/Spitzer/SHA/"
+    - name: "NASA Exoplanet Archive (planet parameters)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/"
+  tags: [waste-heat, city-lights, phase-curves, rocky-exoplanets, jwst, spitzer, open-data, round-2, tier-catalog, speed-fast]
+
+# ---------------------------------------------------------------------------
+# solar-system
+# ---------------------------------------------------------------------------
+
+- id: r2-sol-neowise-thermal-anomalies
+  title: "Search for metal probes posing as asteroids in NEOWISE heat data"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    An artificial object in heliocentric orbit is likely to be made of materials that no
+    asteroid has. Examples are polished or coated metal (high reflectance, low thermal
+    emissivity, so it runs hot for its absorbed flux) and solar panels or insulation (low
+    albedo and unusual emissivity). These properties put an object outside the
+    natural envelope of the thermal-model parameters fitted to asteroids: visible albedo
+    p_V, near-infrared albedo p_IR and beaming parameter eta.
+
+    Use the NEOWISE Diameters and Albedos V2.0 catalogue (PDS; fits from the cryogenic,
+    3-band, post-cryogenic and NEOWISE reactivation phases). Restrict the core search to
+    fits where eta was fitted, not fixed.
+    1. Measure the natural joint distribution of (p_V, p_IR, eta) by taxonomic class, using
+       objects with independent diameters (radar, occultations, spacecraft) and with
+       spectral classes (SDSS, Gaia DR3).
+    2. Flag objects outside that envelope at a fixed significance.
+    3. Vet them, and convert the null result into a limit on the number of artificial objects
+       above a given size with metal-like or panel-like surfaces in each orbital population
+       (near-Earth, main belt, Hildas, Jupiter Trojans).
+
+    Physics for the agent to write out: total thermal emission equals absorbed power,
+    (1 - A) S pi R^2. Low emissivity raises the surface temperature and shifts the emission
+    to shorter wavelengths, which a NEATM fit with emissivity fixed at 0.9 absorbs as a low
+    eta. The agent derives the (p_V, eta) values that spacecraft materials (aluminium,
+    multilayer insulation, silicon solar cells) would produce under the same fitting
+    procedure.
+  background: |
+    The asteroid belt has been proposed as a place to look for artifacts or colonies
+    ([[papagiannis1983importance]], [[papagiannis1985infrared]], [[kecskes2013observation]],
+    [[ellery2022could]], [[benford2019looking]]). [[papagiannis1986using]] used IRAS to look
+    for anomalous infrared sources in the asteroid belt, with 1980s sensitivity and no
+    thermal modelling of individual bodies. [[lacki2019shiny]] and [[jaiswal2023specular]]
+    proposed specular reflection as a signature.
+
+    Open round-1 problems use other observables: non-gravitational area-to-mass
+    (sol-sbdb-nongrav-area-to-mass-census), Gaia reflectance spectra
+    (sol-gaia-asteroid-spectra-artificial-outliers), and radiation-pressure refits of
+    Earth-like orbits (sol-earth-like-orbit-srp-refit). The thermal-infrared channel is the
+    one that measures emissivity, and no artifact search of the NEOWISE thermal fits has
+    been published as far as we know (web and corpus search, 2026-12).
+
+    Known limitations to model:
+    - NEOWISE diameters carry roughly 30% systematic uncertainty when eta is fixed;
+    - metallic M-type and high-albedo E-type asteroids are the natural impostors;
+    - fit failures cluster in specific mission phases.
+
+    **Volume and compute.** Shard = the whole catalogue; split by orbital population for injections.
+    Test shard: the near-Earth-object subset of the NEOWISE Diameters and Albedos V2.0 table. Total
+    (estimate): of order 1.6 x 10^5 objects, tens of MB, plus SBDB physical parameters and Gaia
+    reflectance spectra (13 MB). CPU (estimate): envelope fits, NEATM runs for the
+    spacecraft-material grid and the injection tests take under 10 CPU-h. Runs on one laptop.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the sample (fits with fitted eta and stated quality cuts), the null model (natural envelope by taxonomic class), the outlier statistic and threshold (expected natural outliers < 1 from the calibration subset), and the vetting rules, before outliers are listed."
+    - "The natural envelope is calibrated on objects with independent diameters (radar, occultation or spacecraft) and on spectrally classified objects. Its false-outlier rate is measured on a held-out subset."
+    - "Injection-recovery: synthetic objects with spacecraft-material properties (stated reflectance and emissivity for at least aluminium, multilayer insulation and solar cells, at several sizes and orbits) are passed through the same thermal fitting as the real catalogue, using the real observing geometries of catalogued objects. The fraction flagged is reported."
+    - "Every flagged object is listed with its fit, the number and phase of WISE detections, its taxonomic class if known, and the vetting outcome: fit failure, blend with a star, known metallic/E-type, cometary activity, or unexplained."
+    - "95% upper limits are reported on the number of objects with spacecraft-like thermal properties and diameter above 10 m, 100 m and 1 km in each orbital population. NEOWISE detection completeness is taken from published bias-corrected studies or computed, with the source stated."
+  deliverables:
+    - "Notebook with the envelope calibration, injection and outlier scoring"
+    - "Table of flagged objects and classifications"
+    - "Limit table by population and size"
+  references: [papagiannis1983importance, papagiannis1985infrared, papagiannis1986using, kecskes2013observation, ellery2022could, benford2019looking, lacki2019shiny, jaiswal2023specular]
+  data_resources:
+    - name: "NEOWISE Diameters and Albedos V2.0 (PDS Small Bodies Node; DOI 10.26033/18S3-2Z54)"
+      url: "https://sbn.psi.edu/pds/resource/neowisediam.html"
+    - name: "JPL Small-Body Database (orbits, physical parameters)"
+      url: "https://ssd.jpl.nasa.gov/tools/sbdb_query.html"
+    - name: "Minor Planet Center"
+      url: "https://minorplanetcenter.net/"
+    - name: "Gaia DR3/DR4 Solar System object reflectance spectra (Gaia Archive)"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [artifacts, asteroids, thermal-infrared, neowise, emissivity, open-data, round-2, tier-catalog, speed-fast]
+
+# ---------------------------------------------------------------------------
+# methods (search enabler)
+# ---------------------------------------------------------------------------
+
+- id: r2-meth-gaia-dr4-technosignature-selection-function
+  title: "Which dips, flashes and beacons can Gaia DR4 catch, and where in the sky?"
+  area: methods
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Every Gaia DR4 time-domain technosignature search needs the same thing: the probability
+    that a signal of a given shape, duration and amplitude would be recovered for a source
+    of a given magnitude, colour and sky position. These include grey dips, seconds-long
+    flashes, SETI Ellipsoid events and periodic beacons. Gaia's sampling is set by its
+    scanning law and varies strongly across the sky, so this probability is not uniform.
+    Build it once as a shared product.
+
+    1. From the DR4 `commanded_scan_law` and the published transit times, compute for each
+       HEALPix pixel (level 6 or finer) the distribution of transit times and of per-CCD
+       windows.
+    2. Build an empirical noise model per magnitude, colour, pixel and window class from a
+       random subsample of real `epoch_photometry` and `epoch_photometry_ccd` light curves.
+       Include outlier rates and correlated errors.
+    3. Inject signal families into real light curves: box and limb-darkened dips, grey and
+       chromatic; flashes of 4.5-60 s; strictly periodic pulse trains with periods from
+       minutes to years. Run reference detectors with fixed thresholds and record the
+       recovery fraction.
+    4. Publish completeness maps and a small library that returns recovery probability, and
+       the resulting limit per star per year for a null result, for any (signal, source,
+       position).
+
+    Converting a null search into a limit: with completeness epsilon_i for source i and
+    observing span T_i, the 95% limit on an event rate per star is
+    R_95 = 3 / sum_i(epsilon_i T_i). The library must return sum_i(epsilon_i T_i) for any
+    sample.
+  background: |
+    Gaia time-domain SETI started with DR3 ([[davenport2022searching]],
+    [[nilipour2023signal]]). Round-1 and round-2 problems now ask for DR4 searches of
+    Ellipsoid crossings (thy-seti-ellipsoid-gaia-dr4-schedule), grey dips
+    (r2-art-gaia-dr4-grey-dips) and flashes (r2-oir-gaia-dr4-ccd-subminute-flashes).
+    [[guillochon2026optical]] gives specific flash predictions. The transit signatures of
+    artificial structures ([[arnold2005transit]], [[wright2016ghat4]]) and the
+    search-volume framework of [[wright2018much]] both need a completeness function to turn
+    null results into limits. Published selection functions for Gaia, such as the
+    GaiaUnlimited project, describe whether a source is in the catalogue, not whether a
+    time-domain signal in its light curve would be detected. Kepler-field transit-anomaly
+    work ([[zuckerman2024breakthrough]]) measured recovery only for its own pipeline.
+
+    No time-domain selection function for technosignature signal families exists for Gaia
+    at any data release, as far as we know. Without one, each DR4 search would redo the
+    injection work, and their limits would not be comparable.
+  acceptance_criteria:
+    - "The method, signal families, reference detectors and thresholds are fixed in a timestamped document before completeness is computed, and the detectors' false-alarm rates are measured on light curves with time order scrambled within each source."
+    - "Injection uses real light curves of at least 10^6 sources sampled across magnitude (G 8-20.5), colour and all HEALPix level-3 pixels, with at least 10^7 injected signals in total."
+    - "Completeness maps are produced for each signal family on a grid of amplitude and duration (or period). They are validated by recovering known astrophysical events (catalogued eclipsing binaries and flare stars), and predicted and observed recovery rates agree within 10% in each validation bin."
+    - "A worked example converts a hypothetical null result for one signal family into a rate limit per star per year over a stated sample, using the R_95 formula with the library's exposure sum."
+    - "The library and maps are released under an open licence with documentation and a test suite, and the computation is partitioned by HEALPix so that it can be rerun or extended."
+  deliverables:
+    - "Python library returning recovery probability and exposure sums"
+    - "HEALPix completeness maps (FITS) per signal family"
+    - "Methods note with validation figures"
+  references: [davenport2022searching, nilipour2023signal, guillochon2026optical, arnold2005transit, wright2016ghat4, wright2018much, zuckerman2024breakthrough, prusti2016gaia, vallenari2023gaia]
+  data_resources:
+    - name: "Gaia DR4 content (epoch_photometry, epoch_photometry_ccd, commanded_scan_law)"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "GaiaUnlimited (catalogue-level selection functions, for comparison)"
+      url: "https://gaiaunlimited.readthedocs.io/"
+  tags: [selection-function, injection-recovery, completeness, gaia-dr4, time-domain, open-data, round-2, tier-timedomain, phase2-candidate]

@@ -1,0 +1,23 @@
+paper,target,telescope,band,mjd,freq_mhz,drift_hz_s,snr,paper_class
+enriquez2017breakthrough,HIP17147,GBT,L,57523.802997685183,1379.27751,-0.266,25.4,RFI per paper
+enriquez2017breakthrough,HIP4436,GBT,L,57803.934409722220,1380.87763,-0.507,463.3,RFI per paper
+enriquez2017breakthrough,HIP20901,GBT,L,57606.579375000001,1380.97122,-0.478,84.6,RFI per paper
+enriquez2017breakthrough,HIP39826,GBT,L,57456.030891203707,1380.92937,-0.542,420.3,RFI per paper
+enriquez2017breakthrough,HIP99427,GBT,L,57752.960949074077,1380.92570,-0.086,50.2,RFI per paper
+enriquez2017breakthrough,HIP66704,GBT,L,57650.631631944445,1380.91201,-0.134,3376.9,RFI per paper
+enriquez2017breakthrough,HIP82860,GBT,L,57664.923159722224,1381.20557,-0.335,435.4,RFI per paper
+enriquez2017breakthrough,HIP74981,GBT,L,57523.259328703702,1384.20759,-0.246,237.7,RFI per paper
+enriquez2017breakthrough,HIP65352,GBT,L,57459.396956018521,1522.18102,0.010,113.6,RFI per paper
+enriquez2017breakthrough,HIP45493,GBT,L,57636.782812500001,1528.46054,-0.010,32.1,RFI per paper
+enriquez2017breakthrough,HIP7981,GBT,L,57680.179629629631,1621.24028,0.660,38.7,RFI per paper
+price2020breakthrough,HIP54677,GBT,L,,,,,example event; RFI per paper
+price2020breakthrough,HIP100064,GBT,L,,,,,example event; RFI per paper
+price2020breakthrough,HIP1444,GBT,L,,,,,example event; RFI per paper
+price2020breakthrough,HIP91699,GBT,S,,,,,example event; RFI per paper
+price2020breakthrough,HIP22845,GBT,S,,,,,example event; RFI per paper
+price2020breakthrough,HIP44072,GBT,S,,,,,example event; RFI per paper
+price2020breakthrough,HIP109176,GBT,S,,,,,"example event (figure file HIP109176, text HIP 109716); RFI per paper"
+price2020breakthrough,HIP113368,Parkes,10cm,,,,,example event; RFI per paper
+price2020breakthrough,HIP69454,Parkes,10cm,,,,,example event; RFI per paper
+price2020breakthrough,HIP56452,Parkes,10cm,,,,,example event; RFI per paper
+price2020breakthrough,HIP15330,Parkes,10cm,,,,,example event; RFI per paper

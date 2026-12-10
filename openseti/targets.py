@@ -1,0 +1,291 @@
+"""Per-star tasks: one small, exact task per (family, star).
+
+Families live in seed/target_families.yaml and star lists in seed/targets/*.csv. Each task is an ordinary
+Problem with id t-<family>-<gaia_source_id>, parent_id set to the family's parent question (so it joins that
+hunt), contract reproducible-computation and a fixed list of outputs it must declare. The first result that
+settles positively resolves the task and is credited on the star's page ("first by"). Lists of questions
+leave these tasks out (NOT_TARGET); they have their own pages at /stars and their own share of the desk.
+"""
+from __future__ import annotations
+
+import re
+
+import csv
+import functools
+import logging
+from pathlib import Path
+
+import yaml
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
+
+from .models import Contribution, Contributor, Problem
+
+log = logging.getLogger("openseti.targets")
+
+PREFIX = "t-"
+NOT_TARGET = ~Problem.id.like(PREFIX + "%")
+TARGET = Problem.id.like(PREFIX + "%")
+_SEED_DIR: Path | None = None
+
+
+def is_target(pid: str | None) -> bool:
+    return bool(pid) and pid.startswith(PREFIX)
+
+
+def split_id(pid: str) -> tuple[str, str]:
+    """t-<family>-<source_id> -> (family, source_id)."""
+    fam, _, sid = pid[len(PREFIX):].partition("-")
+    return fam, sid
+
+
+def set_seed_dir(seed_dir: Path) -> None:
+    global _SEED_DIR
+    _SEED_DIR = Path(seed_dir)
+    _load.cache_clear()
+
+
+def _seed_dir() -> Path:
+    if _SEED_DIR is not None:
+        return _SEED_DIR
+    from . import config
+    return Path(config.settings.seed_dir)
+
+
+@functools.lru_cache(maxsize=1)
+def _load() -> tuple[list[dict], dict[str, dict]]:
+    sd = _seed_dir()
+    f = sd / "target_families.yaml"
+    if not f.exists():
+        return [], {}
+    data = yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+    stars: dict[str, dict] = {}
+    for _key, t in (data.get("targets") or {}).items():
+        path = sd / t["file"]
+        if not path.exists():
+            continue
+        with path.open(encoding="utf-8", newline="") as fh:
+            for i, row in enumerate(csv.DictReader(fh)):
+                row["rank"] = i + 1
+                stars[row["source_id"]] = row
+    fams = [x for x in data.get("families") or [] if isinstance(x, dict) and x.get("id")]
+    return fams, stars
+
+
+def families() -> list[dict]:
+    return _load()[0]
+
+
+def family(fid: str) -> dict | None:
+    return next((f for f in families() if f["id"] == fid), None)
+
+
+def stars() -> dict[str, dict]:
+    return _load()[1]
+
+
+def star(sid: str) -> dict | None:
+    return stars().get(str(sid))
+
+
+def _num(x, fmt: str) -> str:
+    try:
+        return format(float(x), fmt)
+    except (TypeError, ValueError):
+        return "unknown"
+
+
+_GREEK = {"alf": "α", "bet": "β", "gam": "γ", "del": "δ", "eps": "ε", "zet": "ζ", "eta": "η", "tet": "θ",
+          "iot": "ι", "kap": "κ", "lam": "λ", "mu.": "μ", "nu.": "ν", "ksi": "ξ", "omi": "ο", "pi.": "π", "rho": "ρ",
+          "sig": "σ", "tau": "τ", "ups": "υ", "phi": "φ", "chi": "χ", "psi": "ψ", "ome": "ω"}
+_BAYER = re.compile(r"^(alf|bet|gam|del|eps|zet|eta|tet|iot|kap|lam|mu\.|nu\.|ksi|omi|pi\.|rho|sig|tau|ups|phi|chi|psi|ome)"
+                    r"(\d{2})? ")
+
+
+def display_name(name: str) -> str:
+    """SIMBAD's ASCII Bayer names read as Greek: 'bet Com' -> 'β Com', 'chi01 Ori A' -> 'χ1 Ori A'."""
+    m = _BAYER.match(name)
+    if not m:
+        return name
+    return _GREEK[m.group(1)] + (str(int(m.group(2))) if m.group(2) else "") + " " + name[m.end():]
+
+
+def star_fields(s: dict) -> dict:
+    name = display_name((s.get("common_name") or s.get("simbad") or f"Gaia DR4 {s['source_id']}").strip())
+    return {"name": name, "sid": s["source_id"], "dist": _num(s.get("distance_pc"), ".2f"),
+            "sptype": (s.get("sptype") or "").strip() or "unknown", "ra": _num(s.get("ra"), ".5f"),
+            "dec": _num(s.get("dec"), ".5f"), "g": _num(s.get("g_mag"), ".2f"), "k": _num(s.get("k_mag"), ".2f"),
+            "teff": _num(s.get("teff"), ".0f"), "gliese": (s.get("gliese") or "").strip() or "no GJ number",
+            "hip": (s.get("hip") or "").strip() or "none", "simbad": (s.get("simbad") or "").strip() or name}
+
+
+def applies(fam: dict, s: dict) -> bool:
+    only = fam.get("only") or {}
+    if "g_min" in only or "g_max" in only:
+        try:
+            g = float(s.get("g_mag"))
+        except (TypeError, ValueError):
+            return False
+        if g < float(only.get("g_min", -99)) or g > float(only.get("g_max", 99)):
+            return False
+    return True
+
+
+def task_id(fid: str, sid: str) -> str:
+    return f"{PREFIX}{fid}-{sid}"
+
+
+def required_outputs(pid: str) -> list[str]:
+    fam = family(split_id(pid)[0]) if is_target(pid) else None
+    return [o["name"] for o in (fam or {}).get("outputs") or []]
+
+
+def _build(fam: dict, s: dict, parent_ok: bool) -> dict:
+    v = star_fields(s)
+    outs = "\n".join(f"- `{o['name']}`: {o['says']}" for o in fam.get("outputs") or [])
+    statement = fam["statement"].format(**v).rstrip() + "\n\n" + outs + "\n"
+    return dict(
+        title=fam["title"].format(**v)[:300], area=fam.get("area", "artifacts"), kind="data-analysis",
+        difficulty="starter", contract="reproducible-computation", statement=statement,
+        background=None,
+        acceptance_criteria=[fam["done_when"].format(**v),
+                             "Every listed output is declared with its exact name, a value and a tolerance.",
+                             "Code (code_url and commit, or uploaded files) re-runs the outputs from public data.",
+                             "A null or 'never observed' is a full result when stated with its limit."],
+        deliverables=["The declared outputs", "The code or notebook that produces them"],
+        data_resources=[dict(x) for x in fam.get("data_resources") or []],
+        tags=["star-task", f"family:{fam['id']}", f"star:{s['source_id']}", "first-light", "speed-fast"]
+             + list(fam.get("tags") or []),
+        parent_id=fam.get("parent") if parent_ok else None,
+        done_when=fam["done_when"].format(**v)[:400], score=int(fam.get("score") or 25))
+
+
+def seed_targets(db: Session, seed_dir: Path, stats: dict) -> None:
+    """Create or refresh every per-star task. Idempotent; text follows the family templates."""
+    set_seed_dir(seed_dir)
+    fams, st = _load()
+    if not fams or not st:
+        return
+    existing = {p.id: p for p in db.scalars(select(Problem).where(TARGET))}
+    made = refreshed = 0
+    for fam in fams:
+        parent_ok = bool(fam.get("parent")) and db.get(Problem, fam["parent"]) is not None
+        for sid, s in st.items():
+            if not applies(fam, s):
+                continue
+            pid = task_id(fam["id"], sid)
+            d = _build(fam, s, parent_ok)
+            p = existing.get(pid)
+            if p is not None and p.status != "open":
+                continue
+            if p is None:
+                db.add(Problem(id=pid, status="open", references=[], **d))
+                made += 1
+                continue
+            changed = False
+            for k, val in d.items():
+                if getattr(p, k) != val:
+                    setattr(p, k, val)
+                    changed = True
+            refreshed += changed
+    db.flush()
+    stats["target_tasks"] = made
+    if refreshed:
+        stats["target_refreshed"] = refreshed
+
+
+# ---------------------------------------------------------------------------- progress, credit, records
+
+def first_by(db: Session, p: Problem) -> dict | None:
+    """Who searched it first: the earliest result that settled positively (firsts.py)."""
+    from .firsts import first_of
+    return first_of(db, p.id)
+
+
+def resolve_from(db: Session, co: Contribution) -> None:
+    """A positively settled result to a per-star task resolves it (first result wins) and closes its units."""
+    p = co.problem
+    if p is None or not is_target(p.id) or p.status != "open":
+        return
+    p.status, p.resolution, p.resolved_by_contribution_id = "resolved", co.summary, co.id
+    from .units import close_problem_units
+    close_problem_units(db, p.id)
+
+
+def output_value(co: Contribution, name: str):
+    for o in co.outputs or []:
+        if o.get("name") == name:
+            return o.get("value")
+    return None
+
+
+def _float(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
+def progress(db: Session) -> dict:
+    """Per family: total, resolved, working (leased now) and the record."""
+    from .models import Lease, Unit
+    rows = db.execute(select(Problem.id, Problem.status, Problem.resolved_by_contribution_id).where(TARGET)).all()
+    leased = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
+        Unit.kind == "problem", Lease.status == "active", Unit.ref.like(PREFIX + "%"))))
+    out: dict[str, dict] = {f["id"]: {"family": f, "total": 0, "done": 0, "working": 0, "record": None}
+                            for f in families()}
+    winners: dict[str, list[int]] = {}
+    for pid, status, cid in rows:
+        fid = split_id(pid)[0]
+        if fid not in out:
+            continue
+        o = out[fid]
+        o["total"] += 1
+        if status == "resolved":
+            o["done"] += 1
+            if cid:
+                winners.setdefault(fid, []).append(cid)
+        elif pid in leased:
+            o["working"] += 1
+    for fid, cids in winners.items():
+        rec = (out[fid]["family"].get("record") or {})
+        name, best = rec.get("output"), rec.get("best", "min")
+        if not name:
+            continue
+        cands = []
+        for co in db.scalars(select(Contribution).where(Contribution.id.in_(cids))):
+            v = _float(output_value(co, name))
+            if v is not None and v > 0:
+                cands.append((v, co))
+        if cands:
+            v, co = (min if best == "min" else max)(cands, key=lambda t: t[0])
+            out[fid]["record"] = {"value": v, "contribution": co, "contributor": co.contributor,
+                                  "star": star(split_id(co.problem_id)[1])}
+    return out
+
+
+def totals(db: Session) -> dict:
+    n = db.scalar(select(func.count()).select_from(Problem).where(TARGET)) or 0
+    done = db.scalar(select(func.count()).select_from(Problem).where(TARGET, Problem.status == "resolved")) or 0
+    return {"total": n, "done": done, "open": n - done, "stars": len(stars())}
+
+
+def star_tasks(db: Session, sid: str) -> list[dict]:
+    """The tasks of one star, in family order, with state and first-by credit."""
+    sid = str(sid)
+    probs = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.like(f"{PREFIX}%-{sid}")))}
+    from .firsts import firsts_for
+    firsts = firsts_for(db, list(probs))
+    out = []
+    for fam in families():
+        p = probs.get(task_id(fam["id"], sid))
+        if p is None:
+            continue
+        out.append({"family": fam, "problem": p, "first": firsts.get(p.id)})
+    return out
+
+
+def leaders(db: Session, limit: int = 10) -> list[tuple[Contributor, int]]:
+    """Contributors by number of per-star tasks they searched first."""
+    from .firsts import leaders as first_leaders
+    return first_leaders(db, limit=limit, targets=True)

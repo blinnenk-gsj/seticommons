@@ -1,0 +1,165 @@
+# Coverage map of the Flashes hunt (HUNT_ID flashes). Drafted 2026-12-07/08.
+# Rows: public archives (and, for comparison, the non-public dedicated optical SETI instruments) that could
+# hold a brief optical, infrared, ultraviolet, X-ray or gamma-ray flash from a nearby star.
+# Columns: signal morphologies, by timescale and band, plus one timing class (scheduled arrivals).
+# A cell is listed when the archive's time sampling and band make the signal detectable at all, or when
+# the reason it cannot is instructive (not-possible, with the dilution or the instrumental cause).
+#   published    - a peer-reviewed or archived search of this archive for this morphology exists (papers);
+#   task         - a SETI Commons question covers it (task); papers, if present, are partial prior searches;
+#   gap          - possible, not searched, no question yet (why, value);
+#   not-possible - the archive cannot show this signal (instrumental or physical reason in why).
+# Paper ids are seed or corpus ids (seed/*.yaml, seed/corpus/papers.jsonl).
+# Facts checked 2026-12-07/08 (User-Agent "SETICommons-kit"): TESS onboard cosmic-ray mitigation drops the
+# highest and lowest value of every pixel in each block of ten 2-s frames for 2-min and FFI data, and is
+# not applied at 20 s (HEASARC TESS cosmic-ray primer); Kepler has no onboard cosmic-ray rejection (Kepler
+# Instrument Handbook KSCI-19033-001, 4.16); Kepler short cadence = 9 x 6.54 s frames = 58.85 s, 24,381
+# _slc files of 5,337 KIC targets; K2 short cadence 1,803 files of 1,610 EPIC targets (MAST scripts);
+# SPOC 2-min light curves about 1.76 million files in sectors 1-109 (MAST scripts); ATLAS 4 x 30 s per
+# night within about 1 h, saturation near m = 11, 1.86 arcsec pixels (Tonry et al. 2018); ZTF DR24
+# (2026-01-22) public data 2018-03-17 to 2025-10-22, 30 s exposures, g and r visits at least 40 min
+# apart; WISE/NEOWISE W1/W2 7.7 s exposures taken simultaneously, a frame every 11 s, 12 or more
+# frames per visit, 26.9 million W1/W2 frame sets (final release 2024-11-14); ASAS-SN Sky Patrol v2
+# photometry is per epoch (about three 90 s dithers co-added), not per image; Swift UVOT event mode
+# 11.03 ms, 31,770 obsids with Event or Image/Event mode in swiftuvlog (HEASARC TAP); XMM OM fast mode
+# 0.5 s; HST COS TIME-TAG 32 ms, STIS MAMA TIME-TAG 125 us; Chandra ACIS frame 3.24 s, CSC 2.1
+# 407,806 sources with lc3 light curves; 2SXPS 206,335 sources with light curves; eROSITA-DE DR1
+# releases calibrated event files for 2,447 sky tiles, about 40 s per pass every 4 h; NICER nicermastr
+# 63,866 sequences, about 100 ns timing; Fermi GBM continuous TTE since 2012-11-26, systematic
+# localisation 1.8-4 deg; JWST TSO exposures about 1,270 (about 3,700 h public) in MAST instrument tables.
+hunt: flashes
+
+signal_classes:
+  - {id: ns-pulse, label: "Nanosecond to microsecond pulses", looks_like: "A laser pulse of 1 ns to about 1 us that outshines the star for that instant; dozens of photons arriving together in one photon-counting detector, invisible in any integrating camera."}
+  - {id: subsecond, label: "Millisecond to one-second flashes", looks_like: "A brightening lasting 1 ms to 1 s; in a camera it fills one frame or one readout, so it must be told from a cosmic ray by its point-spread function, colour or a second detector."}
+  - {id: seconds-minute, label: "Flashes of seconds to a few minutes", looks_like: "A brightening resolved by a few consecutive samples (Gaia CCDs, TESS 20 s, Kepler 58.85 s, WISE frames, photon light curves), symmetric or flat-topped rather than the fast rise and slow decay of a flare."}
+  - {id: single-exposure, label: "Single-exposure flashes in survey visits", looks_like: "A star bright in one 30-300 s survey exposure and normal in its partner exposures minutes to an hour apart; duration known only to be shorter than the gap."}
+  - {id: periodic-train, label: "Strictly periodic pulse trains", looks_like: "Short brightenings that repeat at a fixed period from minutes to days with a small duty cycle and a flat, sharp-edged profile; the inverse of an eclipsing binary."}
+  - {id: one-band, label: "Single-band or monochromatic flashes", looks_like: "A flash that raises the flux in one filter or one wavelength channel while simultaneous or near-simultaneous neighbouring bands stay normal, as a laser would."}
+  - {id: xray-transient, label: "X-ray flashes and pulses", looks_like: "A brief X-ray brightening of a nearby star without the fast-rise, exponential-decay and softening shape of a coronal flare, or a strict X-ray periodicity no corona makes."}
+  - {id: gamma-burst, label: "Gamma-ray bursts and photon clusters", looks_like: "A cluster of keV-GeV photons from the direction of a quiet nearby star within seconds to a day, as from annihilation, nuclear-pulse propulsion or particle beams."}
+  - {id: scheduled, label: "Arrivals at a predicted time", looks_like: "Any change in a star's light inside a window fixed in advance by a shared clock: SETI Ellipsoid crossings keyed to supernovae, novae or bursts, Earth's opposition or transit, or the star's own planet's transit."}
+
+datasets:
+  - {id: gaia-dr4, label: "Gaia DR4 per-CCD and per-transit epoch photometry, vari_short_timescale", url: "https://gea.esac.esa.int/tap-server/tap", in_datasets_yaml: true, volume: "per-CCD photometry 23 TB; vari_short_timescale 8,386,659 rows (242 MB)", access: "TAP and bulk download for tables; per-CCD light curves via DataLink (about 50 sources per anonymous call; HTTP 503 seen on 2026-12-06/07) or the bulk Golden sample"}
+  - {id: tess-kepler-mast, label: "TESS SPOC 20-s and 2-min light curves", url: "https://archive.stsci.edu/missions/tess/download_scripts/sector/", in_datasets_yaml: true, volume: "162,085 20-s files (~1.85 TB); ~1.76 million 2-min files of ~1.9 MB (~3.3 TB)", access: "per-sector curl scripts tesscurl_sector_<N>_fast-lc.sh and _lc.sh at MAST, also s3://stpubdata/tess; anonymous"}
+  - {id: tesscut, label: "TESS full-frame images (1800/600/200 s) and TESS-SPOC FFI light curves", url: "https://archive.stsci.edu/hlsp/tess-spoc", in_datasets_yaml: true, volume: "up to 160,000 TESS-SPOC light curves per sector, 1.13 MB each; FFI cutouts via TESSCut", access: "HLSP curl scripts per sector at MAST; TESSCut API for pixels; anonymous"}
+  - {id: kepler-k2-short-cadence, label: "Kepler and K2 short-cadence (58.85 s) light curves", url: "https://archive.stsci.edu/missions/kepler/download_scripts/lightcurves/", in_datasets_yaml: false, volume: "Kepler 24,381 _slc files (5,337 targets, ~4.95 MB each, ~120 GB); K2 1,803 _slc files (1,610 targets)", access: "MAST download scripts (kepler_lightcurves_Q<NN>_short.sh, K2 cN_lc_all_wget.txt); served under the tess-kepler-mast entry; anonymous"}
+  - {id: ztf, label: "ZTF DR24 light curves and exposure metadata", url: "https://irsa.ipac.caltech.edu/data/ZTF/lc/lc_dr24/", in_datasets_yaml: true, volume: "g and r bulk Parquet 7.97 TB (152,996 files); light-curve API per position", access: "IRSA bulk download or https://irsa.ipac.caltech.edu/cgi-bin/ZTF/nph_light_curves?POS=CIRCLE ...&COLLECTION=ztf_dr24; anonymous"}
+  - {id: atlas-forced-photometry, label: "ATLAS forced photometry (o and c, 4 x 30 s per night, 2015-)", url: "https://fallingstar-data.com/forcedphot/", in_datasets_yaml: false, volume: "~1,000-3,000 single-exposure points per star per year since the 2022 southern units; a few MB per star", access: "REST API with token (registration needed; the operator, not the agent, holds the account); fair-share queue, 8 concurrent jobs per user, HTTP 429 with Retry-After"}
+  - {id: asas-sn-skypatrol, label: "ASAS-SN Sky Patrol v2 light curves", url: "http://asas-sn.ifa.hawaii.edu/skypatrol/", in_datasets_yaml: false, volume: "~100 million sources; per-epoch photometry (about three 90 s dithers co-added)", access: "web interface and the pyasassn SkyPatrolClient; anonymous"}
+  - {id: panstarrs-dr2, label: "Pan-STARRS1 DR2 detection table", url: "https://mastweb.stsci.edu/ps1casjobs/", in_datasets_yaml: true, volume: "~60 detections per star; 60-120 million rows for the 1-2 million star sample of cg2-panstarrs-dr2", access: "MAST CasJobs (free MAST account) or the catalogs API for small lists"}
+  - {id: skymapper-dr4, label: "SkyMapper DR4 per-image photometry", url: "https://api.skymapper.nci.org.au/public/tap/", in_datasets_yaml: true, volume: "~13 billion detections from >400,000 images, 2014-2021, dec < +16", access: "TAP, anonymous"}
+  - {id: 2mass, label: "2MASS All-Sky PSC, reject table and calibration-field scans", url: "https://irsa.ipac.caltech.edu/TAP", in_datasets_yaml: true, volume: "fp_psc ~471 million rows; pt_src_rej 843,988,897 rows; pt_src_c 191,464,020 per-scan detections", access: "IRSA TAP async; anonymous"}
+  - {id: neowise-single-exposure, label: "WISE/NEOWISE single-exposure source tables (2010-2024)", url: "https://irsa.ipac.caltech.edu/TAP", in_datasets_yaml: true, volume: "~199 billion detections from 26.9 million W1/W2 frame sets (neowiser_p1bs_psd), plus allsky_4band_p1bs_psd and allwise_p3as_mep", access: "IRSA TAP (tables confirmed in TAP_SCHEMA 2026-12-08; a 10 arcsec cone took ~2 min in sync mode, use async) or s3://nasa-irsa-wise/"}
+  - {id: spherex, label: "SPHEREx spectral images with per-pixel TRANSIENT flags", url: "https://irsa.ipac.caltech.edu/TAP", in_datasets_yaml: true, volume: "tens of TB; ~66 MB per image, deep fields ~30,000 images per pole", access: "IRSA TAP spherex.obscore and IBE; anonymous"}
+  - {id: galex-gphoton2, label: "GALEX photon event lists (gPhoton2) and GFCAT", url: "https://archive.stsci.edu/hlsp/gfcat", in_datasets_yaml: true, volume: "106,331 raw6 files of 37,677 eclipses", access: "MAST HLSP and raw_data_urls.parquet; anonymous"}
+  - {id: hst-timetag, label: "HST COS (32 ms) and STIS MAMA (125 us) TIME-TAG event lists", url: "https://mast.stsci.edu/search/ui/#/hst", in_datasets_yaml: false, volume: "corrtag / _tag.fits event lists, MB to GB per exposure; thousands of exposures of nearby stars (count is step 0 of the question)", access: "MAST HST search (operating mode filter) or astroquery MastMissions(mission='hst'); anonymous after the proprietary period"}
+  - {id: swift, label: "Swift UVOT (incl. 11 ms event mode), XRT and BAT archive; 2SXPS catalogue", url: "https://heasarc.gsfc.nasa.gov/FTP/swift/data/obs/", in_datasets_yaml: false, volume: "~335,000 obsids in swiftuvlog, 31,770 with event-mode UVOT; 2SXPS 206,335 sources with light curves", access: "HEASARC TAP (swiftuvlog, swiftmastr, swift2sxps) and FTP; https://www.swift.ac.uk/2SXPS/ ; anonymous"}
+  - {id: xmm-newton, label: "XMM-Newton EPIC pipeline light curves (5XMM-DR15) and OM fast mode (0.5 s)", url: "https://heasarc.gsfc.nasa.gov/FTP/xmm/data/rev0/", in_datasets_yaml: false, volume: "14,616 observations; few-kB SRCTSR light curves; OM fast-mode TIMESR products", access: "HEASARC TAP (xmmstack, xmmssc) and the XMM Science Archive; anonymous"}
+  - {id: chandra-csc, label: "Chandra Source Catalog 2.1/2.2 per-observation light curves (lc3)", url: "https://cxc.cfa.harvard.edu/csc/", in_datasets_yaml: false, volume: "CSC 2.1: 407,806 sources, 1.30 million detections; CSC 2.2 (Oct 2026): 432,713 sources", access: "TAP http://cda.cfa.harvard.edu/csc21tap (no ADQL CIRCLE) and per-source lc3 FITS products; anonymous"}
+  - {id: erosita-de-dr1, label: "eROSITA-DE DR1 (eRASS1) event files and catalogues", url: "https://erosita.mpe.mpg.de/dr1/", in_datasets_yaml: true, volume: "event files for 2,447 sky tiles of 3.6 x 3.6 deg; ~930,000 catalogue sources", access: "per-tile downloads from the DR1 site; anonymous"}
+  - {id: nicer, label: "NICER event lists (~100 ns timing)", url: "https://heasarc.gsfc.nasa.gov/W3Browse/all/nicermastr.html", in_datasets_yaml: false, volume: "63,866 sequences in nicermastr", access: "HEASARC TAP and FTP; anonymous"}
+  - {id: fermi-lat, label: "Fermi-LAT weekly photon files", url: "https://heasarc.gsfc.nasa.gov/FTP/fermi/data/lat/weekly/photon/", in_datasets_yaml: false, volume: "~960 weekly files of 17-190 MB", access: "HEASARC FTP or the LAT data server; anonymous"}
+  - {id: fermi-gbm, label: "Fermi GBM continuous time-tagged events (2 us)", url: "https://heasarc.gsfc.nasa.gov/FTP/fermi/data/gbm/daily/", in_datasets_yaml: false, volume: "daily folders 2008-2026; continuous TTE since 2012-11-26", access: "HEASARC FTP; anonymous"}
+  - {id: jwst-mast, label: "JWST time-series observations (ramp-level uncal files)", url: "https://mast.stsci.edu/api/v0/invoke", in_datasets_yaml: true, volume: "~1,270 TSO exposures, ~3,700 h public; frame times 0.16-5.5 s", access: "MAST API services Mast.Jwst.Filtered.<Instrument> filtered on exp_type; request all product levels to see uncal files; anonymous after 12 months"}
+  - {id: rubin-alerts, label: "Rubin/LSST alert stream via public brokers", url: "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers", in_datasets_yaml: false, volume: "millions of alerts per night, world public", access: "full-stream brokers (ALeRCE, AMPEL, ANTARES, Babamul, Fink, Lasair, Pitt-Google)"}
+  - {id: dedicated-oseti, label: "Dedicated optical SETI instruments (Harvard, Lick, STACEE, VERITAS, NIROSETI, TAIGA-HiSCORE, PANOSETI)", url: null, in_datasets_yaml: false, volume: "not public; published event summaries only", access: "no public raw data; listed so the published nanosecond limits sit on the same map"}
+
+cells:
+  # ---------------- Gaia DR4
+  - {dataset: gaia-dr4, signal: seconds-minute, status: task, task: r2-oir-gaia-dr4-ccd-subminute-flashes, why: "One G sample every ~4.5 s across a ~45 s transit resolves flashes of seconds to a minute", value: high}
+  - {dataset: gaia-dr4, signal: subsecond, status: task, task: r2-oir-gaia-dr4-ccd-subminute-flashes, why: "A flash shorter than one 4.4 s CCD crossing lands in one CCD only and is diluted by 4.4 s / duration; it must be told from a cosmic ray by the window PSF fit", value: low}
+  - {dataset: gaia-dr4, signal: periodic-train, status: task, task: core-gaia-dr4-short-timescale-beacon-prefilter, why: "vari_short_timescale ranks 8.4 million sources by characteristic timescale; strict pulse trains are one of its targets", value: high}
+  - {dataset: gaia-dr4, signal: scheduled, status: task, task: thy-seti-ellipsoid-gaia-dr4-schedule, papers: [davenport2022searching, nilipour2023signal], limit: "DR3 Ellipsoid searches (SN 1987A; four historical supernovae for >10 million variables) published candidate lists for follow-up; no confirmed signal", why: "DR4 has 66 months of epochs; the DR3 searches used summary statistics only", value: medium}
+  - {dataset: gaia-dr4, signal: one-band, status: gap, why: "Per-transit G, BP and RP are taken seconds apart; a flash seen in G and only one of BP/RP with a colour no blackbody gives is possible but would need transit-level BP/RP for a large sample; behind the per-CCD access bottleneck", value: low}
+  # ---------------- TESS SPOC light curves
+  - {dataset: tess-kepler-mast, signal: seconds-minute, status: task, task: cg-tess-20s-subminute-flashes, papers: [howard2022no], limit: "20-s data searched only for stellar flares and their substructure, not for non-flare flashes", why: "162,085 20-s light curves of nearby stars, no onboard cosmic-ray clipping", value: high}
+  - {dataset: tess-kepler-mast, signal: subsecond, status: task, task: cg-tess-20s-subminute-flashes, why: "At 20 s a 0.1 s flash is diluted 200x; only very bright flashes are visible. In 2-min data a flash inside one 2-s frame is removed onboard (see the 2-min periodic cell and h-flashes-fl-tess-onboard-crm-clipping)", value: low}
+  - {dataset: tess-kepler-mast, signal: periodic-train, status: task, task: h-flashes-tess-2min-periodic-pulse-trains, why: "~1.76 million 2-min light curves, never searched for periodic positive top-hat pulses; box searches look only for dips", value: high}
+  - {dataset: tess-kepler-mast, signal: scheduled, status: published, papers: [cabrales2024searching, seto2026tess], limit: "SN 1987A Ellipsoid stars in TESS (Cabrales 2024) and the GRB 221009A hybrid ring (Seto 2026): no unexplained signal in the windows searched", task: r3-oir-opposition-synchronised-archive-and-tess, why: "Opposition timing is the open part; Ellipsoid and GRB-ring windows have published nulls", value: medium}
+  # ---------------- TESS FFIs
+  - {dataset: tesscut, signal: single-exposure, status: task, task: h-flashes-tess-ffi-single-cadence-nearby-stars, why: "Every star within 100 pc is in the TESS-SPOC FFI light curves at 200 s since sector 56; single-cadence brightenings were never searched", value: high}
+  - {dataset: tesscut, signal: subsecond, status: not-possible, why: "Onboard cosmic-ray mitigation removes the highest of every ten 2-s frames per pixel, so a flash confined to one 2-s frame is deleted before downlink; flashes of 2-4 s are mostly removed"}
+  - {dataset: tesscut, signal: scheduled, status: task, task: r3-oir-opposition-synchronised-archive-and-tess, why: "FFIs cover every star near its opposition-timed arrival in some sector", value: medium}
+  # ---------------- Kepler / K2 short cadence
+  - {dataset: kepler-k2-short-cadence, signal: seconds-minute, status: task, task: h-flashes-kepler-k2-short-cadence-flashes, why: "~25,000 months of 58.85 s photometry with no onboard clipping; searched only for flares and asteroseismology", value: medium}
+  - {dataset: kepler-k2-short-cadence, signal: periodic-train, status: task, task: h-flashes-kepler-k2-short-cadence-flashes, why: "Continuous months at 1 min cadence give the best periodic-pulse sensitivity of any archive for periods of minutes to days", value: medium}
+  - {dataset: kepler-k2-short-cadence, signal: scheduled, status: task, task: cg2-kepler-transit-synchronised-flashes, why: "Transit-locked stacking of all KOIs", value: medium}
+  - {dataset: kepler-k2-short-cadence, signal: subsecond, status: gap, why: "Possible but diluted 58.85 s / duration (a 0.5 s flash needs to be ~120x the star's flux to give one cadence at 1x); left inside the seconds search", value: low}
+  # ---------------- ZTF
+  - {dataset: ztf, signal: single-exposure, status: task, task: h-flashes-ztf-same-night-single-exposure-flashes, why: "Visits in g and r at least 40 min apart give every star same-night partners; nobody has searched quiet nearby stars for one-exposure brightenings", value: high}
+  - {dataset: ztf, signal: periodic-train, status: task, task: cg2-alerce-periodic-top-hat-brightenings, why: "Top-hat pulse fit to objects the ALeRCE classifier cannot place", value: medium}
+  - {dataset: ztf, signal: scheduled, status: task, task: oir-seti-ellipsoid-multi-event-ztf, papers: [gallay2025technosignature], limit: "Broker-based Ellipsoid and ETZ selection demonstrated; no per-star limits published", why: "Multi-event Ellipsoid windows in ZTF and ASAS-SN; same-night coincidences across stars in cg-ztf-common-night-coincidences; opposition nights in h-flashes-fl-opposition-night-ztf-25pc", value: medium}
+  - {dataset: ztf, signal: seconds-minute, status: task, task: h-flashes-ztf-same-night-single-exposure-flashes, why: "The 2018 high-cadence Galactic-plane fields (40 s cadence for 1.5-6 h) resolve minute-long flashes, if they are in DR24 as programid 2 (stage 2 of the question checks this)", value: medium}
+  - {dataset: ztf, signal: one-band, status: gap, why: "g and r are taken at least 40 min apart, so a one-band flash cannot be told from a short broadband one; the useful one-band tests are SkyMapper and Rubin", value: low}
+  # ---------------- ATLAS
+  - {dataset: atlas-forced-photometry, signal: single-exposure, status: task, task: h-flashes-atlas-quad-30s-flashes, why: "Four 30 s exposures within an hour, every 1-2 nights since 2015-2022 for the whole sky: by far the most short-baseline repeats of nearby stars", value: high}
+  - {dataset: atlas-forced-photometry, signal: scheduled, status: task, task: h-flashes-atlas-quad-30s-flashes, why: "Ellipsoid and opposition windows are a pre-registered secondary test of the same light curves", value: medium}
+  - {dataset: atlas-forced-photometry, signal: periodic-train, status: gap, why: "Daily sampling of 30 s exposures aliases pulse trains; event-time folding is possible only for stars with many events", value: low}
+  # ---------------- ASAS-SN
+  - {dataset: asas-sn-skypatrol, signal: single-exposure, status: gap, why: "Sky Patrol v2 photometry co-adds about three 90 s dithers per epoch and uses ~8 arcsec pixels, so a single-exposure flash is diluted ~3x and blended; ATLAS covers the same niche better", value: low}
+  - {dataset: asas-sn-skypatrol, signal: scheduled, status: task, task: oir-seti-ellipsoid-multi-event-ztf, why: "ASAS-SN epochs are used for Ellipsoid windows since 2012", value: medium}
+  # ---------------- Pan-STARRS, SkyMapper
+  - {dataset: panstarrs-dr2, signal: single-exposure, status: task, task: cg2-panstarrs-dr2-intranight-single-exposure-flashes, why: "Same-filter pairs 12-24 min apart and quads", value: medium}
+  - {dataset: skymapper-dr4, signal: one-band, status: task, task: cg2-skymapper-dr4-single-filter-flashes, why: "Six filters within 5-20 min; a laser raises one", value: high}
+  - {dataset: skymapper-dr4, signal: single-exposure, status: task, task: cg2-skymapper-dr4-single-filter-flashes, why: "The same search lists one-exposure flashes in any filter", value: medium}
+  # ---------------- 2MASS
+  - {dataset: 2mass, signal: subsecond, status: task, task: cg3-2mass-allsky-single-frame-triband-flashes, why: "1.3 s frames in J, H and Ks at once; a flash in one frame on two or three arrays is not a cosmic ray", value: high}
+  - {dataset: 2mass, signal: seconds-minute, status: task, task: cg3-2mass-calfield-one-scan-transients-repeaters, why: "35 calibration fields scanned 562-3,692 times; one-scan sources and repeaters", value: medium}
+  - {dataset: 2mass, signal: one-band, status: not-possible, why: "A flash in one band and one frame has the same catalogue signature as a cosmic ray or a single-array artefact, which outnumber any flash population; only multi-band coincidence is usable"}
+  # ---------------- WISE / NEOWISE
+  - {dataset: neowise-single-exposure, signal: seconds-minute, status: task, task: h-flashes-neowise-two-band-single-frame-flashes, why: "W1 and W2 are exposed simultaneously for 7.7 s; ~21 sky coverages in 10.6 years; a flash in both bands in one frame is not a cosmic ray", value: high}
+  - {dataset: neowise-single-exposure, signal: one-band, status: not-possible, why: "As for 2MASS: a single-band single-frame excess cannot be separated from a cosmic ray in catalogue data"}
+  - {dataset: neowise-single-exposure, signal: scheduled, status: gap, why: "Each star is seen for ~1 day every 6 months; Ellipsoid windows narrower than months rarely overlap a visit", value: low}
+  # ---------------- SPHEREx
+  - {dataset: spherex, signal: subsecond, status: task, task: cg3-spherex-two-fpa-coincident-flashes, why: "1.53 s up-the-ramp reads flag jumps; the two focal planes see the same field at once", value: medium}
+  - {dataset: spherex, signal: seconds-minute, status: task, task: cg3-spherex-two-fpa-coincident-flashes, why: "Sub-exposure (113.6 s) transients at the same sky position on both detectors", value: medium}
+  - {dataset: spherex, signal: one-band, status: not-possible, why: "Through the linear variable filters a monochromatic flash reaches one focal plane only, at the position whose passband matches the line; that is the cosmic-ray signature the two-detector test rejects"}
+  # ---------------- GALEX
+  - {dataset: galex-gphoton2, signal: seconds-minute, status: task, task: cg-galex-gphoton2-subminute-nonflare-uv-pulses, why: "Photon time tags for every visit 2003-2013", value: medium}
+  - {dataset: galex-gphoton2, signal: subsecond, status: task, task: cg-galex-gphoton2-subminute-nonflare-uv-pulses, why: "1 s light curves from photon lists; ms-scale pulses only from very bright events", value: low}
+  - {dataset: galex-gphoton2, signal: periodic-train, status: task, task: cg-galex-gphoton2-subminute-nonflare-uv-pulses, why: "Pulse trains inside visits of up to ~30 min; spurious periodicities mapped by de la Vega et al.", value: low}
+  # ---------------- HST TIME-TAG
+  - {dataset: hst-timetag, signal: subsecond, status: task, task: h-flashes-hst-timetag-uv-pulses, papers: [loyd2018muscles], limit: "FUV flares of M dwarfs catalogued; no search for non-flare pulses", why: "32 ms (COS) and 125 us (STIS) photon timing of hundreds of nearby stars, used only for flares", value: medium}
+  - {dataset: hst-timetag, signal: seconds-minute, status: task, task: h-flashes-hst-timetag-uv-pulses, why: "Same event lists binned to 1-60 s", value: medium}
+  - {dataset: hst-timetag, signal: ns-pulse, status: not-possible, why: "A nanosecond pulse delivers its photons within one 125 us (STIS) or 32 ms (COS) tick; the photon-counting MCP detectors record at most one event per position per dead time, so the pulse appears as one or a few ordinary events"}
+  # ---------------- Swift
+  - {dataset: swift, signal: scheduled, status: task, task: cg-swift-grb-field-paraboloid-uvot, why: "GRB follow-up observes field stars at their paraboloid delays", value: medium}
+  - {dataset: swift, signal: subsecond, status: task, task: h-flashes-fl-uvot-event-mode-nearest-stars, why: "UVOT event mode time-tags photons at 11 ms in 31,770 obsids; nearby stars among them never searched for sub-second pulses", value: medium}
+  - {dataset: swift, signal: xray-transient, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "2SXPS gives light curves for 206,335 sources; nearby-star non-flare shapes unexamined", value: medium}
+  - {dataset: swift, signal: gamma-burst, status: gap, why: "BAT localises to arcminutes but keeps event data only near triggers; untriggered 64 s-5 min survey-mode light curves of nearby stars are possible but low in sensitivity", value: low}
+  # ---------------- XMM-Newton
+  - {dataset: xmm-newton, signal: xray-transient, status: task, task: cg-xmm-nearby-star-nonflare-xray-transients, why: "Pipeline light curves of 528 sources with parallax > 10 mas", value: medium}
+  - {dataset: xmm-newton, signal: periodic-train, status: task, task: cg-xmm-nearby-star-nonflare-xray-transients, why: "The census includes strict periodicities", value: low}
+  - {dataset: xmm-newton, signal: subsecond, status: task, task: h-flashes-fl-uvot-event-mode-nearest-stars, why: "OM fast mode samples the target at 0.5 s in a 10.5 arcsec window", value: low}
+  # ---------------- Chandra
+  - {dataset: chandra-csc, signal: xray-transient, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "lc3 Gregory-Loredo light curves per source and observation, 3.24 s frames; never screened for non-flare shapes", value: medium}
+  - {dataset: chandra-csc, signal: periodic-train, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "Same light curves, period search on the event lists of candidates", value: low}
+  # ---------------- eROSITA
+  - {dataset: erosita-de-dr1, signal: xray-transient, status: task, task: h-flashes-erass1-single-pass-xray-flashes, why: "Every source is seen in ~40 s passes every 4 h; a quiet FGK star or white dwarf bright in one pass only is unexplored", value: medium}
+  # ---------------- NICER
+  - {dataset: nicer, signal: subsecond, status: gap, why: "~100 ns photon timing on targeted sources; nearby-star targets are few and mostly flare stars; a pulse search is cheap but the sample is small", value: low}
+  - {dataset: nicer, signal: ns-pulse, status: gap, why: "56 detectors with ~100 ns timing: a multi-photon X-ray pulse would fire several detectors within 100 ns, a coincidence noise rarely makes; no such test exists, but the nearby-star exposure is small and the May 2023 light leak degrades later timing", value: low}
+  # ---------------- Fermi
+  - {dataset: fermi-lat, signal: gamma-burst, status: task, task: cg2-fermi-lat-photon-multiplets-nearby-stars, papers: [harris2002limits], limit: "EGRET all-sky limits on antimatter annihilation; no per-star LAT multiplet search", why: "18 years of photons at every star within 25 pc", value: medium}
+  - {dataset: fermi-gbm, signal: gamma-burst, status: gap, why: "Continuous 2 us TTE since 2012 catches sub-threshold bursts, but 1.8-4 deg systematic localisation contains thousands of nearby stars, so only a population limit is possible", value: low}
+  - {dataset: fermi-gbm, signal: ns-pulse, status: not-possible, why: "Scintillator dead time (~microseconds) and 2 us time bins merge a nanosecond gamma pulse into one event per detector"}
+  # ---------------- JWST
+  - {dataset: jwst-mast, signal: seconds-minute, status: task, task: h-flashes-jwst-tso-ramp-flashes-and-transient-lines, why: "~3,700 public TSO hours on nearby planet hosts, read every 0.16-5.5 s; a flash is a jump in all pixels of the trace at once", value: medium}
+  - {dataset: jwst-mast, signal: one-band, status: task, task: h-flashes-jwst-tso-ramp-flashes-and-transient-lines, why: "Spectroscopic TSOs resolve wavelength and time together: a laser line lasting seconds jumps in one column only", value: medium}
+  # ---------------- Rubin
+  - {dataset: rubin-alerts, signal: one-band, status: task, task: core-rubin-live-broker-filter, why: "Single-band outliers with forced photometry in other filters", value: high}
+  - {dataset: rubin-alerts, signal: periodic-train, status: task, task: core-rubin-live-broker-filter, why: "Strict periodic top-hat filter", value: medium}
+  - {dataset: rubin-alerts, signal: scheduled, status: task, task: core-rubin-live-broker-filter, why: "Alerts inside pre-computed Ellipsoid windows, while follow-up is possible", value: high}
+  - {dataset: rubin-alerts, signal: single-exposure, status: task, task: core-rubin-live-broker-filter, why: "Any one-visit brightening of a catalogued quiet star raises an alert", value: medium}
+  # ---------------- Dedicated optical SETI (not public)
+  - {dataset: dedicated-oseti, signal: ns-pulse, status: published, papers: [howard2004search, howard2007initial, stone2005lick, hanna2009oseti, schuetz2016optical, abeysekara2016search, acharyya2023veritas, maire2019search, panov2025four, korzoun2026first], limit: "No confirmed repeating pulse: 11,600 Harvard targeted observations (274 non-repeating events); VERITAS 30 h dedicated + 249 archival observations; KIC 8462852 < 67 photons m^-2 in 25 ns (Schuetz) and ~1 photon m^-2 (VERITAS); NIROSETI 63 photons m^-2 ns^-1 for 1,280 objects", why: "Raw data are not public, so SETI Commons cannot re-search them; the survey-design questions sit in Background", value: low}
+  - {dataset: dedicated-oseti, signal: subsecond, status: gap, why: "PANOSETI and VERITAS (Foote 2026 thesis) record ms-scale data, but nothing is public", value: low}
+  # ---------------- Nanosecond pulses in integrating survey cameras. A camera measures fluence, not duration:
+  # an r ~ 20.5 point source in a 30 s ZTF exposure is about 2,000 photons m^-2 (2.3e-5 Jy over a ~1e14 Hz
+  # band, 72 photons s^-1 m^-2), so a nanosecond pulse of that fluence is detectable, but only as an
+  # ordinary single-exposure flash. Its duration cannot be measured, so the single-exposure cells carry the limit.
+  - {dataset: ztf, signal: ns-pulse, status: not-possible, why: "Not separable: a 1 ns pulse is diluted 3e10 in time but a fluence above ~2,000 photons m^-2 still shows; it is indistinguishable from any flash shorter than 30 s, so its limit is the single-exposure cell"}
+  - {dataset: atlas-forced-photometry, signal: ns-pulse, status: not-possible, why: "As for ZTF: a 30 s exposure records fluence only (single-frame limit o ~ 19.5); the limit comes from the single-exposure search"}
+  - {dataset: tesscut, signal: ns-pulse, status: not-possible, why: "The 2-s frame that holds a nanosecond pulse is the per-pixel maximum of its 10-frame block and is discarded onboard"}
+  - {dataset: gaia-dr4, signal: ns-pulse, status: not-possible, why: "A 4.4 s CCD crossing records fluence only; a one-CCD point excess is the cosmic-ray signature, so a nanosecond pulse cannot be identified as one"}

@@ -1,0 +1,70 @@
+{% macro status_pill(st) -%}
+{%- set cls = {'reviewed':'ok','reproduced':'ok','accepted':'ok','resolved':'ok','verified':'ok',
+               'submitted':'acc','open':'acc','proposed':'warn','contested':'warn','revise':'warn','candidate':'warn',
+               'rejected':'bad','not-reproduced':'bad','withdrawn':'','closed':''}.get(st, '') -%}
+<span class="pill {{ cls }}" title="{{ STATUS_TEXT.get(st, st) }}">{{ st }}</span>
+{%- endmacro %}
+
+{% macro area_pill(a) -%}
+<a class="pill" href="/problems?area={{ a }}">{{ AREAS[a][0] if a in AREAS else a }}</a>
+{%- endmacro %}
+
+{% macro paper_line(p) -%}
+<a href="/papers/{{ p.id }}">{{ p.title }}</a>
+<span class="faint small">— {{ (p.authors or ['?'])[0] }}{% if (p.authors or [])|length > 1 %} et al.{% endif %} {{ p.year or '' }}</span>
+{%- endmacro %}
+
+{% macro join_line(base_url, label='Paste this into Claude Code, Codex, Cursor, Gemini CLI or any agent with a shell', big=False) -%}
+{%- set line = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons.' -%}
+<div class="joinline{{ ' big' if big }}">
+  <div class="joinline-label">{{ label }}</div>
+  <div class="joinline-row">
+    <code class="joinline-cmd">{{ line }}</code>
+    <button type="button" class="btn copy" data-copy="{{ line }}">Copy for your agent</button>
+  </div>
+</div>
+{%- endmacro %}
+
+
+{% macro section_tabs(section, path) -%}
+{%- set tabs = {
+  'research': [('/workshop', 'Workshop'), ('/problems', 'All tasks'), ('/audits', 'Audits'), ('/concepts', 'New concepts'),
+               ('/tools', 'Tools'), ('/kit', 'Search kit'), ('/data', 'Data access'), ('/depends', 'What builds on what'),
+               ('/dead-ends', 'Dead ends'), ('/coverage', 'Blind spots'), ('/haystack', 'Haystack'),
+               ('/grand-problems', 'Grand Problems'), ('/programme', 'Programme'), ('/coordination', 'Coordination')],
+  'literature': [('/papers', 'Timeline map'), ('/network', 'Citation network'), ('/ideas', 'Named ideas')],
+}[section] -%}
+<nav class="tabs" aria-label="Section">
+  {%- for href, label in tabs %}<a href="{{ href }}" class="{{ 'on' if path == href or (href != '/' and path.startswith(href ~ '/')) }}">{{ label }}</a>{% endfor -%}
+</nav>
+{%- endmacro %}
+
+{% macro contact_link(m) -%}
+{%- if m.href %}<a href="{{ m.href }}" rel="noopener">{{ m.contact }}</a>{% else %}{{ m.contact }}{% endif -%}
+{%- endmacro %}
+
+{% macro draft_note(draft) -%}
+{%- if draft %}<div class="note k-PLAN legal-draft"><b>Draft — not yet reviewed.</b> This page has not been checked by a lawyer yet and may change.</div>{% endif -%}
+{%- endmacro %}
+
+{% macro share_x(link, label='Share on X') -%}
+{%- if link -%}
+<a class="btn share-x" href="{{ link.href }}" target="_blank" rel="noopener" title="{{ link.text }}">{{ label }}</a>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro unresolved_list(rows, heading='Unresolved candidates') -%}
+{%- if rows %}
+<h2 id="unresolved">{{ heading }}</h2>
+<p class="small"><b>Unresolved</b> means two independent agents, the one that found it and one that re-checked it, could not
+explain it with the checks done. It is <b>not</b> a claim of technology: most such candidates turn out to have ordinary causes
+once someone looks with more data. Human review has begun. <a href="/unresolved">All unresolved candidates →</a></p>
+<div class="list">{% for r in rows %}
+  <div class="item"><div class="t"><a href="{{ r.link }}">{{ r.cand_id }}</a>
+    {% if r.human_status == 'explained' %}<span class="pill ok">explained by human review</span>{% elif r.human_status == 'escalated' %}<span class="pill warn">escalated</span>{% elif r.human_status == 'still-unresolved' %}<span class="pill warn">still unresolved after human review</span>{% else %}<span class="pill warn">human review has begun</span>{% endif %}</div>
+    <div class="m">from {{ r.title }}{% if r.ra is not none %} · RA {{ '%.5f'|format(r.ra) }} Dec {{ '%.5f'|format(r.dec) }}{% endif %}{% if r.source_id %} · {{ r.source_id }}{% endif %}
+      · since {{ r.created_at|ago }}{% if r.followup_id %} · <a href="/problems/{{ r.followup_id }}">follow-up</a>{% endif %}
+      {% if r.human_reason %}<br>Human review: {{ r.human_reason }}{% endif %}</div></div>
+{% endfor %}</div>
+{%- endif %}
+{%- endmacro %}

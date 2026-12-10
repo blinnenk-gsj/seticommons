@@ -1,0 +1,1809 @@
+# SETI Commons seed content: planetary technosignatures (atmospheric), solar-system SETI, and general methods.
+# Every paper below was checked against Crossref and/or arXiv (abs pages) in December 2026.
+# Fields that could not be confirmed are null.
+
+papers:
+
+# ---------------------------------------------------------------------------
+# atmospheric
+# ---------------------------------------------------------------------------
+
+- id: schneider2010far
+  title: "The Far Future of Exoplanet Direct Characterization"
+  authors: ["Schneider, J.", "Léger, A.", "Fridlund, M.", "White, G. J.", "et al."]
+  year: 2010
+  venue: "Astrobiology 10, 121-126"
+  doi: "10.1089/ast.2009.0371"
+  arxiv: "0910.0726"
+  url: null
+  areas: [atmospheric]
+  kind: review
+  summary: "An outlook on how direct characterization of habitable exoplanets might advance over the next century, through third- and fourth-generation space missions and very large interferometers. In passing it is one of the first papers to list technological signs on exoplanets: synthetic CFC absorption near 10 micron and artificial night-side lighting. It concludes that resolving the shapes of alien organisms is many centuries away."
+  key_claims:
+    - text: "Detecting CFC absorption on an exoplanet would need a spectral resolution of at least ~100 around 10 micron."
+      type: theoretical
+    - text: "Earth's ~40 TW of energy use is about 1e-6 of the sunlight Earth reflects, so artificial light at that power is lost in reflected starlight unless the night side alone is resolved. For a 2 Earth-radius planet at 5 pc this needs a ~70 km baseline and a collecting area equal to a ~1.5 km aperture."
+      type: theoretical
+  relations: []
+  gaps: "The technosignature remarks are order-of-magnitude asides, not a detectability study. The paper models no spectra, does not consider lighting that is spectrally distinct from reflected starlight, and does not use phase-curve methods, which later work exploits."
+  verified: "crossref+arxiv"
+
+- id: loeb2012detection
+  title: "Detection Technique for Artificially Illuminated Objects in the Outer Solar System and Beyond"
+  authors: ["Loeb, A.", "Turner, E. L."]
+  year: 2012
+  venue: "Astrobiology 12, 290-294"
+  doi: "10.1089/ast.2011.0758"
+  arxiv: "1110.6181"
+  url: null
+  areas: [atmospheric, solar-system]
+  kind: method
+  summary: "Proposes telling artificially lit bodies from sunlit ones by how their observed flux scales with orbital distance. A sunlit body dims with logarithmic slope -4 as its distance D changes, while a self-luminous one dims with slope -2. The authors suggest applying the test to Kuiper belt objects with LSST photometry and, in the far future, to night-side phase modulation of exoplanets."
+  key_claims:
+    - text: "Sunlit objects show dlogF/dlogD = -4, while artificially illuminated objects show -2. A city-scale light source could be detected out to the edge of the Solar System with existing and planned surveys."
+      type: methodological
+  relations: []
+  gaps: "The slope test is never run on real KBO photometry in the paper. It ignores phase-angle effects, rotational and albedo variability, and survey systematics, which could imitate a shallow slope over the small distance range most KBOs cover during a survey."
+  verified: "crossref+arxiv"
+
+- id: lin2014detecting
+  title: "Detecting Industrial Pollution in the Atmospheres of Earth-like Exoplanets"
+  authors: ["Lin, H. W.", "Gonzalez Abad, G.", "Loeb, A."]
+  year: 2014
+  venue: "ApJL 792, L7"
+  doi: "10.1088/2041-8205/792/1/L7"
+  arxiv: "1406.3025"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Proposes industrial chlorofluorocarbons as a technosignature and estimates JWST detectability of CF4 and CCl3F (CFC-11) on an Earth-size planet transiting a white dwarf. The white dwarf was chosen because the planet-to-star size ratio gives the best transit contrast. The paper notes that CFC lifetimes span about 10 to 1e5 years, so the mix of short- and long-lived species could separate an active civilization from an extinct one."
+  key_claims:
+    - text: "About 1.2 days (CCl3F) or 1.7 days (CF4) of total JWST integration would detect or constrain each gas at roughly 10 times present terrestrial levels, for an Earth-like planet transiting a white dwarf."
+      type: theoretical
+    - text: "CF4 has an atmospheric half-life of about 50,000 years, so a civilization that industrialized long ago could still show detectable CF4."
+      type: theoretical
+  relations: []
+  gaps: "The white-dwarf host is a best case; main-sequence hosts are treated only briefly. There is no photochemical or 3D climate model, and abiotic CF4 sources (for example volcanic or crustal outgassing) are not quantified as false positives."
+  verified: "crossref+arxiv"
+
+- id: kuhn2015global
+  title: "Global warming as a detectable thermodynamic marker of Earth-like extrasolar civilizations: the case for a telescope like Colossus"
+  authors: ["Kuhn, J. R.", "Berdyugina, S. V."]
+  year: 2015
+  venue: "International Journal of Astrobiology 14, 401-410"
+  doi: "10.1017/S1473550414000585"
+  arxiv: null
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Models the thermal emission produced by a civilization's energy use on an Earth-like planet and proposes searching for it with visible and infrared photometric time series over an orbit. The authors argue that a 70 m-class coronagraphic telescope (the proposed Colossus) could detect such heat signatures in a useful volume of space."
+  key_claims:
+    - text: "A 70 m or larger telescope with suitable coronagraphy and adaptive optics could detect waste-heat signatures of Earth-like civilizations through orbital-phase photometry."
+      type: theoretical
+  relations: []
+  gaps: "It depends on a facility that is not funded. Separating waste heat from natural day-night thermal contrasts, clouds, and internal heat flux is only sketched, and there is no false-positive budget."
+  verified: "crossref"
+
+- id: stevens2016observational
+  title: "Observational signatures of self-destructive civilizations"
+  authors: ["Stevens, A.", "Forgan, D.", "O'Malley-James, J."]
+  year: 2016
+  venue: "International Journal of Astrobiology 15, 333-344"
+  doi: "10.1017/S1473550415000397"
+  arxiv: "1507.08530"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Uses scenarios in which humanity destroys its own technological civilization, nuclear war among them, to ask what observable traces such events would leave on an exoplanet. Several scenarios change atmospheric composition enough to be found by chance in exoplanet characterization. Some signals decay quickly and need lucky timing, while others persist for long periods."
+  key_claims:
+    - text: "Some self-destruction scenarios would alter atmospheric composition enough to be detectable with next-generation telescopes, but many signatures fade faster than a typical communication lifetime, so the timing of observations matters."
+      type: theoretical
+  relations: []
+  gaps: "Treatment is qualitative to semi-quantitative, with no radiative-transfer spectra or instrument noise models. Event rates and signal lifetimes are not turned into expected numbers of detectable cases."
+  verified: "crossref+arxiv"
+
+- id: lingam2017natural
+  title: "Natural and artificial spectral edges in exoplanets"
+  authors: ["Lingam, M.", "Loeb, A."]
+  year: 2017
+  venue: "MNRAS Letters 470, L82-L86"
+  doi: "10.1093/mnrasl/slx084"
+  arxiv: "1702.05500"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Points out that large silicon photovoltaic arrays would produce an artificial reflectance edge at shorter wavelengths than the vegetation red edge. Reflected-light photometry of exoplanets could therefore separate natural and artificial edges if either covers a large fraction of the surface. It also suggests that stellar energy collected this way could be used to move heat to the night side of tidally locked planets."
+  key_claims:
+    - text: "Silicon photovoltaics have a reflectance edge shifted shortward of the vegetation red edge, which photometry could detect if arrays cover a substantial fraction of a planet's surface."
+      type: theoretical
+  relations: []
+  gaps: "There are no instrument-specific detectability calculations, and the paper does not ask which minerals or surface materials could produce similar edges. Kopparapu et al. (2024) later quantify detectability for an HWO-like telescope."
+  verified: "crossref+arxiv"
+
+- id: socasnavarro2018possible
+  title: "Possible Photometric Signatures of Moderately Advanced Civilizations: The Clarke Exobelt"
+  authors: ["Socas-Navarro, H."]
+  year: 2018
+  venue: "ApJ 855, 110"
+  doi: "10.3847/1538-4357/aaae66"
+  arxiv: "1802.07723"
+  url: null
+  areas: [atmospheric, artifacts]
+  kind: theory
+  summary: "Proposes that a dense belt of satellites and debris near geosynchronous orbit, a 'Clarke exobelt', could leave a measurable imprint on transit light curves, mostly through the belt's edges, where projected opacity is highest. Simulations compare exobelt and natural-ring light curves and show how the two might be told apart."
+  key_claims:
+    - text: "In some configurations a Clarke exobelt with fractional face-on opacity of about 1e-4 would be readily observable with existing instruments."
+      type: theoretical
+  relations: []
+  gaps: "The original simulations leave out limb darkening and assume a stable belt. Sallmen et al. (2019) show that both choices matter and that detectable belts must be much denser than estimated here."
+  verified: "crossref+arxiv"
+
+- id: sallmen2019improved
+  title: "Improved Analysis of Clarke Exobelt Detectability"
+  authors: ["Sallmen, S.", "Korpela, E. J.", "Crawford-Taylor, K."]
+  year: 2019
+  venue: "AJ 158, 258"
+  doi: "10.3847/1538-3881/ab5300"
+  arxiv: "1909.10061"
+  url: null
+  areas: [atmospheric, artifacts]
+  kind: theory
+  summary: "Re-examines Clarke exobelt transit signatures with limb darkening and an observer-centred analysis of residuals, and adds dynamical and collision-rate considerations. Detectable exobelts turn out to need far higher satellite densities than earlier estimates. Such belts would be unstable around habitable-zone planets of M stars and would need active collision management, so detectable exobelts are likely rare."
+  key_claims:
+    - text: "Synchronous satellite belts are dynamically unstable around planets in the habitable zones of M stars."
+      type: theoretical
+    - text: "Once limb darkening is included, exobelts must be substantially denser than Socas-Navarro (2018) estimated to have even a marginal effect on transit light curves, and prospects for detection with current and upcoming transit missions are extremely low."
+      type: theoretical
+  relations:
+    - target: socasnavarro2018possible
+      type: critiques
+  gaps: "No empirical upper limits are derived from real transit data. The analysis covers only geosynchronous-type belts, not other orbital architectures such as Sun-synchronous or low-orbit megaconstellations."
+  verified: "crossref+arxiv"
+
+- id: kopparapu2021nitrogen
+  title: "Nitrogen Dioxide Pollution as a Signature of Extraterrestrial Technology"
+  authors: ["Kopparapu, R.", "Arney, G.", "Haqq-Misra, J.", "Lustig-Yaeger, J.", "et al."]
+  year: 2021
+  venue: "ApJ 908, 164"
+  doi: "10.3847/1538-4357/abd7f7"
+  arxiv: "2102.05027"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Uses a 1D photochemical model and the Planetary Spectrum Generator to estimate how detectable industrial NO2 would be on Earth-like planets around Sun-like, K and M dwarf stars. NO2 builds up more around cooler stars, which emit fewer photolysing UV photons. In reflected light the strong 0.2-0.7 micron NO2 absorption is the best target, but clouds and aerosols both weaken the signal and can imitate it."
+  key_claims:
+    - text: "In cloud-free models, present-Earth NO2 on an Earth twin at 10 pc around a Sun-like star reaches SNR ~5 in about 400 hours with a 15 m LUVOIR-like telescope, observing at 0.2-0.7 micron."
+      type: theoretical
+    - text: "Infrared transit or direct-imaging detection of NO2 on M-dwarf habitable planets would need several hundred hours, because the absorption is weaker and H2O and CO2 bands mask it."
+      type: theoretical
+  relations:
+    - target: lin2014detecting
+      type: complements
+  gaps: "NO2 has natural sources (lightning, biology, combustion), and the paper does not quantify the planetary conditions under which natural NO2 alone could reach the modelled levels. The headline result assumes a 15 m aperture, larger than the HWO concept now being planned."
+  verified: "crossref+arxiv"
+
+- id: haqqmisra2022detectability
+  title: "Detectability of Chlorofluorocarbons in the Atmospheres of Habitable M-dwarf Planets"
+  authors: ["Haqq-Misra, J.", "Kopparapu, R.", "Fauchez, T. J.", "Frank, A.", "et al."]
+  year: 2022
+  venue: "Planetary Science Journal 3, 60"
+  doi: "10.3847/PSJ/ac5404"
+  arxiv: "2202.05858"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Combines a 3D climate model with synthetic spectra to estimate JWST MIRI LRS detectability of CFC-11 and CFC-12 on TRAPPIST-1e and on an Earth-like planet around a 3300 K M dwarf, at one to five times present-Earth abundances. The result depends critically on the assumed systematic noise floor for co-added transits."
+  key_claims:
+    - text: "With an optimistic 10 ppm noise floor, present or historic Earth-level CFC features on TRAPPIST-1e could reach SNR >= 3-5 in about 100 hours of in-transit time."
+      type: theoretical
+    - text: "With a conservative 50 ppm noise floor, even five times Earth-level CFCs would not be detectable however long the observation."
+      type: theoretical
+  relations:
+    - target: lin2014detecting
+      type: extends
+  gaps: "The conclusion depends on the unknown JWST systematic floor. False-positive gases with overlapping mid-IR bands are not examined systematically, and there are no direct-imaging (HWO or LIFE) estimates."
+  verified: "crossref+arxiv"
+
+- id: haqqmisra2022disruption
+  title: "Disruption of a Planetary Nitrogen Cycle as Evidence of Extraterrestrial Agriculture"
+  authors: ["Haqq-Misra, J.", "Fauchez, T. J.", "Schwieterman, E. W.", "Kopparapu, R."]
+  year: 2022
+  venue: "ApJL 929, L28"
+  doi: "10.3847/2041-8213/ac65ff"
+  arxiv: "2204.05360"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Proposes that the combined presence of NH3 and N2O alongside H2O, O2 and CO2, the fingerprint of industrial-scale fertilizer use, could mark extraterrestrial agriculture. Synthetic spectra show that present-Earth levels would be hard to detect, but much larger agricultural civilizations would produce large transmittance changes."
+  key_claims:
+    - text: "Present-day Earth NH3 and N2O abundances would be difficult to detect, but a planet supporting 30-100 billion people could show a 50-70% change in transmittance relative to pre-agricultural Earth."
+      type: theoretical
+  relations:
+    - target: kopparapu2021nitrogen
+      type: complements
+  gaps: "The paper gives no telescope-specific integration times and does not model biotic N2O and NH3 production on non-technological planets as a quantitative false-positive baseline."
+  verified: "crossref+arxiv"
+
+- id: beatty2022detectability
+  title: "The detectability of nightside city lights on exoplanets"
+  authors: ["Beatty, T. G."]
+  year: 2022
+  venue: "MNRAS 513, 2652-2662"
+  doi: "10.1093/mnras/stac469"
+  arxiv: "2105.09990"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Estimates how detectable night-side city lights (assumed to be high-pressure sodium lamps) would be on nearby Earth-like exoplanets imaged directly by the LUVOIR and HabEx concepts, as a function of urbanization fraction up to a planet-wide city. An Earth analogue would not be detectable. Heavily urbanized planets around nearby M dwarfs, or planet-wide cities, would be within reach."
+  key_claims:
+    - text: "With 300 hours of observing, planets around nearby M dwarfs would show 3-sigma city-light signals at urbanization levels of 0.4-3%; for nearby Sun-like stars the level would need to be about 10% or more. Earth's value is about 0.05%."
+      type: theoretical
+    - text: "A non-detection survey of the ~30-50 stars where an ecumenopolis is detectable would put a 3-sigma upper limit of roughly 10-15% on the frequency of planet-wide cities nearby."
+      type: limit
+  relations:
+    - target: loeb2012detection
+      type: extends
+    - target: schneider2010far
+      type: extends
+  gaps: "The paper assumes a single lamp spectrum (sodium), while Earth's lighting is moving to broadband LEDs. It assumes the mission concepts that preceded HWO and does not treat natural night-side emission (airglow, aurorae, lightning, volcanism) as a false-positive floor."
+  verified: "crossref+arxiv"
+
+- id: haqqmisra2022searching
+  title: "Searching for technosignatures in exoplanetary systems with current and future missions"
+  authors: ["Haqq-Misra, J.", "Schwieterman, E. W.", "Socas-Navarro, H.", "Kopparapu, R.", "et al."]
+  year: 2022
+  venue: "Acta Astronautica 198, 194-207"
+  doi: "10.1016/j.actaastro.2022.05.040"
+  arxiv: "2206.00030"
+  url: null
+  areas: [atmospheric, methods]
+  kind: review
+  summary: "Synthesizes the recommendations of the 2020 TechnoClimes workshop: how current and planned UV, optical and IR missions could constrain atmospheric technosignatures, surface modification, optical beacons, megastructures and interstellar flight. It argues that null results from ordinary astronomical programmes can give meaningful upper limits, and it identifies technology gaps for future missions."
+  key_claims:
+    - text: "Many non-radio technosignatures could be constrained as a by-product of routine exoplanet characterization, so negative results from general astronomy programmes have quantitative value."
+      type: methodological
+  relations:
+    - target: socasnavarro2021concepts
+      type: complements
+  gaps: "By its own statement the paper derives no new detection limits, so it gives no prioritized, quantitative comparison of the signatures it lists."
+  verified: "crossref+arxiv"
+
+- id: socasnavarro2021concepts
+  title: "Concepts for future missions to search for technosignatures"
+  authors: ["Socas-Navarro, H.", "Haqq-Misra, J.", "Wright, J. T.", "Kopparapu, R.", "et al."]
+  year: 2021
+  venue: "Acta Astronautica 182, 446-453"
+  doi: "10.1016/j.actaastro.2021.02.029"
+  arxiv: "2103.01536"
+  url: null
+  areas: [atmospheric, methods]
+  kind: review
+  summary: "A community report proposing mission concepts for non-radio technosignature searches and a framework for comparing technosignatures. The framework is built on the 'ichnoscale', a parameter for the size of a technosignature's footprint, together with the number of accessible targets and whether the signal is continuous in time."
+  key_claims:
+    - text: "Introduces the ichnoscale parameter so that technosignatures of very different physical kinds can be compared on a common quantitative basis."
+      type: methodological
+  relations: []
+  gaps: "The ichnoscale values for most technosignatures are order-of-magnitude guesses, and the framework has not been calibrated against detailed detectability studies."
+  verified: "crossref+arxiv"
+
+- id: wright2022case
+  title: "The Case for Technosignatures: Why They May Be Abundant, Long-lived, Highly Detectable, and Unambiguous"
+  authors: ["Wright, J. T.", "Haqq-Misra, J.", "Frank, A.", "Kopparapu, R.", "et al."]
+  year: 2022
+  venue: "ApJL 927, L30"
+  doi: "10.3847/2041-8213/ac5824"
+  arxiv: "2203.10899"
+  url: null
+  areas: [atmospheric, theory]
+  kind: theory
+  summary: "Argues against the Drake-equation intuition that technology must be rarer than biology. Technology can spread to many sites, outlast its makers, be seen at great distances, and produce signatures that are unambiguously artificial. The authors therefore recommend searching for technosignatures and biosignatures together during exoplanet characterization."
+  key_claims:
+    - text: "Although the Drake equation suggests N_bio >> N_tech, it is equally plausible that N_tech >> N_bio, because technology's longevity L can greatly exceed its creators' lifetime."
+      type: theoretical
+  relations:
+    - target: drake1965radio
+      type: critiques
+    - target: balbi2021longevity
+      type: complements
+  gaps: "The argument is conceptual. It gives no quantitative estimate of the relative abundance of the two kinds of signature, and the claim that technosignatures are unambiguous is not tested against real false-positive histories."
+  verified: "crossref+arxiv"
+
+- id: kopparapu2024detectability
+  title: "Detectability of Solar Panels as a Technosignature"
+  authors: ["Kopparapu, R.", "Kofman, V.", "Haqq-Misra, J.", "Kopparapu, V.", "et al."]
+  year: 2024
+  venue: "ApJ 967, 119"
+  doi: "10.3847/1538-4357/ad43d7"
+  arxiv: "2405.04560"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Estimates whether an 8 m Habitable Worlds Observatory-like telescope could detect large-scale silicon photovoltaics on an Earth twin, using the UV-visible reflectance edge at 0.34-0.52 micron. Even very high coverage requires hundreds of hours. The authors also argue that sustainable energy use stays far below Kardashev Type I levels."
+  key_claims:
+    - text: "Several hundred hours of observing are needed to reach SNR 5 for an Earth-like planet around a Sun-like star at 10 pc with an 8 m HWO-like telescope, even with solar panels covering ~23% of the land."
+      type: theoretical
+    - text: "Meeting 2022 human energy demand with solar alone would need ~2.4% land coverage."
+      type: empirical
+  relations:
+    - target: lingam2017natural
+      type: extends
+  gaps: "The calculation assumes the most favourable viewing geometry and a single PV material. Mineral or biological surfaces with similar UV-visible edges are not examined as false positives, and the extrapolation to the Fermi paradox goes well beyond the detectability result."
+  verified: "crossref+arxiv"
+
+- id: schwieterman2024artificial
+  title: "Artificial Greenhouse Gases as Exoplanet Technosignatures"
+  authors: ["Schwieterman, E. W.", "Fauchez, T. J.", "Haqq-Misra, J.", "Kopparapu, R. K.", "et al."]
+  year: 2024
+  venue: "ApJ 969, 20"
+  doi: "10.3847/1538-4357/ad4ce8"
+  arxiv: "2405.11149"
+  url: null
+  areas: [atmospheric]
+  kind: theory
+  summary: "Considers fully fluorinated gases (CF4, C2F6, C3F8, SF6, NF3) used deliberately for terraforming or to prevent a snowball state. These gases are long-lived, non-toxic, and absorb strongly in the 8-12 micron window, and they have few natural sources. JWST transit and LIFE direct-imaging estimates for TRAPPIST-1f show they could be found during routine characterization."
+  key_claims:
+    - text: "A mix of 1, 10 or 100 ppm each of C2F6, C3F8 and SF6 on TRAPPIST-1f could be detected at S/N >= 5 in as few as 25, 10 or 5 JWST MIRI/LRS transits respectively."
+      type: theoretical
+    - text: "For the LIFE mid-IR interferometer concept, these gases at those concentrations are more detectable than standard biosignatures."
+      type: theoretical
+  relations:
+    - target: haqqmisra2022detectability
+      type: extends
+  gaps: "The low-false-positive argument relies on terrestrial geochemistry; natural fluorocarbon production on planets with very different crustal chemistry is not bounded. The transit counts inherit the same unknown JWST noise floor."
+  verified: "crossref+arxiv"
+
+- id: sheikh2025earth
+  title: "Earth Detecting Earth: At What Distance Could Earth's Constellation of Technosignatures Be Detected with Present-day Technology?"
+  authors: ["Sheikh, S. Z.", "Huston, M. J.", "Fan, P.", "Wright, J. T.", "et al."]
+  year: 2025
+  venue: "AJ 169, 118"
+  doi: "10.3847/1538-3881/ada3c7"
+  arxiv: "2502.02614"
+  url: null
+  areas: [atmospheric, radio, theory]
+  kind: theory
+  summary: "Computes the maximum distance at which Earth's 2024 technosignatures (radio, atmospheric, optical/IR, and objects in space or on surfaces) could be detected by present-day Earth instruments. This gives one of the first like-for-like comparisons across wavelengths. Detectability spans about 13 orders of magnitude, and planetary radar is the clear leader."
+  key_claims:
+    - text: "Earth's space-detectable technosignatures span about 13 orders of magnitude in detectability, and intermittent targeted radio transmissions (planetary radar) beat the best non-radio signature by a factor of about 1000 in detection distance."
+      type: theoretical
+  relations:
+    - target: kopparapu2021nitrogen
+      type: cites
+    - target: beatty2022detectability
+      type: cites
+  gaps: "The paper deliberately limits itself to present-day instruments, so it does not say what HWO, LIFE or the ELTs would change. Several entries inherit the assumptions of single-signature studies made with different SNR conventions."
+  verified: "crossref+arxiv"
+
+- id: whitmire1980nuclear
+  title: "Nuclear waste spectrum as evidence of technological extraterrestrial civilizations"
+  authors: ["Whitmire, D. P.", "Wright, D. P."]
+  year: 1980
+  venue: "Icarus 42, 149-156"
+  doi: "10.1016/0019-1035(80)90253-5"
+  arxiv: null
+  url: null
+  areas: [atmospheric, artifacts]
+  kind: theory
+  summary: "Proposes that a civilization disposing of fission waste in its host star could leave anomalous abundances of fission-product elements in the stellar spectrum. This turns stellar spectroscopy into a possible technosignature search."
+  key_claims:
+    - text: "Deliberate dumping of nuclear waste into a star could produce spectral abundance anomalies detectable by standard stellar spectroscopy."
+      type: theoretical
+  relations: []
+  gaps: "Natural nucleosynthetic and diffusion processes in chemically peculiar stars are a serious false-positive population, and the paper offers no quantitative discriminant against them."
+  verified: "crossref"
+
+# ---------------------------------------------------------------------------
+# solar-system
+# ---------------------------------------------------------------------------
+
+- id: bracewell1960communications
+  title: "Communications from Superior Galactic Communities"
+  authors: ["Bracewell, R. N."]
+  year: 1960
+  venue: "Nature 186, 670-671"
+  doi: "10.1038/186670a0"
+  arxiv: null
+  url: null
+  areas: [solar-system, communication]
+  kind: theory
+  summary: "Proposes that advanced civilizations might send autonomous messenger probes to nearby stars rather than beam radio signals at them. Such a probe would wait in orbit and try to make contact, for example by re-transmitting signals it picks up. This is the origin of the 'Bracewell probe' idea and of searches for artifacts in our own Solar System."
+  key_claims:
+    - text: "Autonomous probes stationed in target star systems could be a more efficient contact strategy than interstellar beacons, so we should look for probes locally."
+      type: theoretical
+  relations: []
+  gaps: "It is a short conceptual letter. It specifies no detectable probe properties, likely locations, or search sensitivities."
+  verified: "crossref"
+
+- id: freitas1980search
+  title: "A search for natural or artificial objects located at the Earth-Moon libration points"
+  authors: ["Freitas, R. A.", "Valdes, F."]
+  year: 1980
+  venue: "Icarus 42, 442-447"
+  doi: "10.1016/0019-1035(80)90106-2"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "One of the first dedicated observational searches for artifacts in the Solar System. Photographic plates of the Earth-Moon libration points were examined for unknown natural or artificial objects. Nothing was found."
+  key_claims:
+    - text: "No natural or artificial objects were found at the Earth-Moon libration regions searched, down to the photographic limits of the survey (see paper for limiting magnitudes)."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "photographic (visible)"
+    n_targets: null
+    target_type: "Earth-Moon libration points"
+    signal_type: "reflected sunlight from unknown objects"
+    sensitivity: "photographic plate limits; values in the paper, not re-derived here"
+    instrument: null
+    data_public: no
+    code_url: null
+  relations:
+    - target: bracewell1960communications
+      type: cites
+  gaps: "Photographic sensitivity limits detection to fairly large or bright objects. The searched volumes and the size-albedo completeness have never been redone with modern survey data."
+  verified: "crossref"
+
+- id: valdes1983search
+  title: "A search for objects near the Earth-Moon Lagrangian points"
+  authors: ["Valdes, F.", "Freitas, R. A."]
+  year: 1983
+  venue: "Icarus 53, 453-457"
+  doi: "10.1016/0019-1035(83)90209-9"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "A follow-up photographic search of the Earth-Moon Lagrangian regions for natural or artificial objects. It also returned a null result."
+  key_claims:
+    - text: "No objects were detected near the Earth-Moon Lagrangian points to the limits of this follow-up search (see paper for limits)."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "photographic (visible)"
+    n_targets: null
+    target_type: "Earth-Moon Lagrangian points"
+    signal_type: "reflected sunlight from unknown objects"
+    sensitivity: "photographic plate limits; values in the paper, not re-derived here"
+    instrument: null
+    data_public: no
+    code_url: null
+  relations:
+    - target: freitas1980search
+      type: extends
+  gaps: "Like its predecessor, it is limited by photographic depth. Modern wide-field CCD surveys have presumably covered these regions incidentally but have not been analysed for this purpose."
+  verified: "crossref"
+
+- id: freitas1983here
+  title: "If they are here, where are they? Observational and search considerations"
+  authors: ["Freitas, R. A."]
+  year: 1983
+  venue: "Icarus 55, 337-343"
+  doi: "10.1016/0019-1035(83)90086-6"
+  arxiv: null
+  url: null
+  areas: [solar-system, theory]
+  kind: theory
+  summary: "Argues that the lack of evidence for extraterrestrial probes in the Solar System says little, because very little of the relevant volume has been searched. It discusses where and how such objects might be looked for."
+  key_claims:
+    - text: "Absence of known alien artifacts in the Solar System is weak evidence, given how little search coverage exists."
+      type: theoretical
+  relations:
+    - target: freitas1980search
+      type: cites
+  gaps: "Search completeness is argued qualitatively, not computed."
+  verified: "crossref"
+
+- id: freitas1985search
+  title: "The search for extraterrestrial artifacts (SETA)"
+  authors: ["Freitas, R. A.", "Valdes, F."]
+  year: 1985
+  venue: "Acta Astronautica 12, 1027-1034"
+  doi: "10.1016/0094-5765(85)90031-1"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "Defines and reviews SETA, the search for extraterrestrial artifacts, as a complement to signal-based SETI. It covers the rationale for artifact searches, candidate locations in the Solar System, and earlier attempts, including the authors' own libration-point searches."
+  key_claims:
+    - text: "Physical artifacts, unlike transmitted signals, can persist for very long times, which makes artifact searches in the Solar System a distinct and testable branch of SETI."
+      type: theoretical
+  relations:
+    - target: freitas1980search
+      type: extends
+    - target: valdes1983search
+      type: extends
+  gaps: "It predates CCD surveys and spacecraft mapping, so its view of what has been searched is badly out of date."
+  verified: "crossref"
+
+- id: haqqmisra2012likelihood
+  title: "On the likelihood of non-terrestrial artifacts in the Solar System"
+  authors: ["Haqq-Misra, J.", "Kopparapu, R. K."]
+  year: 2012
+  venue: "Acta Astronautica 72, 15-20"
+  doi: "10.1016/j.actaastro.2011.10.010"
+  arxiv: "1111.1212"
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Develops a probabilistic framework for how certain we can be that no extraterrestrial technology exists in the Solar System, given the small fraction of volume and surface searched to date. It suggests reducing that uncertainty with data from lunar and Mars orbiters and continued exploration."
+  key_claims:
+    - text: "Given the limited search coverage, small unpiloted extraterrestrial probes in the Solar System would very likely have gone unnoticed, and the absence of detections constrains them only weakly."
+      type: theoretical
+  relations:
+    - target: freitas1983here
+      type: extends
+  gaps: "The framework is not populated with actual coverage fractions from real datasets such as LRO, MRO HiRISE or NEO surveys, so no numerical limit results."
+  verified: "crossref+arxiv"
+
+- id: davies2013searching
+  title: "Searching for alien artifacts on the moon"
+  authors: ["Davies, P. C. W.", "Wagner, R. V."]
+  year: 2013
+  venue: "Acta Astronautica 89, 261-265"
+  doi: "10.1016/j.actaastro.2011.10.022"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: method
+  summary: "Argues that the Moon's surface preserves artifacts over geological time and proposes searching the high-resolution Lunar Reconnaissance Orbiter Camera image archive for signs of extraterrestrial technology or activity. The suggested approaches include automated pattern recognition and citizen-science inspection."
+  key_claims:
+    - text: "The LRO Narrow Angle Camera archive, at sub-metre scale, is a practical and cheap dataset for artifact searches, because the lunar surface keeps structures for very long times."
+      type: methodological
+  relations:
+    - target: haqqmisra2012likelihood
+      type: complements
+  gaps: "No search is actually carried out. Completeness against artifact size, shape and illumination is not defined, and burial by regolith gardening over long timescales is not quantified."
+  verified: "crossref"
+
+- id: benford2019looking
+  title: "Looking for Lurkers: Co-orbiters as SETI Observables"
+  authors: ["Benford, J."]
+  year: 2019
+  venue: "AJ 158, 150"
+  doi: "10.3847/1538-3881/ab3e35"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Suggests that Earth's quasi-satellites and other co-orbital near-Earth objects would be good places for an extraterrestrial probe to watch Earth: they offer material, anchoring and concealment. The paper lists the known co-orbitals and proposes passive optical/IR and radio observations, plus active radar, to examine them."
+  key_claims:
+    - text: "Earth co-orbital objects have barely been studied and never examined by SETI or planetary radar for artifacts, which makes them a cheap new target class."
+      type: methodological
+  relations:
+    - target: bracewell1960communications
+      type: cites
+  gaps: "No observations or detection thresholds are given, and the expected signature of a 'lurker' (thermal, reflective, radio) is not quantified."
+  verified: "crossref"
+
+- id: gertz2020strategies
+  title: "Strategies for the Detection of ET Probes Within Our Own Solar System"
+  authors: ["Gertz, J."]
+  year: 2020
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2011.12446"
+  url: null
+  areas: [solar-system]
+  kind: method
+  summary: "Reviews arguments that extraterrestrials would more likely send probes than beam signals, and lays out search strategies for local probes. The central point is that sensitivity can be traded for field of view, because a nearby probe signal could be bright."
+  key_claims:
+    - text: "Local-probe searches should favour wide-field, lower-sensitivity instruments over the deep, narrow-field pointing used for distant SETI targets."
+      type: methodological
+  relations:
+    - target: bracewell1960communications
+      type: extends
+    - target: benford2019looking
+      type: complements
+  gaps: "The strategies are qualitative. No expected detection rates, false-alarm considerations, or comparisons with existing wide-field survey coverage are given. Journal publication status not verified."
+  verified: "arxiv"
+
+- id: meech2017brief
+  title: "A brief visit from a red and extremely elongated interstellar asteroid"
+  authors: ["Meech, K. J.", "Weryk, R.", "Micheli, M.", "Kleyna, J. T.", "et al."]
+  year: 2017
+  venue: "Nature 552, 378-381"
+  doi: "10.1038/nature25020"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Discovery and first characterization of 1I/2017 U1 ('Oumuamua), the first known interstellar object, found by Pan-STARRS in October 2017. It is on a clearly hyperbolic orbit, reddish, shows no detectable coma, and has a very large rotational lightcurve amplitude that implies an extreme elongation."
+  key_claims:
+    - text: "1I/'Oumuamua is on an unbound hyperbolic orbit, has no detectable coma, and has a lightcurve amplitude implying an axis ratio of order 10:1. Later studies revised the shape estimate."
+      type: empirical
+  relations: []
+  gaps: "The object was observable for only weeks, so shape, composition and spin state are poorly constrained. Those gaps left room for both exotic natural and artificial interpretations."
+  verified: "crossref"
+
+- id: micheli2018nongravitational
+  title: "Non-gravitational acceleration in the trajectory of 1I/2017 U1 ('Oumuamua)"
+  authors: ["Micheli, M.", "Farnocchia, D.", "Meech, K. J.", "Buie, M. W.", "et al."]
+  year: 2018
+  venue: "Nature 559, 223-226"
+  doi: "10.1038/s41586-018-0254-4"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Combines ground and HST astrometry to show that 'Oumuamua's trajectory departs from a purely gravitational path. The best fit is an extra radial acceleration that falls off roughly as the inverse square of heliocentric distance. The authors attribute it to comet-like outgassing, even though no coma or dust was seen."
+  key_claims:
+    - text: "'Oumuamua's astrometry requires a significant non-gravitational radial acceleration, best fitted by a term scaling approximately as r^-2."
+      type: empirical
+  relations:
+    - target: meech2017brief
+      type: extends
+  gaps: "The outgassing explanation has to fit strict limits on CO, CO2 and dust production. This tension drove the light-sail, N2-ice, H2-ice and radiolytic-H2 proposals that followed."
+  verified: "crossref"
+
+- id: bialy2018could
+  title: "Could Solar Radiation Pressure Explain 'Oumuamua's Peculiar Acceleration?"
+  authors: ["Bialy, S.", "Loeb, A."]
+  year: 2018
+  venue: "ApJL 868, L1"
+  doi: "10.3847/2041-8213/aaeda8"
+  arxiv: "1810.11490"
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Tests whether radiation pressure on an extremely thin object could produce 'Oumuamua's non-gravitational acceleration. Doing so requires a sail-like mass-to-area ratio. The authors show such a sheet could survive interstellar travel, and they raise the possibility that it is an artificial light sail."
+  key_claims:
+    - text: "Radiation-pressure acceleration requires a mass-to-area ratio of about 0.1 g cm^-2, i.e. a sheet roughly 0.3-0.9 mm thick."
+      type: theoretical
+    - text: "Such a thin object could survive travel over ~5 kpc against gas and dust collisions, rotational stress, and tidal forces."
+      type: theoretical
+  relations:
+    - target: micheli2018nongravitational
+      type: reanalyzes
+  gaps: "The paper does not explain the lightcurve or the inferred shape with a thin-sheet geometry in detail, and it offers no test that would tell an artificial sail from natural porous or fractal bodies."
+  verified: "crossref+arxiv"
+
+- id: oumuamuaissi2019natural
+  title: "The natural history of 'Oumuamua"
+  authors: ["'Oumuamua ISSI Team"]
+  year: 2019
+  venue: "Nature Astronomy 3, 594-602"
+  doi: "10.1038/s41550-019-0816-x"
+  arxiv: "1907.01910"
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "A team review of all the observational and theoretical constraints on 'Oumuamua, published under the team name. It concludes that every observation is consistent with a natural origin explained by known minor-body physics and planetary-system evolution, and it names open questions that need further work."
+  key_claims:
+    - text: "In every case reviewed, the observations of 'Oumuamua are consistent with a purely natural origin."
+      type: empirical
+  relations:
+    - target: bialy2018could
+      type: critiques
+    - target: meech2017brief
+      type: cites
+  gaps: "The review shows consistency with natural origin but does not single out one natural mechanism for the acceleration. Later papers (N2 ice, radiolytic H2) proposed specific ones."
+  verified: "crossref+arxiv"
+
+- id: jackson2021oumuamua
+  title: "1I/'Oumuamua as an N2 Ice Fragment of an exo-Pluto Surface: I. Size and Compositional Constraints"
+  authors: ["Jackson, A. P.", "Desch, S. J."]
+  year: 2021
+  venue: "JGR Planets 126, e2020JE006706"
+  doi: "10.1029/2020JE006706"
+  arxiv: "2103.08788"
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Calculates the non-gravitational acceleration of bodies made of different ices and finds that N2 ice satisfies the acceleration, size, albedo, and non-detection limits on CO, CO2 and dust. 'Oumuamua would then be a fragment of the surface of an exo-Pluto. A companion paper (Desch & Jackson 2021, JGR Planets, doi 10.1029/2020JE006807) treats how such fragments are produced."
+  key_claims:
+    - text: "An N2-ice body of about 45 m x 44 m x 7.5 m with albedo ~0.64 reproduces 'Oumuamua's acceleration and brightness without detectable CO, CO2 or dust."
+      type: theoretical
+    - text: "'Oumuamua was ejected about 0.4-0.5 Gyr ago from a young stellar system."
+      type: theoretical
+  relations:
+    - target: bialy2018could
+      type: critiques
+    - target: micheli2018nongravitational
+      type: reanalyzes
+  gaps: "The required N2-ice production efficiency in other systems has been disputed by other authors. Without an observed spectrum the composition cannot be tested directly."
+  verified: "crossref+arxiv"
+
+- id: bergner2023acceleration
+  title: "Acceleration of 1I/'Oumuamua from radiolytically produced H2 in H2O ice"
+  authors: ["Bergner, J. B.", "Seligman, D. Z."]
+  year: 2023
+  venue: "Nature 615, 610-613"
+  doi: "10.1038/s41586-022-05687-w"
+  arxiv: "2303.13698"
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Proposes that cosmic rays processed 'Oumuamua's water-ice body during its interstellar journey, producing molecular hydrogen that stayed trapped in the amorphous ice. The H2 was released when the object warmed near the Sun and drove the observed acceleration. Laboratory results show H2 forms readily in irradiated ice, so the model needs no fine-tuning."
+  key_claims:
+    - text: "Release of entrapped, radiolytically produced H2 from H2O ice can explain 'Oumuamua's non-gravitational acceleration and lack of detected coma without fine-tuning, consistent with a comet-like planetesimal origin."
+      type: theoretical
+  relations:
+    - target: jackson2021oumuamua
+      type: complements
+    - target: bialy2018could
+      type: critiques
+  gaps: "The model is supported by laboratory analogues, but the amount of H2 retained in a body after Gyr of interstellar travel is uncertain. Future interstellar objects would have to be observed closely to test it."
+  verified: "crossref+arxiv"
+
+- id: enriquez2018breakthrough
+  title: "Breakthrough Listen Observations of 1I/'Oumuamua with the GBT"
+  authors: ["Enriquez, J. E.", "Siemion, A.", "Lazio, T. J. W.", "Lebofsky, M.", "et al."]
+  year: 2018
+  venue: "Research Notes of the AAS 2, 9"
+  doi: "10.3847/2515-5172/aaa6c9"
+  arxiv: "1801.02814"
+  url: null
+  areas: [solar-system, radio]
+  kind: survey
+  summary: "A narrowband radio technosignature search toward 'Oumuamua with the Green Bank Telescope from 1.1 to 11.6 GHz. No signals were found. Because the object was so close, the limits apply to transmitters of extremely low power."
+  key_claims:
+    - text: "No narrowband signals were detected from 'Oumuamua between 1.1 and 11.6 GHz, ruling out transmitters down to about 0.08 W."
+      type: limit
+  search_parameters:
+    regime: radio
+    freq_min_ghz: 1.1
+    freq_max_ghz: 11.6
+    wavelength_nm: null
+    n_targets: 1
+    target_type: "specific-object (interstellar object)"
+    signal_type: "narrowband"
+    sensitivity: "transmitter power limit ~0.08 W at the object's distance"
+    instrument: "GBT"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: meech2017brief
+      type: cites
+  gaps: "Only a few hours on a tumbling object; intermittent or non-narrowband emission and beamed transmission not aimed at Earth are unconstrained. It is a short research note with limited documentation of the pipeline."
+  verified: "crossref+arxiv"
+
+- id: seligman2025discovery
+  title: "Discovery and Preliminary Characterization of a Third Interstellar Object: 3I/ATLAS"
+  authors: ["Seligman, D. Z.", "Micheli, M.", "Farnocchia, D.", "Denneau, L.", "et al."]
+  year: 2025
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2507.02757"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Reports the discovery (2025 July 1) and first characterization of 3I/ATLAS (C/2025 N1), the third interstellar object. Its orbit is strongly hyperbolic and retrograde, deep images resolve a compact coma, and its colour resembles comets and D-type asteroids."
+  key_claims:
+    - text: "3I/ATLAS has eccentricity ~6.1, perihelion ~1.36 au, inclination ~175 degrees, and hyperbolic excess speed ~58 km/s, with a resolved compact coma."
+      type: empirical
+    - text: "Its visible/near-IR spectral slope of 17.1 +/- 0.2 %/100 nm is comparable to other interstellar objects and to primitive Solar System bodies."
+      type: empirical
+  relations: []
+  gaps: "These are preliminary observations made before perihelion, when the object could not be observed from Earth. Journal publication details were not verified here."
+  verified: "arxiv"
+
+- id: hibberd2025interstellar
+  title: "Is the Interstellar Object 3I/ATLAS Alien Technology?"
+  authors: ["Hibberd, A.", "Crowl, A.", "Loeb, A."]
+  year: 2025
+  venue: "arXiv preprint (journal reference listed as International Journal of Aerodynamic Control & Avionic Mechanics 1(1), 2025; not verified)"
+  doi: null
+  arxiv: "2507.12213"
+  url: null
+  areas: [solar-system]
+  kind: theory
+  summary: "Described by its authors as largely a pedagogical exercise, this paper examines 3I/ATLAS's trajectory and speculates that it could be a technological and possibly hostile object. It points to close planetary approaches and a low-inclination retrograde orbit as features an extraterrestrial intelligence might choose, and sketches manoeuvres such an object could perform."
+  key_claims:
+    - text: "3I/ATLAS's simultaneous close approaches to Venus, Mars and Jupiter have a probability of <~0.005% for a random orbit, which the authors present as an anomaly."
+      type: theoretical
+  relations:
+    - target: seligman2025discovery
+      type: cites
+  gaps: "The anomaly probability is a posteriori: the coincidences were chosen after seeing the orbit, and the paper applies no look-elsewhere correction. The cometary activity reported in the discovery paper is not used as evidence against the hypothesis."
+  verified: "arxiv"
+
+- id: siraj2022meteor
+  title: "A Meteor of Apparent Interstellar Origin in the CNEOS Fireball Catalog"
+  authors: ["Siraj, A.", "Loeb, A."]
+  year: 2022
+  venue: "ApJ 939, 53"
+  doi: "10.3847/1538-4357/ac8eac"
+  arxiv: "1904.07224"
+  url: null
+  areas: [solar-system]
+  kind: detection-claim
+  summary: "Argues from the CNEOS bolide catalog that the ~0.45 m fireball of 2014 January 8 (later called IM1) was on an unbound hyperbolic orbit. The paper relies on a US Department of Defense letter stating that the velocity estimate is accurate enough to indicate an interstellar trajectory. The 2019 arXiv version, titled 'The 2019 Discovery of a Meteor of Interstellar Origin', quoted 99.999% confidence."
+  key_claims:
+    - text: "The CNEOS 2014-01-08 meteor had an asymptotic pre-encounter speed v_inf ~ 42.1 +/- 5.5 km/s, i.e. an unbound orbit."
+      type: detection-claim
+    - text: "Its radiant was approximately RA 49.4 +/- 4.1 deg and Dec 11.2 +/- 1.8 deg, giving a velocity 58 +/- 6 km/s away from the local standard of rest."
+      type: detection-claim
+  relations: []
+  gaps: "CNEOS publishes no uncertainties for individual events, and the DoD statement is qualitative. The error propagation therefore assumes an error model that has not been calibrated against independent measurements of high-speed events."
+  verified: "crossref+arxiv"
+
+- id: siraj2023localizing
+  title: "Localizing the First Interstellar Meteor with Seismometer Data"
+  authors: ["Siraj, A.", "Loeb, A."]
+  year: 2023
+  venue: "Signals 4, 644-650"
+  doi: "10.3390/signals4040035"
+  arxiv: "2303.07357"
+  url: null
+  areas: [solar-system]
+  kind: method
+  summary: "Uses a signal at the AU.MANU seismometer on Manus Island, plus a timing constraint from station AU.COEN, to narrow the IM1 fireball location to a small part of the region allowed by the DoD coordinates. The refined position was used to plan the 2023 ocean expedition to recover fragments."
+  key_claims:
+    - text: "Seismometer data localize the IM1 fireball to a ~16 km^2 region within the ~120 km^2 area allowed by the DoD-provided coordinates."
+      type: detection-claim
+  relations:
+    - target: siraj2022meteor
+      type: extends
+  gaps: "The paper does not show that the seismic arrival is unique to the bolide rather than local noise. Fernando et al. (2024) later attributed it to vehicle traffic."
+  verified: "crossref+arxiv"
+
+- id: brown2023proposed
+  title: "On the Proposed Interstellar Origin of the USG 20140108 Fireball"
+  authors: ["Brown, P. G.", "Borovička, J."]
+  year: 2023
+  venue: "ApJ 953, 167"
+  doi: "10.3847/1538-4357/ace421"
+  arxiv: "2306.14267"
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "Critically reviews the case for IM1's interstellar origin. The authors calibrate US Government sensor (USG/CNEOS) fireball velocities against events with independent ground-based trajectories, and model the ablation lightcurve. They conclude that the speed was most likely overestimated."
+  key_claims:
+    - text: "Where independent data exist, USG fireball speeds carry uncertainties of 10-15 km/s at high speeds, and radiant errors average more than ten degrees."
+      type: empirical
+    - text: "Ordinary chondritic ablation models fit the IM1 lightcurve only at low speeds. Matching the reported high speed and low fragmentation height would need an implausibly strong, dense, aerodynamic, non-iron body."
+      type: empirical
+  relations:
+    - target: siraj2022meteor
+      type: critiques
+  gaps: "The calibration set of USG events with independent trajectories is small, especially at high speeds. A full error model for the catalog, including covariance between speed and radiant, remains open."
+  verified: "crossref+arxiv"
+
+- id: fernando2024seismic
+  title: "Seismic and acoustic signals from the 2014 'interstellar meteor'"
+  authors: ["Fernando, B.", "Mialle, P.", "Ekström, G.", "Charalambous, C.", "et al."]
+  year: 2024
+  venue: "Geophysical Journal International 238, 1027-1039"
+  doi: "10.1093/gji/ggae202"
+  arxiv: "2403.03966"
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "Reanalyses the seismic and infrasound data linked to the 2014-01-08 bolide. Both previously reported seismic signals are judged spurious, and infrasound places the event far from the coordinates used for the seafloor expedition. Material recovered at the expedition site is therefore almost certainly unrelated to the meteor."
+  key_claims:
+    - text: "One reported seismic signal has the character of local vehicle traffic, and the other cannot be distinguished statistically from background noise, so localizations based on them are spurious."
+      type: empirical
+    - text: "Infrasound data give a best-fit location about 170 km from the reported fireball location."
+      type: empirical
+  relations:
+    - target: siraj2023localizing
+      type: refutes
+    - target: loeb2023discovery
+      type: critiques
+  gaps: "The infrasound data come from the CTBTO International Monitoring System and are not openly downloadable, which limits independent replication of that part."
+  verified: "crossref+arxiv"
+
+- id: loeb2023discovery
+  title: "Discovery of Spherules of Likely Extrasolar Composition in the Pacific Ocean Site of the CNEOS 2014-01-08 (IM1) Bolide"
+  authors: ["Loeb, A.", "Adamson, T.", "Bergstrom, S.", "Cloete, R.", "et al."]
+  year: 2023
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2308.15623"
+  url: null
+  areas: [solar-system]
+  kind: detection-claim
+  summary: "Reports a 2023 magnetic-sled survey of the seafloor near the presumed IM1 path north of Manus Island. About 700 sub-millimetre spherules were recovered. A subset with unusual Be, La and U enrichment ('BeLaU' type) is interpreted as material of extrasolar origin from IM1. A related peer-reviewed analysis appeared later in Chemical Geology (doi 10.1016/j.chemgeo.2024.122415)."
+  key_claims:
+    - text: "Of 47 spherules analysed near high-yield parts of the path, 5 show a 'BeLaU' abundance pattern, with Be, La and U enhanced by up to three orders of magnitude relative to CI chondrites."
+      type: detection-claim
+    - text: "Spherules were significantly concentrated along the expected meteor path, and the BeLaU pattern was absent in control regions."
+      type: detection-claim
+  relations:
+    - target: siraj2022meteor
+      type: extends
+    - target: siraj2023localizing
+      type: extends
+  gaps: "The association with IM1 depends on the bolide location (contested), on its interstellar speed (contested), and on spatial statistics from a small sample. Terrestrial contamination sources such as coal ash and Fe-Mn nodules are not excluded quantitatively."
+  verified: "arxiv"
+
+- id: desch2023critique
+  title: "Critique of arXiv submission 2308.15623, \"Discovery of Spherules of Likely Extrasolar Composition in the Pacific Ocean Site of the CNEOS 2014-01-08 (IM1) Bolide\", by A. Loeb et al"
+  authors: ["Desch, S.", "Jackson, A."]
+  year: 2023
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2311.07699"
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "A point-by-point critique of the spherule-discovery preprint. It finds no statistical spatial correlation between spherules or chemistry and the bolide path. It argues that the Fe isotopes point to a Solar System origin, and that the Be, La and U enrichments match known contamination and long seafloor residence."
+  key_claims:
+    - text: "The spherules' Fe isotopic ratios indicate a Solar System origin with >99.995% probability."
+      type: empirical
+    - text: "There is no statistically significant spatial correlation of spherule counts or chemical signature with the 2014-01-08 bolide path."
+      type: empirical
+  relations:
+    - target: loeb2023discovery
+      type: critiques
+  gaps: "Itself not peer reviewed. Several conclusions depend on reanalysing the original authors' tables rather than on independent samples."
+  verified: "arxiv"
+
+- id: gallardo2023anthropogenic
+  title: "Anthropogenic Coal Ash as a Contaminant in a Micro-meteoritic Underwater Search"
+  authors: ["Gallardo, P. A."]
+  year: 2023
+  venue: "Research Notes of the AAS 7, 220"
+  doi: "10.3847/2515-5172/ad03f9"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: review
+  summary: "Compares the Ni, Be, La and U contents of the claimed IM1 'BeLaU' spherules with the public USGS COALQUAL coal-composition database. The pattern is consistent with coal fly ash, so a meteoritic origin is disfavoured. A follow-up note (RNAAS 8, 88, 2024) extends the comparison to more elements."
+  key_claims:
+    - text: "The Ni, Be, La and U abundances of the BeLaU spherules are consistent with anthropogenic coal ash."
+      type: empirical
+  relations:
+    - target: loeb2023discovery
+      type: critiques
+  gaps: "A short note. It does not model how coal ash would be transported to the survey site or show that it would concentrate along the claimed path."
+  verified: "crossref"
+
+- id: wright2018prior
+  title: "Prior indigenous technological species"
+  authors: ["Wright, J. T."]
+  year: 2018
+  venue: "International Journal of Astrobiology 17, 96-100"
+  doi: "10.1017/S1473550417000143"
+  arxiv: "1704.07263"
+  url: null
+  areas: [solar-system, theory]
+  kind: theory
+  summary: "Notes that artifact searches in the Solar System usually assume an extrasolar origin, but a technological species could have arisen earlier on Earth, Venus or Mars. The paper discusses where traces of such a species could survive and argues that searching for them links SETI with astrobiology's question about past life in the Solar System."
+  key_claims:
+    - text: "Over Gyr timescales, plate tectonics and erosion on Earth, and resurfacing on Venus, would likely erase surface evidence. Surviving indigenous technosignatures would most likely be found beneath the surfaces of Mars and the Moon or in the outer Solar System."
+      type: theoretical
+  relations:
+    - target: haqqmisra2012likelihood
+      type: complements
+  gaps: "Survival times for particular artifact materials and environments are not calculated, and no observable that could be searched is specified."
+  verified: "crossref+arxiv"
+
+- id: schmidt2019silurian
+  title: "The Silurian hypothesis: would it be possible to detect an industrial civilization in the geological record?"
+  authors: ["Schmidt, G. A.", "Frank, A."]
+  year: 2019
+  venue: "International Journal of Astrobiology 18, 142-150"
+  doi: "10.1017/S1473550418000095"
+  arxiv: "1804.03748"
+  url: null
+  areas: [solar-system, theory]
+  kind: theory
+  summary: "Asks what geological traces an industrial civilization millions of years ago would leave. It summarizes the expected geological fingerprint of the Anthropocene and finds that, though clear, it would not differ greatly from some natural events. It then proposes tests that could tell an industrial cause from a natural climate event."
+  key_claims:
+    - text: "The Anthropocene's long-term geological signature would resemble known natural hyperthermal and anoxic events in many respects, so detecting a deep-time industrial civilization would require specific multi-proxy tests."
+      type: theoretical
+  relations:
+    - target: wright2018prior
+      type: complements
+  gaps: "The proposed discriminating tests are not applied to existing geochemical records, such as the Paleocene-Eocene Thermal Maximum or Mesozoic oceanic anoxic events."
+  verified: "crossref+arxiv"
+
+- id: villarroel2021exploring
+  title: "Exploring nine simultaneously occurring transients on April 12th 1950"
+  authors: ["Villarroel, B.", "Marcy, G. W.", "Geier, S.", "Streblyanska, A.", "et al."]
+  year: 2021
+  venue: "Scientific Reports 11, 12794"
+  doi: "10.1038/s41598-021-92162-7"
+  arxiv: "2106.11780"
+  url: null
+  areas: [solar-system, methods]
+  kind: detection-claim
+  summary: "Reports nine point sources that appear within about half an hour, inside a ~10 arcmin region, on a single 1950 Palomar Sky Survey red plate. They are absent from earlier and later plates and from deeper modern CCD surveys. Deep GTC imaging finds possible faint counterparts. The authors weigh plate contamination against fast solar glints from objects near geosynchronous orbit."
+  key_claims:
+    - text: "Nine transients appeared within ~10 arcmin on one POSS-I red plate. Their incidence far exceeds expected rates for known transient classes such as M-dwarf flares, FRB or GRB counterparts, and microlensing."
+      type: detection-claim
+    - text: "If contamination is excluded, short (<0.5 s) solar reflections from objects near geosynchronous orbit are a possible explanation. This would predict aligned multiple transients on other plates."
+      type: detection-claim
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "POSS-I red plate (photographic R)"
+    n_targets: 1
+    target_type: "single plate field"
+    signal_type: "point-source transients / glints"
+    sensitivity: "GTC follow-up imaging to r ~ 26 mag"
+    instrument: "Palomar 48-inch Schmidt (archival plates); GTC follow-up"
+    data_public: partial
+    code_url: null
+  relations:
+    - target: solano2022discovering
+      type: complements
+  gaps: "The analysis relies on digitized copy plates. Emulsion and copying defects, which Hambly & Blair (2024) argue explain such sources, are not ruled out by an objective morphology test."
+  verified: "crossref+arxiv"
+
+- id: hambly2024nature
+  title: "On the nature of apparent transient sources on the National Geographic Society-Palomar Observatory Sky Survey glass copy plates"
+  authors: ["Hambly, N. C.", "Blair, A."]
+  year: 2024
+  venue: "RAS Techniques and Instruments 3, 73-79"
+  doi: "10.1093/rasti/rzae004"
+  arxiv: "2402.00497"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "Builds an objective random-forest classifier for source morphology on SuperCOSMOS scans of the POSS-I glass copy plates and applies it to the claimed transients. The putative transients look like spurious emulsion artefacts, possibly introduced when the glass copies were made for distribution."
+  key_claims:
+    - text: "Morphological classification indicates that the claimed POSS-I transients are most likely spurious emulsion artefacts rather than real astronomical sources."
+      type: empirical
+  relations:
+    - target: villarroel2021exploring
+      type: critiques
+    - target: solano2022discovering
+      type: critiques
+  gaps: "The analysis uses copy plates. Inspecting the original glass plates, where available, would test the copying-defect explanation directly."
+  verified: "crossref+arxiv"
+
+- id: lesnikowski2020unsupervised
+  title: "Unsupervised Distribution Learning for Lunar Surface Anomaly Detection"
+  authors: ["Lesnikowski, A.", "Bickel, V. T.", "Angerhausen, D."]
+  year: 2020
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2001.04634"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "Trains an unsupervised density-estimation neural network on lunar orbital imagery and shows that it flags the Apollo 15 lunar module as anomalous in a test set without task-specific tuning. This is a proof of concept for machine-learning technosignature searches of the lunar surface."
+  key_claims:
+    - text: "An unsupervised distribution-learning model recovers the Apollo 15 landing module as an anomaly in lunar remote-sensing images without dataset-specific tuning."
+      type: methodological
+  relations:
+    - target: davies2013searching
+      type: extends
+  gaps: "There is a single known-artifact test case and no completeness or false-positive rates over a large image set. The model is not applied to the full LROC NAC archive."
+  verified: "arxiv"
+
+# ---------------------------------------------------------------------------
+# methods
+# ---------------------------------------------------------------------------
+
+- id: nasa2018technosignatures
+  title: "NASA and the Search for Technosignatures: A Report from the NASA Technosignatures Workshop"
+  authors: ["NASA Technosignatures Workshop Participants"]
+  year: 2018
+  venue: "Workshop report (Lunar and Planetary Institute, Houston, September 2018); arXiv"
+  doi: null
+  arxiv: "1812.08681"
+  url: null
+  areas: [methods, theory]
+  kind: policy
+  summary: "Community report from the 2018 NASA Technosignatures Workshop. It reviews past searches and current limits, the state of the art in technosignature detection, near-term search opportunities, and emerging methods. The nine 'axes of merit' for comparing technosignatures were first set out here."
+  key_claims:
+    - text: "Technosignature searches beyond radio, including atmospheric, artifact and optical/IR methods, could build on NASA's existing exoplanet and astrophysics programmes."
+      type: methodological
+  relations: []
+  gaps: "As a broad report it does not rank searches quantitatively or specify data-management and reproducibility standards for technosignature claims."
+  verified: "arxiv"
+
+- id: sheikh2020nine
+  title: "Nine axes of merit for technosignature searches"
+  authors: ["Sheikh, S. Z."]
+  year: 2020
+  venue: "International Journal of Astrobiology 19, 237-243"
+  doi: "10.1017/S1473550419000284"
+  arxiv: "1908.02683"
+  url: null
+  areas: [methods, theory]
+  kind: method
+  summary: "Defines nine qualitative axes for comparing proposed technosignature searches. The axes were developed at the 2018 NASA workshop; the paper explains the rationale and literature history of each and applies them to three example search classes. An open-source tool produces the comparison figure."
+  key_claims:
+    - text: "Technosignature proposals can be compared on nine axes of merit (observing capability, cost, ancillary benefits, detectability, duration, ambiguity, extrapolation, inevitability, information) instead of a single figure of merit."
+      type: methodological
+  relations:
+    - target: nasa2018technosignatures
+      type: extends
+  gaps: "Scores on each axis are assigned by expert judgement, with no protocol for agreement between raters or for propagating uncertainty."
+  verified: "crossref+arxiv"
+
+- id: trivedi2025quantitative
+  title: "Quantitative Mapping of the Loeb Scale"
+  authors: ["Trivedi, O.", "Loeb, A."]
+  year: 2025
+  venue: "arXiv preprint"
+  doi: null
+  arxiv: "2509.06253"
+  url: null
+  areas: [methods, solar-system]
+  kind: method
+  summary: "Proposes a quantitative formalism for ranking interstellar objects on the 'Loeb Scale', an ordinal scale for how anomalous or possibly technological an interstellar object is. The formalism is modelled on Sagan's continuous version of the Kardashev scale and is motivated by the expected rise in discoveries with the Rubin Observatory. A later preprint (arXiv 2512.13743) extends it to a scheme that evolves with heliocentric distance."
+  key_claims:
+    - text: "Interstellar objects can be assigned a continuous score on the Loeb Scale from a set of anomaly metrics, in analogy to Sagan's interpolation of the Kardashev scale."
+      type: methodological
+  relations:
+    - target: forgan2019rio
+      type: complements
+  gaps: "The anomaly metrics are not calibrated against the natural distribution of Solar System small-body properties, so the scores have no defined false-alarm interpretation. Not peer reviewed at the time of checking."
+  verified: "arxiv"
+
+- id: giles2019systematic
+  title: "Systematic serendipity: a test of unsupervised machine learning as a method for anomaly detection"
+  authors: ["Giles, D.", "Walkowicz, L."]
+  year: 2019
+  venue: "MNRAS 484, 834-849"
+  doi: "10.1093/mnras/sty3461"
+  arxiv: "1812.07156"
+  url: null
+  areas: [methods]
+  kind: method
+  summary: "Applies density-based clustering of lightcurve features to four quarters of Kepler long-cadence data and labels points outside dense regions as anomalies. Boyajian's star serves as a ground-truth test. The method recovers it while flagging only a small fraction of the data, which mixes real astrophysical oddities with instrumental artefacts."
+  key_claims:
+    - text: "Fewer than 4% of lightcurves per quarter are flagged as outliers, and Boyajian's star (KIC 8462852) is among them."
+      type: empirical
+  relations: []
+  gaps: "Validated on essentially one ground-truth object. The mixture of artefacts and real anomalies in the flagged set is not quantified with labelled data."
+  verified: "crossref+arxiv"
+
+- id: giles2020density
+  title: "Density-based outlier scoring on Kepler data"
+  authors: ["Giles, D. K.", "Walkowicz, L."]
+  year: 2020
+  venue: "MNRAS 499, 524-542"
+  doi: "10.1093/mnras/staa2736"
+  arxiv: "2003.00109"
+  url: null
+  areas: [methods]
+  kind: method
+  summary: "Develops k-nearest-neighbour outlier scoring in lightcurve feature space and tests variants (PCA, feature removal, choice of k). Applied to the whole Kepler prime mission, rare object classes consistently score higher than common ones, and the outlier scores for all lightcurves are published."
+  key_claims:
+    - text: "Outlier scores are provided for all ~2.8 million long-cadence lightcurves of roughly 200,000 Kepler targets (quarters 1-17), and rare classes (<1000 members) score consistently higher than common ones."
+      type: empirical
+  relations:
+    - target: giles2019systematic
+      type: extends
+  gaps: "The paper does not tie a score to a probability of a genuinely new phenomenon, and it does not check how scores respond to injected technosignature-like signals."
+  verified: "crossref+arxiv"
+
+- id: lazio2019datadriven
+  title: "Data-Driven Approaches to Searches for the Technosignatures of Advanced Civilizations"
+  authors: ["Lazio, T. J. W.", "Djorgovski, S. G.", "Howard, A.", "Cutler, C.", "et al."]
+  year: 2019
+  venue: "W. M. Keck Institute for Space Studies report (DataCite DOI, 2019; posted to arXiv 2023)"
+  doi: "10.26206/gvmj-sn65"
+  arxiv: "2308.15518"
+  url: null
+  areas: [methods]
+  kind: policy
+  summary: "Report of a Keck Institute for Space Studies study on using large surveys and data-driven anomaly detection for technosignatures. It adopts Dyson's principle that every search should give interesting results even with no detection, and compares technosignature confirmation to biosignature practice, where no single measurement is conclusive."
+  key_claims:
+    - text: "The most promising data-driven directions identified are data mining of large sky surveys, an all-sky far-infrared survey, surveys with radio interferometers, and searches for artifacts in the Solar System."
+      type: methodological
+  relations:
+    - target: giles2019systematic
+      type: cites
+  gaps: "Recommendations are high-level. The report does not specify shared benchmarks, data formats, or false-positive accounting standards for anomaly-driven searches."
+  verified: "datacite+arxiv"
+
+- id: shamir2013practices
+  title: "Practices in source code sharing in astrophysics"
+  authors: ["Shamir, L.", "Wallin, J. F.", "Allen, A.", "Berriman, B.", "et al."]
+  year: 2013
+  venue: "Astronomy and Computing 1, 54-58"
+  doi: "10.1016/j.ascom.2013.04.001"
+  arxiv: "1304.6780"
+  url: null
+  areas: [methods]
+  kind: policy
+  summary: "Argues that most authors of computational astronomy papers do not release their source code, which hinders replication. It proposes that journals require public code release as a condition of publication."
+  key_claims:
+    - text: "Most authors publishing computational astrophysics research do not share their source code, and journals should make code availability a condition of acceptance."
+      type: methodological
+  relations: []
+  gaps: "The paper does not measure code-sharing rates in any particular subfield; none exists for technosignature research."
+  verified: "crossref+arxiv"
+
+problems:
+
+- id: technosignature-claim-false-alarm-framework
+  title: "Build the test a real signal claim must pass, from radio to bolides"
+  area: methods
+  kind: methods
+  difficulty: research
+  statement: |
+    Build a framework that turns a technosignature candidate from any modality (radio, optical transient,
+    atmospheric spectrum, solar-system object, bolide) into a calibrated false-alarm probability and a
+    quantitative credibility measure.
+    The probability must account explicitly for (a) the trials factor / look-elsewhere effect of the
+    search that produced the candidate, (b) systematic-error models for the instrument or catalogue, and
+    (c) the prior rate of known natural and instrumental mimics. The credibility measure must (d) compare
+    the technosignature hypothesis against an enumerated list of terrestrial (RFI, instrumental) and
+    astrophysical alternatives, with each likelihood term tied to a concrete verification test
+    (re-observation, position dependence, multi-site confirmation, drift or ephemeris consistency), and
+    (e) map onto the credibility term of the Rio 2.0 scale.
+
+    Demonstrate it on at least four historical claims. One of them must be blc1: the framework, using
+    only information available in the published verification analysis, should reproduce the conclusion
+    that the signal is interference.
+  background: |
+    Technosignature claims are argued case by case. CNEOS IM1 rested on an uncalibrated velocity error
+    ([[siraj2022meteor]], [[brown2023proposed]]). The 3I/ATLAS trajectory
+    "anomaly" is an a-posteriori probability with no trials correction ([[hibberd2025interstellar]]).
+    The Rio Scale and its successors ([[almar2011discovery]], [[forgan2019rio]], [[trivedi2025quantitative]])
+    score credibility ordinally but take no statistical significance as input; the Rio credibility term
+    is currently set by judgment, a weakness [[traphagan2019deconstructing]] presses.
+    [[sheikh2021analysis]] gives a stepwise verification procedure, applied to blc1, whose output is
+    qualitative, and the IAA protocol ([[iaa1989declaration]]) asks for verification before announcement
+    without defining when verification is sufficient. We are not aware of a published framework that
+    uses one statistical convention across modalities and links it to the verification tests.
+  acceptance_criteria:
+    - "A written specification defines the inputs (test statistic, number of independent trials, systematic error model, mimic prior, list of alternative hypotheses) and the outputs (false-alarm probability with uncertainty, and a credibility measure), with all assumptions stated."
+    - "The specification lists, for each modality, the alternative hypotheses and the observable tests that discriminate them, with how each test result updates credibility (likelihood ratios or explicitly bounded ranges)."
+    - "Applied to at least four published claims, including IM1, the 3I/ATLAS trajectory anomaly and blc1, each with a documented trials-factor estimate and a sensitivity analysis showing how the result shifts if the error model changes by a factor of 2."
+    - "Applied to blc1, it reproduces the conclusion that the signal is interference, using only information available in the published analysis (sheikh2021analysis)."
+    - "A mapping from the framework's output to the Rio 2.0 credibility term is given, with a discussion of where the mapping is lossy."
+    - "Code is public and reproduces every number in the write-up from a clean environment."
+    - "The write-up states at least one case where the framework's verdict differs from the original paper's stated confidence, and explains why."
+  deliverables:
+    - "Specification document"
+    - "Open-source implementation (notebook or package)"
+    - "Table of re-scored historical claims, with worked examples as notebooks (blc1 included)"
+  references: [siraj2022meteor, brown2023proposed, hibberd2025interstellar, almar2011discovery, forgan2019rio, trivedi2025quantitative, sheikh2021analysis, iaa1989declaration, traphagan2019deconstructing]
+  data_resources:
+    - name: "CNEOS fireball and bolide data"
+      url: "https://cneos.jpl.nasa.gov/fireballs/"
+    - name: "Breakthrough Listen Open Data Archive"
+      url: "http://seti.berkeley.edu/opendata"
+    - name: "blc1 data and papers"
+      url: "https://seti.berkeley.edu/blc1/"
+  tags: [false-alarm, look-elsewhere, statistics, claims, verification, credibility, post-detection]
+
+- id: unified-ambiguity-scoring-past-claims
+  title: "Wow!, Tabby's star, 'Oumuamua: do scorers agree on how exciting they were?"
+  area: methods
+  kind: literature
+  difficulty: intermediate
+  statement: |
+    Implement Rio 1.x ([[almar2011discovery]]) and Rio 2.0 ([[forgan2019rio]]) as open, versioned code
+    with a structured input schema. Build a curated set of at least 15 historical technosignature or
+    anomaly claims across modalities, for example the 1977 Wow! signal, the CTA-102 episode following
+    [[kardashev1964transmission]], the 1967 pulsar discovery, KIC 8462852, 'Oumuamua and blc1
+    ([[sheikh2021analysis]]). Have several independent raters (agents or humans, blind to one another)
+    score each claim with Rio 2.0 (through the calculator), the nine axes of merit, and (for interstellar
+    objects) the Loeb Scale, all working from a common evidence dossier. Measure agreement between raters
+    with Krippendorff's alpha and identify which scale components drive disagreement.
+  background: |
+    Ordinal scales have been proposed to communicate how significant a claim is ([[almar2011discovery]],
+    [[forgan2019rio]], [[trivedi2025quantitative]]), and qualitative axes to compare search strategies
+    ([[sheikh2020nine]]). The IAA hosts a Rio calculator web page, and Rio 2.0 introduced a questionnaire,
+    but there is no published dataset of scores for real events with rationale and inter-rater statistics.
+    None of the scales has been tested for reproducibility: two competent raters could give the same claim
+    very different scores, and [[traphagan2019deconstructing]] argued that the Rio scale is too subjective
+    to be useful, a claim this study tests empirically. A reliability study would show whether the scales
+    are fit for public communication and where they need sharper definitions.
+  acceptance_criteria:
+    - "Code implements both Rio versions; unit tests reproduce any worked examples given in the source papers or on the IAA page."
+    - "The claim set has at least 15 entries spanning at least 4 modalities, each with primary-literature citations and a one-paragraph neutral case summary (the common evidence dossier) given to raters."
+    - "At least 3 independent raters per scale, with a documented protocol that blinds them to one another's scores."
+    - "Agreement is reported as Krippendorff's alpha (weighted Cohen's kappa as a secondary statistic) for the total score and for each component of each scale, with bootstrap confidence intervals."
+    - "Checks the published statement that no claimed signal scores above 1 on Rio 1.1 or 2.0, and documents any event where raters disagree."
+    - "Components with the lowest agreement are identified, and concrete wording changes are proposed for them."
+  deliverables:
+    - "Rio calculator library with CLI"
+    - "Case-summary dataset (YAML/CSV) and raw rater scores with rationales, released with a schema"
+    - "Reliability analysis notebook"
+  references: [almar2011discovery, forgan2019rio, sheikh2020nine, trivedi2025quantitative, siraj2022meteor, bialy2018could, loeb2023discovery, traphagan2019deconstructing, sheikh2021analysis, kardashev1964transmission, iaa1989declaration]
+  data_resources:
+    - name: "NASA ADS"
+      url: "https://ui.adsabs.harvard.edu"
+    - name: "IAA Rio Scale page and calculator"
+      url: "https://iaaseti.org/en/rio-scale/"
+  tags: [rio-scale, reproducibility, claims, inter-rater, calibration, post-detection]
+
+- id: hwo-atmospheric-technosignature-detectability-table
+  title: "How long must HWO stare to see city lights or industrial gases at 10 pc?"
+  area: atmospheric
+  kind: theory
+  difficulty: advanced
+  statement: |
+    Recompute, under one set of assumptions, the integration time needed to detect each proposed
+    atmospheric or surface technosignature (NO2, CFC-11/12, CF4, SF6/C2F6/C3F8, NH3+N2O, night-side
+    city lights, photovoltaic edge) on an Earth-like planet at 10 pc around G, K and M hosts. Use a
+    Habitable Worlds Observatory-class coronagraph (state the aperture, throughput, contrast and noise
+    floor), and also JWST transits where relevant. Express results as abundance or coverage versus
+    hours to reach SNR 5.
+  background: |
+    Each existing estimate uses its own telescope, SNR threshold and noise model: a 15 m LUVOIR for NO2
+    ([[kopparapu2021nitrogen]]), JWST MIRI with 10 vs 50 ppm floors for CFCs ([[haqqmisra2022detectability]]),
+    JWST transits and LIFE for fluorinated gases ([[schwieterman2024artificial]]), LUVOIR/HabEx for city
+    lights ([[beatty2022detectability]]), and an 8 m HWO for solar panels ([[kopparapu2024detectability]]).
+    [[sheikh2025earth]] compares signatures only for present-day instruments. Without a common baseline,
+    the signatures cannot be ranked for HWO's design.
+  acceptance_criteria:
+    - "A single configuration file fixes the telescope and noise assumptions and is used for every signature. Changing it regenerates the whole table."
+    - "For at least two published cases (e.g. NO2 and solar panels), the pipeline reproduces the original paper's integration time within a factor of 2 when given that paper's assumptions."
+    - "The table covers at least 6 signatures x 3 stellar types, with the abundance or coverage at which each reaches SNR 5 in 100 h and in 1000 h."
+    - "Each entry lists its dominant false-positive or masking species."
+  deliverables:
+    - "Reproducible pipeline (PSG-based or equivalent)"
+    - "Detectability table (CSV) and summary figure"
+  references: [kopparapu2021nitrogen, haqqmisra2022detectability, schwieterman2024artificial, beatty2022detectability, kopparapu2024detectability, haqqmisra2022disruption, sheikh2025earth, lin2014detecting]
+  data_resources:
+    - name: "NASA Planetary Spectrum Generator"
+      url: "https://psg.gsfc.nasa.gov"
+    - name: "HITRAN molecular spectroscopic database"
+      url: "https://hitran.org"
+    - name: "Habitable Worlds Observatory (NASA)"
+      url: "https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/"
+  tags: [hwo, atmospheric, detectability, cfc, no2, city-lights]
+
+- id: technosignature-gas-false-positives
+  title: "Can nature make CFCs and other industrial gases? Know the fakes first"
+  area: atmospheric
+  kind: literature
+  difficulty: intermediate
+  statement: |
+    For each proposed atmospheric technosignature gas (CFC-11, CFC-12, CF4, C2F6, C3F8, SF6, NF3,
+    NO2, N2O, NH3), compile known abiotic and biotic production pathways on Earth and in planetary
+    environments. Give quantitative fluxes where measured, and estimate the steady-state abundance each
+    pathway could support on an Earth-like planet. Flag the gases whose natural ceiling lies within
+    an order of magnitude of the abundances assumed in the detectability papers.
+  background: |
+    Atmospheric technosignature papers argue informally that their target gases have few natural sources
+    ([[lin2014detecting]], [[schwieterman2024artificial]]). Others acknowledge that natural sources
+    exist but do not bound them ([[kopparapu2021nitrogen]], [[haqqmisra2022disruption]]). Geochemistry
+    records small natural fluxes of some of these gases on Earth, for example from crustal and volcanic
+    sources. A systematic false-positive budget is a prerequisite for treating any detection as
+    evidence of technology.
+  acceptance_criteria:
+    - "All 10 listed gases are covered, each with at least one primary-literature citation for every pathway listed, or an explicit statement that none is known."
+    - "Each pathway gives a flux (with units and uncertainty) or is marked as unquantified."
+    - "For each gas, the natural steady-state ceiling (using a stated atmospheric lifetime) is compared numerically with the abundance assumed in the relevant detectability paper."
+  deliverables:
+    - "Structured table (CSV/YAML) with citations"
+    - "Short written synthesis ranking gases by false-positive risk"
+  references: [lin2014detecting, schwieterman2024artificial, kopparapu2021nitrogen, haqqmisra2022disruption, haqqmisra2022detectability]
+  data_resources:
+    - name: "NASA ADS"
+      url: "https://ui.adsabs.harvard.edu"
+  tags: [false-positives, atmospheric, cfc, fluorinated-gases]
+
+- id: technosignature-persistence-after-collapse
+  title: "How long would a city's air pollution last after the city is gone?"
+  area: atmospheric
+  kind: theory
+  difficulty: advanced
+  statement: |
+    For an Earth-like planet around G, K and M dwarf hosts, model how CFC-11, CFC-12, CF4, SF6, NO2,
+    N2O and NH3 abundances decay after a technological source switches off. Combine the decay with the
+    detectability thresholds from the literature to estimate, for each gas and host type, how long a
+    signature stays detectable (the "afterglow window").
+  background: |
+    [[lin2014detecting]] noted that CFC lifetimes range from ~10 to ~1e5 years, so the mix of
+    species could tell an active civilization from an extinct one. [[stevens2016observational]]
+    discussed signatures of self-destruction but did not compute decay with photochemistry.
+    [[wright2022case]] argues that technosignatures may outlive their creators. Host-star UV strongly
+    affects photolysis lifetimes ([[kopparapu2021nitrogen]]), so detectability windows should depend on
+    stellar type. As far as we know they have not been computed.
+  acceptance_criteria:
+    - "A photochemical model (named and versioned) gives decay curves for at least 5 gases x 3 host types, starting from stated initial abundances."
+    - "Detectable-duration estimates are tied to explicit detection thresholds taken from cited papers, with the threshold source given for each."
+    - "Results include a check of lifetimes against known Earth values (e.g. the CF4 lifetime of order 1e4-1e5 yr) within stated tolerances."
+  deliverables:
+    - "Decay-curve dataset and figure"
+    - "Table of detectability windows by gas and host type"
+  references: [lin2014detecting, stevens2016observational, wright2022case, kopparapu2021nitrogen, schwieterman2024artificial]
+  data_resources:
+    - name: "Atmos photochemical-climate model (VPL)"
+      url: "https://github.com/VirtualPlanetaryLaboratory/atmos"
+  tags: [longevity, photochemistry, atmospheric]
+
+- id: clarke-exobelt-empirical-limits
+  title: "Search for belts of satellites around exoplanets in Kepler and TESS transits"
+  area: atmospheric
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Using the best available phase-folded transit light curves of small planets (Kepler and TESS),
+    fit exobelt models that include limb darkening, as in Sallmen et al., to the in-transit and
+    near-transit residuals. Derive upper limits on face-on fractional opacity of a geosynchronous-type
+    belt for each planet, and compile them into the first empirical exobelt constraint table.
+  background: |
+    [[socasnavarro2018possible]] proposed that dense geosynchronous satellite belts could imprint transit
+    light curves at fractional opacities near 1e-4. [[sallmen2019improved]] showed that limb darkening
+    makes detection much harder and that such belts are unstable around habitable-zone M-dwarf planets.
+    Both papers are simulations. We know of no published limits derived from real transit data, though
+    the light curves are public.
+
+    **Volume and compute.** Shard = one planet. Test shard: Kepler-10 b (KIC 11904151), all Kepler long-
+    and short-cadence quarters (about 50-100 MB, estimate). Volume: confirmed transiting planets with
+    radius below 4 Earth radii number 2,473 (Kepler), 472 (K2) and 591 (TESS) by discovery facility
+    (NASA Exoplanet Archive TAP count, 2026-12-07); at 30-100 MB per Kepler star and about 2 MB per TESS
+    2-min sector, about 100-250 GB in total (estimate), 2-6 hours at 100 Mbit/s. Compute: phase folding
+    plus an MCMC fit of the belt model is about 0.1-1 CPU-h per planet, so 350-3,500 CPU-h for all of
+    them (estimate); start with the 300 highest-S/N planets.
+  acceptance_criteria:
+    - "Limits are derived for at least 20 transiting planets, including at least 5 with radius < 2 Earth radii, with the light-curve source and detrending method documented for each."
+    - "Injection-recovery tests show that the pipeline recovers injected exobelts at the stated opacity threshold with >= 90% completeness."
+    - "Limits are reported as 95% upper bounds on face-on opacity, and the dynamical-stability caveat from Sallmen et al. is flagged per planet."
+  deliverables:
+    - "Pipeline code"
+    - "Table of upper limits"
+    - "Injection-recovery figure"
+  references: [socasnavarro2018possible, sallmen2019improved]
+  data_resources:
+    - name: "MAST Kepler archive"
+      url: "https://archive.stsci.edu/missions-and-data/kepler"
+    - name: "MAST TESS archive"
+      url: "https://archive.stsci.edu/missions-and-data/tess"
+  tags: [exobelt, transits, limits, artifacts, speed-medium]
+
+- id: solar-system-seti-coverage-census
+  title: "How much of the Solar System have we actually searched for probes?"
+  area: solar-system
+  kind: survey-design
+  difficulty: research
+  statement: |
+    Quantify the search completeness of existing imaging datasets for artifacts in the Solar System,
+    as a function of object size, albedo and location. Cover at least: lunar surface (LROC NAC),
+    Mars surface (HiRISE), Earth-Moon Lagrange regions, Earth co-orbital space, and the near-Earth volume
+    covered by NEO surveys. Express coverage in a haystack-style framework so that searches can be compared.
+
+    **Named sub-deliverable: Earth-Moon L4/L5 and Earth co-orbital coverage.** Do not recompute survey
+    pointings or detection efficiencies for these regions: reuse the limits of
+    earth-moon-lagrange-coorbital-limits-update (run that problem first, or cite its published version)
+    and convert them into the common coverage metric used here.
+  background: |
+    The argument that artifacts would have gone unnoticed ([[freitas1983here]], [[haqqmisra2012likelihood]])
+    has never been backed by actual coverage numbers. The lunar archive is often cited as an untapped
+    resource ([[davies2013searching]], [[lesnikowski2020unsupervised]]). Co-orbitals and Lagrange regions
+    have been proposed as probe sites ([[benford2019looking]], [[gertz2020strategies]]), and only
+    photographic searches were done in the early 1980s ([[freitas1980search]], [[valdes1983search]]).
+    [[wright2018much]] gives a completeness formalism for radio that could be adapted.
+  acceptance_criteria:
+    - "For each region, a documented calculation of the fraction covered at a stated detection threshold (minimum size at given albedo, or minimum resolved size for surfaces), with dataset versions and footprints cited."
+    - "Coverage results are combined into one comparable metric (haystack fraction or equivalent), with the definition written out."
+    - "A sensitivity analysis shows how the coverage numbers change with the assumed artifact albedo (at least 0.05, 0.25, 0.9)."
+    - "The Earth-Moon L4/L5 and co-orbital rows are derived from the published limits of earth-moon-lagrange-coorbital-limits-update (version cited), not from a separate pointing analysis."
+  deliverables:
+    - "Coverage table and figure"
+    - "Sub-deliverable: Earth-Moon L4/L5 and Earth co-orbital coverage, converted from earth-moon-lagrange-coorbital-limits-update"
+    - "Code computing coverage from public footprint files"
+  references: [freitas1983here, haqqmisra2012likelihood, davies2013searching, lesnikowski2020unsupervised, benford2019looking, gertz2020strategies, freitas1980search, valdes1983search, wright2018much]
+  data_resources:
+    - name: "LROC data and image search (Arizona State University)"
+      url: "https://wms.lroc.asu.edu/lroc"
+    - name: "PDS Imaging Node"
+      url: "https://pds-imaging.jpl.nasa.gov"
+    - name: "Minor Planet Center"
+      url: "https://minorplanetcenter.net"
+  tags: [coverage, artifacts, moon, lagrange-points, co-orbitals]
+
+- id: earth-moon-lagrange-coorbital-limits-update
+  title: "Search for probes parked at Earth-Moon L4/L5 and alongside Earth in sky surveys"
+  area: solar-system
+  kind: observational
+  difficulty: advanced
+  statement: |
+    Use archival wide-field survey data (e.g. Pan-STARRS, ZTF, and Rubin when available) to derive
+    upper limits on undiscovered objects, natural or artificial, in the Earth-Moon L4/L5 regions and
+    among Earth quasi-satellites and co-orbitals. Express the limits as a function of size and albedo,
+    and compare them with the photographic limits of the 1980s.
+  background: |
+    The only dedicated searches of the Earth-Moon libration regions are photographic
+    ([[freitas1980search]], [[valdes1983search]]). Modern CCD surveys must have imaged these regions
+    many times while hunting near-Earth objects, but their detection efficiency there has not been turned
+    into an artifact limit. [[benford2019looking]] proposes co-orbitals as observable targets but derives
+    no limits.
+
+    **Volume and compute.** Shard = one survey night: all exposures of one survey that cover the
+    Earth-Moon L4 or L5 region (about 60 deg ahead of or behind the Moon along its orbit) that night.
+    Test shard: one ZTF night near first quarter, when L5 is high in the evening sky, chosen from the
+    IRSA ZTF exposure metadata (about 20-50 quadrant images of about 35 MB each, roughly 1-2 GB;
+    estimate). Volume: metadata for all nights is small; injection-recovery on a sample of 200 nights is
+    about 300 GB (estimate), about 7 hours at 100 Mbit/s; all ZTF nights 2018-2025 would be about 2 TB.
+    Compute: synthetic moving-object injection and detection at about 1 CPU-minute per quadrant image,
+    about 130 CPU-h for 200 nights and about 1,000 CPU-h for all (estimate).
+  acceptance_criteria:
+    - "The survey pointings and detection efficiencies used are documented and taken from public sources."
+    - "Limits are given as the maximum allowed number of objects above a given size (at albedo 0.05 and 0.9) per region, with the method for handling apparent motion and phase angle stated."
+    - "A direct numerical comparison with the limits quoted in the 1980 and 1983 Icarus papers is provided."
+  deliverables:
+    - "Analysis notebook"
+    - "Limits table and comparison figure"
+  references: [freitas1980search, valdes1983search, benford2019looking, gertz2020strategies]
+  data_resources:
+    - name: "Pan-STARRS data archive (MAST)"
+      url: "https://panstarrs.stsci.edu"
+    - name: "Zwicky Transient Facility"
+      url: "https://www.ztf.caltech.edu"
+    - name: "JPL Small-Body Database"
+      url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html"
+  tags: [lagrange-points, co-orbitals, probes, limits, speed-medium]
+
+
+- id: cneos-velocity-error-calibration
+  title: "Are 'interstellar' fireballs real or measurement error? Calibrate CNEOS"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Using every CNEOS fireball that has an independently measured trajectory in the literature, build an
+    empirical error model for CNEOS speed and radiant as a function of speed, altitude and date. Apply it
+    to the full CNEOS catalogue to predict how many events should appear hyperbolic purely through
+    measurement error, and compare with how many do.
+  background: |
+    The IM1 interstellar claim ([[siraj2022meteor]]) relied on CNEOS data without published per-event
+    uncertainties. [[brown2023proposed]] showed, from events with independent data, that speed errors of
+    10-15 km/s and radiant errors of more than ten degrees occur at high speeds. A catalogue-wide false
+    positive rate for "interstellar" bolides would settle how much weight any CNEOS-based hyperbolic
+    claim deserves.
+
+    **Volume and compute.** Shard = the whole catalogue (one shard). Test shard: the 2014-01-08 event
+    (IM1) with its literature trajectory. Volume: the CNEOS fireball API lists 1,074 events, of which
+    363 have velocity components (API counts 2026-12-07), under 1 MB; the independent trajectories are
+    compiled from papers. Compute: Monte Carlo propagation of the error model, under 1 CPU-h (estimate).
+  acceptance_criteria:
+    - "The calibration set lists every CNEOS event used, with the independent trajectory source cited per event."
+    - "The error model gives speed and radiant uncertainty distributions with stated functional forms, fitted parameters, and goodness-of-fit diagnostics."
+    - "Monte Carlo propagation over the full CNEOS catalogue gives the expected number of apparently hyperbolic events, with a confidence interval, compared against the observed count."
+    - "Code and the exact CNEOS download date/version are provided."
+  deliverables:
+    - "Calibration table"
+    - "Error-model notebook"
+    - "Predicted vs observed hyperbolic counts"
+  references: [siraj2022meteor, brown2023proposed]
+  data_resources:
+    - name: "CNEOS fireball and bolide data"
+      url: "https://cneos.jpl.nasa.gov/fireballs/"
+    - name: "JPL SSD fireball API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/fireball.html"
+  tags: [cneos, bolides, interstellar-meteors, error-model, speed-fast]
+
+- id: interstellar-object-anomaly-protocol
+  title: "Decide now what would make the next 'Oumuamua look engineered"
+  area: solar-system
+  kind: survey-design
+  difficulty: intermediate
+  statement: |
+    Write a pre-registered protocol that sets out, before new interstellar objects are found, which
+    measurements will be made and what thresholds would count as anomalous relative to natural
+    small-body populations. Cover non-gravitational acceleration with no detected outgassing, shape and
+    lightcurve amplitude, colours and spectra, trajectory coincidences, and radio/optical emission.
+    Calibrate each threshold against measured distributions of Solar System comets and asteroids, and
+    against 1I, 2I and 3I.
+
+    **Real data now available.** Rubin observed 3I/ATLAS during commissioning: stamps of those images
+    are public on Zenodo (https://zenodo.org/records/19244429, as presented by Chandler et al. 2026;
+    commissioning image quality, pixel units in counts, WCS only). Rubin astrometry of any new
+    interstellar object goes to the Minor Planet Center (observatory code X05) and is world-public.
+    Fix the protocol before the first Rubin-discovered interstellar object, then apply it to the
+    real Rubin astrometry and photometry of each new object as it arrives.
+    Rubin data access (checked 2026-12-07 on rubinobservatory.org and prompt-products.lsst.io):
+    alert production started on 25 Feb 2026 and the 10-year survey around 29-30 Jun 2026 (date from
+    secondary sources). World-public, no account and no data rights needed: alert packets through the
+    community brokers (for example the Fink/LSST API at https://api.lsst.fink-portal.org, which
+    answered without login) and all Rubin (observatory code X05) submissions to the Minor Planet
+    Center. The Prompt Products Database (PPDB, released 30 Nov 2026) is public in content but can be
+    queried only through the Rubin Science Platform, which needs Rubin data rights and an RSP
+    account; Data Preview 1 (DP1) and DP2 are likewise restricted to data-rights holders, not public.
+    **Access: PPDB, DP1 and DP2 need an account (RSP, data-rights holders only); fallback: broker
+    alert archives and MPC observations.** A volunteer's agent must not request an RSP account; a
+    human with data rights must.
+  background: |
+    Interpretations of 'Oumuamua split between artificial ([[bialy2018could]]) and natural
+    ([[oumuamuaissi2019natural]], [[jackson2021oumuamua]], [[bergner2023acceleration]]) explanations
+    after the fact. 3I/ATLAS was again called anomalous using coincidences picked after discovery
+    ([[hibberd2025interstellar]]), while the discovery data show a coma ([[seligman2025discovery]]).
+    Quantitative scales such as the Loeb Scale ([[trivedi2025quantitative]]) are not yet calibrated
+    against natural populations. Rubin is expected to find many more interstellar objects, so thresholds
+    fixed in advance would prevent a-posteriori anomaly hunting.
+  acceptance_criteria:
+    - "Each anomaly metric has a numerical threshold with the reference natural-population distribution cited and a stated per-object false-alarm probability."
+    - "The protocol is applied retrospectively to 1I, 2I and 3I, reporting which thresholds each object crosses."
+    - "A trials correction for the number of metrics is specified and used in the combined verdict."
+    - "The protocol document is versioned and time-stamped so it can serve as a pre-registration."
+    - "The protocol is run on real Rubin data: the public 3I/ATLAS commissioning stamps (Zenodo record 19244429) and MPC observations from X05, with the date of the data used and which metrics the public data could and could not evaluate."
+  deliverables:
+    - "Protocol document"
+    - "Calibration notebook"
+    - "Retrospective scoring table for 1I/2I/3I"
+  references: [bialy2018could, oumuamuaissi2019natural, jackson2021oumuamua, bergner2023acceleration, hibberd2025interstellar, seligman2025discovery, trivedi2025quantitative, micheli2018nongravitational, enriquez2018breakthrough]
+  data_resources:
+    - name: "Minor Planet Center"
+      url: "https://minorplanetcenter.net"
+    - name: "Vera C. Rubin Observatory"
+      url: "https://rubinobservatory.org"
+    - name: "Rubin 3I/ATLAS commissioning image stamps (Zenodo)"
+      url: "https://zenodo.org/records/19244429"
+    - name: "Rubin Prompt Products: data access and data rights"
+      url: "https://prompt-products.lsst.io/access/index.html"
+  tags: [interstellar-objects, pre-registration, oumuamua, 3i-atlas]
+
+
+- id: lightcurve-anomaly-detector-benchmark
+  title: "Plant fake megastructure transits in 10^4 Kepler and TESS stars: which finders catch them?"
+  area: methods
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Build one public, versioned injection benchmark that inserts technosignature-like signals into at
+    least 10^4 real Kepler and TESS light curves and measures, for each detector, completeness, false-positive
+    rate and how often an injected artificial shape is correctly told apart from a planet. Signal families:
+    - transits of non-spherical objects (triangles, louvres, Shkadov-mirror distortions, laser-shaped
+      transits);
+    - multi-object trains (several co-orbiting occulters of different depths);
+    - aperiodic dips and aperiodic dimming;
+    - exobelt-like features.
+    Evaluate at least three detectors on the same injections: box least squares (BLS), the weird detector
+    (phase dispersion minimization), and at least one other model-free method (density-based / kNN outlier
+    scoring, isolation forest or an autoencoder). Report recovery as a function of depth, duration, S/N and
+    stellar variability, and test whether a model comparison (planet vs ringed planet vs artifact) flags the
+    recovered injections as non-planetary.
+
+    The frozen injection set (light-curve list, shape parameters, random seeds, truth tables) is the shared
+    calibration set for the transit-shape searches cg-koi-toi-transit-shape-census and
+    cg-tess-ffi-occulter-trains, which use it instead of building their own non-Keplerian injections.
+  background: |
+    [[arnold2005transit]], [[forgan2013possibility]], [[kipping2016cloaking]] and [[wright2016ghat4]]
+    predict qualitative transit anomalies from artificial occulters. Anomaly detectors for photometry have
+    been demonstrated on a handful of known oddities ([[wheeler2019weird]], [[giles2019systematic]],
+    [[giles2020density]]), with Boyajian's star as the standard test case, and [[wheeler2019weird]] showed
+    recovery of known KOIs. None has been tested with injected signals designed around technosignature
+    hypotheses, and nobody has published recovery curves for artificial shapes, so a null result from
+    Kepler or TESS cannot be turned into a limit. [[lazio2019datadriven]] recommends data mining of surveys
+    as a priority but defines no benchmark.
+  acceptance_criteria:
+    - "At least 5 signal families (covering non-spherical shapes, trains, aperiodic dips and exobelt-like features) with physically motivated parameter ranges are injected into at least 10^4 real Kepler and TESS light curves, with public injection code and fixed random seeds."
+    - "Completeness vs S/N, amplitude and duty cycle is reported for every detector-signal pair (at least three detectors, including BLS and one model-free method), along with false-positive rates on uninjected light curves."
+    - "A model-comparison test (e.g. BIC between planet, ringed-planet and artifact models) reports the fraction of injections correctly identified as non-planetary at each S/N, and the minimum S/N per shape family above which this classification exceeds 90%."
+    - "The injection set is frozen and versioned (light-curve ids, parameters, seeds, truth tables), so cg-koi-toi-transit-shape-census and cg-tess-ffi-occulter-trains can cite one version."
+    - "The benchmark is packaged so a new detector can be scored with one documented command."
+  deliverables:
+    - "Frozen injection set, injection code and scoring harness"
+    - "Recovery tables and figures of recovery vs S/N per detector and shape family"
+  references: [wheeler2019weird, giles2019systematic, giles2020density, lazio2019datadriven, socasnavarro2018possible, arnold2005transit, forgan2013possibility, kipping2016cloaking, wright2016ghat4]
+  data_resources:
+    - name: "MAST Kepler archive"
+      url: "https://archive.stsci.edu/missions-and-data/kepler"
+    - name: "MAST TESS archive"
+      url: "https://archive.stsci.edu/missions-and-data/tess"
+  tags: [anomaly-detection, benchmark, machine-learning, light-curves, transits, megastructures, injection-recovery, kepler, tess]
+
+audits:
+
+- id: audit-siraj2022meteor
+  target: siraj2022meteor
+  title: "Recompute the heliocentric orbit of CNEOS 2014-01-08 and its probability of being unbound"
+  claims_to_check:
+    - "The meteor had v_inf ~ 42.1 +/- 5.5 km/s outside the Solar System."
+    - "The radiant was approximately RA 49.4 +/- 4.1 deg, Dec 11.2 +/- 1.8 deg."
+    - "The preprint version stated the orbit was unbound with 99.999% confidence."
+  data_availability: "The CNEOS catalogue entry (time, location, altitude, velocity components) is public at https://cneos.jpl.nasa.gov/fireballs/ and through the JPL fireball API (https://ssd-api.jpl.nasa.gov/doc/fireball.html). CNEOS publishes no per-event uncertainties. The authors' orbit code was not found to be public. The DoD letter is qualitative."
+  suggested_method: |
+    1. Download the CNEOS entry and record the access date.
+    2. Convert the geocentric state vector to a heliocentric orbit, correcting for Earth's rotation,
+       gravitational focusing and Earth's orbital velocity, with a standard tool (e.g. a published
+       meteor-orbit code or an independent implementation checked on a known event).
+    3. Reproduce v_inf and the radiant under the paper's stated error assumptions.
+    4. Repeat with the empirical error ranges from Brown & Borovicka (2023) and report P(e > 1).
+  acceptance_criteria:
+    - "The reproduction under the paper's assumptions matches v_inf within 1 km/s and the radiant within 1 degree, or the discrepancy is explained."
+    - "P(unbound) is reported under at least two documented error models, with code public."
+  difficulty: intermediate
+
+- id: audit-brown2023proposed
+  target: brown2023proposed
+  title: "Reproduce the empirical USG/CNEOS velocity-error calibration"
+  claims_to_check:
+    - "USG fireball speeds have 10-15 km/s uncertainties at large speeds."
+    - "USG radiants have average errors exceeding ten degrees."
+    - "The IM1 lightcurve is consistent with normal chondritic ablation only at low speeds."
+  data_availability: "The CNEOS catalogue is public. The independent ground-based trajectories used for comparison are published in the papers cited by Brown & Borovicka; some are tabulated, others must be extracted from figures. The ablation-model code is not known to be public. The IM1 lightcurve is available from CNEOS."
+  suggested_method: |
+    1. Rebuild the list of comparison events from the paper and the CNEOS entries.
+    2. Compute speed and radiant differences, and fit the dependence of error on speed.
+    3. Check whether the conclusions hold if any single event is removed (leave-one-out).
+    4. Optionally fit a public meteor-ablation model to the IM1 lightcurve at several speeds.
+  acceptance_criteria:
+    - "The comparison table is rebuilt with sources cited for at least 80% of the events used in the paper."
+    - "The reproduced error ranges agree with the stated 10-15 km/s and >10 degree figures, or the differences are quantified."
+    - "Leave-one-out results are reported."
+  difficulty: intermediate
+
+- id: audit-fernando2024seismic
+  target: fernando2024seismic
+  title: "Independently check that the IM1 seismic signals are traffic or noise"
+  claims_to_check:
+    - "One previously reported seismic signal has characteristics of local vehicle traffic."
+    - "The other reported signal cannot be distinguished statistically from background noise."
+    - "Infrasound gives a best-fit location ~170 km from the reported fireball position."
+  data_availability: "Siraj & Loeb (2023) used stations AU.MANU (Manus Island) and AU.COEN. Both stations are listed by the EarthScope/IRIS DMC FDSN station service (https://service.iris.edu/fdsnws/station/1/; AU.MANU operating since 2009), so the waveforms should be retrievable through FDSN dataselect. Confirm that January 2014 data are available before starting. Infrasound data from the CTBTO International Monitoring System are restricted and not openly downloadable, so that claim can only be checked partially."
+  suggested_method: |
+    1. Retrieve continuous waveforms for the station for several days around 2014-01-08.
+    2. Reproduce the detection statistic for the reported arrival and compare it with the distribution of
+       the same statistic at the same local time on other days (diurnal traffic test).
+    3. Compute the expected acoustic/seismic arrival time for the CNEOS location and for alternative
+       locations, and check consistency.
+  acceptance_criteria:
+    - "The waveform source, station and time window are documented and the data fetch is scripted."
+    - "An empirical false-alarm rate for a signal of the reported amplitude at that time of day is given, from at least 30 days of background."
+    - "The write-up states clearly which of the paper's claims could not be checked because the data are restricted."
+  difficulty: intermediate
+
+- id: audit-loeb2023discovery
+  target: loeb2023discovery
+  title: "Re-test the spatial association and composition argument for the 'BeLaU' spherules"
+  claims_to_check:
+    - "Spherules were significantly concentrated along IM1's expected path."
+    - "5 of 47 analysed spherules show a BeLaU pattern with up to 1000x enrichment of Be, La, U relative to CI chondrites."
+    - "The BeLaU pattern does not match manufactured alloys or natural Solar System materials."
+  data_availability: "Composition tables and run locations are given in the arXiv preprint (2308.15623) and its later peer-reviewed counterpart (Chemical Geology, doi 10.1016/j.chemgeo.2024.122415); raw mass-spectrometry files and full sled-track logs are not known to be public, so this audit is partial. Comparison data: the USGS COALQUAL database (used by Gallardo 2023) and published Fe-Mn nodule and I-type micrometeorite compositions."
+  suggested_method: |
+    1. Transcribe the run positions, spherule counts and compositions from the published tables.
+    2. Test spatial association with a permutation test: shuffle run labels and compare along-path vs
+       off-path counts, accounting for unequal sampled area.
+    3. Compare BeLaU compositions with coal fly ash (COALQUAL), Fe-Mn nodules and known I-type spherules
+       using a multivariate distance with stated normalization.
+    4. Reproduce the Fe-isotope argument from the critique by Desch & Jackson (2023), if the data allow.
+  acceptance_criteria:
+    - "The transcribed data table is published with page and table references for every value."
+    - "The permutation test gives a p-value for path association, with the null model clearly stated."
+    - "The composition comparison reports which reference population is closest and by how much, with uncertainties."
+  difficulty: advanced
+
+- id: audit-kopparapu2021nitrogen
+  target: kopparapu2021nitrogen
+  title: "Reproduce NO2 detectability for an Earth twin at 10 pc"
+  claims_to_check:
+    - "Present-Earth NO2 on an Earth twin around a Sun-like star at 10 pc is detectable at SNR ~5 in ~400 h with a 15 m LUVOIR-like telescope at 0.2-0.7 micron (cloud-free)."
+    - "NO2 abundance rises around cooler host stars because of reduced photolysis."
+  data_availability: "The Planetary Spectrum Generator (https://psg.gsfc.nasa.gov) and the Atmos photochemical model (https://github.com/VirtualPlanetaryLaboratory/atmos) are public. The paper's exact input files are not known to be public, so the model set-up must be rebuilt from the paper's text and tables."
+  suggested_method: |
+    1. Build present-Earth atmospheres for G, K and M hosts in Atmos, using the paper's stated boundary conditions.
+    2. Generate reflected-light spectra and LUVOIR-15m noise in PSG using the paper's instrument parameters.
+    3. Compute SNR of the NO2 feature vs integration time; repeat with clouds.
+  acceptance_criteria:
+    - "The cloud-free integration time for SNR 5 is reproduced within a factor of 2 of ~400 h, or the cause of the difference is identified."
+    - "The trend of NO2 abundance with host star type is reproduced in sign and approximate magnitude."
+    - "All input files are published."
+  difficulty: intermediate
+
+- id: audit-schwieterman2024artificial
+  target: schwieterman2024artificial
+  title: "Reproduce JWST transit counts for fluorinated greenhouse gases on TRAPPIST-1f"
+  claims_to_check:
+    - "1, 10 and 100 ppm each of C2F6, C3F8 and SF6 on TRAPPIST-1f are detectable at S/N >= 5 in as few as 25, 10 and 5 MIRI/LRS transits respectively."
+  data_availability: "PSG (https://psg.gsfc.nasa.gov) and PandExo (https://github.com/natashabatalha/PandExo) are public. Absorption cross-sections for the fluorinated gases are available from HITRAN (https://hitran.org). The climate-model atmospheres used by the authors are not known to be public, so they must be approximated from the paper."
+  suggested_method: |
+    1. Build TRAPPIST-1f atmospheres with and without the gas mixtures.
+    2. Compute transmission spectra and differences; simulate MIRI/LRS noise with PandExo with a stated noise floor.
+    3. Compute S/N vs number of transits; vary the noise floor (0, 10, 50 ppm).
+  acceptance_criteria:
+    - "The transit counts are reproduced within a factor of 2 under the paper's assumptions."
+    - "The dependence on the systematic noise floor is reported."
+    - "Input files and scripts are public."
+  difficulty: intermediate
+
+
+- id: audit-giles2019systematic
+  target: giles2019systematic
+  title: "Reproduce density-based anomaly flagging on Kepler and the recovery of Boyajian's star"
+  claims_to_check:
+    - "Fewer than 4% of lightcurves per quarter are flagged as outliers."
+    - "Boyajian's star (KIC 8462852) is recovered among the flagged anomalies."
+  data_availability: "Kepler long-cadence light curves are public at MAST (https://archive.stsci.edu/missions-and-data/kepler). The feature set is described in the paper. Whether the authors' code is public was not confirmed, so agents should search for a release first and otherwise re-implement it from the paper."
+  suggested_method: |
+    1. Download the same four Kepler quarters and compute the paper's features.
+    2. Run density-based clustering with the stated parameters.
+    3. Measure the flagged fraction and the rank of KIC 8462852; test how stable both are under small parameter changes.
+  acceptance_criteria:
+    - "The flagged fraction per quarter is reproduced within +/-1 percentage point, or the difference is explained."
+    - "KIC 8462852 is flagged in the same quarters as reported, or the difference is explained."
+    - "A parameter-sensitivity table is reported."
+  difficulty: starter

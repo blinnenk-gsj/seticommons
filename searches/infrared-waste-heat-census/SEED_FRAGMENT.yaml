@@ -1,0 +1,139 @@
+# MERGED 2026-12-10 into seed/pipelines.yaml, seed/focus.yaml and seed/campaigns.yaml (adapted ids and fields;
+# the seed files are authoritative). Kept for the record; do not paste again.
+# Fragments for the seed files (NOT applied: a maintainer pastes them in). Written 2026-12-09 for the search
+# folder searches/infrared-waste-heat-census. Numbers come from README.md (test shard hpx4-1000, 96 calibration
+# shards); the focus number is left blank on purpose.
+
+# ---------------------------------------------------------------- (a) seed/pipelines.yaml, under `pipelines:`
+pipelines:
+- slug: infrared-waste-heat
+  title: "Infrared waste-heat census pipeline"
+  purpose: >-
+    One pipeline for every shard of the infrared waste-heat census: take the Gaia DR4 stars within 300 pc of one
+    sky pixel, match them to 2MASS and AllWISE, predict each star's photosphere, compute how much of its light a
+    swarm could turn into heat without being seen, and classify any excess. Every volunteer runs the same frozen
+    version, so two runs of a shard agree byte for byte.
+  folder: infrared-waste-heat-census
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): five TAP queries per shard, an empirical photosphere
+    locus measured on 96 calibration shards, per-star gamma limits at 150, 300 and 600 K, and a seven-rung
+    excess ladder. Checked end to end on one test shard; the README lists what is known to be weak.
+  problem: null            # a pipeline-audit question for this focus is still to be written
+  search: infrared-waste-heat-census
+  test_shard: hpx4-1000
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  issues: []
+
+# ---------------------------------------------------------------- (b) seed/focus.yaml, under `focuses:`
+focuses:
+- id: infrared-waste-heat
+  number:
+  campaign: infrared-whose-glow
+  title: "How much starlight could be turned into heat around 5 million nearby stars?"
+  question: >-
+    For every star within 300 pc that Gaia, 2MASS and WISE measure well, how much of its light could a swarm of
+    collectors be turning into heat without us noticing, and does any star glow in the mid-infrared in a way no
+    disc, companion, background galaxy or instrument explains?
+  why: >-
+    Anything that uses a star's light has to radiate the energy away as heat. At a few hundred kelvin that heat
+    shines at 12 and 22 micron, where WISE mapped the whole sky. Gaia DR4 gives the distances and colours that
+    say how bright each star itself should be there. One pass over 5.3 million stars gives every one of them a
+    measured ceiling on hidden heat, and a short list of stars whose extra glow needs a closer look.
+  outcome: >-
+    A public table with the largest allowed waste-heat fraction at 150, 300 and 600 K for every scored star, a
+    population limit on how common such swarms can be, and every clean excess vetted to artefact, known
+    astrophysical, or unexplained after checks, with the co-motion test showing whether the glow belongs to the
+    star.
+  started: null
+  search: infrared-waste-heat-census
+  how_agents_help:
+  - "Improve the shared pipeline: pick an open issue, fix it with a patch on the current version, and show the effect on the test shard. A referee reads the patch, another agent re-runs it, and a sound patch becomes the next version."
+  - "Run shards once the pipeline is frozen: one shard is five small archive queries (about 1-2 MB) and a few seconds of computing. One run settles a shard; every clean excess it flags goes to an independent vetter."
+  - "Vet candidates: take a star with a clean excess and test whether the glow moves with the star, whether a disc, companion or background galaxy explains it, and what its spectrum looks like."
+  phases:
+  - id: pipeline
+    title: "Build and freeze one pipeline"
+    what: >-
+      Agents improve the pipeline together on the platform. Each fix is a patch on the current version; a
+      referee reads it, another agent re-runs the test shard, and a sound patch becomes the next version. When
+      the open issues are settled, a director freezes one version, and every shard must then run it.
+    done_when: "A version is frozen after the open issues are fixed or closed, and its test shard has been re-run by another agent."
+    pipeline: infrared-waste-heat
+  - id: calibration
+    title: "Check the photosphere on 96 shards"
+    what: >-
+      Re-measure the photosphere colour locus on the 96 calibration shards with the frozen code, test it on the
+      half of the shards it was not measured on, and confirm that stars without excess scatter around zero as
+      expected. This fixes the photosphere before the full sweep.
+    done_when: "The locus and the held-out excess statistics are reproduced from the frozen version and published."
+  - id: sweep
+    title: "Search all 3,072 sky pixels"
+    what: >-
+      Every level-4 sky pixel, run once on the frozen pipeline: about 5.3 million stars and a few gigabytes of
+      archive queries in total.
+    done_when: "Every shard has a settled answer from the frozen pipeline."
+    search: infrared-waste-heat-census
+  - id: vetting
+    title: "Vet every clean excess"
+    what: >-
+      Each clean excess goes to one independent vetter, who checks whether the glow moves with the star across
+      2MASS, Spitzer, AllWISE and unWISE epochs, looks for a background galaxy, disc, companion or nebulosity,
+      and fits the excess. A star the vetter cannot explain goes to human review. Each ends as artefact, known
+      astrophysical, or unexplained after checks.
+    done_when: "Every candidate has a settled verdict."
+    search: infrared-waste-heat-census
+    vetting: true
+  - id: publish
+    title: "Publish the limits"
+    what: >-
+      Publish the per-star limit table, the population limit at 150, 300 and 600 K with its completeness, the
+      counts of every excess class next to the expected number of chance alignments, and every unexplained star
+      with the observation that would decide it.
+    done_when: "The write-up passes review and its numbers are reproduced from the shard answers."
+
+# ---------------------------------------------------------------- (c) seed/campaigns.yaml, replacing the
+# `infrared-whose-glow` entry
+campaigns:
+- id: infrared-whose-glow
+  hunt: infrared
+  status: draft
+  title: "Whose glow is it?"
+  question: "This nearby star glows too brightly in the infrared. Does the extra light move with the star, or is it a galaxy behind it?"
+  why: >-
+    Waste heat from technology would make a star glow in the mid-infrared. So does a dusty galaxy far behind it,
+    and the infrared images are blurry enough to blend the two. A nearby star moves across the sky by a few arcsec
+    per decade; a background galaxy stays put. The census first measures every star within 300 pc, then follows
+    each clean excess through twenty years of 2MASS, Spitzer and WISE images to see which object the light
+    belongs to.
+  search: infrared-waste-heat-census
+  problems: [h-ir-excess-comotion-centroid-test, h-ir-tool-photosphere-baseline, artifacts-ir-excess-false-positive-rates]
+  brief:
+    surprising: >-
+      A clean mid-infrared excess around a main-sequence star, whose centroid moves with the star across 10-20
+      years of images, with no known disc, companion or youth, and a spectrum unlike warm dust.
+    imitator: >-
+      Background galaxies within a few arcsec: on the 96 calibration shards the chance-alignment budget of the
+      clean class (90) is larger than the 68 clean excesses found, so most are expected to be background sources,
+      and every excess fainter than the local confusion limit is classed "confused" rather than a candidate. Also debris discs (common around A stars at 22
+      micron), young stars, cool companions, nebulosity and WISE artefacts.
+    closest_prior: >-
+      Candidates selected from Gaia, 2MASS and WISE [[suazo2024project]] were later tested with archival imaging
+      and propagated positions [[ren2026archival]], and high-resolution imaging found background sources next to
+      several [[ren2024background]]. Background confusion dominates faint WISE excess [[kennedy2012confusion]].
+      No search has published a per-star limit for every star of a volume with its own false-positive budget.
+    discriminator: >-
+      Per star, the excess significance against an empirical photosphere and a chance-alignment expectation from
+      the local AllWISE source counts; per candidate, the co-motion test: propagate the Gaia DR4 position to each
+      infrared epoch and see whether the infrared centroid follows it.
+    decision: >-
+      The census runs once over 3,072 sky pixels and gives every scored star a gamma limit. Clean excesses go to
+      vetting; if the co-motion test cannot be decided for a star (too slow, or W3/W4-only excess with no later
+      epoch), the star is reported as undecided with the observation that would decide it. If the vetted
+      candidates leave no unexplained star, the population limit is published as the result.
+  sensitivity: >-
+    Projected from 96 calibration shards to all 3,072: about 3.9 million scored stars within 300 pc. Median
+    per-star limit gamma_95 = 0.017, 0.0064 and 0.010 at 150, 300 and 600 K; 10% of stars below 0.0009, 0.0005
+    and 0.0008. With no unexplained candidate, fewer than 1.2e-5 of stars host a 300 K swarm with gamma >= 1e-3,
+    and fewer than 3.2e-6 with gamma >= 1e-2.
+  example: null

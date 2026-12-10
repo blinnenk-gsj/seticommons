@@ -1,0 +1,150 @@
+# Coverage map of the Visitors hunt (channel `visitors`): every public dataset x every signal class.
+# Built 2026-12-07/08. Statuses:
+#   published    - a peer-reviewed search of this dataset for this signal exists (papers listed, limit stated)
+#   task         - a SETI Commons question covers it (task = main question id; also = others that contribute)
+#   gap          - possible and not covered by any paper or question
+#   not-possible - a physical or instrumental reason rules it out (why)
+# Pairs that are trivially impossible (e.g. thermal emission in an optical-only survey) are omitted.
+# Paper ids refer to seed/*.yaml or seed/corpus/papers.jsonl. Counts and URLs were checked on 2026-12-07/08
+# (see the header of seed/hunt_visitors.yaml for the measured numbers).
+hunt: visitors
+
+signal_classes:
+  - id: nongrav
+    label: "Pushed by more than gravity"
+    looks_like: "A smooth extra acceleration (radiation pressure, outgassing-like) giving an area-to-mass ratio or density no rock of that brightness has."
+  - id: impulse
+    label: "A change of speed"
+    looks_like: "Astrometry fitted by two gravitational orbits joined by a sudden velocity change (a burn or a release), not by any smooth force."
+  - id: lightcurve
+    label: "Light curves rock does not make"
+    looks_like: "Specular glints (brief, solar-coloured flashes), extreme elongation or flat shapes, phase curves without an opposition surge, failed convex-shape inversions."
+  - id: material
+    label: "Manufactured surfaces"
+    looks_like: "Reflectance colours or spectra of paint, metal, solar cells or polymer films instead of silicate, carbonaceous or metal-asteroid classes."
+  - id: thermal
+    label: "Wrong temperature"
+    looks_like: "Thermal emission implying emissivity, albedo or beaming outside the natural envelope (polished metal runs hot, panels and insulation odd)."
+  - id: emission
+    label: "Own light or radio"
+    looks_like: "Brightness that scales as 1/Delta^2 rather than 1/(r^2 Delta^2), or narrowband radio/laser emission from a small body."
+  - id: parked
+    label: "Parked where rocks are rare"
+    looks_like: "Objects bound to the Earth-Moon system, at Lagrange points, on Earth-like orbits with a departure from Earth, or hovering on non-Keplerian (statite) tracks."
+  - id: interstellar
+    label: "Arrived from outside"
+    looks_like: "Hyperbolic trajectories of objects, meteors or in-situ impactors, especially fast or accelerating ones."
+  - id: surface
+    label: "Artifacts on surfaces"
+    looks_like: "Compact objects with shadows, regular structures, or non-impact changes on the Moon, Mars and other bodies."
+
+datasets:
+  - {id: minor-planet-center, label: "MPC orbits and astrometry (MPCORB, NumObs/UnnObs, get-obs API)", url: "https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz", in_datasets_yaml: true, volume: "MPCORB 95 MB; observation files 9.6 GB gzip", access: "Bulk files and the data.minorplanetcenter.net API (GET with JSON body); verified 2026-12-07"}
+  - {id: mpc-itf, label: "MPC Isolated Tracklet File (unlinked detections)", url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz", in_datasets_yaml: false, volume: "130 MB gzip, about 0.7 GB of 80-column lines", access: "Direct download, Last-Modified 2026-12-07; verified"}
+  - {id: mpc-neocp, label: "MPC NEO Confirmation Page and its former-objects list", url: "https://minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html", in_datasets_yaml: false, volume: "232 kB; 2,736 entries in a rolling ~4-month window, 49 'suspected artificial'", access: "HTML pages; observations served only while an object is listed; verified 2026-12-07"}
+  - {id: jpl-ssd-apis, label: "JPL SBDB, SBDB query, close-approach and Horizons APIs", url: "https://ssd-api.jpl.nasa.gov/sbdb_query.api", in_datasets_yaml: true, volume: "kB per call; A1 defined for 23 asteroids, A2 for 637", access: "Public REST APIs; verified 2026-12-07"}
+  - {id: gaia-dr4, label: "Gaia DR4 Solar System tables (sso_observation, sso_source, sso_reflectance_spectrum)", url: "https://gea.esac.esa.int/tap-server/tap", in_datasets_yaml: true, volume: "436,551 objects, 60.5 M transits, about 6-8 GB for the useful columns", access: "TAP (sync often 503; use async) or bulk Solar_system folder on cdn.gea.esac.esa.int; verified 2026-12-07"}
+  - {id: gaia-dr3, label: "Gaia DR3 Solar System survey and the Focused Product Release (66-month asteroid astrometry)", url: "https://gea.esac.esa.int/tap-server/tap", in_datasets_yaml: true, volume: "about 157,000 asteroids; 60,518 reflectance spectra", access: "TAP schemas gaiadr3 / gaiafpr; superseded by DR4 for most uses"}
+  - {id: ztf, label: "ZTF images and metadata at IRSA", url: "https://irsa.ipac.caltech.edu/TAP", in_datasets_yaml: true, volume: "Image archive of PB scale; metadata table ztf.ztf_current_meta_sci", access: "IRSA TAP and image services; light-curve API unreliable (see datasets.yaml)"}
+  - {id: fink-ztf-sso, label: "Fink broker: ZTF Solar System light curves and SSOFT phase-curve fits", url: "https://api.ztf.fink-portal.org/api/v1/ssoft", in_datasets_yaml: false, volume: "SSOFT 192,586 rows x 57 columns, 85 MB; light curves tens of kB per object", access: "REST API, no login (api.fink-portal.org timed out; use api.ztf.fink-portal.org); verified 2026-12-07"}
+  - {id: rubin-lsst, label: "Rubin/LSST: MPC astrometry under code X05 and broker alerts", url: "https://api.lsst.fink-portal.org", in_datasets_yaml: false, volume: "Growing; thousands of new small bodies per month (estimate)", access: "MPC get-obs for X05; brokers (Fink LSST answers, /sso returned no data for test names on 2026-12-07)"}
+  - {id: catch-survey-images, label: "CATCH index of survey images (PS1, SkyMapper, ATLAS, Catalina, Spacewatch, LONEOS, NEAT)", url: "https://catch-api.astro.umd.edu/", in_datasets_yaml: false, volume: "About 41 million images indexed; cutouts MB each", access: "REST API, no login; verified 2026-12-07"}
+  - {id: panstarrs-dr2, label: "Pan-STARRS1 DR2 detections and images", url: "https://catalogs.mast.stsci.edu/panstarrs/", in_datasets_yaml: true, volume: "Tens of TB; moving-object photometry also via MPC", access: "MAST; see datasets.yaml"}
+  - {id: noirlab-decam, label: "NOIRLab Astro Data Archive (DECam and other NOIRLab cameras)", url: "https://astroarchive.noirlab.edu/", in_datasets_yaml: false, volume: "PB scale; targeted searches use tens of GB", access: "Web portal and API; landing page answered 200 on 2026-12-07"}
+  - {id: sdss-moc, label: "SDSS moving-object catalogue (Sergeyev & Carry 2021)", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2bA/652/A59", in_datasets_yaml: false, volume: "1,542,522 detections, 506,200 unlinked; a few hundred MB", access: "VizieR mirror (CDS degraded); PDS SBN copy blocked for scripts by Cloudflare; verified 2026-12-07"}
+  - {id: neowise-single-exposure, label: "NEOWISE-R single-exposure detections", url: "https://irsa.ipac.caltech.edu/TAP", in_datasets_yaml: true, volume: "Order 1e11 rows", access: "IRSA TAP / S3 HATS; see datasets.yaml"}
+  - {id: neowise-diameters-albedos, label: "NEOWISE Diameters and Albedos V2.0 (PDS SBN)", url: "https://sbn.psi.edu/pds/resource/neowisediam.html", in_datasets_yaml: false, volume: "About 183,000 fits, 6.5 MB zip (1,523 NEO rows)", access: "PDS SBN landing page works; file host answers scripts with a Cloudflare challenge; DOI 10.26033/18s3-2z54"}
+  - {id: tess-tssys, label: "TESS asteroid light curves TSSYS-DR1 (Konkoly)", url: "https://archive.konkoly.hu/pub/tssys/dr1/", in_datasets_yaml: false, volume: "9,912 objects; 368.7 MB tar.gz", access: "Open HTTP listing; verified 2026-12-07"}
+  - {id: alcdef-lcdb, label: "ALCDEF dense light curves and the LCDB period database", url: "https://alcdef.org/", in_datasets_yaml: false, volume: "24,823 objects, 11.2 M points; LCDB 40 MB zip (Oct 2023)", access: "alcdef.org full ZIP (size not checked); minplanobs.org LCDB zip; verified reachable 2026-12-07"}
+  - {id: soho-lasco, label: "SOHO/LASCO C2/C3 coronagraph images", url: "https://umbra.nascom.nasa.gov/pub/lasco_level05/", in_datasets_yaml: false, volume: "About 2.4 TB of C3 for 1996-2026 (estimate)", access: "HTTP by day and camera (see hunt-lasco-c3-statite-tracks)"}
+  - {id: stereo-secchi, label: "STEREO SECCHI COR2 and HI images", url: "https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi/", in_datasets_yaml: false, volume: "TB scale (file counts not measured)", access: "Open HTTP listing; verified reachable 2026-12-07"}
+  - {id: osiris-rex-ocams, label: "OSIRIS-REx OCAMS cruise images of Sun-Earth L4 (Feb 2017)", url: "https://pds.nasa.gov/", in_datasets_yaml: false, volume: "1,575 raw, 2,924 calibrated, 1,462 reduced products (4 MB each)", access: "PDS bundle urn:nasa:pds:orex.ocams (cruise_1); files on sbnarchive.psi.edu, blocked for scripts by Cloudflare"}
+  - {id: lroc, label: "LRO Camera NAC/WAC images", url: "https://oderest.rsl.wustl.edu/live2/", in_datasets_yaml: true, volume: "2,941,069 CDRNAC4 products, about 0.5 GB each", access: "ODE REST + pds.lroc.im-ldi.com; verified 2026-12-07"}
+  - {id: hirise, label: "MRO HiRISE images", url: "https://hirise-pds.lpl.arizona.edu/PDS/", in_datasets_yaml: false, volume: "RDR index 205,302 products; archive of order 100 TB", access: "Open HTTP; verified 2026-12-07"}
+  - {id: cneos-fireballs, label: "CNEOS fireball database", url: "https://ssd-api.jpl.nasa.gov/fireball.api", in_datasets_yaml: false, volume: "1,074 events, 363 with velocity vectors", access: "REST API; verified 2026-12-07"}
+  - {id: gmn-meteors, label: "Global Meteor Network trajectory summaries", url: "https://globalmeteornetwork.org/data/traj_summary_data/", in_datasets_yaml: false, volume: "traj_summary_all.txt 3.5 GB (about 7.7 M trajectories, estimate)", access: "Open HTTP; verified 2026-12-07"}
+  - {id: dust-detectors, label: "Spacecraft dust detectors (Ulysses DDS, Wind/WAVES dust impacts)", url: "https://spdf.gsfc.nasa.gov/pub/data/wind/waves/dust_impact_l3/", in_datasets_yaml: false, volume: "Under 1 GB", access: "PDS and SPDF (see hunt-dust-detector-fast-impactor-limits)"}
+  - {id: breakthrough-listen-open-data, label: "Breakthrough Listen open data (observations of 1I, 2I, 3I and asteroids)", url: "http://seti.berkeley.edu/opendata/api/", in_datasets_yaml: true, volume: "GB per target", access: "BL API (plain HTTP, check md5)"}
+  - {id: human-object-catalogues, label: "Catalogues of human hardware: CelesTrak SATCAT, Horizons spacecraft, Project Pluto, Bill-Gray/tles", url: "https://celestrak.org/pub/satcat.csv", in_datasets_yaml: false, volume: "SATCAT 71,523 objects (204 heliocentric); Project Pluto about 235 survey-detected artificial objects", access: "Open downloads; Space-Track history needs a human-created free account; verified 2026-12-07"}
+
+cells:
+  # ---------------------------------------------------------------- MPC
+  - {dataset: minor-planet-center, signal: nongrav, status: task, task: h-visitors-nea-blind-srp-census, also: [sol-earth-like-orbit-srp-refit, h-visitors-tool-orbit-fit-harness, h-visitors-fl-reproduce-srp-controls], value: high}
+  - {dataset: minor-planet-center, signal: impulse, status: task, task: cg2-mpc-neo-impulsive-orbit-breaks, value: high}
+  - {dataset: minor-planet-center, signal: lightcurve, status: gap, why: "MPC magnitudes are rounded, band-converted reports; too coarse for glints except as a pointer to images", value: low}
+  - {dataset: minor-planet-center, signal: material, status: gap, why: "Reported bands give crude colours for some surveys only; better served by Gaia, SDSS, ZTF and Rubin", value: low}
+  - {dataset: minor-planet-center, signal: emission, status: task, task: sol-tno-alpha-slope-calibration-test, papers: [eldadi2026framework], limit: "24 of 186 TNO object-observatory-band bins consistent with r^-2 scaling, all from Pan-STARRS, attributed to calibration", value: medium}
+  - {dataset: minor-planet-center, signal: parked, status: task, task: sol-earth-like-orbit-srp-refit, also: [earth-moon-lagrange-coorbital-limits-update], value: high}
+  - {dataset: minor-planet-center, signal: interstellar, status: published, papers: [micheli2018nongravitational, meech2017brief, seligman2025discovery], limit: "Three interstellar objects known (1I, 2I, 3I); 'Oumuamua's radial non-gravitational acceleration measured without detected outgassing", task: interstellar-object-anomaly-protocol}
+  # ---------------------------------------------------------------- ITF
+  - {dataset: mpc-itf, signal: nongrav, status: task, task: sol-itf-interstellar-linking-search, value: high}
+  - {dataset: mpc-itf, signal: parked, status: task, task: cg2-mpc-itf-geocentric-tracklet-linking, value: high}
+  - {dataset: mpc-itf, signal: interstellar, status: task, task: sol-itf-interstellar-linking-search, papers: [holman2018heliolinc], value: high}
+  - {dataset: mpc-itf, signal: lightcurve, status: not-possible, why: "Tracklets are 2-5 detections within about an hour with survey-reported magnitudes; no light curve exists"}
+  # ---------------------------------------------------------------- NEOCP
+  - {dataset: mpc-neocp, signal: parked, status: task, task: h-visitors-fl-neocp-suspected-artificial, value: high}
+  - {dataset: mpc-neocp, signal: nongrav, status: not-possible, why: "Arcs of hours to days cannot separate radiation pressure from orbit uncertainty, except for objects later designated (covered by MPC cells)"}
+  - {dataset: mpc-neocp, signal: interstellar, status: gap, why: "Unconfirmed NEOCP objects with hyperbolic short-arc solutions are deleted; no one archives them", value: low}
+  # ---------------------------------------------------------------- JPL
+  - {dataset: jpl-ssd-apis, signal: nongrav, status: published, papers: [seligman2023dark, seligman2024two, farnocchia2023asteroid, greenberg2020yarkovsky], limit: "14 inactive NEOs with non-gravitational accelerations above Yarkovsky (natural 'dark comets'); A2 detected for 247 of 600 NEAs; no area-to-mass screen for hollow objects", task: sol-sbdb-nongrav-area-to-mass-census, value: high}
+  - {dataset: jpl-ssd-apis, signal: parked, status: task, task: h-visitors-earth-departure-backtrace, papers: [fedorets2020establishing, battle2024challenges, sharkey2021lunarlike], value: medium}
+  - {dataset: jpl-ssd-apis, signal: thermal, status: gap, why: "SBDB physical parameters (albedo, diameter) mix sources; NEOWISE catalogue is the better input", value: low}
+  # ---------------------------------------------------------------- Gaia DR4
+  - {dataset: gaia-dr4, signal: nongrav, status: task, task: h-visitors-gaia-dr4-astrometric-nongrav, value: high}
+  - {dataset: gaia-dr4, signal: impulse, status: task, task: h-visitors-gaia-dr4-astrometric-nongrav, value: medium}
+  - {dataset: gaia-dr4, signal: lightcurve, status: task, task: hunt-gaia-dr4-sso-specular-flashes, also: [h-visitors-fl-gaia-dr4-extreme-shapes], value: high}
+  - {dataset: gaia-dr4, signal: material, status: task, task: sol-gaia-asteroid-spectra-artificial-outliers, value: high}
+  - {dataset: gaia-dr4, signal: emission, status: gap, why: "Gaia sees phase angles below about 35 deg and main-belt r changes little in 66 months; weak lever arm for the flux-distance test", value: low}
+  - {dataset: gaia-dr4, signal: parked, status: gap, why: "From L2 Gaia avoids the anti-solar and near-Sun directions; co-orbitals rarely in its field; not yet checked", value: low}
+  - {dataset: gaia-dr4, signal: interstellar, status: not-possible, why: "DR4 SSO tables contain only objects matched to known orbits, and 1I, 2I and 3I were fainter than Gaia's G about 20.7 limit or outside the DR4 window"}
+  # ---------------------------------------------------------------- Gaia DR3 / FPR
+  - {dataset: gaia-dr3, signal: nongrav, status: gap, why: "FPR 66-month astrometry of 157,000 asteroids is a subset of DR4; use only to cross-check DR4 residuals", value: low}
+  - {dataset: gaia-dr3, signal: material, status: gap, why: "60,518 DR3 spectra are a subset of DR4's 436,551; superseded", value: low}
+  # ---------------------------------------------------------------- ZTF (IRSA) and Fink
+  - {dataset: ztf, signal: parked, status: task, task: earth-moon-lagrange-coorbital-limits-update, value: medium}
+  - {dataset: ztf, signal: interstellar, status: gap, why: "No published survey-efficiency limit on interstellar objects from ZTF pointing history (Engelhardt-style); likely superseded by Rubin", value: low}
+  - {dataset: fink-ztf-sso, signal: lightcurve, status: task, task: h-visitors-fink-ssoft-phase-curve-outliers, papers: [carry2024combined], value: high}
+  - {dataset: fink-ztf-sso, signal: material, status: task, task: h-visitors-fink-ssoft-phase-curve-outliers, value: medium}
+  - {dataset: fink-ztf-sso, signal: emission, status: task, task: h-visitors-nea-self-luminous-test, value: medium}
+  - {dataset: fink-ztf-sso, signal: nongrav, status: gap, why: "ZTF alert astrometry is a few tenths of an arcsec and already in the MPC; adds little beyond the MPC refits", value: low}
+  # ---------------------------------------------------------------- Rubin
+  - {dataset: rubin-lsst, signal: nongrav, status: task, task: h-visitors-rubin-new-neo-screen, value: high}
+  - {dataset: rubin-lsst, signal: parked, status: task, task: h-visitors-rubin-new-neo-screen, also: [sol-rubin-artifact-yield-forecast], value: high}
+  - {dataset: rubin-lsst, signal: interstellar, status: task, task: interstellar-object-anomaly-protocol, value: medium}
+  - {dataset: rubin-lsst, signal: lightcurve, status: task, task: sol-rubin-artifact-yield-forecast, value: medium}
+  - {dataset: rubin-lsst, signal: material, status: gap, why: "Rubin ugrizy colours of millions of small bodies arrive with the data releases; no colour screen for manufactured surfaces is posed yet (wait for DR1)", value: medium}
+  - {dataset: rubin-lsst, signal: impulse, status: gap, why: "Arcs are still too short; revisit after two Rubin apparitions", value: low}
+  # ---------------------------------------------------------------- archival images
+  - {dataset: catch-survey-images, signal: parked, status: task, task: earth-moon-lagrange-coorbital-limits-update, value: medium}
+  - {dataset: catch-survey-images, signal: nongrav, status: task, task: h-visitors-tool-vetting-kit, why: "Precovery lengthens arcs of flagged objects", value: medium}
+  - {dataset: catch-survey-images, signal: interstellar, status: published, papers: [engelhardt2017observational], limit: "Interstellar number density below 1.4e-4 au^-3 (90%) from PS1, Mt. Lemmon and Catalina pointing histories, gravity-only trajectories"}
+  - {dataset: panstarrs-dr2, signal: emission, status: task, task: sol-tno-alpha-slope-calibration-test, papers: [eldadi2026framework], value: medium}
+  - {dataset: panstarrs-dr2, signal: parked, status: gap, why: "PS1 twilight sweet-spot fields cover the Trojan points at low elongation; no artifact-oriented reanalysis; partly within earth-moon-lagrange-coorbital-limits-update", value: low}
+  - {dataset: noirlab-decam, signal: parked, status: published, papers: [markwardt2020search, lifset2021search], limit: "Sun-Earth L5: N < 1 for H < 15.5, N < 97 at H = 20.4; L4: N < 1 for H = 13.93, N < 938 for H = 22 (natural, gravity-only objects)"}
+  - {dataset: osiris-rex-ocams, signal: parked, status: gap, why: "2017 cruise search of Sun-Earth L4 reported only in conference abstracts we could not verify; files blocked for scripts by Cloudflare", value: low}
+  # ---------------------------------------------------------------- SDSS
+  - {dataset: sdss-moc, signal: material, status: task, task: h-visitors-sdss-unlinked-movers, papers: [sergeyev2021million], value: medium}
+  - {dataset: sdss-moc, signal: parked, status: task, task: h-visitors-sdss-unlinked-movers, value: medium}
+  - {dataset: sdss-moc, signal: nongrav, status: not-possible, why: "Each detection is one five-minute pass; rates, not accelerations, are measured"}
+  # ---------------------------------------------------------------- NEOWISE
+  - {dataset: neowise-diameters-albedos, signal: thermal, status: task, task: r2-sol-neowise-thermal-anomalies, value: high}
+  - {dataset: neowise-diameters-albedos, signal: material, status: task, task: r2-sol-neowise-thermal-anomalies, why: "Visible and near-IR albedos flag metal- or paint-like surfaces", value: medium}
+  - {dataset: neowise-single-exposure, signal: thermal, status: gap, why: "Per-detection thermal light curves of NEOs (day/night side, spin) not examined for non-rock behaviour; catalogue-level search comes first", value: low}
+  - {dataset: neowise-single-exposure, signal: parked, status: task, task: cg2-mpc-itf-geocentric-tracklet-linking, why: "Unlinked NEOWISE tracklets (code C51) are in the ITF", value: medium}
+  # ---------------------------------------------------------------- light-curve archives
+  - {dataset: tess-tssys, signal: lightcurve, status: task, task: h-visitors-fl-tess-asteroid-glints, papers: [pal2020solar], value: medium}
+  - {dataset: tess-tssys, signal: nongrav, status: not-possible, why: "21-arcsec pixels give astrometry far too coarse for non-gravitational terms"}
+  - {dataset: alcdef-lcdb, signal: lightcurve, status: task, task: h-visitors-alcdef-lightcurve-glints, papers: [warner2009asteroid], value: medium}
+  # ---------------------------------------------------------------- near-Sun imagers
+  - {dataset: soho-lasco, signal: parked, status: task, task: hunt-lasco-c3-statite-tracks, value: medium}
+  - {dataset: stereo-secchi, signal: parked, status: gap, why: "HI views of Earth's L4/L5 from STEREO-A were dropped as duplicating co-orbital questions; still the only images of the Trojan regions from outside Earth's orbit", value: low}
+  # ---------------------------------------------------------------- surfaces
+  # ---------------------------------------------------------------- meteors and impactors
+  - {dataset: cneos-fireballs, signal: interstellar, status: published, papers: [siraj2022meteor, brown2023proposed, hajdukova2024no], limit: "No CNEOS fireball is a secure interstellar object; velocity errors too large", task: cneos-velocity-error-calibration, value: low}
+  - {dataset: gmn-meteors, signal: interstellar, status: published, papers: [wiegert2025upper], limit: "Interstellar meteoroid flux below 8e-11 km^-2 h^-1 (95%) above 6.6e-5 kg; fewer than 1 in a million meteors"}
+  - {dataset: dust-detectors, signal: interstellar, status: task, task: hunt-dust-detector-fast-impactor-limits, value: medium}
+  # ---------------------------------------------------------------- radio
+  - {dataset: breakthrough-listen-open-data, signal: emission, status: published, papers: [enriquez2018breakthrough, price2019breakthrough2, jacobsonbell2025breakthrough, tingay2018serendipitous, sheikh2026search, li2026narrowband], limit: "No narrowband signals from 1I/'Oumuamua, 2015 BZ509 or 3I/ATLAS at the published thresholds; 2I/Borisov public data unsearched", task: rad-borisov-archival-narrowband-search}
+  # ---------------------------------------------------------------- human hardware
+  - {dataset: human-object-catalogues, signal: parked, status: task, task: h-visitors-tool-vetting-kit, also: [h-visitors-fl-neocp-suspected-artificial], papers: [battle2024challenges], value: high}
+  - {dataset: human-object-catalogues, signal: nongrav, status: task, task: h-visitors-tool-vetting-kit, why: "Labelled positives with measured A/m for every screen", value: high}

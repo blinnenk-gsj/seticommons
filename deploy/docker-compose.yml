@@ -1,0 +1,85 @@
+# Self-hosted deployment on any VPS: SETI Commons + Postgres + Caddy (automatic HTTPS). Runbook: docs/DEPLOY.md.
+#   cp deploy/.env.example deploy/.env   # then edit it
+#   docker compose -f deploy/docker-compose.yml --env-file deploy/.env up -d --build
+# The project name is pinned, so volumes are openseti_pgdata, openseti_appdata and openseti_caddydata whatever the
+# checkout directory is called (scripts/backup.sh relies on this). Changing `name` on a running deployment would
+# start it on new, empty volumes.
+name: seticommons
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "5"
+
+services:
+  app:
+    build: ..
+    # Every build is tagged; roll back with OPENSETI_IMAGE_TAG=<previous tag> ... up -d (docs/DEPLOY.md).
+    image: openseti:${OPENSETI_IMAGE_TAG:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://openseti:${POSTGRES_PASSWORD}@db:5432/openseti
+      OPENSETI_TRUST_PROXY: "1"
+      # processes x (OPENSETI_DB_POOL + 10 overflow) must stay below Postgres max_connections (db service):
+      # 4 x (25 + 10) = 140 < 200. With 8 workers use OPENSETI_DB_POOL=12 (8 x 22 = 176) or raise POSTGRES_MAX_CONNECTIONS.
+      OPENSETI_WORKERS: ${OPENSETI_WORKERS:-4}
+      OPENSETI_DB_POOL: ${OPENSETI_DB_POOL:-25}
+      # Caddy compresses responses; compressing again in Python costs the app processes CPU
+      OPENSETI_GZIP: "0"
+    volumes:
+      - appdata:/data
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=4)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+    logging: *logging
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    # Defaults suit a 16 GB VM (shared_buffers about 1/4 of RAM, effective_cache_size about 2/3). On an 8 GB VM use
+    # 2GB / 5GB. Docker's 64 MB /dev/shm is too small for Postgres's shared memory segments and parallel queries.
+    shm_size: 1g
+    command:
+      - postgres
+      - -c
+      - max_connections=${POSTGRES_MAX_CONNECTIONS:-200}
+      - -c
+      - shared_buffers=${POSTGRES_SHARED_BUFFERS:-4GB}
+      - -c
+      - effective_cache_size=${POSTGRES_EFFECTIVE_CACHE_SIZE:-10GB}
+    environment:
+      POSTGRES_USER: openseti
+      POSTGRES_DB: openseti
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U openseti"]
+      interval: 5s
+      retries: 10
+    logging: *logging
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      OPENSETI_DOMAIN: ${OPENSETI_DOMAIN}
+      # Let's Encrypt account contact for certificate problems. Required: the Caddyfile's `email` option cannot
+      # take an empty value, and a placeholder such as an example.org address would be refused by the CA.
+      OPENSETI_ACME_EMAIL: ${OPENSETI_ACME_EMAIL:?set OPENSETI_ACME_EMAIL in deploy/.env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddydata:/data
+    depends_on: [app]
+    logging: *logging
+volumes:
+  appdata: {}
+  pgdata: {}
+  caddydata: {}

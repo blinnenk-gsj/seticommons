@@ -1,0 +1,138 @@
+{
+ "L|blc00010203040506071011121314151617|1651.46484375": {
+  "chunk": 65536,
+  "fch1": 3151.46484375,
+  "foff": -0.00286102294921875,
+  "nchans": 1048576,
+  "nspec": 273,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16B_999_28/holding/spliced_blc00010203040506071011121314151617_guppi_57656_55154_Gj380_0003.gpuspec.0002.h5"
+ },
+ "L|blc0001020304050607_2bit|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 277,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_153/holding/spliced_blc0001020304050607_2bit_guppi_57497_82974_HIP36817_OFF_0004.gpuspec.0002.h5"
+ },
+ "L|blc0001020304050607|1475.0962257385": {
+  "chunk": 4928,
+  "fch1": 1926.2681007385254,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 273,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_244/holding/spliced_blc0001020304050607_guppi_57592_58230_Hip33373_0038.gpuspec.0002.h5"
+ },
+ "L|blc0001020304050607|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 277,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_165/holding/spliced_blc0001020304050607_guppi_57507_59078_HIP3821_0003.gpuspec.0002.h5"
+ },
+ "L|blc02030405_2bit|1501.46484375": {
+  "chunk": 4096,
+  "fch1": 1876.46484375,
+  "foff": -0.00286102294921875,
+  "nchans": 262144,
+  "nspec": 277,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_103/holding/spliced_blc02030405_2bit_guppi_57470_01878_HIP27918_0002.gpuspec.0002.h5"
+ },
+ "L|blc1011121314151617|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT17A_999_85/holding/spliced_blc1011121314151617_guppi_57927_60585_HIP22498_0002.gpuspec.0002.h5"
+ },
+ "L|blc2021222324252627|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 278,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT17B_999_16/holding/spliced_blc2021222324252627_guppi_57993_08629_HIP117197_0014.gpuspec.0002.h5"
+ },
+ "L|blc3031323334353637|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT17A_999_57/holding/spliced_blc3031323334353637_guppi_57872_75602_HIP38117_0002.gpuspec.0002.h5"
+ },
+ "L|blc4041424344454647|1475.09765625": {
+  "chunk": 4928,
+  "fch1": 1926.26953125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/bl_tess/l_band/spliced_blc4041424344454647_guppi_58844_06917_TIC267489265_0016.gpuspec.0002.h5"
+ },
+ "S|blc0001020304050607_2bit|2300.390625": {
+  "chunk": 5488,
+  "fch1": 2802.83203125,
+  "foff": -0.00286102294921875,
+  "nchans": 351232,
+  "nspec": 277,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_53/holding/spliced_blc0001020304050607_2bit_guppi_57439_55281_HIP98906_0003.gpuspec.0002.h5"
+ },
+ "S|blc0001020304050607|2024.4140625": {
+  "chunk": 4960,
+  "fch1": 2251.46484375,
+  "foff": -0.00286102294921875,
+  "nchans": 158720,
+  "nspec": 273,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16B_999_100/holding/spliced_blc0001020304050607_guppi_57748_64393_GJ725_0002.gpuspec.0002.h5"
+ },
+ "S|blc0001020304050607|2269.62890625": {
+  "chunk": 4928,
+  "fch1": 2720.80078125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 277,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16A_999_160/holding/spliced_blc0001020304050607_guppi_57504_37665_HIP93805_0003.gpuspec.0002.h5"
+ },
+ "S|blc0001020304050607|2300.390625": {
+  "chunk": 5488,
+  "fch1": 2802.83203125,
+  "foff": -0.00286102294921875,
+  "nchans": 351232,
+  "nspec": 273,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16B_999_04/holding/spliced_blc0001020304050607_guppi_57608_18771_Hip105932_0003.gpuspec.0002.h5"
+ },
+ "S|blc1011121314151617|2269.62890625": {
+  "chunk": 4928,
+  "fch1": 2720.80078125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 273,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT16B_999_55/holding/spliced_blc1011121314151617_guppi_57689_65450_HIP73100_0003.gpuspec.0002.h5"
+ },
+ "S|blc2021222324252627|2269.62890625": {
+  "chunk": 4928,
+  "fch1": 2720.80078125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT17A_999_67/holding/spliced_blc2021222324252627_guppi_57895_36710_HIP91699_0003.gpuspec.0002.h5"
+ },
+ "S|blc3031323334353637|2269.62890625": {
+  "chunk": 4928,
+  "fch1": 2720.80078125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/pipeline/AGBT17A_999_57/holding/spliced_blc3031323334353637_guppi_57873_01047_HIP52600_0033.gpuspec.0002.h5"
+ },
+ "S|blc7071727374757677|2269.62890625": {
+  "chunk": 4928,
+  "fch1": 2720.80078125,
+  "foff": -0.00286102294921875,
+  "nchans": 315392,
+  "nspec": 279,
+  "probe": "https://bldata.berkeley.edu/bl_tess/s_band/spliced_blc7071727374757677_guppi_58814_28977_TIC288185138_0081.gpuspec.0002.h5"
+ }
+}

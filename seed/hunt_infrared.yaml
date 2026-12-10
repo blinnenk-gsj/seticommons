@@ -1,0 +1,1397 @@
+# SETI Commons hunt "Infrared waste heat" (channel id: infrared): new questions from the coverage map
+# seed/maps/infrared.yaml. Drafted 2026-12-08.
+#
+# The map crosses 27 public datasets with 9 signal classes (mid-IR excess at partial covering, cold
+# far-IR/sub-mm waste heat, galaxy energy imbalance, waste heat with the wrong spectrum, secular IR
+# change without an optical cause, warm companions too large to be brown dwarfs, infrared photocentres
+# that do not move with their star, special hosts, planet-scale heat) and marks each cell published,
+# task, gap or not-possible. The problems below take the highest-value gaps and add the shared tools
+# that turn every null into a limit. Ids start with h-ir-.
+#
+# Measured for this file (User-Agent "SETICommons-kit", 2026-12-08):
+#   - Gaia DR3 TAP: 5,749,917 sources with parallax > 3.3333 mas and parallax_over_error > 10. In a 1%
+#     random_index sample (random_index < 18,116,000) 57,951 such sources, of which 46,075 (79.5%) have
+#     a gaiadr3.allwise_best_neighbour match. The full-sky join timed out.
+#   - Gaia DR4 TAP: 5,314,583 sources with parallax > 3.3333 mas, parallax_over_error > 10 and
+#     unreliable_astrometry = 'false' (1,832,561 of them with G < 16); 2,325 reliable sources with
+#     parallax > 50 mas (20 pc).
+#   - IRSA TAP row counts: iraspsc 245,889; irasfsc 173,044; akari_irc 870,973; akari_fis 427,071;
+#     glimpse_s07 31,184,509; mipsgalc 933,818; slphotdr4 (Spitzer SEIP) 42,089,764; sage_cat_irac
+#     (LMC) 6,398,991; sagesmc_iracc (SMC) 2,574,736; irs_enhv211 (Spitzer IRS enhanced spectra) 16,986;
+#     ppsc_70 108,319; hppsc2_bs 90,864; spsc250 950,688; com_pccs2_857 4,891; com_pccs2_100 1,742.
+#   - ALMA TAP (almascience.eso.org/tap) ivoa.obscore: 853,247 rows.
+#   - Reachable: unTimely catalogue directory (portal.nersc.gov/project/cosmo/data/unwise/neo7/
+#     untimely-catalog/), DESI DR1 FastSpecFit VAC directory, IRSA Planck PR2 catalogue directory.
+#   - Not reachable: ESA Herschel Science Archive TAP and ESA JWST archive (HTTP 503), cassis.sirtf.com
+#     (HTTP 402), darts.isas.jaxa.jp (redirect not followed). IRSA copies were used instead.
+#
+# Scale used in several statements (derivation, approximate). A swarm intercepting a fraction gamma of a
+# star's luminosity L and re-radiating it as a blackbody at temperature T adds, at frequency nu, the flux
+# gamma L pi B_nu(T) / (sigma T^4) / (4 pi d^2). For a Sun-like star (W3 and W4 absolute magnitudes about
+# 3.3, zero points 31.674 and 8.363 Jy) and T = 300 K this is an excess of about 600 gamma times the
+# photosphere at 12 micron and about 2,000 gamma at 22 micron, independent of distance (corrected
+# 2026-12-09; an earlier version said 0.6 and 2.4, a factor 1000 too small). With WISE calibration good
+# to a few per cent, W3 alone limits gamma to about 1e-4 for a Sun-like star it does not saturate; a 1%
+# swarm would make the star about six times brighter at 12 micron. Hotter swarms (600 K) are limited less
+# tightly at 12 micron, colder ones (150 K) need 22-160 micron data.
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - instrumental, pipeline, blending, cross-match or calibration origin shown;
+#   2. astrophysical - explained by a known natural source (debris or YSO disc, AGB dust, companion,
+#                      background galaxy, cirrus, AGN) within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported as such, with the
+#                      observation that would decide it, and nothing more is claimed.
+#
+# Scope: partial covering only. Complete, optically dark shells and vanishing stars are out of scope for
+# this hunt. The infrared flash and laser-line searches belong to other hunts (see the map header).
+#
+# DR4 sample quality: any Gaia DR4 star sample below keeps only unreliable_astrometry = 'false' and reports
+# its size after that cut.
+
+papers:
+
+- id: kennedy2012confusion
+  title: "Confusion limited surveys: using WISE to quantify the rarity of warm dust around Kepler stars"
+  authors: ["Kennedy, G. M.", "Wyatt, M. C."]
+  year: 2012
+  venue: "MNRAS 426, 91"
+  doi: "10.1111/j.1365-2966.2012.21621.x"
+  arxiv: "1207.0521"
+  url: null
+  areas: [artifacts, methods]
+  kind: survey
+  summary: "Searches WISE photometry of about 180,000 Kepler-field stars for warm dust. Most of the roughly 8,000 apparent 12 and 22 micron excesses follow the far-IR background or the extragalactic number counts, so they are spurious or chance alignments with galaxies. The paper is the clearest worked example of how background confusion dominates mid-IR excess searches."
+  key_claims:
+    - text: "About 8,000 of ~180,000 stars show nominal WISE excess; 271 remain after a 5 MJy/sr IRAS 100 micron background cut, and their number counts match extragalactic counts."
+      type: empirical
+    - text: "Fewer than about 1 in 1,000 stars have large 12 micron excesses."
+      type: limit
+  search_parameters:
+    regime: infrared
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "12000, 22000"
+    n_targets: 180000
+    target_type: "Kepler field stars"
+    signal_type: "mid-infrared excess (warm dust)"
+    sensitivity: "WISE W3/W4 excess ratios; limits on the distribution of large excesses"
+    instrument: "WISE"
+    data_public: yes
+    code_url: null
+  gaps: "Built for warm debris discs; the confusion model is not expressed as a false-positive rate per star as a function of position, magnitude and band, which waste-heat searches need."
+  verified: "ads (API 2026-12-08: 2012MNRAS.426...91K, doi and arXiv:1207.0521 match)"
+
+- id: cotten2016comprehensive
+  title: "A Comprehensive Census of Nearby Infrared Excess Stars"
+  authors: ["Cotten, T. H.", "Song, I."]
+  year: 2016
+  venue: "ApJS 225, 15"
+  doi: "10.3847/0067-0049/225/1/15"
+  arxiv: "1606.01134"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Compiles infrared-excess stars from the literature and searches a Tycho-2 x AllWISE cross-match for new ones, vetting each by SED fitting and image inspection. The result is a list of about 500 high-confidence ('Prime') and over 1,200 lower-confidence excess stars with natural (mostly debris-disc) interpretations."
+  key_claims:
+    - text: "Nearly 500 'Prime' infrared-excess stars, 74 of them new, and more than 1,200 'Reserved' stars."
+      type: empirical
+  gaps: "A natural-excess reference list, not a rate per covering fraction; Tycho-2 limits it to bright stars."
+  verified: "ads (API 2026-12-08: 2016ApJS..225...15C, doi and arXiv:1606.01134 match)"
+
+- id: patel2014sensitive
+  title: "A Sensitive Identification of Warm Debris Disks in the Solar Neighborhood through Precise Calibration of Saturated WISE Photometry"
+  authors: ["Patel, R. I.", "Metchev, S. A.", "Heinze, A."]
+  year: 2014
+  venue: "ApJS 212, 10"
+  doi: "10.1088/0067-0049/212/1/10"
+  arxiv: "1403.3435"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Searches WISE 12 and 22 micron photometry of Hipparcos main-sequence stars within 75 pc for warm dust, correcting saturated photometry so that small excesses around bright stars can be measured. Finds 220 debris-disc hosts, 108 of them new."
+  key_claims:
+    - text: "220 Hipparcos debris-disc host stars within 75 pc, 108 new at any wavelength."
+      type: empirical
+  gaps: "Measures natural warm-dust incidence for bright nearby stars; the saturation corrections have not been reused to set waste-heat limits on the same stars."
+  verified: "ads (API 2026-12-08: 2014ApJS..212...10P, doi and arXiv:1403.3435 match)"
+
+- id: wilson2019unbiased
+  title: "The unbiased frequency of planetary signatures around single and binary white dwarfs using Spitzer and Hubble"
+  authors: ["Wilson, T. G.", "Farihi, J.", "Gänsicke, B. T.", "et al."]
+  year: 2019
+  venue: "MNRAS 487, 133"
+  doi: "10.1093/mnras/stz1050"
+  arxiv: "1904.05891"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "A double-blind Spitzer IRAC and HST COS survey of 195 single and 22 wide-binary white dwarfs. Infrared excess from debris discs is rare (about 1.5 per cent) while atmospheric metal pollution is common (about 45 per cent)."
+  key_claims:
+    - text: "Three of 195 single white dwarfs show 3-4 micron excess from discs, a frequency of 1.5 (+1.5/-0.5) per cent."
+      type: empirical
+  gaps: "Gives the natural white-dwarf IR-excess rate that a waste-heat search must beat; not used as a technosignature limit."
+  verified: "ads (API 2026-12-08: 2019MNRAS.487..133W, doi and arXiv:1904.05891 match)"
+
+- id: lai2021infrared
+  title: "Infrared Excesses Around Bright White Dwarfs from Gaia and unWISE. II"
+  authors: ["Lai, S.", "Dennihy, E.", "Xu, S.", "et al."]
+  year: 2021
+  venue: "ApJ 920, 156"
+  doi: "10.3847/1538-4357/ac1354"
+  arxiv: "2107.01221"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Follows up unWISE-selected white-dwarf infrared-excess candidates with Spitzer and Gemini photometry. Candidates selected by both colour and flux excess are confirmed at a 95% rate; 62 white dwarfs have confirmed excess, 10 of them from stellar companions."
+  key_claims:
+    - text: "Infrared excess is confirmed for 62 white dwarfs; the colour-plus-flux unWISE selection has a 95% Spitzer confirmation rate."
+      type: empirical
+  gaps: "Natural classification only; the confirmation rate is the calibration a white-dwarf waste-heat search needs."
+  verified: "ads (API 2026-12-08: 2021ApJ...920..156L, doi and arXiv:2107.01221 match)"
+
+- id: marocco2021catwise2020
+  title: "The CatWISE2020 Catalog"
+  authors: ["Marocco, F.", "Eisenhardt, P. R. M.", "Fowler, J. W.", "et al."]
+  year: 2021
+  venue: "ApJS 253, 8"
+  doi: "10.3847/1538-4365/abd805"
+  arxiv: "2012.13084"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes CatWISE2020, a catalogue of about 1.9 billion W1/W2 sources built from WISE and NEOWISE images over six years, with proper motions measured across that baseline."
+  key_claims:
+    - text: "W1/W2 photometry and proper motions for about 1.9 billion sources from 2010-2016 WISE/NEOWISE data."
+      type: methodological
+  gaps: "No W3/W4; proper motions are relative and in arcsec/yr."
+  verified: "ads (API 2026-12-08: 2021ApJS..253....8M, doi and arXiv:2012.13084 match)"
+
+- id: meisner2023untimely
+  title: "unTimely: a Full-sky, Time-domain unWISE Catalog"
+  authors: ["Meisner, A. M.", "Caselden, D.", "Schlafly, E. F.", "et al."]
+  year: 2023
+  venue: "AJ 165, 36"
+  doi: "10.3847/1538-3881/aca2ab"
+  arxiv: "2209.14327"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Detects sources separately in each epoch of time-resolved unWISE W1/W2 coadds, giving a full-sky catalogue of per-epoch positions and fluxes for variability and motion studies across the WISE and NEOWISE baseline."
+  key_claims:
+    - text: "Per-epoch W1/W2 detections over the whole sky from time-resolved unWISE coadds."
+      type: methodological
+  gaps: "W1/W2 only; per-epoch depth is that of a single six-month visit."
+  verified: "ads (API 2026-12-08: 2023AJ....165...36M, doi and arXiv:2209.14327 match)"
+
+- id: schlafly2019unwise
+  title: "The unWISE Catalog: Two Billion Infrared Sources from Five Years of WISE Imaging"
+  authors: ["Schlafly, E. F.", "Meisner, A. M.", "Green, G. M."]
+  year: 2019
+  venue: "ApJS 240, 30"
+  doi: "10.3847/1538-4365/aafbea"
+  arxiv: "1901.03337"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Builds a two-billion-source W1/W2 catalogue from deep unblurred unWISE coadds with crowded-field photometry, about 0.7 mag deeper than AllWISE."
+  key_claims:
+    - text: "About two billion W1/W2 sources from five years of WISE imaging."
+      type: methodological
+  gaps: "W1/W2 only."
+  verified: "ads (API 2026-12-08: 2019ApJS..240...30S, doi and arXiv:1901.03337 match)"
+
+- id: ishihara2010akari
+  title: "The AKARI/IRC mid-infrared all-sky survey"
+  authors: ["Ishihara, D.", "Onaka, T.", "Kataza, H.", "et al."]
+  year: 2010
+  venue: "A&A 514, A1"
+  doi: "10.1051/0004-6361/200913811"
+  arxiv: "1003.0270"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Presents the 9 and 18 micron all-sky survey of the AKARI Infrared Camera (2006-2007), with more than 90% sky coverage and a point-source catalogue of about 877,000 sources."
+  key_claims:
+    - text: "877,091 confirmed sources (851,189 at 9 micron, 195,893 at 18 micron)."
+      type: empirical
+  gaps: "No technosignature search of the AKARI catalogues was found in ADS or the SETI Commons seed (2026-12-08)."
+  verified: "ads (API 2026-12-08: 2010A&A...514A...1I, doi and arXiv:1003.0270 match); IRSA akari_irc has 870,973 rows"
+
+- id: sibthorpe2018analysis
+  title: "Analysis of the Herschel DEBRIS Sun-like star sample"
+  authors: ["Sibthorpe, B.", "Kennedy, G. M.", "Wyatt, M. C.", "et al."]
+  year: 2018
+  venue: "MNRAS 475, 3046"
+  doi: "10.1093/mnras/stx3188"
+  arxiv: "1803.00072"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Analyses Herschel far-infrared observations of the 275 F-K stars of the unbiased DEBRIS sample and fits blackbodies to the 47 detected discs, giving the distribution of dust fractional luminosity and temperature."
+  key_claims:
+    - text: "Debris excess detected around 47 of 275 F-K stars, a rate of 17.1 (+2.6/-2.3) per cent; most discs have f ~ 1e-5 at blackbody radii of 7-40 au."
+      type: empirical
+  gaps: "The per-star non-detections have not been converted into limits on cold artificial emitters."
+  verified: "ads (API 2026-12-08: 2018MNRAS.475.3046S, doi and arXiv:1803.00072 match)"
+
+- id: eiroa2013dust
+  title: "DUst around NEarby Stars. The survey observational results"
+  authors: ["Eiroa, C.", "Marshall, J. P.", "Mora, A.", "et al."]
+  year: 2013
+  venue: "A&A 555, A11"
+  doi: "10.1051/0004-6361/201321050"
+  arxiv: "1305.0155"
+  url: null
+  areas: [artifacts]
+  kind: survey
+  summary: "Herschel PACS (and some SPIRE) observations of nearby FGK stars, integrated deep enough at 100 micron to detect the photosphere, giving the incidence of cold Kuiper-belt analogues."
+  key_claims:
+    - text: "Disc incidence around DUNES stars rises from about 12% before Herschel to about 20%."
+      type: empirical
+  gaps: "As for DEBRIS: photosphere-level 100 micron data never read as cold waste-heat limits."
+  verified: "ads (API 2026-12-08: 2013A&A...555A..11E, doi and arXiv:1305.0155 match)"
+
+- id: assef2015half
+  title: "Half of the Most Luminous Quasars May Be Obscured: Investigating the Nature of WISE-Selected Hot Dust-Obscured Galaxies"
+  authors: ["Assef, R. J.", "Eisenhardt, P. R. M.", "Stern, D.", "et al."]
+  year: 2015
+  venue: "ApJ 804, 27"
+  doi: "10.1088/0004-637X/804/1/27"
+  arxiv: "1408.1092"
+  url: null
+  areas: [methods]
+  kind: survey
+  summary: "Models the optical to mid-infrared SEDs of WISE-selected hot dust-obscured galaxies (Hot DOGs) at z = 1-4.6 as heavily obscured, hyper-luminous AGN in modest host galaxies."
+  key_claims:
+    - text: "Hot DOG SEDs are dominated beyond 1 micron rest frame by an obscured AGN comparable in luminosity to the brightest quasars."
+      type: empirical
+  gaps: "Context for contamination: Hot DOGs and similar galaxies produced the W3/W4 excess of resolved Hephaistos candidates."
+  verified: "ads (API 2026-12-08: 2015ApJ...804...27A, doi and arXiv:1408.1092 match)"
+
+- id: kreidberg2019absence
+  title: "Absence of a thick atmosphere on the terrestrial exoplanet LHS 3844b"
+  authors: ["Kreidberg, L.", "Koll, D. D. B.", "Morley, C.", "et al."]
+  year: 2019
+  venue: "Nature 573, 87"
+  doi: "10.1038/s41586-019-1497-4"
+  arxiv: "1908.06834"
+  url: null
+  areas: [atmospheric]
+  kind: survey
+  summary: "A Spitzer 4.5 micron phase curve of the 1.3 Earth-radius planet LHS 3844b shows a hot dayside and a nightside consistent with zero emission, ruling out thick atmospheres."
+  key_claims:
+    - text: "Dayside brightness temperature 1040 +- 40 K; nightside consistent with 0 K at one standard deviation."
+      type: empirical
+  gaps: "The nightside upper limit is also an upper limit on any artificial power output, never stated as such."
+  verified: "ads (API 2026-12-08: 2019Natur.573...87K) and arXiv export API (1908.06834 abstract read)"
+
+- id: greene2023thermal
+  title: "Thermal emission from the Earth-sized exoplanet TRAPPIST-1 b using JWST"
+  authors: ["Greene, T. P.", "Bell, T. J.", "Ducrot, E.", "et al."]
+  year: 2023
+  venue: "Nature 618, 39"
+  doi: "10.1038/s41586-023-05951-7"
+  arxiv: "2303.14849"
+  url: null
+  areas: [atmospheric]
+  kind: survey
+  summary: "Five JWST MIRI 15 micron secondary eclipses of TRAPPIST-1 b detect its dayside emission at 8.7 sigma, consistent with re-radiation from the dayside only and no thick atmosphere."
+  key_claims:
+    - text: "The 15 micron eclipse depth is consistent with a bare dayside with little or no heat redistribution."
+      type: empirical
+  gaps: "Dayside only; no nightside power limit."
+  verified: "ads (API 2026-12-08: 2023Natur.618...39G) and arXiv export API (2303.14849 abstract read)"
+
+- id: zieba2023no
+  title: "No thick carbon dioxide atmosphere on the rocky exoplanet TRAPPIST-1 c"
+  authors: ["Zieba, S.", "Kreidberg, L.", "Ducrot, E.", "et al."]
+  year: 2023
+  venue: "Nature 620, 746"
+  doi: "10.1038/s41586-023-06232-z"
+  arxiv: "2306.10150"
+  url: null
+  areas: [atmospheric]
+  kind: survey
+  summary: "A JWST MIRI 15 micron secondary eclipse of TRAPPIST-1 c gives a planet-to-star flux ratio of 421 +- 94 ppm, a dayside brightness temperature of 380 +- 31 K, which disfavours a thick CO2 atmosphere."
+  key_claims:
+    - text: "Dayside 15 micron brightness temperature 380 +- 31 K."
+      type: empirical
+  gaps: "Dayside only; no nightside power limit."
+  verified: "ads (API 2026-12-08: 2023Natur.620..746Z) and arXiv export API (2306.10150 abstract read)"
+
+- id: churchwell2009spitzer
+  title: "The Spitzer/GLIMPSE Surveys: A New View of the Milky Way"
+  authors: ["Churchwell, E.", "Babler, B. L.", "Meade, M. R.", "et al."]
+  year: 2009
+  venue: "PASP 121, 213"
+  doi: "10.1086/597811"
+  arxiv: null
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Overview of the Spitzer GLIMPSE IRAC surveys of the inner Galactic plane at 3.6-8.0 micron and of their point-source catalogues and mosaics."
+  key_claims:
+    - text: "IRAC 3.6-8.0 micron survey of the inner Galactic plane at about 2 arcsec resolution."
+      type: methodological
+  gaps: "Not used for waste-heat searches; the plane is where WISE-based searches are most confused."
+  verified: "ads (API 2026-12-08: 2009PASP..121..213C, doi 10.1086/597811; no arXiv id listed)"
+
+- id: planck2016planck
+  title: "Planck 2015 results. XXVI. The Second Planck Catalogue of Compact Sources"
+  authors: ["Planck Collaboration", "Ade, P. A. R.", "Aghanim, N.", "et al."]
+  year: 2016
+  venue: "A&A 594, A26"
+  doi: "10.1051/0004-6361/201526914"
+  arxiv: "1507.02058"
+  url: null
+  areas: [methods]
+  kind: dataset
+  summary: "Describes PCCS2, the compact-source catalogues extracted from the full Planck mission maps at nine frequencies from 30 to 857 GHz."
+  key_claims:
+    - text: "Compact-source catalogues at 30-857 GHz from the full mission."
+      type: methodological
+  gaps: "Beams of several arcminutes: useful only for galaxy- or cluster-scale cold emission."
+  verified: "ads (API 2026-12-08: 2016A&A...594A..26P, doi and arXiv:1507.02058 match); IRSA com_pccs2_857 has 4,891 rows"
+
+- id: bock2026spherex
+  title: "The SPHEREx Satellite Mission"
+  authors: ["Bock, J. J.", "Aboobaker, A. M.", "Adamo, J.", "et al."]
+  year: 2026
+  venue: "ApJ 999, 139"
+  doi: "10.3847/1538-4357/ae2be2"
+  arxiv: "2511.02985"
+  url: null
+  areas: [methods]
+  kind: instrument
+  summary: "Describes SPHEREx, launched in March 2025, which maps the whole sky in 102 bands from 0.75 to 5.0 micron at resolving power 35-130 with 6.2 arcsec pixels, reaching 19.5-19.9 AB mag (5 sigma) below 3.8 micron after four all-sky passes."
+  key_claims:
+    - text: "102 bands at 0.75-5.0 micron; 5 sigma depth 19.5-19.9 AB below 3.8 micron and 17.8-18.8 AB at 3.8-5.0 micron after two years."
+      type: methodological
+  gaps: "No technosignature use of the stellar spectra yet beyond flash and line searches."
+  verified: "ads (API 2026-12-08: 2026ApJ...999..139B, doi and arXiv:2511.02985 match)"
+
+- id: neugebauer1984infrared
+  title: "The Infrared Astronomical Satellite (IRAS) mission"
+  authors: ["Neugebauer, G.", "Habing, H. J.", "van Duinen, R.", "et al."]
+  year: 1984
+  venue: "ApJ 278, L1"
+  doi: "10.1086/184209"
+  arxiv: null
+  url: null
+  areas: [methods]
+  kind: instrument
+  summary: "Mission overview of IRAS, which surveyed about 96% of the sky at 12, 25, 60 and 100 micron in 1983."
+  key_claims:
+    - text: "All-sky survey at 12, 25, 60 and 100 micron in 1983."
+      type: methodological
+  gaps: "The 1983 epoch is the earliest mid-IR baseline for secular change, unused for that purpose."
+  verified: "ads (API 2026-12-08: 1984ApJ...278L...1N, doi 10.1086/184209)"
+
+problems:
+
+# ---------------------------------------------------------------------------
+# Shared tools: injection set, photosphere baseline, co-motion vetting, limit ledger
+# ---------------------------------------------------------------------------
+
+- id: h-ir-tool-waste-heat-injection-set
+  title: "Build the fake-swarm test set that scores every Dyson sphere search"
+  area: methods
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Every waste-heat search so far reports candidates or upper limits computed its own way, and none
+    publishes how many injected swarms it would have recovered ([[suazo2022project]] counts stars still
+    consistent with a model; [[contardo2024datadriven]] and [[suazo2024project]] give no completeness
+    surface). Build one frozen, versioned injection set that all h-ir- questions use, so that their
+    nulls become comparable limits in the (covering fraction gamma, temperature T) plane. Builds on
+    `artifacts-waste-heat-selection-function`, which measures two specific pipelines; this question
+    builds the shared set and the scoring harness that question (and every other) can run against.
+
+    **Data.** Host rows: a random 1% of the Gaia DR4 300 pc sample (parallax > 3.3333 mas,
+    parallax_over_error > 10, unreliable_astrometry = 'false': 5,314,583 stars on 2026-12-08, so about
+    53,000 hosts) with their real 2MASS, AllWISE, CatWISE2020, unWISE, AKARI, IRAS, Spitzer SEIP,
+    Herschel and SPHEREx rows, matched through `core-tool-gaia-dr4-reliable-star-crossmatch`, plus 2,000
+    Gaia white dwarfs and 2,000 red-clump giants. unWISE W1/W2 and AllWISE W3/W4 image cutouts for a
+    500-host subset.
+
+    **Injections.** gamma in {0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 0.9}; T in {30, 50, 100, 150, 300,
+    600, 1000} K; spectral shapes: blackbody, grey body with emissivity index 0-2, two-temperature
+    cascade (a hot and a cold radiator, as in [[wright2023application]]), and the optical dimming that
+    goes with gamma when the swarm crosses our line of sight (none, gamma, or random). Fluxes are added
+    in each band with the band's colour correction and the row's own noise model; the image subset
+    adds a PSF-shaped source at the star position.
+
+    **Decoys (the shared false-positive yardstick).** Inject, at their measured sky densities, chance
+    background galaxies (Hot DOG and dusty-starburst SEDs, [[assef2015half]]; sky densities from WISE
+    number counts as in [[kennedy2012confusion]]), debris discs (fractional luminosity and temperature
+    distributions from [[sibthorpe2018analysis]] and [[patel2014sensitive]]), and YSO discs. The truth
+    table records which rows hold a swarm, a decoy or nothing.
+
+    **Volume and compute.** About 60,000 host rows by 49 (gamma, T) cells by 4 shapes, plus decoys:
+    about 10 GB of Parquet; cutouts a few GB. A few CPU-days.
+
+    **Test (pre-register).**
+    1. Publish the generator code, the host list and a SHA-256 hash of the truth table before release;
+       the truth table is held back and released after a fixed date or on request after a search has
+       submitted.
+    2. The scoring harness takes a search's flagged rows and returns completeness per (gamma, T, host
+       type, band set, Galactic latitude bin) and purity against decoys.
+    3. Validate by running two published-style selections (a W3/W4 Hephaistos-like cut and a W1/W2
+       Contardo-Hogg-like cut) and checking that the known insensitivity of W1/W2 to 300 K emission
+       appears.
+
+    **False positives.** The injection set is itself vulnerable to unrealistic noise: verify that the
+    noise model reproduces the scatter of real non-excess stars per band and magnitude before release.
+
+    **What a null buys.** Not a search: the product is the common yardstick. Every h-ir- limit cites
+    the injection-set version it was scored on.
+  background: |
+    The radio hunt has a frozen injection set (core-tool-bl-frozen-injection-set); waste-heat searches
+    have none. The Millennium Problem m3-waste-heat-census asks for "a selection function that turns
+    every null into a number". [[ren2024background]], [[ren2026archival]] and [[zackrisson2026project]]
+    show that background galaxies supplied the excess of Hephaistos candidates, so purity needs the
+    same yardstick as completeness.
+  acceptance_criteria:
+    - "Generator code, host list, band-by-band noise validation plots and the truth-table hash are published before the set is released."
+    - "The harness returns completeness and purity tables for an arbitrary flagged-row list."
+    - "The two reference selections are scored, and their completeness surfaces are published."
+  deliverables:
+    - "Versioned injection set (Parquet) with documentation and the truth-table hash"
+    - "Scoring harness (Python package or notebook)"
+    - "Completeness and purity maps for the two reference selections"
+  references: [suazo2022project, suazo2024project, contardo2024datadriven, wright2023application, assef2015half, kennedy2012confusion, sibthorpe2018analysis, patel2014sensitive, ren2024background, ren2026archival, zackrisson2026project]
+  data_resources:
+    - name: "IRSA TAP (AllWISE, CatWISE2020, unWISE, 2MASS, AKARI, IRAS, SEIP, Herschel catalogues)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "unWISE cutouts"
+      url: "https://unwise.me/"
+  tags: [hunt-infrared, tool, injection-recovery, waste-heat, selection-function, false-positives]
+
+- id: h-ir-tool-photosphere-baseline
+  title: "Predict every nearby star's infrared glow, so extra heat stands out"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Each stellar waste-heat search predicts the photosphere its own way: SED fits ([[suazo2024project]]),
+    machine-learning predictions of W1/W2 ([[contardo2024datadriven]]), colour cuts
+    ([[cotten2016comprehensive]]). Build one public table that gives, for every reliable Gaia DR4 star
+    within 300 pc, the predicted photospheric flux and its empirical uncertainty in W1-W4, IRAC 3.6-8.0,
+    MIPS 24, AKARI 9/18 and IRAS 12/25 micron, the measured flux where it exists, the excess
+    significance, and the resulting upper limit on gamma at T = 100, 150, 300, 600 and 1000 K. Builds on
+    `core-tool-gaia-dr4-reliable-star-crossmatch` (sample and epoch-correct cross-matches).
+
+    **Data.** Gaia DR4 `gaia_source` (parallax > 3.3333 mas, parallax_over_error > 10,
+    unreliable_astrometry = 'false': 5,314,583 rows), DR4 astrophysical parameters and XP spectra where
+    needed, 2MASS, AllWISE, CatWISE2020, unWISE, Spitzer SEIP (slphotdr4, 42,089,764 rows), AKARI IRC
+    (870,973 rows), IRAS PSC/FSC. From the 1% sample above, about 80% of these stars have an AllWISE
+    counterpart, so about 4.2 million stars get at least a WISE limit.
+
+    **Method.** Train the prediction per band on stars without known excess in narrow bins of Gaia
+    colour, absolute magnitude, metallicity and extinction (or a regression with the same inputs), and
+    measure the residual distribution per bin, per magnitude (WISE saturation below W1 ~ 8, W2 ~ 7;
+    use the corrections of [[patel2014sensitive]] for bright stars) and per sky-background level (IRAS
+    100 micron intensity, as [[kennedy2012confusion]] show the background drives spurious excess).
+    Convert residuals into gamma limits with the blackbody band integrals at each T.
+
+    **Volume and compute.** Catalogue-level: about 20-50 GB of cross-matched rows; a few CPU-days.
+
+    **Test (pre-register).**
+    1. Hold out a random 10% of stars and report the calibration of the predicted uncertainties
+       (fraction of hold-out residuals beyond 3 and 5 sigma against Gaussian expectations) per band.
+    2. Recover the excess of known debris-disc hosts ([[cotten2016comprehensive]], [[patel2014sensitive]])
+       and report the fraction recovered.
+    3. Score the table's excess flags on `h-ir-tool-waste-heat-injection-set`.
+
+    **False positives.** Unresolved companions (near-IR excess), saturation, blends in W3/W4 beams,
+    extinction errors, giants mis-classed as dwarfs, nebulosity.
+
+    **What a null buys.** The table itself is the product: per-star gamma(T) limits for about 4.2
+    million stars, the base layer of `h-ir-tool-waste-heat-limit-ledger`, and the photosphere every
+    other stellar question subtracts.
+  background: |
+    The first all-sky stellar waste-heat limits ([[suazo2022project]]) used Gaia DR2. Gaia DR4 gives
+    better parallaxes and astrophysical parameters for the same stars, and unWISE and CatWISE2020 are
+    deeper than AllWISE in W1/W2. A shared, calibrated baseline removes the largest source of
+    disagreement between searches.
+  acceptance_criteria:
+    - "The sample size after the DR4 reliability cut and the per-band match fractions are reported."
+    - "Hold-out calibration statistics per band are published."
+    - "Recovery of known debris-disc excess is reported."
+    - "A per-star table with predicted fluxes, uncertainties, excess significance and gamma limits at five temperatures is released."
+  deliverables:
+    - "Per-star photosphere and limit table (Parquet) with documentation"
+    - "Calibration notebook and plots"
+  references: [suazo2022project, suazo2024project, contardo2024datadriven, cotten2016comprehensive, patel2014sensitive, kennedy2012confusion, marocco2021catwise2020, schlafly2019unwise, ishihara2010akari]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "IRSA TAP"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+  tags: [hunt-infrared, tool, photosphere, waste-heat, gaia-dr4, wise, catalogue]
+
+- id: h-ir-excess-comotion-centroid-test
+  title: "Does the extra heat move with the star? Tell Dyson sphere candidates from galaxies"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A background galaxy stays fixed on the sky while a nearby star moves past it; a circumstellar
+    emitter moves with the star. For a star with proper motion mu, the offset between the infrared
+    centroid and the star changes by mu x dt if the excess is background. Between Spitzer (2004-2009),
+    AllWISE (2010), and the unTimely/NEOWISE epochs (to 2020-2024), dt is 10-20 years, so a star moving
+    100 mas/yr shifts 1-2 arcsec against a background source. [[ren2026archival]] used single-epoch
+    propagated positions for nine candidates; [[zackrisson2026project]] needed JWST to find galaxies
+    within about 1 arcsec of two of them. Make the multi-epoch test systematic for every star with a
+    significant excess. Builds on `h-ir-tool-photosphere-baseline` (excess list).
+
+    **Data.** Excess stars from the photosphere baseline (or, before it exists, the Hephaistos, Contardo-
+    Hogg and Cotten-Song lists). Per-epoch W1/W2 positions from unTimely ([[meisner2023untimely]]) and
+    NEOWISE single exposures; AllWISE W3/W4 positions (2010); Spitzer SEIP IRAC/MIPS 24 positions where
+    covered; Gaia DR4 astrometry propagated to each epoch.
+
+    **Volume and compute.** For about 10^4 excess stars: unTimely and NEOWISE cones of a few arcsec,
+    under 20 GB; cutout photometry for the subset with W3/W4-only excess. CPU-hours.
+
+    **Test (pre-register).**
+    1. For each star and epoch, model the image (or catalogue position) as star plus excess source;
+       fit the offset of the excess component in each epoch.
+    2. Compare a co-moving model (constant offset) with a fixed-sky model (offset changing by the
+       star's motion) by Delta-chi^2; pre-register the decision threshold.
+    3. Calibrate the test on injected co-moving and fixed sources from
+       `h-ir-tool-waste-heat-injection-set` image cutouts, and on known debris-disc hosts (co-moving).
+    4. Report the fraction of excess stars where the excess is fixed on the sky, co-moving, or
+       undecided, as a function of proper motion, band and Galactic latitude.
+
+    **False positives.** W3/W4 excess has only the 2010 epoch: the test then needs a Spitzer epoch or a
+    W1/W2 counterpart of the excess. Blends with a co-moving stellar companion look co-moving.
+
+    **What a detection looks like / what a null buys.** A co-moving, unresolved excess that no companion
+    explains moves a star up the evidence ladder and is the cheapest filter before JWST or ALMA time.
+    The population result is the first empirical rate of background contamination of stellar mid-IR
+    excess, a direct check on `artifacts-ir-excess-false-positive-rates`.
+  background: |
+    Every resolved Hephaistos candidate so far was a background source ([[ren2024background]],
+    [[ren2025high]], [[ren2026archival]], [[zackrisson2026project]]). The decisive test so far has been
+    expensive follow-up. Proper motion gives a free test with archival data for stars that move fast
+    enough.
+  acceptance_criteria:
+    - "The co-moving versus fixed-sky decision rule and threshold are pre-registered."
+    - "Calibration on injected sources and known debris-disc hosts is reported."
+    - "Every tested star is listed with its verdict, the epochs used and the fitted offsets."
+    - "The fraction of fixed-sky excess is reported per proper-motion, band and latitude bin."
+  deliverables:
+    - "Notebook from excess list to verdict table"
+    - "Verdict table and contamination-rate figure"
+  references: [ren2024background, ren2025high, ren2026archival, zackrisson2026project, meisner2023untimely, suazo2024project, contardo2024datadriven, cotten2016comprehensive]
+  data_resources:
+    - name: "unTimely catalogue"
+      url: "https://portal.nersc.gov/project/cosmo/data/unwise/neo7/untimely-catalog/"
+    - name: "IRSA TAP (neowiser_p1bs_psd, allwise_p3as_psd, slphotdr4)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, tool, vetting, astrometry, background-galaxies, unwise, neowise]
+
+- id: h-ir-tool-waste-heat-limit-ledger
+  title: "Build the Dyson sphere scoreboard: how well has each star been searched?"
+  area: methods
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    `artifacts-dyson-limits-unified-plane` places published limits on one (gamma, T) plot for whole
+    samples. Nobody keeps the per-star record: for star X, which searches covered it, at which bands,
+    and what is the smallest gamma excluded at each T. Build that ledger, fill it from
+    `h-ir-tool-photosphere-baseline` and every h-ir- result, and publish the count of stars with a limit
+    below gamma = 0.1, 0.03 and 0.01 at T = 300 K as the hunt's progress counter.
+
+    **Data.** Gaia DR4 source_id as key; inputs: the photosphere-baseline table, per-star outputs of
+    the h-ir- questions, existing per-star products (`art-white-dwarf-waste-heat-wise`,
+    `r2-art-red-giant-waste-heat`, `art-slysh-halo-farir-limits` once they report), and published
+    per-star limits where they exist.
+
+    **Volume and compute.** Under 10 GB; minutes per update.
+
+    **Test (pre-register).** Schema: (source_id, T, gamma_95, band set, search id, injection-set
+    version, date). The best limit per (star, T) is the minimum gamma_95 among searches whose
+    injection-set completeness at that gamma exceeds 90%; limits without an injection score are listed
+    but not counted.
+
+    **False positives.** Double counting across searches that share photometry: record band provenance
+    and do not combine limits from the same photometry as independent.
+
+    **What a null buys.** The counter that turns the hunt into a scoreboard, and the list of stars and
+    temperatures where no limit exists yet.
+  background: |
+    The radio hunt keeps a coverage ledger of the Breakthrough Listen archive; waste-heat searches need
+    the same bookkeeping to say how much of the sky has actually been tested, and at what level.
+  acceptance_criteria:
+    - "The schema and counting rule are published."
+    - "The ledger is filled from at least the photosphere baseline and one other h-ir- result."
+    - "The counts of stars with gamma_95 below 0.1, 0.03 and 0.01 at 300 K are published with the ledger version."
+  deliverables:
+    - "Ledger table and update script"
+    - "One figure: stars covered against gamma at each temperature"
+  references: [suazo2022project, carrigan2009iras, contardo2024datadriven, wright2020dyson]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, tool, ledger, limits, waste-heat]
+
+# ---------------------------------------------------------------------------
+# First light
+# ---------------------------------------------------------------------------
+
+- id: h-ir-fl-nearest-stars-waste-heat-limits
+  title: "Search for Dyson spheres around the 2,325 stars within 20 pc"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    The nearest stars have the best infrared data of any: most were observed by WISE, IRAS, AKARI,
+    Spitzer MIPS and the Herschel DEBRIS and DUNES programmes. No one has stated, star by star, the
+    largest covering fraction of 100-600 K waste heat that the data still allow. Do it for the 2,325
+    reliable Gaia DR4 sources within 20 pc (parallax > 50 mas, unreliable_astrometry = 'false',
+    measured 2026-12-08), as a quick, complete table.
+
+    **Data.** Gaia DR4 TAP for the sample; IRSA TAP for AllWISE (allwise_p3as_psd), 2MASS (fp_psc),
+    IRAS PSC/FSC (iraspsc, irasfsc), AKARI IRC/FIS (akari_irc, akari_fis), Spitzer SEIP (slphotdr4),
+    Herschel PACS/SPIRE point-source catalogues (ppsc_70, hppsc2_*, spsc250); SIMBAD (CfA mirror) for
+    known discs and companions. Propagate Gaia positions to each catalogue's epoch: these stars move
+    up to several arcsec per year.
+
+    **Volume and compute.** Under 100 MB; one session.
+
+    **Test (pre-register).**
+    1. Photosphere: fit a stellar model to Gaia and 2MASS (or use `h-ir-tool-photosphere-baseline`
+       once released); for saturated WISE stars use the corrections of [[patel2014sensitive]] or rely on
+       AKARI, IRAS and Spitzer.
+    2. For each star and T in {100, 150, 300, 600} K, gamma_95 = the largest gamma whose added
+       blackbody stays within 2 sigma of every measured band (or below each upper limit).
+    3. Flag every significant excess and classify it on the evidence ladder (known debris disc,
+       companion, background source, unexplained after checks).
+
+    **False positives.** Known debris discs ([[sibthorpe2018analysis]], [[eiroa2013dust]],
+    [[patel2014sensitive]]) explain most excesses; saturation of bright stars in W1/W2; confusion in
+    the 12 arcsec W4 beam; the 2MASS epoch for fast movers.
+
+    **What a detection looks like / what a null buys.** A detection would be an unexplained warm excess
+    around a star within 20 pc, followed up by Spitzer/JWST imaging. The expected null is the first
+    complete per-star waste-heat table for the solar neighbourhood: for a Sun-like star, gamma of about
+    1e-4 at 300 K (the excess is about 600 gamma of the photosphere at 12 micron and about 2,000 gamma
+    at 22 micron), and tighter where Herschel data exist.
+  background: |
+    Jugaku and collaborators searched IRAS for K-[12] excess in a few hundred nearby late-type stars
+    ([[jugaku1991search]], [[jugaku2004search]]); [[suazo2022project]] set population limits within 100
+    pc with WISE. A per-star, multi-mission table for the nearest stars, where follow-up is easiest and
+    any civilisation is closest, does not exist.
+  acceptance_criteria:
+    - "The sample of reliable DR4 sources within 20 pc is retrieved and its size reported."
+    - "Per-star gamma_95 at four temperatures is published with the bands used."
+    - "Every excess is classified on the evidence ladder with references."
+  deliverables:
+    - "Notebook from queries to the limit table"
+    - "Per-star limit table (CSV) and a figure of gamma_95 against spectral type"
+  references: [jugaku1991search, jugaku2004search, suazo2022project, patel2014sensitive, sibthorpe2018analysis, eiroa2013dust, ishihara2010akari, neugebauer1984infrared]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "IRSA TAP"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "SIMBAD TAP (CfA mirror)"
+      url: "https://simbad.cfa.harvard.edu/simbad/sim-tap"
+  tags: [hunt-infrared, first-light, waste-heat, nearby-stars, wise, herschel, akari, open-data, speed-fast]
+
+- id: h-ir-fl-akari-iras-allsky-limits
+  title: "Search for Dyson spheres in AKARI's all-sky infrared maps"
+  area: artifacts
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    AKARI surveyed the sky in 2006-2007 at 9 and 18 micron (IRC, 870,973 catalogue rows on IRSA) and at
+    65, 90, 140 and 160 micron (FIS, 427,071 rows) ([[ishihara2010akari]]). Its 18 micron band sits near
+    the peak of 150-300 K emission, and FIS reaches the 20-60 K range that WISE cannot. No waste-heat
+    search of AKARI was found in ADS or the seed (2026-12-08). Cross-match both catalogues with reliable
+    Gaia DR4 stars within 300 pc, add IRAS PSC/FSC ([[neugebauer1984infrared]]), and publish per-star
+    limits and every unexplained excess.
+
+    **Data.** IRSA TAP akari_irc, akari_fis, iraspsc (245,889 rows), irasfsc (173,044 rows); Gaia DR4
+    TAP (300 pc reliable sample, 5,314,583 stars) with positions propagated to 2006.9 (AKARI) and 1983.5
+    (IRAS); AllWISE for the photosphere anchor at 3.4-4.6 micron.
+
+    **Volume and compute.** The AKARI and IRAS catalogues together are under 1 GB; the cross-match is
+    CPU-minutes after a Gaia query restricted to G < 12 (AKARI IRC reaches about 0.1 Jy at 9 micron, so
+    only bright stars are detected).
+
+    **Test (pre-register).**
+    1. Match radius from the catalogue position errors (AKARI IRC about 1-2 arcsec; FIS and IRAS tens
+       of arcsec, so FIS/IRAS matches need a nearest-bright-source and confusion check).
+    2. Excess at 9/18 micron against the photosphere (from 2MASS/W1/W2 or the photosphere baseline);
+       per-star gamma_95 at T = 150, 300 and 600 K from IRC, and at T = 30, 50 and 100 K from FIS where
+       detected or from the survey limit where not.
+    3. Classify every star with significant excess; compare its 18 micron and WISE 22 micron fluxes
+       (2006 versus 2010) as a consistency check.
+
+    **False positives.** AGB and post-AGB stars and Miras (bright, variable, dusty: exclude by Gaia
+    variability class and luminosity); YSOs in star-forming regions; FIS confusion with cirrus; bright
+    stars contaminating faint neighbours.
+
+    **What a detection looks like / what a null buys.** A main-sequence star within 300 pc with an
+    18 micron excess that is blackbody-like and not explained by a known disc. A null gives the first
+    AKARI waste-heat limits and the first all-sky 20-60 K limits for bright nearby stars.
+  background: |
+    The IRAS-era searches ([[slysh1985search]], [[jugaku1991search]], [[timofeev2000search]],
+    [[carrigan2009iras]]) had no distances. WISE-era searches ([[suazo2022project]],
+    [[suazo2024project]]) stop at 22 micron. AKARI fills the 18 micron and far-IR bands between them
+    with a 2006 epoch.
+  acceptance_criteria:
+    - "Match counts for IRC, FIS, IRAS PSC and FSC against the Gaia DR4 300 pc reliable sample are reported."
+    - "Per-star gamma_95 at the stated temperatures is published for all matched stars."
+    - "Every significant excess is classified on the evidence ladder."
+  deliverables:
+    - "Notebook and cross-match table"
+    - "Per-star limit table and a list of classified excess stars"
+  references: [ishihara2010akari, neugebauer1984infrared, carrigan2009iras, slysh1985search, jugaku1991search, timofeev2000search, suazo2022project, suazo2024project]
+  data_resources:
+    - name: "IRSA TAP (akari_irc, akari_fis, iraspsc, irasfsc)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, first-light, waste-heat, akari, iras, far-infrared, open-data, speed-fast]
+
+# ---------------------------------------------------------------------------
+# Secular change
+# ---------------------------------------------------------------------------
+
+- id: h-ir-iras-akari-wise-forty-year-mir-change
+  title: "Search for Dyson swarms under construction: stars that warmed from 1983 to 2010"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A swarm under construction adds waste heat year by year. IRAS (1983, 12 and 25 micron), AKARI
+    (2006-2007, 9 and 18 micron) and WISE (2010, 12 and 22 micron) measured the same bright stars at
+    three epochs spanning 27 years. A star whose 10-25 micron output rose by tens of per cent while its
+    optical and near-IR photosphere stayed constant is what such construction would produce; the swarm
+    need not cross our line of sight, so no optical dimming is required. No one has measured how often
+    nearby stars do this. Builds on `h-ir-fl-akari-iras-allsky-limits` (cross-matches).
+
+    **Data.** IRAS PSC (iraspsc), AKARI IRC (akari_irc), AllWISE (allwise_p3as_psd); Gaia DR4 photometry
+    and variability flags; 2MASS. Stars within 300 pc detected by IRAS at 12 micron (expected tens of
+    thousands of bright stars; to be counted).
+
+    **Volume and compute.** Under 1 GB; CPU-hours, most of it on colour corrections.
+
+    **Test (pre-register).**
+    1. Transform each epoch to a common 12 and 22 micron scale using photospheric colour corrections
+       derived from non-variable stars with no excess (the transform's scatter is the noise floor).
+    2. For each star, fit flux against epoch; flag changes above 5 sigma of the floor where the
+       near-IR (2MASS, W1/W2) is constant to within its errors.
+    3. Rate: the fraction of stars per decade with a > X% rise at 12 or 22 micron, as a function of X;
+       zero survivors in N stars give a 95% limit of 3/N.
+
+    **False positives.** Miras and other AGB variables (large-amplitude IR variability: exclude by Gaia
+    variability class and luminosity class), YSOs, cross-calibration between missions, IRAS confusion
+    and its large beam, proper motion between epochs.
+
+    **What a detection looks like / what a null buys.** A main-sequence star with a monotonic mid-IR
+    rise and a constant photosphere, unexplained after checks. A null gives the first rate limit on
+    decade-scale mid-IR brightening of nearby stars, a 27-year baseline that NEOWISE cannot reach at
+    these wavelengths.
+  background: |
+    `art-secular-dimming-energy-balance` looks for optical dimming with a matching W1/W2 rise in
+    2010-2025. Mid-IR change over longer baselines has been studied only for individual stars, e.g.
+    KIC 8462852 ([[marengo2015kic]], [[meng2017extinction]]).
+  acceptance_criteria:
+    - "Sample size, the cross-calibration transforms and their scatter are reported."
+    - "The decision rule is pre-registered and every flagged star is listed with its light curve and classification."
+    - "The rate limit as a function of rise amplitude is published."
+  deliverables:
+    - "Notebook from cross-match to rate limit"
+    - "Three-epoch flux table and a figure of the rate limit"
+  references: [neugebauer1984infrared, ishihara2010akari, carrigan2009iras, marengo2015kic, meng2017extinction, wright2016families]
+  data_resources:
+    - name: "IRSA TAP (iraspsc, akari_irc, allwise_p3as_psd)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, secular-change, iras, akari, wise, rate-limit]
+
+- id: h-ir-untimely-w1w2-secular-brightening
+  title: "Search for waste heat switching on around 4.2 million nearby stars in ten years of WISE"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Waste heat above about 400 K shows in WISE W1/W2 (3.4 and 4.6 micron). unTimely gives per-epoch
+    unWISE detections every six months from 2010 ([[meisner2023untimely]]); Gaia DR4 gives the optical
+    light curve of the same stars over 2014-2019. Measure, for every star within 300 pc with a WISE
+    counterpart (about 4.2 million, from the 79.5% match fraction measured on a 1% Gaia DR3 sample), the
+    W1 and W2 trend, and find stars that brightened in W2 (the band where hot waste heat dominates the
+    photosphere's Rayleigh-Jeans tail) while their Gaia G, BP and RP stayed flat. Builds on
+    `h-ir-tool-photosphere-baseline` (sample) and complements `art-secular-dimming-energy-balance`, which
+    requires optical dimming.
+
+    **Data.** unTimely catalogue (portal.nersc.gov, per-epoch FITS by tile); NEOWISE single exposures
+    for confirmation; Gaia DR4 epoch photometry (G, BP, RP) for flatness; Gaia DR4 variability tables.
+
+    **Volume and compute.** unTimely for the whole sky is TB-scale (size not measured); only the tiles
+    and rows near 4.2 million stars are needed. Expect hundreds of GB of reads and a few CPU-days;
+    shard by unWISE tile.
+
+    **Test (pre-register).**
+    1. Per star: weighted linear fit of W1 and W2 against time after per-epoch zero-point correction
+       from neighbouring constant stars; require at least 12 epochs.
+    2. Flag: W2 slope significant at 5 sigma after the zero-point floor, W2 rise larger than W1 rise (a
+       heating source, not a brighter star), and Gaia G slope consistent with zero.
+    3. Convert the rise into Delta-gamma per decade at T = 500 and 800 K.
+    4. Rate: fraction of stars with Delta-gamma > x per decade, as a function of x, with zero-detection
+       limits of 3/N; score completeness by injecting trends into real unTimely light curves.
+
+    **False positives.** YSOs and extreme debris discs after collisions (known to brighten in W1/W2 over
+    months to years), dust-forming giants, high-proper-motion blends (the star moves relative to
+    neighbours across epochs), saturation of bright stars, NEOWISE scan-direction systematics.
+
+    **What a detection looks like / what a null buys.** A main-sequence star whose W2 rose steadily with
+    a flat optical light curve, no youth indicators and a co-moving excess
+    (`h-ir-excess-comotion-centroid-test`). A null gives the first population rate of hot waste heat
+    appearing around nearby stars per decade.
+  background: |
+    [[contardo2024datadriven]] searched W1/W2 excess at one epoch; time-domain WISE searches of nearby
+    stars have targeted single objects ([[meng2017extinction]]) or flashes (h-flashes-neowise-two-band-
+    single-frame-flashes, another hunt). A population trend census with an optical control is new.
+  acceptance_criteria:
+    - "Sample size after the DR4 reliability cut and the WISE match is reported."
+    - "The zero-point correction and decision rule are pre-registered."
+    - "Injection-recovery of trends is reported as completeness against amplitude."
+    - "Every flagged star is listed with light curves and classification; the rate limit is published."
+  deliverables:
+    - "Sharded pipeline and per-star trend table"
+    - "Flag list with light curves and the rate-limit figure"
+  references: [meisner2023untimely, contardo2024datadriven, meng2017extinction, mainzer2014initial, schlafly2019unwise]
+  data_resources:
+    - name: "unTimely catalogue"
+      url: "https://portal.nersc.gov/project/cosmo/data/unwise/neo7/untimely-catalog/"
+    - name: "IRSA TAP (neowiser_p1bs_psd)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP and bulk epoch photometry"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, secular-change, unwise, untimely, gaia-dr4, rate-limit]
+
+# ---------------------------------------------------------------------------
+# Spectral shape
+# ---------------------------------------------------------------------------
+
+- id: h-ir-irs-featureless-warm-excess
+  title: "Search for dust-free waste heat in 16,986 Spitzer infrared spectra"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Warm natural dust is usually made of small grains that show the 10 and 18 micron silicate bands or
+    PAH features; a large engineered radiator would emit a featureless, near-blackbody continuum. Carrigan
+    used this with IRAS LRS spectra ([[carrigan2009iras]]). Spitzer IRS spectra are far more sensitive.
+    IRSA's IRS Enhanced Products table (irs_enhv211) holds 16,986 low-resolution 5-38 micron spectra.
+    Find every spectrum of a Gaia star with a warm excess, fit photosphere plus blackbody against
+    photosphere plus dust models, and measure the fraction of warm excesses with no detectable features.
+
+    **Data.** IRSA TAP irs_enhv211 (16,986 rows; positions, MIPS 24 / IRAC 8 synthetic fluxes, file
+    names); spectra from the IRSA Spitzer archive; Gaia DR4 for distance and photosphere; SIMBAD for
+    classes.
+
+    **Volume and compute.** All enhanced spectra are a few GB; fitting is CPU-hours.
+
+    **Test (pre-register).**
+    1. Select spectra whose position matches a reliable Gaia DR4 star within 1 kpc with a photosphere
+       below the measured 15-30 micron flux by > 5 sigma.
+    2. Fit (a) photosphere + blackbody(T) and (b) photosphere + dust emissivity models with silicate and
+       PAH features; record Delta-BIC and the upper limit on silicate and PAH equivalent widths.
+    3. Report the fraction of warm (T > 150 K) excesses with feature equivalent widths below a fixed
+       limit, and list them.
+
+    **False positives.** Large-grain or carbon-rich (amorphous carbon) dust, which is featureless;
+    low S/N spectra; background galaxies with redshifted PAH features; stellar companions.
+
+    **What a detection looks like / what a null buys.** A main-sequence star with a warm, featureless,
+    single-temperature excess not explained by carbon dust or a companion, followed up with JWST MIRI
+    spectroscopy. A null gives the first measured rate of featureless warm excess, the spectral prior
+    that photometric searches lack.
+  background: |
+    Spectral shape is the one discriminant between dust and engineered radiators that photometry
+    cannot provide ([[wright2014ghat2]] lists dust as the central confuser). [[zackrisson2026project]]
+    used JWST MIRI spectra to identify two Hephaistos excesses as background galaxies; archival IRS
+    spectra of many more stars have not been read this way.
+  acceptance_criteria:
+    - "The selection, model set and decision thresholds are pre-registered."
+    - "Every selected spectrum has its fit results and classification published."
+    - "The fraction of featureless warm excesses is reported with its uncertainty."
+  deliverables:
+    - "Notebook from table query to fits"
+    - "Table of fits and the featureless list with plots"
+  references: [carrigan2009iras, wright2014ghat2, zackrisson2026project, cotten2016comprehensive]
+  data_resources:
+    - name: "IRSA TAP (irs_enhv211)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, spectral-shape, spitzer, irs, waste-heat]
+
+- id: h-ir-spherex-hot-waste-heat-spectra
+  title: "Search for hot Dyson swarms in SPHEREx spectra of nearby stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    SPHEREx gives a 102-band spectrum from 0.75 to 5 micron for every star on the sky
+    ([[bock2026spherex]]). A radiator at 500-1500 K (a close-in swarm, or hot computing) adds a smooth
+    blackbody excess at 2-5 micron. Natural hot excesses carry features: brown-dwarf companions show
+    methane at 3.3 micron and water bands, young discs show CO and hydrogen lines, background galaxies
+    show the 3.3 micron PAH band at their redshift. Fit SPHEREx spectra of reliable Gaia DR4 stars
+    within 300 pc for a featureless hot excess and set per-star limits on gamma at 500-1500 K. Builds on
+    `h-ir-tool-photosphere-baseline`.
+
+    **Data.** SPHEREx DR1 spectral images (IRSA ObsCore spherex.obscore, collection spherex_dr1) and
+    IRSA spectrophotometry tools; Gaia DR4 positions and astrophysical parameters; unWISE W1/W2 as a
+    cross-check.
+
+    **Volume and compute.** Per star, forced photometry across the spectral images covering it; for
+    about 10^6 stars with G < 15 this is TB-scale reads unless the IRSA spectrophotometry service or the
+    cloud copy (s3://nasa-irsa-spherex/) is used. Start with a 10,000-star pilot.
+
+    **Test (pre-register).**
+    1. Photosphere from Gaia XP and stellar models; fit photosphere + blackbody(T, gamma) and
+       photosphere + companion/disc templates.
+    2. A star is flagged if the blackbody model is preferred by Delta-BIC > 30 and the residual shows
+       no 3.3 micron methane or PAH feature above a fixed equivalent width.
+    3. Report per-star gamma_95 at T = 500, 800, 1200 K for all pilot stars and the rate of
+       featureless hot excess.
+
+    **False positives.** Blends in 6.2 arcsec pixels, wavelength-dependent PSF, detector-edge effects,
+    M-dwarf molecular bands mis-modelled as excess, stellar variability between the visits that build
+    one spectrum.
+
+    **What a detection looks like / what a null buys.** A featureless hot excess on a main-sequence star,
+    co-moving and unexplained after checks. A null gives the first spectral limit on hot waste heat
+    around nearby stars, and per-star limits at temperatures W1/W2 photometry cannot separate from
+    companions.
+  background: |
+    Photometric hot-excess searches ([[contardo2024datadriven]]) cannot tell a brown dwarf or disc from
+    a blackbody. SPHEREx questions elsewhere in SETI Commons search for flashes and line-only sources
+    (cg3-spherex-two-fpa-coincident-flashes, cg3-spherex-deep-field-line-only-point-sources); none uses
+    the stellar continuum.
+  acceptance_criteria:
+    - "The pilot sample, model set and thresholds are pre-registered."
+    - "Per-star gamma_95 is published for the pilot stars."
+    - "Every flagged star is classified on the evidence ladder."
+  deliverables:
+    - "Pipeline for SPHEREx forced spectrophotometry of Gaia stars"
+    - "Pilot limit table and flagged-star spectra"
+  references: [bock2026spherex, contardo2024datadriven, suazo2024project]
+  data_resources:
+    - name: "IRSA SPHEREx ObsCore"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "IRSA SPHEREx tools"
+      url: "https://irsa.ipac.caltech.edu/applications/spherex"
+  tags: [hunt-infrared, spectral-shape, spherex, hot-waste-heat, gaia-dr4]
+
+# ---------------------------------------------------------------------------
+# Hosts and companions
+# ---------------------------------------------------------------------------
+
+- id: h-ir-old-star-waste-heat-limits
+  title: "Search for Dyson spheres around stars older than 5 billion years"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Natural infrared excess fades with age: debris discs grind down, YSO discs are gone, and warm
+    excess around old stars is very rare (fewer than about 1 in 1,000 stars have large 12 micron
+    excesses, [[kennedy2012confusion]]). A civilisation's waste heat need not fade. Select old stars
+    (thick-disc and halo kinematics, high [alpha/Fe], asteroseismic or isochrone ages above 5 Gyr), set
+    per-star limits, and compare the excess incidence of old and young stars at fixed spectral type,
+    magnitude and sky position: the old sample has the lowest natural false-positive floor of any.
+    Builds on `h-ir-tool-photosphere-baseline`.
+
+    **Data.** Gaia DR4 (kinematics, astrophysical parameters, GSP-Spec [alpha/Fe]), LAMOST DR12 and
+    APOGEE DR17 abundances and ages, DESI DR1 Milky Way Survey spectra (Li, H-alpha to exclude youth),
+    WISE/CatWISE/unWISE, Spitzer SEIP where covered.
+
+    **Volume and compute.** Catalogue-level, a few GB; CPU-hours.
+
+    **Test (pre-register).**
+    1. Old sample: pre-registered cuts on total velocity, [alpha/Fe] and age; report its size.
+    2. Matched young control: same colour, magnitude and sky-background distribution.
+    3. Excess incidence in each, at W3 and W4, as a function of excess amplitude; the difference
+       between old and young measures the age-dependent natural component, and the old-sample incidence
+       after background correction (`artifacts-ir-excess-false-positive-rates`) bounds waste heat.
+    4. Per-star gamma_95 at 150-600 K for the old sample; population limit on the fraction with gamma
+       above x.
+
+    **False positives.** Background galaxies (dominant for faint stars), old stars with late collisions,
+    mis-assigned ages (young stars on hot orbits), unresolved companions.
+
+    **What a detection looks like / what a null buys.** An old main-sequence star with a co-moving,
+    unexplained warm excess. A null gives the tightest population limit per star, where a waste-heat
+    signal would least likely be natural.
+  background: |
+    [[suazo2022project]] notes that limits weaken because of natural mid-IR confusion. The natural
+    component is strongly age-dependent; using age as a selection variable has not been tried in a
+    waste-heat search. [[balbi2025waste]] discusses how waste heat limits technological energy use over
+    long times.
+  acceptance_criteria:
+    - "Old and control sample definitions and sizes are pre-registered and reported."
+    - "Excess incidence curves for both samples are published."
+    - "Per-star limits and the population limit for the old sample are published."
+  deliverables:
+    - "Notebook and per-star table"
+    - "Incidence-versus-age figure"
+  references: [kennedy2012confusion, suazo2022project, balbi2025waste, cotten2016comprehensive, contardo2024datadriven]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "LAMOST DR12 catalogues"
+      url: "https://www.lamost.org/dr12/v2.0/catalogue"
+    - name: "IRSA TAP"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+  tags: [hunt-infrared, special-hosts, old-stars, waste-heat, gaia-dr4, wise]
+
+- id: h-ir-comoving-warm-objects-too-large
+  title: "Search for warm megastructures too big to be brown dwarfs beside nearby stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A cool object that shares a nearby star's proper motion is at the star's distance, so its W1/W2
+    flux and colour temperature fix its emitting area: R_eff = sqrt(L / (4 pi sigma T^4)). Brown dwarfs
+    and giant planets older than about 100 Myr have radii near one Jupiter radius. A co-moving 300-600 K
+    source with R_eff several times larger, and no Gaia counterpart, is not a brown dwarf: an unresolved
+    binary doubles the area at most, a young object is inflated by tens of per cent, a disc has a
+    different SED. Search CatWISE2020 ([[marocco2021catwise2020]]) for such objects around reliable
+    Gaia DR4 stars within 100 pc. Builds on `core-tool-gaia-dr4-reliable-star-crossmatch` (S100 sample).
+
+    **Data.** CatWISE2020 (catwise_2020: positions, W1/W2, proper motions in arcsec/yr), AllWISE W3/W4
+    where detected, unWISE; Gaia DR4 S100 (286,347 reliable stars within 100 pc); Pan-STARRS and Legacy
+    Surveys for optical non-detection.
+
+    **Volume and compute.** Cones of 2 arcmin around 286,347 stars: a few GB; CPU-hours.
+
+    **Test (pre-register).**
+    1. Co-motion: CatWISE proper motion consistent with the star's (chi^2 with both errors), separation
+       2-120 arcsec, no Gaia DR4 source at the position.
+    2. Temperature from W1-W2 (and W3 where detected) against brown-dwarf colour sequences; R_eff at
+       the star's parallax distance.
+    3. Flag R_eff > 3 Jupiter radii at T < 700 K. Estimate the chance rate of co-moving background
+       sources by repeating with the star's proper motion reversed.
+
+    **False positives.** Chance alignments with background sources that have spurious CatWISE motions,
+    unresolved brown-dwarf binaries, young objects, edge-on discs, blends, CatWISE artefacts
+    (ab_flags).
+
+    **What a detection looks like / what a null buys.** A co-moving warm source with an emitting area
+    far beyond any brown dwarf, unexplained after checks, followed up with JWST imaging. A null gives a
+    limit on large warm free-floating structures bound to nearby stars, a configuration no stellar
+    excess search covers.
+  background: |
+    [[teodorani2014search]] searched high-proper-motion objects with infrared excess. CatWISE2020 proper
+    motions are now used to find cold companions to nearby stars; the emitting-area test has not been
+    applied as a technosignature criterion. Radio has the analogous question
+    (cg2-radio-comoving-offset-emitters).
+  acceptance_criteria:
+    - "Co-motion, temperature and area criteria are pre-registered."
+    - "The reversed-motion control rate is reported."
+    - "Every flagged object is listed with its photometry, area and classification."
+    - "A limit on the number of co-moving warm sources above each area threshold is published."
+  deliverables:
+    - "Notebook and candidate table"
+    - "Area-temperature figure with brown-dwarf sequences"
+  references: [marocco2021catwise2020, teodorani2014search, schlafly2019unwise]
+  data_resources:
+    - name: "IRSA TAP (catwise_2020, allwise_p3as_psd)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, companions, catwise, proper-motion, nearby-stars]
+
+# ---------------------------------------------------------------------------
+# Galactic plane and the Magellanic Clouds
+# ---------------------------------------------------------------------------
+
+- id: h-ir-glimpse-mipsgal-plane-waste-heat
+  title: "Search for Dyson spheres in the crowded Galactic plane with Spitzer"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Most stars are in the Galactic plane, and that is where WISE's 6-12 arcsec beams are most confused
+    by nebulosity and crowding, so waste-heat searches either cut it or lose sensitivity there. Spitzer
+    GLIMPSE ([[churchwell2009spitzer]]; IRSA glimpse_s07 holds 31,184,509 sources) and MIPSGAL 24 micron
+    (mipsgalc, 933,818 sources) observed the inner plane at about 2 and 6 arcsec. Use them to set
+    limits for reliable Gaia DR4 stars within 2 kpc in the surveyed area, and to measure the rate of
+    unexplained excess there. Builds on `h-ir-tool-photosphere-baseline`.
+
+    **Data.** IRSA TAP glimpse_s07 (and the other GLIMPSE tables as needed), mipsgalc; Gaia DR4;
+    2MASS; AllWISE for comparison.
+
+    **Volume and compute.** Catalogue cross-match of tens of millions of rows: tens of GB; CPU-days.
+
+    **Test (pre-register).**
+    1. Gaia stars with parallax_over_error > 5 in the GLIMPSE footprint; IRAC 3.6-8.0 and MIPS 24
+       photometry; photosphere from Gaia + 2MASS with extinction from Gaia.
+    2. Excess at 8 and 24 micron; reject IRAC colours of PAH nebulosity (8 micron excess with
+       5.8-8.0 colour typical of PAH) and of YSO classes; gamma_95 at 150-600 K for every star.
+    3. Report the rate of excess stars per Galactic longitude bin against the YSO and background
+       expectation; list survivors.
+
+    **False positives.** YSOs (by far the largest population), PAH nebulosity, AGB stars, extinction
+    errors, MIPSGAL confusion with extended emission.
+
+    **What a detection looks like / what a null buys.** A main-sequence star away from star-forming
+    regions with a featureless, co-moving 24 micron excess. A null gives the first waste-heat limits
+    for the inner plane at Spitzer resolution.
+  background: |
+    The WISE-based limits of [[suazo2022project]] and the candidate lists of [[suazo2024project]] and
+    [[contardo2024datadriven]] are weakest or absent in the plane; the GLIMPSE catalogues have been
+    used for YSO censuses, not for waste heat.
+  acceptance_criteria:
+    - "Sample size, footprint and cuts are pre-registered and reported."
+    - "Per-star limits and the excess rate per longitude bin are published."
+    - "Survivors are classified on the evidence ladder."
+  deliverables:
+    - "Notebook and per-star limit table"
+    - "Rate figure along the plane"
+  references: [churchwell2009spitzer, suazo2022project, suazo2024project, contardo2024datadriven]
+  data_resources:
+    - name: "IRSA TAP (glimpse_s07, mipsgalc)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, galactic-plane, spitzer, glimpse, mipsgal, waste-heat]
+
+- id: h-ir-magellanic-sage-stellar-waste-heat
+  title: "Search for Dyson spheres in another galaxy: the Magellanic Clouds"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The Large and Small Magellanic Clouds are the only galaxies besides our own where individual stars
+    can be tested for waste heat. Spitzer SAGE catalogued 6,398,991 IRAC sources in the LMC (sage_cat_irac)
+    and 2,574,736 in the SMC (sagesmc_iracc), with MIPS 24-160 micron; Gaia DR4 separates Cloud members
+    from foreground stars by parallax and proper motion. At 50-60 kpc only luminous stars are reachable,
+    but they number in the hundreds of thousands. Set per-star limits on gamma for Cloud members, and a
+    galaxy-integrated limit on the fraction of stellar light reprocessed by swarms around them.
+
+    **Data.** IRSA TAP sage_cat_irac, sage_cat_m24, sagesmc_iracc, sagesmc_mips24c and related SAGE
+    tables; Gaia DR4 (membership by proper motion and near-zero parallax, astrophysical parameters);
+    2MASS.
+
+    **Volume and compute.** About 9 million IRAC rows and the matching Gaia rows: tens of GB; CPU-days.
+
+    **Test (pre-register).**
+    1. Membership: Gaia DR4 proper-motion and parallax cuts, reliable astrometry; report the member
+       count per class (upper main sequence, red giant branch, red clump, AGB).
+    2. Excess at 5.8, 8.0 and 24 micron against photospheric colours per class (AGB stars treated as a
+       separate natural population).
+    3. Per-star gamma_95 at 150-600 K; galaxy-integrated: sum the allowed waste heat over members to
+       bound the fraction of Cloud starlight in swarms around Gaia-detected stars.
+    4. Survivors, if any, ranked by the evidence ladder.
+
+    **False positives.** YSOs, AGB and post-AGB dust, background galaxies (higher density at faint IRAC
+    fluxes), blends in crowded fields, foreground Milky Way stars.
+
+    **What a detection looks like / what a null buys.** An unexplained warm excess on a Cloud main-
+    sequence or giant star. A null gives the first star-by-star waste-heat limits in another galaxy,
+    between the Milky Way star searches and galaxy-integrated limits ([[griffith2015ghat3]],
+    [[huang2026wise]]).
+  background: |
+    Galaxy-scale searches treat a galaxy as one SED ([[wright2014ghat2]], [[griffith2015ghat3]],
+    [[curtis2026g]], [[huang2026wise]]); [[wright2021dynamics]] argues that a galaxy-spanning
+    civilisation would be patchy. Resolved stars in the Clouds test the patchy case directly.
+  acceptance_criteria:
+    - "Membership cuts and member counts per class are reported."
+    - "Per-star limits and the integrated limit are published."
+    - "Any survivors are classified on the evidence ladder."
+  deliverables:
+    - "Notebook and per-star limit table for LMC and SMC members"
+    - "Figure of integrated reprocessed fraction against temperature"
+  references: [griffith2015ghat3, huang2026wise, wright2014ghat2, curtis2026g, wright2021dynamics, lacki2019sunscreen]
+  data_resources:
+    - name: "IRSA TAP (SAGE tables)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, magellanic-clouds, spitzer, sage, galaxy-scale, waste-heat]
+
+# ---------------------------------------------------------------------------
+# Galaxy energy balance and cold waste heat
+# ---------------------------------------------------------------------------
+
+- id: h-ir-herschel-galex-irx-galaxy-imbalance
+  title: "Search for galaxies whose starlight is swallowed by Dyson swarms"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Dust that absorbs starlight reddens the ultraviolet slope beta and re-emits the absorbed power in the
+    far-infrared, so the ratio IRX = L_IR / L_UV rises with beta along a relation that star-forming
+    galaxies follow. Large opaque swarm elements intercept light without reddening it. If their waste
+    heat is cold (20-60 K, far from the star or as computing radiators), a swarm-hosting galaxy has high
+    IRX at blue beta. Measure the fraction of galaxies with this signature among Herschel-detected
+    galaxies with GALEX UV and SDSS or DESI spectra. Builds on `r2-art-desi-galaxy-energy-balance`, which
+    uses the mid-IR and the Balmer decrement.
+
+    **Data.** Herschel SPIRE point-source catalogue (spsc250, 950,688 rows; spsc350, spsc500) and PACS
+    (ppsc_*); GALEX GR6/7 FUV and NUV (MAST); SDSS and DESI DR1 redshifts and Balmer decrements;
+    AllWISE for AGN rejection; LoTSS for the radio-FIR test.
+
+    **Volume and compute.** Catalogue-level, a few GB; CPU-hours.
+
+    **Test (pre-register).**
+    1. Sample: galaxies with spectroscopic redshift < 0.3, a SPIRE 250 detection, FUV and NUV
+       detections; report its size.
+    2. Fit the IRX-beta relation on the sample (or adopt a published one, stated in advance); flag
+       galaxies above it by > 1 dex at beta below the median, without an AGN (WISE colours, BPT) and
+       with a Balmer decrement consistent with low attenuation.
+    3. Fraction of galaxies with reprocessed fraction alpha > x at cold T, as a function of x; zero
+       survivors give 3/N.
+
+    **False positives.** Geometry (UV from unobscured regions while dust hides the rest: the known
+    blue-beta outliers among dusty starbursts), heating by old stars (cirrus), SPIRE confusion and
+    blends with neighbours (18-36 arcsec beams), lensed background galaxies, AGN.
+
+    **What a detection looks like / what a null buys.** A galaxy with cold far-IR excess, a blue UV
+    slope, low Balmer decrement and a normal radio-FIR ratio, unexplained after checks. A null gives the
+    first limit on cold galaxy-scale waste heat between the WISE and Planck regimes, the gap named in
+    `artifacts-extragalactic-kardashev-synthesis`.
+  background: |
+    Galaxy waste-heat limits cover the mid-IR ([[griffith2015ghat3]], [[huang2026wise]], [[curtis2026g]])
+    and near-CMB temperatures ([[lacki2016type]]); 20-60 K is covered by neither. [[annis1999placing]]
+    and [[zackrisson2015extragalactic]] test optical underluminosity; [[lacki2019sunscreen]] models how
+    partially cloaked galaxies look in the optical and UV.
+  acceptance_criteria:
+    - "Sample, IRX-beta relation and flagging thresholds are pre-registered."
+    - "Every flagged galaxy is listed with its SED and classification."
+    - "The population limit as a function of reprocessed fraction is published."
+  deliverables:
+    - "Notebook and galaxy table"
+    - "IRX-beta figure with flagged galaxies and the limit curve"
+  references: [griffith2015ghat3, huang2026wise, curtis2026g, lacki2016type, annis1999placing, zackrisson2015extragalactic, lacki2019sunscreen, garrett2015application]
+  data_resources:
+    - name: "IRSA TAP (spsc250, spsc350, spsc500, ppsc_*)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "MAST GALEX catalogue"
+      url: "https://mast.stsci.edu/api/v0/invoke"
+    - name: "DESI DR1 FastSpecFit VAC"
+      url: "https://data.desi.lbl.gov/public/dr1/vac/dr1/fastspecfit/"
+  tags: [hunt-infrared, galaxy-scale, energy-balance, herschel, galex, cold-waste-heat]
+
+- id: h-ir-lotss-dr3-ir-radio-galaxy-excess
+  title: "Search for galaxies glowing with waste heat but no radio among 13.6 million LOFAR sources"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Star-forming galaxies follow a tight infrared-radio correlation because the same massive stars heat
+    dust and accelerate cosmic rays. Waste heat has no synchrotron counterpart, so a waste-heat galaxy
+    sits at high q = log(S_IR / S_radio). [[garrett2015application]] applied this to the G-HAT sample and
+    [[chen2021searching]] to 16,367 LoTSS DR1 sources at z < 0.2, finding 21 high-q sources and two
+    poorly known candidates. LoTSS DR3 covers 88% of the northern sky with 13.6 million sources. Repeat
+    the test on DR3 with unWISE W3/W4, treat radio non-detections as lower limits on q, and turn the
+    result into a population limit. Builds on `r2-art-desi-galaxy-energy-balance` (AGN vetoes) and
+    complements `artifacts-extragalactic-kardashev-synthesis`.
+
+    **Data.** LoTSS DR3 source list (3.05 GB) and mosaics for forced upper limits; Legacy Surveys DR10
+    forced unWISE W3/W4 photometry; SDSS and DESI DR1 redshifts; eROSITA DR1 and WISE colours for AGN.
+
+    **Volume and compute.** Catalogues a few GB; forced radio limits at galaxy positions from mosaics
+    (about 1 GB each) for the high-q tail only. CPU-hours.
+
+    **Test (pre-register).**
+    1. Sample: galaxies at z < 0.2 with W3 or W4 detection; q from detections, lower limits from
+       non-detections (survival analysis).
+    2. Fit the q distribution of star-forming galaxies; flag galaxies above it by > 5 sigma without
+       AGN signatures, with optical/MIR ratios that indicate dust-free starlight.
+    3. Population limit on the fraction with mid-IR excess above a factor k at fixed radio, as a
+       function of k.
+
+    **False positives.** Young starbursts before the radio builds up, radio-quiet AGN, W3 PAH emission,
+    resolved-out radio flux, photometric redshift errors.
+
+    **What a detection looks like / what a null buys.** A galaxy with mid-IR excess, no radio, no AGN
+    and blue optical colours, unexplained after checks. A null gives a limit on radio-quiet galaxy-scale
+    waste heat over most of the northern sky, about two orders of magnitude more galaxies than DR1.
+  background: |
+    The radio-IR test is one of few that separates dust heated by stars from an engineered radiator
+    ([[garrett2015application]], [[chen2021searching]]). [[huang2026wise]] sets per-galaxy mid-IR caps
+    without radio.
+  acceptance_criteria:
+    - "Sample size and q definitions, including the treatment of radio non-detections, are pre-registered."
+    - "Every flagged galaxy is listed with its photometry and classification."
+    - "The population limit is published as a function of mid-IR excess factor."
+  deliverables:
+    - "Notebook and q table"
+    - "q distribution figure with flagged galaxies"
+  references: [garrett2015application, chen2021searching, huang2026wise, griffith2015ghat3, wright2014ghat2]
+  data_resources:
+    - name: "LoTSS (ASTRON VO TAP)"
+      url: "https://vo.astron.nl/tap"
+    - name: "Legacy Surveys DR10 (NOIRLab Data Lab)"
+      url: "https://datalab.noirlab.edu/query/query"
+  tags: [hunt-infrared, galaxy-scale, radio-infrared-correlation, lotss, unwise]
+
+- id: h-ir-alma-bycatch-cold-waste-heat
+  title: "Search for cold waste heat around nearby stars in ALMA's archive"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Radiators far from their star, or computing run cold to save energy, emit at 10-50 K, peaking at
+    60-300 micron and bright in the sub-millimetre ([[garrett2026slysh]]). Herschel covers the nearest
+    surveyed stars (`art-slysh-halo-farir-limits`); ALMA is much more sensitive at 0.4-3 mm. The ALMA
+    archive (853,247 ObsCore rows, measured 2026-12-08) includes many nearby stars observed for discs
+    and many more that fell by chance inside other programmes' primary beams. For every reliable Gaia
+    DR4 star within 100 pc inside a public ALMA field, measure the flux or upper limit at the star's
+    position and convert it into a limit on cold waste heat. Builds on `art-slysh-halo-farir-limits`.
+
+    **Data.** ALMA TAP (ivoa.obscore: s_region, em_min/em_max, sensitivity, data rights) and pipeline
+    image products; Gaia DR4 S100 (286,347 stars) from `core-tool-gaia-dr4-reliable-star-crossmatch`,
+    propagated to each observation date.
+
+    **Volume and compute.** The footprint cross-match is MB; image products only for matched fields
+    (each tens to hundreds of MB); expect tens of GB. CPU-hours.
+
+    **Test (pre-register).**
+    1. Match Gaia positions to field footprints; record primary-beam response at the star.
+    2. Measure flux at the star position (unresolved) and in annuli out to the beam edge (extended cold
+       emission at tens of au); 3-sigma limits otherwise.
+    3. Convert to gamma_95 at T = 10, 20, 30, 50 K for a blackbody radiator; list detections with their
+       natural classification.
+
+    **False positives.** Debris belts (resolved rings, known for many targets), stellar free-free and
+    chromospheric emission (rising to long wavelength), background sub-millimetre galaxies, pipeline
+    imaging artefacts and primary-beam correction errors.
+
+    **What a detection looks like / what a null buys.** Cold emission near a nearby star that is neither
+    a ring nor chromospheric nor background, unexplained after checks. A null gives the first mm limits
+    on cold waste heat for every archived nearby star, reaching lower temperatures than any infrared
+    survey.
+  background: |
+    Cold waste heat was suggested by [[slysh1985search]] and quantified by [[garrett2026slysh]];
+    [[wright2023application]] treats Dyson spheres as heat engines whose radiators can be cold. No
+    search of ALMA data for this exists; debris-disc programmes ([[sibthorpe2018analysis]] and others)
+    are the natural confusers.
+  acceptance_criteria:
+    - "The matched star-field list with primary-beam responses is published."
+    - "Per-star limits at four temperatures are published."
+    - "Every detection is classified on the evidence ladder."
+  deliverables:
+    - "Notebook from footprint match to limits"
+    - "Per-star limit table"
+  references: [garrett2026slysh, slysh1985search, wright2023application, sibthorpe2018analysis, eiroa2013dust]
+  data_resources:
+    - name: "ALMA TAP"
+      url: "https://almascience.eso.org/tap"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, cold-waste-heat, alma, submillimetre, nearby-stars, bycatch]

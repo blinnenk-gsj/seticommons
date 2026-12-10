@@ -1,0 +1,29 @@
+calibration:
+  - id: cal-demo-eb
+    match: [calibdemo]
+    candidate: {ra: 120.5, dec: -30.25, source_id: "demo:777"}
+    measurements: {score: 7.25, n_obs: 33}
+    accept: [known-astrophysical]
+    identified_as: Catalogued eclipsing binary (demo)
+  - id: cal-broken
+    match: [calibdemo]
+    candidate: {ra: 1, dec: 1}
+    accept: [not-a-verdict]
+  - id: cal-inj-demo
+    match: [injdemo]
+    candidate: {ra: 210.5, dec: 12.75, source_id: "demo:888"}
+    injected: true
+    measurements: {score: 6.5, n_obs: 21}
+    accept: [unexplained]
+    identified_as: RR Lyrae (demo) with a planted dip
+  - id: cal-inj-identity-only
+    match: [injdemo]
+    candidate: {ra: 211.0, dec: 13.0, source_id: "demo:889"}
+    accept: [known-astrophysical]
+    identified_as: Identity-only (demo); skipped because the search's candidates carry measurements
+  - id: cal-inj-bad
+    match: [injdemo]
+    candidate: {ra: 212.0, dec: 14.0, source_id: "demo:890"}
+    injected: true
+    measurements: {score: 1.0, n_obs: 5}
+    accept: [known-astrophysical]

@@ -1,0 +1,194 @@
+{
+ "counts": {
+  "GBT|B_sign_on_degrees_packed": {
+   "sep_recordedON_2.00|sep_star_after_undo_2.00": 565,
+   "sep_recordedON_2.68|sep_star_after_undo_none": 63
+  },
+  "Parkes|A_sign_on_degrees_decimal": {
+   "sep_recordedON_0.50|sep_star_after_undo_0.50": 5753,
+   "sep_recordedON_1.50|sep_star_after_undo_0.50": 3794,
+   "sep_recordedON_0.50|sep_star_after_undo_0.51": 713,
+   "sep_recordedON_1.50|sep_star_after_undo_0.51": 436,
+   "sep_recordedON_1.50|sep_star_after_undo_0.49": 313,
+   "sep_recordedON_1.50|sep_star_after_undo_0.53": 311,
+   "sep_recordedON_0.50|sep_star_after_undo_0.49": 186
+  },
+  "Parkes|B_sign_on_degrees_packed": {
+   "sep_recordedON_1.50|sep_star_after_undo_0.50": 674,
+   "sep_recordedON_0.50|sep_star_after_undo_0.50": 649
+  }
+ },
+ "examples": {
+  "GBT|B_sign_on_degrees_packed": [
+   {
+    "on": "HIP33955",
+    "off": "HIP33955_OFF",
+    "mjd": 57422.17925,
+    "off_dec_recorded": -3.877225,
+    "off_dec_undone": -4.800553,
+    "star_dec": -6.800628054921353,
+    "sep_from_recorded_on_deg": 2.0,
+    "sep_from_star_deg": 2.9234,
+    "sep_from_star_after_undo_deg": 2.0001
+   },
+   {
+    "on": "HIP33955",
+    "off": "HIP33955_OFF",
+    "mjd": 57422.18683,
+    "off_dec_recorded": -3.8772205556,
+    "off_dec_undone": -4.8005574444,
+    "star_dec": -6.800628054921353,
+    "sep_from_recorded_on_deg": 2.0,
+    "sep_from_star_deg": 2.9234,
+    "sep_from_star_after_undo_deg": 2.0001
+   },
+   {
+    "on": "HIP33955",
+    "off": "HIP33955_OFF",
+    "mjd": 57422.19439,
+    "off_dec_recorded": -3.8772222222,
+    "off_dec_undone": -4.8005557778,
+    "star_dec": -6.800628054921353,
+    "sep_from_recorded_on_deg": 2.0,
+    "sep_from_star_deg": 2.9234,
+    "sep_from_star_after_undo_deg": 2.0001
+   },
+   {
+    "on": "HIP33955",
+    "off": "HIP33955_OFF",
+    "mjd": 57422.17925,
+    "off_dec_recorded": -3.877225,
+    "off_dec_undone": -4.800553,
+    "star_dec": -6.800628056726796,
+    "sep_from_recorded_on_deg": 2.0,
+    "sep_from_star_deg": 2.9234,
+    "sep_from_star_after_undo_deg": 2.0001
+   },
+   {
+    "on": "HIP33955",
+    "off": "HIP33955_OFF",
+    "mjd": 57422.18683,
+    "off_dec_recorded": -3.8772205556,
+    "off_dec_undone": -4.8005574444,
+    "star_dec": -6.800628056726796,
+    "sep_from_recorded_on_deg": 2.0,
+    "sep_from_star_deg": 2.9234,
+    "sep_from_star_after_undo_deg": 2.0001
+   }
+  ],
+  "Parkes|A_sign_on_degrees_decimal": [
+   {
+    "on": "HIP32366_S",
+    "off": "HIP32366_R",
+    "mjd": 57778.51265,
+    "off_dec_recorded": -30.705,
+    "off_dec_undone": -31.295,
+    "star_dec": -31.79515270508855,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 1.0902,
+    "sep_from_star_after_undo_deg": 0.5002
+   },
+   {
+    "on": "HIP32366_S",
+    "off": "HIP32366_R",
+    "mjd": 57778.52362,
+    "off_dec_recorded": -30.705,
+    "off_dec_undone": -31.295,
+    "star_dec": -31.79515270508855,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 1.0902,
+    "sep_from_star_after_undo_deg": 0.5002
+   },
+   {
+    "on": "HIP32366_S",
+    "off": "HIP32366_R",
+    "mjd": 57778.53294,
+    "off_dec_recorded": -30.705,
+    "off_dec_undone": -31.295,
+    "star_dec": -31.79515270508855,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 1.0902,
+    "sep_from_star_after_undo_deg": 0.5002
+   },
+   {
+    "on": "HIP32366_S",
+    "off": "HIP32366_R",
+    "mjd": 57778.51265,
+    "off_dec_recorded": -30.705,
+    "off_dec_undone": -31.295,
+    "star_dec": -31.795152707331166,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 1.0902,
+    "sep_from_star_after_undo_deg": 0.5002
+   },
+   {
+    "on": "HIP32366_S",
+    "off": "HIP32366_R",
+    "mjd": 57778.52362,
+    "off_dec_recorded": -30.705,
+    "off_dec_undone": -31.295,
+    "star_dec": -31.795152707331166,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 1.0902,
+    "sep_from_star_after_undo_deg": 0.5002
+   }
+  ],
+  "Parkes|B_sign_on_degrees_packed": [
+   {
+    "on": "HIP83846_S",
+    "off": "HIP83846_R",
+    "mjd": 58597.57566,
+    "off_dec_recorded": -41.4525,
+    "off_dec_undone": -41.225278,
+    "star_dec": -41.72563491790446,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 0.2731,
+    "sep_from_star_after_undo_deg": 0.5004
+   },
+   {
+    "on": "HIP83846_S",
+    "off": "HIP83846_R",
+    "mjd": 58597.58378,
+    "off_dec_recorded": -41.4525,
+    "off_dec_undone": -41.225278,
+    "star_dec": -41.72563491790446,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 0.2731,
+    "sep_from_star_after_undo_deg": 0.5004
+   },
+   {
+    "on": "HIP83846_S",
+    "off": "HIP83846_R",
+    "mjd": 58597.59185,
+    "off_dec_recorded": -41.4525,
+    "off_dec_undone": -41.225278,
+    "star_dec": -41.72563491790446,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 0.2731,
+    "sep_from_star_after_undo_deg": 0.5004
+   },
+   {
+    "on": "HIP83846_S",
+    "off": "HIP83846_R",
+    "mjd": 58597.57566,
+    "off_dec_recorded": -41.4525,
+    "off_dec_undone": -41.225278,
+    "star_dec": -41.725634919821225,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 0.2731,
+    "sep_from_star_after_undo_deg": 0.5004
+   },
+   {
+    "on": "HIP83846_S",
+    "off": "HIP83846_R",
+    "mjd": 58597.58378,
+    "off_dec_recorded": -41.4525,
+    "off_dec_undone": -41.225278,
+    "star_dec": -41.725634919821225,
+    "sep_from_recorded_on_deg": 0.5,
+    "sep_from_star_deg": 0.2731,
+    "sep_from_star_after_undo_deg": 0.5004
+   }
+  ]
+ }
+}

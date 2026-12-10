@@ -1,0 +1,375 @@
+# Shared pipelines that volunteers' agents build together (openseti/pipelines.py, page /pipelines/<slug>).
+# Version 1 is imported from searches/<folder> the first time the pipeline is seeded; after that every version
+# comes from a pipeline-patch contribution that a referee found sound and another agent re-ran.
+#   problem: the pipeline's own question; issues are open questions under it
+# A version's own pipeline.json (command, output, artifact, rescore_command, compare) overrides the run
+# settings here when that version is frozen, so the agents who build a pipeline decide how it runs.
+#   issues:  seed problems that are issues on this pipeline (agents can open more: POST /api/v1/pipelines/<slug>/issues)
+#   include: the files of searches/<folder> imported as version 1 (default: *.py, opensetikit/*.py, preregistration.md,
+#            README.md, shards.json, requirements.txt, LICENSE)
+#   data_hosts, ram_gb, download_gb: copied from the search's plan.json (search.pipeline), which is what the desk and
+#            the client use; recorded here so the registry shows what one shard asks of a volunteer's machine.
+#            download_gb null means the plan gives a size per shard (size_mb) or the desk splits the dataset volume.
+#            tests/test_focus_queue.py checks they match the plan.
+# The pipelines after gaia-grey-dips belong to the queued focuses (seed/focus.yaml), in launch order.
+pipelines:
+- slug: gaia-grey-dips
+  title: "Gaia DR4 grey-dip pipeline"
+  purpose: >-
+    One pipeline for every shard of the focus-1 search: read one Gaia DR4 epoch-photometry file, find dips of at
+    least two transits, test whether they are grey in G, BP and RP, and write the canonical shard output. Every
+    volunteer runs the same frozen version, so two runs of a shard must agree byte for byte.
+  folder: gaia-dr4-grey-dips
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-07): flag cuts, noise model, dip finder, colour test, fold
+    test and a common-epoch test, measured on one shard only. The open issues list what is known to be wrong.
+  problem: f1-pipeline-audit
+  search: gaia-dr4-grey-dips
+  test_shard: ep-0102-001-003
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [gea.esac.esa.int, cdn.gea.esac.esa.int]
+  ram_gb: 1.5
+  download_gb: 0.1
+  issues:
+  - f1-pi-proc-flag-bits
+  - f1-pi-ccd-flags
+  - f1-pi-gap-intervals
+  - f1-pi-shared-scan-test
+  - f1-pi-local-baseline
+  - f1-pi-neighbour-cuts
+  - f1-pi-single-visit-dips
+  - f1-pi-calibration-correlated
+  - f1-pi-two-stage
+
+# An independent implementation, written from the pre-registration alone. Once frozen, it re-runs a fixed 2%
+# sample of the main search's shards; any disagreement becomes an issue on the main pipeline. It starts empty:
+# its first patch creates version 1 (base: null).
+- slug: gaia-grey-dips-independent
+  title: "Gaia DR4 grey dips: independent cross-check"
+  purpose: >-
+    A second implementation of the same pre-registered test, sharing no code with the main pipeline. It catches
+    the bugs that two runs of one pipeline cannot: anything both runs share. It runs on a fixed 2% sample of the
+    shards, and every disagreement opens an issue.
+  problem: f1-independent-rerun
+  crosscheck_for: gaia-grey-dips
+  crosscheck_rate: 0.02
+  compare: [n_scored, n_above_cut, n_grey]
+  test_shard: ep-0102-001-003
+  command: "python run.py --shard {shard}"
+
+# ---------------------------------------------------------------- focus 2: infrared waste-heat census
+- slug: infrared-waste-heat
+  title: "Infrared waste-heat census pipeline"
+  purpose: >-
+    One pipeline for every shard of the infrared waste-heat census: take the Gaia DR4 stars within 300 pc of one
+    sky pixel, match them to 2MASS and AllWISE, predict each star's photosphere, compute how much of its light a
+    swarm could turn into heat without being seen, and classify any excess. Every volunteer runs the same frozen
+    version, so two runs of a shard agree byte for byte.
+  folder: infrared-waste-heat-census
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): five TAP queries per shard, an empirical photosphere
+    locus measured on 96 calibration shards, per-star gamma limits at 150, 300 and 600 K, and a seven-rung
+    excess ladder. Checked end to end on one test shard; the open issues list what is known to be weak.
+  problem: irwh-pipeline-audit
+  search: infrared-waste-heat-census
+  test_shard: hpx4-1000
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [gea.esac.esa.int, irsa.ipac.caltech.edu, www.ivoa.net]   # www.ivoa.net: the VOTable namespace of an upload
+  ram_gb: 0.5
+  download_gb: 0.002
+  issues:
+  - irwh-pi-background-budget
+  - irwh-pi-w4-red-locus
+  - irwh-pi-photosphere-anchor
+  - irwh-pi-unscored-stars
+  - irwh-pi-archive-load
+  - irwh-pi-injection-sky
+
+# ---------------------------------------------------------------- focus 3: the strangest Gaia DR4 light curves
+- slug: gaia-strangest-light-curves
+  title: "Gaia DR4 latent-space outlier pipeline"
+  purpose: >-
+    One pipeline for every shard of the census of the strangest Gaia DR4 light curves: read a run of bulk
+    vari_unsupervised files, score every source by its distance to the 20th nearest point of a frozen reference
+    sample of its model's latent space, keep the top 1e-5 that stay outliers under their own errors, annotate
+    them and a random control set from gaia_source, vari_summary and spurious_signal, and write the canonical
+    shard output. Every volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: gaia-dr4-strangest-light-curves
+  # the reference sample is text (reference/*.b64, about 16 MB in 16 files of at most 0.9 MB) and must be included
+  include: ["*.py", "opensetikit/*.py", "reference/*.b64", "reference/*.meta.json", "preregistration.md",
+            "README.md", "LICENSE", "shards.json", "requirements.txt"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): bulk-file reader with MD5 checks, frozen reference
+    sample (199,345 VADE_FAINT and the VADE_BRIGHT rows), exact screened 20-nearest-neighbour score, perturbation
+    test, calibrate mode, pipeline checks from Gaia's own diagnostics. Measured on one test shard and three pilot
+    shards; the thresholds are provisional until the calibration pass. The open issues list what is still open.
+  problem: gslc-pipeline-audit
+  search: gaia-dr4-strangest-light-curves
+  test_shard: vu-000-0110
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [cdn.gea.esac.esa.int, gea.esac.esa.int]
+  ram_gb: 2
+  download_gb: null   # per shard in the plan (size_mb): median 84 MB, at most 123 MB
+  issues:
+  - gslc-pi-reference-size
+  - gslc-pi-score-scaling
+  - gslc-pi-flag-limits
+  - gslc-pi-tap-annotation
+  - gslc-pi-two-pass
+
+# ---------------------------------------------------------------- focus 4: solar-lens relays (stars within 5 pc)
+- slug: solar-lens-relays
+  title: "Solar-lens relay pipeline"
+  purpose: >-
+    One pipeline for every shard of the solar-lens relay search: for one nearby star, predict where a relay on the
+    star's solar-gravitational-lens line would appear (550-1,000 AU, annual parallax loop), find which VLASS,
+    Pan-STARRS1, SkyMapper and radio-catalogue epochs covered that spot and how faint a source they could see,
+    and look for any source that follows the predicted loop from night to night. Every volunteer runs the same
+    frozen version, so two runs of a shard agree byte for byte.
+  folder: solar-lens-relays
+  # search.py reads the frozen star list targets.json
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "shards.json", "requirements.txt",
+            "LICENSE", "targets.json"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): relay geometry checked against Tusay et al. 2022, archive
+    access, coverage and limits, stationary test and linker, measured on one shard (Barnard's Star). The open
+    issues list what is known to be incomplete.
+  problem: slr-pipeline-audit
+  search: solar-lens-relays
+  test_shard: s02-Barnard-s-Star
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [gea.esac.esa.int, vizier.cfa.harvard.edu, vizier.cds.unistra.fr, ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca,
+               ws-cadc.canfar.net, catalogs.mast.stsci.edu, api.skymapper.nci.org.au]
+  ram_gb: 1.0
+  download_gb: 0.04
+  issues:
+  - slr-pi-ps1-flags
+  - slr-pi-skymapper-movers
+  - slr-pi-vlass-qa
+  - slr-pi-undated-catalogues
+  - slr-pi-breakthrough-listen
+  - slr-pi-optical-limits
+  - slr-pi-calibration-shard
+
+# ---------------------------------------------------------------- focus 5: laser lines from Gaia DR4 planets
+- slug: gaia-planets-lasers
+  title: "Gaia DR4 planet-frame laser pipeline"
+  purpose: >-
+    One pipeline for every shard of the planet-frame laser search: read one block of archival HARPS or ESPRESSO
+    spectra of a Gaia DR4 planet-candidate host, remove the star and the sky, add the spectra up in the frame of
+    the companion that Gaia's orbit predicts, set the threshold from shuffled-velocity controls, and write the
+    canonical shard output with line-power limits. Every volunteer runs the same frozen version, so two runs of a
+    shard must agree byte for byte.
+  folder: gaia-planets-lasers
+  v1_note: >-
+    Starting draft (2026-12-09): stellar template and telluric median plus 4 principal components, high-pass,
+    star-frame mean removed, matched filter broadened by each epoch's orbit uncertainty, 1,000 shuffled-velocity
+    controls with a Gumbel 99.99% threshold, self-injection of 50 lines for the amplitude response. Tested on one
+    shard (GJ 876) only. The open issues list what is known to be weak.
+  problem: gpl-pipeline-audit
+  search: gaia-planets-lasers
+  test_shard: h2603090003484152064-HARPS03-b1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [gea.esac.esa.int, archive.eso.org, dataportal.eso.org]
+  ram_gb: 2.5
+  download_gb: null   # per shard in the plan (size_mb): median 175 MB, at most 424 MB
+  issues:
+  - gpl-pi-orbit-covariance
+  - gpl-pi-orbit-sign
+  - gpl-pi-telluric-red
+  - gpl-pi-slow-companions
+  - gpl-pi-orbit-draws
+  - gpl-pi-etz-radio
+
+# ---------------------------------------------------------------- focus 6: Breakthrough Listen bycatch
+- slug: bl-bycatch
+  title: "Breakthrough Listen bycatch pipeline"
+  purpose: >-
+    One pipeline for every shard of the bycatch search: ask the Breakthrough Listen archive for the files of up to
+    50 target names, read each high-resolution file's header (64 kB, no spectra), group the files into pointings,
+    list every reliable Gaia DR4 star inside each beam and compute the EIRP a narrowband signal from it would need
+    to be detected. Every volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: bl-bycatch-eirp-limits
+  # the pipeline reads the published-cadence tables and the frozen target list: import them with the code
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "shards.json", "requirements.txt",
+            "LICENSE", "published/*.csv", "data/*.json", "data/*.csv.gz"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09, positions corrected 2026-12-10): API harvest, header reader,
+    southern declinations corrected with the pointing audit's per-file table, pointing grouping, Gaussian beam,
+    radiometer thresholds, Price et al. 2020 cadences as the published sample, measured on the test shard t60
+    only. The open issues list what is known to be provisional.
+  problem: bl-bycatch-pipeline-audit
+  search: bl-bycatch-eirp-limits
+  test_shard: t60
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [seti.berkeley.edu, bldata.berkeley.edu, ssl.berkeley.edu, gea.esac.esa.int]
+  ram_gb: 3
+  download_gb: 0.25
+  issues:
+  - bl-bycatch-pi-sefd-provisional-bands
+  - bl-bycatch-pi-parkes-beams
+  - bl-bycatch-pi-more-published-samples
+  - bl-bycatch-pi-commanded-positions
+  - bl-bycatch-pi-api-load
+
+# ---------------------------------------------------------------- focus 7: Gaia DR4 flashes and beacons
+- slug: gaia-beacons
+  title: "Gaia DR4 flash and beacon pipeline"
+  purpose: >-
+    One pipeline for every shard of the search for flashes and pulsing beacons: read one Gaia DR4 Golden-sample
+    per-CCD photometry file, score the short-timescale sources of its source_id interval, find brightenings
+    confined to 2-3 CCDs (5-15 s) and pulse trains at the catalogue frequency, measure each against its mirror
+    (dimming events), a 10% control set and a same-scan test, and write the canonical shard output. Every
+    volunteer runs the same frozen version, so two runs of a shard agree byte for byte.
+  folder: gaia-dr4-beacons
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): flag cuts, per-CCD noise model with a robust in-transit
+    trend line, flash and mirror-flash finder, same-scan test, pulse-train test and catalogue score, measured on
+    one shard only. The open issues list what is known to be weak.
+  problem: gbc-pipeline-audit
+  search: gaia-dr4-beacons
+  test_shard: cc-0102-001-003
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [cdn.gea.esac.esa.int, gea.esac.esa.int]
+  ram_gb: 3
+  download_gb: 0.09
+  issues:
+  - gbc-pi-ccd-times
+  - gbc-pi-same-scan-test
+  - gbc-pi-other-field
+  - gbc-pi-sso
+  - gbc-pi-noise-model
+  - gbc-pi-faint-sources
+
+# ---------------------------------------------------------------- focus 8: ZTF grey dips
+- slug: ztf-grey-dips
+  title: "ZTF grey-dip pipeline"
+  purpose: >-
+    One pipeline for every shard of the ZTF grey-dip search: read the g and r light-curve files of one ZTF field
+    and CCD, match the stars to Gaia DR4, find dips of at least two epochs, test whether the g and r depths agree,
+    and write the canonical shard output. Every volunteer runs the same frozen version, so a later re-run of a
+    shard must agree byte for byte.
+  folder: ztf-grey-dips
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "AMENDMENTS.md", "README.md", "LICENSE",
+            "shards.json", "requirements.txt"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): bulk DR24 Parquet reader with MD5 checks, g/r pairing
+    and Gaia DR4 matching, noise model, dip finder, colour test for non-simultaneous bands, fold test and an
+    exposure-sharing test, measured on two test shards. The open issues list what is still open.
+  problem: ztf-pipeline-audit
+  search: ztf-grey-dips
+  test_shard: ztf000626-c12
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [irsa.ipac.caltech.edu, gea.esac.esa.int]
+  ram_gb: 3
+  download_gb: null   # per shard in the plan (size_mb): median 173 MB, at most 3.3 GB
+  issues:
+  - ztf-pi-checksum-list
+  - ztf-pi-async-tap
+  - ztf-pi-split-runs
+  - ztf-pi-large-shard-memory
+  - ztf-pi-calibration-shard
+
+# ---------------------------------------------------------------- focus 9: Breakthrough Listen high-drift narrowband
+- slug: bl-high-drift
+  title: "Breakthrough Listen high-drift narrowband pipeline"
+  purpose: >-
+    One pipeline for every shard of the high-drift radio search: read one 187.5-MHz part of the six scans of a
+    Breakthrough Listen GBT ON-OFF cadence (mid-resolution 0002 files, by HTTP range requests), search each scan
+    for narrowband signals drifting between about 5 Hz/s and 200 nHz x frequency, apply the ON-OFF cadence rule
+    and write the canonical shard output. Every volunteer runs the same frozen version, so a later re-run of a
+    shard must agree byte for byte.
+  folder: bl-high-drift-narrowband
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "LICENSE", "cadences.json",
+            "requirements.txt"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09): range-read access to the 0002 HDF5 files, per-channel
+    normalisation, cumulative-sum de-Doppler to 200 nHz, hit finder, ON-OFF cadence rule with an OFF look-back
+    at the extrapolated frequency, RFI-band classes, role-swap calibration and injection-recovery, measured on one
+    shard (GJ699, L band). The open issues list what is still open.
+  problem: bl-high-drift-pipeline-audit
+  search: bl-high-drift-narrowband
+  test_shard: c57457_48006.GJ699.p1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [seti.berkeley.edu, bldata.berkeley.edu, gea.esac.esa.int]
+  ram_gb: 3
+  download_gb: null   # not in the plan: the desk splits the dataset volume (3,131 GB / 11,112 shards, about 0.3 GB)
+  issues:
+  - bl-hd-pi-channel-response
+  - bl-hd-pi-slow-drift-normalisation
+  - bl-hd-pi-cadence-list
+  - bl-hd-pi-integrity
+
+# ---------------------------------------------------------------- focus 10: Breakthrough Listen negative-DM pulses
+- slug: bl-negative-dm
+  title: "BL negative-DM pulse pipeline"
+  purpose: >-
+    One pipeline for every shard of the search for radio pulses that sweep the wrong way: read one time segment
+    of one spliced GBT 0001 scan by HTTP range requests, dedisperse it over DM -1000..+1000 pc cm^-3 with FDMT,
+    find broadband pulses, classify their dispersion against the star's line of sight, re-measure the flagged
+    ones and write the canonical shard output. Every volunteer runs the same frozen version, so a re-run of a
+    shard must agree byte for byte.
+  folder: bl-negative-dm-pulses
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "LICENSE", "shards.json",
+            "requirements.txt", "scans.csv", "psr_scans.csv", "targets_price2020.csv"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-10): HDF5 range reader with its own bitshuffle/LZ4 decoder
+    (checked against h5py + hdf5plugin), FDMT for both DM signs, gain-weighted zero-DM filter, boxcar search,
+    brute-force re-measurement (direction, sub-band, mirror DM), injection-recovery and channel-scramble
+    calibration, measured on the GJ699 test shard and two pulsar control scans. The open issues list what is open.
+  problem: bl-negative-dm-pipeline-audit
+  search: bl-negative-dm-pulses
+  test_shard: bl57457_48006_0003-1
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [seti.berkeley.edu, bldata.berkeley.edu, gea.esac.esa.int]
+  ram_gb: 2.0
+  download_gb: null   # per shard in the plan (size_mb): median 345 MB, at most 416 MB
+  issues:
+  - bl-ndm-pi-download-speed
+  - bl-ndm-pi-segment-integrity
+  - bl-ndm-pi-los-dm
+  - bl-ndm-pi-pulsar-leakage
+  - bl-ndm-pi-wide-pulses
+
+# ---------------------------------------------------------------- focus 11: ZTF alert-stream flashes
+- slug: alert-stream-flashes
+  title: "ZTF alert-stream replay pipeline: flashes and timed signals"
+  purpose: >-
+    One pipeline for every shard of the alert-stream search: stream one night of the ZTF public alert archive,
+    rebuild the night's sky coverage from the alerts, and apply three rules to every alerting object: an alert on
+    a star inside its SETI-Ellipsoid crossing window, a periodic flat-topped brightening, and a source that
+    brightens in one band while the other band stays at zero. Every volunteer runs the same frozen version, so
+    two runs of a night agree byte for byte. The same code is the starting point of the live Rubin filter.
+  folder: alert-stream-flashes
+  include: ["*.py", "opensetikit/*.py", "preregistration.md", "README.md", "shards.json", "requirements.txt",
+            "LICENSE", "ellipsoid_stars.csv.gz"]
+  v1_note: >-
+    Starting draft imported by maintainers (2026-12-09), measured on one small night only (ztfa-20260827), with
+    the frozen SETI-Ellipsoid star list (ellipsoid_stars.csv.gz) pinned byte for byte. The open issues list what
+    is known to be weak.
+  problem: asf-pipeline-audit
+  search: alert-stream-flashes
+  test_shard: ztfa-20260827
+  command: "python search.py --shard {shard} --out out"
+  output: "out/{shard}.csv"
+  data_hosts: [ztf.uw.edu, gea.esac.esa.int]   # gea is only used when rebuilding the star list
+  ram_gb: 2.0
+  download_gb: null   # per night in the plan (size_mb_file): 0.1-39 GB, median about 9 GB
+  issues:
+  - asf-pi-star-list-1kpc
+  - asf-pi-download-rate
+  - asf-pi-footprint
+  - asf-pi-rule-b
+  - asf-pi-forced-photometry
+  - asf-pi-checksums
+  - asf-pi-calibration-shard

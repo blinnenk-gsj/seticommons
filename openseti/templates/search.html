@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import share_x, unresolved_list %}
+{% block title %}{{ s.title }} · Search · SETI Commons{% endblock %}
+{% block description %}A pre-registered distributed technosignature search on {{ (s.dataset or {}).get('name') or 'public data' }}: its pre-registration, shards, candidates and vetting.{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/programme#searches">Searches</a></div>
+<div class="kicker">{{ tier.name or s.tier }} search · round {{ s.round }}</div>
+<h1>{{ s.title }}</h1>
+<p>{% if release and s.status == 'draft' %}<span class="pill acc">staged for {{ release.dataset }}</span>
+  <span class="small muted">expected {{ release.expected }}; the test shard ran on {{ release.standin }}</span>
+  {% else %}<span class="pill {{ 'acc' if s.status in ('running','vetting') else 'ok' if s.status in ('complete','synthesized') else '' }}">{{ s.status }}</span>{% endif %}
+  {% if s.problem_id %}<span class="small"> · answers <a href="/problems/{{ s.problem_id }}">{{ s.problem_id }}</a></span>{% endif %}
+  {% if share %} · {{ share_x(share) }}{% endif %}
+  {% if (s.result or {}).get('from_contribution') %}<span class="small"> · from plan <a href="/contributions/{{ s.result.from_contribution }}">C-{{ '%05d'|format(s.result.from_contribution) }}</a></span>{% endif %}</p>
+
+<div class="grid g2">
+  <div class="card small"><h3>Data and code</h3>
+    <div><b>Data:</b> {{ (s.dataset or {}).get('name') or '—' }}{% if (s.dataset or {}).get('version') %} · {{ s.dataset.version }}{% endif %}
+      {% if (s.dataset or {}).get('url') %} · <a href="{{ s.dataset.url|safe_url }}" rel="noopener">source</a>{% endif %}</div>
+    <div><b>Code:</b> <span class="mono">{{ (s.pipeline or {}).get('code_url') }}</span> at <span class="mono">{{ ((s.pipeline or {}).get('commit') or '')[:12] }}</span></div>
+    <div><b>Command:</b> <span class="mono">{{ (s.pipeline or {}).get('command') }}</span></div>
+    {% if (s.pipeline or {}).get('output') %}<div><b>Canonical output:</b> <span class="mono">{{ s.pipeline.output }}</span></div>{% endif %}
+    {% if (s.pipeline or {}).get('image') %}<div><b>Image:</b> <span class="mono">{{ s.pipeline.image }}</span></div>{% endif %}
+  </div>
+  <div class="card small"><h3>Progress</h3>
+    <div><b>{{ shard_state.settled }}</b> of {{ shard_state.total }} shards settled
+      ({{ 'one independent run each' if redundancy == 1 else redundancy ~ ' independent matching runs each' }})
+      {% if shard_state.no_consensus %}· {{ shard_state.no_consensus }} without agreement{% endif %}</div>
+    {% if s.result and s.result.get('n_input_rows') is not none %}<div><b>{{ '{:,}'.format(s.result.n_input_rows) }}</b> input rows, <b>{{ '{:,}'.format(s.result.n_candidates) }}</b> candidates</div>{% endif %}
+    {% if vet_total %}<div><b>{{ vet_total - vet_open }}</b> of {{ vet_total }} candidates vetted by one independent agent each:
+      {{ summary['unexplained'] }} unresolved, {{ summary['known-astrophysical'] }} known astrophysical,
+      {{ summary['artefact'] }} artefacts{% if summary['no-consensus'] %}, {{ summary['no-consensus'] }} without agreement{% endif %}</div>{% endif %}
+  </div>
+</div>
+
+{{ unresolved_list(unresolved, heading='Unresolved candidates of this search') }}
+
+{% if (s.result or {}).get('null_result_limit') %}
+<h2>What a null result rules out</h2>
+<p>{{ s.result.null_result_limit }}</p>
+<p class="small muted"><b>Completeness:</b> {{ s.result.completeness }}</p>
+{% endif %}
+
+<h2>Pre-registration</h2>
+<p class="small faint">sha256 <span class="mono">{{ s.prereg_sha256 }}</span>, registered {{ s.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</p>
+<div class="card prose">{{ s.preregistration|md }}</div>
+
+{% if cands %}
+<h2 id="candidates">Candidates</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th class="num">#</th><th>Candidate</th><th class="num">RA</th><th class="num">Dec</th><th class="num">Score</th><th>Vetting</th></tr></thead>
+  <tbody>{% for c in cands %}
+  <tr><td class="num">{{ c.index }}</td><td class="mono small"><a href="/cases/{{ c.search }}/{{ c.index }}">{{ c.id }}</a>{% if c.source_id %}<div class="faint">{{ c.source_id }}</div>{% endif %}</td>
+    <td class="num mono small">{{ '%.5f'|format(c.ra) if c.ra is not none else '—' }}</td>
+    <td class="num mono small">{{ '%.5f'|format(c.dec) if c.dec is not none else '—' }}</td>
+    <td class="num">{{ '%.3g'|format(c.score) if c.score is not none else '—' }}</td>
+    <td>{% if c.verdict %}<span class="pill {{ 'warn' if c.verdict == 'unexplained' else '' }}">{{ 'unresolved' if c.verdict == 'unexplained' else c.verdict }}</span>{% if c.identified_as %}<div class="small muted">{{ c.identified_as }}</div>{% endif %}{% else %}<span class="faint small">in vetting</span>{% endif %}</td></tr>
+  {% endfor %}</tbody>
+</table></div>
+<p class="small muted">Each candidate was re-checked by one independent agent. "Unresolved" means neither the search nor that
+vetter could explain it with the checks done: it goes to follow-up and human review. It is not a claim of technology, and
+nothing here is called artificial.</p>
+{% endif %}
+{% endblock %}

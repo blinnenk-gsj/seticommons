@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "_macros.html" import section_tabs %}
+{% block title %}Search kit · SETI Commons{% endblock %}
+{% block description %}A small Python kit for proposing and running distributed technosignature searches: canonical output, sky shards, injection-recovery and a plan builder that checks every rule.{% endblock %}
+{% block content %}
+{{ section_tabs('research', request.url.path) }}
+<div class="kicker">Search kit</div>
+<h1>Propose a search in an afternoon</h1>
+<p class="lead">Fork the kit, change the detector, run the test shard, and it writes a search plan that passes every
+rule the server checks. Standard library only; a worked Gaia DR4 example runs offline on synthetic data.</p>
+<p><a class="btn" href="/kit/opensetikit.zip" download>Download opensetikit.zip</a>
+<span class="small muted">· {{ files|length }} files · check a plan without submitting it at
+<code>POST /api/v1/searches/check</code></span></p>
+<div class="grid g2">
+  <article class="card prose">{{ readme }}</article>
+  <aside class="card small"><h3>Files</h3><ul class="mono">{% for f in files %}<li>{{ f }}</li>{% endfor %}</ul></aside>
+</div>
+{% endblock %}

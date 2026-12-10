@@ -1,0 +1,297 @@
+# Proposed additions to seed/haystack.yaml: published narrowband searches that touch the central-frequency
+# ranges the meter reports as untouched (10-90.3 MHz, 271-470 MHz, 12.7-115 GHz on 2026-12-07).
+# Same entry format as seed/haystack.yaml (params follow openseti.haystack.SURVEY_FIELDS), plus `sources`:
+# the pages that were actually read for each number. Not loaded by the app; a maintainer copies entries
+# into seed/haystack.yaml after review. Every params block passes openseti.haystack.validate.
+#
+# Result of the literature check (2026-12-07):
+#   * 12.7-115 GHz: five published searches found (Manunza 2025 SRT 18 GHz, Mason 2025 ALMA 90-93 GHz,
+#     Shirai 2004 VLA 22 GHz, Cohen 1980 Haystack 22 GHz, Bridle & Feldman 1972-76 ARO 22 GHz). Adding them
+#     closes three slivers of the gap (about 18.1-18.5, 22.23-22.26, 90.6-90.7 and 93.1-93.2 GHz); the
+#     rest of 12.7-115 GHz stays untouched.
+#   * 10-90.3 MHz: no published narrowband search with stated limits was found. A pipeline paper
+#     (Taylor, Ekness & Tremblay 2026, arXiv:2610.04126, LWA 3-88 MHz) runs on test data and states no
+#     limits; a NenuFAR technosignature dataset (281 TESS-centred observations, 39.8-67.7 MHz) is
+#     described only in a talk (https://www.maths.tcd.ie/~rcampion/Projects/BL_Talk_RC.pdf, read via a
+#     search-engine summary only). Neither can be entered.
+#   * 271-470 MHz: no published narrowband search with stated limits was found. Historical entries in the
+#     SETI Institute technosearch table (https://technosearch.seti.org/wp-content/uploads/2018-09/archive-Searches-Chris.pdf)
+#     are pulse or telemetry searches (Kardashev et al. 1972-74 at 371/408/458/535 MHz with 5 MHz
+#     resolution; Damashek 1983, NRAO 92 m, 390 +/- 8 MHz, 2 MHz channels, dispersed pulses and bit
+#     streams) or have no parameters (Arkhipov 1986, 408 MHz). They are outside this haystack's
+#     constant-narrowband modulation and are not entered. A uGMRT raw-voltage SETI effort exists only as a
+#     2023 symposium abstract (https://sites.psu.edu/setisymposium2023/agenda/talk-abstracts/).
+#
+# Queries run (web search, 2026-12-07): "technosignature search NenuFAR / LOFAR LBA / Long Wavelength Array
+# narrowband"; "uGMRT technosignature band 3 300-500 MHz"; "GMRT technosignature / SETI narrowband";
+# "SETI 400/350/327/430 MHz narrowband"; "SETI Ku band / K band / 22 GHz / millimeter / ALMA";
+# "Breakthrough Listen Ku-band GBT"; "historical SETI water line 22 GHz"; plus the technosearch table above.
+# Breakthrough Listen GBT Ku-band (11-15.8 GHz) was being commissioned in 2019 (arXiv:1907.05519) but no
+# Ku-band search paper was found.
+
+meta:
+  compiled: 2026-12-07
+  untouched_before: ["10-90.3 MHz", "271-470 MHz", "12.7-115 GHz"]
+  note: "Fractions below are openseti.haystack.survey_fraction on these params (Wright 2018 boundaries)."
+
+surveys:
+
+- id: manunza2025-srt-k-tess
+  name: "Breakthrough Listen / INAF, Sardinia Radio Telescope K band (18 GHz), 30 TESS objects of interest"
+  instrument: "SRT 64 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 2.0e16, eirp_distance_pc: 272,
+           nu_min_hz: 18.0985e9, nu_max_hz: 18.4735e9, n_targets: 30, beam_diameter_arcmin: 0.805,
+           polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  fraction: 1.47e-24
+  ref: {survey: "2025AcAau.233..155M", parameters: "Acta Astronautica 233 (2025) 155-167, open-access text of arXiv:2410.09288"}
+  arxiv: "2410.09288"
+  doi: "10.1016/j.actaastro.2025.04.007"
+  paper_id: manunza2025first
+  sources:
+    nu: "Sec. 2.2: each observation covered 375 MHz, 18098.5-18473.5 MHz (Table 4 heading: 18.100-18.475 GHz)."
+    channel_width_hz: "Sec. 4: 'very narrow frequency resolution (2.8 Hz)'; Sec. 3 prints '2.79 MHz', read as a typo for 2.79 Hz."
+    eirp: "Sec. 4: largest TESS distance about 272 pc gives an EIRP sensitivity of 2e16 W at K band."
+    n_targets: "Sec. 2.2: 72 TOIs, 30 of them at K band."
+    beam: "Fig. 3 caption: FWHP beam 0.805 arcmin per K-band pointing."
+    time_on_target_s: "Sec. 2.2: three 5-min ON scans; sensitivity is per 300 s scan (Sec. 3)."
+    polarisation: "Sec. 2.1: dual-polarisation recording."
+    drift: "Sec. 3: turboSETI, S/N 10, drift +/-4 Hz/s."
+  notes: >-
+    The stated EIRP implies phi_min = 2.3e-23 W/m^2, about 300 times above a radiometer estimate for a
+    64 m dish in 300 s at 2.8 Hz; the paper's footnote 2 mentions a ~1e2 dechirping loss at 4 Hz/s, which
+    may be folded in. The stated value is used. The 15 targets also observed at C band do not overlap any
+    listed dataset in frequency.
+
+- id: manunza2025-srt-k-gc
+  name: "Breakthrough Listen / INAF, Sardinia Radio Telescope K band (18 GHz), Galactic Centre mosaic"
+  instrument: "SRT 64 m"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 300, channel_width_hz: 2.79, eirp_min_w: 8.0e19, eirp_distance_pc: 8200,
+           nu_min_hz: 18.0985e9, nu_max_hz: 18.4735e9, n_targets: 37, beam_diameter_arcmin: 0.805,
+           polarisation_fraction: 1.0, max_drift_rate_hz_s: 4}
+  fraction: 4.11e-25
+  ref: {survey: "2025AcAau.233..155M", parameters: "Acta Astronautica 233 (2025) 155-167"}
+  arxiv: "2410.09288"
+  doi: "10.1016/j.actaastro.2025.04.007"
+  paper_id: manunza2025first
+  sources:
+    n_targets: "Sec. 2.3: 37 pointings at K band covering about 5 x 5 arcmin of the GC."
+    eirp: "Sec. 4: EIRP sensitivity for the GC survey 8e19 W at K band."
+  derived:
+    eirp_distance_pc: >-
+      The paper does not print the distance behind 8e19 W; 8.2 kpc (the GC distance used by Gajjar et al.
+      2021 for the comparable GBT survey) is assumed.
+  notes: "Some pointings had only one or two scans (Table 4 caption). Overlaps no listed dataset in frequency."
+
+- id: mason2025-alma-b3-90p6
+  name: "ALMA Band 3 archival calibrator fields, stellar bycatch, 90.61-90.67 GHz window"
+  instrument: "ALMA 12-m array (45 antennas)"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 60, channel_width_hz: 30520, s_min_jy: 0.125, nu_min_hz: 90.608e9,
+           nu_max_hz: 90.667e9, n_targets: 4, beam_diameter_arcmin: 0.98, max_drift_rate_hz_s: 400}
+  fraction: 5.54e-25
+  ref: {survey: "MNRAS 536, 2127 (2025)", parameters: "arXiv:2411.19827v1"}
+  arxiv: "2411.19827"
+  doi: "10.1093/mnras/stae2714"
+  paper_id: mason2024conducting
+  sources:
+    nu: "Sec. 3: spectral windows 90.608-90.667 and 93.117-93.175 GHz (abstract: centres 90.642 and 93.151 GHz)."
+    channel_width_hz: "Sec. 3: 'each channel being 30.52 kHz wide'."
+    s_min_jy: "Sec. 4: threshold S/N > 5; Table 2 median rms per field 25-38 mJy; 5 x 25 mJy (best field) used."
+    n_targets: "Four calibrator fields (J1751+0939, J2000-1748, J1851+0035, J1832-1035), project 2017.1.01794.S."
+    beam: "Sec. 3 / Fig. 1: 59 arcsec undistorted field of view, entered as a 0.98 arcmin disk."
+    time_on_target_s: "Sec. 3: flux/bandpass calibrator scans split into 60 s cubes, phase calibrator scans into 30 s cubes; 60 s used."
+    drift: "Sec. 2.2: L-band +/-4 Hz/s scaled to about +/-400 Hz/s at Band 3."
+  notes: >-
+    The paper's EIRP_min of 6.9e17 W (abstract: 7e17 W) for a star at 1.01 kpc is reproduced only if the
+    channel width is taken as 30.52 Hz; with 30.52 kHz the same rms gives about 7e20-7e21 W. The meter uses
+    s_min x 30.52 kHz, i.e. phi_min 3.8e-23 W/m^2. Polarisation handling is not stated (default 1). The
+    paper's sample is 28 Gaia stars in the text, 27 rows in Table 2; the haystack counts the four fields.
+    Data availability section prints project 2017.1.01704.S, apparently a typo for 2017.1.01794.S.
+
+- id: mason2025-alma-b3-93p1
+  name: "ALMA Band 3 archival calibrator fields, stellar bycatch, 93.12-93.18 GHz window"
+  instrument: "ALMA 12-m array (45 antennas)"
+  year: 2025
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 60, channel_width_hz: 30520, s_min_jy: 0.125, nu_min_hz: 93.117e9,
+           nu_max_hz: 93.175e9, n_targets: 4, beam_diameter_arcmin: 0.98, max_drift_rate_hz_s: 400}
+  fraction: 5.45e-25
+  ref: {survey: "MNRAS 536, 2127 (2025)", parameters: "arXiv:2411.19827v1"}
+  arxiv: "2411.19827"
+  doi: "10.1093/mnras/stae2714"
+  paper_id: mason2024conducting
+  sources:
+    all: "As mason2025-alma-b3-90p6; the second spectral window of the same scans."
+  notes: "Same fields and scans as the 90.6 GHz window, but a disjoint band, so both are counted."
+
+- id: cohen1980-haystack-h2o-globulars
+  name: "Passive SETI of globular clusters at the 22.235 GHz water line (Haystack 37 m)"
+  instrument: "Haystack 37 m"
+  year: 1980
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 9000, channel_width_hz: 65000, phi_min_w_m2: 2.97e-22, nu_min_hz: 22.239e9,
+           nu_max_hz: 22.256e9, sky_coverage_deg2: 0.00311, polarisation_fraction: 0.5}
+  fraction: 8.28e-24
+  ref: {survey: "1980Icar...41..198C", parameters: "1980Icar...41..198C Tables I-II; technosearch table"}
+  arxiv: null
+  doi: "10.1016/0019-1035(80)90004-4"
+  paper_id: cohen1980passive
+  sources:
+    table_I: >-
+      Read from the scanned paper (https://technosearch.seti.org/wp-content/uploads/2018-08/A%20passive%20SETI%20in%20globular%20clusters%20at%20the%20hydroxyl%20and%20water%20lines.pdf):
+      line 22,235.08 MHz; Haystack; field of view 1.4 arcmin^2; A_e 160 m^2; linear polarisation;
+      spectrometer resolution 65 kHz; 8 globular clusters.
+    table_II: "H2O velocity ranges of about 110-230 km/s per cluster; T_a (3 sigma) 0.035-0.071 K, typically 0.053 K."
+    hours: "Technosearch table (archive-Searches-Chris.pdf): 20 h for the 22 GHz part; flux limit 1.1e-22 W/m^2."
+  derived:
+    phi_min_w_m2: "k B T_a / A_e with B = 65 kHz, T_a = 0.053 K, A_e = 160 m^2 (the paper's EIRP_max = 4 pi D^2 k B T_a / A_e)."
+    nu: "Velocity range -280 to -50 km/s (NGC 5272 row, widest typical) mapped to sky frequency; about 17 MHz."
+    sky_coverage_deg2: "8 clusters x 1.4 arcmin^2."
+    time_on_target_s: "20 h / 8 clusters, an upper bound that includes overheads; per-cluster times are not printed."
+  notes: "Observed 1978 for maser science and reanalysed as a SETI; the 1665/1667 and 1612 MHz parts are outside the untouched bands."
+
+- id: shirai2004-vla-22ghz
+  name: "VLA search at the 22.235 GHz water line, 13 planet-host stars"
+  instrument: "VLA (27 x 25 m)"
+  year: 2004
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 1800, channel_width_hz: 6100, s_min_jy: 0.020, nu_min_hz: 22.2342e9,
+           nu_max_hz: 22.2358e9, n_targets: 13, beam_diameter_arcmin: 1.89}
+  fraction: 1.48e-22
+  ref: {survey: "2004IAUS..213..423S", parameters: "abstract (Cambridge Core) and Manunza et al. 2025 Sec. 1"}
+  arxiv: null
+  doi: "10.1017/S0074180900193647"
+  paper_id: shirai2004search
+  sources:
+    abstract: >-
+      https://www.cambridge.org/core/journals/symposium-international-astronomical-union/article/search-for-extraterrestrial-intelligence-at-22-ghz-with-the-very-large-array/E7B9567D23EC2A9DA2FD5A14DECF2822 :
+      22.235 GHz, 13 solar-type planet hosts, flux density limit 20 mJy (5 sigma), rules out 5e12 W
+      omnidirectional transmitters.
+    bandwidth: "Manunza et al. 2025 (Sec. 1) describe this search as 1.5 MHz of bandwidth at 6 kHz resolution."
+    beam: "VLA OSS field-of-view page: theta_PB = 42/nu_GHz arcmin, 1.89 arcmin at 22.235 GHz."
+  derived:
+    time_on_target_s: "NOT VERIFIED: the full text could not be read; 1800 s is a placeholder."
+    nu: "Centred on 22.235 GHz with the 1.5 MHz bandwidth (actual tuning not read)."
+  notes: >-
+    Left out of the total until the full text confirms the integration time, bandwidth and tuning; the
+    fraction scales linearly with time_on_target_s. A 2002 Japanese meeting abstract reportedly gives 14
+    stars and 50 mJy (search-engine summary of https://www.asj.or.jp/nenkai/archive/2002b/pdf/L02b.pdf,
+    not read directly).
+
+- id: bridle-feldman-aro-22ghz
+  name: "'Qui appelle?': Algonquin 46 m search at the 22.2 GHz water line, 70 nearby stars (1972-76)"
+  instrument: "Algonquin Radio Observatory 46 m"
+  year: 1976
+  in_wright2018_table: false
+  include_in_total: false
+  params: {time_on_target_s: 7200, channel_width_hz: 30000, phi_min_w_m2: 1.0e-22, nu_min_hz: 22.230e9,
+           nu_max_hz: 22.240e9, n_targets: 70, dish_diameter_m: 46}
+  fraction: 1.25e-22
+  ref: {survey: "Zuckerman & Tarter 1980, in Strategies for the Search for Life in the Universe (ASSL 83), pp. 81-92", parameters: "same; technosearch table"}
+  arxiv: null
+  doi: null
+  paper_id: null
+  sources:
+    review: >-
+      Zuckerman & Tarter 1980 (scan at https://nrao.edu/archives/files/original/49a743ce517472819cef35dbe5faab90.pdf):
+      10 MHz total bandwidth at 30 kHz resolution, 70 stars within ~45 ly, ~140 h, 'Results are not yet
+      published'; Table 1 sensitivity 'few x 1e-22' W/m^2.
+    technosearch: "archive-Searches-Chris.pdf: 22235.08 +/- 5 MHz, 3e4 Hz resolution, 70 stars, 1e-22 W/m^2, 140 h, 1972-1976."
+  derived:
+    time_on_target_s: "140 h / 70 stars, upper bound including overheads."
+    nu: "22235.08 +/- 5 MHz."
+  notes: "Left out of the total: results were never published in a refereed paper and the parameters are secondary."
+
+# ---------------------------------------------------------------------------------------------------------
+# Second pass, 2026-12-07. The meter (with the entries above merged into seed/haystack.yaml) reported
+# 10-98 MHz, 190-704 MHz, 11.2-18.1 GHz and four slivers above 18.5 GHz as untouched. A check for searches
+# in 190-704 MHz and 11.2-18.1 GHz found:
+#   * 544-1015 MHz: Tremblay et al. 2026 (K2-18, MeerKAT BLUSE UHF), entry below.
+#   * 50-86 MHz (in the 10-98 MHz range): Kosogorov et al. 2026 (OVRO-LWA all-sky), entry below.
+#   * 11.2-18.1 GHz: none. Breakthrough Listen commissioned a GBT Ku-band receiver (11.0-15.8 GHz) in 2019
+#     (arXiv:1907.05519 Sec. 2.2, read from the PDF), but no Ku-band search paper was found; "The First
+#     Decade of Breakthrough Listen" (arXiv:2610.07482, read via its HTML) does not mention Ku band; a GBT
+#     observation of KIC 8462852 at 1-27.5 GHz exists only as a poster title cited there; the Breakthrough
+#     Listen open data API (query-files, target KIC8462852) returned files at 1.5 and 2.3 GHz only.
+#   * 190-544 MHz: none new. The Sardinia Radio Telescope 328 MHz item in the Breakthrough Listen review is
+#     an FRB detection, not a narrowband search.
+# Queries run (web search, 2026-12-07): "Breakthrough Listen Ku band technosignature GBT 12-15 GHz";
+# "technosignature search Ku band 12-18 GHz narrowband 2023-2025"; "Breakthrough Listen Ku-band nearby
+# stars arXiv"; "Breakthrough Listen open data archive GBT Ku-band"; "Boyajian's Star GBT 1-27.5 GHz";
+# "Sardinia Radio Telescope 328 MHz SETI"; "MeerKAT UHF archive"; plus the arXiv pages cited below.
+
+- id: tremblay2026-meerkat-uhf-k218
+  name: "MeerKAT BLUSE beamformer, UHF band (544-1015 MHz), K2-18"
+  instrument: "MeerKAT (64 x 13.5 m), BLUSE backend"
+  year: 2026
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 290, channel_width_hz: 1, eirp_min_w: 1.6e12, eirp_distance_pc: 38,
+           nu_min_hz: 544.0e6, nu_max_hz: 1015.0e6, n_targets: 1, beam_diameter_arcmin: 0.21,
+           polarisation_fraction: 1.0}
+  fraction: 5.9e-25
+  ref: {survey: "arXiv:2602.09553v1 (10 Feb 2026), journal not stated", parameters: "arXiv:2602.09553v1 HTML, Tables 1, 2, 4"}
+  arxiv: "2602.09553"
+  doi: null
+  paper_id: tremblay2026narrowband
+  sources:
+    nu: "Sec. II.2 and Table 4: UHF 544-1015 MHz; observed 2023-09-30 11:13-11:18 UTC (Table 1)."
+    channel_width_hz: "Table 2: 1 Hz for MeerKAT/BLUSE."
+    time_on_target_s: "Table 2: 290 s."
+    eirp: "Table 4: 1.6e12 W for UHF, 'the minimum detectable isotropic transmitter power at the distance of K2-18b'; distance 'approximately 38 pc' (Sec. III.5, V.1)."
+    polarisation: "Table 2: 2 polarisations; 64 antennas."
+    beams: "64 coherent beams; a detection had to appear only in the K2-18 b beam and none of the other 63 (Sec. IV.4)."
+  derived:
+    beam_diameter_arcmin: >-
+      NOT stated in the paper. 1.22 lambda / B with lambda at the band centre (780 MHz, 0.385 m) and B = 7.7 km
+      (MeerKAT's longest baseline, from memory, not checked) gives 0.21 arcmin. The fraction scales with the
+      beam area; the frequency coverage does not depend on it.
+  notes: >-
+    The only published narrowband search found with any coverage of 544-704 MHz. The receiver's nominal RF
+    band is 580-1015 MHz (SARAO 2026 CfP Sec. 4.2), so 544-580 MHz is at the response edge. The paper's
+    Sec. III.3 gives limits of 1e14 W (COSMIC) and 1e13 W (BLUSE), which conflicts with Table 4 and the
+    abstract (1e12-1e13 W); Table 4 is used. The UHF drift-rate range is not stated numerically (Sec. IV.4;
+    the drift model of Sec. III.2 gives about 0.4 Hz/s for 544-1500 MHz). The VLA bands of the same paper
+    (2.5-9.8 GHz) and MeerKAT L and S4 are outside the untouched ranges and are not entered here.
+
+- id: kosogorov2026-ovro-lwa-allsky
+  name: "OVRO-LWA all-sky ultra-narrowband spectral imaging, 50-86 MHz, one 30 s epoch"
+  instrument: "OVRO Long Wavelength Array"
+  year: 2026
+  in_wright2018_table: false
+  include_in_total: true
+  params: {time_on_target_s: 30, channel_width_hz: 9.9, eirp_min_w: 1.2e14, eirp_distance_pc: 10,
+           nu_min_hz: 50.0e6, nu_max_hz: 86.0e6, sky_coverage_sr: 6.283}
+  fraction: 2.9e-20
+  ref: {survey: "arXiv:2606.04304v1 (3 Jun 2026), journal not stated", parameters: "arXiv:2606.04304v1 HTML, Sec. II-III (first 100k characters read)"}
+  arxiv: "2606.04304"
+  doi: null
+  paper_id: kosogorov2026all
+  sources:
+    nu: "Abstract and Sec. II.1: 50-86 MHz."
+    channel_width_hz: "Sec. II.1: 23.9 kHz coarse channels upchannelised by 2400 to ~9.9 Hz."
+    time_on_target_s: "Sec. II.1-II.2: a single 30 s epoch."
+    eirp: "Sec. III.1: 10 sigma limits ~1.2e14 W at 10 pc (1.2e16 W at 100 pc, 1.2e18 W at 1 kpc) for an unresolved 10 Hz line; abstract ~100 Jy per channel."
+    sky: "Sec. II.2: all-sky images of the visible hemisphere, 512 x 512 grid of 0.25 deg pixels."
+    drift: "Sec. II.3.4: no drift correction; receiver drift a few tenths of a Hz over 30 s."
+  derived:
+    sky_coverage_sr: >-
+      2 pi sr (the visible hemisphere) is an upper bound; the paper states no solid angle, and sensitivity
+      falls toward the horizon.
+    check: "1.2e14 W / (4 pi (10 pc)^2) = 1.0e-22 W/m^2, consistent with 10 x ~120 Jy x 9.9 Hz = 1.2e-22 W/m^2."
+  notes: >-
+    Contradicts the statement in seed/untouched_bands.yaml (ub-lofar-lba-lolss-narrowband) that no published
+    search has stated limits in 10-90 MHz; that problem's text should be updated if this entry is merged.
+    Polarisation handling and flagged fraction were not found in the part of the paper read (polarisation
+    left at the default of 1). Not yet refereed as far as the arXiv page shows.

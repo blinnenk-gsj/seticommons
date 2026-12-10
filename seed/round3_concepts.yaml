@@ -1,0 +1,605 @@
+# SETI Commons round-3 problems: five new search concepts on public data.
+# Drafted 2026-12-07 from docs/research/concepts.md (ranked concept list). Each problem is a
+# technosignature search that, as far as a literature check found, nobody has run. Each states
+# the pre-registrable test, what a detection and a null result mean, the physics numbers behind
+# the limit, and the closest published work. Follows seed/SCHEMA.md and the style of
+# round2_searches.yaml. Papers not yet in the seed or corpus are cited inline with arXiv ids.
+
+problems:
+
+# ---------------------------------------------------------------------------
+# communication: a non-electromagnetic channel
+# ---------------------------------------------------------------------------
+
+- id: r3-nu-icecube-stacked-neutrino-beacons
+  title: "Search for neutrino beacons from nearby stars in 10 years of IceCube data"
+  area: communication
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Neutrinos cross the Galaxy without absorption or scattering, and a pion-decay beam is
+    extremely narrow. Both properties have been proposed for interstellar signalling. No
+    observational limit on neutrino technosignatures exists. IceCube's public point-source
+    sample (1,134,450 muon-track events, April 2008 to July 2018, with per-season effective
+    areas and smearing matrices) is enough to set the first one on a laptop.
+
+    1. Fix four target catalogues before unblinding:
+       (a) Gaia stars within 20 pc;
+       (b) NASA Exoplanet Archive hosts within 100 pc;
+       (c) Earth Transit Zone stars (|ecliptic latitude| < 0.264 deg) within 300 pc;
+       (d) Galactic compact objects: ATNF pulsars within 3 kpc and known black-hole X-ray
+           binaries, which are the gravitational-lens beacon sites of [[jackson2020neutrino]].
+    2. Run an unbinned stacked likelihood. The signal PDF is each event's angular error
+       convolved with the source position. Build the background PDF from right-ascension
+       scrambles. Use two weightings (equal flux; equal luminosity, i.e. weight 1/d^2) and four
+       spectral templates (E^-2, and monoenergetic neutrino lines at 10 TeV, 100 TeV and
+       1 PeV, folded through the released smearing matrices). That makes 32 pre-registered
+       stacked tests.
+    3. For catalogue (a), also search each star for time-clustered multiplets (two or more
+       events within 1 to 100 days). This tests transient beacons. Scramble in time using the
+       local coordinates, as the release README recommends for short timescales.
+    4. Per-catalogue outcome:
+       - A detection: post-trial p < 2.9e-7. The catalogue's top-contributing sources go to
+         vetting.
+       - A null result: 90% CL upper limits on the neutrino flux per catalogue and for the
+         100 nearest stars individually, converted to isotropic-equivalent neutrino power
+         (EIRP_nu) and to beam power.
+
+    Scaling (to be replaced by the measured sensitivity):
+    - Flux: an E^-2 point-source sensitivity of E^2 dN/dE ~ 5e-13 TeV cm^-2 s^-1 is
+      1.8e-15 W m^-2 per energy decade.
+    - Isotropic power: at d = 10 pc (4 pi d^2 = 1.2e36 m^2) that is EIRP_nu ~ 2e21 W. For a
+      100 TeV line, five events in ten years with A_eff ~ 20 m^2 give EIRP_nu ~ 1.5e22 W.
+    - Beam: the beam half-angle is about m_pi c^2 / E_pi ~ 3.5e-7 rad at E_nu = 100 TeV
+      (gain 4/theta^2 ~ 3e13). The limit is therefore a beam of about 0.5 GW in neutrinos,
+      or of order 10 GW of accelerator power, aimed at Earth during 2008-2018.
+
+    Data volume: about 0.5 GB (events, uptime, effective areas, smearing matrices).
+  background: |
+    Neutrino communication was proposed decades ago ([[saenz1977telecommunication]],
+    [[subotowicz1979interstellar]], [[learned1994timing]]), and later as a Galactic signalling
+    channel ([[learned2009galactic]], [[pakvasa2010galactic]]). [[jackson2020neutrino]]
+    proposed neutrino beacons focused by the gravitational lens of a neutron star or black
+    hole. Recent technosignature reviews list neutrinos as a channel, and
+    [[dasgupta2026methodological]] discusses shared methods between radio technosignature
+    searches and ultra-high-energy neutrino experiments. Neither sets a limit.
+
+    The closest data analysis is a stacked search of the same public IceCube sample at radio
+    pulsar positions (arXiv:2306.03427). It was astrophysical: no stars, no planet hosts, no
+    monoenergetic templates, and no conversion to transmitter power. IceCube's own 10-year
+    analysis (arXiv:1910.08488) and the data release paper (arXiv:2101.09836) define the
+    sample and its sensitivity.
+
+    Two astrophysical backgrounds must be modelled, not ignored:
+    - the Galactic-plane neutrino flux (arXiv:2307.04427), which biases any catalogue
+      concentrated near the plane;
+    - the known hot spots (NGC 1068, TXS 0506+056; the release README lists four sources with
+      excesses).
+
+    As a side product, list the stars within 100 pc inside the error region of the 220 PeV
+    KM3NeT event KM3-230213A (context: arXiv:2502.08173).
+
+    As far as we know (web and corpus search, 2026-12), no search for neutrino
+    technosignatures has been published.
+
+    **Volume and compute.** Shard = one pre-registered stacked test (one catalogue x one weighting x
+    one spectral template), 32 in all, plus the multiplet search. Test shard: catalogue (a) with the
+    E^-2 template; Gaia DR4 stars with parallax > 50 mas and `unreliable_astrometry = 'false'`:
+    2,325 rows (TAP count 2026-12-07). Catalogue (c), Earth Transit Zone stars within 300 pc with
+    the same cut: 27,688 rows (TAP count 2026-12-07). Total: about 0.5 GB of IceCube release files
+    (ten smearing matrices of 59 MB each). CPU (estimate): 10^4 right-ascension scrambles per test
+    at 1-10 s each give 100-1,000 CPU-h for the 32 tests; post-trial p-values near 3e-7 come from
+    extrapolating the trial distribution, not from 10^7 scrambles.
+  acceptance_criteria:
+    - "Before any stacked test on real target positions is run, a timestamped pre-registration fixes the four catalogues (selection queries and versions), the 32 stacked tests, the multiplet search parameters, the background model (including the Galactic-plane template or a stated |b| < 5 deg split) and the 5-sigma post-trial threshold."
+    - "Validation gate: the pipeline reproduces the published 10-year E^-2 sensitivity versus declination (arXiv:1910.08488) within 20%, using signal events injected from the released effective areas and smearing matrices, season by season."
+    - "Injection-recovery: for each catalogue and spectral template, signal is injected at the catalogue positions with a range of fluxes, and the 90% sensitivity and 5-sigma discovery potential are tabulated. The test statistic distribution under the background-only hypothesis comes from at least 10^4 right-ascension scrambles."
+    - "False positives are handled by: masking 2 deg around the four sources with excesses named in the release README (or fitting them as known sources); a Galactic-plane background template or a separate low-latitude analysis; and attribution to individual stars only for d < 20 pc, where the PSF rarely contains more than one catalogue star."
+    - "Results are stated as 90% CL upper limits on neutrino flux per catalogue and per star (for the 100 nearest stars), converted to EIRP_nu in watts and to beam power for a stated beam model, with the formulas written out."
+  deliverables:
+    - "Notebook or script reproducing the IceCube sensitivity, plus the stacking and multiplet code"
+    - "Table of per-catalogue and per-star limits (flux, EIRP_nu, beam power) for each spectral template"
+    - "Short report stating the first neutrino technosignature limits and any vetting outcomes"
+  references: [learned2009galactic, pakvasa2010galactic, learned1994timing, subotowicz1979interstellar, saenz1977telecommunication, jackson2020neutrino, dasgupta2026methodological]
+  data_resources:
+    - name: "IceCube all-sky point-source data, years 2008-2018 (release page)"
+      url: "https://icecube.wisc.edu/science/data/PS-IC40-IC86_VII"
+    - name: "Harvard Dataverse copy of the release (events, uptime, effective areas, smearing matrices)"
+      url: "https://dataverse.harvard.edu/dataset.xhtml?persistentId=doi:10.7910/DVN/VKL316"
+    - name: "HEASARC table icecubepsc (same events, TAP-queryable)"
+      url: "https://heasarc.gsfc.nasa.gov/W3Browse/icecube/icecubepsc.html"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "NASA Exoplanet Archive"
+      url: "https://exoplanetarchive.ipac.caltech.edu/"
+    - name: "ATNF Pulsar Catalogue"
+      url: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
+  tags: [neutrino, beacons, stacking, icecube, nearby-stars, earth-transit-zone, open-data, round-3, tier-catalog, phase2-candidate, speed-fast]
+
+# ---------------------------------------------------------------------------
+# optical-ir: timing protocols and laser lines
+# ---------------------------------------------------------------------------
+
+- id: r3-oir-opposition-synchronised-archive-and-tess
+  title: "Search for signals timed to reach us when Earth crosses their line of sight"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    [[corbet2003synchronized]] proposed a timing rule that costs the receiver nothing. A
+    transmitter that can measure Earth's orbit times its signal to arrive when Earth is
+    between the Sun and the transmitter's star, so that from Earth the star is at opposition
+    (the anti-solar point). For stars in the Earth Transit Zone this is also the moment they
+    see Earth transit the Sun (at most about 13 h). The arrival instant t_opp follows from the
+    star's ecliptic longitude alone, to minutes. Test the rule on archival data in two stages.
+
+    **Stage 1: archive timing (catalogue level, hours of work).**
+    1. Collect public target-epochs of past searches: Breakthrough Listen GBT and Parkes
+       observations (MJDs in the archive file names; start with the 1,327-star sample of
+       [[price2020breakthrough]]); the Keck/HIRES spectra behind [[tellis2017search]] (KOA
+       metadata); the ESO HARPS spectra of the [[fields2025star]] targets and all other public
+       HARPS spectra of those stars; and published anti-solar-point radio campaigns
+       ([[sheikh2026large2]], [[gerrard2026technosignature]]).
+    2. For each target-epoch compute dt = t_obs - t_opp and count those with |dt| < 0.5 d
+       (and < 0.27 d for Earth Transit Zone stars). Each covered target-epoch inherits its
+       search's published threshold.
+    3. For the HARPS and HIRES spectra inside the windows, run a laser-line search on every
+       spectrum (not only the first per star). Night-time optical spectroscopy is biased
+       toward opposition, so there should be many such spectra.
+
+    **Stage 2: TESS full-frame images (time-domain).**
+    TESS points each sector's 24-deg-wide camera strip at the anti-solar ecliptic longitude
+    at mid-sector, and the Sun moves about 1 deg per day. So most stars at moderate ecliptic
+    latitude reach opposition while TESS is watching them. Check this against the sector
+    pointing table; the Earth Transit Zone itself is covered only in ecliptic-pointed
+    sectors.
+    1. Sample: every Gaia star within 100 pc, and separately every Earth Transit Zone star
+       within 1 kpc, with FFI photometry and t_opp at least 1 d inside a sector.
+    2. Statistic: the largest-S/N event inside |t - t_opp| < 0.5 d. Search three event types:
+       single-cadence brightenings (1800, 600 or 200 s depending on the year), pulses up to
+       1 h, and dips. Secondary windows: +/- 0.27 d and +/- 2 d.
+    3. Built-in control. Instrumental events (momentum dumps, perigee scattered light, the
+       mid-sector gap) are synchronised in spacecraft time across a camera. Opposition events
+       are synchronised in t - t_opp, which shifts by about 1 d per degree of longitude
+       across the camera. Stack event rates both ways.
+
+    Outcomes:
+    - A population detection: an in-window excess with p < 1e-4 in either sample.
+    - An individual candidate: an in-window event with S/N >= 7 that is absent from neighbours
+      within 5 arcmin, not on a flagged cadence, and not an ephemeris-matched asteroid. It
+      goes to vetting.
+    - A null result: fewer than 3/N of the N star-oppositions searched contained a signal
+      above the measured threshold (95%).
+
+    Scaling: a 5-sigma single 200-s brightening is about 1-2e-3 of the star's TESS-band
+    luminosity:
+    - Sun-like star at 50 pc: about 2e23 W isotropic-equivalent, or about 150 MW from a 10 m
+      aperture at 800 nm.
+    - M dwarf at 10 pc: about 2 MW.
+    With N ~ 1e5 star-oppositions within 100 pc, the null result is f < 3e-5.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    The anti-solar point has so far been searched only in radio and only in real time: an
+    Allen Telescope Array pilot and campaign ([[hort2024seti]], [[sheikh2026large]],
+    [[sheikh2026large2]]) and the SETI Institute's ATA-ASP survey at 2356-3700 MHz
+    ([[gerrard2026technosignature]]; 126 observations, about 12% of the anti-solar track).
+    They look forward in time and report candidates for re-observation. Optical time-domain searches with TESS have used
+    event-anchored schemes instead: the SN 1987A SETI Ellipsoid ([[cabrales2024searching]])
+    and the hybrid ring ([[seto2026tess]]). The round-1 problems
+    oir-seti-ellipsoid-multi-event-ztf and thy-synchronized-signaling-coverage treat other
+    Schelling anchors.
+
+    No one has (a) asked how many past radio and laser observations happened to fall inside
+    opposition windows, or (b) used TESS's anti-solar pointing as an archival opposition
+    survey of millions of star-oppositions. Stage 1 turns existing null results into an
+    opposition limit at almost no cost. Stage 2 is the deep version.
+
+    The decisive systematic is asteroids. They are brightest and most numerous near the
+    anti-solar point, so their crossings of a photometric aperture cluster near t_opp exactly
+    as a signal would. They must be removed with ephemerides, and their residual rate must be
+    measured in blank-sky apertures as a function of t - t_opp.
+
+    **Volume and compute.** Stage 1 is one shard (catalogue metadata, MB). Stage 2 shard = one
+    star-opposition: one star in the one TESS sector that contains its t_opp. Test shard: the
+    TESScut 10 x 10 pixel cutout of Proxima Centauri for the 2019 sector (11 or 12) that contains
+    its t_opp, about 1 MB. Samples (TAP counts 2026-12-07, `unreliable_astrometry = 'false'`):
+    286,347 Gaia DR4 stars with parallax > 10 mas; 533,343 stars with |ecl_lat| < 0.264 deg and
+    parallax > 1 mas. Total (estimate): about 8 x 10^5 star-oppositions at about 1 MB per cutout,
+    0.5-1 TB (less where QLP or TESS-SPOC light curves exist). CPU (estimate): about 1 s per light
+    curve for the event search, plus asteroid matching and the two stacked controls, 200-600 CPU-h.
+    Bandwidth: 1 TB is about 22 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes t_opp (formula and ephemeris, with code), the windows (+/- 0.5 d primary; +/- 0.27 d and +/- 2 d secondary), the archives used in stage 1, the TESS sample, the event detectors, and the p < 1e-4 population and S/N >= 7 individual thresholds, before any in-window statistic on real data is computed."
+    - "Stage 1 delivers a table of every public target-epoch from the named archives with dt = t_obs - t_opp, and the inherited thresholds of those inside the windows. It also delivers the measured opposition bias of night-time spectroscopy (the fraction of spectra within +/- 0.5 d compared with a uniform-time expectation)."
+    - "Stage 2 injection-recovery: flashes, pulses (up to 1 h) and dips over a grid of amplitudes are injected at t_opp and at random times into at least 10^4 real FFI light curves spanning cadence, magnitude and camera. Completeness is tabulated and converted to transmitter power at each star's Gaia distance."
+    - "The vetting cascade reports counts for: ephemeris-matched asteroids (JPL Horizons or SkyBoT); the residual asteroid rate versus t - t_opp measured in blank-sky apertures; flare-shaped events; cadences with non-zero quality flags; events shared by neighbours within 5 arcmin; and the event-rate stack in spacecraft time compared with the stack in t - t_opp."
+    - "The result is stated as a 95% upper limit on the fraction of searched stars that emitted a signal above the measured threshold inside their opposition window, for the radio and laser archives (stage 1) and for TESS (stage 2) separately."
+  deliverables:
+    - "Opposition-window coverage table for the named archives (stage 1), with code"
+    - "TESS search and injection code partitioned by sector and camera"
+    - "Candidate table (possibly empty) and limit figure: fraction of stars versus transmitter power"
+  references: [corbet2003synchronized, hort2024seti, sheikh2026large, sheikh2026large2, gerrard2026technosignature, cabrales2024searching, seto2026tess, price2020breakthrough, tellis2017search, fields2025star, heller2016search]
+  data_resources:
+    - name: "MAST TESS archive (QLP and TESS-SPOC FFI light curves, TESScut)"
+      url: "https://archive.stsci.edu/missions-and-data/tess"
+    - name: "Breakthrough Listen open data search (file names carry the observation MJD)"
+      url: "https://breakthroughinitiatives.org/opendatasearch"
+    - name: "ESO Science Archive (HARPS and ESPRESSO spectra)"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "Keck Observatory Archive (HIRES)"
+      url: "https://koa.ipac.caltech.edu/"
+    - name: "JPL Horizons (asteroid ephemerides)"
+      url: "https://ssd.jpl.nasa.gov/horizons/"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [schelling-points, opposition, earth-transit-zone, synchronisation, tess, time-domain, laser-line, open-data, round-3, tier-timedomain, phase2-candidate, speed-medium]
+
+- id: r3-oir-white-dwarf-ultracool-laser-lines
+  title: "Search for laser signals around white dwarfs and brown dwarfs in SDSS and LAMOST"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A continuous laser is easiest to see against a faint host star. A white dwarf emits
+    about 1e-3 L_sun, so its optical continuum per resolution element is about 500-3,000
+    times fainter than a Sun-like star's at the same distance. L and T dwarfs are fainter
+    still below 700 nm. About a quarter of cool white dwarfs (type DC) have no spectral lines
+    at all, so any narrow emission line in them needs an explanation. Published laser
+    searches all target FGKM main-sequence stars and giants.
+
+    1. Samples: SDSS DR19 white-dwarf spectra; the LAMOST DR10 white-dwarf catalogue; and
+       L and T dwarf spectra in SDSS and LAMOST. DESI DR1 white dwarfs are not searched here:
+       they are a named stratum of oir-desi-dr1-laser-coincidence-search.
+    2. Subtract a smooth model (the catalogue white-dwarf fit, or a running median) and search
+       for unresolved emission: FWHM within 20% of the line-spread function.
+    3. A line is a candidate only if all of these hold:
+       - at least 6 sigma in the coadd;
+       - at least 3 sigma in every independent exposure and camera that covers it;
+       - outside the sky-line mask;
+       - not at a known white-dwarf emission wavelength (Balmer, Ca II, Mg II, Fe II or He I
+         at the star's RV, or a Zeeman-split pattern);
+       - not present in neighbouring fibres of the same exposure (the same-exposure
+         fibre-coincidence test defined in oir-desi-dr1-laser-coincidence-search, applied to
+         the SDSS and LAMOST plates and fields).
+       Candidates go to vetting. Repeat-epoch spectra (SDSS-V revisits and LAMOST repeat
+       visits) test persistence.
+
+    Outcomes: a surviving line is a vetting candidate, never a claim. A null result gives
+    per-star laser power limits and a population limit (fewer than 3/N of the N stars
+    searched host a continuous Earth-pointed laser above the per-star threshold, 95%).
+
+    Scaling (low-resolution survey spectra, R ~ 2000, continuum S/N 20):
+    - A G = 16 white dwarf at 50 pc: 5-sigma unresolved-line limit ~ 7e-19 W m^-2, so
+      L_iso ~ 2e19 W, or about 8 kW from a 10 m aperture at 600 nm.
+    - A Sun-like star at 50 pc in the same instrument: about 4 MW.
+
+    Data volume: of order 1e4-1e5 spectra, a few GB to 20 GB through SPARCL, SkyServer or
+    per-object files.
+  background: |
+    Continuous-laser searches with high-resolution spectra cover FGKM stars:
+    [[reines2002optical]], [[tellis2017search]] (5,600 stars, megawatt thresholds),
+    [[marcy2022search]], the APF pipeline (arXiv:2301.06971; [[ko2023searching]]), M dwarfs
+    with HPF ([[kanodia2021searching]]), and one HARPS spectrum each of 2,821 stars
+    ([[fields2025star]]), which do not include white dwarfs. Low-resolution survey spectra
+    were proposed for laser searches by [[borra2012searching]]. A 2026 AAS abstract on lasers
+    within 100 pc ([[yu2026searching]]) could not be read in full; its target classes should
+    be checked. [[gertz2019there]] argued that white-dwarf systems deserve technosignature
+    attention. [[huang2026calibrated]] searched polluted white dwarfs for chemical
+    technosignatures, a different signature.
+
+    The round-1 problem oir-desi-dr1-laser-coincidence-search searches DESI stellar spectra,
+    defines the same-exposure fibre-coincidence test, and searches the DESI DR1 white-dwarf
+    catalogue as a named stratum. This problem shares that code (line finder, sky mask,
+    coincidence test, injection framework) and covers the SDSS and LAMOST white dwarfs and
+    ultracool dwarfs. It contributes the contrast argument that sets the depth and the
+    white-dwarf-specific false-positive model, which the DESI stratum also uses. A result here is 100-1,000 times deeper per
+    star than the megawatt thresholds of the FGKM surveys.
+
+    Natural impostors to model:
+    - DAHe white dwarfs (Zeeman-split Balmer emission);
+    - gaseous debris discs (Ca II triplet, double-peaked, hundreds of km/s wide);
+    - irradiated M-dwarf companions (Balmer, Ca II, He I at the companion's velocity);
+    - sky residuals (557.7 and 630.0 nm, Na D, OH);
+    - cosmic rays;
+    - flux from nearby sources entering the fibre (check the survey contamination flags);
+    - background emission-line galaxies in the fibre.
+
+    **Volume and compute.** Shard = one batch of 1,000 spectra (one survey, one target class). Test
+    shard: the first 1,000 SDSS DR19 white-dwarf spectra retrieved through SPARCL, about 0.2 GB
+    (estimate from about 170 kB per SDSS 'lite' spectrum). Total (estimate): 10^4-10^5 spectra, a
+    few to 20 GB, i.e. 10-100 shards. CPU (estimate): continuum subtraction and line search at about
+    0.1 s per spectrum is a few CPU-h; with injections and the fibre-coincidence test 20-50 CPU-h.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the samples (queries and versions), the line-finding statistic, the 6-sigma coadd and 3-sigma per-exposure thresholds, the sky-line mask, the known-line list, and the coincidence test, before the search runs on real white-dwarf spectra."
+    - "Injection-recovery: at least 10^5 synthetic unresolved lines (line-spread profile, random wavelength and flux) are injected into real per-exposure spectra across white-dwarf type, magnitude and camera arm. The 50% and 90% recovery thresholds are tabulated in line flux versus wavelength and continuum S/N."
+    - "The vetting cascade reports counts for at least: sky residuals, single-exposure features (cosmic rays), Zeeman and Balmer patterns, debris-disc Ca II, companion emission at a second velocity, multi-fibre coincidences, and fibre contamination flags."
+    - "Per-star thresholds are converted to continuous transmitter power for a 10 m diffraction-limited aperture at the line wavelength, using Gaia distances, with the formula written out, and compared with the published FGKM thresholds (megawatt level)."
+    - "A candidate table (possibly empty) lists target and exposure ids and the outcome of every vetting test, and a 95% population limit is stated."
+  deliverables:
+    - "Search code for SDSS and LAMOST (reusing the round-1 DESI coincidence module where possible), plus injection code"
+    - "Per-star power-limit table for white dwarfs and ultracool dwarfs"
+    - "Candidate table and short report"
+  references: [reines2002optical, tellis2017search, marcy2022search, ko2023searching, kanodia2021searching, fields2025star, borra2012searching, yu2026searching, gertz2019there, huang2026calibrated]
+  data_resources:
+    - name: "SPARCL spectrum retrieval service (NOIRLab)"
+      url: "https://astrosparcl.datalab.noirlab.edu/"
+    - name: "SDSS DR19 spectra (SkyServer)"
+      url: "https://skyserver.sdss.org/dr19/"
+    - name: "LAMOST DR10 v2.0 catalogues (including the white-dwarf catalogue)"
+      url: "https://www.lamost.org/dr10/v2.0/catalogue"
+    - name: "Gaia Archive"
+      url: "https://gea.esac.esa.int/archive/"
+  tags: [laser-line, white-dwarfs, ultracool-dwarfs, sdss, lamost, open-data, round-3, tier-timedomain, phase2-candidate, speed-fast]
+
+- id: r3-oir-planet-frame-laser-coadd
+  title: "Search for lasers riding on known exoplanets in HARPS and ESPRESSO spectra"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A continuous laser on a planet, or in orbit around it, carries the planet's orbital
+    velocity v_p(t) = K_p f(t). K_p is about 30 km/s for a habitable-zone planet of a
+    Sun-like star and 100-200 km/s for hot planets. At R = 115,000 (2.6 km/s per resolution
+    element) the line wanders across 10-150 resolution elements over an orbit. A search of
+    single spectra is limited to one exposure's sensitivity, and a co-add in the stellar
+    frame smears the line out. Shift every spectrum into the planet's frame and co-add, and a
+    persistent line adds up, gaining about sqrt(N). Exoplanet atmosphere studies routinely
+    co-add in the planet frame. Laser searches have not.
+
+    1. Targets: planets with RV ephemerides in the NASA Exoplanet Archive whose hosts have at
+       least 30 public HARPS or ESPRESSO spectra (the ESO archive holds about 356,000
+       HARPS and 28,000 ESPRESSO spectral products). Expect a few hundred planets.
+    2. K_p: known for transiting planets. For non-transiting planets sin i is unknown, so
+       scan K_p from 0.2 to 1.0 times the orbital speed in 2 km/s steps, both signs.
+    3. Pipeline: divide each spectrum by a stellar-frame median template; mask telluric and
+       airglow lines in the topocentric frame; shift the residuals to the planet frame;
+       co-add with weights; search for unresolved peaks.
+    4. Control frames: wrong-sign velocity (-v_p); orbital phases shuffled among spectra;
+       stellar frame; topocentric frame.
+    5. Outcomes:
+       - A candidate: a peak above the 99.99th percentile of the control-frame maxima (this
+         accounts for the look-elsewhere effect over wavelength and K_p), unresolved, and not
+         a known atomic or molecular transition in the planet frame. It goes to vetting.
+       - A null result: per-planet upper limits on continuous laser power, and a population
+         limit over all planets searched.
+
+    Scaling: [[fields2025star]] estimated about 700 W (10 m transmitter, 900 s exposure) for
+    the M dwarf GJ 317 from one HARPS spectrum. A co-add of N = 100 spectra reaches about
+    70 W for similar hosts. G-dwarf hosts give limits of order kW. Stars with thousands of
+    spectra (Proxima Centauri, alpha Centauri) go deeper still.
+
+    Data volume: HARPS 1D products are about 5 MB each; 1e4 to 1e5 spectra is 50-500 GB.
+  background: |
+    [[reines2002optical]] noted that a laser on an orbiting body shifts between spectra and
+    used pairwise difference spectra to exploit it. Later searches work in the stellar or
+    barycentric frame:
+    - [[tellis2017search]] (Keck);
+    - [[marcy2022search]] (alpha Centauri, 15,362 spectra co-aligned in the system frame);
+    - the APF pipeline (arXiv:2301.06971; [[ko2023searching]]), whose authors note reduced
+      sensitivity to lasers on fast-orbiting planets;
+    - [[fields2025star]] (HARPS, one spectrum per star; it found that several candidates
+      repeated at the same telescope-frame wavelength in other stars).
+
+    The planet-frame co-add is standard for exoplanet atmospheres (Snellen et al. 2010,
+    arXiv:1006.4364) but, as far as we know (web and corpus search, 2026-12), has not been
+    applied to laser technosignatures.
+
+    The method's strength is that each false-positive population lives in a different frame,
+    and the planet frame is orthogonal to all of them:
+    - telluric and airglow lines: topocentric frame;
+    - stellar activity residuals: stellar frame;
+    - simultaneous-reference contamination (the Fabry-Perot and ThAr combs studied in the
+      audit audit-marcy2021search): instrument frame.
+
+    Natural planetary emission (for example Fe I in ultra-hot-Jupiter day sides) does live in
+    the planet frame, and is removed with a line list.
+
+    **Volume and compute.** Shard = one planet host (all its HARPS and ESPRESSO 1D spectra). Test
+    shard: the HARPS spectra of GJ 317, the host used for the single-spectrum benchmark above, about
+    0.1-0.5 GB (estimate, at 5.26 MB per measured HARPS 1D product). Measured (ESO ObsCore,
+    2026-12-07): 356,330 HARPS and 28,029 ESPRESSO spectrum products. Total (estimate): a few
+    hundred hosts, 10^4-10^5 spectra, 50-500 GB. CPU (estimate): shift-and-add over the K_p grid,
+    the four control frames and the shuffles for the 99.99th percentile take 1-20 CPU-h per host,
+    300-3,000 CPU-h in all. Bandwidth: 500 GB is about 11 hours at 100 Mbit/s.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the target list (query, ephemeris sources, minimum number of spectra), the K_p grid, the template and masking procedure, the four control frames and the 99.99th-percentile threshold, before any planet-frame co-add of real data is examined."
+    - "Injection-recovery: lines following v_p(t) are injected into real spectra for at least 20 planets over a grid of line flux and K_p mismatch. Recovery versus flux and mismatch is tabulated and shows the sensitivity lost to an unknown sin i."
+    - "The control-frame distributions (wrong sign, shuffled phase, stellar, topocentric) are published for every planet, and the false-alarm probability of the threshold is derived from them, not assumed."
+    - "Candidates are checked against telluric and airglow line lists, the stellar template residuals, the simultaneous reference fibre, VALD line lists in the planet frame, and the single-spectrum behaviour of the line (persistent, or carried by a few exposures)."
+    - "Per-planet 95% upper limits on continuous laser power (10 m aperture, formula written out) are given for every planet searched, together with a population limit."
+  deliverables:
+    - "Planet-frame co-add code with the control frames, partitioned by host star"
+    - "Per-planet limit table (laser power versus wavelength band)"
+    - "Candidate table (possibly empty) and short report"
+  references: [reines2002optical, tellis2017search, marcy2022search, ko2023searching, fields2025star, kanodia2021searching]
+  data_resources:
+    - name: "ESO Science Archive (HARPS and ESPRESSO Phase 3 spectra)"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "ESO TAP service (ivoa.ObsCore)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "NASA Exoplanet Archive (planet ephemerides)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/"
+    - name: "VALD atomic line database"
+      url: "https://vald.astro.uu.se/"
+  tags: [laser-line, exoplanets, doppler, harps, espresso, high-resolution-spectra, open-data, round-3, tier-timedomain, phase2-candidate, speed-medium]
+
+# ---------------------------------------------------------------------------
+# methods: cross-catalogue tests
+# ---------------------------------------------------------------------------
+
+- id: r3-meth-earth-transit-zone-anomaly-enrichment
+  title: "Are oddballs piling up where stars can see Earth transit? Check ten catalogues"
+  area: methods
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Observers who can see Earth transit the Sun live in a band only 0.53 deg wide along the
+    ecliptic (|beta| < 0.264 deg), the Earth Transit Zone (ETZ). If even a small fraction of
+    them direct a signal at Earth, then every catalogue of anomalous objects whose entries
+    such a signal could create should be slightly over-dense in that band. The test needs no
+    model of the signal type, only that the signal lands its source in some catalogue. It is
+    cheap, and it turns a much-cited Schelling hypothesis into a number.
+
+    1. Fix the catalogues and their "anomaly" definitions before counting. Proposed list:
+       Gaia DR4 variability membership (any class) and short-timescale variables; Gaia DR4
+       RUWE > 1.4 without a known companion; ZTF objects in the top 0.1% of magnitude rms
+       and of inverse von Neumann ratio; GALEX sub-minute UV variables (GFCAT); LoTSS-DR2,
+       RACS and VLASS stellar radio detections; eROSITA-DE DR1 stellar counterparts (half
+       sky); CHIME/FRB Catalog 2 positions; ATNF pulsars. Infrared-excess catalogues are out
+       of scope here.
+    2. For each catalogue C, compute the ratio R_C of the anomaly rate per Gaia star in the
+       ETZ to the rate in control strips at 0.6 deg < |beta| < 3 deg over the same longitudes.
+       Reweight the controls to match the ETZ stars in G magnitude, colour, distance and
+       Galactic latitude.
+    3. Null distribution: compute the same statistic for "fake ETZs", parallel strips of
+       identical width centred at beta = +/-1, +/-2, ..., +/-10 deg. These carry every survey
+       systematic that varies smoothly with ecliptic latitude.
+    4. Run two versions: the present-day ETZ, and the time-resolved ETZ (stars inside it at
+       any time in the last 5,000 years, from Gaia DR4 proper motions, as in
+       [[kaltenegger2021past]]).
+    5. Outcomes:
+       - An excess: p < 0.05/N_C (Bonferroni over catalogues), judged against the fake-strip
+         distribution. The ETZ members of that catalogue go to vetting.
+       - A null result: an upper limit on the excess fraction of ETZ stars per catalogue,
+         plus a combined Fisher statistic, which is reported in every case.
+
+    Scaling: for a catalogue with base rate p per star and N_ETZ ETZ stars, the 95% limit on
+    the excess fraction is about 2 sqrt(p / N_ETZ). The ETZ is 0.46% of the sky, so N_ETZ is a
+    few times 1e5 for Gaia stars within 1 kpc (to be counted). With p = 1e-3 and
+    N_ETZ = 1.5e5 the limit is about 2e-4: fewer than 1 in 5,000 ETZ stars emit an
+    Earth-directed signal of the kind that would put them in catalogue C.
+
+    Data volume: TAP queries and catalogue files, about 10 GB.
+
+    **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
+  background: |
+    [[heller2016search]] proposed the ETZ as a Schelling region for targeted searches.
+    [[kaltenegger2021past]] listed about 1,700 stars within 100 pc that could have seen Earth
+    transit in the last 5,000 years. [[kerins2023rosetz]] designed a transit survey of ETZ
+    stars for future SETI follow-up. [[fan2025detecting]] showed that humanity's Deep Space
+    Network uplinks are about 20 times more concentrated in the ETZ than elsewhere on the
+    ecliptic. Searches so far are targeted radio: 20 ETZ stars at C band
+    ([[sheikh2020breakthrough]]) and the anti-solar-point campaigns ([[sheikh2026large2]],
+    [[gerrard2026technosignature]]). The round-1 problem thy-earth-visibility-target-prior
+    builds a target prior and a coverage map but does not test enrichment.
+    [[davenport2019seti]] searched for spatial clusters of self-similar planets, a different
+    spatial test. Curated anomaly lists exist ([[lacki2021one]]). Stellar radio detection
+    samples are now large ([[croft2026wideband]]).
+
+    No cross-catalogue enrichment test of the ETZ has been published, as far as we know (web
+    and corpus search, 2026-12).
+
+    Systematics to control:
+    - ecliptic-correlated survey effects (asteroid-induced spurious variability, zodiacal
+      background, Gaia's scanning law, TESS ecliptic coverage). These vary over degrees, not
+      0.26 deg, so the fake-strip null absorbs them.
+    - ghosts and saturation from the planets and the Moon, the one sharp ecliptic feature.
+      Mask 1 deg around their tracks during each survey's epochs.
+    - Galactic structure: the ecliptic crosses the Galactic plane twice. Matched controls at
+      the same longitude handle this.
+
+    **Volume and compute.** Shard = one anomaly catalogue (its ETZ, control-strip and fake-strip
+    counts). Test shard: the ATNF pulsar catalogue (a few MB), which needs no Gaia matching. Gaia
+    DR4 stars with |ecl_lat| < 0.264 deg and `unreliable_astrometry = 'false'`: 533,343 within 1 kpc
+    (parallax > 1 mas) and 27,688 within 300 pc (TAP counts 2026-12-07). The control and 20 fake
+    strips hold roughly 20-40 times as many stars. Total (estimate): about 10 GB, ten shards. CPU
+    (estimate): reweighting and the fake-strip null take under 50 CPU-h.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the catalogue list, each anomaly definition (query and cut), the ETZ and control-strip boundaries, the reweighting variables, the fake-strip set and the Bonferroni threshold, before any ETZ count is computed."
+    - "Injection-recovery: synthetic Earth-directed members are added to each catalogue at a range of fractions f among real ETZ stars, and the recovered f and its significance are reported. An injected ecliptic-symmetric systematic (rate proportional to exp(-|beta|/5 deg)) must be removed by the fake-strip null."
+    - "Planet and Moon tracks for each survey's observing epochs are masked with a stated rule, and the result is shown with and without the mask."
+    - "For each catalogue the write-up gives N_ETZ, the control counts, R_C with its fake-strip p-value, and the 95% upper limit on the excess fraction of ETZ stars. The same is given for the time-resolved ETZ."
+    - "Any catalogue with a significant excess has its ETZ members listed with the vetting checks applied to each (cross-match quality, known astrophysical class, Solar System contamination)."
+  deliverables:
+    - "Query scripts and the matched ETZ and control samples"
+    - "Table of R_C, p-values and excess-fraction limits per catalogue, for both ETZ versions"
+    - "Figure: R versus strip centre latitude (true ETZ plus fake strips) for each catalogue"
+  references: [heller2016search, kaltenegger2021past, kerins2023rosetz, fan2025detecting, sheikh2020breakthrough, sheikh2026large2, gerrard2026technosignature, davenport2019seti, lacki2021one, croft2026wideband]
+  data_resources:
+    - name: "Gaia Archive (DR4 variability tables, astrometry)"
+      url: "https://gea.esac.esa.int/archive/"
+    - name: "ZTF public data releases (IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+    - name: "eROSITA-DE DR1 catalogues"
+      url: "https://erosita.mpe.mpg.de/dr1/"
+    - name: "LoTSS-DR2 release"
+      url: "https://lofar-surveys.org/dr2_release.html"
+    - name: "CHIME/FRB Catalog 2"
+      url: "https://chime-frb.ca/catalogs/catalog2"
+    - name: "GFCAT (GALEX sub-minute UV variables)"
+      url: "https://ui.adsabs.harvard.edu/abs/2023ApJS..268...41M/abstract"
+  tags: [earth-transit-zone, schelling-points, anomaly-catalogues, cross-match, gaia-dr4, open-data, round-3, tier-catalog, phase2-candidate, speed-fast]
+
+- id: r3-art-multisurvey-achromatic-dips
+  title: "Search for megastructure shadows in ZTF and ATLAS, confirmed by a second survey"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    The Gaia DR4 grey-dip search (r2-art-gaia-dr4-grey-dips) tests achromaticity with
+    simultaneous G, BP and RP photometry, but Gaia samples each star only about 70 times per
+    band in 66 months, so most dips lasting days fall between transits. Ground surveys
+    sample far more often in two or more bands: ZTF in g and r (every 1-3 nights over most
+    of the northern sky since 2018) and ATLAS in c and o (every 1-2 nights, both hemispheres).
+    Search them for the same signature: an aperiodic dip lasting hours to weeks whose
+    fractional depth is the same in every band.
+
+    1. **Per survey:** find dips of at least two consecutive low epochs. For bands that are
+       not observed simultaneously, compare depths only where epochs in the two bands fall
+       within a fraction of the dip's duration of each other. Model the depth ratio, and
+       call a dip grey when it is consistent with 1 and inconsistent with interstellar-like
+       reddening (R_V = 3.1) at a pre-registered significance.
+    2. **Across surveys:** a dip seen by two surveys at overlapping times is independent
+       confirmation: different telescopes, detectors and pipelines. Cross-match grey dips
+       between ZTF, ATLAS and the Gaia DR4 search by position (within 2 arcsec) and time
+       (overlapping windows), and report how many dips each survey alone would have
+       accepted that the other rejects.
+    3. **Catalogued variables are not excluded:** as in the Gaia search, a grey, aperiodic,
+       repeated dip on a known variable stays a candidate for vetting.
+
+    Start with stars that have Gaia DR4 epoch photometry and at least 300 ZTF epochs, so the
+    three surveys can be compared directly. Report limits in the common units of the
+    'transit' regime (occurrence per star of grey dips deeper than a stated depth, and the
+    minimum occulter area).
+  background: |
+    Achromaticity is the key signature of a large opaque occulter ([[arnold2005transit]],
+    [[wright2016ghat4]]). For KIC 8462852 the colour dependence of the dips, measured with
+    ground photometry in several bands, pointed to dust ([[meng2017extinction]],
+    [[deeg2018non]], [[boyajian2016planet]]). Searches for Boyajian's-star analogues
+    ([[schmidt2022search]]) used single-band photometry. Multi-band ground surveys with
+    cadences of days have not been searched systematically for grey aperiodic dips, and
+    no search has required confirmation by a second, independent survey.
+
+    Natural impostors are those of the Gaia problem (near-equal-component eclipsing
+    binaries, young-star dippers with large grains, R CrB and Be-star events) plus
+    ground-survey systematics: bad subtractions near bright stars, clouds and twilight,
+    PSF changes and blending in crowded fields. A dip seen simultaneously by two surveys at
+    different sites rules out most site-specific causes.
+
+    **Volume and compute.** Shard = one HEALPix partition of the ZTF light-curve release (the Gaia
+    DR4 side reuses the shards of r2-art-gaia-dr4-grey-dips). Test shard: KIC 8462852, with its ZTF
+    g/r light curves, ATLAS c/o forced photometry and Gaia DR4 epoch photometry (a few MB in all).
+    Total (estimate): the ZTF light curves of stars with at least 300 epochs, 10-20 TB, plus 5.66 TB
+    of Gaia DR4 epoch photometry (measured, shared with the Gaia problem); the ATLAS
+    forced-photometry server works per object and is rate-limited, so use it only for candidates.
+    CPU (estimate): 10^8-10^9 light curves at a few ms each plus injections, 1,000-5,000 CPU-h.
+    Bandwidth: 20-25 TB is about 19-23 days at 100 Mbit/s; this needs many volunteers.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the dip statistic, the greyness test for non-simultaneous bands (time window and depth-ratio tolerance), the threshold (false dips from noise below 1 per 10^8 stars, set from light curves with epoch order scrambled) and the cross-survey matching rule, before the full data are searched."
+    - "Injection-recovery into real ZTF and ATLAS light curves at their real epochs (grey, R_V = 3.1 dust and large-grain dust; depth 1-50%, duration 1 h-30 d) gives completeness and greyness accuracy against depth, duration and magnitude."
+    - "Every grey dip seen by two surveys is listed with its light curves in all bands and the vetting checks; counts of dips accepted by one survey and rejected by another are reported."
+    - "A 95% upper limit on the rate of grey aperiodic dips per star per year, as a function of depth and duration, is given as structured limits in the 'transit' regime and converted to minimum occulter area."
+  deliverables:
+    - "Search code for ZTF and ATLAS light curves, with injection code"
+    - "Catalogue of grey dips with cross-survey matches"
+    - "Limit figure in the depth-duration plane and in occulter area"
+  references: [arnold2005transit, wright2016ghat4, meng2017extinction, deeg2018non, boyajian2016planet, schmidt2022search]
+  data_resources:
+    - name: "ZTF public data releases (light curves at IRSA)"
+      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
+    - name: "ATLAS forced photometry server"
+      url: "https://fallingstar-data.com/forcedphot/"
+    - name: "Gaia DR4 content (epoch_photometry)"
+      url: "https://www.cosmos.esa.int/web/gaia/dr4"
+  tags: [megastructures, transits, achromatic-dimming, ztf, atlas, gaia-dr4, time-domain, open-data, round-3, tier-timedomain, phase2-candidate, speed-slow]

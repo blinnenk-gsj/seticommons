@@ -1,0 +1,139 @@
+{
+ "shard": "vu-000-0110",
+ "distances": [
+  0,
+  2,
+  4,
+  6,
+  8,
+  10,
+  12,
+  15,
+  20,
+  30
+ ],
+ "models": {
+  "VADE_FAINT": {
+   "n": 500,
+   "active_dims": 6,
+   "recovery": [
+    {
+     "D": 0,
+     "recovered": 0.0,
+     "median_score": 3.9951028996890066
+    },
+    {
+     "D": 2,
+     "recovered": 0.0,
+     "median_score": 4.245060643968936
+    },
+    {
+     "D": 4,
+     "recovered": 0.0,
+     "median_score": 4.783920249913338
+    },
+    {
+     "D": 6,
+     "recovered": 0.0,
+     "median_score": 5.501919436268676
+    },
+    {
+     "D": 8,
+     "recovered": 0.002,
+     "median_score": 6.3502179869398745
+    },
+    {
+     "D": 10,
+     "recovered": 0.002,
+     "median_score": 7.3496763002200876
+    },
+    {
+     "D": 12,
+     "recovered": 0.002,
+     "median_score": 8.440195965810604
+    },
+    {
+     "D": 15,
+     "recovered": 0.004,
+     "median_score": 10.24718910060313
+    },
+    {
+     "D": 20,
+     "recovered": 0.138,
+     "median_score": 13.488154852569354
+    },
+    {
+     "D": 30,
+     "recovered": 0.844,
+     "median_score": 21.005680852731487
+    }
+   ]
+  },
+  "VADE_BRIGHT": {
+   "n": 500,
+   "active_dims": 12,
+   "recovery": [
+    {
+     "D": 0,
+     "recovered": 0.0,
+     "median_score": 6.49315064243978
+    },
+    {
+     "D": 2,
+     "recovered": 0.0,
+     "median_score": 6.650238839966306
+    },
+    {
+     "D": 4,
+     "recovered": 0.0,
+     "median_score": 7.1906207525745955
+    },
+    {
+     "D": 6,
+     "recovered": 0.0,
+     "median_score": 7.930872808938064
+    },
+    {
+     "D": 8,
+     "recovered": 0.0,
+     "median_score": 8.871316575121496
+    },
+    {
+     "D": 10,
+     "recovered": 0.0,
+     "median_score": 9.9425010654315
+    },
+    {
+     "D": 12,
+     "recovered": 0.0,
+     "median_score": 11.165832948881974
+    },
+    {
+     "D": 15,
+     "recovered": 0.0,
+     "median_score": 13.110525372348036
+    },
+    {
+     "D": 20,
+     "recovered": 0.0,
+     "median_score": 16.685132047655237
+    },
+    {
+     "D": 30,
+     "recovered": 0.0,
+     "median_score": 24.55955675147858
+    }
+   ]
+  }
+ },
+ "thresholds": {
+  "S_CUT": {
+   "VADE_FAINT": 15.8114,
+   "VADE_BRIGHT": 34.5915
+  },
+  "S_CUT_PERT": {
+   "VADE_FAINT": 15.9945,
+   "VADE_BRIGHT": 33.8041
+  }
+ }
+}

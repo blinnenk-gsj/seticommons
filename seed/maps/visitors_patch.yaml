@@ -1,0 +1,41 @@
+# Merge instructions for the `visitors` channel in seed/channels.yaml (built 2026-12-07/08).
+# New questions live in seed/hunt_visitors.yaml; the coverage map is seed/maps/visitors.yaml.
+
+add_questions:
+  - {id: h-visitors-tool-orbit-fit-harness, headline: "One tested tool to ask: does this object feel more than gravity?", hook: "Every Visitors search refits orbits; a shared harness with injection tests makes each null a real limit on hollow or pushed objects."}
+  - {id: h-visitors-tool-vetting-kit, headline: "Is it ours? A quick check for spacecraft and rocket stages", hook: "Most odd objects will be our own hardware; a shared matcher, labelled examples and archive precovery settle that fast."}
+  - {id: h-visitors-fl-reproduce-srp-controls, headline: "First light: weigh sunlight's push on 2020 SO and 'Oumuamua", hook: "Recover the known hollow rocket stage and 'Oumuamua's push from public data, proving the method before the big screens."}
+  - {id: h-visitors-fl-neocp-suspected-artificial, headline: "First light: 'suspected artificial' objects nobody identified", hook: "The MPC dropped 49 objects as artificial in four months; check which match anything we launched, and keep the rest."}
+  - {id: h-visitors-fl-gaia-dr4-extreme-shapes, headline: "First light: the most elongated objects in Gaia DR4", hook: "1,464 Gaia DR4 objects have shapes stretched beyond 3:1; few rocks are, rocket stages are. Explain each one."}
+  - {id: h-visitors-fl-tess-asteroid-glints, headline: "First light: mirror glints in a month of TESS asteroid watching", hook: "TESS watched 9,912 asteroids almost nonstop; a flat, shiny panel would flash in light curves where rock cannot."}
+  - {id: h-visitors-nea-blind-srp-census, headline: "Near-Earth asteroids too light to be rock", hook: "Only 23 asteroids were ever fitted for sunlight's push; refitting all NEAs could expose a hollow object hiding as a rock."}
+  - {id: h-visitors-gaia-dr4-astrometric-nongrav, headline: "Gaia's precise tracks of 436,551 objects: any extra push?", hook: "Gaia publishes how each transit misses a gravity-only orbit; the pattern of a sunlight push or a burn would show there."}
+  - {id: h-visitors-fink-ssoft-phase-curve-outliers, headline: "Asteroids whose brightness changes like no rock", hook: "ZTF phase-curve fits for 192,586 objects; smooth or shiny surfaces break the rules rough rock always follows."}
+  - {id: h-visitors-nea-self-luminous-test, headline: "Do any near-Earth objects carry their own light?", hook: "Sunlight fades with distance from the Sun, a lamp does not; near-Earth objects change distance enough to tell them apart."}
+  - {id: h-visitors-sdss-unlinked-movers, headline: "Half a million SDSS moving dots nobody matched", hook: "506,200 moving sources from 1998-2009 match no known object; relink them around Earth and check colours for paint or metal."}
+  - {id: h-visitors-earth-departure-backtrace, headline: "Things that drifted away from Earth: launch, Moon or neither?", hook: "Trace every slow Earth visitor back in time; a quiet departure matching no launch and not the Moon would stand out."}
+  - {id: h-visitors-rubin-new-neo-screen, headline: "A weekly check of Rubin's new near-Earth objects", hook: "Rubin finds thousands of small objects; screening each for sunlight push and Earth-like orbits catches a 2020 SO in weeks."}
+  - {id: h-visitors-alcdef-lightcurve-glints, headline: "Flashes hidden in 11 million asteroid brightness measurements", hook: "Dense amateur and pro light curves catch close approaches at angles where a flat panel's glint points at Earth."}
+
+rewrite:
+  - {id: earth-moon-lagrange-coorbital-limits-update, headline: "What is parked at the Earth-Moon L4 and L5 points?", hook: "Modern surveys image these points but no one has searched them since the 1980s photographic plates; Sun-Earth L5 and L4 have DECam limits only."}
+  - {id: cneos-velocity-error-calibration, headline: "How reliable are fireball speeds that look interstellar?", hook: "No CNEOS fireball is a secure interstellar object; a calibrated error model says how many hyperbolic events errors alone produce."}
+
+next_moves:
+  - h-visitors-tool-orbit-fit-harness
+  - h-visitors-tool-vetting-kit
+  - h-visitors-fl-reproduce-srp-controls
+  - h-visitors-nea-blind-srp-census
+  - hunt-gaia-dr4-sso-specular-flashes
+  - h-visitors-gaia-dr4-astrometric-nongrav
+  - cg2-mpc-itf-geocentric-tracklet-linking
+  - h-visitors-fl-neocp-suspected-artificial
+  - h-visitors-fink-ssoft-phase-curve-outliers
+  - h-visitors-rubin-new-neo-screen
+
+target:
+  value: 436551
+  unit: "objects"
+  why: "Keep the Gaia DR4 Solar System object count: it is the one population that three questions (specular flashes, spectra, astrometric non-gravitational screen) cover in full, so 'objects screened' is a clean counter. NEAs refitted (about 25,000, to be counted) can be a second counter once the harness exists."
+
+retire: []

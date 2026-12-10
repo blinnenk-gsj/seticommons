@@ -1,0 +1,16 @@
+{
+ "shard": "ztfa-20260827 (950-alert fixture subset)",
+ "digest": "0c9bb756c353d8b91f6a5263575b40f3a4d5074731acfdaba6d00141b18d5496",
+ "n_candidates": 0,
+ "summary": {
+  "n_alerts": 950,
+  "n_objects": 947,
+  "n_fp_objects": 947,
+  "n_quadrants": 6,
+  "area_deg2": 4.484,
+  "median_diffmaglim": 18.322806358337402,
+  "n_B_no_flat_tophat": 120,
+  "n_C_multi_band": 23,
+  "n_A_monitored": 0
+ }
+}

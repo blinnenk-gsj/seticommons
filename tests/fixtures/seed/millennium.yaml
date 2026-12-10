@@ -1,0 +1,12 @@
+millennium:
+  - id: m-test-silence
+    number: 1
+    title: "How empty is the sky?"
+    question: "What do all null results together say about technosignature prevalence?"
+    why: "Test fixture."
+    state: "Test fixture."
+    resolution: ["A combined limit"]
+    observables: ["Published limits"]
+    milestones: [radio-test-problem, no-such-problem]
+    areas: [radio, theory]
+    references: [alpha2017search]

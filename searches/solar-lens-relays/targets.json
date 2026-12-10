@@ -1,0 +1,1501 @@
+{
+ "built": "build_targets.py",
+ "plx_min_mas": 200.0,
+ "group_arcmin": 10.0,
+ "n_reyle_objects": 72,
+ "n_gaia_dr4_reliable": 36,
+ "n_gaia_dr4_not_in_reyle": 1,
+ "sources": [
+  "Reyle et al. 2021, A&A 650, A201 (VizieR J/A+A/650/A201)",
+  "Gaia DR4 gaia_source (ESA Gaia archive TAP), unreliable_astrometry = 'false'"
+ ],
+ "shards": [
+  {
+   "key": "s01-Proxima-Cen",
+   "spec": {
+    "system": "alf Cen",
+    "components": [
+     {
+      "name": "Proxima Cen",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 217.38888872823364,
+      "dec": -62.67575450923386,
+      "epoch": 2017.5,
+      "plx": 768.0238494578335,
+      "pmra": -3781.8649428218278,
+      "pmdec": 769.617705503196,
+      "rv": -20.89489,
+      "astrometry": "Gaia DR4 5853498713190525696",
+      "also": [],
+      "hip": "HIP 70890",
+      "gj": "GJ 551"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s01-alf-Cen-A",
+   "spec": {
+    "system": "alf Cen",
+    "components": [
+     {
+      "name": "alf Cen A",
+      "type": "*",
+      "sptype": "G2",
+      "ra": 219.902058332,
+      "dec": -60.833992688,
+      "epoch": 2000.0,
+      "plx": 743.0,
+      "pmra": -3679.25,
+      "pmdec": 473.67,
+      "rv": -22.39,
+      "astrometry": "Reyle+2021 (2016A&A...586A..90P)",
+      "also": [],
+      "hip": "HIP 71683",
+      "gj": "GJ 559 A"
+     },
+     {
+      "name": "alf Cen B",
+      "type": "*",
+      "sptype": "K1",
+      "ra": 219.89609629,
+      "dec": -60.837527566,
+      "epoch": 2000.0,
+      "plx": 743.0,
+      "pmra": -3614.39,
+      "pmdec": 802.98,
+      "rv": -22.39,
+      "astrometry": "Reyle+2021 (2016A&A...586A..90P)",
+      "also": [],
+      "hip": "HIP 71681",
+      "gj": "GJ 559 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s02-Barnard-s-Star",
+   "spec": {
+    "system": "Barnard's Star",
+    "components": [
+     {
+      "name": "Barnard's Star",
+      "type": "LM",
+      "sptype": "M3.5",
+      "ra": 269.448167362794,
+      "dec": 4.743738144628498,
+      "epoch": 2017.5,
+      "plx": 546.942835356706,
+      "pmra": -801.6573345440308,
+      "pmdec": 10364.291640282148,
+      "rv": -110.37075,
+      "astrometry": "Gaia DR4 4472832822427129472",
+      "also": [],
+      "hip": "HIP 87937",
+      "gj": "GJ 699"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s03-Luhman-16",
+   "spec": {
+    "system": "Luhman 16",
+    "components": [
+     {
+      "name": "Luhman 16 A",
+      "type": "BD",
+      "sptype": "L7.5",
+      "ra": 162.308643669,
+      "dec": -53.318044753,
+      "epoch": 2016.0,
+      "plx": 501.557,
+      "pmra": -2759.502,
+      "pmdec": 356.856,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2018A&A...618A.111L)",
+      "also": [
+       "Luhman 16 B"
+      ],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s04-WISEA-J085510-74-071442-5",
+   "spec": {
+    "system": "WISEA J085510.74-071442.5",
+    "components": [
+     {
+      "name": "WISEA J085510.74-071442.5",
+      "type": "BD",
+      "sptype": ">Y4",
+      "ra": 133.780984,
+      "dec": -7.243932,
+      "epoch": 2016.7,
+      "plx": 439.0,
+      "pmra": -8123.7,
+      "pmdec": 673.2,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2021ApJS..253....7K)",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s05-Wolf-359",
+   "spec": {
+    "system": "Wolf 359",
+    "components": [
+     {
+      "name": "Wolf 359",
+      "type": "LM",
+      "sptype": "M6",
+      "ra": 164.10156718420603,
+      "dec": 7.001602173015204,
+      "epoch": 2017.5,
+      "plx": 415.1093166178932,
+      "pmra": -3866.269391135969,
+      "pmdec": -2699.3489777535888,
+      "rv": 20.195908,
+      "astrometry": "Gaia DR4 3864972938605115520",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 406"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s06-HD-95735",
+   "spec": {
+    "system": "HD 95735",
+    "components": [
+     {
+      "name": "HD 95735",
+      "type": "LM",
+      "sptype": "M1.5e",
+      "ra": 165.83066107844485,
+      "dec": 35.94666258766257,
+      "epoch": 2017.5,
+      "plx": 392.7447701715686,
+      "pmra": -580.1489669041822,
+      "pmdec": -4777.167238998354,
+      "rv": -85.03599,
+      "astrometry": "Gaia DR4 762815470562110464",
+      "also": [],
+      "hip": "HIP 54035",
+      "gj": "GJ 411"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s07-alf-CMa",
+   "spec": {
+    "system": "alf CMa",
+    "components": [
+     {
+      "name": "alf CMa A",
+      "type": "*",
+      "sptype": "A1",
+      "ra": 101.287155333,
+      "dec": -16.716115861,
+      "epoch": 2000.0,
+      "plx": 379.21,
+      "pmra": -546.01,
+      "pmdec": -1223.07,
+      "rv": -5.5,
+      "astrometry": "Reyle+2021 (2007A&A...474..653V)",
+      "also": [],
+      "hip": "HIP 32349",
+      "gj": "GJ 244 A"
+     },
+     {
+      "name": "alf CMa B",
+      "type": "WD",
+      "sptype": "DA1.9",
+      "ra": 101.286625521,
+      "dec": -16.720932526,
+      "epoch": 2016.0,
+      "plx": 374.4896,
+      "pmra": -461.57050553,
+      "pmdec": -914.519620902,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 244 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s08-G-272-61",
+   "spec": {
+    "system": "G 272-61",
+    "components": [
+     {
+      "name": "G 272-61 A",
+      "type": "LM",
+      "sptype": "M5",
+      "ra": 24.771554293,
+      "dec": -17.948299887,
+      "epoch": 2016.0,
+      "plx": 367.7119,
+      "pmra": 3385.315810465,
+      "pmdec": 544.386384562,
+      "rv": 37.83,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 65 A"
+     },
+     {
+      "name": "G 272-61 B",
+      "type": "LM",
+      "sptype": "M6",
+      "ra": 24.771674208,
+      "dec": -17.94768286,
+      "epoch": 2016.0,
+      "plx": 373.8443,
+      "pmra": 3178.694257575,
+      "pmdec": 584.061335039,
+      "rv": 40.29,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 65 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s09-V1216-Sgr",
+   "spec": {
+    "system": "V1216 Sgr",
+    "components": [
+     {
+      "name": "Ross 154",
+      "type": "LM",
+      "sptype": "M3.5e",
+      "ra": 282.4590803326282,
+      "dec": -23.837178190413095,
+      "epoch": 2017.5,
+      "plx": 336.03030518063116,
+      "pmra": 639.4631674993475,
+      "pmdec": -193.8623507949591,
+      "rv": -10.844323,
+      "astrometry": "Gaia DR4 4075141768785646848",
+      "also": [],
+      "hip": "HIP 92403",
+      "gj": "GJ 729"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s10-HH-And",
+   "spec": {
+    "system": "HH And",
+    "components": [
+     {
+      "name": "Ross 248",
+      "type": "LM",
+      "sptype": "M5",
+      "ra": 355.4800807002064,
+      "dec": 44.169712568168755,
+      "epoch": 2017.5,
+      "plx": 316.5096135753985,
+      "pmra": 112.59989535742568,
+      "pmdec": -1591.6660934052989,
+      "rv": -78.973434,
+      "astrometry": "Gaia DR4 1926461164913660160",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 905"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s11-eps-Eri",
+   "spec": {
+    "system": "eps Eri",
+    "components": [
+     {
+      "name": "eps Eri",
+      "type": "*",
+      "sptype": "K2",
+      "ra": 53.22788183916483,
+      "dec": -9.458159875940183,
+      "epoch": 2017.5,
+      "plx": 310.97612480953075,
+      "pmra": -974.3750292520263,
+      "pmdec": 20.153663548748067,
+      "rv": 16.376,
+      "astrometry": "Gaia DR4 5164707970261890560",
+      "also": [],
+      "hip": "HIP 16537",
+      "gj": "GJ 144"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s12-HD-217987",
+   "spec": {
+    "system": "HD 217987",
+    "components": [
+     {
+      "name": "GJ 887",
+      "type": "LM",
+      "sptype": "M2",
+      "ra": 346.50739455444005,
+      "dec": -35.84660978831079,
+      "epoch": 2017.5,
+      "plx": 304.15209696276054,
+      "pmra": 6765.824950552128,
+      "pmdec": 1330.6008176114274,
+      "rv": 8.270264,
+      "astrometry": "Gaia DR4 6553614253923452800",
+      "also": [],
+      "hip": "HIP 114046",
+      "gj": "GJ 887"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s13-FI-Vir",
+   "spec": {
+    "system": "FI Vir",
+    "components": [
+     {
+      "name": "Ross 128",
+      "type": "LM",
+      "sptype": "M4",
+      "ra": 176.93794108758073,
+      "dec": 0.7986103000354103,
+      "epoch": 2017.5,
+      "plx": 296.2203837444486,
+      "pmra": 607.3532495266961,
+      "pmdec": -1223.1503924333695,
+      "rv": -30.663012,
+      "astrometry": "Gaia DR4 3796072592206250624",
+      "also": [],
+      "hip": "HIP 57548",
+      "gj": "GJ 447"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s14-EZ-Aqr",
+   "spec": {
+    "system": "EZ Aqr",
+    "components": [
+     {
+      "name": "GJ 866 A",
+      "type": "LM",
+      "sptype": "M5",
+      "ra": 339.650693945,
+      "dec": -15.289647052,
+      "epoch": 2016.0,
+      "plx": 293.6,
+      "pmra": 2314.8,
+      "pmdec": 2295.3,
+      "rv": -60.0,
+      "astrometry": "Reyle+2021 (2010A&ARv..18...67T)",
+      "also": [
+       "GJ 866 B",
+       "GJ 866 C"
+      ],
+      "hip": "",
+      "gj": "GJ 866 A"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s15-61-Cyg",
+   "spec": {
+    "system": "61 Cyg",
+    "components": [
+     {
+      "name": "61 Cyg A",
+      "type": "*",
+      "sptype": "K5",
+      "ra": 316.75070476450674,
+      "dec": 38.76521641756287,
+      "epoch": 2017.5,
+      "plx": 285.981397106371,
+      "pmra": 4164.753297509059,
+      "pmdec": 3249.409530123242,
+      "rv": -65.88086,
+      "astrometry": "Gaia DR4 1872046609345556480",
+      "also": [],
+      "hip": "HIP 104214",
+      "gj": "GJ 820 A"
+     },
+     {
+      "name": "61 Cyg B",
+      "type": "*",
+      "sptype": "K7",
+      "ra": 316.755856539099,
+      "dec": 38.75738808818283,
+      "epoch": 2017.5,
+      "plx": 286.1546767414834,
+      "pmra": 4105.972547271977,
+      "pmdec": 3156.6294148765883,
+      "rv": -64.52348,
+      "astrometry": "Gaia DR4 1872046574983497216",
+      "also": [],
+      "hip": "HIP 104217",
+      "gj": "GJ 820 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s16-alf-CMi",
+   "spec": {
+    "system": "alf CMi",
+    "components": [
+     {
+      "name": "alf CMi A",
+      "type": "*",
+      "sptype": "F5.0",
+      "ra": 114.825497908,
+      "dec": 5.224987557,
+      "epoch": 2000.0,
+      "plx": 284.56,
+      "pmra": -714.59,
+      "pmdec": -1036.8,
+      "rv": -3.2,
+      "astrometry": "Reyle+2021 (2007A&A...474..653V)",
+      "also": [
+       "alf CMi B"
+      ],
+      "hip": "HIP 37279",
+      "gj": "GJ 280 A"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s17-BD-59-1915",
+   "spec": {
+    "system": "BD+59 1915",
+    "components": [
+     {
+      "name": "HD 173739",
+      "type": "LM",
+      "sptype": "M3",
+      "ra": 280.683070835,
+      "dec": 59.638357908,
+      "epoch": 2016.0,
+      "plx": 283.8401,
+      "pmra": -1311.679082552,
+      "pmdec": 1792.32455583,
+      "rv": -0.772,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "HIP 91768",
+      "gj": "GJ 725 A"
+     },
+     {
+      "name": "HD 173740",
+      "type": "LM",
+      "sptype": "M3.5",
+      "ra": 280.683086246,
+      "dec": 59.635145455,
+      "epoch": 2016.0,
+      "plx": 283.8378,
+      "pmra": -1400.263516757,
+      "pmdec": 1862.525147749,
+      "rv": 1.102,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "HIP 91772",
+      "gj": "GJ 725 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s18-IRAS-00156-4344",
+   "spec": {
+    "system": "IRAS 00156+4344",
+    "components": [
+     {
+      "name": "GJ 15 A",
+      "type": "LM",
+      "sptype": "M1",
+      "ra": 4.613226258,
+      "dec": 44.024786744,
+      "epoch": 2016.0,
+      "plx": 280.7068,
+      "pmra": 2891.518077337,
+      "pmdec": 411.832020366,
+      "rv": 11.82,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 15 A"
+     },
+     {
+      "name": "GJ 15 B",
+      "type": "LM",
+      "sptype": "M3.5e",
+      "ra": 4.625300681,
+      "dec": 44.028744517,
+      "epoch": 2016.0,
+      "plx": 280.6947,
+      "pmra": 2862.796426497,
+      "pmdec": 336.431903719,
+      "rv": 10.997,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 15 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s19-DX-Cnc",
+   "spec": {
+    "system": "DX Cnc",
+    "components": [
+     {
+      "name": "G 51-15",
+      "type": "LM",
+      "sptype": "M6.5",
+      "ra": 127.44957269942702,
+      "dec": 26.773030746614314,
+      "epoch": 2017.5,
+      "plx": 279.1485400858559,
+      "pmra": -1113.471827213491,
+      "pmdec": -612.3613751002786,
+      "rv": 9.936,
+      "astrometry": "Gaia DR4 703790044252850688",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 1111"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s20-eps-Ind",
+   "spec": {
+    "system": "eps Ind",
+    "components": [
+     {
+      "name": "eps Ind A",
+      "type": "*",
+      "sptype": "K5",
+      "ra": 330.8754263287817,
+      "dec": -56.798311177917945,
+      "epoch": 2017.5,
+      "plx": 274.66452034823095,
+      "pmra": 3967.0563244022323,
+      "pmdec": -2535.741959555387,
+      "rv": -40.17248,
+      "astrometry": "Gaia DR4 6412595290592307840",
+      "also": [
+       "eps Ind C"
+      ],
+      "hip": "HIP 108870",
+      "gj": "GJ 845 A"
+     },
+     {
+      "name": "eps Ind B",
+      "type": "BD",
+      "sptype": "T1",
+      "ra": 331.076452597,
+      "dec": -56.793812067,
+      "epoch": 2016.0,
+      "plx": 270.658,
+      "pmra": 3981.976662961,
+      "pmdec": -2466.831814766,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 845 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s21-tau-Cet",
+   "spec": {
+    "system": "tau Cet",
+    "components": [
+     {
+      "name": "tau Cet",
+      "type": "*",
+      "sptype": "G8.5",
+      "ra": 26.008308864093664,
+      "dec": -15.933324000440605,
+      "epoch": 2017.5,
+      "plx": 273.88385140842115,
+      "pmra": -1721.8060083186408,
+      "pmdec": 854.825183303033,
+      "rv": -16.597,
+      "astrometry": "Gaia DR4 2452378776434477184",
+      "also": [],
+      "hip": "HIP 8102",
+      "gj": "GJ 71"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s22-L-372-58",
+   "spec": {
+    "system": "L 372-58",
+    "components": [
+     {
+      "name": "GJ 1061",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 54.003829470945426,
+      "dec": -44.5145178996932,
+      "epoch": 2017.5,
+      "plx": 272.0810566960472,
+      "pmra": 745.5773440520785,
+      "pmdec": -373.3544792517972,
+      "rv": 0.54076636,
+      "astrometry": "Gaia DR4 4848140361962951552",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 1061"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s23-YZ-Cet",
+   "spec": {
+    "system": "YZ Cet",
+    "components": [
+     {
+      "name": "YZ Cet",
+      "type": "LM",
+      "sptype": "M4e",
+      "ra": 18.13377924715671,
+      "dec": -16.99588922547475,
+      "epoch": 2017.5,
+      "plx": 268.91664559315905,
+      "pmra": 1204.8903101045491,
+      "pmdec": 637.4699826982979,
+      "rv": 26.898468,
+      "astrometry": "Gaia DR4 2358524597030794112",
+      "also": [],
+      "hip": "HIP 5643",
+      "gj": "GJ 54.1"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s24-Luyten-s-Star",
+   "spec": {
+    "system": "Luyten's Star",
+    "components": [
+     {
+      "name": "GJ 273",
+      "type": "LM",
+      "sptype": "M3.5",
+      "ra": 111.85486742490998,
+      "dec": 5.207844531016264,
+      "epoch": 2017.5,
+      "plx": 264.1058638173327,
+      "pmra": 571.1839058986167,
+      "pmdec": -3691.4567131949525,
+      "rv": 18.145023,
+      "astrometry": "Gaia DR4 3139847906307949696",
+      "also": [],
+      "hip": "HIP 36208",
+      "gj": "GJ 273"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s25-Teegarden-s-Star",
+   "spec": {
+    "system": "Teegarden's Star",
+    "components": [
+     {
+      "name": "Teegarden's Star",
+      "type": "LM",
+      "sptype": "M6",
+      "ra": 43.271135440775176,
+      "dec": 16.862788275608814,
+      "epoch": 2017.5,
+      "plx": 260.67751003233843,
+      "pmra": 3428.790652153345,
+      "pmdec": -3805.3201789358386,
+      "rv": 67.729546,
+      "astrometry": "Gaia DR4 35226776302030976",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s26-Kapteyn-s-Star",
+   "spec": {
+    "system": "Kapteyn's Star",
+    "components": [
+     {
+      "name": "Kapteyn's Star",
+      "type": "LM",
+      "sptype": "sdM1",
+      "ra": 77.96376499176779,
+      "dec": -45.04619104079283,
+      "epoch": 2017.5,
+      "plx": 254.1033826077458,
+      "pmra": 6490.24875043906,
+      "pmdec": -5707.247340136955,
+      "rv": 244.94113,
+      "astrometry": "Gaia DR4 4810594479418041856",
+      "also": [],
+      "hip": "HIP 24186",
+      "gj": "GJ 191"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s27-AX-Mic",
+   "spec": {
+    "system": "AX Mic",
+    "components": [
+     {
+      "name": "AX Mic",
+      "type": "LM",
+      "sptype": "M1",
+      "ra": 319.29327397561093,
+      "dec": -38.87293371999847,
+      "epoch": 2017.5,
+      "plx": 251.89060988555252,
+      "pmra": -3258.9073479090675,
+      "pmdec": -1145.6669479985094,
+      "rv": 20.74852,
+      "astrometry": "Gaia DR4 6583272171336048640",
+      "also": [],
+      "hip": "HIP 105090",
+      "gj": "GJ 825"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s28-HD-239960",
+   "spec": {
+    "system": "HD 239960",
+    "components": [
+     {
+      "name": "HD 239960 A",
+      "type": "LM",
+      "sptype": "M3",
+      "ra": 336.992112906,
+      "dec": 57.694032053,
+      "epoch": 2016.0,
+      "plx": 249.3926,
+      "pmra": -725.227,
+      "pmdec": -223.461,
+      "rv": -24.0,
+      "astrometry": "Reyle+2021 (2018yCat.1345....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 860 A"
+     },
+     {
+      "name": "HD 239960 B",
+      "type": "LM",
+      "sptype": "M4",
+      "ra": 336.991386092,
+      "dec": 57.69410078,
+      "epoch": 2016.0,
+      "plx": 249.9668,
+      "pmra": -934.098,
+      "pmdec": -686.244,
+      "rv": -28.0,
+      "astrometry": "Reyle+2021 (2018yCat.1345....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 860 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s29-SCR-J1845-6357",
+   "spec": {
+    "system": "SCR J1845-6357",
+    "components": [
+     {
+      "name": "SCR J1845-6357 A",
+      "type": "LM",
+      "sptype": "M8",
+      "ra": 281.30049266927034,
+      "dec": -63.960321800521776,
+      "epoch": 2017.5,
+      "plx": 249.92750559192,
+      "pmra": 2580.7152745413596,
+      "pmdec": 589.0253778483223,
+      "rv": -21.408295,
+      "astrometry": "Gaia DR4 6439125097427143808",
+      "also": [
+       "SCR J1845-6357 B"
+      ],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s30-DENIS-J104814-6-395606",
+   "spec": {
+    "system": "DENIS J104814.6-395606",
+    "components": [
+     {
+      "name": "DENIS J104814.6-395606",
+      "type": "LM",
+      "sptype": "M9",
+      "ra": 162.05324678020241,
+      "dec": -39.94003768013485,
+      "epoch": 2017.5,
+      "plx": 247.13957032594277,
+      "pmra": -1179.4015578397866,
+      "pmdec": -988.2192686084018,
+      "rv": -8.937128,
+      "astrometry": "Gaia DR4 5393446658454453632",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s31-Ross-614",
+   "spec": {
+    "system": "Ross 614",
+    "components": [
+     {
+      "name": "Ross 614 A",
+      "type": "LM",
+      "sptype": "M4.5",
+      "ra": 97.350794774,
+      "dec": -2.817130718,
+      "epoch": 2016.0,
+      "plx": 242.9659,
+      "pmra": 750.14,
+      "pmdec": -802.947,
+      "rv": 16.7,
+      "astrometry": "Reyle+2021 (2018yCat.1345....0G)",
+      "also": [
+       "Ross 614 B"
+      ],
+      "hip": "HIP 30920",
+      "gj": "GJ 234 A"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s32-UGPS-J072227-51-054031-2",
+   "spec": {
+    "system": "UGPS J072227.51-054031.2",
+    "components": [
+     {
+      "name": "UGPS J072227.51-054031.2",
+      "type": "BD",
+      "sptype": "> T9",
+      "ra": 110.614629,
+      "dec": -5.675336,
+      "epoch": 2000.0,
+      "plx": 242.8,
+      "pmra": -903.738,
+      "pmdec": 351.808,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2012ApJ...748...74L)",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s33-V2306-Oph",
+   "spec": {
+    "system": "V2306 Oph",
+    "components": [
+     {
+      "name": "Wolf 1061",
+      "type": "LM",
+      "sptype": "M3",
+      "ra": 247.57477395358498,
+      "dec": -12.668344332502931,
+      "epoch": 2017.5,
+      "plx": 232.13809134774962,
+      "pmra": -94.12244740558342,
+      "pmdec": -1183.8512096704562,
+      "rv": -21.68941,
+      "astrometry": "Gaia DR4 4330690742322011520",
+      "also": [],
+      "hip": "HIP 80824",
+      "gj": "GJ 628"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s34-Wolf-28",
+   "spec": {
+    "system": "Wolf 28",
+    "components": [
+     {
+      "name": "Wolf 28",
+      "type": "WD",
+      "sptype": "DZ",
+      "ra": 12.29674025,
+      "dec": 5.376556608,
+      "epoch": 2016.0,
+      "plx": 231.78,
+      "pmra": 1231.399465379,
+      "pmdec": -2711.882504485,
+      "rv": 15.0,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "HIP 3829",
+      "gj": "GJ 35"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s35-Wolf-424",
+   "spec": {
+    "system": "Wolf 424",
+    "components": [
+     {
+      "name": "Wolf 424 A",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 188.314492802,
+      "dec": 9.022091625,
+      "epoch": 2016.0,
+      "plx": 231.1185,
+      "pmra": -1795.66090246,
+      "pmdec": 217.788566562,
+      "rv": 1.0,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 473 A"
+     },
+     {
+      "name": "Wolf 424 B",
+      "type": "LM",
+      "sptype": "M7",
+      "ra": 188.314676776,
+      "dec": 9.021829208,
+      "epoch": 2016.0,
+      "plx": 223.4775,
+      "pmra": -1710.467654065,
+      "pmdec": 203.09780864,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 473 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s36-HD-225213",
+   "spec": {
+    "system": "HD 225213",
+    "components": [
+     {
+      "name": "HD 225213",
+      "type": "LM",
+      "sptype": "M2",
+      "ra": 1.386237571326334,
+      "dec": -37.36871669140799,
+      "epoch": 2017.5,
+      "plx": 230.0881124771784,
+      "pmra": 5633.38649632865,
+      "pmdec": -2334.399378041846,
+      "rv": 25.158564,
+      "astrometry": "Gaia DR4 2306965202564744064",
+      "also": [],
+      "hip": "HIP 439",
+      "gj": "GJ 1"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s37-TZ-Ari",
+   "spec": {
+    "system": "TZ Ari",
+    "components": [
+     {
+      "name": "GJ 9066",
+      "type": "LM",
+      "sptype": "M4.5",
+      "ra": 30.058987048,
+      "dec": 13.044071201,
+      "epoch": 2016.0,
+      "plx": 223.7321,
+      "pmra": 1096.458485897,
+      "pmdec": -1771.526145379,
+      "rv": -28.832,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 83.1"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s38-BD-68-946",
+   "spec": {
+    "system": "BD+68 946",
+    "components": [
+     {
+      "name": "GJ 687",
+      "type": "LM",
+      "sptype": "M3",
+      "ra": 264.1036904142977,
+      "dec": 68.33296853998867,
+      "epoch": 2017.5,
+      "plx": 219.77803697940544,
+      "pmra": -320.82507585054884,
+      "pmdec": -1269.9669555714163,
+      "rv": -28.892057,
+      "astrometry": "Gaia DR4 1637645127018395776",
+      "also": [],
+      "hip": "HIP 86162",
+      "gj": "GJ 687"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s39-CD-46-11540",
+   "spec": {
+    "system": "CD-46 11540",
+    "components": [
+     {
+      "name": "GJ 674",
+      "type": "LM",
+      "sptype": "M2",
+      "ra": 262.1705131311757,
+      "dec": -46.899471737581926,
+      "epoch": 2017.5,
+      "plx": 219.58716696005465,
+      "pmra": 572.6282221044306,
+      "pmdec": -880.4730464202312,
+      "rv": -3.2391827,
+      "astrometry": "Gaia DR4 5951824121022278144",
+      "also": [],
+      "hip": "HIP 85523",
+      "gj": "GJ 674"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s40-WISE-J163940-83-684738-6",
+   "spec": {
+    "system": "WISE J163940.83-684738.6",
+    "components": [
+     {
+      "name": "WISE J163940.83-684738.6",
+      "type": "BD",
+      "sptype": "Y0pec",
+      "ra": 249.922582,
+      "dec": -68.798903,
+      "epoch": 2015.9,
+      "plx": 219.6,
+      "pmra": 578.1,
+      "pmdec": -3107.5,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2021ApJS..253....7K)",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s41-LP-731-58",
+   "spec": {
+    "system": "LP 731-58",
+    "components": [
+     {
+      "name": "LP 731-58",
+      "type": "LM",
+      "sptype": "M6.5",
+      "ra": 162.05543006742667,
+      "dec": -11.343440987860115,
+      "epoch": 2017.5,
+      "plx": 219.2976963528328,
+      "pmra": 578.9303291662792,
+      "pmdec": -1530.1709350887375,
+      "rv": 3.0899324,
+      "astrometry": "Gaia DR4 3757613049856225792",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 3622"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s42-LAWD-37",
+   "spec": {
+    "system": "LAWD 37",
+    "components": [
+     {
+      "name": "LAWD 37",
+      "type": "WD",
+      "sptype": "DQ",
+      "ra": 176.4592554951119,
+      "dec": -64.843196635434,
+      "epoch": 2017.5,
+      "plx": 215.66707257159908,
+      "pmra": 2661.5989119470714,
+      "pmdec": -344.89569901700935,
+      "rv": 0.0,
+      "astrometry": "Gaia DR4 5332606522595645952",
+      "also": [],
+      "hip": "HIP 57367",
+      "gj": "GJ 440"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s43-GJ-1245",
+   "spec": {
+    "system": "GJ 1245",
+    "components": [
+     {
+      "name": "GJ 1245 A",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 298.479759093,
+      "dec": 44.412330143,
+      "epoch": 2016.0,
+      "plx": 213.1329,
+      "pmra": 441.562,
+      "pmdec": -434.241,
+      "rv": 3.0,
+      "astrometry": "Reyle+2021 (2018yCat.1345....0G)",
+      "also": [
+       "GJ 1245 C"
+      ],
+      "hip": "",
+      "gj": "GJ 1245 A"
+     },
+     {
+      "name": "GJ 1245 B",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 298.48212804776193,
+      "dec": 44.41270579844207,
+      "epoch": 2017.5,
+      "plx": 214.9517732103291,
+      "pmra": 346.63840704535266,
+      "pmdec": -481.2578820081237,
+      "rv": 3.9698286,
+      "astrometry": "Gaia DR4 2079073928612821760",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 1245 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s44-WISEP-J174124-25-255319-5",
+   "spec": {
+    "system": "WISEP J174124.25+255319.5",
+    "components": [
+     {
+      "name": "WISEP J174124.25+255319.5",
+      "type": "BD",
+      "sptype": "T9",
+      "ra": 265.352586,
+      "dec": 25.892878,
+      "epoch": 2000.0,
+      "plx": 214.3,
+      "pmra": -495.0,
+      "pmdec": -1472.0,
+      "rv": 0.0,
+      "astrometry": "Reyle+2021 (2019ApJS..240...19K)",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s45-IL-Aqr",
+   "spec": {
+    "system": "IL Aqr",
+    "components": [
+     {
+      "name": "GJ 876",
+      "type": "LM",
+      "sptype": "M4",
+      "ra": 343.324111002,
+      "dec": -14.266689394,
+      "epoch": 2016.0,
+      "plx": 213.7873,
+      "pmra": 957.820648622,
+      "pmdec": -673.568923456,
+      "rv": -1.6,
+      "astrometry": "Reyle+2021 (2022yCat.1355....0G)",
+      "also": [],
+      "hip": "HIP 113020",
+      "gj": "GJ 876"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s46-L-143-23",
+   "spec": {
+    "system": "L 143-23",
+    "components": [
+     {
+      "name": "L 143-23",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 161.08497619052676,
+      "dec": -61.20196719802161,
+      "epoch": 2017.5,
+      "plx": 206.77197855417344,
+      "pmra": -346.02522624430605,
+      "pmdec": 1610.6753550321143,
+      "rv": 155.13611,
+      "astrometry": "Gaia DR4 5254061535106490112",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 3618"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s47-G-158-27",
+   "spec": {
+    "system": "G 158-27",
+    "components": [
+     {
+      "name": "G 158-27",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 1.6760093008361372,
+      "dec": -7.547264081012552,
+      "epoch": 2017.5,
+      "plx": 206.26744624003135,
+      "pmra": -811.6646502559641,
+      "pmdec": -1893.180818440294,
+      "rv": -40.883804,
+      "astrometry": "Gaia DR4 2441630500517079808",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 1002"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s48-DENIS-J025503-3-470049",
+   "spec": {
+    "system": "DENIS J025503.3-470049",
+    "components": [
+     {
+      "name": "DENIS J025503.3-470049",
+      "type": "BD",
+      "sptype": "L9",
+      "ra": 43.77260477915728,
+      "dec": -47.01695916621579,
+      "epoch": 2017.5,
+      "plx": 205.4089674933044,
+      "pmra": 1012.7980460127486,
+      "pmdec": -553.779747731377,
+      "rv": 0.0,
+      "astrometry": "Gaia DR4 4752399493622045696",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  },
+  {
+   "key": "s49-HD-88230",
+   "spec": {
+    "system": "HD 88230",
+    "components": [
+     {
+      "name": "HD 88230",
+      "type": "*",
+      "sptype": "K7.5e",
+      "ra": 152.832928958,
+      "dec": 49.451988897,
+      "epoch": 2016.0,
+      "plx": 205.3148,
+      "pmra": -1363.287186399,
+      "pmdec": -505.770358875,
+      "rv": -25.916,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "HIP 49908",
+      "gj": "GJ 380"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s50-BD-44-2051",
+   "spec": {
+    "system": "BD+44 2051",
+    "components": [
+     {
+      "name": "BD+44 2051 A",
+      "type": "LM",
+      "sptype": "M1",
+      "ra": 166.33952730565406,
+      "dec": 43.53133946682075,
+      "epoch": 2017.5,
+      "plx": 203.91656520692788,
+      "pmra": -4406.286271946761,
+      "pmdec": 938.2574397625248,
+      "rv": 68.56476,
+      "astrometry": "Gaia DR4 778947814402602752",
+      "also": [],
+      "hip": "HIP 54211",
+      "gj": "GJ 412 A"
+     },
+     {
+      "name": "BD+44 2051 B",
+      "type": "LM",
+      "sptype": "M5.5",
+      "ra": 166.3495957007665,
+      "dec": 43.52630772880775,
+      "epoch": 2017.5,
+      "plx": 203.8366251204814,
+      "pmra": -4339.811389949655,
+      "pmdec": 960.4158407926955,
+      "rv": 67.992615,
+      "astrometry": "Gaia DR4 778947608243864320",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 412 B"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s51-BD-20-2465",
+   "spec": {
+    "system": "BD+20 2465",
+    "components": [
+     {
+      "name": "BD+20 2465",
+      "type": "LM",
+      "sptype": "M3",
+      "ra": 154.89859277324982,
+      "dec": 19.86979172251524,
+      "epoch": 2017.5,
+      "plx": 201.3864845369401,
+      "pmra": -498.61021506191685,
+      "pmdec": -43.49045255231303,
+      "rv": 10.7442665,
+      "astrometry": "Gaia DR4 625453654702751872",
+      "also": [],
+      "hip": "",
+      "gj": "GJ 388"
+     }
+    ]
+   }
+  },
+  {
+   "key": "s52-HD-204961",
+   "spec": {
+    "system": "HD 204961",
+    "components": [
+     {
+      "name": "GJ 832",
+      "type": "LM",
+      "sptype": "M1.5",
+      "ra": 323.391251878,
+      "dec": -49.012630397,
+      "epoch": 2016.0,
+      "plx": 201.3252,
+      "pmra": -45.916752954,
+      "pmdec": -816.874962878,
+      "rv": 13.164,
+      "astrometry": "Reyle+2021 (2020yCat.1350....0G)",
+      "also": [],
+      "hip": "HIP 106440",
+      "gj": "GJ 832"
+     }
+    ]
+   }
+  },
+  {
+   "key": "g-3195919254111314816",
+   "spec": {
+    "system": "Gaia DR4 3195919254111314816",
+    "components": [
+     {
+      "name": "Gaia DR4 3195919254111314816",
+      "type": "gaia-only",
+      "sptype": "",
+      "ra": 63.82871209855663,
+      "dec": -7.672325698296952,
+      "epoch": 2017.5,
+      "plx": 200.38320013998967,
+      "pmra": -2245.8512469560683,
+      "pmdec": -3413.314903622102,
+      "rv": -44.37828,
+      "astrometry": "Gaia DR4 3195919254111314816 (not in Reyle+2021)",
+      "also": [],
+      "hip": "",
+      "gj": ""
+     }
+    ]
+   }
+  }
+ ]
+}

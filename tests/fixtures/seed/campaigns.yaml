@@ -1,0 +1,18 @@
+campaigns:
+- id: radio-demo-camp
+  hunt: radio
+  status: live
+  title: "Which radio hits are real?"
+  question: "This narrow line appeared on one star only. Can a satellite explain it?"
+  why: "Demo campaign for tests."
+  search: null
+  problems: [radio-test-problem]
+  brief: {surprising: a, imitator: b, closest_prior: c, discriminator: d, decision: e}
+  sensitivity: "Demo."
+  example: {title: "Demo case", observed: "A line.", explanation: "A satellite.", source: "test"}
+- id: draft-camp
+  hunt: radio
+  status: draft
+  title: "Draft campaign"
+  question: "Not yet."
+  brief: {surprising: a}

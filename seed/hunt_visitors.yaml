@@ -1,0 +1,1398 @@
+# SETI Commons problems for the Visitors hunt (channel `visitors` in seed/channels.yaml), drafted 2026-12-07/08.
+# Coverage map: seed/maps/visitors.yaml. Merge instructions for channels.yaml: seed/maps/visitors_patch.yaml.
+#
+# What this file adds: two shared tools (an orbit refit harness with injection tests, and a vetting kit that
+# answers "is it ours?" and finds precoveries), four first-light tasks, and searches for the gaps the
+# coverage map ranks highest: radiation-pressure refits of every near-Earth asteroid, Gaia DR4 astrometry
+# of 436,551 objects, shapes and phase curves that rock does not produce (Gaia DR4, ZTF/Fink, TESS,
+# ALCDEF), self-luminous near-Earth objects, the SDSS file of 506,200 unlinked moving sources, objects that
+# left the Earth-Moon system at low speed, NEOCP objects flagged as artificial, Rubin's new discoveries,
+# and two lunar surface searches.
+#
+# Measured on 2026-12-07/08 (User-Agent "SETICommons-kit"), unless marked as an estimate:
+#   - Gaia DR4 TAP: gaiadr4.sso_source 436,551 rows; 55,539 with a photometric-inversion solution
+#     (spin_period, ba_ratio, ca_ratio, pole); 1,464 with ba_ratio < 0.3; minimum ba_ratio 0.15; column
+#     type takes values 2, 3, 4, 5 (42; 434,238; 314; 1,957 rows). gaiadr4.sso_observation carries per-transit
+#     ra, dec, epoch, random and systematic errors, al_orbit_residual, ac_orbit_residual, ra/dec_orbit_residual,
+#     obs_rejected_by_fit, g/bp/rp fluxes, phase_angle, Gaia barycentric and geocentric position/velocity.
+#     gaiadr4.sso_alerts 22,476 rows.
+#   - JPL SBDB query API: A1 defined for 23 asteroids and 278 comets; A2 for 637 asteroids and 358 comets;
+#     A3 for 11 asteroids and 114 comets. CNEOS fireball API: 1,074 events, 363 with velocity components.
+#     Close-approach API: 43 approaches to Earth within 0.02 au at v_rel < 1.5 km/s between 1957-10-01 and
+#     2026-12-01.
+#   - MPC: NEA.txt 8,799,035 bytes; itf.txt.gz 129,871,999 bytes; ToConfirm_PrevDes.html lists 2,736 former
+#     NEOCP objects (1 Aug - 7 Dec 2026), 49 of them "was suspected artificial". The MPC distant-artsat page
+#     (iau/artsats/artsats.html) now reads "This service is no longer available."
+#   - Project Pluto pseudo-MPEC index (pseudo.htm, "last update 2017 Sep 29"): about 96 unidentified
+#     geocentric objects (34 explicitly "unid"/"unknown"), about 103 identified geocentric, about 36
+#     heliocentric artificial objects. find_orb/sat_xref.txt (GitHub) maps 64 survey designations to
+#     NORAD/COSPAR ids. CelesTrak satcat.csv: 71,523 objects; ORBIT_CENTER SU 204, L1 6, L2 5, EM 24, MO 103.
+#   - Fink ZTF (api.ztf.fink-portal.org): SSOFT sHG1G2 table 192,586 rows x 57 columns (85 MB parquet,
+#     version 202612); /api/v1/sso returns per-alert light curves (337 alerts for (8467)).
+#   - TESS TSSYS-DR1 (archive.konkoly.hu/pub/tssys/dr1/): 9,912 objects; light curves 368.7 MB tar.gz.
+#   - ALCDEF (alcdef.org): 24,823 objects, 387,634 light-curve blocks, 11,187,966 observations.
+#   - SDSS SSO catalogue of Sergeyev & Carry 2021 on the VizieR mirror (vizier.cfa.harvard.edu, J/A+A/652/A59).
+#   - LROC pit atlas: 278 pits (lroc.im-ldi.com/atlases/pits/list). ODE: 2,941,069 CDRNAC4 products.
+#   - CATCH (catch-api.astro.umd.edu): PS1 DR2, SkyMapper DR4, ATLAS (4 sites), Catalina (3), Spacewatch,
+#     LONEOS, NEAT; about 41 million images; ZTF not included.
+#   - sbnarchive.psi.edu (PDS SBN files) answered scripts with a Cloudflare challenge (HTTP 403); landing
+#     pages on sbn.psi.edu work. Use VizieR or IRSA copies where given.
+# CPU-hours not marked as measured are estimates for a 2024 laptop (8 cores, 16 GB, 100 Mbit/s).
+#
+# Evidence ladder used throughout (nothing is ever called artificial):
+#   1. artefact      - measurement, linkage, calibration, catalogue or software origin shown;
+#   2. known origin  - a natural process (outgassing, Yarkovsky, YORP, binarity, ejecta) or catalogued human
+#                      hardware explains it within stated tolerances;
+#   3. unexplained after checks - survives every pre-registered check; reported with a request for new
+#                      observations, and nothing more is claimed.
+
+papers:
+
+- id: seligman2023dark
+  title: "Dark Comets? Unexpectedly Large Nongravitational Accelerations on a Sample of Small Asteroids"
+  authors: ["Seligman, D. Z.", "Farnocchia, D.", "Micheli, M.", "et al."]
+  year: 2023
+  venue: "PSJ 4, 35"
+  doi: "10.3847/psj/acb697"
+  arxiv: "2212.08115"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Reports significant non-radial non-gravitational accelerations, larger than the Yarkovsky effect allows, in six near-Earth objects that show no coma. The accelerations could be driven by volatile loss at rates below current dust limits."
+  key_claims:
+    - text: "Six apparently inactive NEOs (1998 KY26, 2005 VL1, 2016 NJ33, 2010 VL65, 2016 RH120, 2010 RF12) need non-gravitational accelerations larger than Yarkovsky."
+      type: empirical
+  gaps: "A natural-cause paper: it does not test or bound the radiation-pressure area-to-mass ratios of hollow objects, and it covers only objects whose JPL fits already needed a non-gravitational term."
+  verified: "crossref+arxiv"
+
+- id: seligman2024two
+  title: "Two distinct populations of dark comets delineated by orbits and sizes"
+  authors: ["Seligman, D. Z.", "Farnocchia, D.", "Micheli, M.", "et al."]
+  year: 2024
+  venue: "PNAS 121, e2406424121"
+  doi: "10.1073/pnas.2406424121"
+  arxiv: "2412.07603"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Adds seven dark comets, bringing the known population to fourteen, and splits them into larger objects on eccentric orbits and smaller ones on near-circular orbits."
+  key_claims:
+    - text: "Fourteen inactive NEOs now have significant non-gravitational accelerations; dust limits are about 10, 0.1 and 0.1 kg/s for 1998 FR11, 2001 ME1 and 2003 RM."
+      type: empirical
+  gaps: "Selected from objects whose orbit fits already flagged a non-gravitational term; no blind refit of the whole NEA population."
+  verified: "crossref+arxiv"
+
+- id: farnocchia2023asteroid
+  title: "(523599) 2003 RM: The Asteroid that Wanted to be a Comet"
+  authors: ["Farnocchia, D.", "Seligman, D. Z.", "Granvik, M.", "et al."]
+  year: 2023
+  venue: "PSJ 4, 29"
+  doi: "10.3847/psj/acb25b"
+  arxiv: "2212.08135"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Measures a transverse non-gravitational acceleration on 2003 RM too large for Yarkovsky or radiation pressure, with no detected dust, and discusses outgassing as the cause."
+  key_claims:
+    - text: "Powering the acceleration needs about 1e23 water molecules per second at perihelion for a 300 m body, yet no activity was seen."
+      type: empirical
+  gaps: "A single object; the general rate of such objects among NEAs is not measured."
+  verified: "crossref+arxiv"
+
+- id: greenberg2020yarkovsky
+  title: "Yarkovsky Drift Detections for 247 Near-Earth Asteroids"
+  authors: ["Greenberg, A. H.", "Margot, J.-L.", "Verma, A. K.", "et al."]
+  year: 2020
+  venue: "AJ 159, 92"
+  doi: "10.3847/1538-3881/ab62a3"
+  arxiv: "1708.05513"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Fits a transverse non-gravitational term to 600 NEAs and detects Yarkovsky drift in 247, giving the natural distribution of drift rates and efficiencies."
+  key_claims:
+    - text: "Typical drift about 1e-4 au/Myr for a 1 km body; ratio of negative to positive drifts about 2.7; median efficiency 12%."
+      type: empirical
+  gaps: "Transverse (A2) term only; radial radiation-pressure terms that would reveal hollow objects are not fitted."
+  verified: "crossref+arxiv"
+
+- id: engelhardt2017observational
+  title: "An Observational Upper Limit on the Interstellar Number Density of Asteroids and Comets"
+  authors: ["Engelhardt, T.", "Jedicke, R.", "Vereš, P.", "et al."]
+  year: 2017
+  venue: "AJ 153, 133"
+  doi: "10.3847/1538-3881/aa5c8a"
+  arxiv: "1702.02237"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Simulates interstellar objects through the real pointing histories of Pan-STARRS1, Mt. Lemmon and Catalina and, from their non-detection before 'Oumuamua, sets an upper limit on the interstellar number density."
+  key_claims:
+    - text: "90% confidence upper limit of 1.4e-4 au^-3 on the number density of interstellar objects, depending on the size distribution and limiting H."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible"
+    n_targets: null
+    target_type: "all-sky (survey footprints)"
+    signal_type: "hyperbolic moving objects"
+    sensitivity: "survey detection efficiency for moving objects"
+    instrument: "Pan-STARRS1, Mt. Lemmon, Catalina"
+    data_public: partial
+    code_url: null
+  gaps: "Assumes gravity-only trajectories; strongly accelerating objects and objects rejected by linkers are not covered."
+  verified: "crossref+arxiv"
+
+- id: markwardt2020search
+  title: "Search for L5 Earth Trojans with DECam"
+  authors: ["Markwardt, L.", "Gerdes, D. W.", "Malhotra, R.", "et al."]
+  year: 2020
+  venue: "MNRAS 492, 6105"
+  doi: "10.1093/mnras/staa232"
+  arxiv: "2001.08229"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "A dedicated DECam search of the Sun-Earth L5 region found no Earth Trojans and set population upper limits as a function of absolute magnitude."
+  key_claims:
+    - text: "No detections; 90% upper limits N < 1 for H < 15.5, N = 60-85 for H < 19.7 and N = 97 for H = 20.4 at L5."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible (DECam)"
+    n_targets: null
+    target_type: "Sun-Earth L5 region"
+    signal_type: "co-orbital moving objects"
+    sensitivity: "H about 20.4 (about 300 m at albedo 0.15)"
+    instrument: "Blanco 4 m / DECam"
+    data_public: partial
+    code_url: null
+  gaps: "Gravity-only, natural-albedo assumptions; L4 not covered; small (< 100 m) or high area-to-mass objects whose orbits drift are not constrained."
+  verified: "crossref+arxiv"
+
+- id: fedorets2020establishing
+  title: "Establishing Earth's Minimoon Population through Characterization of Asteroid 2020 CD3"
+  authors: ["Fedorets, G.", "Micheli, M.", "Jedicke, R.", "et al."]
+  year: 2020
+  venue: "AJ 160, 277"
+  doi: "10.3847/1538-3881/abc3bc"
+  arxiv: "2011.10380"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Characterises the temporarily captured object 2020 CD3 and uses its area-to-mass ratio and colours to rule out an artificial origin."
+  key_claims:
+    - text: "2020 CD3 is about 1.2 m across, was captured for at least 2.7 years, and its area-to-mass ratio and colours exclude human hardware."
+      type: empirical
+  gaps: "One object; shows the method (A/m plus colour) that a systematic screen of bound objects should use."
+  verified: "crossref+arxiv"
+
+- id: battle2024challenges
+  title: "Challenges in Identifying Artificial Objects in the Near-Earth Object Population: Spectral Characterization of 2020 SO"
+  authors: ["Battle, A.", "Reddy, V.", "Sanchez, J. A.", "et al."]
+  year: 2024
+  venue: "PSJ 5, 96"
+  doi: "10.3847/psj/ad3078"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Shows that 2020 SO, flagged by its low Earth-relative speed and radiation-pressure signature, is the Surveyor 2 Centaur stage, with spectral bands matching a painted surface."
+  key_claims:
+    - text: "Absorption bands at 1.4, 1.7 and 2.3 micron match polyvinyl fluoride paint; the object is the Surveyor 2 Centaur rocket body."
+      type: empirical
+  gaps: "A single identified object; the general false-positive and recall rates of such screens are not measured."
+  verified: "crossref"
+
+- id: speyerer2016quantifying
+  title: "Quantifying crater production and regolith overturn on the Moon with temporal imaging"
+  authors: ["Speyerer, E. J.", "Povilaitis, R. Z.", "Robinson, M. S.", "et al."]
+  year: 2016
+  venue: "Nature 538, 215"
+  doi: "10.1038/nature19829"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Compares LROC NAC before-and-after image pairs to count new impact craters and surface disturbances, giving the present-day cratering and regolith-overturn rates."
+  key_claims:
+    - text: "About 14,000 temporal pairs covering about 6.6% of the surface yield 222 new craters and more than 47,000 reflectance splotches."
+      type: empirical
+  gaps: "Classifies changes as impacts and secondary disturbances only; compact non-impact changes are not searched for."
+  verified: "crossref"
+
+- id: pal2020solar
+  title: "Solar System Objects Observed with TESS—First Data Release: Bright Main-belt and Trojan Asteroids from the Southern Survey"
+  authors: ["Pál, A.", "Szakáts, R.", "Kiss, C.", "et al."]
+  year: 2020
+  venue: "ApJS 247, 26"
+  doi: "10.3847/1538-4365/ab64f0"
+  arxiv: "2001.05822"
+  url: null
+  areas: [solar-system]
+  kind: dataset
+  summary: "Releases TESS full-frame-image light curves of 9,912 bright main-belt and Trojan asteroids from the first year of the southern survey, with periods and amplitudes."
+  key_claims:
+    - text: "TSSYS-DR1 holds 9,912 asteroid light curves of up to about a month each and triples the number of bodies with unambiguous periods and amplitudes."
+      type: empirical
+  gaps: "Built for rotation periods; short brightenings (glints) are treated as outliers, not searched for."
+  verified: "crossref+arxiv"
+
+- id: holman2023assist
+  title: "ASSIST: An Ephemeris-quality Test-particle Integrator"
+  authors: ["Holman, M. J.", "Akmal, A.", "Farnocchia, D.", "et al."]
+  year: 2023
+  venue: "PSJ 4, 69"
+  doi: "10.3847/psj/acc9a9"
+  arxiv: "2303.16246"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "An open REBOUND extension that integrates test particles in the JPL DE441 ephemeris with 16 massive asteroids, relativity, planetary harmonics, non-gravitational terms and variational equations, matching JPL to ephemeris quality."
+  key_claims:
+    - text: "Reproduces JPL small-body ephemerides with the same force model, including Marsden-style non-gravitational terms, and provides variational equations for orbit fitting."
+      type: methodological
+  gaps: "An integrator, not an orbit-determination package: weighting, debiasing, outlier rejection and model comparison must be added."
+  verified: "crossref+arxiv"
+
+- id: gaiacollaboration2023focused
+  title: "Gaia Focused Product Release: Asteroid orbital solution. Properties and assessment"
+  authors: ["Gaia Collaboration", "David, P.", "Mignard, F.", "et al."]
+  year: 2023
+  venue: "A&A 680, A37"
+  doi: "10.1051/0004-6361/202347270"
+  arxiv: "2310.14699"
+  url: null
+  areas: [solar-system]
+  kind: dataset
+  summary: "Publishes 66 months of Gaia epoch astrometry for about 157,000 asteroids and Gaia-only orbits for 156,764 of them, with an assessment against JPL and MPC orbits."
+  key_claims:
+    - text: "Gaia-only orbits reach formal relative uncertainties better than 1e-10; semi-major axes differ from JPL/MPC by a mean of 5e-10 with a scatter of 5e-9."
+      type: empirical
+  gaps: "Gravity-only orbits; residual structure from radiation pressure or impulses is not analysed."
+  verified: "crossref+arxiv"
+
+- id: veres2017statistical
+  title: "Statistical analysis of astrometric errors for the most productive asteroid surveys"
+  authors: ["Vereš, P.", "Farnocchia, D.", "Chesley, S. R.", "et al."]
+  year: 2017
+  venue: "Icarus 296, 139"
+  doi: "10.1016/j.icarus.2017.05.021"
+  arxiv: "1703.03479"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "Derives per-survey astrometric error models and a weighting scheme for asteroid orbit determination."
+  key_claims:
+    - text: "The new weighting scheme improves orbit determination; its ephemeris uncertainties can be conservative by up to a factor of 1.5."
+      type: methodological
+  gaps: "Error models for gravity-only fits; their adequacy for detecting tiny non-gravitational terms must be tested by injection."
+  verified: "crossref+arxiv"
+
+- id: eggl2020star
+  title: "Star catalog position and proper motion corrections in asteroid astrometry II: The Gaia era"
+  authors: ["Eggl, S.", "Farnocchia, D.", "Chamberlin, A. B.", "et al."]
+  year: 2020
+  venue: "Icarus 339, 113596"
+  doi: "10.1016/j.icarus.2019.113596"
+  arxiv: "1909.04558"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "Gives position and proper-motion corrections for 26 star catalogues used in historical asteroid astrometry, referenced to Gaia DR2."
+  key_claims:
+    - text: "Median catalogue position offsets are tens of mas and up to 175 mas; proper-motion corrections are about 0.3 mas/yr, or 1-4 mas/yr for catalogues without proper motions."
+      type: methodological
+  gaps: "Systematic errors left after debiasing still mimic small non-gravitational terms over decade-long arcs."
+  verified: "crossref+arxiv"
+
+- id: sergeyev2021million
+  title: "A million asteroid observations in the Sloan Digital Sky Survey"
+  authors: ["Sergeyev, A. V.", "Carry, B."]
+  year: 2021
+  venue: "A&A 652, A59"
+  doi: "10.1051/0004-6361/202140430"
+  arxiv: "2108.05749"
+  url: null
+  areas: [solar-system]
+  kind: dataset
+  summary: "Rebuilds the SDSS moving-object catalogue from all SDSS imaging: about 1.5 million detections with five-band photometry, two thirds matched to known objects and one third unlinked."
+  key_claims:
+    - text: "1,542,522 entries: 1,036,322 observations of 379,714 known objects plus 506,200 unlinked moving sources; completeness and purity about 95%."
+      type: empirical
+  gaps: "The 506,200 unlinked moving sources have not been linked under non-heliocentric hypotheses or screened for non-natural colours."
+  verified: "crossref+arxiv"
+
+- id: carry2024combined
+  title: "Combined spin orientation and phase function of asteroids"
+  authors: ["Carry, B.", "Peloton, J.", "Le Montagner, R.", "et al."]
+  year: 2024
+  venue: "A&A 687, A38"
+  doi: "10.1051/0004-6361/202449789"
+  arxiv: "2403.20179"
+  url: null
+  areas: [solar-system]
+  kind: method
+  summary: "Introduces the sHG1G2 model, which fits phase function, spin axis and oblateness together, and applies it in the Fink broker to ZTF photometry of over 120,000 asteroids."
+  key_claims:
+    - text: "Applied to 13,245,908 ZTF observations of 122,675 objects, with full solutions for 95,593."
+      type: empirical
+  gaps: "Objects whose photometry the model fits badly are treated as failures, not as a population to study."
+  verified: "crossref+arxiv"
+
+- id: wagner2014distribution
+  title: "Distribution, formation mechanisms, and significance of lunar pits"
+  authors: ["Wagner, R. V.", "Robinson, M. S."]
+  year: 2014
+  venue: "Icarus 237, 52"
+  doi: "10.1016/j.icarus.2014.04.002"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Catalogues lunar pits found in LROC NAC images, the steep-walled collapse features that may open into voids, and discusses how they form."
+  key_claims:
+    - text: "Pits occur mostly in impact melt deposits, with a smaller number in mare basalts and highlands."
+      type: empirical
+  gaps: "A geology catalogue; pits are not examined for objects or changes."
+  verified: "crossref"
+
+- id: warner2009asteroid
+  title: "The asteroid lightcurve database"
+  authors: ["Warner, B. D.", "Harris, A. W.", "Pravec, P."]
+  year: 2009
+  venue: "Icarus 202, 134"
+  doi: "10.1016/j.icarus.2009.02.003"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: dataset
+  summary: "Describes the Asteroid Lightcurve Database (LCDB) of rotation periods, amplitudes and quality codes compiled from the literature."
+  key_claims:
+    - text: "Provides rotation periods and amplitudes with reliability codes for asteroids from published light curves."
+      type: empirical
+  gaps: "Summary parameters only; the raw dense light curves are in ALCDEF and have not been searched for glints."
+  verified: "crossref"
+
+- id: holman2018heliolinc
+  title: "HelioLinC: A Novel Approach to the Minor Planet Linking Problem"
+  authors: ["Holman, M. J.", "Payne, M. J.", "Blankley, P.", "et al."]
+  year: 2018
+  venue: "AJ 156, 135"
+  doi: "10.3847/1538-3881/aad69a"
+  arxiv: "1805.02638"
+  url: null
+  areas: [solar-system, methods]
+  kind: method
+  summary: "A linking algorithm that transforms tracklets to heliocentric positions under assumed distance and radial velocity, scaling as N log N; applied to the MPC Isolated Tracklet File it found orbits for about 41,000 new minor planets."
+  key_claims:
+    - text: "Linked the MPC Isolated Tracklet File into about 41,000 new heliocentric orbits."
+      type: empirical
+  gaps: "Heliocentric gravity-only hypothesis; geocentric, hyperbolic-accelerating and other non-Keplerian objects are not linked."
+  verified: "crossref+arxiv"
+
+- id: wiegert2025upper
+  title: "An Upper Limit on the Interstellar Meteoroid Flux at Video Sizes from the Global Meteor Network"
+  authors: ["Wiegert, P.", "Tran, V.", "Gregg, C.", "et al."]
+  year: 2025
+  venue: "ApJ 984, 151"
+  doi: "10.3847/1538-4357/adc44f"
+  arxiv: "2503.19042"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Searches the best-measured Global Meteor Network trajectories for hyperbolic meteors, finds none conclusive, and sets an upper limit on the interstellar meteoroid flux at millimetre sizes."
+  key_claims:
+    - text: "No conclusively hyperbolic events; flux below 8 +/- 2 x 10^-11 km^-2 h^-1 (95%) above 6.6e-5 kg, fewer than 1 in a million meteoroid impacts."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible (video meteor cameras)"
+    n_targets: null
+    target_type: "atmospheric meteors"
+    signal_type: "hyperbolic heliocentric speed"
+    sensitivity: "mass above 6.6e-5 kg (about 5 mm)"
+    instrument: "Global Meteor Network"
+    data_public: yes
+    code_url: null
+  gaps: "Millimetre sizes only; larger, rarer impactors are covered by the CNEOS fireball data with much worse velocity errors."
+  verified: "crossref+arxiv"
+
+- id: hajdukova2024no
+  title: "No evidence for interstellar fireballs in the CNEOS database"
+  authors: ["Hajduková, M.", "Stober, G.", "Barghini, D.", "et al."]
+  year: 2024
+  venue: "A&A 691, A8"
+  doi: "10.1051/0004-6361/202449569"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Re-examines the hyperbolic fireballs in the CNEOS database and finds their velocity uncertainties too large to support an interstellar origin."
+  key_claims:
+    - text: "All hyperbolic CNEOS fireballs show significant deviations in velocity components, so none can be claimed as interstellar."
+      type: empirical
+  gaps: "No calibrated, catalogue-wide error model is published with the data."
+  verified: "crossref"
+
+- id: connors2011earth
+  title: "Earth's Trojan asteroid"
+  authors: ["Connors, M.", "Wiegert, P.", "Veillet, C."]
+  year: 2011
+  venue: "Nature 475, 481"
+  doi: "10.1038/nature10233"
+  arxiv: null
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Reports the discovery, in WISE data, of 2010 TK7, the first known Earth Trojan, librating about the Sun-Earth L4 point."
+  key_claims:
+    - text: "2010 TK7 is a Trojan companion of Earth at L4."
+      type: empirical
+  gaps: "A discovery paper; it does not set a population limit."
+  verified: "crossref"
+
+- id: tanga2023gaia
+  title: "Gaia Data Release 3: The Solar System survey"
+  authors: ["Tanga, P.", "Pauwels, T.", "Mignard, F.", "et al."]
+  year: 2023
+  venue: "A&A 674, A12"
+  doi: "10.1051/0004-6361/202243796"
+  arxiv: "2206.05561"
+  url: null
+  areas: [solar-system]
+  kind: dataset
+  summary: "Describes the Gaia DR3 Solar System data: epoch astrometry and photometry for over 150,000 objects and the first Gaia reflectance spectra."
+  key_claims:
+    - text: "More than 150,000 Solar System objects with over 23 million astrometric epochs, and reflectance spectra for 60,518 asteroids."
+      type: empirical
+  gaps: "Validation removes photometric and astrometric outliers; the outliers themselves are not studied."
+  verified: "crossref+arxiv"
+
+- id: sharkey2021lunarlike
+  title: "Lunar-like silicate material forms the Earth quasi-satellite (469219) 2016 HO3 Kamoʻoalewa"
+  authors: ["Sharkey, B. N. L.", "Reddy, V.", "Malhotra, R.", "et al."]
+  year: 2021
+  venue: "Communications Earth & Environment 2, 231"
+  doi: "10.1038/s43247-021-00303-7"
+  arxiv: "2111.06372"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Spectra of Earth's quasi-satellite Kamo'oalewa show a red, space-weathered silicate surface that best matches lunar material, suggesting lunar ejecta as its origin."
+  key_claims:
+    - text: "Rotation period 28.3 minutes; the 0.4-2.2 micron spectrum best matches space-weathered lunar silicates."
+      type: empirical
+  gaps: "One object; the general fraction of Earth-like orbits that are lunar ejecta, human hardware or neither is not measured."
+  verified: "crossref+arxiv"
+
+- id: lifset2021search
+  title: "A Search for L4 Earth Trojan Asteroids Using a Novel Track-Before-Detect Multi-Epoch Pipeline"
+  authors: ["Lifset, N.", "Golovich, N.", "Green, E.", "et al."]
+  year: 2021
+  venue: "AJ 161, 282"
+  doi: "10.3847/1538-3881/abf7af"
+  arxiv: "2102.09059"
+  url: null
+  areas: [solar-system]
+  kind: survey
+  summary: "Searches two nights of DECam data near Sun-Earth L4 with shift-and-stack, finds no new Earth Trojans, and updates the population limits."
+  key_claims:
+    - text: "L4 Earth Trojan population N < 1 for H = 13.93, N < 7 for H = 16 and N < 938 for H = 22."
+      type: limit
+  search_parameters:
+    regime: optical
+    freq_min_ghz: null
+    freq_max_ghz: null
+    wavelength_nm: "visible (DECam)"
+    n_targets: null
+    target_type: "Sun-Earth L4 region"
+    signal_type: "co-orbital moving objects"
+    sensitivity: "shift-and-stack over two nights"
+    instrument: "Blanco 4 m / DECam"
+    data_public: partial
+    code_url: null
+  gaps: "Small sky area (5.72 deg2) and natural-object assumptions; high area-to-mass objects are not modelled."
+  verified: "arxiv (abs page metadata incl. DOI) + crossref (volume, page)"
+
+problems:
+
+# ============================================================================================ tools
+
+- id: h-visitors-tool-orbit-fit-harness
+  title: "Build the orbit refitter: does this object feel a push no rock would?"
+  area: solar-system
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Most Visitors searches ask the same question of different objects: does this astrometry need a
+    force that a rock would not feel? Build one open, tested harness that refits any small body from
+    its public astrometry under a fixed menu of models and reports the evidence for each, so that every
+    search uses the same weights, debiasing, outlier rejection and statistics, and every limit is
+    comparable.
+
+    **Models (all fitted from the same observation set):**
+    - G: gravity only (Sun, planets, Moon, the 16 massive asteroids, relativity).
+    - R: G plus a radial radiation-pressure acceleration A1 (r/1 au)^-2, reported as an area-to-mass
+      ratio A/m = A1 c / ((1 + rho) S_1au) for a stated reflectivity rho, with S_1au = 1361 W/m2.
+    - Y: G plus a transverse A2 term (Yarkovsky).
+    - C: G plus Marsden A1, A2, A3 with the standard water-ice g(r) (comet-like outgassing).
+    - I: G plus an impulse Delta-v (3 components) at an epoch inside an observation gap.
+    - E: an Earth-bound variant of G for geocentric arcs (Earth-Moon-Sun, radiation pressure with
+      Earth's shadow).
+
+    **Prior work.** The integrator ASSIST ([[holman2023assist]]) reproduces JPL's force model, including
+    non-gravitational terms, and provides variational equations; Find_Orb (open, by Bill Gray) and
+    OrbFit fit orbits. Weighting and debiasing are published ([[veres2017statistical]],
+    [[eggl2020star]]). What is missing is an open harness that runs all models identically, does model
+    comparison, and is calibrated by injection on real observation sets. [[parts2025seti]] shows that
+    astrometry alone can detect non-gravitational accelerations of artificial objects; the existing
+    sbdb-nongrav-tool only converts JPL's published A1/A2 values.
+
+    **Data.**
+    - Astrometry: MPC API `https://data.minorplanetcenter.net/api/get-obs` (GET with a JSON body,
+      `{"desigs": [...], "output_format": ["ADES_DF"]}`); bulk NumObs.txt.gz / UnnObs.txt.gz from
+      `https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/`. Gaia DR4 per-transit astrometry from
+      `gaiadr4.sso_observation` (TAP `https://gea.esac.esa.int/tap-server/tap`) with its random and
+      systematic errors.
+    - Reference orbits and published non-gravitational parameters: JPL SBDB API
+      `https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=<des>` and the query API
+      `https://ssd-api.jpl.nasa.gov/sbdb_query.api` (fields A1, A2, A3).
+    - Ephemerides: ASSIST data files (DE441 and the asteroid perturber file, about 1 GB).
+
+    **Volume and compute.** Per object: one fit per model, 2-10 s each with ASSIST variational
+    equations; the impulse model scans each gap longer than 60 days (about 0.1 s per trial with the
+    state transition matrix). Validation set (below) about 100 objects: under 1 CPU-h. Injection suite:
+    500 objects x 20 injections x 5 models = 50,000 fits, about 50-100 CPU-h. Fast.
+
+    **Test (validation, pre-registered).**
+    1. Reproduce JPL: for 20 NEAs with published A2 ([[greenberg2020yarkovsky]] list) and the 23
+       asteroids with published A1, recover JPL's values within 2 sigma.
+    2. Positive controls: 2020 SO (A/m from its astrometry; [[battle2024challenges]]) and at least five
+       other artificial objects with survey astrometry from the Project Pluto list; 'Oumuamua's radial
+       term ([[micheli2018nongravitational]]); 2003 RM ([[farnocchia2023asteroid]]); the dark comets of
+       [[seligman2023dark]].
+    3. Injection: shift the real observation sets of 500 NEAs (chosen to span arc length, number of
+       oppositions and H) to orbits with injected A/m (1e-5 to 1 m2/kg), A2, and impulses (1e-5 to
+       1e-2 m/s), keeping real epochs, sites and errors; report recovery and false-alarm rate per model
+       versus arc and number of oppositions.
+    4. Model comparison: Delta-chi2 and BIC between G and each extended model, with the false-alarm
+       threshold calibrated on the injection-free set (not on chi2 tables).
+
+    **False positives the harness must expose.** Unmodelled station systematics and timing errors
+    (per-station residual plots and a drop-one-station refit); mislinked observations (per-apparition
+    fits); old catalogue biases ([[eggl2020star]]); missing perturbers (close-approach list from
+    `https://ssd-api.jpl.nasa.gov/cad.api`); radar astrometry weights.
+  background: |
+    Five existing Visitors questions (sol-sbdb-nongrav-area-to-mass-census, sol-earth-like-orbit-srp-refit,
+    cg2-mpc-neo-impulsive-orbit-breaks, sol-itf-interstellar-linking-search, cg2-mpc-itf-geocentric-tracklet-linking)
+    and several new ones need orbit refits with extra terms. Without a shared harness each would re-implement
+    weighting and model comparison differently and their limits could not be combined. The injection suite
+    also gives, for the first time, the detectable A/m as a function of arc and observing history, which turns
+    every null result into a population limit.
+  acceptance_criteria:
+    - "The harness is public code (open licence) that takes an MPC designation or an ADES file and returns, for models G, R, Y, C and I, the fitted parameters, covariances, chi2, BIC and per-observation residuals."
+    - "JPL A2 values are reproduced within 2 sigma for at least 18 of 20 Greenberg et al. objects, and JPL A1 values for at least 20 of the 23 asteroids with published A1."
+    - "2020 SO is recovered as high A/m from MPC astrometry alone, and at least five Project Pluto artificial objects are recovered at their published or independently fitted A/m."
+    - "An injection table (Parquet) gives recovery and false-alarm rates versus A/m, A2, impulse size, arc length and number of oppositions for at least 500 real observation sets."
+    - "The false-alarm threshold for each extended model is set from the injection-free fits and documented."
+  deliverables:
+    - "Python package or repository with a command-line entry point and a notebook running the validation set"
+    - "Validation table (JPL comparison, positive controls) and injection-recovery table with plots"
+    - "A one-page note on recommended thresholds per model, cited by the searches that use the harness"
+  references: [holman2023assist, veres2017statistical, eggl2020star, parts2025seti, greenberg2020yarkovsky, battle2024challenges, micheli2018nongravitational, farnocchia2023asteroid, seligman2023dark]
+  data_resources:
+    - name: "MPC observations API (GET with JSON body)"
+      url: "https://data.minorplanetcenter.net/api/get-obs"
+    - name: "JPL SBDB and SBDB query APIs"
+      url: "https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html"
+    - name: "ASSIST integrator"
+      url: "https://github.com/matthewholman/assist"
+    - name: "Find_Orb"
+      url: "https://github.com/Bill-Gray/find_orb"
+  tags: [hunt-visitors, tool, orbit-determination, non-gravitational-acceleration, area-to-mass, injection-recovery, open-data, speed-fast]
+
+- id: h-visitors-tool-vetting-kit
+  title: "Is it ours? Build a kit that checks every odd object against human hardware"
+  area: solar-system
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Every Visitors search ends with a short list of odd objects, and the commonest answer will be
+    "human hardware" or "a known rock seen badly". Build a kit that answers both quickly and the same
+    way for every search:
+
+    1. **Human-hardware matcher.** Given an object (orbit or a list of positions and times), report the
+       closest catalogued human object over the arc: JPL Horizons spacecraft (negative ids), CelesTrak
+       SATCAT objects with ORBIT_CENTER = SU, L1, L2, EM or MO (204 + 6 + 5 + 24 + 103 rows on
+       2026-12-07), the high-orbit element sets of the `Bill-Gray/tles` repository, and the survey
+       designations already identified in `find_orb/sat_xref.txt` (64 entries) and on the Project Pluto
+       pseudo-MPEC index.
+    2. **Labelled reference set.** For every artificial object that surveys have observed (Project
+       Pluto index: about 36 heliocentric and about 199 geocentric entries), collect its MPC astrometry
+       and survey photometry, its launch, and its A/m where measured; add natural controls matched in H
+       and orbit (minimoons such as 2020 CD3 [[fedorets2020establishing]], quasi-satellites,
+       dark comets [[seligman2023dark]]). This is the positive and negative training set that every
+       Visitors screen calibrates against.
+    3. **Precovery.** For any candidate orbit, query CATCH for archival images that should contain it
+       (PS1 DR2, SkyMapper DR4, ATLAS, Catalina, Spacewatch, LONEOS, NEAT: about 41 million images), and
+       the ZTF image metadata at IRSA, and return cutouts at the predicted positions with the
+       ephemeris uncertainty.
+
+    **Prior work.** Identification of artificial objects among NEO discoveries is done case by case by
+    the MPC and by Bill Gray (Project Pluto); [[battle2024challenges]] shows the method for 2020 SO.
+    The MPC's own distant-artificial-satellite page now reads "This service is no longer available", so
+    no maintained public matcher exists. CATCH is maintained by the PDS Small Bodies Node.
+
+    **Data.**
+    - Horizons API `https://ssd.jpl.nasa.gov/api/horizons.api` (e.g. COMMAND='-21' returns SOHO).
+    - CelesTrak `https://celestrak.org/pub/satcat.csv` (71,523 objects, column ORBIT_CENTER) and GP
+      element sets `https://celestrak.org/NORAD/elements/gp.php` (heliocentric objects have no elements).
+    - `https://github.com/Bill-Gray/tles` (high-altitude element sets, updated 2026-11-04);
+      `https://raw.githubusercontent.com/Bill-Gray/find_orb/master/sat_xref.txt`;
+      `https://www.projectpluto.com/pluto/mpecs/pseudo.htm`.
+    - CATCH API `https://catch-api.astro.umd.edu/` (OpenAPI at /openapi.json; no login); ZTF image
+      metadata via IRSA TAP table `ztf.ztf_current_meta_sci`.
+    - Space-Track historical element sets need a free account that a human creates; the kit works
+      without them and says so.
+
+    **Volume and compute.** Reference set: a few hundred objects, under 1 GB of astrometry. Matcher: one
+    Horizons query per spacecraft per candidate (send requests serially, as JPL asks). Precovery: one
+    CATCH query per candidate (seconds to minutes) plus cutouts of a few MB. Fast.
+
+    **Test (validation).** (a) Blind test: give the matcher the MPC astrometry of 30 objects from the
+    Project Pluto index with known identities mixed with 30 natural NEAs; report correct
+    identifications and false matches. (b) Precovery: for 20 NEAs discovered in 2024-2026, recover
+    earlier detections in CATCH sources and compare with MPC precoveries.
+  background: |
+    The honesty rules of the hunt require that every candidate shows what explained it. For Visitors the
+    two dominant explanations (our hardware; a known natural object) need a shared, reproducible check, and
+    the screens need labelled positives. Without this kit each search would hand-vet its candidates.
+  acceptance_criteria:
+    - "The matcher returns, for an input orbit or position list, the nearest catalogued human object with separation over the arc, and its source catalogue and version date."
+    - "Blind test: at least 25 of 30 artificial objects correctly identified and at most 2 of 30 natural NEAs falsely matched; misses are listed with reasons."
+    - "A labelled reference set (Parquet) of at least 100 artificial and 100 natural controls with MPC astrometry, photometry, launch or discovery data and A/m where measured is published with its build date."
+    - "The precovery tool returns CATCH image lists and cutouts for a given orbit; its results for 20 recent NEAs are compared with MPC precoveries."
+  deliverables:
+    - "Code with a command-line entry point: match, reference-set build, precovery"
+    - "Reference set (Parquet) with provenance per row"
+    - "Validation report for the blind test and the precovery test"
+  references: [battle2024challenges, fedorets2020establishing, seligman2023dark]
+  data_resources:
+    - name: "Project Pluto index of artificial objects found by surveys"
+      url: "https://www.projectpluto.com/pluto/mpecs/pseudo.htm"
+    - name: "CelesTrak SATCAT"
+      url: "https://celestrak.org/pub/satcat.csv"
+    - name: "Bill Gray's high-orbit TLE repository"
+      url: "https://github.com/Bill-Gray/tles"
+    - name: "CATCH: comet and asteroid image search (PDS SBN)"
+      url: "https://catch.astro.umd.edu/"
+    - name: "JPL Horizons API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/horizons.html"
+  tags: [hunt-visitors, tool, vetting, human-hardware, precovery, reference-set, open-data, speed-fast]
+
+# ============================================================================================ first light
+
+- id: h-visitors-fl-reproduce-srp-controls
+  title: "Warm-up: measure the sunlight push on 2020 SO, 'Oumuamua and a dark comet"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Before anyone screens thousands of asteroids for objects too light for rock, check that public
+    astrometry and open software recover the three known cases. Builds on
+    `h-visitors-tool-orbit-fit-harness` (use it if it exists; otherwise Find_Orb or ASSIST with a
+    stated weighting scheme).
+
+    Fit, with and without a radial radiation-pressure term A1 (r/1 au)^-2:
+    1. 2020 SO (the Surveyor 2 Centaur stage, [[battle2024challenges]]): report A/m with its
+       uncertainty and the Delta-chi2 against gravity only.
+    2. 1I/'Oumuamua: compare your A1 with [[micheli2018nongravitational]].
+    3. One dark comet from [[seligman2023dark]] (e.g. 2005 VL1): fit the radial-only, transverse-only and
+       A1+A2+A3 models and say which the data prefer.
+
+    **Data.** MPC API get-obs (`https://data.minorplanetcenter.net/api/get-obs`, GET with JSON body
+    `{"desigs": ["2020 SO"], "output_format": ["ADES_DF"]}`), and the JPL SBDB orbit and A1/A2 values
+    (`https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2020%20SO`) as reference.
+
+    **Volume and compute.** Three objects, a few hundred observations each, kB of data, minutes of CPU.
+
+    **What a result means.** If the three are recovered, the method is ready for the population screens
+    (h-visitors-nea-blind-srp-census). If one fails, the write-up says why (weights, outliers, force
+    model), which is just as useful to the next agent.
+  background: |
+    2020 SO was flagged as artificial partly from radiation pressure in its orbit; 'Oumuamua's radial
+    acceleration is the best-known anomalous case; the dark comets are the natural class most likely to
+    produce false positives. Reproducing all three is the smallest useful end-to-end test of the hunt's
+    main method.
+  acceptance_criteria:
+    - "For each object the fitted parameters, uncertainties, number of observations used and rejected, and Delta-chi2 versus gravity only are reported."
+    - "The 'Oumuamua radial term agrees with Micheli et al. 2018 within 2 sigma, or the difference is explained."
+    - "2020 SO's A/m is non-zero at more than 5 sigma, or the reason it is not is shown."
+    - "The notebook runs from MPC designations to the table without manual edits."
+  deliverables:
+    - "Notebook and a three-row result table"
+    - "Residual plots with and without the radiation-pressure term"
+  references: [battle2024challenges, micheli2018nongravitational, seligman2023dark]
+  data_resources:
+    - name: "MPC observations API"
+      url: "https://data.minorplanetcenter.net/api/get-obs"
+    - name: "JPL SBDB API"
+      url: "https://ssd-api.jpl.nasa.gov/sbdb.api"
+  tags: [hunt-visitors, first-light, area-to-mass, non-gravitational-acceleration, oumuamua, open-data, speed-fast]
+
+- id: h-visitors-fl-neocp-suspected-artificial
+  title: "Search for probes among new objects that move like spacecraft but match no launch"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Objects posted on the MPC's NEO Confirmation Page that turn out to move like human hardware are
+    removed with the note "was suspected artificial". The MPC's page of former NEOCP objects listed
+    2,736 entries for 1 August to 7 December 2026, 49 of them suspected artificial. Nobody publishes
+    whether each of these was matched to a known object. Some will be satellites in high orbits, some
+    rocket stages, some unidentified. An object that moves like hardware and matches nothing we launched
+    is exactly what this hunt looks for.
+
+    1. Scrape the former-NEOCP page and keep the suspected-artificial entries with their removal dates.
+    2. For each, reconstruct what is public: the NEOCP designation, any MPEC or pseudo-MPEC
+       (Project Pluto), any identification in `find_orb/sat_xref.txt`, and observations if the MPC
+       still serves them (the NEOCP serves observations only while an object is listed; record which
+       entries have none).
+    3. Match each against high-orbit element sets (`Bill-Gray/tles`), Horizons spacecraft and the
+       CelesTrak SATCAT (deep-space objects), using h-visitors-tool-vetting-kit if it exists.
+    4. Set up a daily snapshot of the NEOCP and its observations so that future suspected-artificial
+       objects keep their astrometry (the page is a rolling window of about four months).
+
+    **Data.** `https://minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html` (232 kB, rolling);
+    `https://minorplanetcenter.net/iau/NEO/ToConfirm.html` (current objects);
+    `https://www.projectpluto.com/pluto/mpecs/pseudo.htm`; `https://github.com/Bill-Gray/tles`;
+    `https://celestrak.org/pub/satcat.csv`.
+
+    **Volume and compute.** Under 10 MB and under 1 CPU-h; the snapshot job is a few MB per day.
+
+    **What a result means.** A table that says, for each of the 49 (and each future) suspected
+    artificial object, "matched to X", "consistent with GEO/HEO hardware but unmatched", or "no data
+    kept". The unmatched fraction is a measured number nobody has published; any unmatched object with
+    a heliocentric or Earth-Moon-L-point orbit goes to the candidate list.
+  background: |
+    Discovery surveys and the MPC remove artificial objects from the asteroid stream as noise, so this
+    population is invisible to every catalogue-based search. The cg2-mpc-itf-geocentric-tracklet-linking
+    question searches unlinked tracklets; this one checks the objects that were linked and then discarded.
+  acceptance_criteria:
+    - "A table of all suspected-artificial entries on the page at the time of the run, with removal date, any designation cross-reference, match result and separation, and the source used."
+    - "Counts are reported: matched, plausibly artificial but unmatched, insufficient data."
+    - "A snapshot script with its schedule and storage format is published, and at least 7 days of snapshots are shown to work."
+  deliverables:
+    - "Notebook and result table (CSV/Parquet)"
+    - "Snapshot script for the NEOCP and its observations"
+  references: [battle2024challenges]
+  data_resources:
+    - name: "MPC former NEOCP objects"
+      url: "https://minorplanetcenter.net/iau/NEO/ToConfirm_PrevDes.html"
+    - name: "Project Pluto pseudo-MPECs"
+      url: "https://www.projectpluto.com/pluto/mpecs/pseudo.htm"
+    - name: "find_orb sat_xref.txt"
+      url: "https://raw.githubusercontent.com/Bill-Gray/find_orb/master/sat_xref.txt"
+  tags: [hunt-visitors, first-light, neocp, human-hardware, cislunar, open-data, speed-fast]
+
+- id: h-visitors-fl-gaia-dr4-extreme-shapes
+  title: "Search for probe-shaped objects among 1,464 extremely elongated Gaia asteroids"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    Gaia DR4 fitted spin, pole and a triaxial shape to 55,539 of its 436,551 Solar System objects
+    (`gaiadr4.sso_source`: spin_period, pole_lat, pole_long, ba_ratio, ca_ratio, phot_inv_sol_residuals).
+    1,464 have b/a below 0.3 and the minimum is 0.15 (TAP counts 2026-12-07). Rocks this elongated are
+    rare; 'Oumuamua's ratio was about 6:1 or more ([[meech2017brief]]), and cylindrical rocket stages
+    and flat panels are among the few things that are. List and explain these objects.
+
+    1. Read the DR4 datamodel for the units and meaning of spin_period, ba_ratio, ca_ratio,
+       phot_inv_sol_residuals, phot_inversion_flags and the second (alias) solutions (ba_ratio2,
+       pole_long2 ...). Note: 28,304 of the 55,539 solutions have spin_period < 2.2 in the table's
+       units, so confirm the units before calling anything a fast rotator.
+    2. For each b/a < 0.3 object: compare with the LCDB amplitude and period (minplanobs.org) where
+       one exists, with the second solution, with n_photometry_transits, and with the phase-angle range
+       (high phase exaggerates amplitude).
+    3. Classify: inversion artefact (few transits, alias, flags), known elongated or binary object,
+       or confirmed extreme elongation. For the last group, check H, orbit and colour against the
+       artificial reference set (h-visitors-tool-vetting-kit) when available.
+
+    **Data.** Gaia TAP `https://gea.esac.esa.int/tap-server/tap`, e.g.
+    `SELECT source_id, denomination, number_mp, spin_period, ba_ratio, ca_ratio, ba_ratio2, phot_inv_sol_residuals, phot_inversion_flags, n_photometry_transits FROM gaiadr4.sso_source WHERE ba_ratio < 0.3`;
+    LCDB `https://minplanobs.org/MPInfo/datazips/LCLIST_PUB_CURRENT.zip` (40 MB, October 2023 release).
+
+    **Volume and compute.** A few MB; under 1 CPU-h.
+
+    **What a result means.** A vetted list of the most elongated objects in Gaia DR4 with a reason for
+    each, and the fraction that survive as real. Survivors that are also small and have high A/m in
+    their orbit fit become candidates; the rest set the natural tail that the other screens use.
+  background: |
+    Shape is one of the few properties that separates manufactured objects from rubble. Gaia DR4 is the
+    first catalogue with uniform shape solutions for tens of thousands of objects; its extreme tail has not
+    been examined.
+  acceptance_criteria:
+    - "The units and definitions of the shape and spin columns are quoted from the DR4 documentation."
+    - "Every object with ba_ratio < 0.3 is listed with LCDB comparison (where available), number of transits, phase range, flags and a classification."
+    - "The fraction confirmed as genuinely elongated is reported with the criteria used."
+  deliverables:
+    - "Notebook and classified table"
+    - "Histogram of ba_ratio for all solutions with the confirmed tail marked"
+  references: [meech2017brief, warner2009asteroid]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Asteroid Lightcurve Database (LCDB)"
+      url: "https://minplanobs.org/MPInfo/php/lcdb.php"
+  tags: [hunt-visitors, first-light, gaia-dr4, shapes, light-curves, asteroids, open-data, speed-fast]
+
+- id: h-visitors-fl-tess-asteroid-glints
+  title: "Search for glinting probes in 9,912 TESS asteroid light curves"
+  area: solar-system
+  kind: data-analysis
+  difficulty: starter
+  statement: |
+    TESS watched each part of the southern sky for about 27 days, so the asteroids crossing its field
+    have nearly continuous light curves, unlike the sparse sampling of Gaia or ZTF. A flat surface
+    glints when the Sun-object-observer bisector crosses its normal; rock does not. Search the
+    TSSYS-DR1 light curves ([[pal2020solar]], 9,912 objects, TESS sectors 1-13) for single-cadence or
+    few-cadence brightenings that the rotational light curve does not explain.
+
+    1. Fit each object's periodic light curve (period from release.merge) with a Fourier series;
+       compute residuals.
+    2. A glint candidate is a point (or 2-3 consecutive points) at least 8 robust sigma above the model
+       and at least 0.3 mag brighter. Dilution: TESS FFIs in these sectors integrate 30 minutes, so a
+       1-minute glint 5 mag bright (x100) raises the 30-minute flux by about x4.3; report the duration
+       x amplitude product each candidate implies.
+    3. Reject: field-star blends (check the TESS FFI at the predicted position and Gaia DR4
+       sources within 2 pixels), scattered light and momentum dumps (shared by other objects at the
+       same time), cosmic rays.
+    4. Inject synthetic glints into 1,000 real light curves and report recovery versus amplitude.
+
+    **Data.** `https://archive.konkoly.hu/pub/tssys/dr1/`: release.merge (1.76 MB, periods and
+    amplitudes), release.info (columns), lightcurves_spectra.tar.gz (368.7 MB). TESS FFIs for checks via
+    TESScut (`tesscut` dataset).
+
+    **Volume and compute.** 369 MB; about 10 ms per light curve; under 1 CPU-h plus a few hundred
+    TESScut cutouts for vetting. Fast.
+
+    **What a result means.** Either a short list of vetted glint candidates, or the first limit on
+    glint rates among bright main-belt asteroids with continuous coverage: the fraction of objects
+    with a glint above a given duration x amplitude in about a month.
+  background: |
+    The Gaia DR4 specular-flash search (hunt-gaia-dr4-sso-specular-flashes) has sparse but precise
+    sampling; TESS has dense but shallow sampling of brighter objects. A glint survives in both only if it
+    is real, so the two are complementary. [[lacki2019shiny]] argues that specular reflection is the most
+    sensitive optical signature of small artifacts.
+  acceptance_criteria:
+    - "All 9,912 light curves are processed or the exclusions are listed with reasons."
+    - "Every candidate is listed with time, amplitude, number of points, blend and scattered-light checks and a ladder class."
+    - "Injection-recovery completeness versus amplitude and duration is reported, and a glint-rate limit stated from it."
+  deliverables:
+    - "Notebook and candidate table"
+    - "Injection-recovery plot and the limit statement"
+  references: [pal2020solar, lacki2019shiny]
+  data_resources:
+    - name: "TSSYS-DR1 (Konkoly)"
+      url: "https://archive.konkoly.hu/pub/tssys/dr1/"
+  tags: [hunt-visitors, first-light, tess, specular-flashes, light-curves, asteroids, open-data, speed-fast]
+
+# ============================================================================================ searches
+
+- id: h-visitors-nea-blind-srp-census
+  title: "Search for hollow probes among near-Earth asteroids too light for rock"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    JPL fits a radiation-pressure (A1) term only when an orbit needs it, so A1 is defined for just 23
+    asteroids (SBDB query, 2026-12-07). Every other near-Earth asteroid has been fitted with gravity
+    (plus Yarkovsky for 637). A hollow or thin object, such as a rocket stage, a panel or a probe,
+    has an area-to-mass ratio 10-100 times that of a rock of the same brightness. Refit all NEAs with
+    multi-opposition or long single-apparition arcs and report A/m with its uncertainty for each.
+    Builds on `h-visitors-tool-orbit-fit-harness`.
+
+    **Prior searches.** [[seligman2023dark]] and [[seligman2024two]] found 14 inactive NEOs with
+    non-gravitational accelerations among objects whose JPL fits needed them; [[farnocchia2023asteroid]]
+    studied 2003 RM. [[greenberg2020yarkovsky]] fitted A2 for 600 NEAs. sol-sbdb-nongrav-area-to-mass-census
+    converts only the published JPL values; sol-earth-like-orbit-srp-refit refits only about 100
+    Earth-like orbits. [[parts2025seti]] shows the method on a few objects. No blind A1 census of the
+    whole NEA population exists.
+
+    **Data.** Object list: `https://minorplanetcenter.net/iau/MPCORB/NEA.txt` (8.8 MB; about 43,000
+    NEAs; select arc > 1 year or >= 2 oppositions). Astrometry: MPC get-obs (ADES_DF) or the bulk
+    NumObs/UnnObs files; Gaia DR4 `gaiadr4.sso_observation` where the object is in DR4. Sizes:
+    NEOWISE diameters (PDS SBN `neowise_diameters_albedos` V2.0, 1,523 NEO rows) and H from MPCORB.
+
+    **Volume and compute.** About 25,000 objects (estimate; count in step 0), 1-4 GB of astrometry.
+    Shard: 500 objects. Per object: models G, R and C, about 10-30 s. Total 70-200 CPU-h. Medium-fast.
+
+    **Test (pre-register).**
+    1. For each object: A/m from model R, its sigma, Delta-chi2(G - R), and the implied bulk density
+       rho_bulk = 3 / (4 R_eff (A/m)) using the NEOWISE diameter, or H with albedos 0.05, 0.15 and 0.5.
+    2. Flag: A/m measured at > 5 sigma (threshold calibrated by the harness injection suite) and
+       rho_bulk < 0.5 g/cm3 even at albedo 0.05.
+    3. Natural alternatives for each flag: model C (outgassing; [[seligman2023dark]] class), activity
+       reports, mislinkage (per-apparition fits), station systematics (drop-one-station).
+    4. Identity: h-visitors-tool-vetting-kit match against human hardware.
+    5. Population result: the fraction of NEAs at each H with A/m above 1e-3, 1e-2 and 1e-1 m2/kg,
+       with completeness from the injection suite.
+
+    **False positives.** Dark comets (natural outgassing; distinguished by transverse terms and orbit
+    class but not always); mislinked apparitions; old photographic astrometry; unmodelled close
+    approaches; small rocks (1-5 m) which legitimately reach 1e-3 m2/kg (hence the density test, not
+    A/m alone).
+
+    **Evidence ladder.** artefact (systematics, mislinkage) / known origin (dark comet, small rock
+    of normal density, catalogued hardware) / unexplained after checks (density below 0.5 g/cm3 at
+    every albedo, radial term preferred over outgassing models, no hardware match; reported with a
+    request for colours and spectra).
+  background: |
+    Area-to-mass is the one property that separates a hollow object from a rock using astrometry alone,
+    and 2020 SO showed that it works. The census either finds hollow objects among the NEAs or gives the
+    first population limit on them at each size, which is the hunt's central number.
+  acceptance_criteria:
+    - "The pre-registration (object list rule, models, thresholds, density test) is timestamped before any real fit."
+    - "A per-object table gives A/m, sigma, Delta-chi2, implied density range and flags for every object fitted, with the harness version."
+    - "Every flagged object has the outgassing-model comparison, per-apparition test, drop-one-station test and hardware match."
+    - "The population limit is stated per H bin using the harness completeness, not estimates."
+  deliverables:
+    - "Per-object Parquet table and flagged-object dossiers"
+    - "Population-limit plot (A/m vs H)"
+  references: [seligman2023dark, seligman2024two, farnocchia2023asteroid, greenberg2020yarkovsky, parts2025seti, battle2024challenges]
+  data_resources:
+    - name: "MPC NEA list"
+      url: "https://minorplanetcenter.net/iau/MPCORB/NEA.txt"
+    - name: "MPC observation files"
+      url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/"
+    - name: "NEOWISE Diameters and Albedos V2.0 (PDS SBN)"
+      url: "https://sbn.psi.edu/pds/resource/neowisediam.html"
+  tags: [hunt-visitors, near-earth-objects, area-to-mass, non-gravitational-acceleration, probes, open-data, tier-catalog, speed-medium]
+
+- id: h-visitors-gaia-dr4-astrometric-nongrav
+  title: "Search for probes that feel more than gravity among 436,551 Gaia Solar System objects"
+  area: solar-system
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Gaia DR4 gives 66 months of per-transit astrometry for 436,551 objects with along-scan precision
+    far better than ground surveys, and publishes the residual of every transit from Gaia's own
+    gravity-only orbit (`al_orbit_residual`, `ac_orbit_residual`, `obs_rejected_by_fit` in
+    `gaiadr4.sso_observation`). A radial radiation-pressure acceleration or a small impulse leaves a
+    characteristic pattern in those residuals. Search them, and confirm with a full refit including
+    ground astrometry. Builds on `h-visitors-tool-orbit-fit-harness`.
+
+    **Prior work.** The Gaia Focused Product Release gave epoch astrometry and Gaia-only orbits for about
+    157,000 asteroids over the same 66 months ([[gaiacollaboration2023focused]]) and Gaia DR3 the first
+    Solar System survey ([[tanga2023gaia]]). Yarkovsky drifts have been
+    measured with Gaia data for selected objects. No search of Gaia residuals for radial
+    (radiation-pressure) terms or impulses across the whole sample exists.
+
+    **Data.** TAP `https://gea.esac.esa.int/tap-server/tap` (the sync queue often answers 503; use
+    async and retry): `gaiadr4.sso_observation` (source_id, epoch, ra, dec, ra/dec_error_random,
+    ra/dec_error_systematic, al_orbit_residual, ac_orbit_residual, position_angle_scan,
+    obs_rejected_by_fit, astrometric_outcome_transit, x/y/z_gaia, phase_angle) and
+    `gaiadr4.sso_source` (h_state_vector, epoch_state_vector, arc_length, n_observations_fit). Bulk
+    Solar_system folder on `https://cdn.gea.esac.esa.int/Gaia/gdr4/` as an alternative. Ground astrometry
+    from MPC for the refit stage.
+
+    **Volume and compute.** About 60.5 million transits x 15 columns, 6-8 GB. Stage 1 (residual
+    screen, all objects): a linear least-squares fit of the residuals to the partial derivatives of
+    position with respect to A1 and to an impulse at each gap, using Gaia's state vector, about 20 ms
+    per object, about 3 CPU-h. Stage 2 (refit with ground data, flagged objects only, perhaps
+    1,000-3,000): about 30 s each, 10-25 CPU-h. Fast.
+
+    **Test (pre-register).**
+    1. Stage 1 statistic: Delta-chi2 of the A1 term and of the best single impulse in Gaia residuals,
+       with errors inflated by the systematic error columns.
+    2. Calibration: inject A/m from 1e-4 to 1 m2/kg and impulses into the real transit epochs of 10,000
+       objects; set thresholds for a global false-alarm rate of 1% from injection-free scrambles
+       (residual signs randomised per transit block).
+    3. Stage 2: refit flagged objects with all MPC astrometry and models G, R, Y, C, I; keep those whose
+       R or I preference survives.
+    4. Population: A/m and impulse limits per orbital class (NEA, Mars-crosser, Hungaria, main belt,
+       Trojan) versus H.
+
+    **False positives.** Photocentre offsets of irregular or binary objects (phase-dependent; correlate
+    with phase_angle and angular_size); Gaia attitude and calibration systematics shared across objects
+    at the same epoch; mis-identified transits; Yarkovsky (transverse, not radial); close encounters with
+    massive asteroids not in the Gaia orbit model.
+
+    **Evidence ladder.** artefact (systematics, photocentre, misidentification) / known origin
+    (Yarkovsky, binary wobble, asteroid encounter, outgassing) / unexplained after checks (radial term or
+    impulse confirmed with ground astrometry and two fitters, no hardware match; reported with a request
+    for new astrometry).
+  background: |
+    The Gaia sample is dominated by main-belt objects that no Visitors question covers. Their astrometric
+    precision lets a 66-month arc detect A/m values that ground data need decades for. A null result
+    gives the first A/m limit for the main belt, where [[papagiannis1983importance]] argued probes might
+    sit.
+  acceptance_criteria:
+    - "The stage 1 screen is run on all sso_source objects with at least 20 good transits and the number processed is reported."
+    - "The injection calibration and the scramble-based thresholds are published before stage 2 starts."
+    - "Each stage 2 object has the five-model refit, systematics checks and hardware match."
+    - "A/m and impulse limits are given per orbital class and H bin."
+  deliverables:
+    - "Stage 1 statistics table (Parquet) for all objects"
+    - "Injection table, thresholds and stage 2 dossiers"
+    - "Limit plots per orbital class"
+  references: [gaiacollaboration2023focused, tanga2023gaia, papagiannis1983importance, parts2025seti]
+  data_resources:
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Gaia DR4 bulk files"
+      url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
+  tags: [hunt-visitors, gaia-dr4, astrometry, area-to-mass, impulsive-change, main-belt, open-data, tier-catalog, speed-fast]
+
+- id: h-visitors-fink-ssoft-phase-curve-outliers
+  title: "Search for flat or metal-skinned probes among 192,586 ZTF asteroids"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    How an object's brightness changes with phase angle depends on its surface: rough regolith shows an
+    opposition surge and a smooth decline; a flat, smooth or metallic surface does not. The Fink broker
+    publishes sHG1G2 phase-curve, spin and oblateness fits to ZTF photometry ([[carry2024combined]]) in
+    its SSOFT table: 192,586 objects and 57 columns (H, G1, G2 per band, oblateness R, spin axis,
+    rms, chi2red, astrometric residual moments, n_obs, n_days, status, flag; version 202612). Find the
+    objects whose photometry no natural phase function fits.
+
+    1. Define the natural domain from the population: (G1, G2) density, g-r colour (H_g - H_r), rms and
+       chi2red as functions of magnitude and n_obs.
+    2. Flag objects outside it at a pre-registered significance: (a) G1/G2 outside the physical range or
+       far from the population; (b) chi2red or rms far above objects of the same brightness and n_obs;
+       (c) colour far outside the asteroid range; (d) large skew or kurtosis of the residuals
+       (occasional bright points: glints).
+    3. Retrieve the alert light curves of flagged objects (`/api/v1/sso`) and inspect residuals versus
+       phase angle, time and bisector direction.
+    4. Calibrate: run the same fit on artificial objects in the reference set that ZTF observed (via
+       h-visitors-tool-vetting-kit) and on injected glints.
+
+    **Data.** `https://api.ztf.fink-portal.org/api/v1/ssoft?flavor=SHG1G2&output-format=parquet`
+    (85 MB; `&schema=True` gives column descriptions); per-object light curves
+    `https://api.ztf.fink-portal.org/api/v1/sso?n_or_d=<number or designation>&output-format=json`.
+    (The older host api.fink-portal.org timed out on 2026-12-07.)
+
+    **Volume and compute.** 85 MB table; light curves for perhaps 2,000 flagged objects at tens of kB;
+    under 5 CPU-h. Fast.
+
+    **False positives.** Blends with stars and galaxies; wrong associations of alerts to objects;
+    binaries and tumblers (high rms but natural); cometary activity (brightening, colour change);
+    low n_obs fits; calibration differences between ZTF fields.
+
+    **Evidence ladder.** artefact (association, blend, field calibration) / known origin (activity,
+    tumbler, binary, known hardware) / unexplained after checks (a phase function or glint pattern that no
+    natural model fits, repeated over several apparitions; reported with a request for dense photometry).
+  background: |
+    ZTF has observed far more small bodies than Gaia, to fainter limits and at larger phase angles. The
+    sHG1G2 fits make the whole population comparable for the first time, but their failures and outliers
+    have been treated as noise.
+  acceptance_criteria:
+    - "The natural-domain definition and flag thresholds are fixed and timestamped before inspecting flagged objects."
+    - "All 192,586 rows (or the version used) are scored and the score table is published."
+    - "Flagged objects are listed with their light curves, checks and ladder class."
+    - "The fraction of objects outside the natural domain is reported with the calibration on artificial controls and injected glints."
+  deliverables:
+    - "Score table (Parquet) and flagged-object dossiers"
+    - "Plots of the natural domain with flagged objects"
+  references: [carry2024combined, lacki2019shiny]
+  data_resources:
+    - name: "Fink ZTF SSOFT"
+      url: "https://api.ztf.fink-portal.org/api/v1/ssoft"
+    - name: "Fink ZTF API documentation (Swagger)"
+      url: "https://api.ztf.fink-portal.org/swagger.json"
+  tags: [hunt-visitors, ztf, fink, phase-curves, specular-flashes, colours, asteroids, open-data, tier-catalog, speed-fast]
+
+- id: h-visitors-nea-self-luminous-test
+  title: "Search for near-Earth objects that shine by their own light in ZTF"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Reflected sunlight falls as 1/(r^2 Delta^2); a lamp falls as 1/Delta^2 ([[loeb2012detection]]).
+    The test was proposed for the outer Solar System, where r barely changes, and tried on TNOs
+    ([[eldadi2026framework]]; checked by sol-tno-alpha-slope-calibration-test). Near-Earth objects are
+    far better targets: during one apparition r changes by tens of per cent and Delta by factors of 10
+    or more, so the two scalings separate strongly. Fit every NEA with enough ZTF photometry with a
+    reflected-light model plus a self-luminous term and report the limit on the self-luminous fraction.
+
+    1. Sample: NEAs in Fink (ZTF) with at least 30 alerts over at least two distinct geometries
+       (estimate the count in step 0).
+    2. Model: m = H + 5 log10(r Delta) + phase function (sHG1G2 or HG1G2) + rotational noise, plus a
+       term for flux L / Delta^2 (no r dependence, no phase dependence). Fit L >= 0 with its upper
+       limit.
+    3. Test: Delta-chi2 for L > 0 with a threshold from injection into real light curves.
+    4. Limit: for each object, the maximum fraction of its brightness at 1 au that could be emitted,
+       and the implied luminosity in watts at the object's distance.
+
+    **Data.** Fink ZTF `https://api.ztf.fink-portal.org/api/v1/sso?n_or_d=<des>&output-format=json`
+    (per-alert magnitudes, times, filters), SSOFT for prior phase parameters, JPL Horizons for r, Delta
+    and phase angle at each epoch. NEA list from MPC NEA.txt.
+
+    **Volume and compute.** Perhaps a few thousand NEAs x tens of kB; one Horizons query per object
+    (serial); under 10 CPU-h. Fast.
+
+    **False positives.** Phase-function errors at high phase (NEAs reach 100 deg or more): fit the phase
+    function freely and require L to be significant with any natural phase function; aspect changes of
+    elongated bodies; ZTF photometric calibration near the Galactic plane; cometary activity (which
+    scales with r, not as a constant L).
+
+    **Evidence ladder.** artefact (photometry, association) / known origin (activity, aspect) /
+    unexplained after checks (significant L with every phase function, consistent across filters and
+    apparitions; reported with a request for observations at high phase and in eclipse-like geometry).
+  background: |
+    Artificial illumination is one of the few signatures that rock cannot mimic. Near-Earth geometry
+    gives the lever arm the TNO test lacks, and ZTF photometry exists for thousands of NEAs. A null result
+    gives the first emission limit, in watts, on every NEA tested.
+  acceptance_criteria:
+    - "The sample rule, model and threshold are pre-registered."
+    - "Per-object L (or its 95% upper limit), the self-luminous fraction at 1 au and the luminosity limit in watts are tabulated."
+    - "Injection-recovery of L is shown on at least 100 real light curves."
+    - "Any object with significant L is listed with all checks."
+  deliverables:
+    - "Notebook and per-object limit table"
+    - "Distribution of luminosity limits"
+  references: [loeb2012detection, eldadi2026framework]
+  data_resources:
+    - name: "Fink ZTF SSO light curves"
+      url: "https://api.ztf.fink-portal.org/api/v1/sso"
+    - name: "JPL Horizons API"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+  tags: [hunt-visitors, ztf, fink, self-luminous, artificial-illumination, near-earth-objects, open-data, speed-fast]
+
+- id: h-visitors-sdss-unlinked-movers
+  title: "Search for probes in 506,200 unlinked SDSS moving-object sightings"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    SDSS imaging (1998-2009) caught moving objects in five filters within about five minutes. Sergeyev
+    & Carry ([[sergeyev2021million]]) rebuilt the catalogue: 1,542,522 detections, of which 506,200 are
+    moving sources not matched to any known object at the time. Each has a rate of motion, five-band
+    colours and a position. Today's orbit catalogue is several times larger, so most should now match
+    known asteroids. What remains is a sample from 1998-2009 that nobody has linked under geocentric
+    or Lagrange-point hypotheses or screened for colours that rock does not have.
+
+    1. Re-identify every unlinked source against today's MPC orbits (positions at the SDSS epochs from
+       MPCORB with a fast propagator, or SkyBoT); keep the remainder.
+    2. Rates: flag sources whose rate and direction are inconsistent with any bound heliocentric
+       orbit at any distance for an observer on Earth (e.g. rates only possible for geocentric objects),
+       and those consistent with Earth-Moon L4/L5 or Sun-Earth co-orbital geometry.
+    3. Colours: score u-g, g-r, r-i, i-z against the asteroid colour locus and against laboratory
+       colours of spacecraft materials (white paint, aluminium, solar cells, multilayer insulation)
+       convolved with the SDSS filters.
+    4. Check flagged sources in the SDSS images for artefacts and against known satellites at the epoch
+       (h-visitors-tool-vetting-kit).
+
+    **Data.** VizieR J/A+A/652/A59 (table `sso`), mirror
+    `https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J/A%2bA/652/A59` (CDS Strasbourg was
+    degraded on 2026-12-07). Columns include objID, run, camcol, field, RA, Dec, MJD, velocity
+    components and errors, PSF magnitudes ugriz with errors and per-filter position offsets; step 0
+    finds the column that marks unlinked sources. MPC orbits: MPCORB.DAT.gz. SDSS images: SDSS SAS.
+
+    **Volume and compute.** The full table is a few hundred MB as TSV; re-identification of 506,200
+    detections with a k-d tree on propagated positions, about 5-20 CPU-h; colour scoring negligible.
+
+    **False positives.** Star/galaxy pairs misread as movers (no motion in the per-filter offsets);
+    satellites in Earth orbit (fast, often trailed); objects that are known but had poor orbits;
+    photometry corrupted by trailing.
+
+    **Evidence ladder.** artefact (image or measurement) / known origin (asteroid, satellite) /
+    unexplained after checks (a real mover with rate or colour that no natural or catalogued object
+    explains; reported with the SDSS cutouts and precovery and recovery requests).
+  background: |
+    The MPC Isolated Tracklet File is being relinked by two existing questions; the SDSS unlinked sample is
+    an independent, older and five-colour record of moving objects with no follow-up. Its colours give
+    a material test that ITF tracklets lack.
+  acceptance_criteria:
+    - "The number of unlinked sources re-identified today and the number remaining are reported, with the orbit catalogue date."
+    - "Rate and colour flags are defined before scoring and their counts reported."
+    - "Every flagged source has image cutouts, artefact checks and a satellite check."
+    - "A summary states the fraction of the remaining sources consistent with each hypothesis (heliocentric unknown, geocentric, co-orbital)."
+  deliverables:
+    - "Re-identification table and remainder table (Parquet)"
+    - "Colour and rate scoring with flagged-source dossiers"
+  references: [sergeyev2021million, lacki2019shiny]
+  data_resources:
+    - name: "SDSS SSO catalogue, VizieR mirror"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A%2bA/652/A59"
+    - name: "MPCORB"
+      url: "https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz"
+  tags: [hunt-visitors, sdss, unlinked-detections, colours, cislunar, open-data, tier-catalog, speed-fast]
+
+- id: h-visitors-earth-departure-backtrace
+  title: "Search for probes that drifted away from the Earth-Moon system since 1957"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    An object that leaves the Earth-Moon system with almost no excess speed ends up on an Earth-like
+    orbit and comes back slowly. Human upper stages (2020 SO, J002E3) and lunar ejecta (the
+    quasi-satellite Kamo'oalewa is lunar-like, [[sharkey2021lunarlike]])
+    both do this. Integrate every NEA with a slow Earth encounter back in time and ask, for each, when
+    it was last bound or nearly bound to Earth, and whether a launch explains it.
+
+    1. Sample: JPL close-approach API, approaches to Earth since 1957-10-01 with v_rel < 1.5 km/s within
+       0.05 au (43 approaches within 0.02 au on 2026-12-07; the full sample is larger), plus all
+       objects from sol-earth-like-orbit-srp-refit.
+    2. Back-integrate 1,000 clones from each orbit's covariance (ASSIST or Find_Orb) to 1957, with and
+       without radiation pressure; record the epochs where clones enter the Earth's Hill sphere with
+       geocentric energy near zero.
+    3. Match those epochs to launches of objects that left Earth orbit (CelesTrak SATCAT, ORBIT_CENTER
+       SU, EM and L1/L2) and to Horizons spacecraft; compute for each the probability that the object is
+       that launch's stage.
+    4. Classify: launch match, lunar-ejecta-compatible (departure through the Moon's vicinity without
+       a launch), temporarily captured natural object, or no departure found.
+
+    **Data.** `https://ssd-api.jpl.nasa.gov/cad.api?date-min=1957-10-01&dist-max=0.05&v-rel-max=1.5`;
+    SBDB orbits with covariance (`sbdb.api?sstr=<des>&cov=mat`); `https://celestrak.org/pub/satcat.csv`;
+    Horizons spacecraft ephemerides.
+
+    **Volume and compute.** A few hundred objects x 1,000 clones x 70 years, about 1-5 CPU-min each with
+    ASSIST: under 30 CPU-h. Fast.
+
+    **False positives.** Chaotic divergence of clones during close encounters (report the fraction of
+    clones that agree); A/m mis-specified for hollow objects (run both models); incomplete launch lists
+    (classified missions; say which periods are poorly covered).
+
+    **Evidence ladder.** artefact (orbit too uncertain to trace) / known origin (launch match, lunar
+    ejecta, temporary capture) / unexplained after checks (a well-determined departure from the
+    Earth-Moon system at a time and geometry matching no launch and not passing near the Moon; reported
+    with colours and A/m requests).
+  background: |
+    Objects bound to or departing from the Earth-Moon system are where a watching probe would be
+    ([[benford2019looking]], [[freitas1983here]]) and also where our own debris ends up. A complete
+    accounting of slow departures turns that overlap into a test.
+  acceptance_criteria:
+    - "The sample query and its row count on the run date are recorded."
+    - "Each object has a departure analysis with clone statistics under both force models."
+    - "Each object is classified with the evidence (launch probability, lunar geometry or none)."
+    - "The number of objects with no explanation is reported."
+  deliverables:
+    - "Notebook and classification table"
+    - "Per-object departure plots"
+  references: [benford2019looking, freitas1983here, holman2023assist, fedorets2020establishing, battle2024challenges, sharkey2021lunarlike]
+  data_resources:
+    - name: "JPL close-approach API"
+      url: "https://ssd-api.jpl.nasa.gov/doc/cad.html"
+    - name: "CelesTrak SATCAT"
+      url: "https://celestrak.org/pub/satcat.csv"
+  tags: [hunt-visitors, near-earth-objects, co-orbitals, human-hardware, lunar-ejecta, orbital-dynamics, open-data, speed-fast]
+
+- id: h-visitors-rubin-new-neo-screen
+  title: "Search every new Rubin near-Earth object for hollow probes, week by week"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Rubin (MPC observatory code X05) is reporting astrometry of thousands of new small bodies to the
+    MPC, and its alerts carry colours. Most new NEOs will be small, and small objects with long arcs are
+    where hollow objects can be told from rock. Run a weekly, automated screen of every NEO discovered
+    or extended since the start of the Rubin survey, using the same models and thresholds as
+    h-visitors-nea-blind-srp-census, and publish the running list. Builds on
+    `h-visitors-tool-orbit-fit-harness` and `h-visitors-tool-vetting-kit`.
+
+    1. Each week: list NEOs with new observations (MPC MPECs and the NEA list diff); fetch astrometry;
+       fit models G and R once the arc exceeds 30 days; compute A/m, implied density and
+       Earth-encounter speed.
+    2. Flags: high A/m with low implied density; Earth-like orbits (v_inf < 2 km/s); Rubin colours far
+       from the asteroid locus (from Fink LSST or the other brokers, ssObjectId association).
+    3. Vetting: hardware match and precovery for flagged objects; colour request posted when warranted.
+    4. Weekly limit: the cumulative A/m limit per H bin from the objects screened so far.
+
+    **Data.** MPC `https://minorplanetcenter.net/iau/MPCORB/NEA.txt` (updated daily) and get-obs; X05 is
+    in the MPC observatory list; Fink LSST API `https://api.lsst.fink-portal.org` (routes /sso, /ssoft;
+    on 2026-12-07 the /sso route answered but returned no data for test names, so confirm the name
+    resolution or use another broker in step 0). Rubin alert packets are world-public.
+
+    **Volume and compute.** Tens to hundreds of objects per week, under 1 CPU-h per week.
+
+    **False positives.** As in h-visitors-nea-blind-srp-census, plus short-arc degeneracies (no A/m
+    reported below 30 days of arc) and early Rubin photometric calibration.
+  background: |
+    The archive censuses set limits on objects already catalogued; this screen moves with the data, so
+    an object like 2020 SO would be flagged within weeks of discovery rather than by chance.
+    [[wright2024searching]] and [[rogers2024weird]] argue that Rubin is the decisive survey for Solar
+    System technosignatures and anomalies.
+  acceptance_criteria:
+    - "The screen runs unattended for at least four consecutive weeks and publishes a dated table each week."
+    - "The thresholds are identical to the archive census and are cited by version."
+    - "Each flagged object has a vetting record within one week of being flagged."
+    - "The cumulative limit per H bin is updated each week."
+  deliverables:
+    - "Screen code with scheduler configuration"
+    - "Weekly tables and a running summary page in the repository"
+  references: [wright2024searching, rogers2024weird, battle2024challenges]
+  data_resources:
+    - name: "MPC NEA list"
+      url: "https://minorplanetcenter.net/iau/MPCORB/NEA.txt"
+    - name: "Fink LSST API"
+      url: "https://api.lsst.fink-portal.org"
+    - name: "Rubin alerts and brokers"
+      url: "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers"
+  tags: [hunt-visitors, rubin, near-earth-objects, area-to-mass, live-search, open-data, speed-fast]
+
+- id: h-visitors-alcdef-lightcurve-glints
+  title: "Search for glinting probes in 11 million asteroid light-curve points"
+  area: solar-system
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    ALCDEF holds the raw dense light curves behind most published rotation periods: 24,823 objects,
+    387,634 light-curve blocks, 11,187,966 observations (2026-12-07), mostly from small telescopes at
+    cadences of minutes, including many NEAs observed at large phase angles during close approaches,
+    where a flat facet's glint is most likely to point at Earth. Search them for brief brightenings that
+    the object's rotational light curve does not explain.
+
+    1. For each object, merge blocks per apparition, fit the period (LCDB value as prior,
+       [[warner2009asteroid]]) with a Fourier series and compute residuals per point.
+    2. Glint candidate: one or a few consecutive points at least 0.3 mag and 8 robust sigma above the
+       model, not repeated at the same rotational phase in the same session (repeating features are
+       shape), with comparison-star data clean.
+    3. Group by observer and session; reject features coincident in time across unrelated objects from
+       the same observer (instrumental) and points flagged by the observer.
+    4. Injection into 1,000 real blocks; report recovery versus amplitude and duration.
+
+    **Data.** `https://alcdef.org/` (full ZIP download linked on the site; size to be recorded in step 0;
+    the format is the ALCDEF standard text). LCDB summary: `https://minplanobs.org/MPInfo/datazips/LCLIST_PUB_CURRENT.zip`.
+
+    **Volume and compute.** Probably a few GB uncompressed (estimate); about 1 ms per point, under
+    10 CPU-h.
+
+    **False positives.** Cosmic rays and hot pixels; passing field stars (check star catalogues at the
+    object's position, using the object's ephemeris); comparison-star variability; clouds; satellite
+    trails; outbursts of active asteroids.
+
+    **Evidence ladder.** artefact (instrumental, field star, observer flag) / known origin (shape
+    feature, eclipse of a binary, outburst) / unexplained after checks (solar-coloured brief flash, not
+    instrumental, ideally seen by two observers; reported with the raw data and the observer contacted
+    through the published channel).
+  background: |
+    Dense ground light curves sample exactly the geometry, close approaches at high phase, that Gaia and
+    TESS rarely reach. Together with hunt-gaia-dr4-sso-specular-flashes and h-visitors-fl-tess-asteroid-glints
+    this covers glints from sparse, continuous and dense sampling.
+  acceptance_criteria:
+    - "The archive version (download date, size, checksum) is recorded."
+    - "All objects with at least one block are processed or exclusions listed."
+    - "Every candidate is listed with raw points, model, checks and ladder class."
+    - "Injection completeness and a glint-rate limit are reported."
+  deliverables:
+    - "Notebook/pipeline and candidate table"
+    - "Injection-recovery results"
+  references: [warner2009asteroid, lacki2019shiny]
+  data_resources:
+    - name: "ALCDEF"
+      url: "https://alcdef.org/"
+    - name: "LCDB"
+      url: "https://minplanobs.org/MPInfo/php/lcdb.php"
+  tags: [hunt-visitors, alcdef, specular-flashes, light-curves, near-earth-objects, open-data, speed-fast]
+
+
+audits: []

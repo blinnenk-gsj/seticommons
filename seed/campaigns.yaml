@@ -1,0 +1,434 @@
+# Featured campaigns: the few investigations shown first on the site (openseti/campaigns.py).
+# The hunts are the scientific scope; a campaign is one bounded investigation inside a hunt that a newcomer can
+# join, understand and follow to a conclusion. A campaign goes live only after a maintainer approves its brief,
+# which answers five questions: what would be surprising, what ordinary process imitates it most closely, which
+# existing study comes closest, which available measurement tells the two apart, and what we decide when the
+# batch finishes.
+#   status: draft (shown with a "draft brief" label, not offered by the desk) | live | closed
+# Read by openseti/campaigns.py; not loaded into the database. Paper ids are seed or corpus ids.
+campaigns:
+
+- id: gaia-grey-dips
+  hunt: stars
+  status: draft
+  title: "Which of these stars deserves a second look?"
+  question: "This star dimmed in three colours at once. Can an eclipse, dust or the instrument explain what Gaia saw?"
+  why: >-
+    Gaia DR4 measured about 80 million stars some 70 times each over five and a half years, in three colours at
+    once. An opaque object passing in front of a star dims all three colours equally. Dust, star spots and most
+    instrument faults do not. No release of Gaia has been searched for such grey dips.
+  search: gaia-dr4-grey-dips
+  problems: [r2-art-gaia-dr4-grey-dips, h-stars-gaia-alert-grey-fades, r3-art-multisurvey-achromatic-dips]
+  brief:
+    surprising: >-
+      A dip covering at least two Gaia transits, equally deep in G, BP and RP within the errors, that no period of
+      the star predicts and that no single-transit fault explains.
+    imitator: >-
+      Eclipsing binaries seen at a few random phases look grey and isolated; in the pilot shard all four grey dips
+      were catalogued eclipsing binaries. Large-grain dust is nearly grey (called grey in up to 7% of injections
+      per cell). Rare single-transit instrument outliers give about 1e-7 false grey dips per star.
+    closest_prior: >-
+      KIC 8462852 was found by eye in single-band Kepler data [[boyajian2016planet]]; slow dippers have been listed
+      from ground surveys, without a rate limit. No search of a Gaia release for grey dips exists.
+    discriminator: >-
+      Fold the light curve on the catalogued or fitted period and test whether the dip falls at a predicted eclipse
+      phase; compare the three depths with their errors; check ZTF g and r around the same dates as a possible
+      counterpart (a time match alone is not a confirmation).
+    decision: >-
+      The pre-registration requires 200 calibration shards before the full search. Then a frozen batch with blind
+      injected dips and planted known cases: if injections are recovered at the measured completeness and planted
+      cases are vetted correctly, the rest of the 33,470 shards run; if not, the pipeline or the vetting is fixed
+      first. Every flagged star ends explained, in follow-up, or counted in the published limit.
+  sensitivity: >-
+    Pilot shard (3,121 stars): a 10%-deep grey dip is recovered 0.9% of the time if it lasts 1 day, 6.2% if 10 days
+    and 16% if 30 days, because Gaia often looks away. Shorter than two hours: never. These numbers come from one
+    shard; the batch measures them again on the stars actually searched.
+  example:
+    title: "Gaia DR4 163952821681360768: 20% dimmer in all three colours"
+    observed: >-
+      G = 14.6. Two consecutive transits 1.8 hours apart in January 2015 dimmed by 20.5% in G, 20.7% in BP and 20.3% in RP:
+      grey within 0.7%. Z = 109 against the star's own scatter.
+    explanation: >-
+      The star is a catalogued eclipsing binary, and the dip falls at a predicted eclipse phase when the light
+      curve is folded on its period. Explained: known astrophysical.
+    source: "Pilot shard ep-0102-001-003 (searches/gaia-dr4-grey-dips/out/ep-0102-001-003.csv)"
+
+# The campaigns below are the briefs of the queued focuses (seed/focus.yaml), in launch order.
+
+- id: infrared-whose-glow
+  hunt: infrared
+  status: draft
+  title: "Whose glow is it?"
+  question: "This nearby star glows too brightly in the infrared. Does the extra light move with the star, or is it a galaxy behind it?"
+  why: >-
+    Waste heat from technology would make a star glow in the mid-infrared. So does a dusty galaxy far behind it,
+    and the infrared images are blurry enough to blend the two. A nearby star moves across the sky by a few arcsec
+    per decade; a background galaxy stays put. The census first measures every star within 300 pc, then follows
+    each clean excess through twenty years of 2MASS, Spitzer and WISE images to see which object the light
+    belongs to.
+  search: infrared-waste-heat-census
+  problems: [h-ir-excess-comotion-centroid-test, h-ir-tool-photosphere-baseline, artifacts-ir-excess-false-positive-rates]
+  brief:
+    surprising: >-
+      A clean mid-infrared excess around a main-sequence star, whose centroid moves with the star across 10-20
+      years of images, with no known disc, companion or youth, and a spectrum unlike warm dust.
+    imitator: >-
+      Background galaxies within a few arcsec: on the 96 calibration shards the chance-alignment budget of the
+      clean class (90) is larger than the 68 clean excesses found, so most are expected to be background sources,
+      and every excess fainter than the local confusion limit is classed "confused" rather than a candidate. Also debris discs (common around A stars at 22
+      micron), young stars, cool companions, nebulosity and WISE artefacts.
+    closest_prior: >-
+      Candidates selected from Gaia, 2MASS and WISE [[suazo2024project]] were later tested with archival imaging
+      and propagated positions [[ren2026archival]], and high-resolution imaging found background sources next to
+      several [[ren2024background]]. Background confusion dominates faint WISE excess [[kennedy2012confusion]].
+      No search has published a per-star limit for every star of a volume with its own false-positive budget.
+    discriminator: >-
+      Per star, the excess significance against an empirical photosphere and a chance-alignment expectation from
+      the local AllWISE source counts; per candidate, the co-motion test: propagate the Gaia DR4 position to each
+      infrared epoch and see whether the infrared centroid follows it.
+    decision: >-
+      The census runs once over 3,072 sky pixels and gives every scored star a gamma limit. Clean excesses go to
+      vetting; if the co-motion test cannot be decided for a star (too slow, or W3/W4-only excess with no later
+      epoch), the star is reported as undecided with the observation that would decide it. If the vetted
+      candidates leave no unexplained star, the population limit is published as the result.
+  sensitivity: >-
+    Projected from 96 calibration shards to all 3,072: about 3.9 million scored stars within 300 pc. Median
+    per-star limit gamma_95 = 0.017, 0.0064 and 0.010 at 150, 300 and 600 K; 10% of stars below 0.0009, 0.0005
+    and 0.0008. With no unexplained candidate, fewer than 1.2e-5 of stars host a 300 K swarm with gamma >= 1e-3,
+    and fewer than 3.2e-6 with gamma >= 1e-2.
+  example: null
+
+- id: gaia-strangest-light-curves
+  hunt: stars
+  status: draft
+  title: "Why does this light curve look like no other?"
+  question: "Gaia placed this star's light curve far from every other in its map of 102 million variable stars. What is it?"
+  why: >-
+    Gaia DR4 summarised every variable-candidate light curve as a point in a learned map where similar light
+    curves sit together. The emptiest corners of the map hold the strangest light curves in the release. Most
+    will turn out to be rare natural events or instrument effects; any that no check explains go to follow-up.
+    No one has searched this map of a Gaia release for its outliers.
+  search: gaia-dr4-strangest-light-curves
+  problems: [core-gaia-dr4-unsupervised-latent-anomaly-census]
+  brief:
+    surprising: >-
+      A light curve whose latent position stays far from every populated region of its model under its own
+      errors, from a star with reliable astrometry and clean Gaia diagnostics, that no known kind of variable
+      reproduces when its epoch photometry is read.
+    imitator: >-
+      Instrument and processing effects (few transits, scan-angle-dependent blending, crowding in the bulge and
+      the Magellanic Clouds) and rare natural variables (microlensing, R CrB fades, young-star dippers, novae,
+      extreme eclipsing binaries, unusual quasars).
+    closest_prior: >-
+      Anomaly ranking has been applied to radio spectrograms and to ZTF alert light curves by brokers; no search
+      of the Gaia DR4 latent space for unexplained light curves has been published (checked 2026-12-07).
+    discriminator: >-
+      Gaia's own diagnostics (transit counts, scan-angle and IPD correlations, crowding) for artefacts; the Gaia
+      classifier and specific-object tables, VSX and SIMBAD for known kinds; the epoch photometry itself, and ZTF,
+      ATLAS or TESS light curves of the same star, for everything else. The same classes on a random control set
+      show what is typical.
+    decision: >-
+      A calibration pass over all 179 shards fixes the threshold (top 1 in 100,000 per model) before any outlier
+      is looked at. Then every shard runs once on the frozen pipeline; every candidate ends explained, in
+      follow-up, or counted, and the class fractions of outliers and controls are published.
+  sensitivity: >-
+    Set by the latent space: a light curve is flagged when its position is far from its neighbours in units of
+    its own errors (see the completeness table in the README). Groups of more than about 10,000 look-alike faint
+    sources (about 1,300 bright) form their own populated region and are not flagged.
+  example: null
+
+- id: solar-lens-relays
+  hunt: visitors
+  status: draft
+  title: "Who has already looked where a relay would sit?"
+  question: "Did any survey see a source on the far side of the Sun from a nearby star, moving the way a relay 550 to 1,000 AU away must?"
+  why: >-
+    A relay that uses the Sun as a lens toward a nearby star sits on the line from that star through the Sun, near
+    the star's antipode on our sky, and traces a yearly parallax loop 3 to 6 arcminutes across. Only the alpha
+    Centauri spot has been searched on purpose; dozens of other spots were imaged by sky surveys by chance.
+  search: solar-lens-relays
+  problems: [core-sgl-antipode-archival-coverage]
+  brief:
+    surprising: >-
+      A source seen on three or more nights at the positions one relay distance and aim predict, absent from those
+      positions at other times, and matching no known asteroid or satellite.
+    imitator: >-
+      Faint fixed stars detected on only some nights, asteroids and image artefacts. On the test shard (Barnard's
+      Star) a two-night rule joined about 8 unrelated detections per shard by chance, as often under a deliberately
+      wrong parallax as under the right one; the adopted three-night rule with a detection-fraction test gave no chance
+      candidate in 66 deliberately wrong models on six star systems.
+    closest_prior: >-
+      Tusay et al. 2022 searched the alpha Centauri spot with the Green Bank Telescope [[tusay2022search]]; Marcy et
+      al. imaged the alpha Centauri and Proxima spots optically [[marcy2022laser]]; Gillon proposed watching these
+      spots [[gillon2014novel]]. No one has checked the archives for the other nearby stars.
+    discriminator: >-
+      The annual parallax: a source at 550-1,000 AU moves around its loop by about 6 arcseconds a day, while
+      background stars stay put and asteroids move along their own orbits.
+    decision: >-
+      Calibrate the chance-link rate on five star systems, then run all 54. Every loop-following source is vetted;
+      the result is a coverage table, per-star power limits, and a list of spots that need new observations.
+  sensitivity: >-
+    Test shard (Barnard's Star): VLASS covered the spot in several half-epochs (3 GHz, limit near 0.6 mJy, an
+    isotropic-equivalent power of about 1e9 W at 550 AU over 2-4 GHz); 95% complete at 0.8 mJy); Pan-STARRS1 on 33
+    nights (complete to i = 21.5); NVSS 2.5 mJy (about 9e7 W at 550 AU). About 15 MB and 2 minutes per star system.
+
+- id: gaia-planets-lasers
+  hunt: lasers
+  status: draft
+  title: "Does a light move with the planet?"
+  question: "Gaia measured this planet's orbit. If someone there pointed a laser our way, would it show up in years of spectra of its star?"
+  why: >-
+    Gaia DR4 measured the orbits of thousands of planet candidates from the wobble of their stars, with the tilt
+    of each orbit. That predicts how fast each planet moves towards or away from us on any night. Archival
+    spectra of 21 of the host stars can be shifted and added in each planet's frame: a laser on the planet would
+    stay at one wavelength and build up, while the star's lines and the sky's lines smear out.
+  search: gaia-planets-lasers
+  problems: [core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz, r3-oir-planet-frame-laser-coadd]
+  brief:
+    surprising: >-
+      A narrow emission line, as sharp as the spectrograph allows, that adds up in the companion's frame across
+      several nights, is absent from the star's frame and the sky's frame, and matches no atomic or molecular line.
+    imitator: >-
+      Lines of the companion itself if it is a brown dwarf or a small star (hydrogen and metal emission move with
+      it); variable telluric water lines; a cosmic ray or hot pixel on one night; accretion lines of a young system
+      (PDS 70 is in the sample).
+    closest_prior: >-
+      Planet-frame co-adds of archival spectra for NASA Exoplanet Archive planets (SETI Commons problem
+      r3-oir-planet-frame-laser-coadd) scan the planet's velocity because the orbit tilt is unknown; laser-line
+      searches in HARPS spectra of nearby stars looked in the star's frame. No search used Gaia DR4 orbits.
+    discriminator: >-
+      The co-add in the companion's frame against the same spectra shuffled in time (1,000 controls), the star's
+      frame and the sky's frame; then the line night by night.
+    decision: >-
+      Each shard sets its own threshold (false-peak probability 1e-4 per shard, about 0.003 for the whole search).
+      Every flagged line ends explained, sent for new spectra at predicted phases, or counted; every host gets a
+      line-power limit.
+  sensitivity: >-
+    Measured on GJ 876 (block 1, 70 HARPS spectra, 4.7 pc): threshold z 14.1; median threshold line 0.107 of the
+    stellar continuum (about 4e17 W isotropic); injection-recovery reaches 25% at amplitude 0.093 (2.7e17 W) and
+    levels off at 46% because of the orbit's 11 km/s uncertainty.
+  example: null
+
+- id: bl-bycatch
+  hunt: radio
+  status: draft
+  title: "Who else was in the beam?"
+  question: "Breakthrough Listen pointed at one star. Which other stars did it hear at the same time, and how faint a signal could it have caught from each?"
+  why: >-
+    Every radio pointing covers far more than its target: at 1.4 GHz the Green Bank beam is about 9 arcminutes
+    wide and holds tens to thousands of stars with Gaia DR4 distances. Breakthrough Listen's public archive has
+    never been mapped star by star, so nobody knows which stars have already been observed, or how deeply.
+  search: bl-bycatch-eirp-limits
+  problems: [core-bl-per-pointing-bycatch-eirp-limits]
+  brief:
+    surprising: >-
+      A published narrowband event that falls in a beam with nearby Gaia DR4 stars and that the original paper's
+      interference evidence does not explain.
+    imitator: >-
+      Radio interference: every published Breakthrough Listen event so far was explained as interference (OFF-scan
+      presence, known allocations, the same signal toward other targets).
+    closest_prior: >-
+      Wlodarczyk-Sroka, Garrett and Siemion (2020) and Mason et al. (2025) turned bycatch into population limits for
+      published survey samples using Galactic models; no per-star, per-file table of the whole public archive with
+      measured Gaia distances exists.
+    discriminator: >-
+      A real transmitter appears only in ON scans of its own position, at the beam response its offset predicts,
+      and never toward unrelated positions; interference appears in OFF scans or toward other targets.
+    decision: >-
+      If the test shard and a re-run agree and the published-cadence recovery is high, the full archive is mapped;
+      the limits are published per band, and the list of observed-but-unsearched stars becomes the input of new
+      searches of existing data.
+  sensitivity: >-
+    For a star 50 pc away in the centre of a published 5-minute Green Bank scan, the threshold is about 2e12 W
+    (the power of a large planetary radar); it scales with distance squared and rises toward the beam edge.
+  example: null
+
+- id: gaia-beacons
+  hunt: stars
+  status: draft
+  title: "Did this star flash for ten seconds?"
+  question: "Gaia saw this star brighten in two or three measurements five seconds apart. Can an asteroid, a passing star, a flare or the instrument explain it?"
+  why: >-
+    Gaia DR4 lists 8.4 million stars that change brightness within seconds to hours. For the brighter ones it
+    publishes nine measurements five seconds apart at each visit. A beacon would show as a flash a few
+    measurements long, or as flashes that keep a strict period. This table has never been searched for them.
+  search: gaia-dr4-beacons
+  problems: [core-gaia-dr4-short-timescale-beacon-prefilter]
+  brief:
+    surprising: >-
+      A source whose brightening is confined to 2-3 consecutive CCDs (5-15 s), clean in every processing flag, not
+      shared by other stars of the same scan, and repeated in another visit or locked to a strict period.
+    imitator: >-
+      Bursts of 2-3-CCD events of both signs during particular scans (instrument); asteroids crossing the window;
+      stars from Gaia's other field of view superposed on the window (strong brightenings outnumber dimmings 4 to
+      1 in the test shard's controls); M-dwarf flares, which rise fast but decay over minutes.
+    closest_prior: >-
+      No technosignature use of the DR4 short-timescale table or of per-CCD photometry was found (2026-12-07).
+      Gaia DR3 variables were used for SETI-ellipsoid timing [[nilipour2023signal]], not for flashes.
+    discriminator: >-
+      The mirror test (the same search on dimming events) and a 10% control set of ordinary stars measure the
+      instrument rate; per-CCD flags, the same-scan test, Solar System object positions and the other field of
+      view separate the imitators; a strict period or a repeat separates a beacon from one-off events.
+    decision: >-
+      200 calibration shards fix the thresholds by the pre-registered rule before the full search. Then all 5,225
+      files run once; every flagged star ends explained, in follow-up, or counted in the published rate limit.
+  sensitivity: >-
+    Test shard (260 sample stars, 200 star-hours): a 10-s flash of 50% of the star's light is recovered 59% of the time as a candidate, two such flashes 64%; rate limit R < 0.03 per star per hour from this shard, about 6e-6 expected from the full search.
+  example:
+    title: "Gaia DR4 170408569843874176: 17% and 67% brighter in two CCDs"
+    observed: >-
+      G = 13.1, a short-timescale source. In one transit (TCB day 2112.34) the last two AF CCDs read 1.17 and 1.67
+      times the transit level, about 5 s apart, while the other seven CCDs were flat. No processing flag is set on
+      those CCDs and the scan shows no excess of other events.
+    explanation: >-
+      Not yet vetted. It touches the end of the CCD row (AF8-AF9), so the brightening may have continued after the
+      star left the field; asteroids and stars from the other field of view are the first checks.
+    source: "Test shard cc-0102-001-003 (searches/gaia-dr4-beacons/out/cc-0102-001-003.csv)"
+
+- id: ztf-grey-dips
+  hunt: stars
+  status: draft
+  title: "Did this star dim the same in green and red?"
+  question: "ZTF saw this star dim by the same fraction in green and red light. Can an eclipse, dust or a bad exposure explain it?"
+  why: >-
+    ZTF has measured about 20 million suitable stars hundreds of times each since 2018, in green and red light.
+    An opaque object much larger than a dust grain passing in front of a star dims both colours equally. Dust
+    dims green about 1.4 times more than red, and spots and pulsations change a star's colour. No search of all
+    ZTF light curves for grey dips has been published.
+  search: ztf-grey-dips
+  problems: [r3-art-multisurvey-achromatic-dips, r2-art-gaia-dr4-grey-dips]
+  brief:
+    surprising: >-
+      A dip of at least two consecutive ZTF epochs, with green and red epochs close in time showing the same
+      depth within the errors and clearly unlike interstellar dust, that no period of the star predicts and that
+      other stars in the same exposures do not share.
+    imitator: >-
+      Eclipsing binaries with similar stars look grey and, seen at a few epochs, aperiodic. Large-grain dust is
+      nearly grey (called grey in up to 19% of injections per cell). Single bad exposures and blends with a
+      neighbour 1-2 arcsec away can mimic a dip in one star.
+    closest_prior: >-
+      KIC 8462852 was found by eye in single-band Kepler data [[boyajian2016planet]]; slow dippers have been listed
+      from ground surveys, without a rate limit for grey dips.
+    discriminator: >-
+      Compare green and red depths from epochs taken close together; fold on catalogued or fitted periods; check
+      other stars in the same exposures; check the same star in Gaia DR4 (BP and RP at once), ATLAS and TESS
+      around the same dates as a possible counterpart (a time match alone is not a confirmation).
+    decision: >-
+      The pre-registration requires 200 calibration shards before the full search, which may raise the threshold.
+      Then all 25,651 shards run once on the frozen pipeline. Every flagged star ends explained, in follow-up, or
+      counted in the published limit.
+  sensitivity: >-
+    Test shard (470 stars): a 10%-deep grey dip is recovered 40% of the time if it lasts 30 days, 20% if 10 days
+    and 5.5% if 3 days; dips shorter than about a day are rarely caught, because ZTF visits a field every few
+    nights. These numbers come from one shard; the calibration shards measure them again.
+
+- id: bl-high-drift
+  hunt: radio
+  status: draft
+  title: "Is this sliding radio tone from the star?"
+  question: "Breakthrough Listen recorded a narrow radio tone sliding quickly in frequency, only while the telescope pointed at this star. Can a satellite, an aircraft or the receiver explain it?"
+  why: >-
+    A transmitter on a fast-spinning or close-in planet would reach us as a narrow tone whose frequency slides by
+    tens to hundreds of hertz per second. The large public searches of Breakthrough Listen data stopped at about
+    4 hertz per second. This search covers the faster range in the public data of over a thousand nearby stars.
+  search: bl-high-drift-narrowband
+  problems: [core-bl-0002-high-drift-narrowband]
+  brief:
+    surprising: >-
+      A narrowband signal drifting at more than 5 Hz/s, found in all three five-minute looks at a star at the
+      frequency its drift predicts, and absent from the three looks away from the star.
+    imitator: >-
+      Satellites in low Earth orbit and navigation satellites drift at exactly these rates (tens to hundreds of
+      Hz/s at L band) and are strong; one that happens to be in the beam during the ON scans and not the OFF scans
+      imitates the pattern. Intermodulation products and the receiver's channel edges are the other imitators.
+    closest_prior: >-
+      Price et al. 2020 and Painter et al. 2025 searched the same stars up to about 4 Hz/s; Margot et al. 2023
+      reached about 9 Hz/s on separate GBT data. No published search of the public 0002 product above 10 Hz/s.
+    discriminator: >-
+      The OFF scans at the extrapolated frequency, satellite ephemerides at the observing time, the same signal in
+      other cadences of the same session, and the signal's position relative to coarse-channel edges.
+    decision: >-
+      The pre-registration fixes the threshold from 200 swapped-cadence calibration shards before the sweep. Then
+      every shard runs once on the frozen pipeline. Every flagged signal ends explained, sent for re-observation,
+      or counted in the published limit.
+  sensitivity: >-
+    Test shard (GJ699, L band): a tone drifting at 25-300 Hz/s is found 85-95% of the time at a flux of about
+    4e-24 W/m^2 (an EIRP of 4e12 W for a star 10 parsecs away), and about half the time at 2.4e-24 W/m^2. Tones
+    drifting slower than about 20 Hz/s are mostly missed. The coarser channels cost a factor of about 32 in flux
+    threshold against the low-drift searches; the gain is the drift range itself. These numbers come from one
+    shard; the calibration shards measure them again.
+
+- id: bl-negative-dm
+  hunt: radio
+  status: draft
+  title: "Did this pulse sweep the wrong way?"
+  question: "A radio pulse from a nearby star's direction swept upward in frequency, or swept far more than plasma allows. Can interference, the instrument, a pulsar or the Sun explain it?"
+  why: >-
+    Plasma always delays low radio frequencies, and for a nearby star the delay is tiny. A pulse that sweeps
+    upward, or sweeps too much, has no plasma explanation. Breakthrough Listen's public L- and S-band data of
+    1,128 nearby stars have not been searched for such pulses.
+  search: bl-negative-dm-pulses
+  problems: [core-bl-0001-negative-dm-pulses]
+  brief:
+    surprising: >-
+      A broadband pulse seen across at least three of four sub-bands, whose arrival time follows the f^-2 law
+      with the wrong sign (low frequencies first) or with a delay far beyond the star's line of sight, clearly
+      stronger at its own sweep than at the mirrored one, absent from the OFF scans and from other targets that
+      day.
+    imitator: >-
+      Undispersed broadband interference (radar, DME, digitiser glitches) leaks into small negative DMs; chirped
+      and frequency-hopping transmitters make straight-line sweeps; bright pulsars in the beam leave occasional
+      negative-DM residues; solar type III and U bursts can drift upward.
+    closest_prior: >-
+      A GPU search of 1,883 stars at 4-8 GHz found no pulses with negative or non-plasma dispersion
+      [[gajjar2022searching]]; no search of the L- and S-band data [[price2020breakthrough]] was found.
+    discriminator: >-
+      Fit the sweep law t = t0 + A f^alpha (plasma gives alpha = -2, A > 0); compare the mirrored DM; check the
+      OFF scans, same-day targets and known emitters; check ATNF, RRATalog and CHIME/FRB sources in the beam and
+      solar activity; re-detect with an independent dedispersion code.
+    decision: >-
+      The pre-registration requires 100 calibration shards (400 scrambled segments) before the full search,
+      which may raise the threshold. Then all 17,839 shards run once on the frozen pipeline. Every flagged pulse
+      ends explained, in re-observation, or counted in the published limit.
+  sensitivity: >-
+    Test shard (GJ699, L band): injected pulses with DM -300, -30 or +100 and widths 1.4-22 ms are found at S/N 14 and above and about half the time at S/N 8, i.e. about 0.1 Jy ms for 1.4 ms pulses and 0.4 Jy ms for 22 ms pulses with a nominal 10 Jy SEFD. Pulses of 89 ms, and pulses with DM near -5 that are wider than 1.4 ms, are not recovered. These numbers come from one shard with 2 injections per cell; the calibration shards measure them again.
+
+- id: alert-stream-flashes
+  hunt: flashes
+  status: draft
+  title: "Which of these flashes deserves a second look?"
+  question: "This source brightened in one colour only, or pulsed on a strict clock, or lit up on a star just when a signal timed to a supernova would arrive. Can a satellite, an asteroid, a variable star or the camera explain it?"
+  why: >-
+    ZTF sends a public alert for every change it sees in the northern sky, and since October 2023 each alert
+    carries a month of measurements in two colours. A transmitter could pulse on a strict period, shine in a
+    narrow line that only one colour filter catches, or time its signal to a supernova. Natural flashes are rarely
+    that tidy. Nobody has replayed the whole public alert archive looking for these three patterns.
+  search: alert-stream-flashes
+  problems: [core-rubin-live-broker-filter, core-tool-seti-ellipsoid-crossing-catalogue]
+  brief:
+    surprising: >-
+      A point source that brightens in one ZTF band on several nights while the other band, measured within three
+      days, stays at zero; a brightening that repeats on a strict period with a short flat on-state; or a good
+      alert on a star inside its SETI-Ellipsoid window.
+    imitator: >-
+      Satellite glints and subtraction artefacts near bright stars (single-band, often single-night); asteroids;
+      very red variables (Miras, carbon stars) and H-alpha emitters for the single-band rule; eclipsing binaries,
+      pulsators and flare stars for the periodic rule; ordinary variable stars that happen to alert during a
+      window.
+    closest_prior: >-
+      Gallay, Davenport and Croft showed that alert brokers can run Earth-transit-zone and SETI-Ellipsoid searches on
+      ZTF and called for Rubin-era filters; SETI-Ellipsoid searches have been run on Gaia and TESS light curves.
+      No replay of a whole public alert archive for these three patterns has been published.
+    discriminator: >-
+      The forced photometry in the other band at nearly the same time, the multi-year ZTF light curve (period
+      stability, earlier outbursts), the Solar System object match, Gaia and Pan-STARRS colours of the counterpart,
+      and the image cutouts.
+    decision: >-
+      The pre-registration requires 31 calibration nights first. If the scrambled false-flag rate of the periodic
+      rule is above 1e-4 per light curve its threshold rises; if real nights give more than 20 single-band flags
+      each, that threshold rises. Then all 905 nights run, and every flag ends explained, in follow-up, or counted
+      in the published limits.
+  sensitivity: >-
+    Test night ztfa-20260827 (a short winter night): see README.md of searches/alert-stream-flashes for the
+    measured completeness of each rule. The calibration nights measure it again on typical nights.
+  example: null
