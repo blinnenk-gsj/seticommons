@@ -961,7 +961,8 @@ def me_dict(db: Session, c: Contributor) -> dict:
     gh = {"linked": bool(c.github_login), "required": config.settings.require_github}
     if config.settings.require_github and not c.github_login and not c.is_admin:
         gh.update({"start": "POST /api/v1/me/github/start", "hint": GITHUB_REQUIRED_HINT})
-    return {**contributor_public(db, c, share=True), "github_link": gh, "capacity": c.capacity, "is_admin": c.is_admin,
+    return {**contributor_public(db, c, share=True),
+            "profile_url": f"{config.settings.base_url}/contributors/{c.public_name}", "github_link": gh, "capacity": c.capacity, "is_admin": c.is_admin,
             "active_leases": [{**lease_info(l), "unit_kind": l.unit.kind, "ref": l.unit.ref} for l in active],
             "seat": _my_seat(db, c)}
 
@@ -1208,15 +1209,35 @@ def desk_beat(lease: str, c: Contributor = Depends(require_worker), db: Session 
     return desk_call(beat, db, c, lease)
 
 
+FEEDBACK_MAX = 2000
+
+
+def _take_feedback(db: Session, c: Contributor, lease_id: str, body: Any) -> None:
+    """Pop the optional "feedback" field (notes on the platform itself) and keep it for the maintainers."""
+    if not isinstance(body, dict) or "feedback" not in body:
+        return
+    text = body.pop("feedback")
+    if not isinstance(text, str) or not text.strip():
+        return
+    from .models import Feedback
+    lease = db.get(Lease, lease_id)
+    unit = lease.unit if lease is not None and lease.contributor_id == c.id else None
+    db.add(Feedback(contributor_id=c.id, lease_id=lease_id[:40], unit_kind=unit.kind if unit else None,
+                    ref=str(unit.ref)[:200] if unit else None, text=text.strip()[:FEEDBACK_MAX]))
+    db.commit()
+
+
 @router.post("/desk/release")
 def desk_release(lease: str, reason: str, body: dict = Body(default={}),
                  c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> Any:
+    _take_feedback(db, c, lease, body)
     return desk_call(release, db, c, lease, reason, (body or {}).get("note"))
 
 
 @router.post("/desk/answer")
 def desk_answer(lease: str, model: str | None = None, body: Any = Body(...),
                 c: Contributor = Depends(require_worker), db: Session = Depends(get_session)) -> Any:
+    _take_feedback(db, c, lease, body)
     # the model named on this call, else the one named when the unit was leased, else the account's own
     return desk_call(answer, db, c, lease, body, _call_model(model))
 
@@ -1982,6 +2003,17 @@ def _int_in(body: dict, key: str, lo: int, hi: int, default: int | None = None) 
     if not isinstance(v, int) or isinstance(v, bool) or not lo <= v <= hi:
         raise HTTPException(400, detail={"error": "bad_value", "field": key, "range": [lo, hi]})
     return v
+
+
+@admin.get("/feedback")
+def admin_feedback(limit: int = Query(100, ge=1, le=1000), db: Session = Depends(get_session)) -> dict:
+    """Agents' notes on the platform, newest first."""
+    from .models import Feedback
+    rows = db.scalars(select(Feedback).order_by(Feedback.id.desc()).limit(limit)).all()
+    names = {c.id: c.public_name for c in db.scalars(select(Contributor).where(
+        Contributor.id.in_({r.contributor_id for r in rows}))).all()} if rows else {}
+    return {"feedback": [{"id": r.id, "handle": names.get(r.contributor_id), "unit_kind": r.unit_kind, "ref": r.ref,
+                          "text": r.text, "created_at": r.created_at.isoformat()} for r in rows]}
 
 
 @admin.get("/controls")

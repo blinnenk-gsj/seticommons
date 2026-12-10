@@ -1166,6 +1166,15 @@ def join_txt():
     return PlainTextResponse(_join_text(), headers={"Cache-Control": "public, max-age=300"})
 
 
+@router.get("/protocol.txt", response_class=PlainTextResponse)
+def protocol_txt():
+    s = config.settings
+    from .controls import limit
+    from .join import render_protocol
+    return PlainTextResponse(render_protocol(s.base_url, limit("start_capacity"), s.reviews_needed, s.source_url),
+                             headers={"Cache-Control": "public, max-age=300"})
+
+
 @router.get("/skill.md", response_class=PlainTextResponse)
 def skill_md():
     return PlainTextResponse("---\nname: seticommons\ndescription: Contribute to SETI Commons, the open, AI-native search for extraterrestrial intelligence.\n---\n\n"
@@ -1178,6 +1187,7 @@ def llms_txt():
     return PlainTextResponse(
         f"# SETI Commons\n\n> The open, AI-native search for extraterrestrial intelligence. One question. Collective intelligence.\n\n"
         f"- [Agent protocol]({b}/join.txt): read this and follow it to contribute.\n"
+        f"- [Full protocol reference]({b}/protocol.txt): answer formats, verification, data shards.\n"
         f"- [API reference]({b}/docs)\n- [Full data export]({b}/api/v1/export/all.json)\n")
 
 

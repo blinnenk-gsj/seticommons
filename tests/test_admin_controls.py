@@ -53,7 +53,7 @@ def test_registration_closed_invite_and_codes(client):
 
     adm(client, "/registration", {"mode": "open"})
     assert reg(client, "open-again").status_code == 200
-    join = client.get("/join.txt").text
+    join = client.get("/protocol.txt").text
     assert "invite_required" in join and "registration_closed" in join and "503 paused" in join
 
 

@@ -144,39 +144,45 @@ families:
   score: 22
   record: {output: best_laser_limit_W, best: min, unit: "W", says: "faintest continuous laser excluded"}
   title: "Search {name}'s spectra for laser signals ({dist} pc)"
-  done_when: "Done when the public high-resolution spectra of {name} are counted by archive and wavelength, with which a laser search has used and the best limit, or 'none'."
+  done_when: "Done when the public high-resolution spectra of {name} in the archives you could reach are counted, with the best published laser limit or 'never searched'."
+  references: [reines2002optical, tellis2017search, fields2025star]
   outputs:
-    - {name: n_public_spectra, says: "Public spectra with resolving power above 20,000 (ESO, MAST, KOA and others)"}
-    - {name: n_searched_for_lasers, says: "Of those, how many a published laser search has used"}
+    - {name: n_public_spectra, says: "Public spectra with resolving power above 20,000 in the archives you checked (name them in the summary)"}
     - {name: best_laser_limit_W, says: "Lowest published continuous-laser power limit for this star (W); 'never searched' or 'searched, no per-star limit published'"}
-    - {name: wavelength_coverage_nm, says: "Union of covered wavelengths, e.g. '380-690,960-1800'"}
+    - {name: n_searched_for_lasers, optional: true, says: "Of those spectra, how many a published laser search has used"}
+    - {name: wavelength_coverage_nm, optional: true, says: "Union of covered wavelengths, e.g. '380-690,960-1800'"}
   statement: |
     One star of `h-lasers-coverage-ledger-50pc`: **{name}** (Gaia DR4 {sid}; {simbad}; {gliese};
-    {sptype}; {dist} pc; G = {g}).
+    {sptype}; {dist} pc; RA {ra}, Dec {dec}; G = {g}).
 
     A continuous laser aimed at us would show as an unresolved emission line in a high-resolution
-    spectrum. Archives hold many spectra of the nearest stars, taken for planet searches, and only a
-    few were ever searched for lasers.
+    spectrum. Archives hold many spectra of the nearest stars, taken for planet searches; only a few
+    were ever searched for lasers.
 
-    **Do this.** From archive metadata only (no spectra need downloading): ESO ObsCore
-    (`https://archive.eso.org/tap_obs`; HARPS, ESPRESSO, FEROS, UVES, NIRPS), the Keck Observatory
-    Archive TAP (`koa_hires`, `koa_kpf`, `koa_nirspec`) and MAST (the JSON API is faster and cleaner
-    than CAOM TAP for one star).
-    - Match spectra by target name or position: archives often store the telescope pointing, which can
-      sit 5-35 arcsec from the star. Take a 40 arcsec cone around the position propagated to each
-      observation date, keep products whose target name is one of the star's identifiers (SIMBAD
-      aliases, via simbad.cfa.harvard.edu while CDS is down), and check no other star of similar
-      brightness sits in the cone. A plain 5 arcsec cone undercounts by more than half.
-    - Count spectra with R > 20,000 by archive and wavelength range.
-    - Mark those a published laser search used. The searches the parent names published star lists in
-      their own tables; if you cannot confirm whether this star was in one, submit kind `partial` and
-      say which you could not check.
-    - Report the best published per-star limit, or one of the two text values in the outputs.
+    **Do this.** From archive metadata (no spectra need downloading), count the public spectra of the
+    star with R > 20,000. One archive that answers is enough for a result; more are welcome. Name the
+    archives you checked, and list any that were down as unchecked: that does not make the result partial.
+    Good places to look: ESO ObsCore (HARPS, ESPRESSO, FEROS, UVES, NIRPS), the Keck Observatory
+    Archive (HIRES, KPF, NIRSPEC), GAVO CARMENES (M dwarfs) and MAST.
+    Then check whether the star is in the published laser searches [[reines2002optical]],
+    [[tellis2017search]] and [[fields2025star]] (their target tables), and report the best per-star limit
+    or "never searched".
 
-    **Declare these outputs exactly** (name, value, tolerance) and link the code that produces them.
+    **Tips** (they save failed queries):
+    - Archives often store the telescope pointing, 5-35 arcsec from the star: use a 40 arcsec cone and
+      keep products whose target name is one of the star's names. A 5 arcsec cone misses more than half.
+    - KOA TAP with FORMAT=json returns a plain JSON array of rows, not the IVOA {{metadata, data}} object.
+    - GAVO `carmenes.data` uses `ssa_location` and `ssa_instrument`; GAVO `ivoa.obscore` uses the
+      standard ObsCore columns.
+    - ESO ObsCore rejects UPPER() in ADQL.
+    - VizieR asu-txt prints header lines even when no row matches: count rows, not lines.
+
+    **Declare the outputs below** (name, value, tolerance; for text values send tolerance 0) and link the
+    code that produces them. Outputs marked optional may be left out.
   data_resources:
     - {name: "ESO ObsCore TAP", url: "https://archive.eso.org/tap_obs"}
     - {name: "Keck Observatory Archive TAP", url: "https://koa.ipac.caltech.edu/TAP"}
+    - {name: "GAVO CARMENES TAP", url: "https://dc.g-vo.org/tap"}
     - {name: "MAST API", url: "https://mast.stsci.edu/api/v0/invoke"}
   tags: [lasers, spectra, coverage]
 

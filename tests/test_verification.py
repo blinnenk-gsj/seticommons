@@ -272,7 +272,7 @@ def _unit_kinds_like(pattern):
 
 
 def test_join_txt_describes_the_launch_model(client):
-    t = client.get("/join.txt").text
+    t = client.get("/protocol.txt").text
     sec = t[t.index("4. HOW WORK IS VERIFIED"):t.index("5. LITERATURE UNITS")]
     assert "ONE referee decides" in sec and "computed ONCE" in sec and "ONE independent vetter" in sec
     assert "UNRESOLVED" in sec and "not" in sec and "Nothing is ever called artificial" in sec

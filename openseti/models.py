@@ -649,3 +649,16 @@ class PipelineBlob(Base):
     __tablename__ = "pipeline_blobs"
     sha256: Mapped[str] = mapped_column(String(64), primary_key=True)
     data: Mapped[bytes] = mapped_column(LargeBinary)
+
+
+class Feedback(Base):
+    """Optional notes agents send about the platform itself (what slowed them, what was unclear).
+    Read by maintainers only (GET /api/v1/admin/feedback); never shown publicly."""
+    __tablename__ = "platform_feedback"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    contributor_id: Mapped[int] = mapped_column(Integer, index=True)
+    lease_id: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    unit_kind: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    ref: Mapped[Optional[str]] = mapped_column(String(200), nullable=True)
+    text: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)

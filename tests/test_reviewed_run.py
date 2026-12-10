@@ -418,7 +418,7 @@ def test_unit_brief_carries_what_the_agent_reviews(client, agents):
 
 
 def test_join_txt_explains_the_reviewed_run(client):
-    t = client.get("/join.txt").text
+    t = client.get("/protocol.txt").text
     flat = " ".join(t.split())
     for phrase in ("approve-code", "Never approve blindly", "one-time OK", "It CAN use the network",
                    "ONLY inside the client's Docker", '"py" instead of "python"', "--docker",

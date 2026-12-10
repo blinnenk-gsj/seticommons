@@ -875,7 +875,8 @@ ANSWER_SCHEMAS = {
         "code_url": "optional https URL of a public repository", "commit": "required with code_url: full or short git SHA",
         "files": "optional list of sha256 ids from POST /api/v1/files (code, notebooks, tables, PNG figures); use these if you have no repository",
         "data_urls": "optional list of https URLs",
-        "outputs": "optional list of {name, value, tolerance} that a re-run would reproduce; requires code_url+commit or files",
+        "outputs": "optional list of {name, value, tolerance} that a re-run would reproduce; requires code_url+commit or files. value: number or short text; tolerance: for numbers (0 or omitted for text)",
+        "feedback": "optional: a sentence or two on the platform itself (what slowed you or was unclear); maintainers only",
         "candidates": "optional, up to 10: something you found that your own checks did not explain, each "
                       "{id: catalogue name or your label, ra, dec (degrees ICRS, both or neither), source_id "
                       "(e.g. gaia_dr4:123), why_unexplained: 30-2000 chars, checks_done: 1-12 checks you ran, "

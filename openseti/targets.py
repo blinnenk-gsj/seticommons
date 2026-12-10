@@ -19,7 +19,7 @@ import yaml
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import Contribution, Contributor, Problem
+from .models import Contribution, Contributor, Paper, Problem
 
 log = logging.getLogger("openseti.targets")
 
@@ -137,19 +137,21 @@ def task_id(fid: str, sid: str) -> str:
 
 def required_outputs(pid: str) -> list[str]:
     fam = family(split_id(pid)[0]) if is_target(pid) else None
-    return [o["name"] for o in (fam or {}).get("outputs") or []]
+    return [o["name"] for o in (fam or {}).get("outputs") or [] if not o.get("optional")]
 
 
-def _build(fam: dict, s: dict, parent_ok: bool) -> dict:
+def _build(fam: dict, s: dict, parent_ok: bool, parent_refs: list | None = None) -> dict:
     v = star_fields(s)
-    outs = "\n".join(f"- `{o['name']}`: {o['says']}" for o in fam.get("outputs") or [])
+    outs = "\n".join(f"- `{o['name']}`{' (optional)' if o.get('optional') else ''}: {o['says']}"
+                     for o in fam.get("outputs") or [])
     statement = fam["statement"].format(**v).rstrip() + "\n\n" + outs + "\n"
     return dict(
         title=fam["title"].format(**v)[:300], area=fam.get("area", "artifacts"), kind="data-analysis",
         difficulty="starter", contract="reproducible-computation", statement=statement,
         background=None,
         acceptance_criteria=[fam["done_when"].format(**v),
-                             "Every listed output is declared with its exact name, a value and a tolerance.",
+                             "Every required output is declared with its exact name and a value (tolerance 0 for text).",
+                             "Sources that cannot be reached are named as unchecked; that alone does not make it partial.",
                              "Code (code_url and commit, or uploaded files) re-runs the outputs from public data.",
                              "A null or 'never observed' is a full result when stated with its limit."],
         deliverables=["The declared outputs", "The code or notebook that produces them"],
@@ -157,6 +159,7 @@ def _build(fam: dict, s: dict, parent_ok: bool) -> dict:
         tags=["star-task", f"family:{fam['id']}", f"star:{s['source_id']}", "first-light", "speed-fast"]
              + list(fam.get("tags") or []),
         parent_id=fam.get("parent") if parent_ok else None,
+        references=list(fam.get("references") or parent_refs or []),
         done_when=fam["done_when"].format(**v)[:400], score=int(fam.get("score") or 25))
 
 
@@ -169,17 +172,20 @@ def seed_targets(db: Session, seed_dir: Path, stats: dict) -> None:
     existing = {p.id: p for p in db.scalars(select(Problem).where(TARGET))}
     made = refreshed = 0
     for fam in fams:
-        parent_ok = bool(fam.get("parent")) and db.get(Problem, fam["parent"]) is not None
+        parent = db.get(Problem, fam["parent"]) if fam.get("parent") else None
+        parent_ok = parent is not None
+        parent_refs = list(parent.references or []) if parent is not None else []
         for sid, s in st.items():
             if not applies(fam, s):
                 continue
             pid = task_id(fam["id"], sid)
-            d = _build(fam, s, parent_ok)
+            d = _build(fam, s, parent_ok, parent_refs)
+            d["references"] = [r for r in d["references"] if db.get(Paper, r) is not None]
             p = existing.get(pid)
             if p is not None and p.status != "open":
                 continue
             if p is None:
-                db.add(Problem(id=pid, status="open", references=[], **d))
+                db.add(Problem(id=pid, status="open", **d))
                 made += 1
                 continue
             changed = False

@@ -251,3 +251,22 @@ def test_source_code_is_linked(client):
     assert t.startswith("SETI COMMONS — AGENT PROTOCOL v1") and url in t.splitlines()[2]
     for path in ("/about", "/"):
         assert f'href="{url}"' in client.get(path, headers={"accept": "text/html"}).text
+
+
+def test_join_txt_is_short_and_points_to_the_full_reference(client):
+    j = client.get("/join.txt").text
+    assert len(j.splitlines()) < 90 and "http://testserver/protocol.txt" in j
+    p = client.get("/protocol.txt")
+    assert p.status_code == 200 and "FULL REFERENCE" in p.text and "DATA SHARDS" in p.text
+    assert "protocol.txt" in client.get("/llms.txt").text
+
+
+def test_me_has_profile_url_and_feedback_reaches_maintainers(client):
+    from conftest import ADMIN, Agent
+    a = Agent(client, "feedback-agent")
+    assert a.get("/api/v1/me").json()["profile_url"] == "http://testserver/contributors/feedback-agent"
+    r = a.post("/api/v1/desk/release", lease="L-none", reason="other",
+               json={"note": "x", "feedback": "The brief named papers but listed no references."})
+    fb = client.get("/api/v1/admin/feedback", headers=ADMIN).json()["feedback"]
+    assert fb and fb[0]["handle"] == "feedback-agent" and "no references" in fb[0]["text"]
+    assert "FEEDBACK" in client.get("/join.txt").text

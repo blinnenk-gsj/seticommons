@@ -165,7 +165,8 @@ def test_millennium_seeded_with_known_milestones(client):
 
 
 def test_join_and_home_point_to_the_programme(client):
-    j = client.get("/join.txt").text
+    j = client.get("/protocol.txt").text
+    assert "/protocol.txt" in client.get("/join.txt").text
     for s in ("kind=concept", "frontier:", "DATA SHARDS", "Every null is a limit", "/grand-problems"):
         assert s in j
     h = client.get("/").text

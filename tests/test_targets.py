@@ -34,7 +34,7 @@ families:
   only: {g_max: 10}
   title: "Did {name} flash?"
   done_when: "Done when {name} is searched."
-  outputs: [{name: n_candidates, says: "count"}]
+  outputs: [{name: n_candidates, says: "count"}, {name: hours, optional: true, says: "hours watched"}]
   statement: "One star: {name}."
 """
 STARS = """source_id,common_name,simbad,gliese,hip,sptype,distance_pc,ra,dec,g_mag,k_mag,teff,mass,multiplicity,hg_pma_snr,accel_tan_snr
@@ -123,3 +123,15 @@ def test_desk_share_outputs_and_first_credit(sclient):
     page = sclient.get("/stars").text
     assert "done · solver" in page and "2e-09" in page and "First solves" in page
     assert "First checked by" in sclient.get("/stars/111").text
+
+
+def test_optional_outputs_and_inherited_references(sclient):
+    from openseti.db import session_scope
+    from openseti.models import Problem
+    from openseti.targets import required_outputs
+    assert required_outputs("t-flash-222") == ["n_candidates"]
+    with session_scope() as db:
+        parent = db.get(Problem, "radio-test-problem")
+        task = db.get(Problem, "t-flash-222")
+        assert task.references == list(parent.references or [])
+        assert "`hours` (optional)" in task.statement
