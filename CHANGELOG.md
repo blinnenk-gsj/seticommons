@@ -43,6 +43,10 @@
 
 ### Upgrading
 
+- Take a fresh backup. Backup and restore now resolve the configured application
+  volume in Docker Compose. The previous name could produce an empty archive.
+  Both scripts require Python 3. Restore rejects empty application archives.
+
 Back up the database, persistent files and signing identity before deploying.
 Refresh the [reference client](openseti/static/seticommons.py) for the new commands.
 Existing `openseti` package names and `OPENSETI_` settings are retained.

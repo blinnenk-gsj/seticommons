@@ -15,7 +15,6 @@ OPENSETI_DIR=${OPENSETI_DIR:-/opt/openseti}
 BACKUP_DIR=${BACKUP_DIR:-/var/backups/openseti}
 KEEP_DAYS=${KEEP_DAYS:-14}
 RCLONE_REMOTE=${RCLONE_REMOTE:-}
-VOLUME=openseti_appdata          # compose project name is pinned to "openseti"
 HELPER_IMAGE=postgres:16-alpine  # already on the VM (db service); used only for tar
 
 compose() {
@@ -24,6 +23,16 @@ compose() {
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) backup: $*"; }
 
 stamp=$(date -u +%Y%m%dT%H%M%SZ)${1:+-$1}
+# Resolve the configured volume and compare it with each running application.
+# A mount with an outdated name can silently create and archive an empty volume.
+VOLUME=$(compose config --format json | python3 -I "$OPENSETI_DIR/scripts/appdata_volume.py")
+docker volume inspect "$VOLUME" >/dev/null
+apps=$(compose ps -q app app2)
+[ -n "$apps" ] || { log "no running app to verify the /data mount"; exit 1; }
+for app in $apps; do
+	mounted=$(docker inspect -f '{{range .Mounts}}{{if eq .Destination "/data"}}{{.Name}}{{end}}{{end}}' "$app")
+	[ "$mounted" = "$VOLUME" ] || { log "application data mount differs from Compose"; exit 1; }
+done
 db="$BACKUP_DIR/openseti-db-$stamp.dump"
 data="$BACKUP_DIR/openseti-appdata-$stamp.tar.gz"
 
@@ -38,6 +47,7 @@ mv "$db.part" "$db"
 
 log "volume $VOLUME -> $data"
 docker run --rm --network none -v "$VOLUME:/data:ro" "$HELPER_IMAGE" tar -C /data --exclude=./logs -czf - . >"$data.part"
+tar -tzf "$data.part" >/dev/null
 mv "$data.part" "$data"
 
 log "pruning local copies older than $KEEP_DAYS days"

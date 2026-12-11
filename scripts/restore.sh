@@ -8,7 +8,6 @@
 set -eu
 
 OPENSETI_DIR=${OPENSETI_DIR:-/opt/openseti}
-VOLUME=openseti_appdata
 HELPER_IMAGE=postgres:16-alpine
 APP_UID=10001   # the openseti user in the Dockerfile
 
@@ -26,8 +25,22 @@ compose() {
 }
 log() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) restore: $*"; }
 
-log "stopping app and caddy"
-compose stop app caddy 2>/dev/null || true
+# Check both input archives and the destination before replacing any data.
+if [ -n "$data" ]; then
+	VOLUME=$(compose config --format json | python3 -I "$OPENSETI_DIR/scripts/appdata_volume.py")
+	tar -tzf "$data" >/dev/null
+	tar -tzf "$data" | grep -q '[^/]$' || { echo "empty application backup; omit the archive for a database-only restore" >&2; exit 1; }
+fi
+docker run --rm -i --network none "$HELPER_IMAGE" pg_restore -l <"$dump" >/dev/null
+
+if [ -n "$data" ]; then
+	# Compose assigns the correct project labels when creating a fresh volume.
+	compose create --no-recreate app >/dev/null
+	docker volume inspect "$VOLUME" >/dev/null
+fi
+
+log "stopping both application copies and caddy"
+compose stop app app2 caddy
 compose up -d db
 i=0
 until compose exec -T db pg_isready -U openseti -q; do
@@ -43,7 +56,6 @@ compose exec -T db pg_restore -U openseti -d openseti --no-owner --exit-on-error
 
 if [ -n "$data" ]; then
 	log "volume $VOLUME <- $data"
-	docker volume create "$VOLUME" >/dev/null
 	docker run --rm -i --network none -v "$VOLUME:/data" "$HELPER_IMAGE" \
 		sh -c "find /data -mindepth 1 -delete && tar -C /data -xzf - && chown -R $APP_UID /data" <"$data"
 fi

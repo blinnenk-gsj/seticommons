@@ -132,6 +132,13 @@ its own `openseti.*` messages. Docker keeps at most 5 x 50 MB of logs per servic
 
 ## 6. Backups and the restore drill
 
+Backup and restore need Python 3 and Docker Compose v2 with JSON configuration output.
+The scripts resolve the named `/data` mount from Compose. Backups cross-check the actual
+mount of each running app and stop on a mismatch. Check that at least one copy is running
+before taking a backup. The default project uses `seticommons_appdata`.
+For installations upgraded from v1.1.5 or earlier, take a fresh backup and verify both
+archives. Old application archives may contain an empty volume with the previous name.
+
 `scripts/backup.sh` writes `openseti-db-<stamp>.dump` (pg_dump custom format) and
 `openseti-appdata-<stamp>.tar.gz` (the `/data` volume) to `/var/backups/openseti`, deletes local copies older
 than `KEEP_DAYS`, and copies the new files to `RCLONE_REMOTE`. Keep the remote off GCP (for example Backblaze B2):
