@@ -14,6 +14,11 @@ _md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": 
 _WIKI = re.compile(r"\[\[([a-z0-9][a-z0-9._-]{1,79})\]\]")
 
 
+def paper_mentions(text: str | None) -> list[str]:
+    """References in first-citation order, using the same syntax as rendered text."""
+    return list(dict.fromkeys(_WIKI.findall(text or "")))
+
+
 def render_md(text: str | None) -> Markup:
     """Render Markdown with raw HTML disabled. [[paper-id]] becomes a link to the paper."""
     if not text:

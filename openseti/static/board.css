@@ -1,0 +1,85 @@
+/* A single table of work. Filters, state counts and pagination stay useful without JavaScript. */
+.work-board {min-width:0;line-height:1.42}
+.board-heading,.board-heading nav,.board-scope,.board-states,.board-summary {display:flex;flex-wrap:wrap;align-items:center}
+.board-heading,.board-summary {justify-content:space-between;gap:10px}
+.board-heading h1 {margin:0;font-size:clamp(2rem,3.3vw,2.6rem);line-height:1.12}
+.board-heading nav {gap:10px 22px;font-size:.9rem;font-weight:590}
+.board-heading a {display:inline-flex;align-items:center;gap:6px}
+.board-scope {margin:8px 0 17px;gap:5px 16px;color:var(--muted);font-size:.9rem}
+.board-scope summary {color:var(--accent);cursor:pointer;font-weight:550}
+.board-scope details[open] {flex-basis:100%}
+.board-scope dl,.board-scope p {margin:9px 0}
+.board-scope dl div {display:grid;grid-template-columns:9rem minmax(0,1fr);padding-block:4px}
+.board-scope dt {font-weight:620;color:var(--ink)}
+.board-scope dd {margin:0}
+.board-states {border-bottom:1px solid var(--line);gap:0 clamp(14px,3vw,38px)}
+.board-states a {display:inline-flex;align-items:center;gap:8px;padding:10px 0;margin-bottom:-1px;color:var(--muted);font-size:.94rem;font-weight:590;border-bottom:2px solid transparent;white-space:nowrap}
+.board-states a:hover,.board-states a[aria-current] {color:var(--accent);text-decoration:none;border-color:currentColor}
+.board-states a span {font:500 .8rem var(--mono);color:var(--faint)}
+.board-states a[aria-current] span {color:inherit}
+.board-filters {display:grid;align-items:center;gap:10px;grid-template-columns:minmax(0,1fr) minmax(0,23%) minmax(0,20%) auto auto;margin:18px 0 12px}
+.board-filters label {position:relative;display:flex;align-items:center;min-width:0}
+.board-filters .symbol {position:absolute;left:12px;color:var(--faint);pointer-events:none}
+.board-filters input,.board-filters select {margin:0;min-width:0;width:100%;padding:7px 10px;height:40px;border-radius:6px;font:470 .91rem var(--font);background:var(--surface);color:var(--ink);border:1px solid color-mix(in srgb,var(--line) 74%,var(--muted))}
+.board-filters input[type=search] {padding-left:38px}
+.board-filters input::placeholder {color:var(--faint)}
+.board-filters .btn {height:40px;padding-inline:18px;border-radius:6px}
+.board-filters>a {font-size:.875rem;padding:7px 0 7px 5px}
+.board-summary {margin-bottom:9px;color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+.board-table {table-layout:fixed;border-top:1px solid var(--line);font-size:.91rem}
+.board-table th,.board-table td {vertical-align:middle;padding:13px 10px 13px 0;overflow-wrap:anywhere;line-height:1.38}
+.board-table thead th {padding-block:9px;color:var(--faint);font:500 .77rem var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.board-table thead th:nth-child(2) {width:21%}
+.board-table thead th:nth-child(3) {width:18%}
+.board-table thead th:last-child {width:9rem}
+.board-table th:last-child,.board-table td:last-child {padding-right:0;text-align:right}
+.board-table tbody th {font:630 1rem/1.36 var(--font);letter-spacing:-.012em;text-transform:none;padding-right:24px;background:transparent}
+.board-table tbody th>a,.board-table .board-subject>a {color:var(--ink)}
+.board-table tbody tr:hover {background:color-mix(in srgb,var(--accent-soft) 42%,transparent)}
+.board-table tbody tr:hover th>a,.board-table a:hover {color:var(--accent)}
+.board-table small {display:block;margin-top:4px;color:var(--faint);font:450 .82rem/1.42 var(--font);letter-spacing:normal}
+.board-subject small a,.board-status small a {color:var(--muted);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}
+.board-status strong {display:flex;align-items:center;gap:8px;font-size:.89rem;font-weight:590}
+.board-status strong::before {content:"";width:9px;height:9px;flex:none;border:1.5px solid currentColor;border-radius:50%}
+.board-status .state-open,.board-action>span {color:var(--muted)}
+.board-status .state-active,.board-status .state-review {color:var(--accent)}
+.board-status .state-active::before {background:linear-gradient(90deg,currentColor 50%,transparent 50%)}
+.board-status .state-review::before {border-radius:1px;transform:rotate(45deg)}
+.board-status .state-confirmed::before {background:currentColor}
+.board-action>a {font-size:.87rem;font-weight:590}
+.board-action .btn.primary-action {min-height:34px;max-width:100%;padding:6px 10px;font:590 .86rem/1.35 var(--font);border-radius:5px;color:var(--accent);background:transparent;border:1px solid var(--line);gap:7px}
+.board-action .btn.primary-action:hover,.board-action .btn.done {background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.board-action .btn .symbol {width:15px;height:15px}
+.board-empty {border-top:1px solid var(--line);padding:32px 0}
+.board-empty h2 {margin:0}
+.board-empty p {margin-top:8px;color:var(--muted)}
+
+@media (max-width:850px) {
+  .board-filters {grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto}
+  .board-filters label {grid-column:1/-1}
+  .board-filters input,.board-filters select {font-size:1rem}
+  .board-table thead th:nth-child(3) {width:20%}
+}
+@media (max-width:730px) {
+  .board-table,.board-table tbody {display:block}
+  .board-table thead {position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+  .board-table tbody tr {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 14px;padding:16px 0;border-bottom:1px solid var(--line);align-items:center}
+  .board-table tbody th,.board-table tbody td {padding:0;border:0}
+  .board-table tbody th,.board-subject {grid-column:1/-1}
+  .board-table .board-subject {font-size:.85rem;margin-top:-6px}
+  .board-table .board-subject>a {color:var(--muted)}
+  .board-subject small {display:inline}
+  .board-subject small::before {content:" · "}
+  .board-table .board-action {max-width:9rem}
+  .board-action .btn.primary-action {min-height:40px}
+  .board-heading nav {gap:8px 16px;font-size:.86rem}
+  .board-scope dl div {display:block}
+}
+@media (max-width:520px) {
+  .board-states {gap:0 18px}
+  .board-states a {font-size:.89rem;padding:8px 0;gap:6px}
+  .board-filters {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .board-filters>a {text-align:center}
+  .board-filters select {padding-inline:6px}
+  .board-summary {gap:5px}
+}

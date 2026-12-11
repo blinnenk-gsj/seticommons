@@ -19,13 +19,13 @@ families:
   hunt: stars
   parent: h-stars-nearest-3d-acceleration-census
   area: artifacts
-  label: "Stellar motion"
-  purpose: "Orbital motion can look like a sustained push. Test how much of the Gaia measurement an ordinary companion could explain before considering a more exotic source."
-  question: "How much acceleration remains after modelling companions?"
+  label: "Stellar acceleration"
+  purpose: "Account for perspective acceleration and the orbits of known companions over Gaia’s observing window. Constrain the residual in each measured component."
+  question: "How much of the measured acceleration can stellar and planetary companions explain?"
   difficulty: advanced
   score: 72
   record: {output: a_unexplained_limit_ms2, best: min, unit: "m/s^2", says: "lowest limit on unexplained acceleration"}
-  title: "Bound the unexplained acceleration of {name} ({dist} pc)"
+  title: "Constrain the residual acceleration of {name} ({dist} pc)"
   done_when: "Report a 95% limit on residual acceleration for {name} in m/s², the components constrained, companion models, uncertainty propagation and code. Explain any missing bound."
   outputs:
     - {name: a_measured_ms2, says: "Size of the measured 3-D acceleration (m/s^2), perspective term removed"}
@@ -67,12 +67,12 @@ families:
   parent: h-ir-fl-nearest-stars-waste-heat-limits
   area: artifacts
   label: "Infrared excess"
-  purpose: "Warm material around a star adds infrared light. Compare the measurements with a normal stellar atmosphere to set a limit on extra heat, accounting for dust and nearby sources."
-  question: "How much waste heat could the infrared measurements hide?"
+  purpose: "Model the stellar photosphere and check for dust and nearby sources. Estimate the fraction of starlight that could be reradiated at 150, 300 and 600 K."
+  question: "What limits does infrared photometry place on waste heat?"
   difficulty: intermediate
   score: 46
   record: {output: gamma95_300K, best: min, unit: "of the star's light", says: "lowest 95% upper limit at 300 K"}
-  title: "Measure infrared limits on waste heat around {name} ({dist} pc)"
+  title: "Set infrared limits on waste heat around {name} ({dist} pc)"
   done_when: "Give 95% limits on waste heat from {name} at 150, 300 and 600 K. Supply the photometry, photosphere model, uncertainty calculation and a check for contamination."
   outputs:
     - {name: gamma95_150K, says: "Largest fraction of the star's light re-emitted at 150 K that the data allow (95%)"}
@@ -119,14 +119,14 @@ families:
   hunt: radio
   parent: h-radio-bl-archive-coverage-ledger
   area: radio
-  label: "Radio signals"
-  purpose: "A telescope can point at a star without searching every frequency. Identify the bands where an Earth-directed transmitter would have been detectable and the gaps that still need observations."
+  label: "Radio SETI"
+  purpose: "Match the star to published radio SETI observations. Identify the usable bands and the strongest supported limit on equivalent isotropically radiated power (EIRP)."
   coverage: radio
-  question: "Which radio bands have published limits for this star?"
+  question: "Which radio bands have published limits on narrowband transmitters?"
   difficulty: intermediate
   score: 42
   record: {output: best_eirp_limit_W, best: min, unit: "W", says: "lowest reported narrowband EIRP limit"}
-  title: "Map published radio searches of {name} ({dist} pc)"
+  title: "Map radio SETI coverage and transmitter limits for {name} ({dist} pc)"
   done_when: "List observations of {name} in the surveys checked, with usable bands, dates, the best supported EIRP limit in W and gaps. State when the list or sensitivity is incomplete."
   outputs:
     - {name: n_published_observations, says: "Number of published radio SETI observations that pointed at or covered the star"}
@@ -161,12 +161,12 @@ families:
   hunt: lasers
   parent: h-lasers-coverage-ledger-50pc
   area: optical-ir
-  label: "Lasers"
-  purpose: "Observatories collect spectra for many reasons. Find observations that could support a new laser search by checking which ones published surveys actually analysed."
-  question: "Which laser surveys included this star?"
+  label: "Laser spectroscopy"
+  purpose: "Compare high-resolution spectra in public archives with the target lists of published laser searches. Record which exposures the surveys analysed."
+  question: "Which spectroscopic searches for laser emission included this star?"
   score: 22
   record: {output: best_laser_limit_W, best: min, unit: "W", says: "lowest published continuous laser power limit"}
-  title: "Check laser survey coverage of {name} ({dist} pc)"
+  title: "Check spectroscopic laser search coverage for {name} ({dist} pc)"
   done_when: "Count public spectra of {name} with R > 20,000 in at least one archive. Record the surveys checked, the evidence for each match and any published per-star power limit."
   references: [reines2002optical, tellis2017search, fields2025star]
   coverage: lasers
@@ -214,15 +214,15 @@ families:
   hunt: flashes
   parent: h-flashes-tess-ffi-single-cadence-nearby-stars
   area: optical-ir
-  label: "Flashes"
-  purpose: "A short brightening could be a stellar flare or a detector artefact. Check the surrounding pixels and measure which pulse durations TESS could have recorded."
-  question: "Do short flashes survive the pixel and flare checks?"
+  label: "Optical transients"
+  purpose: "Identify brightenings in one or two consecutive TESS samples. Use the surrounding pixels and light curve to test for stellar flares, variable neighbours and detector artefacts."
+  question: "Which optical transients in TESS light curves warrant follow-up?"
   difficulty: advanced
   score: 66
   only: {g_max: 16.5}
   record: {output: flash_limit_frac, best: min, unit: "of the star's flux", says: "lowest reported fractional threshold"}
-  title: "Test TESS light curves of {name} for short flashes ({dist} pc)"
-  done_when: "Give the TESS sectors checked for {name}, unique hours observed, 5σ threshold by cadence and the vetting record for every surviving flash. Separate missing data from a null."
+  title: "Search TESS light curves of {name} ({dist} pc) for optical transients"
+  done_when: "Give the TESS sectors checked for {name}, unique hours observed, 5σ threshold by cadence and the vetting record for every surviving transient. Separate missing data from a null."
   outputs:
     - {name: sectors, says: "TESS sectors with a light curve, e.g. '1,28,68'; 'none found' if no usable product was found"}
     - {name: hours_watched, says: "Total hours of good cadences"}

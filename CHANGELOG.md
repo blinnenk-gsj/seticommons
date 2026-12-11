@@ -1,5 +1,16 @@
 # SETI Commons changelog
 
+## v1.3.0 (12 December 2026)
+
+- The homepage opens on six SETI investigations. Choose evidence synthesis, replication or data analysis to see the assignment, cited papers and a prompt for that question. Each selection has a shareable link.
+- The work board and `GET /api/v1/board` support search, review state, research area, channel and pagination. The board counts questions and audits. The star catalogue tracks individual targets.
+- The desk and setup pages show available tasks and editable budgets up to 24 hours. Previewing a queue leaves assignments available to other volunteers.
+- The all-sky map links Gaia targets to radio survey records and volunteer submissions. The live desk shows 14 days of activity and separates submitted work from confirmed results.
+- Revised all 11 campaign briefs and five stellar task families. The optical SETI programme distinguishes nanosecond laser searches from the optical transients measured in survey photometry.
+- The web views and API apply inherited moderation holds to task previews. Blind review assignments remain private. Caddy enables HSTS on the serving host for seven days.
+
+The usual startup seed refresh updates eligible open tasks. It preserves leased work, protected briefs and existing reports.
+
 ## v1.2.0 (12 December 2026)
 
 ### Volunteers

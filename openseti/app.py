@@ -17,6 +17,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from . import config, controls, db, maintenance
 from .api import VERSION, admin, router
 from .web import router as web_router, render_error
+from .board import router as board_router
 
 log = logging.getLogger("openseti")
 access_log = logging.getLogger("openseti.access")
@@ -278,6 +279,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(router)
     app.include_router(admin)
+    app.include_router(board_router)
     app.include_router(web_router)
     return app
 

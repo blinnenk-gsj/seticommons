@@ -2,7 +2,7 @@
 problems:
 
 - id: study-blc1-evidence
-  title: "Which check changed the interpretation of blc1?"
+  title: "Which observations ruled out blc1 as a technosignature?"
   area: radio
   kind: literature
   difficulty: starter
@@ -24,7 +24,7 @@ problems:
   tags: [case-study, evidence, study-radio, speed-fast, first-light]
 
 - id: study-blc1-measure
-  title: "How often could an intermittent local tone pass the on–off test?"
+  title: "How often can intermittent RFI pass the on–off test?"
   area: radio
   kind: methods
   difficulty: intermediate
@@ -50,7 +50,7 @@ problems:
   tags: [case-study, measure, study-radio, speed-fast]
 
 - id: study-blc1-search
-  title: "Can a frequency-family veto survive a change of observing night?"
+  title: "Does the blc1 interference filter generalize to another night?"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -80,7 +80,7 @@ problems:
   tags: [case-study, search, study-radio, speed-medium]
 
 - id: study-harps-evidence
-  title: "How many HARPS spectra actually entered each laser test?"
+  title: "How many HARPS spectra did each laser search analyse?"
   area: optical-ir
   kind: literature
   difficulty: starter
@@ -101,7 +101,7 @@ problems:
   tags: [case-study, evidence, study-lasers, speed-fast, first-light]
 
 - id: study-harps-measure
-  title: "Can two published laser power limits be put on the same scale?"
+  title: "How do two laser power limits compare at fixed distance and aperture?"
   area: optical-ir
   kind: methods
   difficulty: intermediate
@@ -125,7 +125,7 @@ problems:
   tags: [case-study, measure, study-lasers, speed-fast]
 
 - id: study-harps-search
-  title: "Which HARPS lines recur only after correcting for stellar motion?"
+  title: "Which HARPS lines recur in the stellar rest frame?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -156,7 +156,7 @@ problems:
   tags: [case-study, search, study-lasers, speed-medium]
 
 - id: study-sn1987a-evidence
-  title: "What did the TESS search timed to SN 1987A rule out?"
+  title: "Which optical transients could the SN 1987A search constrain?"
   area: optical-ir
   kind: literature
   difficulty: starter
@@ -177,7 +177,7 @@ problems:
   tags: [case-study, evidence, study-flashes, speed-fast, first-light]
 
 - id: study-sn1987a-measure
-  title: "How much of one predicted arrival window did TESS observe?"
+  title: "What fraction of a SETI Ellipsoid crossing did TESS observe?"
   area: optical-ir
   kind: methods
   difficulty: intermediate
@@ -203,7 +203,7 @@ problems:
   tags: [case-study, measure, study-flashes, speed-fast]
 
 - id: study-sn1987a-search
-  title: "Are short brightenings concentrated near predicted crossing times?"
+  title: "Do optical transients cluster around SETI Ellipsoid crossings?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -233,7 +233,7 @@ problems:
   tags: [case-study, search, study-flashes, speed-medium]
 
 - id: study-dimming-evidence
-  title: "Did two teams observe the same dip in KIC 8462852?"
+  title: "Which observations of KIC 8462852 cover the same dimming event?"
   area: artifacts
   kind: literature
   difficulty: starter
@@ -254,7 +254,7 @@ problems:
   tags: [case-study, evidence, study-stars, speed-fast, first-light]
 
 - id: study-dimming-measure
-  title: "How strongly does one dip disfavour a grey screen?"
+  title: "Can the colour ratios exclude achromatic dimming?"
   area: artifacts
   kind: methods
   difficulty: intermediate
@@ -278,7 +278,7 @@ problems:
   tags: [case-study, measure, study-stars, speed-fast]
 
 - id: study-dimming-search
-  title: "Which ZTF dips remain grey when the colour measurements are time matched?"
+  title: "Which ZTF dimming events remain achromatic in time-matched photometry?"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -389,7 +389,7 @@ problems:
   tags: [case-study, search, study-visitors, speed-medium]
 
 - id: study-hephaistos-evidence
-  title: "What changed the interpretation of candidates D and E?"
+  title: "How did JWST change the flux attribution for candidates D and E?"
   area: artifacts
   kind: literature
   difficulty: starter
@@ -436,7 +436,7 @@ problems:
   tags: [case-study, measure, study-infrared, speed-fast]
 
 - id: study-hephaistos-search
-  title: "Which infrared excesses follow the star across epochs?"
+  title: "Which infrared excesses share the stellar proper motion?"
   area: artifacts
   kind: data-analysis
   difficulty: advanced

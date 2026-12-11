@@ -1,73 +1,162 @@
-(function () {
-  var el = document.getElementById('home-net');
-  if (!el || !window.OpenSETINetwork) return;
-  var go = function () { OpenSETINetwork.mount(el, { mini: true }); };
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); go(); } }, { rootMargin: '200px' });
-    io.observe(el);
-  } else go();
-})();
+(() => {
+  "use strict";
 
-// A catalogue dot can be selected by pointer. The two arrow buttons step
-// through every target, including binaries with nearly identical coordinates.
-(function () {
-  const sky = document.querySelector('[data-sky]');
-  if (!sky) return;
-  const plate = sky.querySelector('svg'), reticle = sky.querySelector('.sky-target');
-  const stars = Array.from(plate.querySelectorAll('[data-id]')).reverse();
-  const link = sky.querySelector('.sky-link'), leader = reticle.querySelector('.star-callout');
-  const name = reticle.querySelector('.star-name'), info = reticle.querySelector('.star-distance');
-  let index = 0;
-  function select(i) {
-    index = (i + stars.length) % stars.length;
-    const star = stars[index], data = star.dataset;
-    const x = star.cx.baseVal.value, y = star.cy.baseVal.value;
-    const side = x > 320 ? -1 : 1, top = y < 170 ? 1 : -1;
-    reticle.setAttribute('transform', 'translate(' + x + ' ' + y + ')');
-    leader.setAttribute('transform', 'scale(' + side + ' ' + -top + ')');
-    name.textContent = data.name;
-    info.textContent = data.dist + ' ly · ' + data.type;
-    [name, info].forEach((t, n) => {
-      t.setAttribute('x', side * 102);
-      t.setAttribute('y', top * 62 - 2 + n * 20);
-      t.setAttribute('text-anchor', side < 0 ? 'end' : 'start');
-    });
-    // Keep long source identifiers inside the projected area at phone widths.
-    const room = (side < 0 ? x : 640 - x) - 119;
-    for (const t of [name, info]) {
-      const full = t.textContent;
-      for (let limit = full.length; limit > 4 && t.getComputedTextLength() > room; limit--)
-        t.textContent = full.slice(0, limit - 2) + '…';
+  // Defer the full citation data until the reader approaches the library.
+  const graph = document.getElementById("home-net");
+  if (graph && window.OpenSETINetwork) {
+    const draw = () => window.OpenSETINetwork.mount(graph, {mini: true});
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(entries => {
+        if (entries[0].isIntersecting) { observer.disconnect(); draw(); }
+      }, {rootMargin: "200px"});
+      observer.observe(graph);
+    } else draw();
+  }
+
+  // Every option carries a complete server-generated prompt. Labels never
+  // become instructions, and changing the queue never asks for a lease.
+  const choice = document.querySelector("#task-choice");
+  if (choice) {
+    const button = document.querySelector(".copy-start");
+    const guide = document.getElementById("after-copy");
+    const initial = guide.textContent;
+    const setTask = () => {
+      const item = choice.selectedOptions[0];
+      button.dataset.copy = item.dataset.text;
+      button.classList.remove("done");
+      button.querySelector("span").textContent = "Copy prompt";
+      guide.textContent = initial;
+      document.querySelector(".inspect-prompt code").textContent = item.dataset.text;
+      document.getElementById("tune").href = item.dataset.href + "#time";
+      document.querySelector(".header-join").href = item.dataset.href;
+      document.getElementById("preview-track").href = "/desk?track=" + encodeURIComponent(item.value);
+    };
+    choice.addEventListener("change", setTask);
+    window.addEventListener("pageshow", setTask);
+    setTask();
+  }
+
+  // The server renders every brief and every prompt. The fragment is a
+  // bookmark into that set, never a source of text or instructions.
+  const investigations = document.querySelector("[data-investigations]");
+  if (investigations) {
+    const cases = [...investigations.querySelectorAll("[data-case]")];
+    const tasks = [...investigations.querySelectorAll("[data-task]")];
+    const links = [...investigations.querySelectorAll("[data-select-case], [data-step-id]")];
+    const picker = investigations.querySelector(".case-picker");
+    const connect = document.querySelector(".header-join");
+    const initial = investigations.dataset.initial;
+    let stage;
+    const choose = (id, bookmark) => {
+      const task = tasks.find(t => t.dataset.task === id) || tasks.find(t => t.dataset.task === initial);
+      if (!task) return;
+      const article = task.closest("[data-case]");
+      picker.value = article.dataset.case;
+      for (const panel of cases) panel.hidden = panel !== article;
+      for (const panel of tasks) panel.hidden = panel !== task;
+      for (const link of links) {
+        const current = link.dataset.selectCase === article.dataset.case || link.dataset.stepId === task.dataset.task;
+        if (current) link.setAttribute("aria-current", "true");
+        else link.removeAttribute("aria-current");
+      }
+      stage = task.dataset.phase;
+      if (connect) connect.href = task.querySelector("[data-guided]")?.href || "/join";
+      if (bookmark) history.replaceState(null, "", "#" + task.dataset.task);
+    };
+    function selectCase(id) {
+      const article = cases.find(c => c.dataset.case === id);
+      if (!article) return;
+      const peer = [...article.querySelectorAll("[data-task]")].find(t => t.dataset.phase === stage && t.querySelector("[data-guided]"));
+      choose(peer ? peer.dataset.task : article.dataset.entry, true);
     }
-    const mask = reticle.querySelector('.sky-label');
-    const width = Math.ceil(Math.max(name.getComputedTextLength(), info.getComputedTextLength())) + 10;
-    mask.setAttribute('width', width);
-    mask.setAttribute('x', side > 0 ? 97 : -97 - width);
-    mask.setAttribute('y', top * 62 - 20);
-    link.href = '/stars/' + data.id;
-    link.querySelector('span').textContent = data.name;
-    link.setAttribute('aria-label', 'Explore ' + data.name + ', ' + data.dist + ' light years');
-    sky.querySelectorAll('[data-beacon]').forEach(b => {
-      const star = stars.find(s => s.dataset.id === b.dataset.beacon);
-      const dx = (star.cx.baseVal.value - x) * side;
-      const dy = star.cy.baseVal.value - y;
-      b.classList.toggle('obscured', data.id === b.dataset.beacon ||
-        (dx > -30 && dx < 335 && Math.abs(dy - top * 62) < 55));
+    for (const link of links) link.addEventListener("click", e => {
+      if (e.ctrlKey || e.shiftKey || e.metaKey || e.altKey || e.button) return;
+      e.preventDefault();
+      if (link.dataset.selectCase) selectCase(link.dataset.selectCase);
+      else choose(link.dataset.stepId, true);
+    });
+    picker.addEventListener("change", () => selectCase(picker.value));
+    const restore = () => choose(location.hash.slice(1), false);
+    window.addEventListener("pageshow", restore);
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+      if (!id || tasks.some(t => t.dataset.task === id)) restore();
+    });
+    restore();
+  }
+
+  const map = document.querySelector("[data-sky]");
+  if (!map) return;
+  const plate = map.querySelector(".sky-field");
+  const marker = map.querySelector(".star-mark");
+  const label = marker.querySelector(".finder-label");
+  const link = map.querySelector(".target-readout a");
+  const field = map.querySelector(".target-data");
+  const action = map.querySelector(".target-action");
+  const stars = Array.from(plate.querySelectorAll(".sky-star")).reverse();
+  let selected = 0;
+  const mark = i => {
+    selected = (i + stars.length) % stars.length;
+    const dot = stars[selected], data = dot.dataset;
+    const x = dot.cx.baseVal.value, y = dot.cy.baseVal.value;
+    const dx = x > 340 ? -1 : 1, dy = y > 174 ? 1 : -1;
+    marker.setAttribute("transform", "translate(" + x + " " + y + ")");
+    marker.querySelector(".finder-line").setAttribute("transform", "scale(" + dx + " " + dy + ")");
+    label.setAttribute("text-anchor", dx < 0 ? "end" : "start");
+    label.setAttribute("x", 64 * dx);
+    label.setAttribute("y", 5 - 37 * dy);
+    label.textContent = data.name;
+    const room = (dx < 0 ? x : 680 - x) - 72;
+    for (let n = data.name.length; n > 3 && label.getComputedTextLength() > room; n--)
+      label.textContent = data.name.slice(0, n - 2) + "…";
+    link.href = "/stars/" + encodeURIComponent(data.id);
+    link.querySelector("b").textContent = data.name;
+    const entries = Number(data.entries), reports = Number(data.reports);
+    let detail = data.match === "no_match" ? "No table match" : "No ledger entry";
+    if (entries) detail = entries + " table match" + (entries === 1 ? "" : "es");
+    const showWork = map.dataset.layer === "reports";
+    if (showWork) detail = reports + " submission" + (reports === 1 ? "" : "s");
+    if (showWork && data.latest) {
+      action.href = "/contributions/" + encodeURIComponent(data.latest);
+      action.firstChild.textContent = "Latest report ";
+    } else if (!showWork && data.match) {
+      action.href = link.href + "?family=radio#radio";
+      action.firstChild.textContent = "Radio task ";
+    } else {
+      action.href = link.href + "#star-tasks";
+      action.firstChild.textContent = "View tasks ";
+    }
+    field.textContent = data.dist + " ly · " + detail;
+  };
+  for (const b of map.querySelectorAll("[data-step]")) {
+    b.addEventListener("click", () => mark(selected + Number(b.dataset.step)));
+  }
+  for (const b of map.querySelectorAll("button[data-layer]")) {
+    b.addEventListener("click", () => {
+      map.dataset.layer = b.dataset.layer;
+      map.querySelectorAll("button[data-layer]").forEach(s => s.setAttribute("aria-pressed", String(s === b)));
+      map.querySelectorAll("[data-key]").forEach(k => { k.hidden = k.dataset.key !== b.dataset.layer; });
+      mark(selected);
     });
   }
-  sky.querySelectorAll('[data-step]').forEach(b => b.addEventListener('click', () => select(index + Number(b.dataset.step))));
-  window.addEventListener('resize', () => select(index));
-  if (document.fonts) document.fonts.ready.then(() => select(index));
-  else select(index);
-  plate.addEventListener('click', e => {
-    const m = plate.getScreenCTM();
-    if (!m) return;
-    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse());
-    let match = -1, closest = 24;
-    stars.forEach((s,i) => {
-      const d = Math.hypot(s.cx.baseVal.value - p.x, s.cy.baseVal.value - p.y);
-      if (d < closest) { closest = d; match = i; }
+  // Points share a coordinate system with the axes. Repeated taps cycle
+  // nearly coincident components instead of always selecting the nearest.
+  plate.addEventListener("click", e => {
+    const frame = plate.getScreenCTM();
+    if (!frame) return;
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(frame.inverse());
+    const hits = [];
+    stars.forEach((dot, i) => {
+      const d = Math.hypot(dot.cx.baseVal.value - p.x, dot.cy.baseVal.value - p.y);
+      if (d < 20) hits.push({i,d});
     });
-    if (match !== -1) select(match);
+    hits.sort((a,b) => a.d - b.d);
+    if (!hits.length) return;
+    const close = hits.filter(h => h.d <= hits[0].d + 4);
+    const old = close.findIndex(h => h.i === selected);
+    mark(close[(old + 1) % close.length].i);
   });
+  if (document.fonts) document.fonts.ready.then(() => mark(selected));
+  window.addEventListener("resize", () => mark(selected));
+  mark(selected);
 })();

@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_research.html" import copy_question, pages_nav %}
+{% block title %}Work board · SETI Commons{% endblock %}
+{% block description %}Track research questions and study audits, see current assignments and check the status of submitted results.{% endblock %}
+{% block content %}
+<section class="work-board" aria-labelledby="board-title">
+  <header class="board-heading">
+    <h1 id="board-title">Work board</h1>
+    <nav aria-label="Related work">
+      <a href="/stars">{{ icon('star',16) }} Star tasks</a>
+      <a href="{{ review_track }}">{{ icon('review',16) }} Independent review</a>
+      <a href="{{ board_url(page_n, api=true) }}">JSON {{ icon('external',14) }}</a>
+    </nav>
+  </header>
+  <div class="board-scope">
+    <span>Research questions and study audits. Each counts once.</span>
+    <details>
+      <summary>How states work</summary>
+      <p>Search, subject and channel filters apply to every count. When work overlaps, the first matching state below takes priority.</p>
+      <dl>{% for key, text in definitions.items() if key in states %}
+        <div><dt>{{ states[key] }}</dt><dd>{{ text }}</dd></div>
+      {% endfor %}</dl>
+      <p>A reviewer checks the evidence. A reproduction also checks that the reported outputs can be obtained again.
+      {{ definitions.accepted }} Resolved questions appear here only with a public, checked result.</p>
+      <p>The desk checks eligibility and assigns independent reviews. You cannot choose the submission to review.</p>
+    </details>
+  </div>
+  <nav class="board-states" aria-label="Work state">
+    {% for key,label in states.items() %}
+    <a href="{{ board_url(state=key) }}"{% if filters.state == key %} aria-current="page"{% endif %}>{{ label }} <span>{{ "{:,}".format(counts[key]) }}</span></a>
+    {% endfor %}
+  </nav>
+  <form class="board-filters" action="/board" method="get" role="search" aria-label="Filter research work">
+    {% if filters.state != 'all' %}<input type="hidden" name="state" value="{{ filters.state }}">{% endif %}
+    <label>{{ icon('search',18) }}<input type="search" name="q" maxlength="240" value="{{ filters.q }}" aria-label="Search questions and audits" placeholder="Topic, question or paper ID"></label>
+    <select name="area" aria-label="Subject">
+      <option value="">All subjects</option>
+      {% for id, area in AREAS.items() %}<option value="{{ id }}"{% if filters.area == id %} selected{% endif %}>{{ area[0] }}</option>{% endfor %}
+    </select>
+    <select name="channel" aria-label="Channel">
+      <option value="">All channels</option>
+      {% for id, name in channel_names.items() %}<option value="{{ id }}"{% if filters.channel == id %} selected{% endif %}>{{ name }}</option>{% endfor %}
+    </select>
+    <button class="btn" type="submit">Apply</button>
+    <a href="/board">Reset</a>
+  </form>
+  {% if items %}
+  <div class="board-summary">
+    <span>{{ "{:,}".format((page_n - 1) * page_size + 1) }}–{{ "{:,}".format((page_n - 1) * page_size + items|length) }} of {{ "{:,}".format(total) }}</span>
+    {% if items|selectattr('assignment')|first %}
+    <span id="board-guide" role="status">One task · up to {{ duration(default_minutes) }} · your agent uses your credits. <a href="/desk">Desk guide</a></span>
+    {% elif filters.state == 'review' %}
+    <span>The desk assigns reviews independently. <a href="{{ review_track }}">Join the review queue</a></span>
+    {% elif filters.state == 'confirmed' %}
+    <span>Only a maintainer can accept a result or resolve a question.</span>
+    {% endif %}
+  </div>
+  <table class="board-table" aria-label="Research questions and audits">
+    <thead><tr><th scope="col">Question</th><th scope="col">Subject</th><th scope="col">State</th><th scope="col">Action</th></tr></thead>
+    <tbody>
+    {% for row in items %}
+      <tr>
+        <th scope="row">
+          <a href="{{ row.url }}">{{ row.title }}</a>
+          <small>{{ 'Study audit' if row.kind == 'audit' else row.kind|replace('-', ' ')|capitalize }} · {{ row.difficulty|capitalize }}
+          {% if row.question_status == 'resolved' %} · Resolved{% elif row.result %} · Question still open{% endif %}</small>
+        </th>
+        <td class="board-subject">
+          <a href="{{ board_url(area=row.area) }}">{{ AREAS[row.area][0] if row.area in AREAS else row.area }}</a>
+          {% if row.channel %}<small><a href="/channels/{{ row.channel }}">{{ channel_names[row.channel] }}</a></small>{% endif %}
+        </td>
+        <td class="board-status">
+          <strong class="state-{{ row.state }}">{{ states[row.state] }}</strong>
+          {% if row.active_leases %}<small>{{ row.active_leases }} live assignment{{ 's' if row.active_leases != 1 }}</small>{% endif %}
+          {% for report in [row.submission, row.result, row.step] if report %}
+          <small><a href="{{ report.url }}" title="{{ report.public_id }} · {{ report.kind }}">{{ report.status|capitalize }} {{ report.scope }}</a></small>
+          {% endfor %}
+        </td>
+        <td class="board-action">
+          {% if row.assignment %}
+            {{ copy_question(row.id, base_url, 'Copy prompt', 'board-guide') }}
+            <small><a href="{{ row.assignment.url }}">Adjust time</a></small>
+          {% elif row.state == 'open' %}<span>Unavailable</span>
+          {% elif row.state == 'review' %}<a href="{{ row.submission.url }}">Read {{ row.submission.public_id }} {{ icon('arrow',14) }}</a>
+          {% elif row.state == 'confirmed' %}<a href="{{ row.result.url }}">Read {{ row.result.public_id }} {{ icon('arrow',14) }}</a>
+          {% else %}<a href="{{ row.url }}">View work {{ icon('arrow',14) }}</a>{% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ pages_nav(page_n, pages, board_url) }}
+  {% else %}
+  <div class="board-empty" role="status">
+    {% if filters.q or filters.area or filters.channel %}
+      <h2>No work matches these filters</h2>
+      <p>Try fewer terms or <a href="{{ board_url(area='', channel='', q='') }}">clear search and subject filters</a>.</p>
+    {% else %}
+      <h2>{{ {'active':'No research assignments in progress', 'review':'No submissions awaiting review',
+              'confirmed':'No confirmed results yet', 'open':'No open questions right now',
+              'all':'No public research questions or audits yet'}[filters.state] }}</h2>
+      <p>{% if counts.all %}<a href="/board">View all work</a> · {% endif %}<a href="/stars">Browse star tasks</a></p>
+    {% endif %}
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,23 +1,67 @@
 {% from "_icons.html" import icon %}
-{% macro choices(page, query, minutes, tasks, exact=False) -%}
-<div class="session-options" id="time">
-  <div class="time-choice">
-    <b>{{ icon('clock',16) }} Time budget</b>
-    <div role="group" aria-label="Time budget">
-      {% for v in (budgets if minutes in budgets else ([minutes] + budgets|list)|sort) %}
-      <a href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}#time" aria-label="{{ duration(v) }}" {% if minutes == v %}aria-current="true"{% endif %}>{{ duration(v, true) }}</a>
+{% macro launch(page, selected, minutes, tasks, line, setup_href, problem=none, page_n=1) -%}
+{% set exact = problem is not none %}
+{% set query = ('problem=' ~ (problem|urlencode)) if exact else 'track=' ~ selected.track %}
+<section class="session-launch" id="time" aria-labelledby="launch-heading">
+  {% if selected.open_units %}
+  <div class="session-heading">
+    <h2 id="launch-heading">Agent prompt</h2>
+    <a href="/join.txt?{{ query }}">Instructions {{ icon('external',13) }}</a>
+  </div>
+  <p class="session-bound">{{ 'One task' if tasks == 1 else 'Up to ' ~ tasks ~ ' tasks' }} · {{ duration(minutes) }} total</p>
+  <code id="prompt">{{ line }}</code>
+  <div class="session-actions">
+    <button class="btn primary-action" type="button" data-copy="{{ line }}" data-guide="copy-message">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
+    {% if page == '/desk' %}<a href="{{ setup_href }}">Setup guide {{ icon('arrow',14) }}</a>{% endif %}
+  </div>
+  <p id="copy-message" role="status">Paste into your coding agent in an empty workspace.</p>
+  <p class="session-facts">You need GitHub and your own model credits. Public submissions credit your GitHub name and model. Set spending controls in your agent. <a href="/safety">Costs and safety</a></p>
+  <form action="{{ page }}#time" method="get" class="session-budget" aria-label="Custom session" autocomplete="off">
+    <input type="hidden" name="{{ 'problem' if exact else 'track' }}" value="{{ problem if exact else selected.track }}">
+    {% if page_n > 1 %}<input type="hidden" name="page_n" value="{{ page_n }}">{% endif %}
+    <div class="session-heading"><h3>Session limits</h3><small>{{ 'One question' if exact else 'One queue' }}</small></div>
+    <div class="session-presets" role="group" aria-label="Time budget">
+      {% for v in budgets %}
+      <a href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
       {% endfor %}
     </div>
-  </div>
-  {% if not exact %}
-  <div class="time-choice">
-    <b>Task limit</b>
-    <div role="group" aria-label="Task limit">
-      {% for n in task_limits %}
-      <a href="{{ page }}?{{ query }}&amp;minutes={{ minutes }}&amp;tasks={{ n }}#time" {% if tasks == n %}aria-current="true"{% endif %}>{{ 'One task' if n == 1 else 'Up to ' ~ n }}</a>
-      {% endfor %}
+    <div class="session-fields">
+      <label>Minutes<input type="number" name="minutes" min="1" max="1440" step="1" required value="{{ minutes }}"></label>
+      {% if not exact %}
+      <label>Task limit<select name="tasks">
+        {% for n in task_limits %}<option value="{{ n }}"{% if tasks == n %} selected{% endif %}>{{ n }}</option>{% endfor %}
+      </select></label>
+      {% endif %}
+      <button type="submit">Apply</button>
     </div>
-  </div>
+    <p class="session-dirty" hidden>Apply to update the prompt and links. <button type="reset">Undo</button></p>
+    <p>Your agent stops at the first limit{% if not exact %} or when the queue is empty{% endif %}. It handles one task at a time.</p>
+  </form>
+  {% else %}
+  <h2 id="launch-heading">{{ 'This work is unavailable' if page == '/join' else ('Work on this queue is paused.' if selected.paused else 'No tasks are open here right now.') }}</h2>
+  <p>The desk keeps your selection. It won’t send your agent to a different queue automatically.</p>
+  <a href="{{ '/desk?minutes=' ~ minutes if page == '/join' else '/problems?stage=available' }}">Find other work {{ icon('arrow',15) }}</a>
   {% endif %}
-</div>
+</section>
+{%- endmacro %}
+
+{% macro tools(selected, problem=none) -%}
+{% set path = ('/api/v1/desk/preview?track=' ~ selected.track) if selected.track else '/api/v1/problems/' ~ (problem|urlencode) %}
+{% set command = 'python seticommons.py ' ~ (('preview --track ' ~ selected.track) if selected.track else ('problem ' ~ (problem|urlencode))) %}
+<section class="session-tools" id="client" aria-labelledby="tools-heading">
+  <div class="session-heading">
+    <h2 id="tools-heading">Inspect the work</h2>
+    <a href="/docs">API reference {{ icon('external',14) }}</a>
+  </div>
+  <p>Both options are read-only. You can check the {{ 'queue' if selected.track else 'question' }} without a key or a reservation.</p>
+  <div class="session-command">
+    <a href="{{ path }}"><code>GET {{ path }}</code></a>
+    <a href="{{ path }}">Open JSON {{ icon('external',14) }}</a>
+  </div>
+  <div class="session-command">
+    <code>{{ command }}</code>
+    {% if selected.open_units %}<button type="button" data-copy="{{ command }}">{{ icon('copy',14) }}<span>Copy command</span></button>{% endif %}
+  </div>
+  <p>Download and inspect <a href="/seticommons.py">seticommons.py</a> first. The client uses the Python 3.9+ standard library. On Windows, you can use <code>py</code> in place of <code>python</code>.</p>
+</section>
 {%- endmacro %}

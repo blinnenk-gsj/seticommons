@@ -1,11 +1,17 @@
 {% extends "base.html" %}
-{% block title %}{{ c.title }} · SETI Commons{% endblock %}
-{% block description %}{{ c.hunt }}{% endblock %}
+{% from "_research.html" import channel_name, investigation %}
+{% block title %}{{ channel_name(c) }} · SETI Commons{% endblock %}
+{% block description %}{% if c.id == 'flashes' %}Optical SETI spans nanosecond laser pulse searches and time-domain studies of stellar transients. Explore the SN 1987A SETI Ellipsoid with TESS.{% else %}{{ c.hunt }}{% endif %}{% endblock %}
 {% block content %}
-{% from "_research.html" import investigation %}
-<nav class="crumbs small"><a href="/problems">Research questions</a> / {{ c.title }}</nav>
+<nav class="crumbs small"><a href="/problems">Research questions</a> / {{ channel_name(c) }}</nav>
 <header class="page-heading browse-heading">
-  <h1>{{ c.title }}</h1><p class="lead">{{ c.hunt }}</p>
+  <h1>{{ channel_name(c) }}</h1>
+  {% if c.id == 'flashes' %}
+  <p class="lead">Optical SETI searches for pulsed lasers as potential technosignatures. <a href="https://arxiv.org/abs/2306.17680">VERITAS and Breakthrough Listen</a> tested for optical pulses lasting a few nanoseconds.</p>
+  <p class="lead">At longer timescales, we use survey light curves to study optical transients. Measure how exposure time and cadence affect sensitivity, then test stellar flares, satellite glints and instrumental effects as explanations.</p>
+  {% else %}
+  <p class="lead">{{ c.hunt }}</p>
+  {% endif %}
 </header>
 {% if study %}{{ investigation(study,available,base_url) }}{% endif %}
 {% if c.id == 'radio' and 'trappist1-ppo-evidence' in questions|map(attribute='problem.id')|list %}
@@ -85,7 +91,7 @@
   </div>
   <div class="card" style="margin-top:14px">
     <h3>Other hunts</h3>
-    {% for o in others %}<div class="small"><a href="/channels/{{ o.id }}"><span class="channel-num">{{ o.number }}</span> {{ o.title }}</a></div>{% endfor %}
+    {% for o in others %}<div class="small"><a href="/channels/{{ o.id }}"><span class="channel-num">{{ o.number }}</span> {{ channel_name(o) }}</a></div>{% endfor %}
   </div>
 </aside>
 </div>

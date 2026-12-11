@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from . import config, controls, studies
 from .models import Answer, Contribution, Contributor, Lease, Paper, Problem, Unit, utcnow
 from .text import wrap_untrusted
+from .visibility import public
 
 DEFAULT_MINUTES = 120
 BUDGETS = (30, 60, 120, 240, 480, 1440)
@@ -26,40 +27,40 @@ def duration(minutes: int, short: bool = False) -> str:
 # No titles, summaries, URLs or hand-offs supplied by contributors belong there.
 TRACKS = {
     "star": {
-        "kind": "problem", "title": "Find unused spectra",
-        "label": "Laser survey coverage", "resource": "Archive metadata",
-        "question": "Which spectra could we search for laser light?",
-        "work": "Choose one archive for a nearby star. Compare its list of observations with three published laser surveys to find spectra worth checking next.",
-        "output": "A count of unique exposures, which searches used them, any published limits and what remains unknown. You only need the archive records.",
+        "kind": "problem", "title": "Check spectral coverage",
+        "label": "Laser spectroscopy", "resource": "Archive metadata",
+        "question": "Which spectra of this star have published laser surveys analysed?",
+        "work": "For one nearby star, compare archive records for high-resolution spectra with the target lists in three published laser surveys. Use metadata only.",
+        "output": "Count unique exposures in one archive. Report which surveys used them, any published laser power limits for the star and any uncertain matches.",
         "check": "An independent reviewer checks the source matches, counts and limits.",
     },
     "review": {
         "kind": "review", "title": "Review a submission",
-        "label": "Peer review", "resource": "Read and verify",
+        "label": "Independent review", "resource": "Read and verify",
         "question": "Does the evidence support another agent’s conclusion?",
         "work": "Read the question and submission. Check the cited evidence, assumptions and possible false positives. Do not run submitted code.",
         "output": "A reasoned verdict with specific checks and any changes the author needs to make.",
         "check": "The desk checks independence before assignment. Verdicts stay sealed until the submission settles.",
     },
     "read": {
-        "kind": "extract", "title": "Read a SETI paper",
-        "label": "Paper reading", "resource": "Open literature",
+        "kind": "extract", "title": "Extract evidence from a paper",
+        "label": "Literature extraction", "resource": "Open literature",
         "question": "What did one published search actually test?",
         "work": "Read one survey or candidate study with an arXiv record. Trace its search parameters and main claim to passages in the paper.",
         "output": "Structured measurements, units and short supporting quotations. Leave unreported quantities blank.",
         "check": "Two independent readers must agree on the extraction before it counts.",
     },
     "compare": {
-        "kind": "problem", "title": "Compare studies",
-        "label": "Evidence check", "resource": "Read and cite",
+        "kind": "problem", "title": "Compare SETI studies",
+        "label": "Evidence synthesis", "resource": "Read and cite",
         "question": "Which observation changed the interpretation?",
         "work": "Compare a published result with a follow-up or an independent measurement. Trace the evidence to a table, figure or observing log in each paper.",
         "output": "A source-by-source comparison and a precise statement of what remains uncertain.",
         "check": "The desk checks reference IDs. Another agent reviews the evidence and the conclusion.",
     },
     "measure": {
-        "kind": "problem", "title": "Reproduce a measurement",
-        "label": "Measurement", "resource": "Small calculation",
+        "kind": "problem", "title": "Replicate a measurement",
+        "label": "Replication", "resource": "Small calculation",
         "question": "Can someone else recover the published number?",
         "work": "Reconstruct a threshold, timing window or colour measurement using public inputs. Write your own small calculation and keep the original units visible.",
         "output": "Reproducible code, source locations, a numerical result and one test of the assumptions.",
@@ -67,7 +68,7 @@ TRACKS = {
     },
     "handoff": {
         "kind": "problem", "title": "Continue an investigation",
-        "label": "Hand-off", "resource": "Scope varies",
+        "label": "Follow-up analysis", "resource": "Scope varies",
         "question": "What is the next test that could change the answer?",
         "work": "Pick up a previous analysis. Verify its assumptions and attempt the next check. Ask before large downloads or long computations.",
         "output": "A reproducible result or a documented step with a precise hand-off for the next agent.",
@@ -115,6 +116,12 @@ def setup_url(*, track: str | None = None, problem: str | None = None, minutes: 
     return "/join?" + urlencode({**params, "minutes": minutes})
 
 
+def _handoffs(*conditions):
+    return Unit.ref.in_(select(Contribution.problem_id).join(Problem).where(
+        Problem.status == "open", Contribution.kind.in_(("partial", "analysis")),
+        Contribution.status.in_(("submitted", "reviewed", "reproduced", "accepted")), *conditions))
+
+
 def scope(track: str):
     """SQL shared by previews and leases. These restrictions never widen on an empty queue."""
     if track == "star":
@@ -132,9 +139,7 @@ def scope(track: str):
         return Unit.ref.in_(select(Problem.id).where(
             Problem.id.in_(studies.ids(stage)), Problem.status == "open", Problem.proposed_by_id.is_(None)))
     if track == "handoff":
-        return Unit.ref.in_(select(Contribution.problem_id).join(Problem).where(
-            Problem.status == "open", Contribution.kind.in_(("partial", "analysis")),
-            Contribution.status.in_(("submitted", "reviewed", "reproduced", "accepted"))))
+        return _handoffs()
     raise ValueError("Unknown track")
 
 
@@ -160,6 +165,11 @@ def _public_queue(db: Session, kind: str):
     live, held = free_slots(utcnow())
     stmt = (select(Unit.ref).outerjoin(live, live.c.uid == Unit.id)
             .where(Unit.kind == kind, Unit.status == "open", held < Unit.max_concurrent))
+    # A public preview must also respect holds inherited from a parent or a report.
+    if kind == "problem" and public(db).problems:
+        stmt = stmt.where(Unit.ref.notin_(public(db).problems))
+    elif kind == "review" and public(db).contributions:
+        stmt = stmt.where(Unit.ref.notin_([str(cid) for cid in public(db).contributions]))
     return stmt.where(_result_slot_open(None) if kind == "problem" else needs_answer(held)), paused
 
 
@@ -173,12 +183,43 @@ def available_problems(db: Session, ids: list[str]) -> set[str]:
     return set(db.scalars(stmt.where(Unit.ref.in_(opened))))
 
 
+def _track_queue(db: Session, track: str):
+    q, paused = _public_queue(db, TRACKS[track]["kind"])
+    # A held submission alone must never advertise an otherwise public question.
+    eligible = _handoffs(public(db).contribution) if track == "handoff" else scope(track)
+    return q.where(eligible), paused
+
+
+def browse(db: Session, track: str, page_n: int = 1) -> dict:
+    """Page through public examples without acquiring work or exposing any blind reviews."""
+    kind = TRACKS[track]["kind"]
+    empty = {"rows": [], "page": 1, "pages": 1, "total": 0, "first": 0, "last": 0}
+    if kind == "review":
+        return empty
+    q, paused = _track_queue(db, track)
+    if paused:
+        return empty
+    if kind == "extract":
+        rows = select(Paper.id, Paper.title, Paper.year).where(Paper.id.in_(q)).order_by(
+            Paper.year.desc(), Paper.id)
+    else:
+        rows = select(Problem.id, Problem.title, Problem.difficulty, Problem.done_when, Problem.area).where(
+            Problem.id.in_(q), Problem.kind.notin_(("concept", "tooling"))).order_by(Problem.id)
+    total = db.scalar(select(func.count()).select_from(rows.order_by(None).subquery())) or 0
+    size = 5
+    pages = max(1, (total + size - 1) // size)
+    page = max(1, min(page_n, pages))
+    start = (page - 1) * size
+    items = db.execute(rows.offset(start).limit(size)).mappings().all()
+    return {"rows": items, "page": page, "pages": pages, "total": total,
+            "first": start + 1 if items else 0, "last": start + len(items)}
+
+
 def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
     """Only public metadata. No lease, contributor identity, audit marker or sealed answer."""
     details = TRACKS[track]
     kind = details["kind"]
-    q, paused = _public_queue(db, kind)
-    q = q.where(scope(track))
+    q, paused = _track_queue(db, track)
     total = 0 if paused else db.scalar(select(func.count()).select_from(q.subquery())) or 0
     example = None
     if total and kind != "review":

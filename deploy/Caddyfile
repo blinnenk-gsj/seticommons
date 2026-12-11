@@ -6,6 +6,9 @@
 # Access logs: the app writes one line per request with the client address (logger openseti.access), so Caddy
 # keeps no access log of its own; its default one would also record the X-Api-Key and X-Admin-Token headers.
 {$OPENSETI_DOMAIN} {
+	# A first week of HTTPS-only visits on this host. Do not cover sibling services or request preload.
+	header Strict-Transport-Security "max-age=604800"
+
 	# Caddy compresses, so the app does not (OPENSETI_GZIP=0 in docker-compose.yml).
 	encode zstd gzip
 

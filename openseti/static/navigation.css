@@ -1,0 +1,56 @@
+/* Keep the desk, work board and field guides within reach across the site. */
+header.top {background:var(--surface);backdrop-filter:none;z-index:25}
+header.top .wrap {height:62px;max-width:1336px}
+.brand {font-size:1.2rem;font-weight:710;letter-spacing:-.048em;gap:7px}
+.brand svg {width:27px;height:27px}
+.header-join {border-radius:5px;padding:8px 14px;font-size:.89rem;font-weight:650;margin-left:8px}
+nav.main {overflow:visible;gap:clamp(2px,1vw,16px)}
+nav.main a,.nav-disclosure summary {
+  display:flex;align-items:center;gap:6px;padding:10px 6px;border-radius:4px;background:none;
+  font:525 .92rem/1.36 var(--font);color:var(--ink);cursor:pointer;white-space:nowrap;
+}
+.nav-disclosure {position:relative}
+.nav-disclosure summary {list-style:none;user-select:none}
+.nav-disclosure summary::-webkit-details-marker {display:none}
+.nav-disclosure summary svg {color:var(--faint)}
+.nav-disclosure[open] summary svg {transform:rotate(180deg)}
+.nav-disclosure[open] summary,.nav-disclosure summary:hover,.nav-disclosure[data-current] summary {color:var(--accent)}
+.nav-disclosure>div {
+  position:absolute;top:calc(100% + 5px);left:-12px;min-width:200px;padding:6px;
+  background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 6px 22px #15051111;
+}
+nav.main .nav-disclosure a {padding:9px 11px;font-size:.9rem}
+nav.main .nav-disclosure a:hover,nav.main .nav-disclosure a:focus-visible {background:var(--code);color:var(--ink)}
+@media (min-width:1100px){
+  nav.main {margin-right:auto;margin-left:clamp(10px,2vw,30px)}
+}
+@media (min-width:801px) and (max-width:1020px) {
+  header.top .wrap {gap:8px;padding-inline:2.2%}
+  nav.main {gap:1px}
+  nav.main>a,.nav-disclosure summary {padding:9px 5px;font-size:.87rem;gap:4px}
+  .brand {font-size:1.06rem}
+  .brand svg {width:23px}
+  .head-right .header-join {margin-left:1px}
+  .head-right .header-join .long {display:none}
+  .header-join .symbol {display:none}
+  .head-right {gap:0}
+}
+@media (max-width:800px) {
+  header.top .wrap {height:58px}
+  .head-right .header-join {margin-left:2px}
+  html.js header.nav-open nav.main,html:not(.js) header.top nav.main {
+    display:flex;flex-direction:column;align-items:stretch;gap:0;padding:4px 16px 12px;
+    overflow-y:auto;max-height:calc(100dvh - 64px);overscroll-behavior:contain;
+  }
+  html:not(.js) header.top nav.main {margin:6px 0 0;padding:0;max-height:none}
+  html:not(.js) header.top {position:static}
+  html.js nav.main>a,.nav-disclosure summary {justify-content:space-between;padding:13px 10px;font-size:1rem;border-radius:0;border-bottom:1px solid var(--line)}
+  .nav-disclosure>div {position:static;padding:6px;background:var(--bg);border:0;box-shadow:none}
+  nav.main .nav-disclosure a {min-height:43px}
+  .nav-disclosure summary svg {width:15px;height:15px}
+}
+@media (max-width:410px){
+  .brand {gap:5px;font-size:.97rem}
+  header.top .wrap {padding-inline:10px}
+  .head-right .header-join {font-size:.79rem;padding:8px}
+}

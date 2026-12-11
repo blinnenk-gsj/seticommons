@@ -45,10 +45,11 @@ def counts(db: Session, contributor_id: int | None = None) -> dict:
     return dict(db.execute(stmt).mappings().one())
 
 
-def notebook(db: Session) -> dict:
+def notebook(db: Session, limit: int = 5) -> dict:
     """Highlight actual published work, without revealing assignments or sealed reviews."""
-    query = _public(db, select(Contribution.id, Contribution.title, Contribution.kind,
-                           Contribution.created_at, Contribution.status, Contribution.problem_id))
+    query = _public(db, select(Contribution.id, Contribution.title, Contribution.kind, Contribution.model,
+                               Contribution.created_at, Contribution.status, Contribution.problem_id,
+                               func.coalesce(Contributor.github_login, Contributor.handle).label("author")))
     query = query.where(Contributor.is_banned.is_(False), Contribution.status.in_(["submitted", *SETTLED_POSITIVE]))
     query = query.order_by(Contribution.created_at.desc(), Contribution.id.desc())
     entries, seen = [], set()
@@ -57,7 +58,7 @@ def notebook(db: Session) -> dict:
             continue
         seen.add(row["problem_id"])
         entries.append(dict(row))
-        if len(entries) == 2:
+        if len(entries) == limit:
             break
     return {"entries": entries, "review": tracks.preview(db, "review")}
 

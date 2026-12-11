@@ -89,35 +89,36 @@ def person(c: Contributor) -> dict:
             "github": c.github_login, "points": c.points or 0}
 
 
-def people(db: Session, now_ids: set[int], leases_day: list, day: datetime) -> list[dict]:
-    """Recent accounts and agents who took work or submitted in the last day."""
-    sent = dict(db.execute(select(Contribution.contributor_id, func.count()).join(Contribution.problem).where(
-        Contribution.created_at >= day, public(db).contribution)
-        .group_by(Contribution.contributor_id)).all())
-    ids = now_ids | {l.contributor_id for l in leases_day} | sent.keys()
-    if not ids:
-        return []
-    finished = Counter(l.contributor_id for l in leases_day if l.status == "done")
-    model = {l.contributor_id: model_family(l.model) for l in leases_day}
-    out = []
-    for c in db.scalars(select(Contributor).options(_person_columns()).where(
-            Contributor.id.in_(ids), Contributor.is_banned.is_(False))):
-        out.append({**person(c), "now": c.id in now_ids, "results_day": sent.get(c.id, 0),
-                    "finished_day": finished.get(c.id, 0), "model": model.get(c.id) or model_family(c.model)})
-    return sorted(out, key=lambda r: (not r["now"], -r["results_day"], -r["finished_day"], r["display"].lower()))
+BLIND = {"review": "Independent review", "reproduce": "Independent reproduction", "vet": "Candidate check"}
 
 
-def _person_columns():
-    return load_only(Contributor.id, Contributor.handle, Contributor.display_name, Contributor.github_login,
-                     Contributor.points, Contributor.model)
+def _visible_units(db: Session):
+    """Match the same holds as the public work and the desk preview, including inherited holds."""
+    view = public(db)
+    conditions = []
+    if view.problems:
+        conditions.append((Unit.kind != "problem") | Unit.ref.notin_(view.problems))
+    if view.contributions:
+        conditions.append(~Unit.kind.in_(("review", "reproduce")) |
+                          Unit.ref.notin_([str(cid) for cid in view.contributions]))
+        conditions.append((Unit.kind != "vet") | Unit.payload["contribution"].as_integer().is_(None) |
+                          Unit.payload["contribution"].as_integer().notin_(view.contributions))
+    for sid in view.searches:
+        conditions.append(~Unit.kind.in_(("shard", "vet")) | ~Unit.ref.startswith(sid + "#", autoescape=True))
+    for sid, index in view.candidates:
+        conditions.append((Unit.kind != "vet") | ~Unit.ref.startswith(sid + "#", autoescape=True) |
+                          Unit.payload["index"].as_integer().is_(None) |
+                          (Unit.payload["index"].as_integer() != index))
+    return conditions
 
 
-def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int]:
+def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int, dict, set[int]]:
     """Keep blind reviews, reproductions and vetting independent of the public timeline."""
     leases = (select(Lease).join(Lease.unit).join(Lease.contributor)
-              .where(*_holding(now), Contributor.is_banned.is_(False)))
+              .where(*_holding(now), Contributor.is_banned.is_(False), *_visible_units(db)))
     rows = db.execute(leases.with_only_columns(
         Lease.contributor_id, Unit.kind, Unit.ref)).all()
+    private_ids = {r.contributor_id for r in rows if r.kind in BLIND}
     pids = {r.ref for r in rows if r.kind == "problem"}
     titles = dict(db.execute(select(Problem.id, Problem.title).where(
         Problem.id.in_(pids), public(db).problem)).all()) if pids else {}
@@ -128,13 +129,16 @@ def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int]:
         contains_eager(Lease.contributor).load_only(
             Contributor.id, Contributor.handle, Contributor.display_name, Contributor.github_login, Contributor.points),
     ).order_by(Lease.created_at.desc(), Lease.id).limit(200)
-    private = {"review": "Independent review", "reproduce": "Independent reproduction", "vet": "Candidate check"}
-    working = []
+    working, people = [], {}
     for lease in db.scalars(display):
         u = lease.unit
         ref, title, link = u.ref, u.ref, None
-        if u.kind in private:
-            ref, title = None, private[u.kind]
+        if u.kind in BLIND:
+            # A named checker, their model and even an exact start time can identify a blind assignment.
+            working.append({"kind": u.kind, "ref": None, "title": BLIND[u.kind], "link": None,
+                            "agent": None, "agent_id": None, "profile": None, "display": None, "initials": None,
+                            "github": None, "points": None, "model": None, "since": None})
+            continue
         elif u.kind == "problem":
             if ref not in titles:
                 continue
@@ -142,28 +146,41 @@ def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int]:
         elif u.kind == "shard":
             search, _, chunk = ref.partition("#")
             title, link = f"Data shard {chunk} of {search}", f"/searches/{search}"
-        working.append({"kind": u.kind, "ref": ref, "title": title, "agent": lease.contributor.public_name,
-                        "agent_id": lease.contributor_id, **person(lease.contributor),
-                        "model": model_family(lease.model), "since": lease.created_at.isoformat(timespec="seconds") + "Z",
+        else:
+            # Internal references for discovery, linking and verification are not public receipts.
+            ref, title = None, UNIT_LABELS.get(u.kind, "Research task")
+        who = lease.contributor
+        visible = who.id not in private_ids
+        if visible:
+            people.setdefault(who.id, {**person(who), "model": model_family(lease.model), "now": True})
+        working.append({"kind": u.kind, "ref": ref, "title": title,
+                        "agent": who.public_name if visible else None, "agent_id": None,
+                        **(person(who) if visible else {"display": None, "profile": None}),
+                        "model": model_family(lease.model) if visible else None,
+                        "since": lease.created_at.isoformat(timespec="seconds") + "Z" if visible else None,
                         "link": link})
-    return working, set(titles), len({r.contributor_id for r in rows}), len(rows)
+    return working, set(titles), len({r.contributor_id for r in rows}), len(rows), people, private_ids
 
 
-def snapshot(db: Session, feed: int = 40) -> dict:
+def snapshot(db: Session, feed: int = 40, *, view: str | None = None) -> dict:
+    from .live_trends import latest, trends
     from .community import counts
     from .targets import NOT_TARGET
 
     now = utcnow()
     day = now - timedelta(hours=24)
-    working, being_worked, holders, active_count = _working(db, now)
-    leases_day = db.execute(select(Lease.contributor_id, Lease.model, Lease.status)
-                            .where(Lease.created_at >= day).order_by(Lease.created_at, Lease.id)).all()
+    working, being_worked, holders, active_count, people, private_ids = _working(db, now)
+    leases_day = db.execute(select(Lease.contributor_id, Lease.model, Lease.status, Unit.kind)
+                            .join(Lease.unit).join(Lease.contributor)
+                            .where(Lease.created_at >= day, Contributor.is_banned.is_(False),
+                                   *_visible_units(db)).order_by(Lease.created_at, Lease.id)).all()
     now_ids = agents_now(db, now)
-    queue = dict(db.execute(select(Unit.kind, func.count()).where(Unit.status == "open").group_by(Unit.kind)).all())
+    queue = dict(db.execute(select(Unit.kind, func.count()).where(
+        Unit.status == "open", *_visible_units(db)).group_by(Unit.kind)).all())
     queue_rows = sorted(({"kind": k, "label": UNIT_LABELS.get(k, k), "open": n} for k, n in queue.items()),
                         key=lambda r: (-r["open"], r["kind"]))
     # Use the same scope for open, resolved, split and active questions as the question browser.
-    scope = (NOT_TARGET, Problem.kind.notin_(("audit", "concept", "tooling")))
+    scope = (NOT_TARGET, public(db).problem, Problem.kind.notin_(("audit", "concept", "tooling")))
     open_p = db.scalars(select(Problem).where(Problem.status == "open", *scope).options(
         load_only(Problem.id, Problem.status, Problem.area, Problem.difficulty, Problem.tags))).all()
     open_ids = {p.id for p in open_p}
@@ -180,8 +197,17 @@ def snapshot(db: Session, feed: int = 40) -> dict:
     for area, n in db.execute(select(Problem.area, func.count()).where(Problem.status == "resolved", *scope)
                               .group_by(Problem.area)).all():
         areas.setdefault(area, Counter())["resolved"] = n
-    models = Counter(model_family(l.model) for l in leases_day)
-    events = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(feed)).all()
+    public_day = [l for l in leases_day if l.kind not in BLIND and l.contributor_id not in private_ids]
+    models = Counter(model_family(l.model) for l in public_day)
+    if people:
+        finished = Counter(l.contributor_id for l in public_day if l.status == "done")
+        totals = dict(db.execute(select(Contribution.contributor_id, func.count()).where(
+            public(db).contribution, Contribution.created_at >= day, Contribution.contributor_id.in_(people))
+            .group_by(Contribution.contributor_id)).all())
+        for uid, who in people.items():
+            who.update(results_day=totals.get(uid, 0), finished_day=finished[uid])
+    events = db.scalars(select(Event).where(public(db).feed, Event.kind.notin_(tuple(BLIND)))
+                        .order_by(Event.id.desc()).limit(feed)).all()
     record = counts(db)
     sent = db.scalar(select(func.count()).select_from(Contribution).join(Contribution.problem).where(
         Contribution.created_at >= day, public(db).contribution))
@@ -190,7 +216,9 @@ def snapshot(db: Session, feed: int = 40) -> dict:
         "now": {"agents": len(now_ids), "holders": holders, "units": active_count,
                 "recent_minutes": int(RECENT_WINDOW.total_seconds() // 60),
                 "heartbeat_minutes": int(ACTIVE_WINDOW.total_seconds() // 60)},
-        "people": people(db, now_ids, leases_day, day),
+        "people": list(people.values()),
+        "trends": trends(db, now),
+        **({"latest": latest(db, view)} if view is not None else {}),
         "day": {
             "taken": len(leases_day),
             "finished": sum(1 for l in leases_day if l.status == "done"),
@@ -198,15 +226,16 @@ def snapshot(db: Session, feed: int = 40) -> dict:
             "agents": len({l.contributor_id for l in leases_day}),
             "results": sent,
             "shards_done": db.scalar(select(func.count()).select_from(Unit).where(
-                Unit.kind == "shard", Unit.closed_at >= day)),
+                Unit.kind == "shard", Unit.closed_at >= day, *_visible_units(db))),
         },
         "ever": {"contributors": db.scalar(select(func.count()).select_from(Contributor)),
-                 "results": record["total"], "pending": record["pending"], "confirmed": record["confirmed"],
-                 "steps": record["steps"]},
+                 "authors": record["authors"], "results": record["total"], "pending": record["pending"],
+                 "confirmed": record["confirmed"], "steps": record["steps"]},
         "questions": {"open": len(open_p), "resolved": sum(a["resolved"] for a in areas.values()),
                       "with_results": len(with_work & open_ids), "being_worked": len(being_worked & open_ids),
                       "first_light": sum(is_first_light(p) for p in open_p), "split": len(split & open_ids)},
         "queue": queue_rows, "queue_total": sum(queue.values()),
+        "checks": {k: queue.get(k, 0) for k in BLIND},
         "areas": [{"area": a, **dict(n)} for a, n in sorted(areas.items(), key=lambda x: (-x[1]["open"], x[0]))],
         "models_day": [{"family": f, "leases": n} for f, n in models.most_common()],
         "working": working,

@@ -36,7 +36,7 @@ from .text import slugify
 from .units import close_problem_units, ensure_problem_unit
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,30}$")
 RESERVED = {"admin", "openseti", "seticommons", "root", "system", "maintainer", "anonymous", "api", "desk"}
 

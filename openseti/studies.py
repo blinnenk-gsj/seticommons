@@ -14,6 +14,8 @@ from sqlalchemy.orm import Session
 
 from . import config
 from .models import Paper, Problem
+from .text import paper_mentions
+from .visibility import public
 
 STAGES = ("evidence", "measure", "search")
 
@@ -45,7 +47,7 @@ def detail(db: Session, channel: str | None = None, *, web: bool = False) -> lis
     if not cases:
         return []
     pids = [step["id"] for c in cases for step in c["steps"]]
-    problems = {p.id: p for p in db.scalars(select(Problem).where(
+    problems = {p.id: p for p in db.scalars(select(Problem).where(public(db).problem,
         Problem.id.in_(pids), Problem.proposed_by_id.is_(None), Problem.status.in_(("open", "resolved"))))}
     papers = {}
     if web:
@@ -65,5 +67,11 @@ def detail(db: Session, channel: str | None = None, *, web: bool = False) -> lis
         reading = [{**r, "url": f"{config.settings.base_url}/papers/{r['id']}"} for r in c["reading"]]
         if web:
             reading = [{**r, "paper": papers[r["id"]]} for r in reading if r["id"] in papers]
+            # A case has a wider bibliography than any individual assignment.
+            # Keep only verified, curated papers directly cited in this brief.
+            by_id = {r["id"]: r for r in reading}
+            for step in steps:
+                cited = paper_mentions(problems[step["id"]].statement)
+                step["sources"] = [by_id[pid] for pid in cited if pid in by_id]
         out.append({**c, "steps": steps, "reading": reading})
     return out

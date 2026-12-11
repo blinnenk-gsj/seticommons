@@ -1,6 +1,6 @@
 # Short completion criteria for the published case studies.
 done_when:
-  study-blc1-evidence: {line: "Give three source locations across both papers and identify the observation that favours interference. State what an independent telescope would still have needed to see.", score: 19}
+  study-blc1-evidence: {line: "Cite three passages or figures from Smith et al. and Sheikh et al. Identify the evidence for RFI and the observation a second telescope would need to confirm the source.", score: 19}
   study-blc1-measure: {line: "Reproduce one scan schedule and compare conditional false-pass fractions for nine period and duty combinations with an independent activity model.", score: 39}
   study-blc1-search: {line: "Publish a two-night holdout test with matched-family rates, injected-line retention and a reviewable list of survivors or a scoped null.", score: 64}
   study-harps-evidence: {line: "Separate targets, exposures and candidate counts in the two studies. Cite their selection rules and state whether the overlap can actually be measured.", score: 18}

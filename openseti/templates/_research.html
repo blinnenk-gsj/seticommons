@@ -1,9 +1,19 @@
 {% from "_icons.html" import icon %}
+{% macro channel_name(c) -%}
+{{ 'Optical pulses and transients' if c.id == 'flashes' else c.title }}
+{%- endmacro %}
+
 {% macro index(cases, mode='questions') -%}
 <nav class="case-index" aria-label="{{ 'Reading lists' if mode == 'reading' else 'Featured investigations' }}">
   {% for c in cases %}
   <a href="{{ ('/papers?case=' ~ c.channel ~ '#list') if mode == 'reading' else ('/channels/' ~ c.channel) }}">
-    {{ icon(c.channel,24) }}<span><b>{{ c.name.split(' · ')[0] }}</b><small>{{ c.headline }}</small></span>
+    {{ icon(c.channel,24) }}<span>
+      {% if c.channel == 'flashes' %}
+      <b>{{ channel_name({'id': c.channel}) }}</b><small>Which SN 1987A SETI Ellipsoid crossings did TESS observe?</small>
+      {% else %}
+      <b>{{ c.name.split(' · ')[0] }}</b><small>{{ c.headline }}</small>
+      {% endif %}
+    </span>
   </a>
   {% endfor %}
 </nav>
@@ -31,8 +41,13 @@
   <div>
     <div class="eyebrow">{{ icon(study.channel,20) }} {{ study.name }}</div>
     <h2 id="case-title">{{ study.headline }}</h2>
+    {% if study.channel == 'flashes' %}
+    <p>The SETI Ellipsoid predicts when a signal synchronized with supernova SN 1987A could reach Earth from each star. <a href="https://arxiv.org/abs/2402.11037">Cabrales et al.</a> examined TESS light curves for 32 stars at two-minute cadence.</p>
+    <p class="open-question">How much of each crossing window did TESS cover after accounting for distance uncertainties and gaps in the observations?</p>
+    {% else %}
     <p>{{ study.summary }}</p>
     <p class="open-question">{{ study.open }}</p>
+    {% endif %}
     <a href="#reading">Read the evidence {{ icon('arrow',16) }}</a>
   </div>
   <ol class="study-steps">

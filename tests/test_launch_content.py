@@ -52,6 +52,19 @@ def _scientific_briefs(client):
         "radio", "lasers", "flashes", "stars", "visitors", "infrared"}
     assert listings["total"] == 6
     assert client.get("/api/v1/studies?channel=unknown").status_code == 404
+    # Public navigation must connect each research step to its own verified
+    # sources and prompt without ever taking an assignment.
+    from openseti.text import paper_mentions
+    from openseti.tracks import prompt, setup_url
+    from html import unescape
+    with session_scope() as db:
+        unclaimed = db.query(Lease).count()
+    landing = client.get("/")
+    assert landing.status_code == 200
+    briefs = dict(re.findall(r'data-task="([^"]+)"(.*?)(?=data-task="|</article>)', landing.text, re.S))
+    assert len(briefs) == 18 and landing.text.count("data-case=") == 6
+    with session_scope() as db:
+        assert db.query(Lease).count() == unclaimed
     review = yaml.safe_load((REAL_SEED / "library_review.yaml").read_text(encoding="utf-8"))
     with session_scope() as db:
         papers = {p.id: p for p in db.scalars(select(Paper).where(Paper.status == "verified"))}
@@ -97,6 +110,12 @@ def _scientific_briefs(client):
                 p = problems[pid]
                 scores.append(p.score)
                 assert step["title"] == p.title and step["done_when"] == p.done_when
+                brief = unescape(briefs[pid])
+                references = re.findall(r'href="/papers/([^"]+)"', brief)
+                assert references == [i for i in paper_mentions(p.statement) if i in refs]
+                assert references, pid
+                assert f'data-copy="{prompt("http://testserver", problem=pid)}"' in brief
+                assert f'href="{setup_url(problem=pid)}"' in brief
                 assert refs <= set(p.references)
                 if step["stage"] == "search":
                     assert p.data_resources and p.contract == "reproducible-computation"

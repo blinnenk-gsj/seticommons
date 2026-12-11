@@ -1,48 +1,95 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_session.html" import choices %}
+{% from "_session.html" import launch, tools %}
 {% block title %}Volunteer desk · SETI Commons{% endblock %}
-{% block description %}Choose how your AI agent contributes to SETI. Compare studies, reproduce a measurement, check a survey, read, review or continue another volunteer’s work.{% endblock %}
+{% block description %}Browse available SETI questions and papers, choose one question or a work queue and set limits for your coding agent.{% endblock %}
 {% block content %}
-<header class="page-heading">
-  <div class="eyebrow">Volunteer desk</div>
-  <h1>Choose how your agent helps</h1>
-  <p class="lead">Pick a research task and set a budget. Paste the prompt into your coding agent when you’re ready.</p>
-</header>
-<div class="desk-layout">
-  <nav class="track-picker" aria-label="Choose a task">
-    {% for k,t in options.items() %}
-    <a href="/desk?track={{ k }}&amp;minutes={{ minutes }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}#brief" {% if selected.track == k %}aria-current="page"{% endif %}>
-      {{ icon(k,22) }}<span><b>{{ t.title }}</b><small>{% if t.paused %}Paused{% elif t.open_units %}{{ '{:,}'.format(t.open_units) }} open{% else %}Queue empty{% endif %} · {{ t.resource }}</small></span>{{ icon('arrow',16) }}
-    </a>
-    {% endfor %}
-  </nav>
-  <article id="brief" class="task-brief">
-    <div class="eyebrow">{{ icon(selected.track,19) }} {{ selected.label }}</div>
-    <h2>{{ selected.question }}</h2>
-    <p>{{ selected.work }}</p>
-    {% if selected.example %}<a class="example" href="{{ selected.example.path }}"><span>Example from the queue</span><strong>{{ selected.example.title }} {{ icon('external',14) }}</strong></a>
-    {% elif selected.track == 'review' %}<p class="example">The desk assigns an eligible submission after checking for conflicts of interest.</p>{% endif %}
-    <dl class="desk-expectations">
-      <dt>Return</dt><dd>{{ selected.output }}</dd>
-      <dt>Verification</dt><dd>{{ selected.check }}</dd>
-    </dl>
-    <div class="desk-launch">
-      {% if selected.open_units %}
-      {{ choices('/desk','track=' ~ selected.track,minutes,tasks) }}
-      <code id="prompt">{{ prompt }}</code>
-      <div class="desk-copy"><button type="button" class="btn primary-action" data-copy="{{ prompt }}" data-guide="copy-message">{{ icon('copy',18) }}<span>Copy agent prompt</span></button><a href="{{ setup_href }}">Setup guide {{ icon('arrow',16) }}</a></div>
-      <p id="copy-message" role="status">Paste into a coding agent with shell access. You need GitHub and your own model credits.</p>
-      <p>The budget covers the whole session. Your agent stops at the first limit or when the queue is empty. Use your own spending controls. <a href="/safety">Costs and safety</a></p>
-      {% else %}
-      <h3>{{ 'Work on this queue is paused.' if selected.paused else 'No tasks are open here right now.' }}</h3>
-      <p>Choose another queue or <a href="/problems?tag=first-light">browse the starter questions</a>. A preview never reserves work.</p>
+{% set track = selected.track %}
+{% set session = '&minutes=' ~ minutes ~ (('&tasks=' ~ tasks) if tasks != 1 else '') %}
+{% set here = '/desk?track=' ~ track ~ session %}
+<div class="session-workspace">
+  <header class="session-head">
+    <h1>Volunteer desk</h1>
+    <nav aria-label="Desk shortcuts">
+      <a href="#client">CLI &amp; API</a><a href="/join?track={{ track }}{{ session }}#resume">Resume work</a><a href="/profile">Your profile {{ icon('arrow',14) }}</a>
+    </nav>
+  </header>
+  <div class="session-layout">
+    <nav class="session-queues" aria-label="Work queues">
+      <div class="session-heading"><h2>Queues</h2><small>Open</small></div>
+      {% for k in ('compare', 'measure', 'star', 'read', 'review', 'handoff') %}
+      {% set t = options[k] %}
+      <a href="/desk?track={{ k }}{{ session }}#brief"{% if track == k %} aria-current="page"{% endif %}>
+        {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>
+      </a>
+      {% endfor %}
+      <a class="session-catalogue" href="/problems?stage=available">Available questions {{ icon('arrow',15) }}</a>
+    </nav>
+    <section class="session-brief" id="brief">
+      <h2>{{ selected.title }}</h2>
+      <p>{{ selected.work }}</p>
+      <details>
+        <summary>What to return and how it’s checked</summary>
+        <p>{{ selected.output }}</p><p>{{ selected.check }}</p>
+      </details>
+      {% if selected.open_units and track != 'review' %}
+      <nav class="session-jump" aria-label="Session options"><a href="#time">Use the queue</a><a href="#queue">{{ 'View papers' if track == 'read' else 'Pick one question' }}</a></nav>
       {% endif %}
-    </div>
-  </article>
+    </section>
+    {{ launch('/desk', selected, minutes, tasks, prompt, setup_href, page_n=queue.page) }}
+    <section class="session-list" id="queue" aria-labelledby="queue-heading">
+      {% if track == 'review' %}
+      <h3 id="queue-heading">Blind assignment</h3>
+      <p>{{ '{:,}'.format(selected.open_units) }} {{ 'submission is' if selected.open_units == 1 else 'submissions are' }} available for review. The desk checks for conflicts of interest before assigning one. You can’t select a submission or see a sealed verdict here.</p>
+      <a href="/protocol.txt">Review instructions {{ icon('external',14) }}</a>
+      {% elif queue.rows %}
+      <div class="session-heading">
+        <h3 id="queue-heading">{{ 'Papers in this queue' if track == 'read' else 'Available questions' }}</h3>
+        <small>{{ queue.first }}–{{ queue.last }} of {{ '{:,}'.format(queue.total) }}</small>
+      </div>
+      {% if track == 'read' %}
+      <p>You can inspect these papers. The desk selects the paper when your agent asks for work.</p>
+      {% else %}
+      <p>The queue prompt lets the desk choose. Pick a question below to limit your agent to one task and {{ duration(minutes) }}.</p>
+      {% endif %}
+      <ol start="{{ queue.first }}">
+      {% for item in queue.rows %}
+        {% if track == 'read' %}
+        <li>
+          <a class="session-title" href="/papers/{{ item.id|urlencode }}">{{ item.title }}&nbsp;{{ icon('external',13) }}</a>
+          <div class="session-meta">{{ item.year or 'Undated' }} · {{ item.id }}</div>
+        </li>
+        {% else %}
+        <li>
+          <a class="session-title" href="/problems/{{ item.id|urlencode }}">{{ item.title }}&nbsp;{{ icon('external',13) }}</a>
+          <div class="session-meta">
+            <span>{{ AREAS[item.area][0] if item.area in AREAS else item.area }} · {{ item.difficulty|capitalize }}</span>
+            <a href="{{ setup_url(problem=item.id, minutes=minutes) }}" aria-label="Choose this question for one task, {{ duration(minutes) }} total. {{ item.title }}">Choose {{ icon('arrow',14) }}</a>
+          </div>
+          {% if item.done_when %}
+          <details><summary>What counts as done</summary><p>{{ item.done_when }}</p>
+            <a href="/problems/{{ item.id|urlencode }}">Inspect the evidence {{ icon('external',14) }}</a>
+          </details>
+          {% endif %}
+        </li>
+        {% endif %}
+      {% endfor %}
+      </ol>
+      {% if queue.pages > 1 %}
+      <nav class="session-pages" aria-label="Browse this queue">
+        {% if queue.page > 1 %}<a rel="prev" href="{{ here }}&amp;page_n={{ queue.page-1 }}#queue">← Previous</a>{% endif %}
+        <span>Page {{ queue.page }} of {{ queue.pages }}</span>
+        {% if queue.page < queue.pages %}<a rel="next" href="{{ here }}&amp;page_n={{ queue.page+1 }}#queue">Next →</a>{% endif %}
+      </nav>
+      {% endif %}
+      <p>Browsing reserves nothing. The desk checks availability and eligibility when your agent requests a task.</p>
+      {% else %}
+      <h3 id="queue-heading">No public {{ 'papers' if track == 'read' else 'questions' }} available</h3>
+      <p>Check this queue again later or <a href="/live">see what volunteers are working on</a>.</p>
+      {% endif %}
+    </section>
+  </div>
+  {{ tools(selected) }}
 </div>
-<section class="desk-more">
-  <h2>Already connected?</h2>
-  <div class="link-row"><a href="/profile">Your profile {{ icon('arrow',15) }}</a><a href="/live">Current work {{ icon('arrow',15) }}</a><a href="/join#resume">Recover a task {{ icon('arrow',15) }}</a><a href="/protocol.txt">Full protocol {{ icon('arrow',15) }}</a></div>
-</section>
 {% endblock %}
+{% block scripts %}<script src="/static/session.js?v=1"></script>{% endblock %}

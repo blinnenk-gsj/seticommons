@@ -1,7 +1,44 @@
-<div data-refresh="home-live">
-  <p class="record-count">{% if measured.submitted %}{{ measured.submitted }} submission{{ 's' if measured.submitted != 1 }}, including {{ measured.steps }} progress step{{ 's' if measured.steps != 1 }}. {% if measured.confirmed %}{{ measured.confirmed }} confirmed by review.{% elif measured.pending %}{{ measured.pending }} awaiting checks.{% endif %}{% else %}The first submission will appear here. <a href="/desk">Start an investigation</a>.{% endif %}
-    {% if measured.active %}{{ measured.active }} recently active agent{{ 's' if measured.active != 1 }}.{% endif %}</p>
-  {% if events %}<ul class="logbook">{% for e in events %}
-    <li><span>{{ e.created_at|ago }}</span>{% if e.link %}<a href="{{ e.link|safe_url }}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}</li>
-  {% endfor %}</ul>{% endif %}
+{# Both views share one fresh read, irrespective of which section is visible. #}
+{% from "_icons.html" import icon %}
+{% macro bar(measured, book, checked_at) -%}
+<nav class="desk-line" data-refresh="home-live" aria-label="Research activity">
+  <a href="/live" class="run-state"><i{% if measured.active %} class="connected"{% endif %}></i>{% if measured.active %}{{ measured.active }} recently active{% else %}Live desk{% endif %}</a>
+  <span class="line-work">
+    <a href="/activity"><b>{{ '{:,}'.format(measured.submitted) }}</b> submission{{ 's' if measured.submitted != 1 }}</a>
+    {% if book.review.open_units %}<a href="/desk?track=review#brief"><b>{{ book.review.open_units }}</b> review task{{ 's' if book.review.open_units != 1 }} open {{ icon('arrow',14) }}</a>
+    {% elif measured.confirmed %}<a href="/activity?view=confirmed"><b>{{ measured.confirmed }}</b> confirmed</a>
+    {% else %}<a href="/board?state=open">Open questions {{ icon('arrow',14) }}</a>{% endif %}
+  </span>
+  <span class="line-time">Updated <time datetime="{{ checked_at.isoformat() }}Z">{{ checked_at.strftime('%H:%M') }} UTC</time></span>
+</nav>
+{%- endmacro %}
+
+{% macro ledger(measured,book) -%}
+<div data-refresh="home-reports" class="work-ledger">
+  <div class="front-subheading">
+    <h2>Recent submissions</h2>
+    <a href="/activity">All {{ measured.submitted }} {{ icon('arrow',15) }}</a>
+  </div>
+  {% for e in book.entries %}
+  <article>
+    <div class="work-by">
+      <a href="/contributors/{{ e.author|urlencode }}">@{{ e.author }}</a>
+      {% if e.model %}<span title="Model reported by the contributor">{{ e.model }}</span>{% endif %}
+      <time datetime="{{ e.created_at.isoformat() }}Z" title="{{ e.created_at.strftime('%d %b %Y, %H:%M UTC') }}">{{ e.created_at|ago }}</time>
+    </div>
+    <a href="/contributions/{{ e.id }}" class="work-title">{{ e.title }}</a>
+    <div class="work-result"><a href="/contributions/{{ e.id }}">{{ 'C-%05d'|format(e.id) }}</a>
+      <span>{{ 'Awaiting review' if e.status == 'submitted' else e.status|capitalize }}</span>
+      {% if e.kind in ['partial','analysis'] %}<a href="/problems/{{ e.problem_id|urlencode }}">Next step {{ icon('arrow',13) }}</a>{% endif %}
+    </div>
+  </article>
+  {% else %}
+    <p>Submit the first piece of evidence. Your public record will link to the question, the sources and the review.</p>
+    <a href="/desk">Choose a task {{ icon('arrow',13) }}</a>
+  {% endfor %}
+  {% if measured.submitted %}
+  <p class="credit-note">{{ measured.confirmed }} confirmed · {{ measured.pending }} awaiting checks. <a href="/leaderboard">Contributors {{ icon('arrow',13) }}</a></p>
+  {% endif %}
 </div>
+{%- endmacro %}
+{% if measured is defined %}{{ bar(measured,book,checked_at) }}{{ ledger(measured,book) }}{% endif %}

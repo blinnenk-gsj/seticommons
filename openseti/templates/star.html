@@ -45,7 +45,7 @@
 <div class="star-work">
   <section aria-labelledby="star-tasks">
     <div class="star-task-head"><h2 id="star-tasks">Questions for this target</h2><span>{{ tasks|selectattr('state','equalto','done')|list|length }} of {{ tasks|length }} done</span></div>
-    {% if g_cut %}<p class="small muted">The flash task requires a Gaia G magnitude of {{ g_cut }} or brighter. This target falls outside that selection.</p>{% endif %}
+    {% if g_cut %}<p class="small muted">The <a href="/stars?family=flash#catalogue">TESS optical transient search</a> requires a Gaia G magnitude of {{ g_cut }} or brighter. This target falls outside that selection.</p>{% endif %}
     {% set featured = tasks|selectattr('available')|first %}
     {% for t in tasks %}{% set p = t.problem %}{% set fam = t.family %}
     <article class="star-task" id="{{ fam.id }}">
@@ -55,6 +55,7 @@
       </div>
       <h3><a href="/problems/{{ p.id }}">{{ fam.question }}</a></h3>
       {% if fam.purpose %}<p>{{ fam.purpose }}</p>{% endif %}
+      {% if fam.id == 'flash' %}{% include "_flash_context.html" %}{% endif %}
       <p><b>What to return</b> · {{ p.done_when }}</p>
       {% if t.first %}
       <p>First checked by <a href="/contributors/{{ t.first.contributor.public_name }}">{{ t.first.contributor.public_name }}</a> · <a href="/contributions/{{ t.first.contribution.id }}">{{ t.first.contribution.public_id }}</a> · {{ t.first.when|ago }}
@@ -96,7 +97,7 @@
     {% if surveys %}
     <section>
       <div class="eyebrow">{{ icon('lasers',18) }} Survey records</div>
-      <h2>Laser coverage</h2>
+      <h2>Laser survey coverage</h2>
       <p>These preliminary matches point to sources worth checking. A name in a catalogue or a nearby pointing cannot establish that the survey analysed this star.</p>
       {% for survey in surveys %}
       <div class="survey-match">

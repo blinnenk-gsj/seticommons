@@ -114,7 +114,7 @@ def _grid(db: Session, sid: str | None = None) -> dict:
                        Contribution.problem_id.in_(ids) if sid else Contribution.problem_id.like("t-%")))
     for ref, status in db.execute(statuses):
         activity[ref].add(status)
-    problems = select(Problem.id, Problem.status).where(
+    problems = select(Problem.id, Problem.status).where(public(db).problem,
         Problem.id.in_(ids) if sid else tg.TARGET, Problem.proposed_by_id.is_(None),
         Problem.status.in_(("open", "resolved", "closed")))
     grid = defaultdict(dict)

@@ -1,10 +1,10 @@
 studies:
 - channel: radio
   name: Proxima Centauri · blc1
-  headline: Why did a promising radio signal fail?
-  summary: A drifting tone near 982 MHz appeared in observations of Proxima Centauri. Related tones elsewhere in
-    the spectrum pointed to local interference.
-  open: Can we catch that pattern in another observing run without rejecting isolated signals?
+  headline: How did observers trace blc1 to radio interference?
+  summary: Parkes recorded a drifting narrowband signal near 982 MHz while tracking Proxima Centauri.
+    Sheikh et al. linked blc1 to local radio frequency interference (RFI) by comparing related signals across the band.
+  open: Can an RFI filter recover the same pattern on a different night while retaining isolated signals?
   reading:
   - id: smith2021radio
     role: Observation
@@ -21,19 +21,19 @@ studies:
   steps:
   - id: study-blc1-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-blc1-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-blc1-search
     stage: search
-    label: Test new observations
+    label: Data analysis
 - channel: lasers
-  name: HARPS · narrow optical lines
-  headline: Does a bright line follow a star or the telescope?
-  summary: The same spectrograph can record starlight, calibration light and the night sky. An unusually narrow
-    peak needs a reference frame and independent controls.
-  open: How much of a laser search survives a test against other stars observed that night?
+  name: HARPS · laser spectroscopy
+  headline: Which emission lines track the stellar rest frame?
+  summary: HARPS records stellar spectra, calibration light and sky emission. A narrow line that recurs at
+    the same detector position in spectra of unrelated stars points to an instrumental origin.
+  open: How does a same-night control sample change the sensitivity of a laser search?
   reading:
   - id: marcy2021search
     role: Worked example
@@ -50,19 +50,19 @@ studies:
   steps:
   - id: study-harps-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-harps-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-harps-search
     stage: search
-    label: Test new observations
+    label: Data analysis
 - channel: flashes
-  name: SN 1987A · TESS
-  headline: Was the telescope looking when a signal could arrive?
-  summary: A supernova can define a shared time reference. A star’s distance uncertainty spreads its predicted arrival
-    time across a window that may include gaps in the observations.
-  open: Which short flashes could have gone unseen inside those windows?
+  name: SN 1987A · SETI Ellipsoid
+  headline: Which SETI Ellipsoid crossings did TESS observe?
+  summary: The SETI Ellipsoid predicts when a signal synchronized with SN 1987A could reach Earth from a given star.
+    Cabrales et al. examined TESS light curves for 32 stars at two-minute cadence.
+  open: How much of each crossing window did TESS cover after accounting for distance uncertainties and gaps in the observations?
   reading:
   - id: davenport2022searching
     role: Geometry
@@ -80,16 +80,16 @@ studies:
   steps:
   - id: study-sn1987a-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-sn1987a-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-sn1987a-search
     stage: search
-    label: Test new observations
+    label: Data analysis
 - channel: stars
-  name: KIC 8462852 · colour-dependent dimming
-  headline: Does the depth of a stellar dip depend on colour?
+  name: KIC 8462852 · stellar dimming
+  headline: How does the transit depth vary with wavelength?
   summary: A solid opaque screen and fine dust can produce different colours during a dip. Blending, surface brightness
     and observations taken at different times can change the comparison.
   open: Could a search for grey dips mistake non-simultaneous observations of dust for an opaque transit?
@@ -109,16 +109,16 @@ studies:
   steps:
   - id: study-dimming-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-dimming-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-dimming-search
     stage: search
-    label: Test new observations
+    label: Data analysis
 - channel: visitors
-  name: 3I/ATLAS · radio observations
-  headline: What could the radio searches of 3I/ATLAS have missed?
+  name: 3I/ATLAS · interstellar comet
+  headline: What limits do the radio surveys place on 3I/ATLAS?
   summary: The Allen Telescope Array, Green Bank and FAST observed a moving target at different times. Each reported
     limit applies to a particular signal model and observing geometry.
   open: Can off-target pointings provide an independent check outside those windows?
@@ -138,16 +138,16 @@ studies:
   steps:
   - id: study-3i-atlas-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-3i-atlas-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-3i-atlas-search
     stage: search
-    label: Test new observations
+    label: Data analysis
 - channel: infrared
-  name: Project Hephaistos · candidates D and E
-  headline: Where did the infrared light come from?
+  name: Project Hephaistos · infrared excess
+  headline: Which sources account for the infrared excess?
   summary: Two candidate stars passed earlier checks for infrared excess. JWST resolved background galaxies close
     to both sightlines. These are useful controls for testing flux attribution.
   open: Can lower-resolution archives identify this failure mode before another target reaches follow-up?
@@ -167,10 +167,10 @@ studies:
   steps:
   - id: study-hephaistos-evidence
     stage: evidence
-    label: Compare studies
+    label: Evidence synthesis
   - id: study-hephaistos-measure
     stage: measure
-    label: Reproduce a measurement
+    label: Replication
   - id: study-hephaistos-search
     stage: search
-    label: Test new observations
+    label: Data analysis

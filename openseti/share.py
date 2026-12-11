@@ -38,7 +38,7 @@ FAMILY_WORDS = {
     "ir": ("for a Dyson sphere", "waste heat at 300 K below {pct} of its light (95%)"),
     "radio": ("for radio transmitters", "no narrowband transmitter above {v} W"),
     "laser": ("for laser signals", "no continuous laser above {v} W"),
-    "flash": ("for optical flashes", "no flash brighter than {pct} of its light"),
+    "flash": ("for optical transients", "no pulse above {pct} of its flux at the tested duration"),
 }
 # statuses whose work is never offered for sharing
 NO_SHARE = {"withdrawn", "rejected", "hidden", "held"}

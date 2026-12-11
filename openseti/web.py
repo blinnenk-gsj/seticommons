@@ -120,13 +120,13 @@ MILESTONES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
 
 
 def _home_activity(db: Session) -> dict:
-    """One aggregate and four events, without fetching the star chart or channel scoreboards."""
+    """Public activity only. The refresh skips the research index and the sky chart."""
     from .live import agents_now
 
-    from .community import counts
+    from .community import counts, notebook
     totals = counts(db)
     return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
-            "events": db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(4)).all()}
+            "book": notebook(db), "checked_at": utcnow()}
 
 
 @router.get("/fragments/activity", response_class=HTMLResponse)
@@ -136,16 +136,21 @@ def activity_fragment(request: Request, db: Session = Depends(get_session)):
 
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_session)):
-    from . import community, focus as fo, sky, targets as tg
-    from .channels import channels, scoreboard
+    from . import focus as fo, sky, targets as tg
+    from .channels import channels
     def count(model, *conditions):
         return db.scalar(select(func.count()).select_from(model).where(*conditions)) or 0
 
     chans = channels()
-    boards = {ch["id"]: scoreboard(db, ch["id"]) for ch in chans}
-    followups = [{**f, "channel_title": ch["title"]} for ch in chans for f in boards[ch["id"]]["followups"]]
+    ids = {pid for ch in chans for pid in ch["_ids"]}
+    visible = set(db.scalars(select(Problem.id).where(Problem.id.in_(ids), Problem.status == "open",
+                                                      public(db).problem)))
+    channel_totals = {ch["id"]: len(visible.intersection(ch["_ids"])) for ch in chans}
+    followups = db.execute(select(Problem.id, Problem.title).where(
+        public(db).problem, Problem.id.like("followup-%"), Problem.status == "open")
+        .order_by(Problem.id).limit(5)).all()
     activity = _home_activity(db)
-    questions = count(Problem, Problem.status == "open", tg.NOT_TARGET,
+    questions = count(Problem, public(db).problem, Problem.status == "open", tg.NOT_TARGET,
                       Problem.kind.notin_(("audit", "concept", "tooling")))
     measured = {
         **activity["measured"],
@@ -153,17 +158,27 @@ def home(request: Request, db: Session = Depends(get_session)):
         "papers": browse.source_counts(db)["research"],
         "citations": count(PaperRelation, PaperRelation.status == "accepted", PaperRelation.type == "cites"),
     }
-    starter = tracks.starter(db)
-    book = community.notebook(db)
-    return page(request, "home.html", sky=sky.chart(), measured=measured, channels=chans, boards=boards,
-                cases={c["channel"]: c for c in studies.detail(db)},
-                followups=followups, focus=fo.view(db), events=activity["events"], starter=starter,
-                book=book, review=book["review"], setup_href=tracks.setup_url(track=starter["track"]))
+    book = activity["book"]
+    options = {k: book["review"] if k == "review" else tracks.preview(db, k) for k in tracks.TRACKS}
+    starter = tracks.starter(db, options)
+    cases = studies.detail(db, web=True)
+    available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
+    # Only show a copy action for a public, assignable question. Reading a
+    # brief (including a deep link) never reserves a slot or requests a lease.
+    for case in cases:
+        case["entry"] = next((s for s in case["steps"] if s["id"] in available), case["steps"][0])
+    featured = next((c for c in cases if c["entry"]["id"] in available), cases[0] if cases else None)
+    setup = (tracks.setup_url(problem=featured["entry"]["id"])
+             if featured and featured["entry"]["id"] in available else tracks.setup_url(track=starter["track"]))
+    return page(request, "home.html", sky=sky.survey_map(db), measured=measured, channels=chans,
+                channel_totals=channel_totals, cases=cases, available=available, featured=featured,
+                followups=followups, focus=fo.view(db), options=options, starter=starter,
+                book=book, checked_at=activity["checked_at"], setup_href=setup)
 
 
 @router.get("/desk", response_class=HTMLResponse)
 def volunteer_desk(request: Request, track: str | None = None, minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
-                   db: Session = Depends(get_session)):
+                   page_n: int = 1, db: Session = Depends(get_session)):
     if track is not None and track not in tracks.TRACKS:
         raise HTTPException(404)
     if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS:
@@ -171,6 +186,7 @@ def volunteer_desk(request: Request, track: str | None = None, minutes: int = tr
     options = {k: tracks.preview(db, k) for k in tracks.TRACKS}
     track = track or tracks.starter(db, options)["track"]
     return page(request, "desk.html", selected=options[track], options=options, minutes=minutes, tasks=tasks,
+                queue=tracks.browse(db, track, page_n),
                 setup_href=tracks.setup_url(track=track, minutes=minutes, tasks=tasks),
                 prompt=tracks.prompt(config.settings.base_url, track=track, minutes=minutes, tasks=tasks))
 
@@ -708,7 +724,8 @@ def depends_page(request: Request, db: Session = Depends(get_session)):
 def live_page(request: Request, db: Session = Depends(get_session)):
     from .community import volunteer_offer
     from .live import snapshot
-    return page(request, "live.html", s=snapshot(db, feed=8), offer=volunteer_offer(db))
+    return page(request, "live.html", s=snapshot(db, feed=8, view=request.query_params.get("view", "all")),
+                offer=volunteer_offer(db))
 
 
 @router.get("/activity", response_class=HTMLResponse)
@@ -1340,7 +1357,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/desk", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns", "/protocol.txt", "/join.txt"]

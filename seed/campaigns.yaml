@@ -11,12 +11,12 @@ campaigns:
 - id: gaia-grey-dips
   hunt: stars
   status: draft
-  title: "Which of these stars deserves a second look?"
-  question: "This star dimmed in three colours at once. Can an eclipse, dust or the instrument explain what Gaia saw?"
+  title: "Achromatic dimming in Gaia DR4 epoch photometry"
+  question: "Which aperiodic dips have consistent fractional depths in Gaia’s G, BP and RP bands across at least two transits?"
   why: >-
-    Gaia DR4 measured about 80 million stars some 70 times each over five and a half years, in three colours at
-    once. An opaque object passing in front of a star dims all three colours equally. Dust, star spots and most
-    instrument faults do not. No release of Gaia has been searched for such grey dips.
+    An opaque occulter can dim a star by a similar fraction in all three bands. Eclipsing binaries and
+    large dust grains can produce the same signature. The search compares transit depths, eclipse phases
+    and independent ZTF photometry to test these explanations.
   search: gaia-dr4-grey-dips
   problems: [r2-art-gaia-dr4-grey-dips, h-stars-gaia-alert-grey-fades, r3-art-multisurvey-achromatic-dips]
   brief:
@@ -58,14 +58,13 @@ campaigns:
 - id: infrared-whose-glow
   hunt: infrared
   status: draft
-  title: "Whose glow is it?"
-  question: "This nearby star glows too brightly in the infrared. Does the extra light move with the star, or is it a galaxy behind it?"
+  title: "WISE search for waste heat around stars within 300 pc"
+  question: "Does the centroid of a mid-infrared excess follow the star’s proper motion or remain fixed on a background source?"
   why: >-
-    Waste heat from technology would make a star glow in the mid-infrared. So does a dusty galaxy far behind it,
-    and the infrared images are blurry enough to blend the two. A nearby star moves across the sky by a few arcsec
-    per decade; a background galaxy stays put. The census first measures every star within 300 pc, then follows
-    each clean excess through twenty years of 2MASS, Spitzer and WISE images to see which object the light
-    belongs to.
+    A dusty background galaxy can mimic a stellar infrared excess in the WISE beam. The census combines
+    Gaia distances with 2MASS and WISE photometry to constrain waste heat. For clean excesses, the
+    analysis compares the infrared centroid at each 2MASS, Spitzer and WISE epoch with the predicted
+    stellar position.
   search: infrared-waste-heat-census
   problems: [h-ir-excess-comotion-centroid-test, h-ir-tool-photosphere-baseline, artifacts-ir-excess-false-positive-rates]
   brief:
@@ -101,13 +100,12 @@ campaigns:
 - id: gaia-strangest-light-curves
   hunt: stars
   status: draft
-  title: "Why does this light curve look like no other?"
-  question: "Gaia placed this star's light curve far from every other in its map of 102 million variable stars. What is it?"
+  title: "Unsupervised outlier search in Gaia DR4 light curves"
+  question: "Which variable stars remain outliers after accounting for measurement uncertainty, crowding and Gaia’s scanning geometry?"
   why: >-
-    Gaia DR4 summarised every variable-candidate light curve as a point in a learned map where similar light
-    curves sit together. The emptiest corners of the map hold the strangest light curves in the release. Most
-    will turn out to be rare natural events or instrument effects; any that no check explains go to follow-up.
-    Our ledger documents no search of this map of a Gaia release for its outliers.
+    Gaia represents each candidate variable’s light curve in an 18-dimensional latent space. Sources
+    with similar variability cluster together. The search ranks isolated sources separately for the
+    bright and faint samples and compares their epoch photometry with known classes of variable stars.
   search: gaia-dr4-strangest-light-curves
   problems: [core-gaia-dr4-unsupervised-latent-anomaly-census]
   brief:
@@ -140,12 +138,12 @@ campaigns:
 - id: solar-lens-relays
   hunt: visitors
   status: draft
-  title: "Who has already looked where a relay would sit?"
-  question: "Did any survey see a source on the far side of the Sun from a nearby star, moving the way a relay 550 to 1,000 AU away must?"
+  title: "Parallax search for solar gravitational lens relays"
+  question: "Do archival radio and optical sources follow the annual parallax tracks predicted for relays at 550–1,000 AU?"
   why: >-
-    A relay that uses the Sun as a lens toward a nearby star sits on the line from that star through the Sun, near
-    the star's antipode on our sky, and traces a yearly parallax loop 3 to 6 arcminutes across. Only the alpha
-    Centauri spot has been searched on purpose; dozens of other spots were imaged by sky surveys by chance.
+    A hypothetical relay using the Sun as a gravitational lens would lie near the antipode of its
+    target star. For each system within 5 pc, the search maps survey coverage along the predicted
+    tracks and tests whether detections on at least three nights fit a common relay distance.
   search: solar-lens-relays
   problems: [core-sgl-antipode-archival-coverage]
   brief:
@@ -175,13 +173,13 @@ campaigns:
 - id: gaia-planets-lasers
   hunt: lasers
   status: draft
-  title: "Does a light move with the planet?"
-  question: "Gaia measured this planet's orbit. If someone there pointed a laser our way, would it show up in years of spectra of its star?"
+  title: "Planet-frame laser search with HARPS and ESPRESSO"
+  question: "Do narrow emission lines align in the rest frames of Gaia DR4 planet candidates across multiple observing nights?"
   why: >-
-    Gaia DR4 measured the orbits of thousands of planet candidates from the wobble of their stars, with the tilt
-    of each orbit. That predicts how fast each planet moves towards or away from us on any night. Archival
-    spectra of 21 of the host stars can be shifted and added in each planet's frame: a laser on the planet would
-    stay at one wavelength and build up, while the star's lines and the sky's lines smear out.
+    The astrometric orbit constrains the companion’s radial velocity at each exposure. The search
+    Doppler-corrects and co-adds archival spectra of 21 host stars in the companion frame. Comparisons
+    with the stellar and terrestrial frames help distinguish a persistent laser line from stellar
+    emission and atmospheric features.
   search: gaia-planets-lasers
   problems: [core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz, r3-oir-planet-frame-laser-coadd]
   brief:
@@ -212,12 +210,12 @@ campaigns:
 - id: bl-bycatch
   hunt: radio
   status: draft
-  title: "Who else was in the beam?"
-  question: "Breakthrough Listen pointed at one star. Which other stars did it hear at the same time, and how faint a signal could it have caught from each?"
+  title: "Breakthrough Listen EIRP thresholds for Gaia stars in the beam"
+  question: "Which Gaia stars fall within the Green Bank and Parkes primary beams, and what narrowband transmitter power could each observation detect?"
   why: >-
-    Every radio pointing covers far more than its target: at 1.4 GHz the Green Bank beam is about 9 arcminutes
-    wide and holds tens to thousands of stars with Gaia DR4 distances. Breakthrough Listen's public archive has
-    never been mapped star by star, so nobody knows which stars have already been observed, or how deeply.
+    The minimum detectable equivalent isotropic radiated power (EIRP) depends on stellar distance
+    and the beam response at each star’s angular offset. The catalogue records sensitivity for every
+    matched star and distinguishes searched observations from pointings that await analysis.
   search: bl-bycatch-eirp-limits
   problems: [core-bl-per-pointing-bycatch-eirp-limits]
   brief:
@@ -246,12 +244,12 @@ campaigns:
 - id: gaia-beacons
   hunt: stars
   status: draft
-  title: "Did this star flash for ten seconds?"
-  question: "Gaia saw this star brighten in two or three measurements five seconds apart. Can an asteroid, a passing star, a flare or the instrument explain it?"
+  title: "Second-scale optical transients in Gaia DR4 photometry"
+  question: "Which brightenings span two or three consecutive CCD measurements and recur in another transit or at a stable period?"
   why: >-
-    Gaia DR4 lists 8.4 million stars that change brightness within seconds to hours. For the brighter ones it
-    publishes nine measurements five seconds apart at each visit. A beacon would show as a flash a few
-    measurements long, or as flashes that keep a strict period. Our ledger documents no search of this table for them.
+    Gaia’s per-CCD G-band photometry can resolve brightness changes on timescales of seconds.
+    For events lasting 5–15 s, the search tests for stellar flares, asteroid crossings, overlapping
+    sources and instrumental effects shared by other stars in the same scan.
   search: gaia-dr4-beacons
   problems: [core-gaia-dr4-short-timescale-beacon-prefilter]
   brief:
@@ -288,13 +286,12 @@ campaigns:
 - id: ztf-grey-dips
   hunt: stars
   status: draft
-  title: "Did this star dim the same in green and red?"
-  question: "ZTF saw this star dim by the same fraction in green and red light. Can an eclipse, dust or a bad exposure explain it?"
+  title: "Achromatic dips in ZTF g and r light curves"
+  question: "Which aperiodic dimming events have equal fractional depths within the uncertainties in the ZTF g and r bands?"
   why: >-
-    ZTF has measured about 20 million suitable stars hundreds of times each since 2018, in green and red light.
-    An opaque object much larger than a dust grain passing in front of a star dims both colours equally. Dust
-    dims green about 1.4 times more than red, and spots and pulsations change a star's colour. No search of all
-    ZTF light curves for grey dips has been published.
+    The Zwicky Transient Facility observes each band at different times. The search pairs nearby
+    epochs to measure the colour dependence of each dip, then checks eclipse periods, dust extinction,
+    blending and other stars in the same exposures.
   search: ztf-grey-dips
   problems: [r3-art-multisurvey-achromatic-dips, r2-art-gaia-dr4-grey-dips]
   brief:
@@ -325,12 +322,12 @@ campaigns:
 - id: bl-high-drift
   hunt: radio
   status: draft
-  title: "Is this sliding radio tone from the star?"
-  question: "Breakthrough Listen recorded a narrow radio tone sliding quickly in frequency, only while the telescope pointed at this star. Can a satellite, an aircraft or the receiver explain it?"
+  title: "Green Bank search for rapidly drifting narrowband signals"
+  question: "Which signals drift faster than 5 Hz/s across all three on-target scans and remain absent in the interleaved off-target scans?"
   why: >-
-    A transmitter on a fast-spinning or close-in planet would reach us as a narrow tone whose frequency slides by
-    tens to hundreds of hertz per second. The large public searches of Breakthrough Listen data stopped at about
-    4 hertz per second. This search covers the faster range in the public data of over a thousand nearby stars.
+    Rapid rotation or orbital motion can produce large Doppler drift rates for a transmitter on an
+    exoplanet. The search uses Breakthrough Listen spectra and compares candidate tracks with satellite
+    ephemerides, receiver channel boundaries and observations of unrelated targets.
   search: bl-high-drift-narrowband
   problems: [core-bl-0002-high-drift-narrowband]
   brief:
@@ -361,12 +358,12 @@ campaigns:
 - id: bl-negative-dm
   hunt: radio
   status: draft
-  title: "Did this pulse sweep the wrong way?"
-  question: "A radio pulse from a nearby star's direction swept upward in frequency, or swept far more than plasma allows. Can interference, the instrument, a pulsar or the Sun explain it?"
+  title: "Breakthrough Listen search for anomalously dispersed pulses"
+  question: "Do L- or S-band pulses show negative dispersion measures or delays larger than expected along the target sightline?"
   why: >-
-    Plasma always delays low radio frequencies, and for a nearby star the delay is tiny. A pulse that sweeps
-    upward, or sweeps too much, has no plasma explanation. Breakthrough Listen's public L- and S-band data of
-    1,128 nearby stars have not been searched for such pulses.
+    Interstellar plasma delays lower radio frequencies more than higher ones. The search tests Green
+    Bank Telescope observations of 1,128 nearby stars for reversed or excess dispersion. Off-target
+    scans and independent dedispersion checks help identify interference and instrumental artefacts.
   search: bl-negative-dm-pulses
   problems: [core-bl-0001-negative-dm-pulses]
   brief:
@@ -396,13 +393,12 @@ campaigns:
 - id: alert-stream-flashes
   hunt: flashes
   status: draft
-  title: "Which of these flashes deserves a second look?"
-  question: "This source brightened in one colour only, or pulsed on a strict clock, or lit up on a star just when a signal timed to a supernova would arrive. Can a satellite, an asteroid, a variable star or the camera explain it?"
+  title: "Optical SETI in the ZTF alert archive"
+  question: "Which optical transients recur in one band, show periodic flat-topped brightenings or coincide with a SETI Ellipsoid crossing?"
   why: >-
-    ZTF sends a public alert for every change it sees in the northern sky, and since October 2023 each alert
-    carries a month of measurements in two colours. A transmitter could pulse on a strict period, shine in a
-    narrow line that only one colour filter catches, or time its signal to a supernova. Natural flashes are rarely
-    that tidy. We found no published replay of the whole public alert archive for these three patterns.
+    The search replays the Zwicky Transient Facility alert archive to test three selection rules for
+    a Rubin alert broker. Forced photometry, multi-year light curves and image cutouts help distinguish
+    candidates from stellar variability, moving objects and subtraction artefacts.
   search: alert-stream-flashes
   problems: [core-rubin-live-broker-filter, core-tool-seti-ellipsoid-crossing-catalogue]
   brief:

@@ -127,6 +127,11 @@ curl -fsS https://seticommons.org/api/v1/pubkey                                 
 curl -fsS https://seticommons.org/join.txt | head
 ```
 
+Caddy sets `Strict-Transport-Security: max-age=604800` on the serving host.
+Verify with `curl -fsS -D - -o /dev/null https://seticommons.org/healthz` after a reload.
+The seven-day policy excludes subdomains and preload. To retire the policy, serve
+`max-age=0` over valid HTTPS before withdrawing TLS.
+
 The app logs one access line per request (`openseti.access`, with the client address used for rate limits) and
 its own `openseti.*` messages. Docker keeps at most 5 x 50 MB of logs per service.
 

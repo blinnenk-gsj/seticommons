@@ -3,8 +3,8 @@
 channels:
 - id: radio
   number: 1
-  title: Radio signals
-  hunt: "Look for narrow tones and pulses that follow a target across observations. Test interference and instrument effects first."
+  title: Radio SETI
+  hunt: "Search for narrowband emission and radio pulses across repeated pointings. Test each candidate against radio frequency interference (RFI) and instrumental effects."
   why_now: |
     A drifting line can be local interference. In the Proxima Centauri observations [[smith2021radio]], the
     relationship to other tones changed the interpretation [[sheikh2021analysis]]. Survey results such as
@@ -36,13 +36,13 @@ channels:
   - h-radio-askap-hi-cube-spikes
   questions:
   - id: study-blc1-evidence
-    headline: "Which check changed the interpretation of blc1?"
-    hook: "Give three source locations across both papers and identify the observation that favours interference. State what an independent telescope would still have needed to see."
+    headline: "Which observations ruled out blc1 as a technosignature?"
+    hook: "Cite three passages or figures from Smith et al. and Sheikh et al. Identify the evidence for RFI and the observation a second telescope would need to confirm the source."
   - id: study-blc1-measure
-    headline: "How often could an intermittent local tone pass the on–off test?"
+    headline: "How often can intermittent RFI pass the on–off test?"
     hook: "Reproduce one scan schedule and compare conditional false-pass fractions for nine period and duty combinations with an independent activity model."
   - id: study-blc1-search
-    headline: "Can a frequency-family veto survive a change of observing night?"
+    headline: "Does the blc1 interference filter generalize to another night?"
     hook: "Publish a two-night holdout test with matched-family rates, injected-line retention and a reviewable list of survivors or a scoped null."
   - id: trappist1-ppo-evidence
     headline: "Which TRAPPIST-1 alignments did the radio searches test?"
@@ -236,8 +236,8 @@ channels:
   target_why: 'Upper bound until the archive ledger counts real observations: Price et al. 2020 observed 1,138 stars at Green Bank in up to two bands (L, S) and 189 at Parkes in one, so at most 1,138 x 2 + 189 = 2,465 star-bands. Not every star has both Green Bank bands; h-radio-bl-archive-coverage-ledger replaces this with the count of target-band observations the pipelines can read.'
 - id: lasers
   number: 2
-  title: Lasers
-  hunt: "Look for narrow optical emission that follows a star and survives tests against the night sky, detector and calibration system."
+  title: Laser spectroscopy
+  hunt: "Search stellar spectra for narrow laser emission lines. Compare Doppler shifts with the stellar rest frame, sky emission and instrumental calibration lines."
   why_now: |
     Archival spectra can contain artificial light originating at the observatory. [[marcy2021search]]
     provides a Proxima example. [[fields2025star]] checked other stars on the same nights. A repeat at the
@@ -269,13 +269,13 @@ channels:
   - h-lasers-cross-survey-line-recurrence
   questions:
   - id: study-harps-evidence
-    headline: "How many HARPS spectra actually entered each laser test?"
+    headline: "How many HARPS spectra did each laser search analyse?"
     hook: "Separate targets, exposures and candidate counts in the two studies. Cite their selection rules and state whether the overlap can actually be measured."
   - id: study-harps-measure
-    headline: "Can two published laser power limits be put on the same scale?"
+    headline: "How do two laser power limits compare at fixed distance and aperture?"
     hook: "Reconstruct two published benchmarks, show the aperture and distance scaling with units and list the assumptions that still prevent a direct comparison."
   - id: study-harps-search
-    headline: "Which HARPS lines recur only after correcting for stellar motion?"
+    headline: "Which HARPS lines recur in the stellar rest frame?"
     hook: "Test one order at three epochs with same-night comparison stars, two reference frames, injected lines and a velocity-shuffle control."
   - id: oir-gaia-rvs-laser-lines
     headline: Laser lines in 250 million new Gaia spectra
@@ -406,8 +406,8 @@ channels:
   target_why: 250,022,127 rows of the Gaia DR4 rvs_mean_spectrum table (DR4 release page, quoted in oir-gaia-rvs-laser-lines); spectra from the other surveys count toward the bar as they are searched.
 - id: flashes
   number: 3
-  title: Short flashes
-  hunt: "Look for brief pulses of light in public time series and measure what the cadence, clipping and noise would hide."
+  title: Optical pulses and transients
+  hunt: "Test whether a brief brightening comes from a stellar flare, a satellite or the instrument. Measure which pulses the exposures could reveal."
   why_now: |
     A nearby flare can have structure much shorter than its overall duration [[howard2022no]]. A predicted
     time window, such as the SN 1987A crossings studied by [[cabrales2024searching]], gives a way to compare
@@ -442,26 +442,26 @@ channels:
   - r2-oir-gaia-dr4-ccd-subminute-flashes
   questions:
   - id: study-sn1987a-evidence
-    headline: "What did the TESS search timed to SN 1987A rule out?"
+    headline: "Which optical transients could the SN 1987A search constrain?"
     hook: "Trace the path-length condition and the sample selection to both papers. Identify the population, timing window and one signal class left unconstrained."
   - id: study-sn1987a-measure
-    headline: "How much of one predicted arrival window did TESS observe?"
+    headline: "What fraction of a SETI Ellipsoid crossing did TESS observe?"
     hook: "Give the target ID, crossing window, unique observed duration, covered probability and the change under two timing offsets."
   - id: study-sn1987a-search
-    headline: "Are short brightenings concentrated near predicted crossing times?"
+    headline: "Do optical transients cluster around SETI Ellipsoid crossings?"
     hook: "Compare five targets with exposure-matched offset windows. Report the corrected excess statistic, pulse recovery and the pixel checks for each surviving peak."
   - id: core-gaia-dr4-short-timescale-beacon-prefilter
     headline: Rank 8.4 million fast-varying Gaia stars for flash-like behaviour
-    hook: Gaia DR4's new short-timescale table flags variation down to tens of seconds; pick out flashes and strict pulses, not flares.
+    hook: Use the short-timescale variability table to identify stars worth checking in the individual measurements. Compare repeated brightenings with stellar flares.
   - id: core-tool-seti-ellipsoid-crossing-catalogue
     headline: When would a signal timed to a supernova reach us from each star?
     hook: A shared table of SETI Ellipsoid crossing times for Gaia DR4 stars, anchored on SN 1987A, novae and gamma-ray bursts.
   - id: cg-tess-20s-subminute-flashes
     headline: Sub-minute flashes in all 162,085 TESS 20-second light curves
-    hook: 20-s data are the only TESS product with no onboard clipping; a one-to-three-cadence brightening without a flare's shape could be a beacon.
+    hook: Test one to three unusually bright samples against nearby pixels and flare models. Estimate how often injected pulses survive averaging and filtering.
   - id: r2-oir-gaia-dr4-ccd-subminute-flashes
     headline: Seconds-long flashes in Gaia's per-CCD photometry
-    hook: Gaia samples each star every 4.5 s as it crosses the focal plane, so flashes of seconds to a minute are resolved in time.
+    hook: Compare successive CCD measurements within a transit. Measure how exposure averaging and the gaps between visits affect recovery of a brief pulse.
   - id: oir-seti-ellipsoid-multi-event-ztf
     headline: Stars that change on schedule with several cosmic events
     hook: Signals timed to SN 1987A or novae arrive on computable dates; check ZTF and ASAS-SN light curves on exactly those dates.
@@ -564,8 +564,8 @@ channels:
   target_why: 'The current target adds Gaia sources and TESS light curves, two different units. Every flash search here can state a per-star limit, and the reliable Gaia DR4 sample within 100 pc (parallax > 10 mas, unreliable_astrometry = ''false'': 286,347 stars, TAP 2026-12-07) is the population all of them share. A star counts once any finished search of any archive in seed/maps/flashes.yaml has published its limit; h-flashes-tool-flash-exposure-ledger keeps the count.'
 - id: stars
   number: 4
-  title: Unusual stars
-  hunt: "Test unusual dimming, abundances and accelerations against ordinary dust, orbital motion and instrument effects."
+  title: Stellar anomalies
+  hunt: "Investigate anomalous dimming, chemical abundances and stellar accelerations. Test dust extinction, orbital motion and instrumental systematics."
   why_now: |
     The colour measurements of KIC 8462852 [[boyajian2018first]] and [[deeg2018non]] illustrate how a second
     observable can change an interpretation. Gaia’s nearby-star analysis [[gaia2026dynamics]] lets us
@@ -600,13 +600,13 @@ channels:
   - fu-art-random-transiter-tess-gaia-dr4
   questions:
   - id: study-dimming-evidence
-    headline: "Did two teams observe the same dip in KIC 8462852?"
+    headline: "Which observations of KIC 8462852 cover the same dimming event?"
     hook: "Compare the two 2017 observing windows and reference levels. Cite the published colour measurements and identify which pairs support a direct comparison."
   - id: study-dimming-measure
-    headline: "How strongly does one dip disfavour a grey screen?"
+    headline: "Can the colour ratios exclude achromatic dimming?"
     hook: "Reproduce one published colour ratio and compare a constant-depth fit with a wavelength-dependent alternative under at least two covariance assumptions."
   - id: study-dimming-search
-    headline: "Which ZTF dips remain grey when the colour measurements are time matched?"
+    headline: "Which ZTF dimming events remain achromatic in time-matched photometry?"
     hook: "Report the number of events meeting a prespecified colour-equivalence bound, chromatic leakage and grey-dip recovery for two time-matching tolerances."
   - id: r2-art-gaia-dr4-grey-dips
     headline: Stars dimmed by something grey, in Gaia DR4
@@ -755,8 +755,8 @@ channels:
   target_why: 63,001,070 Gaia DR4 stars in the shared S1k sample (parallax > 1 mas, parallax_over_error > 5, unreliable_astrometry = 'false'; measured 2026-12-07, core-tool-gaia-dr4-reliable-star-crossmatch).
 - id: visitors
   number: 5
-  title: Probes and visitors
-  hunt: "Check moving objects for unusual signals, glints or motion. Compare each candidate with a physical model and the observing geometry."
+  title: Interstellar objects and probes
+  hunt: "Search for emission, specular reflections and anomalous accelerations from moving targets. Compare each candidate with a physical model and the observing geometry."
   why_now: |
     A moving object can cross several telescope beams at different distances. The radio searches of 3I/ATLAS
     by [[sheikh2026search]], [[jacobsonbell2025breakthrough]] and [[li2026narrowband]] illustrate how
@@ -883,7 +883,7 @@ channels:
 - id: infrared
   number: 6
   title: Infrared waste heat
-  hunt: "Look for thermal emission that moves with a star. Quantify how dust, companions and background galaxies affect a waste-heat limit."
+  hunt: "Search for co-moving infrared excess and constrain the fraction of stellar luminosity re-emitted as waste heat. Model dust, companions and background galaxies."
   why_now: |
     Project Hephaistos selected infrared excesses around stars [[suazo2024project]]. In two cases,
     candidates D and E, archival checks left room for ambiguity [[ren2026archival]]. JWST then located
@@ -915,13 +915,13 @@ channels:
   - art-slysh-halo-farir-limits
   questions:
   - id: study-hephaistos-evidence
-    headline: "What changed the interpretation of candidates D and E?"
+    headline: "How did JWST change the flux attribution for candidates D and E?"
     hook: "Trace both objects through three studies with source locations. State which observation changed the flux attribution and keep the conclusion specific to D and E."
   - id: study-hephaistos-measure
     headline: "Could an unresolved galaxy evade a WISE centroid cut?"
     hook: "Show the centroid shift and pass probability for two geometries, three flux fractions and a star-only control. State the epoch, band and uncertainty assumptions."
   - id: study-hephaistos-search
-    headline: "Which infrared excesses follow the star across epochs?"
+    headline: "Which infrared excesses share the stellar proper motion?"
     hook: "Compare moving and fixed emission models on an independent sample, with matched controls and injected blends. Return source-level evidence or a band-specific resolution limit."
   - id: artifacts-waste-heat-selection-function
     headline: How many Dyson swarms would today's searches actually catch?

@@ -36,10 +36,6 @@
   window.addEventListener("hashchange", reveal);
   reveal();
 
-  // Keep the selected section in view.
-  const on = document.querySelector("nav.main a.on");
-  if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth)
-    on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 12;
   function fallback(text, button) {
     const ta = document.createElement("textarea");
     ta.value = text;
@@ -73,14 +69,37 @@
   });
 })();
 
-// Phone menu: the main navigation folds behind a "Menu" button on narrow screens.
+// Native disclosures work without JavaScript. Keep only the current group open.
 (function () {
   var b = document.querySelector(".menu-btn"), head = document.querySelector("header.top");
   if (!b || !head) return;
-  function set(open) { head.classList.toggle("nav-open", open); b.setAttribute("aria-expanded", open ? "true" : "false"); }
-  b.addEventListener("click", function () { set(!head.classList.contains("nav-open")); });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
-  document.addEventListener("click", function (e) { if (!head.contains(e.target)) set(false); });
+  const groups = [...head.querySelectorAll(".nav-disclosure")];
+  const closeGroups = except => groups.forEach(g => { if (g !== except) g.open = false; });
+  function set(open) {
+    head.classList.toggle("nav-open", open);
+    b.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open) closeGroups();
+  }
+  groups.forEach(g => g.addEventListener("toggle", () => { if (g.open) closeGroups(g); }));
+  b.addEventListener("click", () => {
+    const open = !head.classList.contains("nav-open");
+    set(open);
+    if (open) head.querySelector("nav.main a").focus();
+  });
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    const open = groups.find(g => g.open);
+    if (open) { open.open = false; open.querySelector("summary").focus(); }
+    else if (head.classList.contains("nav-open")) { set(false); b.focus(); }
+  });
+  document.addEventListener("click", e => {
+    if (!head.contains(e.target) || e.target.closest("a")) set(false);
+    else if (!e.target.closest(".nav-disclosure")) closeGroups();
+  });
+  document.addEventListener("focusin", e => {
+    if (!head.contains(e.target)) set(false);
+    else closeGroups(e.target.closest(".nav-disclosure"));
+  });
 })();
 
 /* Live regions: any element with data-refresh="<name>" is re-fetched from this same page every 15 seconds while
@@ -94,10 +113,10 @@
     busy = true;
     try {
       const record = document.querySelector('[data-refresh="home-live"]');
-      if (record) {
-        const rect = record.getBoundingClientRect();
-        if (rect.top > window.innerHeight + 180 || rect.bottom < -180) return;
-      }
+      if (record && ![...document.querySelectorAll("[data-refresh]")].some(el => {
+        const r = el.getBoundingClientRect();
+        return r.top <= window.innerHeight + 180 && r.bottom >= -180;
+      })) return;
       const r = await fetch(record ? "/fragments/activity" : location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
       if (!r.ok) return;
       const doc = new DOMParser().parseFromString(await r.text(), "text/html");

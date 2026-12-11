@@ -67,9 +67,10 @@
   <div class="family-note">
     <div class="eyebrow">{{ icon(family.hunt or 'star',18) }} {{ family.label }} · {{ family.difficulty or 'starter' }}</div>
     <h2>{{ family.question }}</h2>
-    {% if family.id == 'laser' %}<p>Use archive metadata and survey tables. A pointing alone cannot establish that a spectrum was analysed.</p>
-    {% elif family.id == 'radio' %}<p>Check published frequency bands, dates and sensitivities. Keep gaps in coverage separate from a measured limit.</p>
-    {% elif family.id == 'flash' and family.only and family.only.g_max is defined %}<p>This task includes only targets with a measured Gaia G magnitude of {{ family.only.g_max }} or brighter.</p>
+    {% if family.purpose %}<p>{{ family.purpose }}</p>{% endif %}
+    {% if family.id == 'flash' %}
+      {% include "_flash_context.html" %}
+      {% if family.only and family.only.g_max is defined %}<p>The sample includes stars with a Gaia G magnitude of {{ family.only.g_max }} or brighter.</p>{% endif %}
     {% endif %}
     <a href="/problems/{{ family.parent }}">Method and sources {{ icon('arrow',15) }}</a>
   </div>
@@ -144,7 +145,10 @@
 <section id="sample" class="star-source">
   <h2>About this sample</h2>
   <p>SETI Commons uses one adopted entry per source in <code>gaiadr4.nearest_stars_dynamics</code>. The sample includes stars and brown dwarfs and is incomplete within 10 parsecs. Distances appear in light-years (ly) and parsecs (pc).</p>
-  <p>Task status describes work here. An open task can concern a star that has been observed many times. “n/a” means no public task is listed for that target. {% if families|selectattr('id','equalto','flash')|list %}The flash task has a Gaia brightness cut.{% endif %}</p>
+  <p>Task status describes work here. An open task can concern a star that has been observed many times. “n/a” means no public task is listed for that target.</p>
+  {% if filters.family != 'flash' and families|selectattr('id','equalto','flash')|list %}
+  <p>The <a href="/stars?family=flash#catalogue">TESS optical transient search</a> uses Gaia magnitude to select stars and TESS light curves to measure short brightenings.</p>
+  {% endif %}
   {% if SOURCE_URL %}<a href="{{ SOURCE_URL }}/blob/main/seed/targets/nearest_stars.csv">Catalogue on GitHub {{ icon('external',14) }}</a>{% endif %}
 </section>
 {% endblock %}
