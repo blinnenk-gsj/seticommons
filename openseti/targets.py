@@ -20,6 +20,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .models import DIFFICULTIES, STAR_RESULT_KINDS, Contribution, Contributor, Paper, Problem
+from .visibility import public
 
 log = logging.getLogger("openseti.targets")
 
@@ -341,7 +342,8 @@ def progress(db: Session) -> dict:
     """Per family: total, resolved, working (leased now) and the record."""
     from .models import Lease, Unit
     from .desk import live_lease
-    rows = db.execute(select(Problem.id, Problem.status, Problem.resolved_by_contribution_id).where(TARGET)).all()
+    rows = db.execute(select(Problem.id, Problem.status, Problem.resolved_by_contribution_id)
+                      .where(TARGET, public(db).problem)).all()
     leased = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
         Unit.kind == "problem", live_lease(), Unit.ref.like(PREFIX + "%"))))
     out: dict[str, dict] = {f["id"]: {"family": f, "total": 0, "done": 0, "working": 0, "record": None}
@@ -365,7 +367,7 @@ def progress(db: Session) -> dict:
         if not name:
             continue
         cands = []
-        for co in db.scalars(select(Contribution).where(Contribution.id.in_(cids))):
+        for co in db.scalars(select(Contribution).where(Contribution.id.in_(cids), public(db).contribution)):
             v = _float(output_value(co, name))
             if v is not None and v > 0:
                 cands.append((v, co))
@@ -377,15 +379,17 @@ def progress(db: Session) -> dict:
 
 
 def totals(db: Session) -> dict:
-    n = db.scalar(select(func.count()).select_from(Problem).where(TARGET)) or 0
-    done = db.scalar(select(func.count()).select_from(Problem).where(TARGET, Problem.status == "resolved")) or 0
+    query = select(func.count()).select_from(Problem).where(TARGET, public(db).problem)
+    n = db.scalar(query) or 0
+    done = db.scalar(query.where(Problem.status == "resolved")) or 0
     return {"total": n, "done": done, "open": n - done, "stars": len(stars())}
 
 
 def star_tasks(db: Session, sid: str) -> list[dict]:
     """The tasks of one star, in family order, with state and first-by credit."""
     sid = str(sid)
-    probs = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.like(f"{PREFIX}%-{sid}")))}
+    probs = {p.id: p for p in db.scalars(select(Problem).where(
+        public(db).problem, Problem.id.like(f"{PREFIX}%-{sid}")))}
     from .firsts import firsts_for
     firsts = firsts_for(db, list(probs))
     out = []

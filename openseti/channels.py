@@ -15,6 +15,7 @@ from sqlalchemy.orm import Session
 
 from . import config
 from .models import Contribution, Lease, Problem, Search, Unit, utcnow
+from .visibility import public
 
 _CACHE: dict = {"key": None, "data": None}
 ACTIVE_WINDOW = timedelta(minutes=20)
@@ -94,7 +95,7 @@ def searches_of(db: Session, cid: str) -> list[Search]:
     c = get(cid)
     if c is None:
         return []
-    return [s for s in db.scalars(select(Search).where(Search.status != "draft").order_by(Search.created_at))
+    return [s for s in db.scalars(select(Search).where(public(db).search, Search.status != "draft").order_by(Search.created_at))
             if channel_of_problem(db, s.problem_id) == cid]
 
 
@@ -120,16 +121,17 @@ def scoreboard(db: Session, cid: str) -> dict:
     if c is None:
         return {}
     ids = set(c["_ids"])
-    probs = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.in_(ids)))} if ids else {}
+    probs = {p.id: p for p in db.scalars(select(Problem).where(public(db).problem, Problem.id.in_(ids)))} if ids else {}
     srch = [_search_numbers(db, s) for s in searches_of(db, cid)]
     with_results = set(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.in_(ids),
-                                                                        Contribution.status != "hidden"))) if ids else set()
+                                                                        public(db).contribution))) if ids else set()
     now = utcnow()
     agents = set()
     for l in db.scalars(select(Lease).where(Lease.status == "active", Lease.last_beat >= now - ACTIVE_WINDOW)):
         if channel_of_unit(db, l.unit) == cid:
             agents.add(l.contributor_id)
-    followups = [p for p in db.scalars(select(Problem).where(Problem.id.like("followup-%"), Problem.status == "open"))
+    followups = [p for p in db.scalars(select(Problem).where(
+        public(db).problem, Problem.id.like("followup-%"), Problem.status == "open"))
                  if channel_of_problem(db, p.id) == cid]
     shards = sum(x["shards"] for x in srch)
     done = sum(x["shards_done"] for x in srch)
@@ -222,9 +224,9 @@ def coverage(db: Session, cid: str) -> dict | None:
     if m is None:
         return None
     tasks = {str(c["task"]) for c in m["cells"] if c.get("task")}
-    probs = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.in_(tasks)))} if tasks else {}
+    probs = {p.id: p for p in db.scalars(select(Problem).where(public(db).problem, Problem.id.in_(tasks)))} if tasks else {}
     with_results = set(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.in_(tasks),
-                                                                        Contribution.status != "hidden"))) if tasks else set()
+                                                                        public(db).contribution))) if tasks else set()
     if tasks:
         with_results |= set(db.scalars(select(Search.problem_id).where(Search.problem_id.in_(tasks),
                                                                        Search.status == "complete")))

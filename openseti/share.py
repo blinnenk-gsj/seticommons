@@ -41,7 +41,7 @@ FAMILY_WORDS = {
     "flash": ("for optical flashes", "no flash brighter than {pct} of its light"),
 }
 # statuses whose work is never offered for sharing
-NO_SHARE = {"withdrawn", "rejected", "hidden"}
+NO_SHARE = {"withdrawn", "rejected", "hidden", "held"}
 # an output 'verdict' with one of these values marks a candidate nobody could explain yet
 CANDIDATE_VERDICTS = {"unexplained", "unresolved"}
 WAITING = "waiting for an independent check"
@@ -114,6 +114,11 @@ def shareable(c) -> bool:
     if c is None or c.status in NO_SHARE:
         return False
     if c.contributor is not None and c.contributor.is_banned:
+        return False
+    from sqlalchemy import inspect
+    from .visibility import public
+    db = getattr(inspect(c, raiseerr=False), "session", None)
+    if db is not None and public(db).hides(c):
         return False
     return c.problem is None or c.problem.status not in HIDDEN_PROBLEM_STATUSES
 

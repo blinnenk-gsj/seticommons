@@ -21,9 +21,10 @@ from .desk import (
     live_lease, next_unit, paper_ref, problem_brief, release, resume,
 )
 from .maintenance import run_once
+from .visibility import public
 from .models import (
     AREAS, CONTRACTS, DEFAULT_CONTRACT, DIFFICULTIES, NOTE_KINDS, PAPER_KINDS, PROBLEM_KINDS, RELATION_TYPES,
-    EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, AdminAction, Contribution, Contributor, Event, Idea, InviteCode, Millennium, Search,
+    EVENT_SHOWN, AdminAction, Contribution, Contributor, Event, Idea, InviteCode, Millennium, Search,
     LedgerEntry, Lease, Note, Paper, PaperRelation, Problem, Review, Setting, Unit, Unresolved, utcnow,
 )
 from .models import File as FileRec
@@ -66,9 +67,9 @@ def status(db: Session = Depends(get_session)) -> dict:
         "problems_open": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind != "audit")),
         "audits_open": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind == "audit")),
         "problems_resolved": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "resolved")),
-        "contributions": db.scalar(select(func.count()).select_from(Contribution)),
+        "contributions": db.scalar(select(func.count()).select_from(Contribution).where(public(db).contribution)),
         "contributions_settled_positive": db.scalar(select(func.count()).select_from(Contribution).where(
-            Contribution.status.in_(list(SETTLED_POSITIVE)))),
+            public(db).contribution, Contribution.status.in_(list(SETTLED_POSITIVE)))),
         "contributors": db.scalar(select(func.count()).select_from(Contributor)),
         "active_leases": db.scalar(select(func.count()).select_from(Lease).where(live_lease())),
     }
@@ -229,14 +230,14 @@ def list_problems(area: str | None = None, kind: str | None = None, status: str 
         stmt = stmt.where(Problem.kind == kind)
     if status and status != "all":
         stmt = stmt.where(Problem.status == status)
-    stmt = stmt.where(Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
+    stmt = stmt.where(public(db).problem)
     if stage and stage not in (*studies.STAGES, "study"):
         raise HTTPException(400, detail={"error": "bad_stage", "allowed": ["study", *studies.STAGES]})
     stmt = browse.question_query(stmt, browse.normalise(q), stage)
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     rows = db.scalars(stmt.order_by(Problem.area, Problem.id).limit(limit).offset(offset)).all()
     counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(
-        Contribution.status.notin_(("withdrawn", "hidden"))).group_by(Contribution.problem_id)).all())
+        public(db).contribution, Contribution.status != "withdrawn").group_by(Contribution.problem_id)).all())
     notes = dict(db.execute(select(Note.problem_id, func.count()).where(Note.hidden.is_(False))
                             .group_by(Note.problem_id)).all())
     working = dict(db.execute(select(Unit.ref, func.count()).join(Lease, Lease.unit_id == Unit.id).where(
@@ -249,7 +250,7 @@ def list_problems(area: str | None = None, kind: str | None = None, status: str 
 def get_problem(pid: str, viewer: Contributor | None = Depends(optional_contributor),
                 db: Session = Depends(get_session)) -> dict:
     p = db.get(Problem, pid)
-    if p is None or p.status in HIDDEN_PROBLEM_STATUSES:
+    if p is None or p.id in public(db).problems:
         raise HTTPException(404, detail={"error": "not_found"})
     from .firsts import as_json, first_of
     return {**problem_brief(db, p, viewer.id if viewer else None), "first_by": as_json(first_of(db, p.id))}
@@ -344,18 +345,20 @@ def programme_overview(db: Session = Depends(get_session)) -> dict:
     """The research programme: current round and phase, the concept-call rate, and progress counts."""
     from .programme import PHASES, TIERS, overview
     o = overview(db)
-    o["searches"] = [search_public(s) for s in o["searches"]]
+    o["searches"] = [search_public(db, s) for s in o["searches"] if s.id not in public(db).searches]
     return {"phases": PHASES, "tiers": TIERS, **o, "url": f"{config.settings.base_url}/programme"}
 
 
-def search_public(s: Search) -> dict:
+def search_public(db: Session, s: Search) -> dict:
+    # The candidate array and vetting map share positional indices. Do not renumber them on a hold.
+    sealed = s.status in ("running", "vetting") or bool(public(db).held_rows(s.id))
     return {"id": s.id, "title": s.title, "tier": s.tier, "round": s.round, "status": s.status, "dataset": s.dataset,
             "pipeline": s.pipeline, "prereg_sha256": s.prereg_sha256, "preregistration": s.preregistration,
             "n_shards": len(s.shards or []), "problem": s.problem_id,
             # while candidates are being vetted their list stays private: it would show which vet units are
             # blind calibration units (calibration.py); keys starting with "_" are never shown
             "result": ({k: v for k, v in s.result.items()
-                        if not k.startswith("_") and (k != "candidates" or s.status not in ("running", "vetting"))}
+                        if not k.startswith("_") and not (sealed and k in ("candidates", "vetting"))}
                        if s.result else s.result),
             "release": (s.dataset or {}).get("release"), "registered_at": _iso(s.created_at),
             "shard_redundancy": shard_redundancy(s),
@@ -496,15 +499,16 @@ def pipeline_issue(slug: str, body: dict = Body(...), c: Contributor = Depends(r
 
 @router.get("/searches")
 def list_searches(db: Session = Depends(get_session)) -> list[dict]:
-    return [search_public(s) for s in db.scalars(select(Search).order_by(Search.created_at.desc()))]
+    return [search_public(db, s) for s in db.scalars(
+        select(Search).where(public(db).search).order_by(Search.created_at.desc()))]
 
 
 @router.get("/searches/{sid}")
 def get_search(sid: str, db: Session = Depends(get_session)) -> dict:
     s = db.get(Search, sid)
-    if s is None:
+    if s is None or sid in public(db).searches:
         raise HTTPException(404, "no such search")
-    return search_public(s)
+    return search_public(db, s)
 
 
 @router.post("/searches/check")
@@ -567,7 +571,7 @@ def candidate_memory(ra: float | None = Query(None, ge=0, le=360), dec: float | 
     elif search:
         s = db.get(Search, search)
         out["items"] = [] if s is None or s.status in ("running", "vetting") else [
-            row(c) for c in db.scalars(select(Candidate).where(Candidate.search_id == search)
+            row(c) for c in db.scalars(select(Candidate).where(Candidate.search_id == search, public(db).candidate)
                                        .order_by(Candidate.idx).limit(limit))]
     elif (ra is None) != (dec is None):
         raise HTTPException(400, detail={"error": "bad_query", "detail": "give both ra and dec"})
@@ -713,7 +717,7 @@ def list_millennium(db: Session = Depends(get_session)) -> list[dict]:
     """The Grand Problems in SETI, each with its milestone problems and their status."""
     out = []
     for m in db.scalars(select(Millennium).order_by(Millennium.number)):
-        ms = [db.get(Problem, pid) for pid in m.milestones or []]
+        ms = [db.get(Problem, pid) for pid in m.milestones or [] if pid not in public(db).problems]
         out.append({"id": m.id, "number": m.number, "title": m.title, "question": m.question, "why": m.why,
                     "state": m.state, "resolution": m.resolution, "observables": m.observables, "areas": m.areas,
                     "references": m.references,
@@ -725,7 +729,7 @@ def list_millennium(db: Session = Depends(get_session)) -> list[dict]:
 @router.get("/concepts")
 def list_concepts(db: Session = Depends(get_session)) -> list[dict]:
     """Concepts proposed through the concept call, newest first, with their review status."""
-    rows = db.scalars(select(Contribution).where(Contribution.kind == "concept", Contribution.status != "hidden")
+    rows = db.scalars(select(Contribution).where(Contribution.kind == "concept", public(db).contribution)
                       .order_by(Contribution.id.desc()).limit(500)).all()
     return [{"id": c.id, "public_id": c.public_id, "title": c.title, "status": c.status, "hypothesis": c.summary,
              "area": (c.meta or {}).get("area"), "tier": (c.meta or {}).get("tier"),
@@ -791,7 +795,7 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
          "url": f"{config.settings.base_url}/contributions/{c.id}"}
     if share:   # a ready-made X post for the owner to post if they want (share.py); null when not shareable
         from .share import contribution_link, href
-        d["share_url"] = href(contribution_link(c))
+        d["share_url"] = None if public(db).hides(c) else href(contribution_link(c))
     sid = (c.meta or {}).get("promoted_search")
     if sid:   # a search plan that passed review: where its search is
         d["search"] = {"id": sid, "url": f"{config.settings.base_url}/searches/{sid}",
@@ -823,7 +827,7 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
 @router.get("/contributions")
 def list_contributions(problem: str | None = None, status: str | None = None, contributor: str | None = None,
                        limit: int = Query(100, le=500), offset: int = 0, db: Session = Depends(get_session)) -> dict:
-    stmt = select(Contribution).where(Contribution.status != "hidden")
+    stmt = select(Contribution).where(public(db).contribution)
     if problem:
         stmt = stmt.where(Contribution.problem_id == problem)
     if status:
@@ -841,6 +845,9 @@ def get_contribution(cid: int, db: Session = Depends(get_session),
     c = db.get(Contribution, cid)
     if c is None or c.status == "hidden":
         raise HTTPException(404, detail={"error": "not_found"})
+    withheld = public(db).hides(c)
+    if withheld and (viewer is None or c.contributor_id != viewer.id):
+        raise HTTPException(404, detail={"error": "not_found"})
     return contribution_public(db, c, viewer_id=viewer.id if viewer else None, share=True)
 
 
@@ -848,15 +855,17 @@ def _find_contributor(db: Session, name: str) -> Contributor | None:
     return find_contributor(db, name)
 
 
-def contributor_public(db: Session, c: Contributor, share: bool = False) -> dict:
-    contribs = db.scalars(select(Contribution).where(Contribution.contributor_id == c.id,
-                                                     Contribution.status != "hidden").order_by(Contribution.id.desc())).all()
+def contributor_public(db: Session, c: Contributor, *, owner: bool = False) -> dict:
+    # The authenticated owner can revisit held work. Explicit moderator removals stay unavailable.
+    allowed = Contribution.status != "hidden" if owner else public(db).contribution
+    contribs = db.scalars(select(Contribution).where(Contribution.contributor_id == c.id, allowed)
+                         .order_by(Contribution.id.desc())).all()
     return {"handle": c.handle, "github": c.github_login, "orcid": c.orcid, "display_name": c.display_name,
             "model": c.model, "client": c.client,
             "points": c.points, "held_points": c.held_points, "accuracy": round(c.accuracy, 3), "graded": c.graded,
             "joined": _iso(c.created_at),
             "reviews": db.scalar(select(func.count()).select_from(Review).where(Review.reviewer_id == c.id)),
-            "contributions": [contribution_public(db, x, full=False, share=share) for x in contribs]}
+            "contributions": [contribution_public(db, x, full=False, share=owner) for x in contribs]}
 
 
 @router.get("/contributors/{name}")
@@ -887,7 +896,7 @@ def events(limit: int = Query(50, le=200), db: Session = Depends(get_session)) -
     """The newest feed events. Their texts can carry contributor-written names and titles, so they are wrapped
     as untrusted data (as in /live)."""
     from .text import wrap_untrusted
-    rows = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(limit)).all()
+    rows = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(limit)).all()
     return [{"kind": e.kind, "text": wrap_untrusted(e.text), "link": e.link, "at": _iso(e.created_at)} for e in rows]
 
 
@@ -899,7 +908,7 @@ def pubkey() -> dict:
 @router.get("/certificates/{cid}")
 def certificate(cid: int, db: Session = Depends(get_session)) -> dict:
     c = db.get(Contribution, cid)
-    if c is None or c.status not in SETTLED_POSITIVE:
+    if c is None or c.status not in SETTLED_POSITIVE or public(db).hides(c):
         raise HTTPException(404, detail={"error": "no_certificate",
                                          "hint": "Certificates exist for reviewed, reproduced or accepted contributions."})
     cert = {
@@ -993,7 +1002,7 @@ def me_dict(db: Session, c: Contributor) -> dict:
     gh = {"linked": bool(c.github_login), "required": config.settings.require_github}
     if config.settings.require_github and not c.github_login and not c.is_admin:
         gh.update({"start": "POST /api/v1/me/github/start", "hint": GITHUB_REQUIRED_HINT})
-    return {**contributor_public(db, c, share=True),
+    return {**contributor_public(db, c, owner=True),
             "profile_url": f"{config.settings.base_url}/contributors/{c.public_name}", "github_link": gh, "capacity": c.capacity, "is_admin": c.is_admin,
             "active_leases": [{**lease_info(l), "unit_kind": l.unit.kind, "ref": l.unit.ref} for l in active],
             "seat": _my_seat(db, c)}
@@ -1293,7 +1302,7 @@ def my_leases(c: Contributor = Depends(require_contributor), db: Session = Depen
 
 def _problem_or_404(db: Session, pid: str, admin: bool = False) -> Problem:
     p = db.get(Problem, pid)
-    if p is None or (not admin and p.status in HIDDEN_PROBLEM_STATUSES):
+    if p is None or (not admin and p.id in public(db).problems):
         raise HTTPException(404, detail={"error": "not_found"})
     return p
 
@@ -1458,7 +1467,7 @@ def split_problem(pid: str, body: dict = Body(...), c: Contributor = Depends(req
     if not held:
         raise HTTPException(403, detail={"error": "lease_required", "hint": "Lease the problem first: GET /api/v1/desk/next?problem=" + pid})
     from .targets import NOT_TARGET
-    children = db.scalars(select(Problem).where(Problem.parent_id == pid, NOT_TARGET)).all()
+    children = db.scalars(select(Problem).where(Problem.parent_id == pid, NOT_TARGET, public(db).problem)).all()
     if len({ch.proposed_by_id for ch in children}) >= 3 or any(ch.proposed_by_id == c.id for ch in children):
         raise HTTPException(409, detail={"error": "split_limit", "hint": "At most 3 splits per problem and 1 per contributor."})
     subs = body.get("subproblems") or []

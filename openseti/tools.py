@@ -77,9 +77,10 @@ def ensure_workshop(db: Session) -> Problem:
 
 
 def tool_status(db: Session) -> dict[str, list[Contribution]]:
+    from .visibility import public
     out: dict[str, list[Contribution]] = {}
     for co in db.scalars(select(Contribution).where(Contribution.problem_id == WORKSHOP_ID,
-                                                    Contribution.status != "hidden").order_by(Contribution.id)):
+                                                    public(db).contribution).order_by(Contribution.id)):
         out.setdefault(((co.meta or {}).get("tool") or "new"), []).append(co)
     return out
 

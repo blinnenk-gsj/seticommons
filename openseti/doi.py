@@ -62,6 +62,9 @@ def eligible(c: Contribution) -> tuple[bool, str]:
         return False, f"status {c.status!r} has not passed review (needs one of {', '.join(PASSED)})"
     if _sealed(c):
         return False, "a blind review audit is in progress"
+    from .visibility import public
+    if public(_session(c)).hides(c):
+        return False, "contribution or related candidate withheld from publication"
     who = c.contributor
     if who is None:
         return False, "contribution has no contributor"

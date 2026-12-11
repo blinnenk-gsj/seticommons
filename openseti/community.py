@@ -8,8 +8,9 @@ from sqlalchemy.orm import Session, contains_eager, load_only
 
 from . import channels, targets, tracks
 from .contracts import SETTLED_POSITIVE
+from .visibility import public
 from .models import (
-    FINISHING_KINDS, HIDDEN_PROBLEM_STATUSES, Answer, Contribution, Contributor, Lease, Problem, Search, Unit,
+    FINISHING_KINDS, Answer, Contribution, Contributor, Lease, Problem, Search, Unit,
 )
 
 PAGE_SIZE = 25
@@ -23,16 +24,16 @@ FILTERS = {
 }
 
 
-def _public(stmt):
+def _public(db, stmt):
     return (stmt.select_from(Contribution)
             .join(Problem, Problem.id == Contribution.problem_id)
             .join(Contributor, Contributor.id == Contribution.contributor_id)
-            .where(Contribution.status != "hidden", Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)))
+            .where(public(db).contribution))
 
 
 def counts(db: Session, contributor_id: int | None = None) -> dict:
     """Count each public submission once, including those without settled credit."""
-    stmt = _public(select(
+    stmt = _public(db, select(
         func.count(Contribution.id).label("total"),
         func.count(func.distinct(Contribution.contributor_id)).label("authors"),
         func.count().filter(Contribution.status == "submitted").label("pending"),
@@ -46,7 +47,7 @@ def counts(db: Session, contributor_id: int | None = None) -> dict:
 
 def notebook(db: Session) -> dict:
     """Highlight actual published work, without revealing assignments or sealed reviews."""
-    query = _public(select(Contribution.id, Contribution.title, Contribution.kind,
+    query = _public(db, select(Contribution.id, Contribution.title, Contribution.kind,
                            Contribution.created_at, Contribution.status, Contribution.problem_id))
     query = query.where(Contributor.is_banned.is_(False), Contribution.status.in_(["submitted", *SETTLED_POSITIVE]))
     query = query.order_by(Contribution.created_at.desc(), Contribution.id.desc())
@@ -64,7 +65,7 @@ def notebook(db: Session) -> dict:
 def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = None, path: str = "/activity") -> dict:
     """One bounded page of contribution cards. Never load bodies, reports or credentials."""
     view = view if view in FILTERS else "all"
-    stmt = _public(select(Contribution))
+    stmt = _public(db, select(Contribution))
     if contributor_id is not None:
         stmt = stmt.where(Contribution.contributor_id == contributor_id)
     if view == "steps":
@@ -91,7 +92,7 @@ def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = 
 
 def latest_authors(db: Session, limit: int = 8) -> list[dict]:
     """A single recent entry per author, ordered by activity, separate from the points ranking."""
-    recent = _public(select(
+    recent = _public(db, select(
         Contribution.id.label("id"),
         func.row_number().over(partition_by=Contribution.contributor_id,
                                order_by=(Contribution.created_at.desc(), Contribution.id.desc())).label("pos"),
@@ -126,7 +127,7 @@ def models_used(db: Session, c: Contributor) -> list[dict]:
     used = {m: (n, at) for m, n, at in db.execute(
         select(Lease.model, func.count(), func.max(Lease.created_at))
         .where(Lease.contributor_id == c.id, Lease.model.is_not(None)).group_by(Lease.model))}
-    for m, at in db.execute(_public(select(Contribution.model, func.max(Contribution.created_at))).where(
+    for m, at in db.execute(_public(db, select(Contribution.model, func.max(Contribution.created_at))).where(
             Contribution.contributor_id == c.id, Contribution.model.is_not(None)).group_by(Contribution.model)):
         count, last = used.get(m, (0, at))
         used[m] = count, max(last, at)
@@ -140,7 +141,7 @@ def channel_work(db: Session, contributor_id: int) -> list[dict]:
     from .vetting import CONTRIBUTION_REF
 
     questions = Counter(dict(db.execute(
-        _public(select(Contribution.problem_id, func.count())).where(Contribution.contributor_id == contributor_id)
+        _public(db, select(Contribution.problem_id, func.count())).where(Contribution.contributor_id == contributor_id)
         .group_by(Contribution.problem_id)).all()))
     search_refs, vet_refs = Counter(), Counter()
     for ref in db.scalars(select(Unit.ref).join(Answer, Answer.unit_id == Unit.id).where(
@@ -152,11 +153,12 @@ def channel_work(db: Session, contributor_id: int) -> list[dict]:
         else:
             search_refs[parent] += 1
     if vet_refs:
-        for ref, pid in db.execute(_public(select(Contribution.id, Contribution.problem_id))
+        for ref, pid in db.execute(_public(db, select(Contribution.id, Contribution.problem_id))
                                    .where(Contribution.id.in_(vet_refs))):
             questions[pid] += vet_refs[ref]
     if search_refs:
-        for ref, pid in db.execute(select(Search.id, Search.problem_id).where(Search.id.in_(search_refs))):
+        for ref, pid in db.execute(select(Search.id, Search.problem_id).where(
+                Search.id.in_(search_refs), public(db).search)):
             questions[pid] += search_refs[ref]
     channels_used = Counter()
     for pid, n in questions.items():

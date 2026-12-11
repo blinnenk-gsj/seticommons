@@ -17,28 +17,36 @@ from sqlalchemy.orm import Session
 
 from .contracts import SETTLED_POSITIVE
 from .models import Candidate, Contribution, Lease, Note, Problem, Search, Unit
+from .visibility import public
 
 FLAG_REASONS = {"statement_seems_wrong": "statement seems wrong", "already_solved": "already solved",
                 "source_unavailable": "data or source unavailable", "statement_unclear": "statement unclear"}
 
 
 def dead_ends(db: Session, limit: int = 200) -> dict:
-    notes = db.scalars(select(Note).where(Note.kind == "DEAD-END", Note.hidden.is_(False))
+    view = public(db)
+    notes = db.scalars(select(Note).join(Problem).where(view.problem, Note.kind == "DEAD-END", Note.hidden.is_(False))
                        .order_by(Note.id.desc()).limit(limit)).all()
-    nulls = db.scalars(select(Contribution).where(Contribution.kind == "negative",
+    nulls = db.scalars(select(Contribution).where(view.contribution, Contribution.kind == "negative",
                                                   Contribution.status.in_(list(SETTLED_POSITIVE)))
                        .order_by(Contribution.id.desc()).limit(limit)).all()
     not_repro = db.scalars(select(Contribution).where(
-        Contribution.kind == "audit-report", Contribution.audit_outcome.in_(["not-reproduced", "partially-reproduced"]),
+        view.contribution, Contribution.kind == "audit-report",
+        Contribution.audit_outcome.in_(["not-reproduced", "partially-reproduced"]),
         Contribution.status.in_(list(SETTLED_POSITIVE))).order_by(Contribution.id.desc()).limit(limit)).all()
-    explained = db.scalars(select(Candidate).where(Candidate.verdict.in_(["artefact", "known-astrophysical"]))
+    explained = db.scalars(select(Candidate).join(Search).where(
+        view.candidate, Search.status.notin_(("running", "vetting")),
+        Candidate.verdict.in_(["artefact", "known-astrophysical"]))
                            .order_by(Candidate.id.desc()).limit(limit)).all()
     from .vetting import vetting_summary
     searches = [{"search": s, "rows": (s.result or {}).get("n_input_rows", 0),
                  "limit": (s.result or {}).get("null_result_limit"), "vetting": vetting_summary(s)}
-                for s in db.scalars(select(Search).where(Search.status == "complete").order_by(Search.id.desc()))]
+                for s in db.scalars(select(Search).where(view.search, Search.status == "complete").order_by(Search.id.desc()))]
     searches = [r for r in searches if not r["vetting"].get("unexplained")]
-    closed = db.scalars(select(Problem).where(Problem.status.in_(["closed", "rejected"]))
+    # A closed question can copy the resolution verbatim from the report.
+    closed = db.scalars(select(Problem).where(
+        view.problem, Problem.status.in_(["closed", "rejected"]),
+        Problem.resolved_by_contribution_id.is_(None) | Problem.resolved_by_contribution_id.notin_(view.contributions))
                         .order_by(Problem.updated_at.desc()).limit(limit)).all()
     flags = db.execute(select(Unit.ref, Lease.release_reason, func.count()).join(Unit, Unit.id == Lease.unit_id)
                        .where(Lease.status == "released", Unit.kind == "problem",
@@ -50,7 +58,7 @@ def dead_ends(db: Session, limit: int = 200) -> dict:
     flagged_rows = []
     for ref, reasons in sorted(flagged.items(), key=lambda kv: -sum(kv[1].values())):
         p = db.get(Problem, ref)
-        if p is not None and p.status == "open":
+        if p is not None and p.status == "open" and p.id not in view.problems:
             flagged_rows.append({"problem": p, "reasons": reasons})
     return {"notes": notes, "nulls": nulls, "not_reproduced": not_repro, "explained": explained,
             "searches": searches, "closed": closed, "flagged": flagged_rows}
@@ -63,13 +71,15 @@ def dependency_graph(db: Session) -> dict:
     """edges: (upstream, downstream, how). Cached until a question in it changes."""
     from .targets import NOT_TARGET
     # Per-star tasks are not in the graph and change all the time: they must not invalidate it.
-    key = (str(db.get_bind().url), *db.execute(select(func.count(), func.max(Problem.updated_at)).where(NOT_TARGET)).one())
+    view = public(db)
+    key = (db.get_bind(), frozenset(view.problems),
+           *db.execute(select(func.count(), func.max(Problem.updated_at)).where(NOT_TARGET)).one())
     if _CACHE["key"] == key and _CACHE["graph"] is not None:
         return _CACHE["graph"]
     # Loaded in a session of its own: the cache outlives this request, and a rollback in the request's session
     # would expire objects shared with it (later readers then fail on detached, expired rows).
     with Session(bind=db.get_bind(), expire_on_commit=False) as own:
-        probs = {p.id: p for p in own.scalars(select(Problem).where(Problem.status.notin_(["rejected", "proposed", "hidden", "held"]),
+        probs = {p.id: p for p in own.scalars(select(Problem).where(view.problem, Problem.status.notin_(["rejected", "proposed"]),
                                                                     NOT_TARGET))}
     ids = sorted(probs, key=len, reverse=True)
     pat = re.compile(r"(?<![\w-])(" + "|".join(re.escape(i) for i in ids) + r")(?![\w-])") if ids else None
@@ -187,7 +197,7 @@ def _done(db: Session, ids: set[str]) -> set[str]:
     if not ids:
         return set()
     has = set(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.in_(ids),
-                                                               Contribution.status.notin_(["hidden", "rejected"]))))
+                                                               public(db).contribution, Contribution.status != "rejected")))
     res = set(db.scalars(select(Problem.id).where(Problem.id.in_(ids), Problem.status.in_(["resolved", "closed"]))))
     return has | res
 

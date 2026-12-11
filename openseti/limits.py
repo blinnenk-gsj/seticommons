@@ -112,11 +112,11 @@ def collect(db, regime: str | None = None, settled: bool = False, limit: int = 2
     """Every structured limit stated in a contribution, newest first, with the contribution's review status."""
     from sqlalchemy import select
     from .contracts import SETTLED_POSITIVE
-    from .models import Contribution, HIDDEN_PROBLEM_STATUSES, Problem
+    from .models import Contribution
+    from .visibility import public
     out = []
-    q = (select(Contribution).join(Problem).where(
-        Contribution.meta.is_not(None), Contribution.status.notin_(("hidden", "withdrawn")),
-        Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)).order_by(Contribution.id.desc()))
+    q = (select(Contribution).where(Contribution.meta.is_not(None), Contribution.status != "withdrawn",
+                                    public(db).contribution).order_by(Contribution.id.desc()))
     if settled:
         q = q.where(Contribution.status.in_(SETTLED_POSITIVE))
     q = q.limit(limit)

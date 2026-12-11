@@ -16,6 +16,7 @@ from sqlalchemy import and_, func, or_, select
 from sqlalchemy.orm import Session
 
 from .models import Candidate, Search
+from .visibility import public
 
 MATCH_ARCSEC = 2.0
 # Candidates are vetted shard by shard while a search runs: its list stays private until the search is complete,
@@ -107,7 +108,7 @@ def find(db: Session, *, ra: float | None = None, dec: float | None = None, radi
     if not conds:
         return []
     q = (select(Candidate).join(Search, Search.id == Candidate.search_id)
-         .where(or_(*conds), Search.status.notin_(PRIVATE_STATUSES)))   # lists being vetted stay private (calibration.py)
+         .where(or_(*conds), Search.status.notin_(PRIVATE_STATUSES), public(db).candidate))
     if exclude_search:
         q = q.where(Candidate.search_id != exclude_search)
     out = []
@@ -203,11 +204,13 @@ def repeats(db: Session, limit: int = 100) -> list[dict]:
     """Sources flagged by two or more different searches (finished ones: a list still in vetting stays private),
     by the same catalogue id or a position within MATCH_ARCSEC. Cached for a few minutes."""
     import time
-    key = (db.scalar(select(func.count()).select_from(Candidate)),
-           db.scalar(select(func.count()).select_from(Search).where(Search.status.in_(PRIVATE_STATUSES))))
+    view = public(db)
+    key = (db.get_bind(), frozenset(view.candidates), frozenset(view.searches),
+           db.scalar(select(func.count()).select_from(Candidate)),
+           tuple(db.scalars(select(Search.id).where(Search.status.in_(PRIVATE_STATUSES)).order_by(Search.id))))
     if _REPEATS_CACHE["key"] != key or time.monotonic() - _REPEATS_CACHE["at"] > REPEATS_TTL_S:
         cands = db.scalars(select(Candidate).join(Search, Search.id == Candidate.search_id)
-                           .where(Search.status.notin_(PRIVATE_STATUSES),
+                           .where(Search.status.notin_(PRIVATE_STATUSES), view.candidate,
                                   or_(Candidate.source_id.is_not(None), Candidate.ra.is_not(None)))
                            .limit(200_000)).all()
         out = []
@@ -225,6 +228,6 @@ def repeats(db: Session, limit: int = 100) -> list[dict]:
 
 
 def stats(db: Session) -> dict:
-    return {"candidates": db.scalar(select(func.count()).select_from(Candidate)) or 0,
-            "with_position": db.scalar(select(func.count()).select_from(Candidate).where(Candidate.ra.is_not(None))) or 0,
-            "searches": db.scalar(select(func.count(func.distinct(Candidate.search_id)))) or 0}
+    counts = db.execute(select(func.count(Candidate.id), func.count(Candidate.ra),
+                               func.count(func.distinct(Candidate.search_id))).where(public(db).candidate)).one()
+    return dict(zip(("candidates", "with_position", "searches"), counts))

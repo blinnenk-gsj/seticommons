@@ -532,8 +532,8 @@ def public_unresolved(db: Session, *, search_id: str | None = None, problem_ids=
                       contribution_id: int | None = None, limit: int = 500) -> list[Unresolved]:
     """Unresolved candidates the public may see: not while their follow-up is held, and not from a hidden
     contribution. Newest first."""
-    from .models import HIDDEN_PROBLEM_STATUSES, Problem
-    q = select(Unresolved).order_by(Unresolved.created_at.desc(), Unresolved.id.desc())
+    from .visibility import public
+    q = select(Unresolved).where(public(db).unresolved).order_by(Unresolved.created_at.desc(), Unresolved.id.desc())
     if search_id is not None:
         q = q.where(Unresolved.search_id == search_id)
     if problem_ids is not None:
@@ -543,20 +543,7 @@ def public_unresolved(db: Session, *, search_id: str | None = None, problem_ids=
         q = q.where(Unresolved.problem_id.in_(ids))
     if contribution_id is not None:
         q = q.where(Unresolved.contribution_id == contribution_id)
-    out = []
-    for r in db.scalars(q.limit(limit * 2)):
-        if r.followup_id:
-            fp = db.get(Problem, r.followup_id)
-            if fp is not None and fp.status in HIDDEN_PROBLEM_STATUSES:
-                continue
-        if r.contribution_id:
-            co = db.get(Contribution, r.contribution_id)
-            if co is None or co.status == "hidden":
-                continue
-        out.append(r)
-        if len(out) >= limit:
-            break
-    return out
+    return list(db.scalars(q.limit(limit)))
 
 
 HUMAN_OUTCOMES = ("explained", "still-unresolved", "escalated")

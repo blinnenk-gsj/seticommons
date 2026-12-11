@@ -21,8 +21,9 @@ from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .join import render_join
+from .visibility import public
 from .models import (
-    AREAS, CONTRACTS, FINISHING_KINDS, PAPER_KINDS, Contribution, Contributor, EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Event, Idea, Lease, Note, Paper, PaperRelation, Problem, Review, Unit,
+    AREAS, CONTRACTS, FINISHING_KINDS, PAPER_KINDS, Contribution, Contributor, HIDDEN_PROBLEM_STATUSES, Event, Idea, Lease, Note, Paper, PaperRelation, Problem, Review, Unit,
     utcnow,
 )
 
@@ -107,8 +108,9 @@ def _stats(db: Session) -> dict:
         "relations": c(select(func.count()).select_from(PaperRelation).where(PaperRelation.status == "accepted")),
         "problems": c(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind != "audit")),
         "audits": c(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind == "audit")),
-        "contributions": c(select(func.count()).select_from(Contribution).where(Contribution.status != "hidden")),
-        "confirmed": c(select(func.count()).select_from(Contribution).where(Contribution.status.in_(list(SETTLED_POSITIVE)))),
+        "contributions": c(select(func.count()).select_from(Contribution).where(public(db).contribution)),
+        "confirmed": c(select(func.count()).select_from(Contribution).where(public(db).contribution,
+                                                                            Contribution.status.in_(SETTLED_POSITIVE))),
         "contributors": c(select(func.count()).select_from(Contributor)),
         "active": c(select(func.count()).select_from(Lease).where(live_lease())),
     }
@@ -124,7 +126,7 @@ def _home_activity(db: Session) -> dict:
     from .community import counts
     totals = counts(db)
     return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
-            "events": db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(4)).all()}
+            "events": db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(4)).all()}
 
 
 @router.get("/fragments/activity", response_class=HTMLResponse)
@@ -221,7 +223,7 @@ def workshop_page(request: Request, db: Session = Depends(get_session)):
     from .live import is_first_light
     from .targets import NOT_TARGET
     c = lambda stmt: db.scalar(stmt) or 0  # noqa: E731
-    open_p = db.scalars(select(Problem).where(Problem.status == "open", NOT_TARGET)).all()
+    open_p = db.scalars(select(Problem).where(public(db).problem, Problem.status == "open", NOT_TARGET)).all()
     bg = background_ids()
     n = lambda pred: sum(1 for p in open_p if pred(p))  # noqa: E731
     L = lambda href, name, what, num=None: {"href": href, "name": name, "what": what, "n": num}  # noqa: E731
@@ -297,7 +299,7 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
         status = "open"
     if status != "all":
         stmt = stmt.where(Problem.status == status)
-    stmt = stmt.where(Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
+    stmt = stmt.where(public(db).problem)
     q = browse.normalise(q)
     if stage not in (*studies.STAGES, "study", "available", "handoff") or audits_only:
         stage = None
@@ -332,7 +334,7 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
     rows = rows[(page_n - 1) * per_page:page_n * per_page]
     ids = [p.id for p in rows]
     counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(
-        Contribution.status.notin_(("withdrawn", "hidden")), Contribution.problem_id.in_(ids))
+        public(db).contribution, Contribution.status != "withdrawn", Contribution.problem_id.in_(ids))
         .group_by(Contribution.problem_id)).all())
     leases = dict(db.execute(select(Unit.ref, func.count()).join(Lease, Lease.unit_id == Unit.id)
                               .where(live_lease(), Unit.kind == "problem", Unit.ref.in_(ids)).group_by(Unit.ref)).all())
@@ -371,14 +373,14 @@ def _effort_of(p: Problem) -> int:
 @router.get("/problems/{pid}", response_class=HTMLResponse)
 def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     p = db.get(Problem, pid)
-    if p is None or p.status in HIDDEN_PROBLEM_STATUSES:
+    if p is None or p.id in public(db).problems:
         raise HTTPException(404)
     notes = db.scalars(select(Note).where(Note.problem_id == pid, Note.hidden.is_(False)).order_by(Note.id)).all()
-    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == pid, Contribution.status != "hidden")
+    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == pid, public(db).contribution)
                           .order_by(Contribution.id)).all()
     from . import targets as tg
     children = db.scalars(select(Problem).where(Problem.parent_id == pid, tg.NOT_TARGET,
-                                                Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))).all()
+                                                public(db).problem)).all()
     parent = db.get(Problem, p.parent_id) if p.parent_id else None
     star_fams = [f for f in tg.families() if f.get("parent") == pid]
     star_prog = tg.progress(db) if star_fams else {}
@@ -402,6 +404,7 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     from .record import links_for, waiting_on
     from .vetting import public_unresolved
     return page(request, "problem.html", finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
+                resolution_visible=p.resolved_by_contribution_id not in public(db).contributions,
                 refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
                 available=p.id in tracks.available_problems(db, [p.id]), working=working, links=links_for(db, p.id),
                 setup_href=tracks.setup_url(problem=p.id) if p.status == "open" and p.kind not in ("concept", "tooling") else "/join",
@@ -551,7 +554,7 @@ def search_page(sid: str, request: Request, db: Session = Depends(get_session)):
     from .models import Candidate, Search, Unit
     from .programme import TIERS
     s = db.get(Search, sid)
-    if s is None:
+    if s is None or sid in public(db).searches:
         raise HTTPException(404)
     # counted in SQL: loading every shard unit (33,000 for a Gaia DR4 search) took ~0.5 s per page view
     n = select(func.count()).select_from(Unit).where(Unit.kind == "shard", Unit.ref.like(f"{s.id}#%"))
@@ -563,7 +566,7 @@ def search_page(sid: str, request: Request, db: Session = Depends(get_session)):
                  if not (u.payload or {}).get("calibration")]
     vet_open = sum(1 for u in vet_units if u.status == "open")
     cands = [] if s.status in ("running", "vetting") else [
-        row(c) for c in db.scalars(select(Candidate).where(Candidate.search_id == s.id)
+        row(c) for c in db.scalars(select(Candidate).where(Candidate.search_id == s.id, public(db).candidate)
                                    .order_by(Candidate.idx).limit(500))]
     from .vetting import vetting_summary
     from .share import search_link as share_link
@@ -583,7 +586,7 @@ def data_page(request: Request, db: Session = Depends(get_session)):
     items = datasets()
     by_tier = {t: [d for d in items if d.get("tier") == t] for t in TIERS}
     from .targets import NOT_TARGET
-    open_q = db.scalars(select(Problem).where(Problem.status == "open", NOT_TARGET,
+    open_q = db.scalars(select(Problem).where(public(db).problem, Problem.status == "open", NOT_TARGET,
                                               Problem.kind.notin_(["audit", "concept", "tooling"]))).all()
     open_q = sorted(open_q, key=lambda p: -search_priority(p)["score"])
     questions = questions_by_dataset(open_q)
@@ -602,10 +605,10 @@ def millennium_redirect():
 def millennium_page(request: Request, db: Session = Depends(get_session)):
     from .models import Millennium
     rows = []
-    counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(Contribution.status != "hidden")
+    counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(public(db).contribution)
                              .group_by(Contribution.problem_id)).all())
     for m in db.scalars(select(Millennium).order_by(Millennium.number)):
-        ms = [p for p in (db.get(Problem, pid) for pid in m.milestones or []) if p]
+        ms = [p for p in (db.get(Problem, pid) for pid in m.milestones or []) if p and p.id not in public(db).problems]
         done = sum(1 for p in ms if p.status == "resolved")
         rows.append({"m": m, "milestones": ms, "done": done, "attempts": sum(counts.get(p.id, 0) for p in ms)})
     return page(request, "millennium.html", rows=rows)
@@ -614,9 +617,9 @@ def millennium_page(request: Request, db: Session = Depends(get_session)):
 @router.get("/concepts", response_class=HTMLResponse)
 def concepts_page(request: Request, db: Session = Depends(get_session)):
     from .programme import CONCEPT_CRITERIA, CONCEPT_PREFERENCES, concept_rate, get_state
-    rows = db.scalars(select(Contribution).where(Contribution.kind == "concept", Contribution.status != "hidden")
+    rows = db.scalars(select(Contribution).where(Contribution.kind == "concept", public(db).contribution)
                       .order_by(Contribution.id.desc()).limit(300)).all()
-    tests = db.scalars(select(Problem).where(Problem.id.like("test-%"), Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
+    tests = db.scalars(select(Problem).where(Problem.id.like("test-%"), public(db).problem)
                        .order_by(Problem.created_at.desc())).all()
     return page(request, "concepts.html", rows=rows, tests=tests, criteria=CONCEPT_CRITERIA, prefs=CONCEPT_PREFERENCES,
                 rate=concept_rate(db), state=get_state(db))
@@ -628,8 +631,8 @@ def tools_page(request: Request, db: Session = Depends(get_session)):
     brief = tools_brief(db)
     by_state = {k: [w for w in brief["wanted"] if w["state"] == k] for k in ("wanted", "in review", "built")}
     probs = {p.id: p for p in db.scalars(select(Problem).where(
-        Problem.id.in_({x for w in brief["wanted"] for x in w.get("serves") or []})))}
-    rows = db.scalars(select(Contribution).where(Contribution.problem_id == WORKSHOP_ID, Contribution.status != "hidden")
+        public(db).problem, Problem.id.in_({x for w in brief["wanted"] for x in w.get("serves") or []})))}
+    rows = db.scalars(select(Contribution).where(Contribution.problem_id == WORKSHOP_ID, public(db).contribution)
                       .order_by(Contribution.id.desc()).limit(200)).all()
     return page(request, "tools.html", by_state=by_state, probs=probs, rows=rows, rate=tool_rate(db),
                 n=len(brief["wanted"]))
@@ -675,7 +678,7 @@ def paper(pid: str, request: Request, db: Session = Depends(get_session)):
 @router.get("/contributions/{cid}", response_class=HTMLResponse)
 def contribution(cid: int, request: Request, db: Session = Depends(get_session)):
     c = db.get(Contribution, cid)
-    if c is None or c.status == "hidden":
+    if c is None or public(db).hides(c):
         raise HTTPException(404)
     refs = [db.get(Paper, r) for r in c.references or []]
     from . import share
@@ -711,7 +714,7 @@ def live_page(request: Request, db: Session = Depends(get_session)):
 @router.get("/activity", response_class=HTMLResponse)
 def activity(request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
     from .community import submissions, volunteer_offer
-    events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(100)).all()
+    events = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(100)).all()
     return page(request, "activity.html", events=events, offer=volunteer_offer(db),
                 **submissions(db, view=view, n=page_n))
 
@@ -843,7 +846,12 @@ def focus_page(request: Request, db: Session = Depends(get_session)):
     from . import focus as fo
     d = fo.data()
     q = [fo.queue_item(x) for x in fo.queue()]
-    return page(request, "focus.html", f=fo.view(db), nxt=d.get("next"), queue=q, past=d.get("past") or [])
+    focus = fo.view(db)
+    ids = ((focus or {}).get("active") or {}).get("open_problems") or []
+    ready = tracks.available_problems(db, ids) - public(db).problems
+    first = next((pid for pid in ids if pid in ready), None)
+    return page(request, "focus.html", f=focus, nxt=d.get("next"), queue=q, past=d.get("past") or [],
+                starter=first, setup_href=tracks.setup_url(problem=first) if first else "/join")
 
 
 @router.get("/pipelines/{slug}", response_class=HTMLResponse)
@@ -1082,7 +1090,7 @@ def _radio_coverage(db: Session, papers=None) -> dict:
 def coverage(request: Request, db: Session = Depends(get_session)):
     papers = db.scalars(select(Paper).where(Paper.status == "verified")).all()
     from .targets import NOT_TARGET
-    problems_ = db.scalars(select(Problem).where(Problem.status == "open", NOT_TARGET)).all()
+    problems_ = db.scalars(select(Problem).where(public(db).problem, Problem.status == "open", NOT_TARGET)).all()
     matrix = []
     for k, (name, _) in AREAS.items():
         allp = [p for p in papers if k in (p.areas or [])]
@@ -1148,7 +1156,8 @@ def join_page(request: Request, track: str | None = None, problem: str | None = 
         raise HTTPException(400, "Choose a valid budget. A specific question is one task.")
     if problem is not None:
         p = db.get(Problem, problem)
-        if not p or p.status not in ("open", "resolved", "closed") or p.kind in ("concept", "tooling"):
+        if (not p or p.id in public(db).problems or p.status not in ("open", "resolved", "closed")
+                or p.kind in ("concept", "tooling")):
             raise HTTPException(404)
         selected = {"track": None, "label": "Selected question", "title": p.title,
                     "open_units": int(p.id in tracks.available_problems(db, [p.id]))}
@@ -1268,7 +1277,7 @@ def join_txt(request: Request, db: Session = Depends(get_session)):
         raise HTTPException(404)
     if key == "problem":
         p = db.get(Problem, val)
-        if not p or p.status != "open" or p.kind in ("concept", "tooling"):
+        if not p or p.id in public(db).problems or p.status != "open" or p.kind in ("concept", "tooling"):
             raise HTTPException(404)
     elif key == "campaign" and campaigns.get(val):
         params = [("kind", "research"), ("campaign", val)]
@@ -1342,16 +1351,17 @@ def sitemap(db: Session = Depends(get_session)):
     b = config.settings.base_url
     urls = [f"{b}{u}" for u in STATIC_PAGES]
     urls += [f"{b}/problems/{pid}" for pid in db.scalars(select(Problem.id).where(
-        Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)).order_by(Problem.id))]
+        public(db).problem).order_by(Problem.id))]
     urls += [f"{b}/papers/{pid}" for pid in db.scalars(select(Paper.id).order_by(Paper.id))]
     from .models import Search
-    urls += [f"{b}/searches/{sid}" for sid in db.scalars(select(Search.id).order_by(Search.id))]
+    urls += [f"{b}/searches/{sid}" for sid in db.scalars(
+        select(Search.id).where(public(db).search).order_by(Search.id))]
     from . import campaigns as camp
     from . import channels as chan
     urls += [f"{b}/campaigns/{c['id']}" for c in camp.campaigns() if c.get("id")]
     urls += [f"{b}/channels/{c['id']}" for c in chan.channels() if c.get("id")]
     urls += [f"{b}/contributions/{cid}" for cid in db.scalars(
-        select(Contribution.id).where(Contribution.status != "hidden").order_by(Contribution.id))]
+        select(Contribution.id).where(public(db).contribution).order_by(Contribution.id))]
     body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
             + "".join(f"<url><loc>{xml_escape(u)}</loc></url>\n" for u in urls[:50000]) + "</urlset>\n")
     return Response(body, media_type="application/xml")
@@ -1373,7 +1383,7 @@ def _untrusted_summary(text: str) -> str:
 def feed(db: Session = Depends(get_session)):
     """Atom feed of recent events: results, reviews, resolutions and new problems."""
     b = config.settings.base_url
-    events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(50)).all()
+    events = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(50)).all()
     updated = _atom_time(events[0].created_at) if events else "2026-01-01T00:00:00Z"
     entries = []
     clean = lambda t: re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]", "", t or "")  # noqa: E731  (XML 1.0 forbids these)

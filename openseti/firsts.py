@@ -12,10 +12,12 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .contracts import SETTLED_POSITIVE
-from .models import FIRST_KINDS, HIDDEN_PROBLEM_STATUSES, Contribution, Contributor, Problem
+from .models import FIRST_KINDS, Contribution, Contributor, Problem
+from .visibility import public
 
 
-def _ranked(problem_ids: list[str] | None = None, contributor_id: int | None = None, targets: bool | None = None):
+def _ranked(db: Session, problem_ids: list[str] | None = None, contributor_id: int | None = None,
+            targets: bool | None = None):
     """Subquery of first contributions: (contribution_id, problem_id, contributor_id, at)."""
     at = func.coalesce(Contribution.settled_at, Contribution.accepted_at, Contribution.created_at)
     rn = func.row_number().over(partition_by=Contribution.problem_id, order_by=(at, Contribution.id))
@@ -24,7 +26,7 @@ def _ranked(problem_ids: list[str] | None = None, contributor_id: int | None = N
          .join(Contributor, Contributor.id == Contribution.contributor_id)
          .join(Problem, Problem.id == Contribution.problem_id)
          .where(Contribution.status.in_(sorted(SETTLED_POSITIVE)), Contribution.kind.in_(FIRST_KINDS),
-                Contributor.is_banned.is_(False), Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)))
+                Contributor.is_banned.is_(False), public(db).contribution))
     if problem_ids is not None:
         q = q.where(Contribution.problem_id.in_(problem_ids))
     if targets is not None:
@@ -41,7 +43,7 @@ def firsts_for(db: Session, problem_ids: list[str]) -> dict[str, dict]:
     """problem id -> {contributor, contribution, when} for each of these problems that has a first."""
     if not problem_ids:
         return {}
-    rows = db.execute(_ranked(problem_ids=list(problem_ids))).all()
+    rows = db.execute(_ranked(db, problem_ids=list(problem_ids))).all()
     out = {}
     for cid, pid, _who, at in rows:
         co = db.get(Contribution, cid)
@@ -55,7 +57,7 @@ def first_of(db: Session, problem_id: str) -> dict | None:
 
 def firsts_of(db: Session, contributor_id: int, limit: int = 200) -> list[dict]:
     """A contributor's firsts, newest first: {problem, contribution, when}."""
-    sub = _ranked().subquery()
+    sub = _ranked(db).subquery()
     rows = db.execute(select(sub).where(sub.c.contributor_id == contributor_id)
                       .order_by(sub.c.at.desc(), sub.c.contribution_id.desc()).limit(limit)).all()
     return [{"problem": db.get(Problem, pid), "contribution": db.get(Contribution, cid), "when": at}
@@ -63,13 +65,13 @@ def firsts_of(db: Session, contributor_id: int, limit: int = 200) -> list[dict]:
 
 
 def count_of(db: Session, contributor_id: int) -> int:
-    sub = _ranked().subquery()
+    sub = _ranked(db).subquery()
     return db.scalar(select(func.count()).select_from(sub).where(sub.c.contributor_id == contributor_id)) or 0
 
 
 def leaders(db: Session, limit: int = 10, targets: bool | None = None) -> list[tuple[Contributor, int]]:
     """Contributors by number of firsts (all questions, or only per-star tasks with targets=True)."""
-    sub = _ranked(targets=targets).subquery()
+    sub = _ranked(db, targets=targets).subquery()
     n = func.count().label("n")
     rows = db.execute(select(sub.c.contributor_id, n).group_by(sub.c.contributor_id)
                       .order_by(n.desc(), sub.c.contributor_id).limit(limit)).all()

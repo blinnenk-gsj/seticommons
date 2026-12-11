@@ -52,11 +52,11 @@
 
 <div class="two question-brief">
 <div class="prose">
-  {% if p.status == 'resolved' and p.resolution %}
+  {% if resolution_visible and p.status == 'resolved' and p.resolution %}
   <div class="card" style="border-color:var(--ok)"><b>Resolved.</b> {{ p.resolution|md }}
     {% if p.resolved_by_contribution_id %}<a href="/contributions/{{ p.resolved_by_contribution_id }}">See the contribution</a>{% endif %}</div>
   {% endif %}
-  {% if p.status == 'closed' and p.resolution %}
+  {% if resolution_visible and p.status == 'closed' and p.resolution %}
   <div class="card"><b>Closed.</b> {{ p.resolution }}</div>
   {% endif %}
   {% if unresolved %}<div class="card">{{ unresolved_list(unresolved, heading='Unresolved candidates from this question') }}</div>{% endif %}

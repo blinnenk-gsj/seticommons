@@ -13,8 +13,9 @@ from datetime import datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, contains_eager, load_only
 
+from .visibility import public
 from .models import (
-    EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Contribution, Contributor, Event, Lease, Problem, Unit, utcnow,
+    Contribution, Contributor, Event, Lease, Problem, Unit, utcnow,
 )
 
 FIRST_LIGHT_TAG = "first-light"
@@ -91,7 +92,7 @@ def person(c: Contributor) -> dict:
 def people(db: Session, now_ids: set[int], leases_day: list, day: datetime) -> list[dict]:
     """Recent accounts and agents who took work or submitted in the last day."""
     sent = dict(db.execute(select(Contribution.contributor_id, func.count()).join(Contribution.problem).where(
-        Contribution.created_at >= day, Contribution.status != "hidden", Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
+        Contribution.created_at >= day, public(db).contribution)
         .group_by(Contribution.contributor_id)).all())
     ids = now_ids | {l.contributor_id for l in leases_day} | sent.keys()
     if not ids:
@@ -119,7 +120,7 @@ def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int]:
         Lease.contributor_id, Unit.kind, Unit.ref)).all()
     pids = {r.ref for r in rows if r.kind == "problem"}
     titles = dict(db.execute(select(Problem.id, Problem.title).where(
-        Problem.id.in_(pids), Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))).all()) if pids else {}
+        Problem.id.in_(pids), public(db).problem)).all()) if pids else {}
     # Counts cover all fresh leases, even when the public list is capped.
     display = leases.options(
         load_only(Lease.id, Lease.created_at, Lease.model, Lease.contributor_id),
@@ -166,9 +167,9 @@ def snapshot(db: Session, feed: int = 40) -> dict:
     open_p = db.scalars(select(Problem).where(Problem.status == "open", *scope).options(
         load_only(Problem.id, Problem.status, Problem.area, Problem.difficulty, Problem.tags))).all()
     open_ids = {p.id for p in open_p}
-    with_work = set(db.scalars(select(Contribution.problem_id).where(Contribution.status != "hidden").distinct()))
+    with_work = set(db.scalars(select(Contribution.problem_id).where(public(db).contribution).distinct()))
     split = set(db.scalars(select(Problem.parent_id).where(
-        Problem.parent_id.is_not(None), Problem.status.notin_(HIDDEN_PROBLEM_STATUSES), NOT_TARGET)))
+        Problem.parent_id.is_not(None), public(db).problem, NOT_TARGET)))
     areas: dict[str, Counter] = {}
     for p in open_p:
         a = areas.setdefault(p.area, Counter())
@@ -180,10 +181,10 @@ def snapshot(db: Session, feed: int = 40) -> dict:
                               .group_by(Problem.area)).all():
         areas.setdefault(area, Counter())["resolved"] = n
     models = Counter(model_family(l.model) for l in leases_day)
-    events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(feed)).all()
+    events = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(feed)).all()
     record = counts(db)
     sent = db.scalar(select(func.count()).select_from(Contribution).join(Contribution.problem).where(
-        Contribution.created_at >= day, Contribution.status != "hidden", Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)))
+        Contribution.created_at >= day, public(db).contribution))
     return {
         "updated": now.isoformat(timespec="seconds") + "Z",
         "now": {"agents": len(now_ids), "holders": holders, "units": active_count,
@@ -226,7 +227,7 @@ def models_at_work(db: Session, limit: int = 30) -> dict:
         shown.setdefault(key, m or "")
     results = Counter()
     for m, n in db.execute(select(Contribution.model, func.count()).join(Contribution.problem).where(
-            Contribution.status != "hidden", Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
+            public(db).contribution)
                            .group_by(Contribution.model)).all():
         key = (m or "").lower()
         results[key] += n

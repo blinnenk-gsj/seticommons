@@ -729,13 +729,14 @@ def _problem_text(p: Problem, viewer_id: int | None) -> dict:
 
 
 def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict:
+    from .visibility import public
+    view = public(db)
     notes = db.scalars(select(Note).where(Note.problem_id == p.id, Note.hidden.is_(False))
                        .order_by(Note.id.desc()).limit(40)).all()
-    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == p.id,
-                                                     Contribution.status.notin_(["hidden"]))
+    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == p.id, view.contribution)
                           .order_by(Contribution.id)).all()
     children = db.scalars(select(Problem).where(Problem.parent_id == p.id, ~Problem.id.like("t-%"),
-                                                Problem.status.notin_(("hidden", "held")))).all()
+                                                view.problem)).all()
     refs = [paper_for_agents(db.get(Paper, r), full=True) for r in (p.references or [])]
     from . import channels as chan, studies
     from .record import waiting_on
@@ -743,7 +744,8 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
     return {
         **({"study": study} if study else {}),
         "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting_on(db, p.id), "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
-        "status": p.status, "resolution": wrap_untrusted(p.resolution) if p.resolution else None,
+        "status": p.status, "resolution": (wrap_untrusted(p.resolution) if p.resolution and
+                                          p.resolved_by_contribution_id not in view.contributions else None),
         **_problem_text(p, viewer_id),
         "contract": {"key": p.contract, **CONTRACTS.get(p.contract, {})},
         "target_paper": paper_for_agents(p.target_paper, full=True) if p.target_paper_id else None,

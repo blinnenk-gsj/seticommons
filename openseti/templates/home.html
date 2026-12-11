@@ -46,7 +46,7 @@
       {% endfor %}
       {% if review.open_units %}
       <a href="/desk?track=review#brief" class="field-entry field-next">
-        <span>Where you can help</span><strong>Review one of {{ review.open_units }} waiting submissions {{ icon('arrow',16) }}</strong>
+        <span>Where you can help</span><strong>{{ 'Review a waiting submission' if review.open_units == 1 else 'Review one of ' ~ review.open_units ~ ' waiting submissions' }} {{ icon('arrow',16) }}</strong>
       </a>
       {% elif starter.open_units %}
       <a href="{{ setup_href }}" class="field-entry field-next">

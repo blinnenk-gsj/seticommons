@@ -171,9 +171,10 @@ def _cookbook() -> list[dict]:
 def concept_brief(db: Session) -> dict:
     st = get_state(db)
     pid = concept_problem_id(st["round"])
+    from .visibility import public
     taken = db.execute(select(Contribution.id, Contribution.title, Contribution.status).where(
-        Contribution.kind == "concept", Contribution.status != "hidden").order_by(Contribution.id)).all()
-    tests = db.scalars(select(Problem.title).where(Problem.tags.is_not(None))).all()
+        Contribution.kind == "concept", public(db).contribution).order_by(Contribution.id)).all()
+    tests = db.scalars(select(Problem.title).where(public(db).problem, Problem.tags.is_not(None))).all()
     return {
         "round": st["round"], "call": pid,
         "preferences": CONCEPT_PREFERENCES,
@@ -1099,9 +1100,11 @@ def overview(db: Session) -> dict[str, Any]:
     open_counts = dict(db.execute(select(Unit.kind, func.count()).where(Unit.status == "open").group_by(Unit.kind)).all())
     agreed_frontier = c(select(func.count(func.distinct(Unit.id))).join(Answer, Answer.unit_id == Unit.id)
                         .where(Unit.kind == "frontier", Answer.agreed.is_(True)))
-    concepts = dict(db.execute(select(Contribution.status, func.count()).where(Contribution.kind == "concept")
+    from .visibility import public
+    concepts = dict(db.execute(select(Contribution.status, func.count()).where(
+        public(db).contribution, Contribution.kind == "concept")
                                .group_by(Contribution.status)).all())
-    searches = db.scalars(select(Search).order_by(Search.created_at.desc())).all()
+    searches = db.scalars(select(Search).where(public(db).search).order_by(Search.created_at.desc())).all()
     shard_total = unit_counts.get("shard", 0)
     shard_done = shard_total - open_counts.get("shard", 0)
     return {

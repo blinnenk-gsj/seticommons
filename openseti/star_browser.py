@@ -14,6 +14,7 @@ from . import controls, desk, firsts, sky, targets as tg, tracks
 from .contracts import SETTLED_POSITIVE
 from .models import Contribution, Contributor, Problem, Unit, utcnow
 from .units import LIVE_STATUSES
+from .visibility import public
 
 PAGE_SIZE = 20
 STATES = {
@@ -109,7 +110,7 @@ def _grid(db: Session, sid: str | None = None) -> dict:
     activity = defaultdict(set)
     statuses = (select(Contribution.problem_id, Contribution.status)
                 .join(Contributor, Contributor.id == Contribution.contributor_id)
-                .where(Contribution.status.in_(LIVE_STATUSES), Contributor.is_banned.is_(False),
+                .where(public(db).contribution, Contribution.status.in_(LIVE_STATUSES), Contributor.is_banned.is_(False),
                        Contribution.problem_id.in_(ids) if sid else Contribution.problem_id.like("t-%")))
     for ref, status in db.execute(statuses):
         activity[ref].add(status)
@@ -127,7 +128,7 @@ def _grid(db: Session, sid: str | None = None) -> dict:
 
 def _add_credit(db: Session, grid: dict) -> dict:
     """Use the same public firsts as the leaderboard. One query, even when every task has a result."""
-    ranks = firsts._ranked(targets=True).subquery()
+    ranks = firsts._ranked(db, targets=True).subquery()
     query = (select(Contribution.problem_id, Contribution.id, Contribution.outputs, Contributor)
              .join(ranks, ranks.c.contribution_id == Contribution.id)
              .join(Contributor, Contributor.id == Contribution.contributor_id))
@@ -264,7 +265,7 @@ def detail(db: Session, star: dict, family: str) -> dict:
     ids = [t["problem"].id for t in tasks]
     contribs = db.scalars(select(Contribution).options(joinedload(Contribution.contributor))
                           .join(Contributor, Contributor.id == Contribution.contributor_id)
-                          .where(Contribution.problem_id.in_(ids), Contribution.status != "hidden",
+                          .where(Contribution.problem_id.in_(ids), public(db).contribution,
                                  Contributor.is_banned.is_(False)).order_by(Contribution.id.desc())).all() if ids else []
     chart = sky.chart()
     point = next((s for s in chart["stars"] if s["id"] == sid), None)
