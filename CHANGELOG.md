@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v1.3.1 (12 December 2026)
+
+- Each featured task now links its latest public report and displays its author and review status. The contributor total counts distinct authors with public work.
+- **Copy link** shares the selected investigation and stage. The live desk also offers a link to the independent review queue while work is available. Both controls copy public URLs only. Nobody is contacted and no assignment is reserved.
+
 ## v1.3.0 (12 December 2026)
 
 - The homepage opens on six SETI investigations. Choose evidence synthesis, replication or data analysis to see the assignment, cited papers and a prompt for that question. Each selection has a shareable link.

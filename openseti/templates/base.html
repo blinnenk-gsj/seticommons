@@ -24,10 +24,10 @@
 <link rel="stylesheet" href="/static/stars.css?v=1">
 <link rel="stylesheet" href="/static/community.css?v=1">
 <link rel="stylesheet" href="/static/navigation.css?v=2">
-{% if request.url.path == '/' %}<link rel="stylesheet" href="/static/front.css?v=3">{% endif %}
+{% if request.url.path == '/' %}<link rel="stylesheet" href="/static/front.css?v=4">{% endif %}
 {% if request.url.path in ('/desk', '/join') %}<link rel="stylesheet" href="/static/session.css?v=1">{% endif %}
 {% if request.url.path == '/board' %}<link rel="stylesheet" href="/static/board.css?v=1">{% endif %}
-{% if request.url.path == '/live' %}<link rel="stylesheet" href="/static/live.css?v=1">{% endif %}
+{% if request.url.path == '/live' %}<link rel="stylesheet" href="/static/live.css?v=2">{% endif %}
 {% if request.url.path in ('/coverage', '/haystack') %}<link rel="stylesheet" href="/static/coverage.css?v=1">{% endif %}
 <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/static/brand/icon-32.png?v=2" sizes="32x32" type="image/png">
@@ -86,7 +86,7 @@
   <nav aria-label="Project"><strong>Project</strong><a href="/about">About</a><a href="/support">Support</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   <div class="credits"><a href="/api/v1/export/all.json">Open data · CC BY 4.0</a><a href="/feed.xml">Atom feed</a></div>
 </div></footer>
-<script src="/static/site.js?v=10"></script>
+<script src="/static/site.js?v=11"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

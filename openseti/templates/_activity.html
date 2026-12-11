@@ -4,6 +4,7 @@
 <nav class="desk-line" data-refresh="home-live" aria-label="Research activity">
   <a href="/live" class="run-state"><i{% if measured.active %} class="connected"{% endif %}></i>{% if measured.active %}{{ measured.active }} recently active{% else %}Live desk{% endif %}</a>
   <span class="line-work">
+    {% if measured.authors %}<a class="author-count" href="/leaderboard"><b>{{ '{:,}'.format(measured.authors) }}</b> contributor{{ 's' if measured.authors != 1 }}</a>{% endif %}
     <a href="/activity"><b>{{ '{:,}'.format(measured.submitted) }}</b> submission{{ 's' if measured.submitted != 1 }}</a>
     {% if book.review.open_units %}<a href="/desk?track=review#brief"><b>{{ book.review.open_units }}</b> review task{{ 's' if book.review.open_units != 1 }} open {{ icon('arrow',14) }}</a>
     {% elif measured.confirmed %}<a href="/activity?view=confirmed"><b>{{ measured.confirmed }}</b> confirmed</a>
@@ -41,4 +42,21 @@
   {% endif %}
 </div>
 {%- endmacro %}
-{% if measured is defined %}{{ bar(measured,book,checked_at) }}{{ ledger(measured,book) }}{% endif %}
+{% macro receipt(pid, report) -%}
+<div class="step-report" data-refresh="receipt-{{ pid }}">
+  {% if report and report.id %}
+    <a href="/contributions/{{ report.id }}" title="View the latest submission">Report {{ 'C-%05d'|format(report.id) }} {{ icon('external',13) }}</a>
+    <a class="step-author" href="/contributors/{{ report.author|urlencode }}">@{{ report.author }}</a>
+    <span>{{ 'Awaiting review' if report.status == 'submitted' else report.status|capitalize }}</span>
+    {% if report.total > 1 %}<a href="/problems/{{ pid }}">All {{ report.total }}</a>{% endif %}
+  {% elif report and (report.total or report.state == 'resolved') %}
+    <a href="/problems/{{ pid }}">View research history {{ icon('arrow',14) }}</a>
+  {% elif report %}
+    <span>Be the first to submit a report.</span>
+  {% endif %}
+</div>
+{%- endmacro %}
+{% if measured is defined %}
+{{ bar(measured,book,checked_at) }}{{ ledger(measured,book) }}
+{% for pid, report in receipts.items() %}{{ receipt(pid,report) }}{% endfor %}
+{% endif %}

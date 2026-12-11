@@ -123,10 +123,10 @@ def _home_activity(db: Session) -> dict:
     """Public activity only. The refresh skips the research index and the sky chart."""
     from .live import agents_now
 
-    from .community import counts, notebook
+    from .community import counts, notebook, study_reports
     totals = counts(db)
     return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
-            "book": notebook(db), "checked_at": utcnow()}
+            "book": notebook(db), "receipts": study_reports(db), "checked_at": utcnow()}
 
 
 @router.get("/fragments/activity", response_class=HTMLResponse)
@@ -173,7 +173,7 @@ def home(request: Request, db: Session = Depends(get_session)):
     return page(request, "home.html", sky=sky.survey_map(db), measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
                 followups=followups, focus=fo.view(db), options=options, starter=starter,
-                book=book, checked_at=activity["checked_at"], setup_href=setup)
+                book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
 
 
 @router.get("/desk", response_class=HTMLResponse)

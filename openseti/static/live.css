@@ -45,6 +45,10 @@
 .ld-muted {margin:9px 0}
 .ld-cta {background:var(--accent);color:var(--accent-ink);padding:8px 13px;border-radius:6px;gap:10px}
 .ld-cta:hover {filter:brightness(1.07);text-decoration:none}
+.ld-actions {display:flex;align-items:center;gap:5px 17px;flex-wrap:wrap}
+.ld-invite {display:none;gap:5px;align-items:center;cursor:pointer;color:var(--accent);border:0;background:none;padding:9px 0;font:550 .83rem var(--font)}
+html.js .ld-invite {display:inline-flex}
+.ld-invite:hover {text-decoration:underline}
 .ld-latest {margin:19px 0 8px}
 .ld-latest nav {display:flex;flex-wrap:wrap;gap:6px 17px}
 .ld-latest nav a {font-size:.86rem;color:var(--muted);font-weight:540;line-height:2;border-bottom:2px solid transparent}

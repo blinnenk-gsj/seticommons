@@ -65,7 +65,12 @@
     {% if offer and offer.track == 'review' %}
       <p class="ld-muted">{{ offer.open_units }} review task{{ 's' if offer.open_units != 1 }} available. The desk pairs each submission with an independent account.</p>
     {% else %}<p class="ld-muted">No peer reviews are available to new volunteers right now.</p>{% endif %}
-    <a class="ld-cta" href="{{ '/desk?track=' ~ offer.track ~ '#brief' if offer else '/desk' }}">{{ offer.title if offer else 'Explore the desk' }} {{ icon('arrow',15) }}</a>
+    <div class="ld-actions">
+      <a class="ld-cta" href="{{ '/desk?track=' ~ offer.track ~ '#brief' if offer else '/desk' }}">{{ offer.title if offer else 'Explore the desk' }} {{ icon('arrow',15) }}</a>
+      {% if offer and offer.track == 'review' and offer.open_units %}
+      <button class="ld-invite" type="button" data-copy-link="{{ base_url }}/desk?track=review#brief" title="Copy the independent review queue link">{{ icon('copy',14) }} <span>Copy reviewer invite link</span></button>
+      {% endif %}
+    </div>
   </section>
 </div>
 

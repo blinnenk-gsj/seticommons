@@ -62,8 +62,18 @@
 .agent-brief h2 a:hover {text-decoration:none;color:var(--accent)}
 .agent-brief h2 .symbol {color:var(--accent);vertical-align:baseline}
 .agent-brief>p {margin:10px 0;line-height:1.52;font-size:.969rem;color:var(--muted)}
-.agent-brief .case-refs {margin:0 0 21px}
+.agent-brief .case-refs {margin:0 0 11px}
 .case-refs strong {font-weight:625;color:var(--muted)}
+.step-record,.step-report,.copy-question {display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px}
+.step-record {margin:0 0 14px;border-top:1px solid var(--line);padding-top:9px;justify-content:space-between}
+.step-report {font-size:.795rem;color:var(--muted);flex:1 1 235px;min-width:0}
+.step-report span {line-height:1.4}
+.step-report a:first-child {font:560 .76rem var(--mono)}
+.step-author {font-weight:620;color:var(--ink);max-width:19ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copy-question {margin-left:auto;gap:5px;cursor:pointer;border:0;color:var(--muted);background:none;padding:4px 0;font:560 .8rem var(--font)}
+.copy-question:hover,.copy-question.done {color:var(--accent)}
+html:not(.js) .copy-question {display:none}
+@media(max-width:710px){.desk-line .author-count {display:none}}
 .direct-action {flex-wrap:wrap;margin-top:auto;gap:9px 17px}
 .direct-action>a,.brief-unavailable a {font-size:.9rem;font-weight:600}
 .direct-action details {color:var(--muted);font-size:.86rem;margin-left:auto}
@@ -268,7 +278,12 @@ html:not(.js) .map-layers,html:not(.js) .target-readout button,html:not(.js) .as
   .briefs article {padding:16px}
   .case-summary,.agent-brief>p {font-size:.9rem;line-height:1.46}
   .agent-brief>p {margin:8px 0}
-  .agent-brief .case-refs {margin-bottom:15px}
+  .agent-brief .case-refs {margin-bottom:10px}
+  .step-record {gap:3px 9px;padding-top:7px;margin-bottom:10px}
+  .step-report {font-size:.77rem;gap:3px 8px;flex-basis:165px}
+  .step-report a:first-child {font-size:.725rem}
+  .step-author {max-width:16ch}
+  .copy-question {font-size:.76rem;min-height:32px}
   .agent-brief h2 {font-size:1.46rem}
   .brief-heading a,.case-refs a {font-size:.75rem}
   .phase-nav {gap:11px;justify-content:space-between;margin:13px 0 16px}

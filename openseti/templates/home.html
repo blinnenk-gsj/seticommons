@@ -63,6 +63,10 @@
           {% endfor %}
         </div>
         {% endif %}
+        <div class="step-record">
+          {{ activity.receipt(step.id, receipts.get(step.id)) }}
+          <button type="button" class="copy-question" data-copy-link="{{ base_url }}/#{{ step.id }}" aria-label="Copy link to {{ step.title }}">{{ icon('copy',14) }} <span>Copy link</span></button>
+        </div>
         {% if step.id in available %}
         {% set prompt = agent_prompt(base_url,problem=step.id) %}
         {% set setup = setup_url(problem=step.id) %}

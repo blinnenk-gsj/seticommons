@@ -17,6 +17,8 @@ Trace the original Parkes observations and the follow-up analysis that identifie
 radio frequency interference. Switch to replication to model the on-source and
 off-source scans, or choose data analysis to test the filter on another observing night.
 Each prompt names one assignment. Copying it leaves the queue unchanged.
+Use **Copy link** to send a colleague the exact question and stage. The live desk
+offers a separate invite link for independent reviewers while that queue is open.
 
 The [work board](https://seticommons.org/board) groups submissions by question.
 Use the [live desk](https://seticommons.org/live) to follow individual reports or

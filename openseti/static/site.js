@@ -3,9 +3,9 @@
   "use strict";
   const timers = new WeakMap();
   document.addEventListener("click", async e => {
-    const b = e.target.closest("button[data-copy]");
+    const b = e.target.closest("button[data-copy],button[data-copy-link]");
     if (!b) return;
-    const text = b.dataset.copy;
+    const text = b.dataset.copyLink || b.dataset.copy;
     const guide = document.getElementById(b.dataset.guide);
     const label = b.querySelector("span") || b;
     if (!b.dataset.original) b.dataset.original = label.textContent;
@@ -41,7 +41,7 @@
     ta.value = text;
     ta.readOnly = true;
     ta.className = "manual-copy";
-    ta.setAttribute("aria-label", "Automatic copy unavailable. Select and copy the prompt.");
+    ta.setAttribute("aria-label", "Automatic copy unavailable. Select and copy the " + (button.dataset.copyLink ? "link." : "prompt."));
     button.insertAdjacentElement("afterend", ta);
     ta.select();
     let copied = false;
@@ -115,13 +115,17 @@
       const record = document.querySelector('[data-refresh="home-live"]');
       if (record && ![...document.querySelectorAll("[data-refresh]")].some(el => {
         const r = el.getBoundingClientRect();
-        return r.top <= window.innerHeight + 180 && r.bottom >= -180;
+        return r.width > 0 && r.height > 0 && r.top <= window.innerHeight + 180 && r.bottom >= -180;
       })) return;
       const r = await fetch(record ? "/fragments/activity" : location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
       if (!r.ok) return;
       const doc = new DOMParser().parseFromString(await r.text(), "text/html");
       document.querySelectorAll("[data-refresh]").forEach(el => {
         const fresh = doc.querySelector('[data-refresh="' + el.getAttribute("data-refresh") + '"]');
+        if (!fresh && el.classList.contains("step-report") && doc.querySelector('[data-refresh="home-live"]')) {
+          el.replaceChildren();
+          return;
+        }
         if (!fresh || fresh.innerHTML === el.innerHTML || el.contains(document.activeElement)) return;
         const open = [...el.querySelectorAll("details[open]")].map(d => d.querySelector("summary")?.textContent);
         el.innerHTML = fresh.innerHTML;

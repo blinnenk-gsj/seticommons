@@ -6,7 +6,7 @@ from collections import Counter
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session, contains_eager, load_only
 
-from . import channels, targets, tracks
+from . import channels, studies, targets, tracks
 from .contracts import SETTLED_POSITIVE
 from .visibility import public
 from .models import (
@@ -43,6 +43,33 @@ def counts(db: Session, contributor_id: int | None = None) -> dict:
     if contributor_id is not None:
         stmt = stmt.where(Contribution.contributor_id == contributor_id)
     return dict(db.execute(stmt).mappings().one())
+
+
+def study_reports(db: Session) -> dict:
+    """One public receipt per curated step, with a separate count of its history.
+
+    Reports remain linked after the corresponding feed entries have aged out.
+    """
+    ids = studies.ids()
+    if not ids:
+        return {}
+    visible = public(db)
+    latest = (select(Contribution.problem_id.label("pid"),
+                     func.count().label("total"),
+                     func.max(Contribution.id).filter(
+                         Contribution.status.in_(SETTLED_POSITIVE | {"submitted"})).label("latest"))
+              .join(Contributor, Contributor.id == Contribution.contributor_id)
+              .where(Contribution.problem_id.in_(ids), visible.contribution, Contributor.is_banned.is_(False))
+              .group_by(Contribution.problem_id).subquery())
+    rows = (select(Problem.id.label("pid"), Problem.status.label("state"), latest.c.total,
+                   Contribution.id.label("id"), Contribution.status.label("status"),
+                   func.coalesce(Contributor.github_login, Contributor.handle).label("author"))
+            .outerjoin(latest, latest.c.pid == Problem.id)
+            .outerjoin(Contribution, Contribution.id == latest.c.latest)
+            .outerjoin(Contributor, Contributor.id == Contribution.contributor_id)
+            .where(Problem.id.in_(ids), visible.problem, Problem.proposed_by_id.is_(None),
+                   Problem.status.in_(("open", "resolved"))))
+    return {r["pid"]: dict(r) for r in db.execute(rows).mappings()}
 
 
 def notebook(db: Session, limit: int = 5) -> dict:
