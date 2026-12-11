@@ -219,25 +219,28 @@ of RAM, `POSTGRES_EFFECTIVE_CACHE_SIZE` about 2/3), and run `dc up -d`. Growing 
 
 ## 10. Deploy and roll back
 
-Each build is tagged `openseti:$OPENSETI_IMAGE_TAG`, so older images stay on the VM for rollback.
+The site runs two identical app copies (`app`, `app2`). `scripts/deploy.sh` builds the new image first, then
+restarts the copies one at a time; Caddy sends every request to whichever copy is up, so visitors and agents see
+no interruption. Each build is tagged `openseti:$OPENSETI_IMAGE_TAG`, so older images stay on the VM for rollback.
 
 ```bash
 cd /opt/openseti
-PREV=$(git describe --tags)                      # e.g. v1.0.0
-scripts/backup.sh pre-deploy                     # dump taken right before the change
-git fetch --tags && git checkout v1.0.1
-sed -i 's/^#\?OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=v1.0.1/' deploy/.env
-dc up -d --build
-dc ps && curl -fsS https://seticommons.org/healthz && curl -fsS https://seticommons.org/api/v1/status
+PREV=$(cat RELEASE)                              # e.g. v1.0.3
+sudo scripts/backup.sh                           # dump taken right before the change
+tar xzf ~/seticommons-v1.0.4.tar.gz && echo v1.0.4 > RELEASE   # or: git fetch --tags && git checkout v1.0.4
+sed -i 's/^#\?OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=v1.0.4/' deploy/.env
+scripts/deploy.sh
+curl -fsS https://seticommons.org/healthz && curl -fsS https://seticommons.org/api/v1/status
 ```
 
-Roll back to the previous image:
+Roll back to the previous image (deploy.sh reuses an image whose tag already exists instead of rebuilding):
 
 ```bash
-git checkout "$PREV"
 sed -i "s/^OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=$PREV/" deploy/.env
-dc up -d --no-build
+scripts/deploy.sh
 ```
+
+Only a change to `deploy/Caddyfile` restarts the proxy, which refuses connections for about a second.
 
 Startup only adds missing tables and indexes, so an older version normally runs on the newer schema. If it does
 not, restore the `pre-deploy` dump with `scripts/restore.sh -y <dump>` (this loses writes made since the

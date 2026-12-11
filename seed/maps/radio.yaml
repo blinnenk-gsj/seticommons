@@ -1,5 +1,7 @@
 # Coverage map of the Radio beacons hunt (HUNT_ID radio). Drafted 2026-12-07/08.
-# Rows: public archives that could hold an artificial radio signal. Columns: signal morphologies.
+# Rows: public archives that could hold a transmitter's radio signal. Columns: signal morphologies.
+# "Never searched" style phrases below mean: no matching search is documented in our ledger or found
+# on arXiv when the cell was written (2026-12-07/10).
 # A cell is listed when the archive's resolution and band make the signal detectable at all.
 #   published    - a peer-reviewed or archived search of this archive for this morphology exists (papers);
 #   task         - a SETI Commons question covers it (task); papers, if present, are partial prior searches;
@@ -51,30 +53,30 @@ datasets:
 
 cells:
   # -------- Breakthrough Listen GBT
-  - {dataset: breakthrough-listen-open-data, signal: nb-steady, status: published, papers: [enriquez2017breakthrough, price2020breakthrough, sheikh2020breakthrough, traas2021breakthrough, franz2022breakthrough, choza2024breakthrough, ma2023deep, painter2025novel, jacobsonbell2026breakthrough], limit: "1.1-11 GHz; |drift| <= 4 Hz/s (20 Hz/s at C band in Sheikh 2020); EIRP >= 2.1e12 W at 50 pc (L, S; Price 2020) for ~1,300-2,600 stars; nothing survived", task: h-radio-bl-multi-epoch-star-frame-coincidence, why: "Each epoch was searched alone at S/N 10-25; weak lines repeating across epochs were never compared", value: medium}
+  - {dataset: breakthrough-listen-open-data, signal: nb-steady, status: published, papers: [enriquez2017breakthrough, price2020breakthrough, sheikh2020breakthrough, traas2021breakthrough, franz2022breakthrough, choza2024breakthrough, ma2023deep, painter2025novel, jacobsonbell2026breakthrough], limit: "1.1-11 GHz; |drift| <= 4 Hz/s (20 Hz/s at C band in Sheikh 2020); EIRP >= 2.1e12 W at 50 pc (L, S; Price 2020) for ~1,300-2,600 stars; nothing survived", task: h-radio-bl-multi-epoch-star-frame-coincidence, why: "Each epoch was searched alone at S/N 10-25; we found no published comparison of weak lines across epochs", value: medium}
   - {dataset: breakthrough-listen-open-data, signal: nb-fast-drift, status: task, task: core-bl-0002-high-drift-narrowband, why: "Published searches stop at 4-20 Hz/s; 200 nHz x nu is 300-2,300 Hz/s", value: high}
-  - {dataset: breakthrough-listen-open-data, signal: nb-burst, status: task, task: h-radio-bl-subscan-narrowband-bursts, why: "Every search averages the 300 s scan and demands all three ONs; an 18 s tone loses a factor 16", value: high}
+  - {dataset: breakthrough-listen-open-data, signal: nb-burst, status: task, task: h-radio-bl-subscan-narrowband-bursts, why: "The published archive searches average the 300 s scan and demand all three ONs; an 18 s tone loses a factor 16", value: high}
   - {dataset: breakthrough-listen-open-data, signal: modulated, status: task, task: h-radio-bl-modulated-carrier-widths, papers: [painter2025novel], why: "Pipelines are matched to one 2.79 Hz channel; 10 Hz-3 kHz carriers lose up to 30x in S/N; kurtosis search not width-matched", value: high}
   - {dataset: breakthrough-listen-open-data, signal: chirp, status: task, task: h-radio-bl-0001-linear-chirps, why: "No published chirp search; 0001 and 0002 products resolve 3 kHz/s-1 GHz/s sweeps and are downloaded anyway for the core searches", value: high}
-  - {dataset: breakthrough-listen-open-data, signal: pulse-dispersed, status: task, task: core-bl-0001-negative-dm-pulses, papers: [gajjar2022searching, gajjar2021breakthrough], limit: "Published only at 4-8 GHz: 1,883 stars, negative-DM pulses (Gajjar 2022); Galactic Centre (Gajjar 2021)", why: "L and S bands of the nearby-star sample never searched for negative DM; X band also open", value: high}
-  - {dataset: breakthrough-listen-open-data, signal: periodic, status: task, task: rad-periodic-search-pulsar-calibrated, papers: [suresh2023galactic, martini2026search], limit: "Galactic Centre 4-8 GHz FFA (Suresh 2023); 12 stars within 3.8 pc at S band, 0.1-45 s (Martini 2026, preprint)", why: "Nearby-star sample at L, C, X untouched", value: medium}
+  - {dataset: breakthrough-listen-open-data, signal: pulse-dispersed, status: task, task: core-bl-0001-negative-dm-pulses, papers: [gajjar2022searching, gajjar2021breakthrough], limit: "Published only at 4-8 GHz: 1,883 stars, negative-DM pulses (Gajjar 2022); Galactic Centre (Gajjar 2021)", why: "No published negative-DM search of the nearby-star sample at L and S band; X band also open", value: high}
+  - {dataset: breakthrough-listen-open-data, signal: periodic, status: task, task: rad-periodic-search-pulsar-calibrated, papers: [suresh2023galactic, martini2026search], limit: "Galactic Centre 4-8 GHz FFA (Suresh 2023); 12 stars within 3.8 pc at S band, 0.1-45 s (Martini 2026, preprint)", why: "No published periodicity search of the nearby-star sample at L, C, X", value: medium}
   - {dataset: breakthrough-listen-open-data, signal: continuum, status: gap, why: "ON-OFF total power could in principle measure stellar continuum, but uncalibrated products and confusion make VLASS, RACS and LoTSS far better", value: low}
 
   # -------- Breakthrough Listen Parkes
   - {dataset: bl-parkes, signal: nb-steady, status: published, papers: [price2020breakthrough, smith2021radio, perez2022breakthrough2, solaiyappan2024breakthrough, gajjar2021breakthrough], limit: "189 stars at 2.6-3.45 GHz, EIRP >= 9.1e12 W at 50 pc, |drift| <= 4 Hz/s (Price 2020); Proxima Cen 0.7-4 GHz with UWL (blc1, later RFI); Galactic plane at 21 cm", why: "Southern nearby stars and the plane are covered only at low drift"}
-  - {dataset: bl-parkes, signal: nb-fast-drift, status: task, task: h-radio-bl-parkes-high-drift, why: "Cheap (~250 GB) and gives the first southern high-drift limit", value: medium}
+  - {dataset: bl-parkes, signal: nb-fast-drift, status: task, task: h-radio-bl-parkes-high-drift, why: "Cheap (~250 GB); our ledger has no southern high-drift limit", value: medium}
   - {dataset: bl-parkes, signal: nb-burst, status: gap, why: "Same method as the GBT burst search; do the GBT first and port the code", value: low}
   - {dataset: bl-parkes, signal: chirp, status: gap, why: "Same detector as the GBT chirp search if Parkes 0001/0002 products exist for the targets (not yet checked)", value: low}
   - {dataset: bl-parkes, signal: pulse-dispersed, status: gap, why: "No nearby-star negative-DM search with Parkes BL data; the HTRU archive covers far more southern stars at the same frequency", value: low}
 
   # -------- BL baseband
-  - {dataset: bl-baseband, signal: modulated, status: task, task: h-radio-bl-baseband-cyclostationary, why: "Only raw voltages keep the phase that reveals symbol rates; never searched in public data", value: medium}
+  - {dataset: bl-baseband, signal: modulated, status: task, task: h-radio-bl-baseband-cyclostationary, why: "Only raw voltages keep the phase that reveals symbol rates; no published search of public voltages", value: medium}
   - {dataset: bl-baseband, signal: periodic, status: gap, why: "Coherent dedispersion and sub-microsecond periods possible only here; reduced 0001 products cover periods above ~1 ms", value: low}
 
   # -------- Parkes pulsar archive
   - {dataset: parkes-pulsar-archive, signal: pulse-dispersed, status: task, task: h-radio-htrus-nearby-star-pulse-bycatch, why: "Tens of thousands of 64 us beams of the southern sky searched only for positive DM; 13-beam receiver rejects terrestrial pulses", value: high}
   - {dataset: parkes-pulsar-archive, signal: chirp, status: task, task: h-radio-htrus-nearby-star-pulse-bycatch, why: "Straight sweeps of 1-300 MHz/s are resolved by 390 kHz x 64 us data and discarded as RFI by pulsar pipelines", value: medium}
-  - {dataset: parkes-pulsar-archive, signal: periodic, status: task, task: h-radio-htrus-nearby-star-pulse-bycatch, why: "Pulsar searches fold positive DMs only; negative-DM periodicity at nearby stars never tested", value: medium}
+  - {dataset: parkes-pulsar-archive, signal: periodic, status: task, task: h-radio-htrus-nearby-star-pulse-bycatch, why: "Pulsar searches fold positive DMs only; no published negative-DM periodicity test at nearby stars", value: medium}
   - {dataset: parkes-pulsar-archive, signal: nb-steady, status: not-possible, why: "390.625 kHz channels: a 1 Hz tone is diluted by about 4e5 relative to the BL 0000 product"}
   - {dataset: parkes-pulsar-archive, signal: nb-burst, status: not-possible, why: "Same 390 kHz channels; narrowband bursts are below any useful threshold"}
 
@@ -84,7 +86,7 @@ cells:
   - {dataset: fast-data-center, signal: pulse-dispersed, status: gap, why: "Public after 12 months but only by disk copy-out on application, open to Chinese astronomers; GPPS/CRAFTS raw data release unverified", value: low}
 
   # -------- MeerKAT
-  - {dataset: meerkat-sarao-archive, signal: nb-steady, status: task, task: ub-meerkat-uhf-archive-narrowband, papers: [tremblay2026narrowband, pisano2025further], limit: "Published: K2-18 with the BLUSE beamformer at 544-1015 MHz (single star); 3I/ATLAS near the OH lines", why: "Archive visibilities at 16.6 kHz below 704 MHz never imaged channel by channel", value: medium}
+  - {dataset: meerkat-sarao-archive, signal: nb-steady, status: task, task: ub-meerkat-uhf-archive-narrowband, papers: [tremblay2026narrowband, pisano2025further], limit: "Published: K2-18 with the BLUSE beamformer at 544-1015 MHz (single star); 3I/ATLAS near the OH lines", why: "No published channel-by-channel imaging of archive visibilities at 16.6 kHz below 704 MHz", value: medium}
   - {dataset: meerkat-sarao-archive, signal: band-confined, status: gap, why: "L-band 32k archive (26 kHz) imaging of Gaia stars would duplicate the ASKAP WALLABY/FLASH cube search at higher cost", value: low}
   - {dataset: meerkat-sarao-archive, signal: pulse-dispersed, status: not-possible, why: "Archive holds 2-8 s visibility dumps; millisecond pulses need beamformer (TRAPUM/MeerTRAP) data, which are not public"}
   - {dataset: meerkat-sarao-archive, signal: periodic, status: not-possible, why: "2-8 s dumps cannot show sub-second periods; longer periods are better searched in single-dish data"}
@@ -98,7 +100,7 @@ cells:
   - {dataset: ugmrt-goa, signal: pulse-dispersed, status: not-possible, why: "Beamformer data are not archived (uGMRT specification); visibilities cannot resolve ms pulses"}
 
   # -------- MWA
-  - {dataset: mwa-asvo, signal: nb-steady, status: task, task: ub-mwa-archive-72-90-and-271-300, papers: [tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, tremblay2024extragalactic], limit: "99-133 MHz and ~150 MHz at 10 kHz channels toward the Galactic Centre, anticentre, Vela and 2,880 galaxies", why: "72-103 and 270-300 MHz edges never searched", value: medium}
+  - {dataset: mwa-asvo, signal: nb-steady, status: task, task: ub-mwa-archive-72-90-and-271-300, papers: [tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, tremblay2024extragalactic], limit: "99-133 MHz and ~150 MHz at 10 kHz channels toward the Galactic Centre, anticentre, Vela and 2,880 galaxies", why: "72-98 and 270-300 MHz edges outside all MWA searches; OVRO-LWA (kosogorov2026all) covered 72-86 MHz once in the north; Starlink lines are the main foreground (grigg2023detection)", value: medium}
   - {dataset: mwa-asvo, signal: pulse-dispersed, status: gap, why: "SMART VCS data (100 us, 10 kHz) would allow it but are not downloadable; Pawsey access needs MWA Director approval", value: low}
   - {dataset: mwa-asvo, signal: periodic, status: gap, why: "Same VCS access barrier", value: low}
 
@@ -107,7 +109,7 @@ cells:
   - {dataset: gleam-x, signal: continuum, status: gap, why: "72-231 MHz per-star leakage limits below LoTSS frequency in the south; cheap catalogue cross-match", value: low}
 
   # -------- LOFAR LTA
-  - {dataset: lofar-lta, signal: nb-steady, status: task, task: h-radio-lotss-hba-narrowband-nearby-stars, papers: [johnson2023simultaneous], limit: "Published: two international stations, 110-190 MHz, a few targets, +/-4 Hz/s (Johnson 2023); LBA 42-66 MHz posed in ub-lofar-lba-lolss-narrowband", why: "LoTSS core visibilities at 12.2 kHz never imaged per channel", value: medium}
+  - {dataset: lofar-lta, signal: nb-steady, status: task, task: h-radio-lotss-hba-narrowband-nearby-stars, papers: [johnson2023simultaneous, kosogorov2026all], limit: "Published: two international stations, 110-190 MHz, 1,631,198 targets in the station beams, EIRP 1e17 W (Johnson 2023); below 90 MHz only OVRO-LWA, 50-86 MHz, one 30 s epoch, ~1e-22 W/m^2 (Kosogorov 2026); LBA 42-66 MHz posed in ub-lofar-lba-lolss-narrowband", why: "No published per-channel imaging of LoTSS core visibilities at 12.2 kHz; Starlink lines (divruno2023unintended, bassa2024bright) must be masked", value: medium}
   - {dataset: lofar-lta, signal: pulse-dispersed, status: not-possible, why: "Archived interferometric data are averaged to 1-2 s; ms pulses need beamformed data not in the LoTSS archive"}
 
   # -------- LoTSS-DR2 products
@@ -115,8 +117,8 @@ cells:
   - {dataset: lotss-dr2, signal: band-confined, status: task, task: cg2-radio-band-confined-persistent-sources, why: "One of nine surveys compared for sources present at one frequency only", value: medium}
 
   # -------- VLA archive
-  - {dataset: vla-nrao-archive, signal: nb-steady, status: task, task: ub-vla-k-ka-q-archive-bycatch, papers: [gray2017vla, shirai2004search, tremblay2026narrowband, tremblay2026search], limit: "M31/M33 at 1.42 GHz; 13 planet hosts at 22 GHz; K2-18 and LTT 3780 (targeted)", why: "12-50 GHz spectral-line bycatch of Gaia stars never searched", value: medium}
-  - {dataset: vla-nrao-archive, signal: band-confined, status: task, task: ub-vla-ku-x-continuum-archive-lines, why: "11-18 GHz continuum channels; first search of the band", value: medium}
+  - {dataset: vla-nrao-archive, signal: nb-steady, status: task, task: ub-vla-k-ka-q-archive-bycatch, papers: [gray2017vla, shirai2004search, tremblay2026narrowband, tremblay2026search], limit: "M31/M33 at 1.42 GHz; 13 planet hosts at 22 GHz; K2-18 and LTT 3780 (targeted)", why: "No published search of 12-50 GHz spectral-line bycatch of Gaia stars; check overlap with COSMIC (myburgh2026vla)", value: medium}
+  - {dataset: vla-nrao-archive, signal: band-confined, status: task, task: ub-vla-ku-x-continuum-archive-lines, why: "11-18 GHz continuum channels; no full-band narrowband search in our ledger", value: medium}
 
   # -------- VLASS
   - {dataset: vlass, signal: continuum, status: published, papers: [croft2026wideband], limit: "2-4 GHz, all epochs, 210,191 Gaia stars within 100 pc; per-star limits near 1e9 W/Hz, fraction of stars with such a transmitter of order 1e-4", task: r2-rad-stacked-continuum-mean-leakage, why: "Stacking for a population mean is posed", value: medium}
@@ -134,7 +136,7 @@ cells:
   - {dataset: askap-spectral-cubes, signal: band-confined, status: gap, why: "MHz-wide features would show as broad bumps in cube spectra, but continuum subtraction removes them; low yield", value: low}
 
   # -------- single-dish HI cubes
-  - {dataset: hi-survey-cubes, signal: nb-steady, status: task, task: h-radio-alfalfa-hipass-cube-spikes, papers: [anderson2025setihome], limit: "Arecibo commensal SERENDIP/SETI@home covered ~2.5 MHz near 1420 MHz, not the 100 MHz survey band", why: "100 MHz at 24.4 kHz over 7,000 deg2 never searched for one-channel point sources", value: medium}
+  - {dataset: hi-survey-cubes, signal: nb-steady, status: task, task: h-radio-alfalfa-hipass-cube-spikes, papers: [anderson2025setihome], limit: "Arecibo commensal SERENDIP/SETI@home covered ~2.5 MHz near 1420 MHz, not the 100 MHz survey band", why: "100 MHz at 24.4 kHz over 7,000 deg2; no published search for one-channel point sources", value: medium}
 
   # -------- GALFA-HI / HI4PI
   - {dataset: galfa-hi4pi, signal: nb-steady, status: task, task: hunt-galfa-hi4pi-hydrogen-line-spikes, why: "Compact single-channel spikes at the hydrogen line; also the Wow! cloud test fu-rad-wow-revised-field-hi-test", value: medium}
@@ -143,7 +145,7 @@ cells:
   - {dataset: splash, signal: nb-steady, status: task, task: r2-rad-splash-oh-waterhole-galactic-plane, why: "Water-hole edges in the inner plane; masers are the main confusion", value: medium}
 
   # -------- ALMA
-  - {dataset: alma-archive, signal: nb-steady, status: task, task: ub-alma-calibrator-scan-bycatch, papers: [mason2024conducting], limit: "Published: two Band 3 windows (90.61-90.67 and 93.12-93.18 GHz) of calibrator-field stellar bycatch", why: "All other public FDM windows at 35-116 GHz unsearched", value: medium}
+  - {dataset: alma-archive, signal: nb-steady, status: task, task: ub-alma-calibrator-scan-bycatch, papers: [mason2024conducting], limit: "Published: two Band 3 windows (90.61-90.67 and 93.12-93.18 GHz) of calibrator-field stellar bycatch", why: "No published search of the other public FDM windows at 35-116 GHz", value: medium}
 
   # -------- CHIME/FRB
   - {dataset: chime-frb, signal: pulse-dispersed, status: task, task: rad-frb-dispersion-law-artificial-sweep-test, why: "Test public bursts for sweeps plasma cannot make; negative DM itself is impossible here because the real-time search dedisperses only DM >= 0", value: medium}
@@ -151,8 +153,8 @@ cells:
   - {dataset: chime-frb, signal: chirp, status: not-possible, why: "Only bursts that triggered the DM >= 0 dedispersion search are saved; straight sweeps outside that path are never recorded"}
 
   # -------- NDA and space receivers
-  - {dataset: nda-jupiter-archive, signal: nb-steady, status: task, task: hunt-nda-jupiter-track-ecliptic-lines, why: "10-40 MHz along the ecliptic (Earth transit zone)", value: medium}
-  - {dataset: wind-stereo-waves, signal: nb-steady, status: task, task: hunt-wind-stereo-hf-common-lines, why: "1-14 MHz, below the ionospheric cutoff; two spacecraft give a parallax test", value: low}
+  - {dataset: nda-jupiter-archive, signal: nb-steady, status: task, task: hunt-nda-jupiter-track-ecliptic-lines, papers: [kosogorov2026all], limit: "Nearest published: OVRO-LWA 50-86 MHz, one 30 s all-sky epoch; none at 10-40 MHz in our ledger", why: "10-40 MHz along the ecliptic (Earth transit zone), with a sidereal persistence test over 36 years", value: medium}
+  - {dataset: wind-stereo-waves, signal: nb-steady, status: task, task: hunt-wind-stereo-hf-common-lines, papers: [li2026first], limit: "Nearest published: Chang'E-4 farside periodicity search; no narrowband line limit at 1-14 MHz in our ledger", why: "1-14 MHz, below the ionospheric cutoff; two spacecraft give a parallax test", value: low}
 
   # -------- Herschel
   - {dataset: herschel, signal: nb-steady, status: task, task: cg3-herschel-hifi-off-position-narrowband, why: "Blind 480-1910 GHz narrowband search of 9,323 reference spectra; HIFI spectral-scan U-lines in cg3-herschel-hifi-spectral-scan-unidentified-narrow-lines", value: medium}

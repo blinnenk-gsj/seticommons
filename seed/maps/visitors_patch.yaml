@@ -16,9 +16,10 @@ add_questions:
   - {id: h-visitors-earth-departure-backtrace, headline: "Things that drifted away from Earth: launch, Moon or neither?", hook: "Trace every slow Earth visitor back in time; a quiet departure matching no launch and not the Moon would stand out."}
   - {id: h-visitors-rubin-new-neo-screen, headline: "A weekly check of Rubin's new near-Earth objects", hook: "Rubin finds thousands of small objects; screening each for sunlight push and Earth-like orbits catches a 2020 SO in weeks."}
   - {id: h-visitors-alcdef-lightcurve-glints, headline: "Flashes hidden in 11 million asteroid brightness measurements", hook: "Dense amateur and pro light curves catch close approaches at angles where a flat panel's glint points at Earth."}
+  - {id: x-visitors-ztf-interstellar-survey-limit, headline: "How many pushed interstellar visitors could ZTF have missed?", hook: "Fly a synthetic interstellar population through every ZTF exposure, check it against 2I and 3I, and limit inert objects pushed like 'Oumuamua."}
 
 rewrite:
-  - {id: earth-moon-lagrange-coorbital-limits-update, headline: "What is parked at the Earth-Moon L4 and L5 points?", hook: "Modern surveys image these points but no one has searched them since the 1980s photographic plates; Sun-Earth L5 and L4 have DECam limits only."}
+  - {id: earth-moon-lagrange-coorbital-limits-update, headline: "What is parked at the Earth-Moon L4 and L5 points?", hook: "The published searches reached 15th magnitude at best; ZTF images these points much deeper, enough for metre-scale objects once trailing is handled."}
   - {id: cneos-velocity-error-calibration, headline: "How reliable are fireball speeds that look interstellar?", hook: "No CNEOS fireball is a secure interstellar object; a calibrated error model says how many hyperbolic events errors alone produce."}
 
 next_moves:

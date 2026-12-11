@@ -47,8 +47,9 @@ problems:
     for spectra shaped like matter-antimatter annihilation among those that do, and turn the null result
     into an upper limit on isotropic gamma-ray power for every star within 100 pc.
 
-    **Prior searches.** The only search of this kind used CGRO/EGRET data from 1991-1995. Harris
-    ([arXiv:astro-ph/0112490](https://arxiv.org/abs/astro-ph/0112490)) scanned the EGRET sky at 30-928
+    **Prior searches.** The only search of this kind documented in our ledger (seed, corpus and arXiv
+    checked 2026-12-07) used CGRO/EGRET data from 1991-1995. Harris
+    ([[harris2002limits2]], [arXiv:astro-ph/0112490](https://arxiv.org/abs/astro-ph/0112490)) scanned the EGRET sky at 30-928
     MeV for the spectrum of antiproton annihilation and set an all-sky 99% limit of 2.3e-8 photons
     cm^-2 s^-1, with no star-by-star analysis. Lacki & DiKerby
     ([arXiv:2506.16351](https://arxiv.org/abs/2506.16351)) list pionic and annihilation gamma rays
@@ -126,11 +127,14 @@ problems:
     Antimatter propulsion or power and large particle accelerators would emit neutral-pion gamma rays
     with a broad photon spectrum peaking near 70-200 MeV (a spectral energy distribution peaking at a
     few hundred MeV), unlike the GeV-peaked spectra of pulsars or the power laws of blazars. The idea is old
-    (Harris 1986, 2002) and the Fermi-LAT data that could test it at more than an order of magnitude better
-    sensitivity have been public for 17 years. Unassociated LAT sources remain about a third of the
-    catalogue, and their machine-learning classifications (pulsar versus blazar) never include a
-    "stellar counterpart, no natural class" outcome. The same work yields the first star-by-star
-    gamma-ray power limits for the solar neighbourhood, which is useful whatever the outcome.
+    ([[harris2002limits2]]; [[lacki2025possibilities]]) and the Fermi-LAT data that could test it at
+    more than an order of magnitude better sensitivity have been public for 17 years. Unassociated LAT
+    sources remain about a third of the catalogue, and their machine-learning classifications (pulsar
+    versus blazar) never include a "stellar counterpart, no natural class" outcome.
+
+    **What is new.** Star-by-star gamma-ray power limits for the solar neighbourhood (we found no
+    published per-star LAT limit table for nearby stars; ledger checked 2026-12-07), which are useful
+    whatever the outcome, and a population cross-match test that EGRET-era work did not attempt.
   acceptance_criteria:
     - "A timestamped pre-registration fixes the catalogue version (gll_psc_v35), the star sample query, the distance bins, the rotation null, the p < 0.001 threshold and the annihilation-template definition before matching."
     - "The rotated null reproduces the analytic chance count (about 795 within 100 pc for the 2,423 unassociated ellipses) within 10%, or the difference is explained."
@@ -142,7 +146,7 @@ problems:
     - "Per-star gamma-ray luminosity limit table (FITS/CSV) for stars within 100 pc"
     - "Candidate table with evidence-ladder classes"
     - "Comparison with Harris 2002 EGRET limits"
-  references: []
+  references: [harris2002limits2, lacki2025possibilities]
   data_resources:
     - name: "Fermi-LAT 14-year Source Catalog 4FGL-DR4 (gll_psc_v35.fit) and detection-threshold map (FSSC)"
       url: "https://fermi.gsfc.nasa.gov/ssc/data/access/lat/14yr_catalog/"
@@ -177,8 +181,10 @@ problems:
     [arXiv:1712.06639](https://arxiv.org/abs/1712.06639)) looked for narrow lines in spectra, not for
     time structure. Stellar X-ray time-domain surveys catalogue flares (for example Pye et al.,
     [arXiv:1506.05289](https://arxiv.org/abs/1506.05289), on Hipparcos-Tycho stars) and discard or do
-    not classify what is not flare-shaped. No one has asked which stellar X-ray events fail the flare
-    model.
+    not classify what is not flare-shaped. We found no published study that asks which stellar X-ray
+    events fail the flare model (seed and corpus, 2026-12-10). **What is new:** a calibrated
+    flare-versus-other classification of every XMM light curve of a star within 100 pc, with
+    per-star X-ray pulse-energy limits.
 
     **Data.** 5XMM-DR15 (14,616 observations, 2000-2024; 818,656 unique sources). The HEASARC TAP table
     `xmmstack` (3,397,248 rows, one per source and observation) has `srcid`, `obsid`, `pps_srcnum`,
@@ -221,6 +227,10 @@ problems:
     `xmmt2flare`) to measure how often natural flares are called "non-flare" (the false-positive rate),
     (ii) time-reversed light curves, and (iii) injected boxcars, Gaussians and pulse trains of 10 s to 1 h
     added to quiescent curves, giving recovery versus amplitude and duration.
+    Limits: per star and duration, the 95% excluded pulse count converted to a 0.2-12 keV fluence F
+    (J m^-2) with the camera response and a stated spectrum (1 keV thermal and flat), and
+    E_iso = 4 pi d^2 F with the Gaia distance. Cosmic-ray and particle background enters through the
+    background series and the two-camera rule; satellite glints are irrelevant at X-ray energies.
 
     **False positives.** Soft-proton background flares (reject when FBKTSR is high during the event);
     pile-up and counting-mode gaps in bright stars; pipeline good-time-interval edges; source confusion
@@ -252,7 +262,8 @@ problems:
     - "Script that builds the detection list by TAP and downloads SRCTSR/FBKTSR files by obsid"
     - "Light-curve classifier with the calibration and injection results"
     - "Classification table and candidate list with evidence-ladder classes"
-  references: []
+    - "Per-star X-ray fluence and E_iso limits"
+  references: [hippke2018benchmarking, lacki2025possibilities, beveridge2026x]
   data_resources:
     - name: "5XMM-DR15 catalogue (XMM-Newton SSC, AIP)"
       url: "https://xmmssc.aip.de/cms/catalogues/5xmm-dr15/"
@@ -290,7 +301,9 @@ problems:
     problem oir-seti-ellipsoid-multi-event-ztf uses Galactic anchors (SN 1987A, novae, SGR 1806-20)
     with ground-based light curves. This problem differs in anchor (about 1,700 well-localised
     extragalactic bursts), geometry (small-angle field stars, delays of minutes to weeks) and data
-    (space UV/optical and X-ray images taken by chance at the predicted times). Not done before.
+    (space UV/optical and X-ray images taken by chance at the predicted times). We found no published
+    search of this kind (seed and corpus, 2026-12-10). **What is new:** GRB-keyed windows for field
+    stars of about 1,700 bursts, measured in Swift's own follow-up images.
 
     **Data.** (a) Bursts: HEASARC TAP table `swiftgrbba` (Burst Advocate compilation; 2,046 bursts,
     MJD 53356-61330, 1,701 with XRT positions; checked 2026-12-07). (b) Observations: `swiftmastr`
@@ -330,6 +343,10 @@ problems:
        exposures.
     Report the number of star-windows actually covered by exposure, as the denominator for a limit on
     the fraction of field stars that answer bursts in the UVOT bands.
+    5. Physical units: per covered star-window, the excluded excess flux Delta F (W m^-2 in the
+       UVOT filter) gives an in-band isotropic power P_iso = 4 pi d^2 Delta F over the exposure, and
+       for XRT the excluded count excess gives an X-ray fluence and E_iso = 4 pi d^2 F (spectral
+       assumption stated).
 
     **False positives.** Flares of field M dwarfs (natural, at random times; their rate is measured from
     out-of-window exposures and fake anchors); variable stars (Gaia DR4 variability tables); the
@@ -348,8 +365,8 @@ problems:
     separations matter: for theta of a few arcminutes, 1 - cos theta is about 1e-6, so a star 100 pc-3
     kpc away answers within hours to weeks. Swift has re-observed about 1,600 burst fields over exactly
     this span for 22 years, for its own reasons. The search uses the data as a natural experiment and
-    turns a null result into a limit, which no synchronised-signal search with high-energy-mission data
-    has done.
+    turns a null result into a limit; the only GRB-keyed search we found ([[seto2026tess]]) used TESS
+    on one burst, with no high-energy-mission data.
   acceptance_criteria:
     - "A pre-registration fixes the burst list (swiftgrbba with XRT or UVOT positions), star selection, window definition with the three latencies, the fake-anchor null and the 0.1% threshold before any photometry is examined."
     - "The number of star-windows with at least one UVOT exposure is reported, per latency case, with the distribution of delays."
@@ -358,8 +375,8 @@ problems:
   deliverables:
     - "Star-window table (burst, Gaia source, delay, sigma, covering observations)"
     - "Photometry pipeline from Swift archive images to per-window z-scores"
-    - "Candidate list and limit on the fraction of field stars signalling in UVOT bands"
-  references: []
+    - "Candidate list and limit on the fraction of field stars signalling in UVOT bands, with per-star P_iso"
+  references: [corbet1999use, seto2025hybrid, seto2026tess, davenport2022searching, nilipour2023signal]
   data_resources:
     - name: "HEASARC TAP (tables swiftgrbba, swiftmastr, swuvotssc, swuvotssob, swift2sxps)"
       url: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
@@ -393,8 +410,10 @@ problems:
     sources in M51, M101 and M104, finding one candidate planet. Lacki
     ([arXiv:2002.00128](https://arxiv.org/abs/2002.00128)) proposed lenses magnifying X-ray binaries as
     passive beacons. Lacki & DiKerby ([arXiv:2506.16351](https://arxiv.org/abs/2506.16351)) list both as
-    untested. No search of Galactic X-ray binaries, which give far more counts per second, has been
-    published.
+    untested. We found no published occultation or lens-flash search of Galactic X-ray binaries, which
+    give far more counts per second (seed, corpus and arXiv checked 2026-12-07; the papers above are
+    the closest prior work). **What is new:** the Galactic population, with injection-calibrated
+    occurrence limits rather than single-event reports.
 
     **Data.** Targets: XRBcats high-mass and low-mass catalogues
     ([arXiv:2303.16137](https://arxiv.org/abs/2303.16137),
@@ -425,6 +444,16 @@ problems:
     4. Null and trials: the same scan on time-reversed and segment-shuffled light curves; trials
        factor from the number of independent (start, duration) cells; injections of opaque discs
        crossing a finite source (limb profile) at 10 depths and durations, giving the recovery table.
+       Required: >= 90% recovery of total (depth 100%) occultations lasting >= 60 s in sources above
+       10 counts/s, or the achieved fraction is reported.
+
+    **What a null rules out.** With efficiency eps_i(t_dur) from the injections and clean exposure
+    T_i per observation, zero candidates give a 95% limit on the occultation rate per source
+    R(t_dur) < 3.0 / sum_i (eps_i T_i), and on the fraction of time a source is covered by an opaque
+    body of crossing time t_dur, tau < 3.0 t_dur / sum_i (eps_i T_i). Convert t_dur to occulter size
+    with v_orb = sqrt(G M / a) (about 42 km/s at 1 AU around 2 solar masses). Example: 44 Ms at
+    eps = 0.9 gives R < 7.6e-8 s^-1 (about 2.4 per source-year) and tau < 2.3e-5 for 5-minute
+    (Earth-sized) crossings.
 
     **False positives.** Telemetry drops and pn counting mode, which produce exact zero-count "dips" in
     bright sources (check the counting-mode and GTI extensions); background flares; pile-up changes;
@@ -446,18 +475,19 @@ problems:
     are rare in natural accretion physics because absorption is strongly energy-dependent. The census is
     useful even with a null result: it limits the occurrence of opaque bodies down to sub-1,000-km sizes
     close to compact objects, a population (planets, debris, artificial structures) for which there are
-    almost no constraints.
+    almost no constraints. Closest prior work: [[corbet2016seti]], [[imara2018searching]] and
+    [[lacki2025possibilities]].
   acceptance_criteria:
     - "A pre-registration fixes the target list (XRBcats and HEASARC xrbcat), energy bands, duration grid, depth, achromaticity and edge-sharpness thresholds, ephemeris exclusions and the null procedures."
     - "The count-mode and GTI artefacts are handled explicitly; the fraction of observations with counting-mode intervals is reported."
     - "Injection-recovery is reported as a function of occulter size and duration for at least three source count rates."
-    - "Occurrence-rate upper limits for opaque occulters versus size are derived from the null result (or the candidates), with the exposure per system tabulated."
+    - "Occurrence-rate upper limits for opaque occulters versus size are derived from the null result (or the candidates) with the formula R < 3.0 / sum_i (eps_i T_i), with the exposure per system tabulated."
     - "All candidates are published with light curves in both bands and evidence-ladder classes."
   deliverables:
     - "Event-list to light-curve pipeline for XMM PPS products, with counting-mode and GTI handling"
     - "Matched-filter scan, injection-recovery table and occurrence-rate limits"
     - "Candidate list with evidence-ladder classes"
-  references: []
+  references: [corbet2016seti, imara2018searching, lacki2025possibilities]
   data_resources:
     - name: "XMM-Newton pipeline products mirror (event lists and time series per obsid)"
       url: "https://heasarc.gsfc.nasa.gov/FTP/xmm/data/rev0/"
@@ -481,7 +511,9 @@ problems:
     every visit of every Gaia star within 25 pc and search them for pulses, boxcars and pulse trains
     that are not flare-shaped. Start with the non-flare half of the GALEX Flare Catalog, which is free.
 
-    **Prior searches.** No technosignature search has used GALEX photons. The GFCAT
+    **Prior searches.** We found no technosignature search that used GALEX photons (seed and corpus,
+    2026-12-10); pulsed optical SETI works at nanoseconds in the visible ([[howard2004search]],
+    [[abeysekara2016search]], PANOSETI [[korzoun2026first]]). The GFCAT
     ([arXiv:2306.16345](https://arxiv.org/abs/2306.16345)) built 30-s light curves for visits of at
     least 500 s in the MIS dither mode only, and found 1,426 variable sources (1,959 variable
     measurements), about half without plausible flaring, classified by eye; it does not mention SETI.
@@ -522,6 +554,10 @@ problems:
     4. Null and calibration: injected boxcars, Gaussians and pulse trains in real photon lists
        (photon-level injection with the detector response); the GFCAT flares as a natural calibration
        set for the flare/non-flare classifier; and time-reversed light curves.
+    5. Limits in physical units: per star, band and pulse duration, the 95% photon fluence N
+       (photons m^-2, from counts and the effective area) times the mean photon energy (about
+       8.6e-19 J in NUV at 230 nm, 1.3e-18 J in FUV at 153 nm) gives F (J m^-2); report
+       E_iso = 4 pi d^2 F and the beamed E_tx = F Omega d^2 (10 m aperture at 230 nm).
 
     **False positives.** Dither-synchronous modulation, hotspots and field-edge effects (sources at
     fov radius > 0.55 deg), detector non-linearity in bright stars (NUV brighter than about 15 mag),
@@ -539,19 +575,22 @@ problems:
   background: |
     Ultraviolet photons are expensive to produce and easy to see against the faint UV photospheres of
     M dwarfs, so a short, deliberate UV pulse from a nearby system would stand out in GALEX data, if
-    anyone looked below 30 s. The flare community has used the photon archive, but always to catalogue
-    flares. This problem uses the same archive to ask what is left once flares are modelled.
+    anyone looked below 30 s. The flare community has used the photon archive to catalogue flares
+    (GFCAT and Rekhi et al. above). This problem uses the same archive to ask what is left once flares
+    are modelled. **What is new:** a pre-registered non-flare pulse search at 1-120 s in AIS and MIS
+    visits of the 25 pc stars, with per-star ultraviolet pulse-energy limits.
   acceptance_criteria:
     - "A pre-registration fixes the star list (Gaia DR4, parallax > 40 mas, parallax_over_error > 10, unreliable_astrometry false), cadences, pulse and period grids, thresholds, the veto list and the comparison-star rule."
     - "Stage 0 results (GFCAT non-flare refits) are published with Delta BIC values for every variable light curve."
     - "A coverage table gives, per star, the GALEX visits, exposure and band, and lists stars with no data because of the bright-star limits."
     - "Photon-level injection-recovery is reported for pulse durations of 1, 5, 30 and 120 s at three amplitudes, in AIS and MIS visits."
     - "All candidates are listed with photon light curves, comparison-star curves and evidence-ladder classes."
+    - "Per-star pulse-fluence limits are given in J m^-2 with E_iso and beamed E_tx at 1, 5, 30 and 120 s."
   deliverables:
     - "Stage-0 GFCAT refit notebook and table"
     - "gPhoton2-based extraction and search pipeline per eclipse, with injection tool"
     - "Coverage table and candidate list with evidence-ladder classes"
-  references: []
+  references: [howard2004search, abeysekara2016search, korzoun2026first, loyd2018muscles]
   data_resources:
     - name: "GFCAT (GALEX Flare Catalog, MAST HLSP)"
       url: "https://archive.stsci.edu/hlsp/gfcat"

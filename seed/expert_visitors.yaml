@@ -1,0 +1,127 @@
+# SETI Commons expert-audit question for the Visitors hunt (channel `visitors`), added 2026-12-10.
+# Gap: the coverage map (seed/maps/visitors.yaml) lists "ZTF x interstellar" as a gap: no published
+# survey-efficiency limit on interstellar objects from ZTF's pointing history. The closest prior work is
+# Engelhardt et al. 2017 (PS1, Mt. Lemmon, Catalina, before 'Oumuamua). This question adds ZTF's
+# 2018-2025 exposures, uses the two interstellar objects found since then as positive controls, and
+# treats a radial non-gravitational acceleration as a parameter with natural outgassing as the null.
+# Counts marked "TAP count" were measured on 2026-12-10 (User-Agent "SETICommons-kit").
+
+problems:
+
+- id: x-visitors-ztf-interstellar-survey-limit
+  title: "How many inert, accelerating interstellar objects could ZTF have missed? A pointing-history limit"
+  area: solar-system
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Put a number on what ZTF's 2018-2025 survey could have seen: simulate a Galactic population of
+    interstellar objects through ZTF's real exposure history (every exposure's footprint, time, filter,
+    seeing and limiting magnitude), decide for each synthetic object whether ZTF would have detected it
+    on enough nights to be linked, and turn the known outcome (the interstellar objects actually found
+    and ZTF's own detections of them) into an upper limit on the number density of interstellar
+    objects as a function of size, albedo and a radial non-gravitational acceleration. The last
+    parameter is the technosignature-relevant one: it asks whether objects that are pushed like
+    'Oumuamua but show no coma could be common and still unseen.
+
+    **Prior work.** [[engelhardt2017observational]] did this for Pan-STARRS1, Mt. Lemmon and Catalina
+    before 'Oumuamua (90% upper limit 1.4e-4 au^-3, gravity-only trajectories). [[do2018interstellar]]
+    derived about 0.2 au^-3 for 'Oumuamua-like objects from Pan-STARRS' detection volume. Forecasts
+    for Rubin: [[hoover2021population]], [[marceta2023synthetic]] (detection rate depends strongly on
+    the size distribution and albedo; many objects move faster than 0.5 deg/day),
+    [[ezell2023detection]] (objects smaller than 50 m) and [[siraj2023physical]]. Kinematic inputs:
+    [[eubanks2021interstellar]] (arrival rates and speeds from Gaia nearby-star kinematics) and the
+    population framework of [[hopkins2023galactic]]. 3I/ATLAS ([[seligman2025discovery]],
+    [[bolin2025interstellar]]) arrived at about 58 km/s, consistent with an old thick-disc origin
+    ([[taylor2025kinematic]]). We found no published ZTF pointing-history limit (map gap; corpus and
+    arXiv "Zwicky AND interstellar AND number density", checked 2026-12-10). What is new: the first
+    such limit in our ledger for ZTF, with acceleration as an explicit axis and with 2I and 3I used as
+    positive controls of the simulation.
+
+    **Null model for the acceleration.** A radial non-gravitational acceleration is natural outgassing
+    until shown otherwise: 'Oumuamua's (4.9e-6 m/s2 at 1 au for r^-2, [[micheli2018nongravitational]];
+    radial r^-1 to r^-2 preferred, [[spada2023revisiting]]) has outgassing explanations
+    ([[seligman2019anomalous]], [[desch2021oumuamua]], [[zhang2020tidal]]), and 3I/ATLAS's matches its
+    measured mass loss ([[forbes2026size]]). This question measures how acceleration changes
+    detectability and linkability; it does not attribute a cause. For reference, a perfect reflector
+    facing the Sun needs A/m = a / ((1 + rho) S_1au / c) = 0.54 m2/kg to reach 'Oumuamua's value.
+
+    **Data.**
+    - ZTF exposure metadata: IRSA TAP `https://irsa.ipac.caltech.edu/TAP`, table
+      `ztf.ztf_current_meta_sci` (obsjd, exptime, field, ccdid, qid, filtercode, seeing, maglimit,
+      corners ra1..dec4). TAP counts 2026-12-10: 13,063 exposures in June 2020; one night has about
+      400 exposures and 25,000 quadrant rows. Query month by month; keep one row per quadrant.
+    - Observations of 2I/Borisov and 3I/ATLAS: MPC get-obs (`https://data.minorplanetcenter.net/api/get-obs`,
+      JSON body `{"desigs": ["2I"], "output_format": ["ADES_DF"]}`), keeping ZTF's station code I41;
+      step 0 counts ZTF nights per object (do not assume ZTF detected either before discovery).
+    - Ephemerides: ASSIST/REBOUND or JPL Horizons for Earth and the planets.
+
+    **Volume and compute.** Metadata: about 1 M exposures x 64 quadrants for 2018-2025 (estimate from
+    the June 2020 count), a few GB as Parquet, a few hours of TAP queries. Simulation: 1e6 synthetic
+    objects (estimate), each propagated through the exposure list with a k-d tree on footprints, about
+    1-5 ms per object-night, roughly 20-60 CPU-h. Pilot (fits a laptop in an afternoon): one year of
+    metadata and 1e5 synthetic objects, gravity only, reproducing the 2I/3I control test for that year.
+
+    **Test (pre-register).**
+    1. Population: v_inf and radiants from a stated model (e.g. [[eubanks2021interstellar]] or the
+       synthetic populations of [[hoover2021population]] / [[marceta2023synthetic]]); diameters 10 m to
+       10 km with a broken power law; albedo 0.04 and 0.1 (state both); inert (no coma) and active
+       (Af-rho from 2I and 3I) variants; radial acceleration a(1 au) in {0, 1e-7, 1e-6, 5e-6, 2e-5} m/s2
+       with an r^-2 law.
+    2. Detection: a synthetic object is detected in an exposure if it falls in a quadrant footprint,
+       its trailed magnitude (trailing loss from its rate, exposure time and seeing) is brighter than
+       maglimit, and its rate is below a stated ceiling (justify it from ZTF's moving-object pipeline
+       documentation or measure it with a pilot injection).
+    3. Discovery criterion: tracklets (two or more detections within a night) on at least three
+       nights within a 12-day window. Linkability: fit a gravity-only orbit to the synthetic
+       detections; if the RMS exceeds 1 arcsec the object counts as "detected but unlinked" (the
+       population sol-itf-interstellar-linking-search targets).
+    4. Positive control: for 2I and 3I with their real orbits and brightness histories, the simulation
+       must reproduce ZTF's actual detections (nights with I41 observations) within the stated
+       uncertainty; if it does not, the detection model is wrong and is fixed before step 5.
+    5. Limit: with N_obs the number of interstellar objects that ZTF discovered or could have
+       discovered under the criterion (from step 0), the 95% Poisson upper limit on number density
+       n(<D) in au^-3 for each albedo and acceleration bin; compare numerically with
+       [[engelhardt2017observational]] and [[do2018interstellar]].
+
+    **What a null rules out (physical units).** Number density of interstellar objects above diameter D
+    (D = 1329 km / sqrt(p) x 10^(-H/5)) in au^-3, per radial acceleration bin in m/s2 (equivalently a
+    radiation-pressure A/m in m2/kg for a stated reflectivity), separately for objects that would have
+    been linkable and for those that would have been detected but left unlinked.
+
+    **False positives / pitfalls.** maglimit is a stellar point-source limit (trailing loss must be
+    applied); ZTF's moving-object pipeline and the MPC's acceptance of its tracklets are not documented
+    as a function of rate, so the rate ceiling dominates the systematic error (bracket it); weather and
+    engineering gaps are in the metadata; gravitational focusing must be included for slow arrivals.
+
+    **Evidence ladder.** This is a limit, not a candidate search; any synthetic-to-real mismatch in the
+    positive control is an artefact of the simulation until explained.
+  background: |
+    Every interstellar-object population estimate rests on a detection efficiency. The only pointing-
+    history limit in our ledger predates 'Oumuamua and uses gravity-only trajectories. ZTF imaged the
+    northern sky every few nights from 2018, its exposure metadata are public, and two interstellar
+    objects arrived during or near its survey, which makes the simulation testable against reality. A
+    limit with acceleration as an axis says how much room remains for inert, strongly pushed objects
+    that standard linkers might reject; it is the denominator for the technosignature-oriented
+    inferences of [[ezell2023inferred]] and for the Rubin-era protocol
+    (`interstellar-object-anomaly-protocol`).
+  acceptance_criteria:
+    - "Step 0 publishes the ADQL queries, the exposure table (row and exposure counts per year, date queried) and the counted ZTF (I41) nights for 2I and 3I from the MPC."
+    - "The pre-registration fixes the population model, detection and discovery criteria, rate ceiling, linkability rule and acceleration grid before the limit is computed."
+    - "The 2I and 3I positive controls are shown: predicted versus actual ZTF detection nights, with the discrepancy explained or fixed."
+    - "The 95% upper limit on number density versus diameter is tabulated for albedos 0.04 and 0.1 and at least five acceleration values, separately for linkable and unlinked objects, and compared numerically with Engelhardt et al. 2017 and Do et al. 2018."
+    - "A sensitivity table shows how the limit moves when the rate ceiling and trailing-loss model are varied within stated bounds."
+  deliverables:
+    - "Exposure-table builder (Parquet) and population simulator with a command-line entry point"
+    - "Positive-control report for 2I and 3I"
+    - "Limit tables and plots (n versus D, per acceleration bin)"
+  references: [engelhardt2017observational, do2018interstellar, hoover2021population, marceta2023synthetic, ezell2023detection, siraj2023physical, eubanks2021interstellar, hopkins2023galactic, seligman2025discovery, bolin2025interstellar, taylor2025kinematic, micheli2018nongravitational, spada2023revisiting, seligman2019anomalous, desch2021oumuamua, zhang2020tidal, forbes2026size, ezell2023inferred, siraj2019identifying, hein2022interstellar]
+  data_resources:
+    - name: "IRSA TAP (ZTF exposure metadata ztf.ztf_current_meta_sci)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "MPC observations API (get-obs)"
+      url: "https://data.minorplanetcenter.net/api/get-obs"
+    - name: "JPL Horizons API"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+    - name: "ASSIST integrator"
+      url: "https://github.com/matthewholman/assist"
+  tags: [hunt-visitors, interstellar-objects, ztf, survey-simulation, completeness, non-gravitational-acceleration, limits, open-data, speed-medium]

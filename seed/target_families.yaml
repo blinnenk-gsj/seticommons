@@ -1,6 +1,9 @@
 # Per-star tasks: one small, exact task per (family, star). Generated at seed time by openseti/targets.py.
-# Star list: seed/targets/nearest_stars.csv, the 359 stars of Gaia DR4 `gaiadr4.nearest_stars_dynamics`
-# (1,077 rows: three astrometric solutions per star; queried 2026-12-08, one row per star kept).
+# Star list: seed/targets/nearest_stars.csv, the 359 targets of Gaia DR4 `gaiadr4.nearest_stars_dynamics`, the
+# nearby-star dynamics sample of a 10 pc study (1,077 rows: three astrometric solutions per star; queried
+# 2026-12-08, one row per star kept). It is not a volume-complete list: six kept rows have adopted distances
+# beyond 10 pc (10.2-29.04 pc; CWISE J061741.79+194512.8 A/B at 29.0/28.0 pc, V1054 Oph 13.8 pc), and the
+# other solutions put a few more just beyond 10 pc.
 # Each family names its parent question (the method lives there), the exact outputs a result must declare,
 # and a one-line finish condition. A null with a stated limit is a full result. Ids: t-<family>-<gaia_source_id>.
 # Template fields: {name} {sid} {dist} {sptype} {ra} {dec} {g} {k} {teff} {gliese} {hip} {simbad}.
@@ -8,7 +11,7 @@
 targets:
   nearest:
     file: targets/nearest_stars.csv
-    label: "the 359 stars within 29 pc in Gaia DR4"
+    label: "359 targets in Gaia DR4's nearby-star dynamics sample (a 10 pc study)"
 
 families:
 
@@ -33,7 +36,7 @@ families:
 
     A stellar engine pushes its star with a nearly constant force. A thrust of 1e-9 m/s^2 moves a star
     about 50 light years in a million years, and for the nearest stars Gaia DR4 measures accelerations
-    at that level. Nobody has stated, star by star, how much acceleration is left after known companions.
+    at that level. We found no published star-by-star statement of how much acceleration is left after known companions.
 
     **Do this.** Query `gaiadr4.nearest_stars_dynamics` for source_id = {sid} (three rows: linear,
     acceleration and jerk solutions). Combine the tangential acceleration (`accel_tan`, mas/yr^2;
@@ -73,7 +76,7 @@ families:
 
     A civilisation that uses its star's light must radiate the energy as heat. For a Sun-like star the
     excess is about 600 gamma of the photosphere at 12 micron and about 2,000 gamma at 22 micron, so
-    WISE alone limits gamma to about 1e-4 when the star is not saturated. Nobody has published this limit star by star.
+    WISE alone limits gamma to about 1e-4 when the star is not saturated. We found no published star-by-star limit of this kind.
 
     **Do this.**
     1. Photosphere. A blackbody fitted to Gaia and 2MASS is usually wrong in the mid-infrared, badly so
@@ -144,11 +147,13 @@ families:
   score: 22
   record: {output: best_laser_limit_W, best: min, unit: "W", says: "faintest continuous laser excluded"}
   title: "Search {name}'s spectra for laser signals ({dist} pc)"
-  done_when: "Done when the public high-resolution spectra of {name} in the archives you could reach are counted, with the best published laser limit or 'never searched'."
+  done_when: "Done when the public high-resolution spectra of {name} in the archives you could reach are counted, with whether the published laser searches covered it and any per-star limit."
   references: [reines2002optical, tellis2017search, fields2025star]
+  coverage: lasers
   outputs:
     - {name: n_public_spectra, says: "Public spectra with resolving power above 20,000 in the archives you checked (name them in the summary)"}
-    - {name: best_laser_limit_W, says: "Lowest published continuous-laser power limit for this star (W); 'never searched' or 'searched, no per-star limit published'"}
+    - {name: laser_search_status, says: "'no published search found in the surveys checked', 'searched, no per-star limit published' or 'per-star limit published'"}
+    - {name: best_laser_limit_W, optional: true, says: "Only when a per-star limit is published: the lowest continuous-laser power limit (W), as a number"}
     - {name: n_searched_for_lasers, optional: true, says: "Of those spectra, how many a published laser search has used"}
     - {name: wavelength_coverage_nm, optional: true, says: "Union of covered wavelengths, e.g. '380-690,960-1800'"}
   statement: |
@@ -166,7 +171,8 @@ families:
     Archive (HIRES, KPF, NIRSPEC), GAVO CARMENES (M dwarfs) and MAST.
     Then check whether the star is in the published laser searches [[reines2002optical]],
     [[tellis2017search]] and [[fields2025star]] (their target tables), and report the best per-star limit
-    or "never searched".
+    if one exists. Say which surveys you checked: "no published search found in the surveys checked" is the
+    honest finding when none lists the star; it does not mean nobody has ever looked.
 
     **Tips** (they save failed queries):
     - Archives often store the telescope pointing, 5-35 arcsec from the star: use a 40 arcsec cone and

@@ -1,0 +1,4 @@
+# One-line finish conditions and difficulty scores (1-100) for seed/expert_radio.yaml. Written 2026-12-10.
+done_when:
+  x-radio-bl-close-in-planet-ephemeris-drift: {line: "Done when every BL-observed planet with P < 3 d has been searched along its ephemeris-predicted curved track in the 0002 data, with 1,000 injections per planet comparing curved and straight-track recovery, an OFF-scan false-alarm rate, and per-planet EIRP limits.", score: 52}
+  x-radio-starlink-uemr-mimic-rate-lowfreq-imaging: {line: "Done when near-field simulations of real Starlink passes through LOFAR HBA and LBA channel images give a mimic rate per star per channel before and after a published mask, with 1,000 sky-fixed injections showing what the mask keeps and its EIRP penalty per band.", score: 60}

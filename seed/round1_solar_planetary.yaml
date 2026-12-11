@@ -16,8 +16,10 @@ problems:
     screen:
 
     1. For every A1 object, convert A1 into an area-to-mass ratio (A/m) under a stated solar
-       radiation-pressure model. Combine it with the diameter implied by H at geometric albedos 0.03,
-       0.15 and 0.5 to get an implied bulk density.
+       radiation-pressure model: with A1 in au/d2 (1 au/d2 = 20.04 m/s2) at 1 au,
+       A/m = A1 c / ((1 + rho) S_1au), S_1au / c = 4.54e-6 N/m2, so A1 = 1e-11 au/d2 means
+       A/m = 4.4e-5 m2/kg for rho = 0. Combine it with the diameter implied by H at geometric albedos
+       0.03, 0.15 and 0.5 to get an implied bulk density rho_bulk = 3 / (4 R (A/m)).
     2. Flag objects whose implied density is below 0.5 g/cm3 even at the most favourable albedo.
        Check each flagged object for the natural alternatives: reported cometary activity ("dark
        comet" outgassing), short-arc or single-apparition solutions, and astrometric outliers.
@@ -26,6 +28,18 @@ problems:
     4. Use known human hardware as positive controls. Identified artificial objects are removed from
        the asteroid catalogues, so take them from the Project Pluto list of artificial objects found by
        surveys, using the A/M values in its pseudo-MPECs.
+
+    **Null model (state it before flagging).** Every fitted term is first read as natural: radiation
+    pressure on a rock of normal density (A/m = 3 / (4 rho_bulk R), 7.5e-5 m2/kg for R = 5 m at
+    2,000 kg/m3), Yarkovsky drift for A2 ([[greenberg2020yarkovsky]]), and outgassing at rates below
+    dust-detection limits, the explanation proposed for the dark comets ([[seligman2023dark]],
+    [[seligman2024two]], [[farnocchia2023asteroid]]). A flag means only that the density test fails
+    at every albedo and no activity is reported.
+
+    **What a null rules out.** For each A1 object, bulk densities below the value computed at albedo
+    0.5; for the population, the statement that no published JPL non-gravitational solution needs a
+    density below 0.5 g/cm3. This covers only objects whose fits already include an A1 or A2 term;
+    `h-visitors-nea-blind-srp-census` refits the rest.
 
     Data volume: well under 100 MB, all through public APIs.
   background: |
@@ -40,8 +54,10 @@ problems:
     The fitted terms come from three kinds of object: small near-Earth objects where radiation pressure
     has been measured, 'Oumuamua ([[micheli2018nongravitational]]), and "dark comets" (small NEOs that
     accelerate with no visible coma, reported by Seligman and collaborators from 2023). One dark comet
-    in the A1 list, 2005 VL1, was proposed in 2025 to be the lost Venera 2 probe. Independent orbit
-    comparisons by McDowell and by Spada argued against the match. The episode shows that this screen
+    in the A1 list, 2005 VL1, was proposed in 2025 to be the lost Venera 2 probe
+    ([arXiv:2503.03552](https://arxiv.org/abs/2503.03552)). Independent orbit comparisons by McDowell
+    ([arXiv:2503.07972](https://arxiv.org/abs/2503.07972)) and by Spada
+    ([arXiv:2503.09137](https://arxiv.org/abs/2503.09137)) argued against the match. The episode shows that this screen
     is useful only with stated natural alternatives. Earth co-orbital space has long been proposed as a
     place to look for probes ([[benford2019looking]], [[gertz2020strategies]]). The near-Earth part of
     the SBDB list is where such objects would show up first.
@@ -67,7 +83,7 @@ problems:
     - "CSV table of all objects with derived A/m, density range and flag status"
     - "Notebook that regenerates the table from the APIs"
     - "Short note giving the leading natural explanation for each flagged object"
-  references: [parts2025seti, parts2026phobos, wright2024searching, micheli2018nongravitational, benford2019looking, gertz2020strategies]
+  references: [parts2025seti, parts2026phobos, wright2024searching, micheli2018nongravitational, benford2019looking, gertz2020strategies, seligman2023dark, seligman2024two, farnocchia2023asteroid, greenberg2020yarkovsky]
   data_resources:
     - name: "JPL SBDB Query API (fields A1, A2, A3)"
       url: "https://ssd-api.jpl.nasa.gov/doc/sbdb_query.html"
@@ -96,15 +112,27 @@ problems:
     constraints as negatives. Find the A/m threshold that separates them, then list every catalogued
     "natural" object above it. Finally, convert the result into a limit on undiscovered high-A/m objects
     on Earth-like orbits, given how many such objects have arcs long enough to measure A/m of
-    1e-3 m2/kg.
+    1e-3 m2/kg. Use `h-visitors-tool-orbit-fit-harness` for the fits if it exists, so the thresholds
+    match the other Visitors censuses.
+
+    **Null model.** A measured A/m is natural unless shown otherwise: small rocks of normal density
+    reach 1e-4 to 1e-3 m2/kg (A/m = 3 / (4 rho_bulk R); 2020 CD3, about 1.2 m across, was classed
+    natural from its A/m and colours, [[fedorets2020establishing]]), lunar ejecta live on these orbits
+    ([[sharkey2021lunarlike]]), and outgassing dark comets mimic radial terms ([[seligman2023dark]]).
+    Report the implied density, not A/m alone.
+
+    **What a null rules out.** Per object, the 95% upper limit on A/m and the corresponding lower limit
+    on bulk density at albedos 0.05-0.5; for the class, the number of undiscovered objects with
+    A/m above 1e-3 m2/kg compatible with zero flags, given the arcs available.
 
     Data volume: MPC astrometry for a few hundred objects, under 1 GB.
   background: |
     Earth co-orbital and Earth-like orbits have been proposed as natural parking places for probes that
     watch Earth ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]). Human hardware
     already lives there. 2020 SO was identified as the Surveyor 2 Centaur stage partly because radiation
-    pressure showed up in its astrometry. J002E3 was an Apollo 12 S-IVB stage, and the Project Pluto
-    list holds about 45 heliocentric artificial objects picked up by surveys. [[parts2025seti]] proposes
+    pressure showed up in its astrometry ([[battle2024challenges]]). J002E3 was an Apollo 12 S-IVB
+    stage, and the Project Pluto list holds about 36 heliocentric artificial objects picked up by
+    surveys (count of its index on 2026-12-07). [[parts2025seti]] proposes
     area-to-mass screening as a general SETI test, and [[wright2024searching]] expects Rubin to apply it.
     [[mukherjee2023close]] predicts that a few captured interstellar objects hide among NEOs. That is a
     second reason to examine this orbit class carefully.
@@ -117,7 +145,7 @@ problems:
 
     **Volume and compute.** Shard = one object (two orbit fits from its full MPC astrometry). Test
     shard: the quasi-satellite 469219 Kamo'oalewa (2016 HO3); its MPC observations are a few hundred
-    kB. Total (estimate): of order 10^2 natural objects plus about 45 Project Pluto artificial
+    kB. Total (estimate): of order 10^2 natural objects plus about 36 Project Pluto artificial
     objects, under 1 GB of astrometry. CPU (estimate): a Find_Orb fit takes seconds to minutes; with
     Monte Carlo or bootstrap runs for the A/m upper limit, 0.05-0.2 CPU-h per object, so 10-60 CPU-h
     in all.
@@ -131,7 +159,7 @@ problems:
     - "Refit code and configuration (Find_Orb, OrbFit or equivalent)"
     - "Table of A/m measurements and limits"
     - "ROC figure and short report"
-  references: [freitas1983here, benford2019looking, gertz2020strategies, parts2025seti, wright2024searching, mukherjee2023close]
+  references: [freitas1983here, benford2019looking, gertz2020strategies, parts2025seti, wright2024searching, mukherjee2023close, battle2024challenges, fedorets2020establishing, sharkey2021lunarlike, seligman2023dark]
   data_resources:
     - name: "MPC observation archive (MPCAT-OBS)"
       url: "https://minorplanetcenter.net/iau/ECS/MPCAT-OBS/MPCAT-OBS.html"
@@ -233,6 +261,32 @@ problems:
     for strongly accelerating objects, which is the population most relevant to technosignatures.
     Searches over different time windows are independent and parallelise well.
 
+    **Null model for the acceleration.** A radial non-gravitational term on an interstellar object is
+    natural outgassing until shown otherwise: 'Oumuamua's acceleration (4.9e-6 m/s2 at 1 au for an
+    r^-2 law, i.e. 2.5e-7 au/d2; [[micheli2018nongravitational]]) is fitted best by a radial r^-1 to
+    r^-2 law ([[spada2023revisiting]]) and has outgassing explanations (sub-solar water jets,
+    [[seligman2019anomalous]]; N2 ice, [[desch2021oumuamua]]; buried water in tidal fragments,
+    [[zhang2020tidal]]), although SOHO/STEREO non-detection limits its dust and water production
+    ([[hui2019insights]]). 3I/ATLAS is an openly active comet ([[bolin2025interstellar]],
+    [[cordiner2025jwst]]) whose acceleration fits its mass loss ([[forbes2026size]]). The linking grid
+    therefore covers accelerations, not causes; a recovered accelerating object goes to
+    `interstellar-object-anomaly-protocol`.
+
+    **Prior work and what is new.** Population models predict what surveys should see: number density
+    about 0.2 au^-3 for 'Oumuamua-like objects ([[do2018interstellar]]); upper limit 1.4e-4 au^-3 for
+    larger objects from survey pointing histories ([[engelhardt2017observational]]); LSST yields of
+    order 15 ([[hoover2021population]]) or 0-70 per year, depending on the size distribution, with many
+    objects missed because they move faster than 0.5 deg/day ([[marceta2023synthetic]]); about one
+    object smaller than 50 m every two years ([[ezell2023detection]]). Machine-learned tracklet
+    classifiers have been trained on simulated LSST data ([[cloete2024machine]]). HelioLinC linked the
+    ITF under heliocentric gravity-only hypotheses ([[holman2018heliolinc]]). What is new: a linking
+    search of the real ITF under hyperbolic and accelerating hypotheses, with completeness measured on
+    the ITF's own epochs.
+
+    **What a null rules out.** A 95% upper limit on number density n(<H) in au^-3, per bin of v_inf and
+    acceleration; convert H to diameter with D = 1329 km / sqrt(p) x 10^(-H/5) at p = 0.04 and 0.1
+    (state both), and compare with [[do2018interstellar]] and [[engelhardt2017observational]].
+
     **Shared stage: ITF ingest + tracklet table.** This problem and
     cg2-mpc-itf-geocentric-tracklet-linking both start from the same step: download the ITF, record
     its version (download date, byte size, SHA-256), parse the 80-column observation lines, attach
@@ -251,8 +305,9 @@ problems:
     matter. [[mukherjee2023close]] predicts captured interstellar objects among NEOs.
 
     The ITF is a public archive of detections nobody connected, so a missed interstellar object could
-    already be in it. We know of no published search that links the ITF specifically for hyperbolic or
-    strongly accelerating orbits with a measured completeness. The existing problem
+    already be in it. We found no published search that links the ITF specifically for hyperbolic or
+    strongly accelerating orbits with a measured completeness (corpus and arXiv "isolated tracklet",
+    checked 2026-12-07). The existing problem
     interstellar-object-anomaly-protocol covers what to measure after discovery; this one covers
     discovery completeness.
 
@@ -265,7 +320,7 @@ problems:
     500-3,000 CPU-h. RAM: 8-32 GB per window for the linking stage (estimate).
   acceptance_criteria:
     - "The ITF version (download date, size, checksum) is that of the shared ITF ingest + tracklet table (published here if this problem runs first, otherwise reused from cg2-mpc-itf-geocentric-tracklet-linking and cited), and the linking software and configuration are published. The search covers at least 5 years of ITF tracklets."
-    - "Injection-recovery with at least 1e4 synthetic interstellar objects gives linking completeness as a function of H, v_infinity and radial non-gravitational acceleration (0, 1e-8 and 1e-7 au/d^2 at 1 au)."
+    - "Injection-recovery with at least 1e4 synthetic interstellar objects, with kinematics drawn from a published population model (e.g. hoover2021population or marceta2023synthetic), gives linking completeness as a function of H, v_infinity and radial non-gravitational acceleration (0, 1e-8, 1e-7 and 2.5e-7 au/d^2 at 1 au, the last being 'Oumuamua's value)."
     - "Every linked hyperbolic candidate is checked against all MPC observations and known objects. It is either rejected with a stated reason or documented with an orbit fit and residuals."
     - "If nothing new is found, a 95% upper limit on number density versus H is derived and compared numerically with at least one published density estimate."
   deliverables:
@@ -274,7 +329,7 @@ problems:
     - "Completeness maps"
     - "Candidate table with dispositions"
     - "Upper-limit figure"
-  references: [ezell2023inferred, davenport2025technosignature, seligman2025discovery, micheli2018nongravitational, oumuamuaissi2019natural, mukherjee2023close]
+  references: [ezell2023inferred, davenport2025technosignature, seligman2025discovery, micheli2018nongravitational, oumuamuaissi2019natural, mukherjee2023close, spada2023revisiting, seligman2019anomalous, desch2021oumuamua, zhang2020tidal, hui2019insights, bolin2025interstellar, cordiner2025jwst, forbes2026size, do2018interstellar, engelhardt2017observational, hoover2021population, marceta2023synthetic, ezell2023detection, cloete2024machine, holman2018heliolinc, siraj2019identifying, lingam2018implications, siraj2020detecting]
   data_resources:
     - name: "MPC Isolated Tracklet File"
       url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz"
@@ -340,9 +395,13 @@ problems:
     [[gertz2020strategies]]), and the only dedicated libration-point searches were photographic
     ([[freitas1980search]], [[valdes1983search]]). Glinting artifacts need non-Lambertian phase
     functions ([[lacki2019shiny]]), and radiation-pressure screening follows [[parts2025seti]].
+    Glints of Earth-orbiting satellites and debris are the main foreground for the specular case:
+    their expected rate in LSST images ([[tyson2024expected]], [[karpov2023rate]],
+    [[megiashomar2026fast]]) sets how many single-image glints a heliocentric glinting object must
+    beat, so a specular detection must be confirmed by linked motion, not by one flash.
 
-    Existing problems cover past data (solar-system-seti-coverage-census,
-    earth-moon-lagrange-coorbital-limits-update). This one forecasts the coming survey while its
+    Existing problems cover past data (earth-moon-lagrange-coorbital-limits-update and the visitors
+    hunt). This one forecasts the coming survey while its
     cadence can still be influenced.
   acceptance_criteria:
     - "Simulations use a named, versioned Sorcha release and LSST baseline cadence, with all configuration files and population generators public."
@@ -354,7 +413,7 @@ problems:
     - "Configuration files and population generators"
     - "Efficiency and limit tables"
     - "Short survey-design memo suitable for the LSST Solar System Science Collaboration"
-  references: [wright2024searching, kovacevic2026prospects, benford2019looking, gertz2020strategies, freitas1980search, valdes1983search, lacki2019shiny, parts2025seti]
+  references: [wright2024searching, kovacevic2026prospects, benford2019looking, gertz2020strategies, freitas1980search, valdes1983search, lacki2019shiny, parts2025seti, tyson2024expected, karpov2023rate, megiashomar2026fast]
   data_resources:
     - name: "Sorcha documentation"
       url: "https://sorcha.readthedocs.io/en/latest/"
@@ -510,8 +569,10 @@ problems:
     ([[papagiannis1983importance]], [[ellery2022could]]), and specular surfaces may stand out
     photometrically ([[lacki2019shiny]]).
 
-    Large spectral catalogues have been classified taxonomically but, as far as we know, never
-    screened against artificial materials with measured recall. In DR3, Gaia spectra mainly covered
+    Large spectral catalogues have been classified taxonomically, but we found no published screen of
+    them against artificial materials with measured recall (corpus and arXiv "asteroid AND
+    reflectance AND artificial", checked 2026-12-07). What is new: a material-similarity score with
+    injection-measured recall over every Gaia DR4 spectrum. In DR3, Gaia spectra mainly covered
     objects larger than about a kilometre, and only about a sixth of them had all bands at the best
     quality flag; check both figures in DR4. A null result is therefore a limit on kilometre-scale objects with artificial surfaces, and
     the pipeline can be reused on Rubin colours.

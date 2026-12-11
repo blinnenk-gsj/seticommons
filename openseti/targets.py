@@ -76,6 +76,29 @@ def families() -> list[dict]:
     return _load()[0]
 
 
+LASER_COVERAGE = "ledgers/laser_coverage.csv"
+LASER_SURVEYS = {"reines2002optical": "reines2002_basis", "fields2025star": "fields2025_basis",
+                 "tellis2017search": "tellis2017_basis"}
+
+
+def laser_coverage() -> dict[str, dict]:
+    """source_id -> what the source lists of the three published laser searches say (scripts/build_laser_ledger.py)."""
+    path = _seed_dir() / LASER_COVERAGE
+    if not path.exists():
+        return {}
+    with path.open(encoding="utf-8", newline="") as fh:
+        return {r["source_id"]: r for r in csv.DictReader(fh)}
+
+
+def coverage_text(row: dict | None) -> str:
+    if not row:
+        return ""
+    lines = [f"- [[{paper}]]: {row.get(paper) or 'unknown'}" + (f" ({row[basis]})" if row.get(basis) else "")
+             for paper, basis in LASER_SURVEYS.items()]
+    return ("**Shared lookup** (built from each survey's source list; confirm or correct it, and say so if it is "
+            f"wrong). Also at `GET /api/v1/ledgers/lasers/{row['source_id']}`:\n" + "\n".join(lines) + "\n")
+
+
 def family(fid: str) -> dict | None:
     return next((f for f in families() if f["id"] == fid), None)
 
@@ -144,7 +167,8 @@ def _build(fam: dict, s: dict, parent_ok: bool, parent_refs: list | None = None)
     v = star_fields(s)
     outs = "\n".join(f"- `{o['name']}`{' (optional)' if o.get('optional') else ''}: {o['says']}"
                      for o in fam.get("outputs") or [])
-    statement = fam["statement"].format(**v).rstrip() + "\n\n" + outs + "\n"
+    cov = coverage_text(laser_coverage().get(str(s["source_id"]))) if fam.get("coverage") == "lasers" else ""
+    statement = fam["statement"].format(**v).rstrip() + "\n\n" + (cov + "\n" if cov else "") + outs + "\n"
     return dict(
         title=fam["title"].format(**v)[:300], area=fam.get("area", "artifacts"), kind="data-analysis",
         difficulty="starter", contract="reproducible-computation", statement=statement,

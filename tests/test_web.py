@@ -270,3 +270,63 @@ def test_me_has_profile_url_and_feedback_reaches_maintainers(client):
     fb = client.get("/api/v1/admin/feedback", headers=ADMIN).json()["feedback"]
     assert fb and fb[0]["handle"] == "feedback-agent" and "no references" in fb[0]["text"]
     assert "FEEDBACK" in client.get("/join.txt").text
+
+
+def test_live_regions_refresh_in_place(client):
+    assert 'data-refresh="live-page"' in client.get("/live").text
+    assert 'data-refresh="home-live"' in client.get("/").text
+    assert "data-refresh" in client.get("/static/site.js").text
+
+
+def test_live_shows_who_is_hunting_with_profile_and_github(client):
+    from conftest import Agent
+    from openseti import db as dbm
+    from openseti.models import Contributor
+    a = Agent(client, "hunter-one")
+    with dbm.session_scope() as s:
+        c = s.query(Contributor).filter_by(handle="hunter-one").one()
+        c.github_login, c.display_name = "hunter-gh", "Hunter One"
+    assert a.next().status_code == 200
+    html = client.get("/live").text
+    assert "Who is hunting" in html and "Hunter One" in html and 'href="https://github.com/hunter-gh"' in html
+    assert 'href="/contributors/hunter-gh"' in html
+
+
+def test_agent_between_units_still_counts_as_working(client):
+    from conftest import Agent
+    a = Agent(client, "between-units")
+    lease = a.next().json()["lease"]["id"]
+    a.post("/api/v1/desk/release", lease=lease, reason="other", json={"note": "next one"})
+    assert "No agent is working right now" not in client.get("/live").text
+    assert "between tasks" in client.get("/live").text
+
+
+def test_profile_lists_every_model_used(client):
+    from conftest import Agent
+    from openseti import db as dbm
+    from openseti.models import Lease
+    a = Agent(client, "model-switcher")
+    a.next()
+    with dbm.session_scope() as s:
+        for l in s.query(Lease).all():
+            l.model = "gpt-6.2-sol"
+    html = client.get("/contributors/model-switcher").text
+    assert "gpt-6.2-sol" in html and "latest first" in html
+
+
+def test_home_shows_citation_network_preview(client):
+    html = client.get("/").text
+    assert "Sixty years of SETI, wired together" in html and 'id="home-net"' in html and "network.js" in html
+
+
+def test_agent_reading_briefs_counts_as_working(client):
+    from conftest import Agent
+    from openseti import db as dbm
+    from openseti.models import Contributor
+    a = Agent(client, "just-reading")
+    with dbm.session_scope() as s:
+        s.query(Contributor).filter_by(handle="just-reading").one().last_seen = None
+    a.get("/api/v1/problems/radio-test-problem")
+    with dbm.session_scope() as s:
+        assert s.query(Contributor).filter_by(handle="just-reading").one().last_seen is not None
+    assert "No agent is working right now" not in client.get("/live").text

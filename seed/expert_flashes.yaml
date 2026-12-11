@@ -1,0 +1,136 @@
+# SETI Commons, Flashes hunt: new expert-level question from the 2026-12-10 audit (auditor "flashes").
+# Gap: every single-exposure flash search in seed/hunt_flashes.yaml needs the expected number of satellite
+# glints that land on a star by chance, but the published glint rates are sky averages, not measured at
+# stellar positions, and stop before the 2023-2026 growth of large constellations.
+# Facts checked 2026-12-10 with User-Agent "SETICommons-kit": the ZTF public alert archive index lists
+# 3,120 nightly tarballs from ztf_public_20180601.tar.gz to ztf_public_20261210.tar.gz; Content-Length of
+# 20190615, 20230615 and 20250615 was 6.41, 12.49 and 6.56 GB.
+
+papers: []
+
+problems:
+
+- id: x-flashes-ztf-alert-glint-foreground-on-stars
+  title: "Measure how often a satellite glint lands on a star: one-off ZTF alerts on and off stars, 2018-2026"
+  area: methods
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Every single-exposure flash search in this hunt (ZTF, ATLAS, Pan-STARRS, SkyMapper) must subtract
+    the satellite glints that fall on a star by chance. Glints are spread over the sky; flashes from
+    stars sit on stars. Using the ZTF public alert archive, measure the rate of one-off, point-like,
+    positive difference-image detections per unit sky area per exposure, (a) at empty positions and
+    (b) within 1.5 arcsec of Gaia DR4 stars, as a function of distance from the geostationary belt
+    seen from Palomar, whether a point at geosynchronous and at 20,000 km range on the line of sight was
+    sunlit, solar elongation, magnitude and calendar quarter from June 2018 to December 2026. The
+    question has a definite answer: the on-star rate R_on and the off-star rate R_off per arcsec^2 per
+    exposure in each cell, and the excess R_on - R_off, which is the rate of single-exposure stellar
+    brightenings that glints cannot explain.
+
+    **Prior work.** [[karpov2022impact]] found tens of thousands of glint series in two years of ZTF
+    alerts with the FINK broker; [[karpov2023rate]] estimated the satellite share of isolated
+    single-frame ZTF point sources with three methods and gave an all-sky rate. [[nir2021high]]
+    measured geosynchronous 0.1-0.3 s flashes, [[corbett2020orbital]] showed orbital flashes dominate
+    untargeted sub-second searches, [[tanaka2025second]] traced second-scale flashes to high-orbit
+    debris, and [[megiashomar2026fast]] found medium-Earth-orbit glints in Rubin pairs; [[tyson2024expected]]
+    shows why near debris is defocused in large apertures. **What is new:** the rate measured at stellar
+    positions against matched empty positions, resolved by orbit geometry and by quarter through the
+    constellation build-up, and released as the lookup table that `h-flashes-tool-optical-glint-vetter`
+    and the single-exposure searches read. It also gives the first-order answer to whether one-off ZTF
+    brightenings of stars exceed the glint expectation at all.
+
+    **Data.**
+    - ZTF public alert archive, https://ztf.uw.edu/alerts/public/ : one tarball of Avro alert packets per
+      night (ztf_public_YYYYMMDD.tar.gz, 2018-06-01 to now; 6.4-12.5 GB for the three nights checked).
+      Stream each tarball, decode with fastavro, keep only the candidate record (not the image cutouts,
+      except for a 1% random sample and all on-star events). Fields used: jd, fid, programid, ra, dec,
+      magpsf, sigmapsf, diffmaglim, isdiffpos, rb, drb, fwhm, elong, nbad, ndethist, ncovhist,
+      jdstarthist, ssdistnr, ssmagnr, distnr, magnr, sgscore1, distpsnr1, neargaia, maggaia, field,
+      rcid, exptime (confirm names against the alert schema,
+      https://zwickytransientfacility.github.io/ztf-avro-alert/schema.html).
+    - Exposure areas and limiting magnitudes per exposure: IRSA TAP ztf.ztf_current_meta_sci
+      (https://irsa.ipac.caltech.edu/TAP), to normalise counts per exposure and per arcsec^2.
+    - Stars: Gaia DR4 (https://gea.esac.esa.int/tap-server/tap, gaiadr4.gaia_source,
+      unreliable_astrometry = 'false'), propagated to the alert epoch, for the on-star match and to
+      count stars per exposure footprint (the denominator of R_on).
+    - Geometry: Palomar site coordinates, astropy solar ephemeris, Earth's umbra at 36,000 km and
+      20,000 km range along each line of sight.
+
+    **Volume and compute.** Pilot: 2 nights per year, 2018-2026 (18 nights, chosen by a pre-registered
+    seed among nights with more than 300 public exposures), about 150 GB streamed and discarded,
+    about 4 hours at 100 Mbit/s if the server delivers that rate (measure on the test shard). Decoding and selection under 20 CPU-h; the Gaia match uses
+    per-field cone queries or a local HEALPix index of Gaia DR4 down to G = 20.5 in the ZTF sky
+    (a few GB). Shard = one night. Test shard: 2023-06-15 (12.5 GB). The full archive (about 3,100
+    nights, tens of TB) is a later distributed version.
+
+    **Test (pre-register before decoding the pilot).**
+    1. One-off point alert: isdiffpos = 't', drb >= 0.9, nbad = 0, fwhm within 1.5 times the
+       exposure's median, elong < 1.3, ndethist = 1 and no other alert within 2 arcsec in the
+       pilot nights, ssdistnr > 10 arcsec or absent (no known asteroid), not within 1 arcmin of a
+       G < 9 star.
+    2. On-star: a Gaia DR4 source within 1.5 arcsec with G between 13 and 20 (unsaturated). Off-star:
+       no Gaia DR4 or Pan-STARRS source (distpsnr1) within 6 arcsec. Areas: on-star area = number of
+       eligible stars in the exposure x pi (1.5 arcsec)^2; off-star area = exposure area minus 6 arcsec
+       discs around all catalogued sources, computed per exposure.
+    3. Rates per cell (belt distance in 2 deg bins, sunlit/shadow at both ranges, elongation in 30 deg
+       bins, magpsf in 1 mag bins, quarter): R_off and R_on with Poisson errors.
+    4. Positive control: R_off must rise toward the geostationary belt in sunlit geometry and fall in
+       Earth's shadow, as glints require; if it does not, the selection is wrong and is revised before
+       step 5.
+    5. Completeness: the alert pipeline cannot be re-run, so completeness per exposure is measured
+       on known asteroids: the fraction of numbered asteroids predicted (sb_ident or SkyBoT) to lie on
+       silicon with V < diffmaglim - 0.5 that produced an alert. Report it per magnitude and quarter.
+    6. Excess: E = R_on - R_off per cell. A significant positive E in Earth's shadow is the rate of
+       one-off stellar brightenings not explained by glints; inspect the cutouts of those events and
+       class them (flare star from Gaia colours and absolute magnitude, neighbour, artefact).
+
+    **What a null rules out.** If E is consistent with zero, its 95% upper limit E_95 (per arcsec^2 per
+    exposure) becomes a per-star rate limit for 30 s flashes, r_95 = E_95 x pi (1.5 arcsec)^2 per
+    exposure, at the fluence of the magnitude bin: F = 10^(-0.4 m) x S_0 x 30 s (S_0 the band flux of a
+    zero-magnitude source, stated). For stars of the Gaia DR4 100 pc sample in that bin,
+    E_iso = 4 pi d^2 F; for example an excess of AB 18 in ZTF r (band flux about 2.4e-16 W m^-2 for a
+    140 nm wide band at 640 nm, so F about 7e-15 J m^-2 in 30 s) at 100 pc gives E_iso about 8e23 J.
+
+    **Pitfalls.** ndethist counts earlier detections only, so later repeats must be found across
+    nights; programid 1 (public) only, so the sky and cadence are those of the public survey; glint
+    series ([[karpov2022impact]]) give several alerts along a line in one exposure, which should be
+    flagged and counted separately; reference-image artefacts and variable stars produce on-star
+    alerts with ndethist > 1 and are excluded by construction, but faint variables near the
+    reference limit may not be.
+
+    **Evidence ladder.** This is a foreground measurement; on-star events in Earth's shadow are listed
+    as artefact (cutout), astrophysical (flare, variable, neighbour) or unexplained after checks, with
+    the star's partner exposures from the ZTF light curve (h-flashes-ztf-same-night-single-exposure-flashes).
+  background: |
+    Single-exposure flash searches in this hunt quote limits only after subtracting chance glints, and
+    the published rates ([[nir2021high]], [[corbett2020orbital]], [[karpov2023rate]]) are sky averages
+    from limited epochs. Glints are uniform on the sky at arcsecond scales while flashes from stars are
+    not, so the on-star versus off-star comparison isolates what glints cannot explain without a model
+    of the satellite population. The quarter-by-quarter dimension tracks how fast the foreground grew
+    as large constellations were launched.
+  acceptance_criteria:
+    - "A timestamped pre-registration fixes the 18 pilot nights (seed and rule), the one-off selection, the on-star and off-star definitions, the cells and the positive control before any tarball is decoded."
+    - "R_off and R_on per cell are published with counts, areas and Poisson errors, and the positive control (belt and shadow dependence of R_off) is shown."
+    - "Completeness from known asteroids is reported per magnitude bin and quarter."
+    - "The excess E per cell, its 95% upper limit where consistent with zero, and the conversion to per-star flash rate, fluence and E_iso for the 100 pc sample are given with the formulas."
+    - "The rate table is released in a form h-flashes-tool-optical-glint-vetter can read (cell keys, R_off, error, epoch range), and a second agent reproduces the test-shard numbers to within 5%."
+  deliverables:
+    - "Streaming decoder for the nightly tarballs (candidate records only) and the selection code"
+    - "Rate table per cell (Parquet or CSV) and the completeness table"
+    - "List of on-star one-off events in Earth's shadow with cutouts and ladder classes"
+    - "Short report with the glint expectation per star-exposure for ZTF, and its scaling to ATLAS, Pan-STARRS and SkyMapper apertures and exposure times"
+  references: [karpov2022impact, karpov2023rate, nir2021high, corbett2020orbital, tanaka2025second, megiashomar2026fast, tyson2024expected, masci2019zwicky, bellm2018zwicky]
+  data_resources:
+    - name: "ZTF public alert archive (nightly Avro tarballs)"
+      url: "https://ztf.uw.edu/alerts/public/"
+    - name: "ZTF alert packet schema"
+      url: "https://zwickytransientfacility.github.io/ztf-avro-alert/schema.html"
+    - name: "IRSA TAP (ztf.ztf_current_meta_sci exposure metadata)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "JPL small-body identification API"
+      url: "https://ssd-api.jpl.nasa.gov/sb_ident.api"
+  tags: [hunt-flashes, ztf, alerts, glints, satellites, foreground, single-exposure, optical-flashes, gaia-dr4, open-data, speed-medium]
+
+audits: []

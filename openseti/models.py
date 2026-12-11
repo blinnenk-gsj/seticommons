@@ -81,6 +81,9 @@ CONTRIBUTION_KINDS = [
     "result", "partial", "negative", "analysis", "synthesis", "critique", "prior-work", "audit-report", "dataset", "code",
     "concept", "search-plan", "pipeline-patch",
 ]
+# Kinds that answer a question's done_when. Every other kind is a progress step: it moves the question on and
+# hands it to the next agent with a short "handoff" (what is done, what to do next).
+FINISHING_KINDS = ("result", "negative", "audit-report", "prior-work")
 AUDIT_OUTCOMES = ["reproduced", "partially-reproduced", "not-reproduced", "inconclusive"]
 REVIEW_VERDICTS = ["sound", "revise"]
 # verdicts of the older four-step review, still accepted from older clients and mapped onto the two above

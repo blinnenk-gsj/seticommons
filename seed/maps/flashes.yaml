@@ -75,10 +75,10 @@ cells:
   # ---------------- TESS SPOC light curves
   - {dataset: tess-kepler-mast, signal: seconds-minute, status: task, task: cg-tess-20s-subminute-flashes, papers: [howard2022no], limit: "20-s data searched only for stellar flares and their substructure, not for non-flare flashes", why: "162,085 20-s light curves of nearby stars, no onboard cosmic-ray clipping", value: high}
   - {dataset: tess-kepler-mast, signal: subsecond, status: task, task: cg-tess-20s-subminute-flashes, why: "At 20 s a 0.1 s flash is diluted 200x; only very bright flashes are visible. In 2-min data a flash inside one 2-s frame is removed onboard (see the 2-min periodic cell and h-flashes-fl-tess-onboard-crm-clipping)", value: low}
-  - {dataset: tess-kepler-mast, signal: periodic-train, status: task, task: h-flashes-tess-2min-periodic-pulse-trains, why: "~1.76 million 2-min light curves, never searched for periodic positive top-hat pulses; box searches look only for dips", value: high}
+  - {dataset: tess-kepler-mast, signal: periodic-train, status: task, task: h-flashes-tess-2min-periodic-pulse-trains, why: "~1.76 million 2-min light curves; we found no published search for periodic positive top-hat pulses (box searches we found look for dips)", value: high}
   - {dataset: tess-kepler-mast, signal: scheduled, status: published, papers: [cabrales2024searching, seto2026tess], limit: "SN 1987A Ellipsoid stars in TESS (Cabrales 2024) and the GRB 221009A hybrid ring (Seto 2026): no unexplained signal in the windows searched", task: r3-oir-opposition-synchronised-archive-and-tess, why: "Opposition timing is the open part; Ellipsoid and GRB-ring windows have published nulls", value: medium}
   # ---------------- TESS FFIs
-  - {dataset: tesscut, signal: single-exposure, status: task, task: h-flashes-tess-ffi-single-cadence-nearby-stars, why: "Every star within 100 pc is in the TESS-SPOC FFI light curves at 200 s since sector 56; single-cadence brightenings were never searched", value: high}
+  - {dataset: tesscut, signal: single-exposure, status: task, task: h-flashes-tess-ffi-single-cadence-nearby-stars, why: "Every star within 100 pc is in the TESS-SPOC FFI light curves at 200 s since sector 56; we found no published search for single-cadence brightenings", value: high}
   - {dataset: tesscut, signal: subsecond, status: not-possible, why: "Onboard cosmic-ray mitigation removes the highest of every ten 2-s frames per pixel, so a flash confined to one 2-s frame is deleted before downlink; flashes of 2-4 s are mostly removed"}
   - {dataset: tesscut, signal: scheduled, status: task, task: r3-oir-opposition-synchronised-archive-and-tess, why: "FFIs cover every star near its opposition-timed arrival in some sector", value: medium}
   # ---------------- Kepler / K2 short cadence
@@ -87,7 +87,7 @@ cells:
   - {dataset: kepler-k2-short-cadence, signal: scheduled, status: task, task: cg2-kepler-transit-synchronised-flashes, why: "Transit-locked stacking of all KOIs", value: medium}
   - {dataset: kepler-k2-short-cadence, signal: subsecond, status: gap, why: "Possible but diluted 58.85 s / duration (a 0.5 s flash needs to be ~120x the star's flux to give one cadence at 1x); left inside the seconds search", value: low}
   # ---------------- ZTF
-  - {dataset: ztf, signal: single-exposure, status: task, task: h-flashes-ztf-same-night-single-exposure-flashes, why: "Visits in g and r at least 40 min apart give every star same-night partners; nobody has searched quiet nearby stars for one-exposure brightenings", value: high}
+  - {dataset: ztf, signal: single-exposure, status: task, task: h-flashes-ztf-same-night-single-exposure-flashes, why: "Visits in g and r at least 40 min apart give every star same-night partners; we found no published search of quiet nearby stars for one-exposure brightenings (glint rates in ZTF: karpov2022impact, karpov2023rate)", value: high}
   - {dataset: ztf, signal: periodic-train, status: task, task: cg2-alerce-periodic-top-hat-brightenings, why: "Top-hat pulse fit to objects the ALeRCE classifier cannot place", value: medium}
   - {dataset: ztf, signal: scheduled, status: task, task: oir-seti-ellipsoid-multi-event-ztf, papers: [gallay2025technosignature], limit: "Broker-based Ellipsoid and ETZ selection demonstrated; no per-star limits published", why: "Multi-event Ellipsoid windows in ZTF and ASAS-SN; same-night coincidences across stars in cg-ztf-common-night-coincidences; opposition nights in h-flashes-fl-opposition-night-ztf-25pc", value: medium}
   - {dataset: ztf, signal: seconds-minute, status: task, task: h-flashes-ztf-same-night-single-exposure-flashes, why: "The 2018 high-cadence Galactic-plane fields (40 s cadence for 1.5-6 h) resolve minute-long flashes, if they are in DR24 as programid 2 (stage 2 of the question checks this)", value: medium}
@@ -125,7 +125,7 @@ cells:
   - {dataset: hst-timetag, signal: ns-pulse, status: not-possible, why: "A nanosecond pulse delivers its photons within one 125 us (STIS) or 32 ms (COS) tick; the photon-counting MCP detectors record at most one event per position per dead time, so the pulse appears as one or a few ordinary events"}
   # ---------------- Swift
   - {dataset: swift, signal: scheduled, status: task, task: cg-swift-grb-field-paraboloid-uvot, why: "GRB follow-up observes field stars at their paraboloid delays", value: medium}
-  - {dataset: swift, signal: subsecond, status: task, task: h-flashes-fl-uvot-event-mode-nearest-stars, why: "UVOT event mode time-tags photons at 11 ms in 31,770 obsids; nearby stars among them never searched for sub-second pulses", value: medium}
+  - {dataset: swift, signal: subsecond, status: task, task: h-flashes-fl-uvot-event-mode-nearest-stars, why: "UVOT event mode time-tags photons at 11 ms in 31,770 obsids; we found no sub-second pulse search of the nearby stars among them", value: medium}
   - {dataset: swift, signal: xray-transient, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "2SXPS gives light curves for 206,335 sources; nearby-star non-flare shapes unexamined", value: medium}
   - {dataset: swift, signal: gamma-burst, status: gap, why: "BAT localises to arcminutes but keeps event data only near triggers; untriggered 64 s-5 min survey-mode light curves of nearby stars are possible but low in sensitivity", value: low}
   # ---------------- XMM-Newton
@@ -133,7 +133,7 @@ cells:
   - {dataset: xmm-newton, signal: periodic-train, status: task, task: cg-xmm-nearby-star-nonflare-xray-transients, why: "The census includes strict periodicities", value: low}
   - {dataset: xmm-newton, signal: subsecond, status: task, task: h-flashes-fl-uvot-event-mode-nearest-stars, why: "OM fast mode samples the target at 0.5 s in a 10.5 arcsec window", value: low}
   # ---------------- Chandra
-  - {dataset: chandra-csc, signal: xray-transient, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "lc3 Gregory-Loredo light curves per source and observation, 3.24 s frames; never screened for non-flare shapes", value: medium}
+  - {dataset: chandra-csc, signal: xray-transient, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "lc3 Gregory-Loredo light curves per source and observation, 3.24 s frames; we found no screening of stellar light curves for non-flare shapes", value: medium}
   - {dataset: chandra-csc, signal: periodic-train, status: task, task: h-flashes-chandra-2sxps-nearby-star-xray-transients, why: "Same light curves, period search on the event lists of candidates", value: low}
   # ---------------- eROSITA
   - {dataset: erosita-de-dr1, signal: xray-transient, status: task, task: h-flashes-erass1-single-pass-xray-flashes, why: "Every source is seen in ~40 s passes every 4 h; a quiet FGK star or white dwarf bright in one pass only is unexplored", value: medium}

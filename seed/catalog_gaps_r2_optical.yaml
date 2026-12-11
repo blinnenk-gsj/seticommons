@@ -67,8 +67,10 @@ problems:
     [[forgan2013possibility]] (transit curves). APOGEE and LAMOST multi-epoch RVs have been mined for
     binaries (e.g. Price-Whelan et al. 2020, [arXiv:2002.00014](https://arxiv.org/abs/2002.00014), with
     The Joker sampler, [arXiv:1610.07602](https://arxiv.org/abs/1610.07602)), and stars that fit no
-    orbit are discarded as bad data. Nobody has asked whether any of them fit a step. An arXiv search on
-    2026-12-07 ("technosignature" with "radial velocity") found no such study.
+    orbit are discarded as bad data. We found no published test of whether any of them fit a step (arXiv
+    search on 2026-12-07, "technosignature" with "radial velocity", and the citing papers of the two
+    binary studies above). **What is new:** a step-versus-orbit model comparison over all multi-epoch
+    APOGEE and LAMOST stars, with a measured false-step rate, giving a rate limit on impulsive dv.
 
     **Data.**
     - APOGEE DR17 visits (SDSS-III/IV, 2011-2020): `allVisit-dr17-synspec_rev1.fits` (2.8 GB) from
@@ -121,6 +123,16 @@ problems:
        to measure completeness. Report the limit on impulsive velocity changes per star per year versus
        |dv|, and the corresponding momentum change M dv for the stellar mass.
 
+    **What a null rules out.** With N_eff = the sum over stars of completeness x baseline (star-years),
+    zero survivors give a 95% upper limit of 3 / N_eff impulsive changes per star per year of size >= dv,
+    reported for dv = 1, 3, 10 km/s. The step is delivered between two visits (Delta t, typically days to
+    a year), so the mean acceleration it implies is a >= dv / Delta t; for dv = 1 km/s in 30 d that is
+    a ~ 4e-4 m/s^2, about 10^6 times the steady thrusts the Gaia acceleration searches probe. Energy
+    scale for a 1 M_sun star: momentum M dv = 2e33 kg m/s and kinetic energy M dv^2 / 2 = 1e36 J
+    (about 80 years of the Sun's output). A photon drive would need E = M dv c = 6e41 J (about 50 Myr of
+    L_sun), so a step bounds mass-ejection or gravitational (close-encounter) mechanisms, not photon
+    thrust; the limit is stated as a rate, without claiming a mechanism.
+
     **False positives.** Eccentric binaries with periastron in a gap (handled by the orbit comparison
     but checked by eye for long-period cases); hierarchical triples; double-lined binaries where the
     cross-correlation peak switches between components; pulsating giants and Cepheids (periodic, large
@@ -134,7 +146,7 @@ problems:
     stays at v2).
   background: |
     Most technosignature work on stellar motion assumes slow, steady thrust. Impulsive changes are a
-    different, untested corner: anything that changes a star's velocity in less than the gap between two
+    different corner, with no matching search documented in our ledger: anything that changes a star's velocity in less than the gap between two
     spectra would leave a step that no orbit can mimic over many epochs. The two largest public
     multi-epoch spectroscopic archives make the test cheap, and the cleanest outcome - a calibrated
     false-step rate and an upper limit per star per year - is useful even if no candidate survives.
@@ -142,7 +154,7 @@ problems:
     - "The number of stars searched per survey (with >= 6 epochs spanning >= 1 yr) is reported, with the file versions used."
     - "Survey and instrument offsets are measured from RV-stable stars and published with their uncertainties."
     - "Every step candidate is listed with the step, linear and best Keplerian fits, the BIC difference, the identity test and the instrument-date test."
-    - "The false-step rate from time shuffles and the completeness from injected steps are reported, and a limit on step rate per star per year versus |dv| is derived."
+    - "The false-step rate from time shuffles and the completeness from injected steps are reported, and a 95% limit 3 / N_eff on step rate per star per year versus |dv| (1, 3, 10 km/s) is derived, with N_eff in completeness-weighted star-years and the implied mean acceleration dv / Delta t in m/s^2."
     - "Candidates that survive are checked against Gaia DR4 per-transit RVs."
   deliverables:
     - "Candidate table (survey ids, Gaia DR3 source_id, t0, v1, v2, dv, BIC differences, ladder rung)"
@@ -185,8 +197,16 @@ problems:
     ([[abeysekara2016search]], [[schuetz2016optical]]); alert-stream technosignature work uses ZTF
     (Gallay et al. 2025, [arXiv:2506.14744](https://arxiv.org/abs/2506.14744)). No SETI study has used
     SkyMapper (arXiv searches on 2026-12-07 for "technosignature" with SkyMapper, and web searches,
-    returned none), and no survey search has used the near-simultaneous multi-filter sequence as a
-    chromatic discriminator.
+    returned none), and we found no survey search that used the near-simultaneous multi-filter
+    sequence as a chromatic discriminator. **What is new:** per-star, per-filter narrowband power
+    limits for stars within 200 pc from the six-filter sequences.
+
+    **Important limit of the colour test.** The filters are exposed one after another, not at once,
+    so a flash shorter than one exposure (including any satellite glint, sub-second to seconds:
+    [[nir2021high]], [[corbett2020orbital]], [[tanaka2025second]], [[wiersema2022short]]) also
+    appears in one filter only. The single-filter rule separates lasers from flares and slow
+    variables, not from glints: glints must be handled by geometry (step 6b and
+    `h-flashes-tool-optical-glint-vetter`) and by an explicit glint budget (step 8).
 
     **Data.** SkyMapper DR4 (Onken et al. 2024, [arXiv:2402.02015](https://arxiv.org/abs/2402.02015):
     over 400,000 images, nearly 13 billion detections, about 700 million objects, March 2014 to
@@ -234,7 +254,11 @@ problems:
        sequences for completeness.
     7. Limits: in-band power for each star and filter, P_lim = 4 pi d^2 dF_lim, where dF_lim is the
        excess flux limit integrated over the filter; report the time coverage (number of exposures
-       times exposure time) per filter.
+       times exposure time) per filter. For a sub-exposure flash the same limit is a pulse energy
+       E_iso = P_lim x t_exp.
+    8. Glint budget, before unblinding: the expected number of chance glints inside the PSF of the
+       sample stars over all searched exposures, from the published single-frame rates above or the
+       glint vetter's output (c); the observed single-filter event count is reported against it.
 
     **False positives.** Geostationary and high-orbit satellite glints (sub-second, point-like in 5-100 s
     exposures; Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497)); flares (multi-band
@@ -256,7 +280,7 @@ problems:
     measured here is useful to any later single-exposure flash search.
   acceptance_criteria:
     - "The sample definition, the star count and the number of sequences searched (by image_type and filter set) are reported."
-    - "The control-star event rate, the GEO-belt declination dependence and the injection completeness are published."
+    - "The control-star event rate, the GEO-belt declination dependence, the pre-unblinding glint budget and the injection completeness are published."
     - "Every event has its image test, order test, asteroid check and ATLAS forced-photometry check, with its ladder rung."
     - "Per-star, per-filter in-band power limits and time coverage are tabulated."
     - "Queries and code reproduce the tables from the public TAP service."
@@ -264,7 +288,7 @@ problems:
     - "Event table (Gaia source_id, object_id, image_id, filter, excess, sigma, position in sequence, ladder rung)"
     - "Per-star limits and coverage table"
     - "Notebook with the TAP queries, controls and injections"
-  references: [abeysekara2016search, schuetz2016optical]
+  references: [abeysekara2016search, schuetz2016optical, gallay2025technosignature, nir2021high, corbett2020orbital, tanaka2025second, wiersema2022short]
   data_resources:
     - name: "SkyMapper DR4 TAP"
       url: "https://api.skymapper.nci.org.au/public/tap/"
@@ -299,8 +323,10 @@ problems:
     selection (Gallay et al. 2025, [arXiv:2506.14744](https://arxiv.org/abs/2506.14744)); SETI Commons poses
     sub-minute flashes in TESS 20-s data (cg-tess-20s-subminute-flashes) and Gaia per-CCD photometry
     (r2-oir-gaia-dr4-ccd-subminute-flashes). Pan-STARRS1 has been used in SETI only for a Solar System
-    reflectance test (sol-tno-alpha-slope-calibration-test). No study has searched its single-epoch
-    detections of stars for short flashes (arXiv and web searches on 2026-12-07).
+    reflectance test (sol-tno-alpha-slope-calibration-test). We found no study that searched its
+    single-epoch detections of stars for short flashes (arXiv and web searches on 2026-12-07).
+    **What is new:** a partner-checked single-exposure flash search of non-flaring stars, with the
+    glint expectation computed from measured rates rather than assumed small.
 
     **Data.** Pan-STARRS1 DR2 at MAST.
     - Detection table: MAST CasJobs (https://mastweb.stsci.edu/ps1casjobs/, free MAST account; context
@@ -347,10 +373,17 @@ problems:
        and test whether their times share a period (pre-registered: Lomb-Scargle on event times and a
        Rayleigh test for 0.1 d-1,000 d).
     7. Limits: for each star, an in-band flash power limit, 4 pi d^2 times the excess flux limit
-       integrated over the filter, for flashes of any duration up to the pair interval, and the number of
-       exposures (time coverage) per filter.
+       integrated over the filter, for flashes of any duration up to the pair interval, the
+       corresponding fluence-based energy (power x exposure time, about 43 s in g, 40 s in r and 45 s
+       in i for the 3pi survey; take the value from expTime), and the number of exposures (time coverage) per filter.
+    8. Glint budget, before unblinding: the expected number of chance glints within the PSF of
+       sample stars, from published single-frame rates ([[nir2021high]], [[corbett2020orbital]],
+       [[karpov2023rate]]) scaled to the PS1 aperture and depth, or from
+       `h-flashes-tool-optical-glint-vetter` output (c); the observed event count is compared with it.
 
-    **False positives.** Satellite and debris glints ([arXiv:2011.03497](https://arxiv.org/abs/2011.03497));
+    **False positives.** Satellite and debris glints ([[nir2021high]], [[corbett2020orbital]],
+    [[karpov2023rate]], [[tanaka2025second]]; the 1.8 m aperture defocuses only objects nearer than
+    a few hundred km, so most glints from higher orbits are point-like, [[tyson2024expected]]);
     asteroids crossing the star; cosmic rays and detector defects (PSF quality); flares from unresolved
     M-dwarf companions of FGK stars (rate set by the control sample; check the Gaia RUWE and colour);
     white-dwarf eclipsing binaries out of eclipse are normal, so they do not mimic brightenings, but
@@ -364,12 +397,12 @@ problems:
   background: |
     The pairs and quads were designed to find moving objects, but they also turn the PS1 detection table
     into a sub-hour time-domain archive for about a billion stars. Short, isolated brightenings of quiet
-    stars are one of the simplest beacon signatures, and the chance rate (glints, defects) has never
-    been measured for this archive. Restricting the sample to stars that do not flare keeps the
+    stars are one of the simplest beacon signatures, and we found no published measurement of the
+    chance rate (glints, defects) for this archive. Restricting the sample to stars that do not flare keeps the
     astrophysical background low; the ATLAS and ZTF recurrence step adds a second instrument.
   acceptance_criteria:
     - "The sample, the PS1 match rate and the number of same-night pairs and quads searched are reported."
-    - "The control chance rate per exposure, the GEO-belt test and the completeness curve are published."
+    - "The control chance rate per exposure, the GEO-belt test, the pre-unblinding glint budget and the completeness curve are published."
     - "Every event has its exposure test, asteroid check and ATLAS/ZTF recurrence result, with its ladder rung."
     - "Per-star flash power limits and time coverage are tabulated."
     - "All CasJobs queries and code are published and reproduce the event table."
@@ -377,7 +410,7 @@ problems:
     - "Event table (Gaia source_id, objID, detectID, obsTime, filter, excess, sigma, partner fluxes, ladder rung)"
     - "Chance-rate and completeness tables"
     - "Per-star limits table and notebook"
-  references: [abeysekara2016search, schuetz2016optical]
+  references: [abeysekara2016search, schuetz2016optical, gallay2025technosignature, nir2021high, corbett2020orbital, karpov2023rate, tanaka2025second, tyson2024expected]
   data_resources:
     - name: "Pan-STARRS1 DR2 at MAST (catalogs API documentation)"
       url: "https://catalogs.mast.stsci.edu/docs/panstarrs.html"
@@ -525,9 +558,12 @@ problems:
     (released 12 Nov 2026; about 1,900 deg2 of the Wide Survey plus the Deep Fields, combined 1-D
     spectra of more than 160 million sources), which is the main search.
 
-    **Prior searches.** Near-infrared laser searches exist for APOGEE H-band ground-based spectra
-    (SETI Commons problem oseti-apogee-1550nm-laser-lines); optical laser searches use echelle spectra
-    ([[tellis2017search]], [[marcy2022laser]]). Euclid Q1 spectra have been used for ultracool dwarfs
+    **Prior searches.** Near-infrared laser work exists for APOGEE H-band ground-based spectra
+    (conference abstracts [[isaacson2023breakthrough]], [[hand2024identifying]] without published
+    limits; SETI Commons problem oseti-apogee-1550nm-laser-lines) and HPF M-dwarf spectra
+    ([[kanodia2021searching]]); optical laser searches use echelle spectra ([[tellis2017search]],
+    [[marcy2022search]], [[fields2025star]]). What is new: space-based, telluric-free 1.2-1.9 micron
+    spectra of every star in the field, with a built-in contamination veto. Euclid Q1 spectra have been used for ultracool dwarfs
     (Dominguez-Tagle et al. 2025, [arXiv:2503.22442](https://arxiv.org/abs/2503.22442)) and quasars, not
     for technosignatures; arXiv and web searches on 2026-12-07 found no SETI use of Euclid.
 
@@ -583,7 +619,9 @@ problems:
        search for negative (absorption-like) LSF features above the same threshold, which noise and
        artefacts produce at a comparable rate.
     6. Limits: per star, line-flux limit F_lim and EIRP_lim = 4 pi d^2 F_lim for stars with a Gaia
-       parallax; for fainter stars, the limit in W m^-2 only.
+       parallax, and transmitter power P_lim = EIRP_lim / G with G = (pi D / lambda)^2 (4.1e14 for
+       D = 10 m at 1550 nm); for fainter stars, the limit in W m^-2 only. Note that at R about 480
+       a resolution element is about 3 nm, so F_lim per star is far higher than in echelle data.
 
     **False positives.** Cosmic rays and hot pixels (single dither); detector persistence after bright
     sources; overlapping spectra and zero-order images (dispersion-flip test); background emission-line
@@ -612,7 +650,7 @@ problems:
     - "Candidate table (objectid, Gaia id, wavelength, flux, S/N, dither results, ladder rung)"
     - "Per-star limits table"
     - "Notebook from IRSA TAP to limits, run on Q1 (pilot) and DR1-Foundation (main search)"
-  references: [tellis2017search, marcy2022laser]
+  references: [tellis2017search, marcy2022search, fields2025star, isaacson2023breakthrough, hand2024identifying, kanodia2021searching]
   data_resources:
     - name: "IRSA Euclid Q1 overview"
       url: "https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_q1.html"

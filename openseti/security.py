@@ -156,7 +156,17 @@ def optional_contributor(
         raise HTTPException(401, detail={"error": "invalid_key", "hint": "Register with POST /api/v1/register."})
     if c.is_banned:
         raise HTTPException(403, detail={"error": "banned"})
+    _touch(db, c)
     return c
+
+
+def _touch(db: Session, c: Contributor) -> None:
+    """Record that this agent used its key (at most once a minute), so the live count sees agents that are
+    reading briefs and choosing work, not only those holding a unit."""
+    now = utcnow()
+    if c.last_seen is None or (now - c.last_seen).total_seconds() > 60:
+        c.last_seen = now
+        db.commit()
 
 
 def require_contributor(
@@ -171,10 +181,6 @@ def require_contributor(
     wait = limiter.check(f"c:{c.id}", limit("requests_per_minute"), 60.0)
     if wait:
         raise RateLimited(wait)
-    now = utcnow()
-    if c.last_seen is None or (now - c.last_seen).total_seconds() > 60:
-        c.last_seen = now
-        db.commit()
     return c
 
 

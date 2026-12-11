@@ -19,9 +19,10 @@ problems:
   statement: |
     Neutrinos cross the Galaxy without absorption or scattering, and a pion-decay beam is
     extremely narrow. Both properties have been proposed for interstellar signalling. No
-    observational limit on neutrino technosignatures exists. IceCube's public point-source
-    sample (1,134,450 muon-track events, April 2008 to July 2018, with per-season effective
-    areas and smearing matrices) is enough to set the first one on a laptop.
+    observational limit on neutrino technosignatures is documented in our ledger (seed, corpus and
+    web checked 2026-12). IceCube's public point-source sample (1,134,450 muon-track events, April
+    2008 to July 2018, with per-season effective areas and smearing matrices) is enough to set one
+    on a laptop.
 
     1. Fix four target catalogues before unblinding:
        (a) Gaia stars within 20 pc;
@@ -99,7 +100,7 @@ problems:
   deliverables:
     - "Notebook or script reproducing the IceCube sensitivity, plus the stacking and multiplet code"
     - "Table of per-catalogue and per-star limits (flux, EIRP_nu, beam power) for each spectral template"
-    - "Short report stating the first neutrino technosignature limits and any vetting outcomes"
+    - "Short report stating the neutrino technosignature limits and any vetting outcomes"
   references: [learned2009galactic, pakvasa2010galactic, learned1994timing, subotowicz1979interstellar, saenz1977telecommunication, jackson2020neutrino, dasgupta2026methodological]
   data_resources:
     - name: "IceCube all-sky point-source data, years 2008-2018 (release page)"
@@ -190,15 +191,19 @@ problems:
     oir-seti-ellipsoid-multi-event-ztf and thy-synchronized-signaling-coverage treat other
     Schelling anchors.
 
-    No one has (a) asked how many past radio and laser observations happened to fall inside
-    opposition windows, or (b) used TESS's anti-solar pointing as an archival opposition
-    survey of millions of star-oppositions. Stage 1 turns existing null results into an
+    We found no published work (seed and corpus, 2026-12-10) that (a) asks how many past radio
+    and laser observations happened to fall inside opposition windows, or (b) uses TESS's
+    anti-solar pointing as an archival opposition survey of millions of star-oppositions.
+    **What is new:** both, with injection-calibrated power limits. Stage 1 turns existing null results into an
     opposition limit at almost no cost. Stage 2 is the deep version.
 
     The decisive systematic is asteroids. They are brightest and most numerous near the
     anti-solar point, so their crossings of a photometric aperture cluster near t_opp exactly
     as a signal would. They must be removed with ephemerides, and their residual rate must be
-    measured in blank-sky apertures as a function of t - t_opp.
+    measured in blank-sky apertures as a function of t - t_opp. Single-cadence events also go
+    through `h-flashes-tool-optical-glint-vetter` in spacecraft mode: TESS looks at the anti-solar
+    direction from outside the geosynchronous belt, where sunlit high-orbit debris produces
+    second-scale glints ([[tanaka2025second]], [[corbett2020orbital]]).
 
     **Volume and compute.** Stage 1 is one shard (catalogue metadata, MB). Stage 2 shard = one
     star-opposition: one star in the one TESS sector that contains its t_opp. Test shard: the
@@ -219,7 +224,7 @@ problems:
     - "Opposition-window coverage table for the named archives (stage 1), with code"
     - "TESS search and injection code partitioned by sector and camera"
     - "Candidate table (possibly empty) and limit figure: fraction of stars versus transmitter power"
-  references: [corbet2003synchronized, hort2024seti, sheikh2026large, sheikh2026large2, gerrard2026technosignature, cabrales2024searching, seto2026tess, price2020breakthrough, tellis2017search, fields2025star, heller2016search]
+  references: [corbet2003synchronized, hort2024seti, sheikh2026large, sheikh2026large2, gerrard2026technosignature, cabrales2024searching, seto2026tess, price2020breakthrough, tellis2017search, fields2025star, heller2016search, tanaka2025second, corbett2020orbital]
   data_resources:
     - name: "MAST TESS archive (QLP and TESS-SPOC FFI light curves, TESScut)"
       url: "https://archive.stsci.edu/missions-and-data/tess"
@@ -245,8 +250,9 @@ problems:
     about 1e-3 L_sun, so its optical continuum per resolution element is about 500-3,000
     times fainter than a Sun-like star's at the same distance. L and T dwarfs are fainter
     still below 700 nm. About a quarter of cool white dwarfs (type DC) have no spectral lines
-    at all, so any narrow emission line in them needs an explanation. Published laser
-    searches all target FGKM main-sequence stars and giants.
+    at all, so any narrow emission line in them needs an explanation. The published laser
+    searches in our ledger (background) target FGKM main-sequence stars and giants; what is new
+    here is a sample of faint hosts where the same line flux means 100-1,000 times less power.
 
     1. Samples: SDSS DR19 white-dwarf spectra; the LAMOST DR10 white-dwarf catalogue; and
        L and T dwarf spectra in SDSS and LAMOST. DESI DR1 white dwarfs are not searched here:
@@ -279,8 +285,8 @@ problems:
   background: |
     Continuous-laser searches with high-resolution spectra cover FGKM stars:
     [[reines2002optical]], [[tellis2017search]] (5,600 stars, megawatt thresholds),
-    [[marcy2022search]], the APF pipeline (arXiv:2301.06971; [[ko2023searching]]), M dwarfs
-    with HPF ([[kanodia2021searching]]), and one HARPS spectrum each of 2,821 stars
+    [[marcy2021search]], [[marcy2022search]], the APF pipeline ([[zuckerman2023breakthrough]];
+    [[ko2023searching]]), M dwarfs with HPF ([[kanodia2021searching]]), and one HARPS spectrum each of 2,821 stars
     ([[fields2025star]]), which do not include white dwarfs. Low-resolution survey spectra
     were proposed for laser searches by [[borra2012searching]]. A 2026 AAS abstract on lasers
     within 100 pc ([[yu2026searching]]) could not be read in full; its target classes should
@@ -320,7 +326,7 @@ problems:
     - "Search code for SDSS and LAMOST (reusing the round-1 DESI coincidence module where possible), plus injection code"
     - "Per-star power-limit table for white dwarfs and ultracool dwarfs"
     - "Candidate table and short report"
-  references: [reines2002optical, tellis2017search, marcy2022search, ko2023searching, kanodia2021searching, fields2025star, borra2012searching, yu2026searching, gertz2019there, huang2026calibrated]
+  references: [reines2002optical, tellis2017search, marcy2021search, marcy2022search, zuckerman2023breakthrough, ko2023searching, kanodia2021searching, fields2025star, borra2012searching, yu2026searching, gertz2019there, huang2026calibrated]
   data_resources:
     - name: "SPARCL spectrum retrieval service (NOIRLab)"
       url: "https://astrosparcl.datalab.noirlab.edu/"
@@ -345,7 +351,8 @@ problems:
     single spectra is limited to one exposure's sensitivity, and a co-add in the stellar
     frame smears the line out. Shift every spectrum into the planet's frame and co-add, and a
     persistent line adds up, gaining about sqrt(N). Exoplanet atmosphere studies routinely
-    co-add in the planet frame. Laser searches have not.
+    co-add in the planet frame; we found no laser search that does (web and corpus search,
+    2026-12), which is what is new here.
 
     1. Targets: planets with RV ephemerides in the NASA Exoplanet Archive whose hosts have at
        least 30 public HARPS or ESPRESSO spectra (the ESO archive holds about 356,000
@@ -361,8 +368,9 @@ problems:
        - A candidate: a peak above the 99.99th percentile of the control-frame maxima (this
          accounts for the look-elsewhere effect over wavelength and K_p), unresolved, and not
          a known atomic or molecular transition in the planet frame. It goes to vetting.
-       - A null result: per-planet upper limits on continuous laser power, and a population
-         limit over all planets searched.
+       - A null result: per-planet upper limits on continuous laser power,
+         P = 4 pi d^2 F / G with G = (pi D / lambda)^2 for D = 10 m and F the co-added line-flux
+         limit at 90% injection recovery, and a population limit over all planets searched.
 
     Scaling: [[fields2025star]] estimated about 700 W (10 m transmitter, 900 s exposure) for
     the M dwarf GJ 317 from one HARPS spectrum. A co-add of N = 100 spectra reaches about
@@ -376,7 +384,7 @@ problems:
     barycentric frame:
     - [[tellis2017search]] (Keck);
     - [[marcy2022search]] (alpha Centauri, 15,362 spectra co-aligned in the system frame);
-    - the APF pipeline (arXiv:2301.06971; [[ko2023searching]]), whose authors note reduced
+    - the APF pipeline ([[zuckerman2023breakthrough]]; [[ko2023searching]]), whose authors note reduced
       sensitivity to lasers on fast-orbiting planets;
     - [[fields2025star]] (HARPS, one spectrum per star; it found that several candidates
       repeated at the same telescope-frame wavelength in other stars).
@@ -412,7 +420,7 @@ problems:
     - "Planet-frame co-add code with the control frames, partitioned by host star"
     - "Per-planet limit table (laser power versus wavelength band)"
     - "Candidate table (possibly empty) and short report"
-  references: [reines2002optical, tellis2017search, marcy2022search, ko2023searching, fields2025star, kanodia2021searching]
+  references: [reines2002optical, tellis2017search, marcy2022search, marcy2021search, zuckerman2023breakthrough, ko2023searching, fields2025star, kanodia2021searching]
   data_resources:
     - name: "ESO Science Archive (HARPS and ESPRESSO Phase 3 spectra)"
       url: "https://archive.eso.org/scienceportal/home"
@@ -562,14 +570,28 @@ problems:
     three surveys can be compared directly. Report limits in the common units of the
     'transit' regime (occurrence per star of grey dips deeper than a stated depth, and the
     minimum occulter area).
+
+    **What a null rules out.** R_95 = 3 / sum_i(epsilon_i T_i) grey dips per star per year
+    at depth >= delta and duration tau (epsilon_i from injection into star i's real epochs),
+    with minimum occulter area A_min = delta pi R_*^2 per star (Gaia DR4 radii); for
+    delta = 0.05 on a Sun-like star A_min = 7.6e16 m^2.
+
+    **Pilot.** One ZTF DR24 field (light curves of stars with >= 300 epochs, tens of GB,
+    estimate) with ATLAS forced photometry only for its candidates; it fixes the false-dip
+    rate and the CPU cost per light curve before the full run.
+
+    **What is new.** Grey-dip limits from ground surveys with day cadence, plus a
+    two-survey coincidence requirement that removes site- and pipeline-specific dips; no
+    such two-survey dip search is documented in our ledger (checked 2026-12).
   background: |
     Achromaticity is the key signature of a large opaque occulter ([[arnold2005transit]],
     [[wright2016ghat4]]). For KIC 8462852 the colour dependence of the dips, measured with
     ground photometry in several bands, pointed to dust ([[meng2017extinction]],
     [[deeg2018non]], [[boyajian2016planet]]). Searches for Boyajian's-star analogues
-    ([[schmidt2022search]]) used single-band photometry. Multi-band ground surveys with
-    cadences of days have not been searched systematically for grey aperiodic dips, and
-    no search has required confirmation by a second, independent survey.
+    ([[schmidt2022search]]) used single-band photometry, as did the TESS anomaly catalogues
+    ([[crake2023linking]]). We found no systematic search of multi-band ground surveys with
+    day cadences for grey aperiodic dips, and none that required confirmation by a second,
+    independent survey (corpus check, 2026-12).
 
     Natural impostors are those of the Gaia problem (near-equal-component eclipsing
     binaries, young-star dippers with large grains, R CrB and Be-star events) plus
@@ -594,7 +616,7 @@ problems:
     - "Search code for ZTF and ATLAS light curves, with injection code"
     - "Catalogue of grey dips with cross-survey matches"
     - "Limit figure in the depth-duration plane and in occulter area"
-  references: [arnold2005transit, wright2016ghat4, meng2017extinction, deeg2018non, boyajian2016planet, schmidt2022search]
+  references: [arnold2005transit, wright2016ghat4, meng2017extinction, deeg2018non, boyajian2016planet, schmidt2022search, crake2023linking]
   data_resources:
     - name: "ZTF public data releases (light curves at IRSA)"
       url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"

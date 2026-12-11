@@ -270,7 +270,7 @@ problems:
     duration T (GBT L band, SEFD about 10 Jy). Then run the detector on the uninjected scan and
     list every detection with its slope; these are the RFI morphologies a full search must reject.
 
-    **What it buys.** The first measured sensitivity of BL data to chirps, and the false-alarm
+    **What it buys.** A measured sensitivity of BL data to chirps (we found none published), and the false-alarm
     rate per scan that sizes the full search.
   background: |
     Narrowband searches stop at about 4 Hz/s ([[price2020breakthrough]]) and the planned high-drift
@@ -332,7 +332,7 @@ problems:
   background: |
     The Parkes archive holds more than 4.5 PB, mostly pulsar search-mode data
     ([[toomey2025parkes]]). Pulsar pipelines discard negative DMs and straight sweeps as
-    interference, so these files were never searched for them. Negative-DM searches with public
+    interference, and we found no search of these files for them (arXiv, 2026-12-07). Negative-DM searches with public
     data exist only for BL GBT C band ([[gajjar2022searching]]) and are posed for L and S band in
     `core-bl-0001-negative-dm-pulses`. The 13-beam receiver gives a built-in test that single-dish
     BL data lack: a terrestrial pulse lights up many beams at once.
@@ -515,7 +515,8 @@ problems:
     A carrier with no modulation carries no information. If a transmitter sends anything, the
     power sits in sidebands whose width is set by the symbol rate, from a few Hz to MHz. The
     wideband end is covered by image-plane and broadband searches ([[croft2026wideband]]); the
-    narrow end by the classic searches. The middle has not been searched in the public archive.
+    narrow end by the classic searches. We found no search of the middle in the public archive
+    (web and arXiv, 2026-12-07).
   acceptance_criteria:
     - "The width grid, drift grid, threshold, cadence rule and the line-rejection list are pre-registered."
     - "Completeness against width (at least 10, 100, 1,000 and 2,860 Hz) and S/N is reported from the injection set."
@@ -672,7 +673,8 @@ problems:
     OFF scans. Calibrate on Voyager 1 and on injected BPSK at spectral flux densities below the
     radiometer threshold of a power-spectrum search.
 
-    **What it buys.** The first search of public voltages for modulated signals, with a stated
+    **What it buys.** A search of public voltages for modulated signals (none is in our ledger;
+    the ATA autocorrelation work of [[harp2018application]] used non-public data), with a stated
     sensitivity gain or loss relative to power-spectrum searches.
   background: |
     Spread-spectrum and modulated carriers are listed as uncovered by
@@ -718,7 +720,7 @@ problems:
     cadence rule, injection completeness, satellite attribution of every survivor. Limit 3/(N C).
   background: |
     The GBT high-drift search is posed; the Parkes nearby-star data, a different hemisphere and
-    receiver, are small and cheap but were left out. A null result extends the first high-drift
+    receiver, are small and cheap but were left out. A null result extends the GBT high-drift
     limits to the southern sky.
   acceptance_criteria:
     - "The Parkes file list (url and md5) and target list are pre-registered."
@@ -770,12 +772,12 @@ problems:
     straight sweep, absent from the other 12 beams, repeated or not, at a star whose position is
     inside the half-power radius.
   background: |
-    The only negative-DM search of public nearby-star data used BL C band for 1,883 stars
-    ([[gajjar2022searching]]). Pulsar surveys like HTRU recorded tens of thousands of beams of
-    the southern sky at 64 us and searched them only for positive dispersion. The 13-beam
-    receiver rejects terrestrial pulses directly, a test single-dish BL data cannot make. A null
-    result is the first southern-sky limit on non-natural broadband pulses at thousands of
-    nearby stars.
+    The only negative-DM search of nearby stars in our ledger used BL GBT data at 4-8 GHz for 1,883
+    stars ([[gajjar2022searching]]). Pulsar surveys like HTRU recorded tens of thousands of beams of
+    the southern sky at 64 us, and their published pipelines search positive dispersion only. The
+    13-beam receiver rejects terrestrial pulses directly, a test single-dish BL data cannot make. A
+    null result gives a southern-sky limit on non-natural broadband pulses at thousands of nearby
+    stars, where our ledger has none.
   acceptance_criteria:
     - "The beam selection rule, star list, file list (url and checksums) and search grids are pre-registered."
     - "The number of public beams containing each star class (within 20 pc, within 50 pc) is reported from the archive query."
@@ -834,12 +836,12 @@ problems:
     only, at the same frequency in two overlapping fields or in the two FLASH pilot epochs where
     fields overlap, at no known line.
   background: |
-    The ASKAP cubes are the largest public sky area ever recorded at kHz resolution between
-    700 MHz and 1.44 GHz. FLASH covers 712-1000 MHz, where the only narrowband technosignature
+    The ASKAP cubes are, as far as we know, the largest public sky area recorded at kHz resolution
+    between 700 MHz and 1.44 GHz. FLASH covers 712-1000 MHz, where the only narrowband technosignature
     search is a single-star MeerKAT observation ([[tremblay2026narrowband]]); the posed MeerKAT
     UHF archive search (`ub-meerkat-uhf-archive-narrowband`) needs visibilities, while these are
-    finished cubes. Single-channel compact features are removed as RFI in HI work and never
-    catalogued.
+    finished cubes. Single-channel compact features are removed as RFI in HI work, and we found no
+    catalogue of them (2026-12-07).
   acceptance_criteria:
     - "The star list, cubes (CASDA ids), cut-out size, thresholds and rejection lists are pre-registered."
     - "Completeness from at least 1,000 injected one-channel point sources per survey is reported against flux and frequency."
@@ -896,8 +898,8 @@ problems:
   background: |
     Arecibo drift scans and the Parkes multibeam covered most of the sky at 1.34-1.43 GHz, the
     heart of the classic SETI band, with kHz channels. SERENDIP and SETI@home searched Arecibo
-    commensal data in a 2.5 MHz band near 1420 MHz ([[anderson2025setihome]]); the survey cubes
-    of 100 MHz have never been searched. Each sky point was crossed twice in ALFALFA, so a
+    commensal data in a 2.5 MHz band near 1420 MHz ([[anderson2025setihome]]); we found no
+    technosignature search of the 100 MHz survey cubes. Each sky point was crossed twice in ALFALFA, so a
     steady point source is required to be present in both passes.
   acceptance_criteria:
     - "Grid and cube lists, thresholds and the RFI list are pre-registered."
@@ -931,8 +933,9 @@ problems:
     and 16 channels per 195.3 kHz subband (12.2 kHz), 120-168 MHz, 8 h per pointing, about
     8.8 TB per pointing before Dysco compression and about 5 times less for data since
     September 2018 ([[shimwell2022lofar]]). LoTSS-DR2 covers 27% of the northern sky in 841
-    pointings. Data are public one year after observation; LTA registration (a human must create
-    it) and staging from tape are needed.
+    pointings. Data are public one year after observation; staging from tape is needed. **Access:
+    needs an account (LOFAR LTA registration, created by a human); fallback: none for the
+    visibilities.**
 
     **Volume and compute.** About 2 TB per post-2018 pointing (estimate). With about 1 star
     within 50 pc per deg2 and pointings of about 12 deg2, each pointing holds of order 10 such
@@ -943,27 +946,55 @@ problems:
     **Test (pre-register).** Use the direction-independent calibration of the LoTSS pipeline;
     subtract the continuum model; at each star, flag channels with S/N >= 6 and neighbours below 2
     sigma. Expected per-channel noise is about 5 mJy (the DR2 continuum rms of about 83 uJy scaled
-    by sqrt(48 MHz / 12.2 kHz); estimate), so 5 sigma is about 3e-24 W/m2, an EIRP of about 4e12 W
-    at 10 pc. Reject AOFlagger-flagged frequencies and channels flagged at more than one star in
-    the field. Limit 3/(N C).
+    by sqrt(48 MHz / 12.2 kHz); an optimistic estimate, since DR2 used direction-dependent
+    calibration), so 6 sigma is about 30 mJy x 12.2 kHz = 3.7e-24 W/m2, an EIRP of about 4.4e12 W at
+    10 pc (EIRP = 4 pi d^2 S Delta nu). Trials factor: stars x channels x independent beams in the
+    search box, stated in the pre-registration. Reject AOFlagger-flagged frequencies and channels
+    flagged at more than one star in the field. Injection-recovery: at least 1,000 one-channel point
+    sources at 3-20 sigma added to the visibilities of the pilot pointings; the flux at 90% recovery
+    is the quoted limit. Limit 3/(N C) on the fraction of stars, with C the measured completeness.
+
+    **Satellite foreground (pre-register the mask).** Starlink satellites emit narrowband unintended
+    lines (bandwidth < 12.2 kHz) at 125, 135, 150 and 175 MHz reaching 10-500 Jy, and LOFAR also sees
+    GRAVES radar reflections at 143.05 MHz ([[divruno2023unintended]]); second-generation satellites
+    add broadband emission of 2-100 Jy in 8 MHz windows near 120 and 161 MHz ([[bassa2024bright]]);
+    such trains were also imaged at 137.5 and 159.4 MHz at the SKA-Low site ([[grigg2023detection]]).
+    A satellite moves across the field, but in an 8 h channel image its sidelobes can leave peaks at
+    6 sigma near a star. Record each pointing's observing date (first-generation Starlink from 2019,
+    second generation from 2023), mask +/-100 kHz around 125, 135, 143.05, 150 and 175 MHz as a
+    separate class, and check every candidate against satellite passes (CelesTrak GP data, no
+    account; historical element sets need a free Space-Track account, fallback: report the
+    candidate as "satellite check not done").
 
     **What a detection would look like.** A single-channel point source at a star, present in two
-    halves of the 8 h track, absent at the other stars of the same pointing.
+    halves of the 8 h track, absent at the other stars of the same pointing, outside the satellite
+    mask and with no satellite in the beam at the times that contribute.
   background: |
-    Narrowband searches at 100-200 MHz used the MWA in the south ([[tingay2016opportunistic]],
-    [[tingay2018search]], [[tremblay2020seti]], [[tremblay2022search]]) and two international LOFAR
-    stations on a few targets ([[johnson2023simultaneous]]). The LOFAR core has never been used:
-    a web search on 2026-12-07 found no narrowband search of LoTSS visibilities. Earth's own
-    leakage is strongest at these frequencies ([[sullivan1978eavesdropping]]).
+    Narrowband searches at 100-200 MHz used MWA image cubes in the south at about 98-133 MHz and
+    near 150 MHz ([[tingay2016opportunistic]], [[tingay2018search]], [[tremblay2020seti]],
+    [[tremblay2022search]], [[tremblay2024extragalactic]]) and two international LOFAR stations
+    observing simultaneously at 110-190 MHz ([[johnson2023simultaneous]]: 1,631,198 TESS and Gaia
+    targets in the station beams, EIRP 1e17 W excluded for 0.4-1.3 million systems; the stations
+    are not combined as an interferometer, and interference is rejected by two-site coincidence).
+    The Irish station's REALTA backend runs a SETI mode ([[murphy2021results]]). Below 90 MHz the
+    OVRO-LWA all-sky snapshot ([[kosogorov2026all]]) is the nearest imaging search. A web search on
+    2026-12-07 found no narrowband search of LoTSS (Dutch array) visibilities.
+
+    **What is new.** Interferometric channel images of the Dutch array at known star positions:
+    a candidate is localised to the 6 arcsec beam at a Gaia star (rather than to a station beam of
+    degrees), 8 h of integration per pointing, and a per-star threshold near 4e12 W at 10 pc (to be
+    measured). This complements the two-station search, which covers far more stars at a higher
+    EIRP. Earth's own leakage is strongest at these frequencies ([[sullivan1978eavesdropping]]), and
+    so is satellite emission, which is why the mask above is part of the test.
   acceptance_criteria:
-    - "The pointing list, LTA observation ids, star list, calibration recipe and thresholds are pre-registered."
-    - "Completeness from injected one-channel point sources (added to the visibilities) is reported."
-    - "Every candidate has its spectrum, channel image and the two-halves check, with an evidence-ladder class."
-    - "Per-star EIRP thresholds and the population limit are stated."
+    - "The pointing list, LTA observation ids and observing dates, star list, calibration recipe, thresholds, trials factor and satellite mask are pre-registered."
+    - "Completeness from at least 1,000 injected one-channel point sources (added to the visibilities) is reported against S/N and frequency, including inside and outside the satellite mask."
+    - "Every candidate has its spectrum, channel image, the two-halves check and the satellite-pass check, with an evidence-ladder class."
+    - "Per-star EIRP thresholds (EIRP = 4 pi d^2 S_min Delta nu from the measured channel rms) and the population limit 3/(N C) are stated, and compared with johnson2023simultaneous for the stars both cover."
   deliverables:
     - "Pipeline scripts (DP3 and WSClean parsets) and per-pointing logs"
     - "Per-star threshold table and candidate list"
-  references: [shimwell2022lofar, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, johnson2023simultaneous, sullivan1978eavesdropping]
+  references: [shimwell2022lofar, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, tremblay2024extragalactic, johnson2023simultaneous, murphy2021results, kosogorov2026all, divruno2023unintended, bassa2024bright, grigg2023detection, sullivan1978eavesdropping]
   data_resources:
     - name: "LOFAR Long Term Archive"
       url: "https://lta.lofar.eu"

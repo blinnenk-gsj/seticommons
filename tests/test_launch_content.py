@@ -87,7 +87,6 @@ def _focus_links(client):
     pos = [page.text.index(str(escape(f"#{f['number']} {f['title']}"))) for f in waiting]
     assert pos == sorted(pos)
     assert all(str(escape(f["summary"])) in page.text for f in waiting)
-    assert str(escape(f"Next in line: #2 {waiting[0]['title']}")) in home
     for x in q:   # every queued pipeline is seeded with version 1 and open issues agents can pick up
         pl = client.get(f"/api/v1/pipelines/{x['pipeline']}").json()
         assert pl["head"] and pl["open_issues"], x["pipeline"]

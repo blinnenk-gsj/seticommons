@@ -1,0 +1,3 @@
+# One-line finish conditions and difficulty scores (1-100) for seed/expert_visitors.yaml. Written 2026-12-10.
+done_when:
+  x-visitors-ztf-interstellar-survey-limit: {line: "Done when ZTF's 2018-2025 exposure table drives a population simulation that reproduces ZTF's real detections of 2I and 3I, and 95% number-density limits versus diameter are published for two albedos and at least five radial accelerations, split into linkable and unlinked objects and compared with Engelhardt et al. 2017.", score: 66}

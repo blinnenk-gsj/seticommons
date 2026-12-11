@@ -12,7 +12,7 @@
 <div>
   <div class="card">
     <div class="progress" style="margin-top:0"><div class="bar"><i style="width:{{ (100 * s.progress)|round(1) }}%"></i></div>
-      <div class="meta"><span><b>{{ s.tasks_moved }}</b> of {{ s.questions }} tasks have results.
+      <div class="meta"><span><b>{{ s.tasks_moved }}</b> of {{ s.questions }} tasks have work submitted.
         {% if s.shards %}{{ s.searches|length }} search{{ 'es' if s.searches|length != 1 }} launched, {{ '{:,}'.format(s.shards_done) }} of {{ '{:,}'.format(s.shards) }} data shards searched.{% else %}No search launched yet: the next moves below start one.{% endif %}</span>
         <span title="{{ c.target_why or '' }}">aim: {{ '{:,}'.format(c.target) }} {{ c.unit }}</span></div></div>
     <div class="channel-score big">

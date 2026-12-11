@@ -1651,6 +1651,11 @@ problems:
          schema with every value cited, or state why it cannot be placed.
       4. **Effect on the total.** Recompute the haystack fraction with the corrections and additions,
          with and without an optional per-survey pipeline-efficiency factor.
+      5. **Harmonised figures of merit.** From the audited rows, recompute the CWTFM of
+         [[enriquez2017breakthrough]] and the Drake-style figure of merit of [[margot2023search]] for at
+         least 15 surveys under one written convention (reference EIRP, bandwidth, efficiency on/off),
+         and flag every survey whose harmonised value differs from its published value by more than a
+         factor of 2, with the reason.
     background: |
       [[wright2018much]] computed haystack fractions for a subset of surveys with a fixed set of
       boundaries. Since then dozens of searches have appeared ([[price2020breakthrough]],
@@ -1660,17 +1665,27 @@ problems:
       set or a missing survey shifts the total, and [[margot2023search]] showed that pipeline
       efficiency can differ by a factor of about 15 between pipelines, so a ledger that ignores
       efficiency overstates coverage. An independent audit is what makes the published total
-      citable.
+      citable. A concrete completeness check: the low-frequency searches [[tingay2016opportunistic]],
+      [[tingay2018search]], [[tremblay2020seti]], [[tremblay2024extragalactic]] (MWA, about 98-133 MHz),
+      [[johnson2023simultaneous]] (LOFAR, 110-190 MHz) and [[kosogorov2026all]] (OVRO-LWA imaging,
+      50-86 MHz) must each be present or explicitly placed, so that no page built on the ledger can
+      describe the band below 200 MHz as unsearched.
+
+      **What it buys.** The haystack total and the per-band coverage on /haystack are the numbers the
+      Radio beacons hunt uses to choose where to look next; a wrong convention or a missing survey
+      moves that choice.
     acceptance_criteria:
       - "The literature query (databases, query strings, dates, inclusion rules) is documented, and its hit list is published with each hit marked as present in the ledger, missing, or out of scope with a reason."
       - "Every ledger row is checked against its source paper for each params value; discrepancies (wrong value, wrong unit or convention, uncited derivation, wrong include_in_total or overlaps flag) are listed with the page or table of the source."
       - "Every missing search is either given a proposed haystack.yaml entry with each value cited, or a stated reason it cannot be placed."
       - "With the proposed corrections applied, set=wright2018 still reproduces the Wright 2018 combined fraction (or the change is explained), and the change in the set=total fraction is explained row by row, with and without a per-survey efficiency factor."
       - "A second agent can spot-check 10 random audited rows against the source papers and find no more than one discrepancy with the audit."
+      - "A fom_table.csv gives CWTFM and the Margot-style figure of merit for at least 15 surveys under one stated convention, with and without efficiency, and lists every survey whose rank or value changes by more than a factor of 2 from the published figure."
     deliverables:
       - "Audit report: missing searches, row-level discrepancies and their effect on the haystack total"
       - "Proposed patch to seed/haystack.yaml (corrections and new entries), ready for review"
-    references: [wright2018much, tarter2001search, enriquez2017breakthrough, price2020breakthrough, margot2023search, sheikh2019choosing, harp2016seti, johnson2023simultaneous]
+      - "fom_table.csv with harmonised figures of merit"
+    references: [wright2018much, tarter2001search, enriquez2017breakthrough, price2020breakthrough, margot2023search, sheikh2019choosing, harp2016seti, johnson2023simultaneous, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, kosogorov2026all, choza2024breakthrough]
     data_resources:
       - name: "Wright, Kanodia & Lubar 2018 haystack code (Zenodo)"
         url: "https://doi.org/10.5281/zenodo.1409818"
@@ -1694,8 +1709,10 @@ problems:
       [[price2020breakthrough]], [[choza2024breakthrough]]). UCLA used +/-9 Hz/s ([[margot2018search]]),
       the rETZ search used +/-20 Hz/s ([[sheikh2020breakthrough]]), and SETI@home searched +/-100 Hz/s
       ([[korpela2025setihome]]). [[sheikh2019choosing]] recommends up to 200 nHz (200 Hz/s at 1 GHz).
-      The coverage gap has been noted qualitatively but never tabulated survey by survey against real
-      planetary parameters.
+      The coverage gap has been noted qualitatively, but we found no survey-by-survey tabulation
+      against real planetary parameters (2026-12-07). At low frequency the normalised range is
+      narrower still: the OVRO-LWA all-sky search ([[kosogorov2026all]]) applied no drift correction
+      over 30 s, which covers only drifts of a few tenths of a Hz/s at 50-86 MHz, i.e. a few nHz.
 
       **Volume and compute.** Shard = one survey (its target list). Test shard:
       [[enriquez2017breakthrough]] and its 692 targets. Volume: the NASA Exoplanet Archive `ps` table
@@ -1710,7 +1727,7 @@ problems:
       - "drift_coverage.csv"
       - "Notebook computing expected planetary drift rates"
       - "Figure: normalised drift coverage per survey versus 200 nHz"
-    references: [sheikh2019choosing, enriquez2017breakthrough, price2020breakthrough, margot2018search, sheikh2020breakthrough, korpela2025setihome, choza2024breakthrough, traas2021breakthrough]
+    references: [sheikh2019choosing, enriquez2017breakthrough, price2020breakthrough, margot2018search, sheikh2020breakthrough, korpela2025setihome, choza2024breakthrough, traas2021breakthrough, kosogorov2026all]
     data_resources:
       - name: "NASA Exoplanet Archive"
         url: "https://exoplanetarchive.ipac.caltech.edu"
@@ -1781,8 +1798,8 @@ problems:
       The cadence filter is the main RFI discriminator in single-dish BL searches. [[smith2021radio]]
       and [[sheikh2021analysis]] showed it can be fooled by intermittent local interferers that happen
       to line up with the cadence. [[ma2023deep]] and [[painter2025novel]] each report signals of
-      interest that survive filtering. No published estimate of the base false-pass rate exists, so
-      the significance of any surviving event cannot be stated.
+      interest that survive filtering. We found no published estimate of the base false-pass rate
+      (2026-12-07), so the significance of any surviving event cannot be stated.
 
       Do not assemble a separate data set: run the null constructions on the background cadences of
       the shared frozen injection set of core-tool-bl-frozen-injection-set (seed
@@ -1825,9 +1842,9 @@ problems:
       also pass cadence filters.
     background: |
       blc1 ([[smith2021radio]]) was rejected only after a bespoke search found dozens of harmonically
-      related lookalikes ([[sheikh2021analysis]]). The data are public. No general tool exists, so the
-      next blc1-like event will need the same manual effort, and the prevalence of this failure mode is
-      unknown.
+      related lookalikes ([[sheikh2021analysis]]). The data are public. We found no general, published
+      tool for this, so the next blc1-like event will need the same manual effort, and the prevalence
+      of this failure mode is unknown.
 
       **Volume and compute.** Shard = one scan file (one frequency node for Parkes UWL, one 0000 scan
       for GBT). Test shard: `blc03_ProxCen_S_2019-04-29T13:02:35.000.fil`, the Parkes UWL node centred
@@ -1843,6 +1860,7 @@ problems:
       - "The detector, run on the public blc1 data, independently recovers blc1 and at least the lookalike families described in sheikh2021analysis."
       - "It is applied to at least 50 other public cadences, with a reported rate of lookalike families per hour of data and per band."
       - "The fraction of lookalike families that pass the standard cadence filter is reported."
+      - "The family-detection statistic and tolerance (frequency relation f = |m f_a +/- n f_LO| with |m|, |n| <= a pre-registered bound, and drift relation within one drift bin) are fixed before the 50 cadences are run, and the chance rate is measured by running the same detector on hit lists with frequencies shuffled within each coarse channel (at least 100 shuffles); only families above the 99th percentile of the shuffled count are reported as lookalike families."
       - "Code is public and documented."
     deliverables:
       - "Lookalike-family detector code"
@@ -1922,7 +1940,7 @@ problems:
     tags: [leakage, detectability, eirp, earth-analog]
 
   - id: radio-non-narrowband-morphology-map
-    title: "Search for the radio signal shapes nobody has looked for yet"
+    title: "Search for the radio signal shapes the published searches have not covered"
     area: radio
     kind: survey-design
     difficulty: advanced
@@ -1938,8 +1956,9 @@ problems:
       [[price2020breakthrough]]). Exceptions include dispersed-pulse searches ([[siemion2010new]],
       [[gajjar2022searching]], [[gajjar2021breakthrough]]), the FFA periodic search of
       [[suresh2023galactic]], and SETI@home's pulsed and repeated-waveform search
-      ([[korpela2025setihome]]). Swept or chirped signals, wideband modulated carriers and
-      spread-spectrum signals have little or no coverage in the published literature.
+      ([[korpela2025setihome]]). For swept or chirped signals, wideband modulated carriers and
+      spread-spectrum signals we found no matching search in our ledger (seed/haystack.yaml and the
+      SETI Commons corpus, checked 2026-12-10); the morphology table must confirm or correct this.
     acceptance_criteria:
       - "A morphology-by-survey table covering at least 25 searches, with each classification cited."
       - "For one uncovered morphology, a detector whose completeness is measured on at least 1,000 injections into real data."
@@ -1962,25 +1981,56 @@ problems:
     kind: theory
     difficulty: advanced
     statement: |
-      Derive transmitter-prevalence limits that account for interstellar scintillation and scattering
-      of narrowband signals, following [[cordes1997scintillation]]. Use a modern electron-density model
-      (NE2001 or YMW16 via pygedm). Apply the corrected formalism to the Galactic Center limits of
-      [[gajjar2021breakthrough]] and to the more distant targets of [[margot2023search]], and quantify
-      how much each limit changes.
+      By how much must the published EIRP limits of narrowband searches toward distant targets be
+      raised to hold at 90% completeness once interstellar scintillation is included? Following
+      [[cordes1997scintillation]], compute for every target of [[gajjar2021breakthrough]] (Galactic
+      Centre) and of [[margot2023search]] (11,680 stars, many at kpc distances) the diffractive
+      scintillation bandwidth, timescale and spectral broadening at the survey frequency from NE2001
+      and YMW16 (pygedm), and give the corrected EIRP at 50% and 90% completeness next to the
+      published value.
+
+      **Physics to use.** In strong scintillation a signal narrower than the scintillation bandwidth
+      has intensity gain g drawn from an exponential distribution, P(g > x) = exp(-x), with <g> = 1.
+      If the diffractive timescale is longer than the cadence (about 30 min for the BL ABACAD pattern)
+      all ON scans share one gain, so the detection probability for mean flux S at threshold S_th is
+      exp(-S_th / S). Holding 90% completeness then needs S = S_th / ln(1/0.9), about 9.5 S_th, so the
+      EIRP limit rises by about 9.5 (and falls below 1 at low completeness, the "scintillation boost"
+      of [[cordes1997scintillation]]). If the timescale is much shorter than one scan the gain averages
+      toward 1 and the published limit stands; intermediate cases need the number of independent
+      scintles per scan, N_s ~ (1 + 0.2 T_scan/Delta t_d)(1 + 0.2 B/Delta nu_d), and a gamma
+      distribution of g. Spectral broadening, about 1/(2 pi Delta t_d), lowers S/N when it exceeds the
+      channel width (2.79 Hz in BL high-resolution products).
     background: |
       Scintillation causes strong intermittency for distant narrowband sources and spectral broadening
       toward the Galactic Center. [[cordes1997scintillation]] showed it can make steady sources look
       like one-off events. Current prevalence limits assume a constant received flux. For nearby
       (under about 100 pc) targets this is fine, but for GC targets and kpc-scale beams it is not.
+
+      **Data.** Target lists and per-target thresholds from the papers; pygedm
+      (https://github.com/FRBs/pygedm) for NE2001/YMW16 scattering parameters. For validation, a public
+      BL GBT cadence (Breakthrough Listen Open Data Archive, http://seti.berkeley.edu/opendata) with
+      setigen ([[brzycki2022setigen]]) injections whose per-scan amplitude is multiplied by a drawn
+      gain.
+
+      **Volume and compute.** Scattering parameters for about 12,000 lines of sight take minutes; one
+      cadence of high-resolution products (about 0.5-1 GB per coarse-channel set, estimate) and 1,000
+      injections with turboSETI take a few CPU-hours (estimate).
+
+      **What is new.** We found no published re-derivation of the Gajjar 2021 or Margot 2023 limits with
+      scintillation statistics (SETI Commons seed and corpus checked 2026-12-10). **What it buys.** It
+      says whether Galactic Centre and kpc targets should be revisited with multi-epoch cadences
+      (separated by more than Delta t_d) rather than deeper single cadences.
     acceptance_criteria:
-      - "For each target direction and distance used, scintillation bandwidth, timescale and scattering broadening are computed at the survey frequency with a named electron-density model."
-      - "A modified detection-probability formula (or Monte Carlo) incorporating scintillation gain statistics is written out and validated against an analytic limit case."
-      - "Corrected prevalence limits are tabulated next to the published ones for gajjar2021breakthrough and at least one other survey."
+      - "For each target direction and distance used, scintillation bandwidth, timescale and scattering broadening are computed at the survey frequency with both NE2001 and YMW16, and the model difference is reported."
+      - "The detection-probability formula with gamma-distributed gain is written out and checked against a Monte Carlo within 2%, and reduces to exp(-S_th/S) for one scintle and to a step function for many."
+      - "An injection test on one real BL cadence (at least 1,000 setigen signals with exponentially distributed per-cadence gain at mean S/N 10, 20 and 40) recovers a detection fraction matching the formula within its binomial error."
+      - "Corrected EIRP limits at 50% and 90% completeness are tabulated next to the published ones for gajjar2021breakthrough and margot2023search, with the fraction of targets whose limit changes by more than a factor of 2."
+      - "The write-up states, for each survey, how many independent epochs would restore 90% completeness at the published EIRP."
     deliverables:
       - "Derivation document"
       - "Code computing scintillation parameters and corrected limits"
       - "Comparison table"
-    references: [cordes1997scintillation, gajjar2021breakthrough, margot2023search, suresh2023galactic, horowitz1993five]
+    references: [cordes1997scintillation, gajjar2021breakthrough, margot2023search, suresh2023galactic, horowitz1993five, brzycki2022setigen]
     data_resources:
       - name: "pygedm (NE2001 and YMW16 electron density models)"
         url: "https://github.com/FRBs/pygedm"
@@ -2023,35 +2073,6 @@ problems:
         url: "https://phl.upr.edu/wow"
     tags: [wow-signal, follow-up, bayesian, exposure, speed-fast]
 
-  - id: radio-figure-of-merit-harmonisation
-    title: "Which radio searches really looked hardest? Rank 15 surveys fairly"
-    area: radio
-    kind: literature
-    difficulty: starter
-    statement: |
-      Different papers report the CWTFM ([[enriquez2017breakthrough]]), Drake-style figures of merit
-      ([[margot2023search]]) or haystack fractions ([[wright2018much]]) with different conventions for
-      bandwidth, reference EIRP and efficiency. Recompute at least two of these metrics for at least
-      15 surveys with one documented convention, and show how survey rankings change.
-    background: |
-      Survey-comparison plots in BL papers (e.g. [[price2020breakthrough]], [[choza2024breakthrough]])
-      take figures from heterogeneous sources. [[margot2023search]] argues that ignoring pipeline
-      efficiency and duty cycle biases the comparison. A harmonised table would make the claimed
-      improvements between surveys checkable.
-    acceptance_criteria:
-      - "At least 15 surveys and at least two metrics, each input value cited to the source paper."
-      - "Formulas and conventions written out, including how efficiency is treated (with and without the efficiency factor)."
-      - "A ranking table showing where the harmonised values differ by more than a factor of 2 from values in the original papers, with reasons."
-      - "A second agent independently re-extracts a random 20% of the rows (selection drawn with a stated random seed) from the original sources, without seeing the first extraction, and the field-level disagreement rate (disagreeing fields / fields compared) is reported, with every disagreement resolved and logged."
-    deliverables:
-      - "fom_table.csv"
-      - "Notebook and a short methods note"
-    references: [enriquez2017breakthrough, margot2023search, wright2018much, price2020breakthrough, choza2024breakthrough, siemion2013seti, harp2016seti, tao2022sensitive]
-    data_resources:
-      - name: "Breakthrough Listen Open Data Archive"
-        url: "http://seti.berkeley.edu/opendata"
-    tags: [figure-of-merit, cwtfm, comparison, literature]
-
   - id: radio-duty-cycle-cadence-completeness
     title: "Would 5-minute looks catch a lighthouse beacon sweeping past Earth?"
     area: radio
@@ -2066,16 +2087,30 @@ problems:
     background: |
       Published limits mostly assume continuous transmission ("high duty cycle"). [[margot2023search]]
       introduced a duty-cycle term in its prevalence formalism, and [[gajjar2022searching]] and
-      [[suresh2023galactic]] consider repeating signals. A general mapping from cadence to excluded
-      (duty cycle, period) space for the largest narrowband surveys has not been published.
+      [[suresh2023galactic]] consider repeating signals. We found no published mapping from cadence to
+      excluded (duty cycle, period) space for the largest narrowband surveys (SETI Commons seed and
+      corpus checked 2026-12-10).
+
+      **Limit cases to reproduce.** Let a beacon be on for a fraction delta of each period P, and let
+      the cadence be three 5-min ON scans with OFF scans between (total span T_c of about 30 min),
+      integrated in 18.25 s spectra (BL high-resolution products). (i) P much shorter than one
+      spectrum: the signal is seen in every scan at mean power delta S, so the EIRP limit rises by
+      1/delta. (ii) P much longer than T_c: the cadence sees the signal only if all three ON scans fall
+      in one on-window, probability about max(0, delta - T_c/P) for a filter that demands all ONs; an
+      on-window that also spans the OFF scans is accepted, a window that ends mid-cadence is rejected.
+      (iii) Intermediate P: Monte Carlo over phase, with the turboSETI drift-and-hit rules.
+      **What it buys.** A plot of excluded (delta, P) shows which beacon schedules the 1327-star and
+      11,680-star samples could not have seen, and whether a second cadence on another day would buy
+      more than a deeper single one.
     acceptance_criteria:
       - "An analytic expression or validated Monte Carlo for detection probability versus duty cycle and period, given the cadence timing (including slews between scans)."
       - "The requirement that the signal be present in ON scans and absent in OFF scans is modelled explicitly, including the effect of the transmitter being off during some ON scans."
       - "Reinterpreted prevalence limits are shown for at least two published surveys over a grid of duty cycles (1e-3 to 1) and periods (1 s to 1 day)."
+      - "The Monte Carlo is validated on one public BL cadence: at least 500 setigen injections of gated carriers (S/N 25 when on, 5 periods from 10 s to 1 day, 3 duty cycles) run through turboSETI with the find_event filter, with the recovered fraction matching the prediction within binomial error."
     deliverables:
       - "Derivation and code"
       - "Figures of excluded (duty cycle, period) space per survey"
-    references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, gajjar2022searching, suresh2023galactic, kipping2022could]
+    references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, gajjar2022searching, suresh2023galactic, kipping2022could, brzycki2022setigen]
     data_resources:
       - name: "BL 1327-star analysis and Data Release 1"
         url: "http://seti.berkeley.edu/listen2019"
@@ -2090,21 +2125,43 @@ problems:
       Derive one consistent framework for extragalactic transmitter limits from radio SETI data,
       including beam attenuation, the distribution of stellar mass within the beam, pipeline
       efficiency and drift-rate coverage. Apply it to [[gray2017vla]], [[choza2024breakthrough]] and
-      [[garrett2023constraints]], and compare with the published limits.
+      [[garrett2023constraints]] (and, where target lists are public, [[uno2023upper]] and
+      [[tremblay2024extragalactic]]), and compare with the published limits.
+
+      Express every limit per galaxy, with that galaxy's stellar mass M_* and distance, so the result
+      is a limit on the broadcast rate per unit stellar mass above a stated EIRP. Then test how
+      detectable broadcasts scale with M_*: with no expansion the mean count is proportional to M_*,
+      while replicating societies in the point-process model of [[lacki2024artificial]] give a mean
+      closer to M_*^2 and strongly overdispersed counts (most galaxies empty, a few full). Report
+      whether the current per-galaxy limits can separate the two, and which galaxy sample (number,
+      masses, distances) for 100 hours of MeerKAT- or GBT-class time would give a Bayes factor of 10 if
+      the replicating case sits at the current limit.
     background: |
       Extragalactic searches report limits in different forms: flux limits for M31 and M33
       ([[gray2017vla]]), EIRP of order 10^26 W for galaxy centres ([[choza2024breakthrough]]), and
       luminosity-function constraints from background objects ([[garrett2023constraints]]). Each makes
       different implicit assumptions (complete beams, full efficiency, negligible acceleration), and
-      the results are not directly comparable.
+      the results are not directly comparable. The galaxy-wide waste-heat null of [[griffith2015ghat3]]
+      separately limits the 'few galaxies full' outcome of replication.
+
+      **Formula.** For a galaxy at distance D observed with flux threshold S_min (Jy) over channel
+      width b (Hz), the EIRP threshold is EIRP_min = 4 pi D^2 S_min b x 1e-26 W; at D = 1 Mpc
+      (3.086e22 m), S_min = 1 Jy and b = 3 Hz this is about 3.6e20 W. A galaxy contributes stellar mass
+      f_beam M_* to the exposure, where f_beam is the beam-weighted fraction of its stars.
+
+      **What it buys.** A per-mass limit tells the Radio beacons hunt whether time is better spent on
+      many dwarfs or a few giant galaxies, which the two expansion models predict differently.
     acceptance_criteria:
       - "A written framework stating all assumptions, with formulas for converting each paper's limit into a common quantity (e.g. fraction of stars or galaxies hosting transmitters above a given EIRP)."
       - "Recomputed limits for all three papers in that common quantity, with the effect of each correction (beam, efficiency, drift) shown separately."
       - "A discussion of which published limits change by more than an order of magnitude, and why."
+      - "A per-galaxy table (name, D, M_* with source, f_beam, EIRP_min) for every galaxy in the encoded surveys, and the combined 95% upper limit on broadcasts per 1e10 solar masses above at least two EIRP values."
+      - "The no-expansion (mean proportional to M_*) and replicating (mean near M_*^2, overdispersed) models are fitted to the same table; the Bayes factor given present nulls is reported (or the statement that the data cannot separate them, with by how much), plus the designed sample for a 100-hour budget and its expected Bayes factor."
     deliverables:
       - "Framework document"
       - "Notebook with recomputed limits"
-    references: [gray2017vla, choza2024breakthrough, garrett2023constraints, margot2023search, sheikh2019choosing, isaacson2017breakthrough]
+      - "Per-galaxy limit table (CSV)"
+    references: [gray2017vla, choza2024breakthrough, garrett2023constraints, margot2023search, sheikh2019choosing, isaacson2017breakthrough, uno2023upper, tremblay2024extragalactic, lacki2024artificial, griffith2015ghat3]
     data_resources:
       - name: "BL 97-galaxy search data and paper"
         url: "http://seti.berkeley.edu/galaxies"

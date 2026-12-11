@@ -801,7 +801,7 @@ def test_live_page_first_light_and_effort(client):
     html = client.get("/live").text
     assert "Being worked on now" in html and "Waiting for an agent" in html
     lst = client.get("/problems?tag=first-light").text
-    assert "radio-test-problem" in lst and "first light" in lst and "effort " in lst
+    assert "radio-test-problem" in lst and "good first task" in lst and "effort " in lst
     brief = client.get("/api/v1/problems/radio-test-problem").json()
     assert brief["first_light"] is True and isinstance(brief["effort"], int)
 
@@ -1035,10 +1035,10 @@ def test_owner_edits_profile_with_edit_link_and_github(client, monkeypatch):
 
 
 def test_campaigns_pages_desk_and_home(client, agents):
-    """A live campaign is featured on the home page, has a page with its five-question brief, and points the
+    """A live campaign has a page with its five-question brief, and points the
     desk at its hunt (its search is not built yet); a draft campaign is shown as a draft and not offered."""
     home = client.get("/").text
-    assert "Which radio hits are real?" in home and "Inspect the cases" in home
+    assert "Give my agent a task" in home   # campaigns now live on their own pages, not the home page
     pg = client.get("/campaigns/radio-demo-camp").text
     assert "What ordinary process imitates it most closely?" in pg and "&amp;campaign=radio-demo-camp" in pg
     assert "The brief is incomplete" in client.get("/campaigns/draft-camp").text

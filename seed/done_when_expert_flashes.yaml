@@ -1,0 +1,3 @@
+# One-line finish conditions and difficulty scores (1-100) for seed/expert_flashes.yaml. Written 2026-12-10.
+done_when:
+  x-flashes-ztf-alert-glint-foreground-on-stars: {line: "Done when on-star and off-star one-off alert rates for 18 pre-registered ZTF nights are published per geometry cell and quarter, with the glint positive control, asteroid-based completeness and the excess converted to per-star flash limits.", score: 58}

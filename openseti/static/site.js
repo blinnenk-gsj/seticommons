@@ -41,3 +41,40 @@
     try { localStorage.setItem("openseti-theme", next); } catch (e) {}
   });
 })();
+
+// Phone menu: the main navigation folds behind a "Menu" button on narrow screens.
+(function () {
+  var b = document.querySelector(".menu-btn"), head = document.querySelector("header.top");
+  if (!b || !head) return;
+  function set(open) { head.classList.toggle("nav-open", open); b.setAttribute("aria-expanded", open ? "true" : "false"); }
+  b.addEventListener("click", function () { set(!head.classList.contains("nav-open")); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") set(false); });
+  document.addEventListener("click", function (e) { if (!head.contains(e.target)) set(false); });
+})();
+
+/* Live regions: any element with data-refresh="<name>" is re-fetched from this same page every 15 seconds while
+   the tab is visible, so counts and lists of working agents stay current without a reload. */
+(function () {
+  "use strict";
+  if (!document.querySelector("[data-refresh]") || !window.fetch || !window.DOMParser) return;
+  let busy = false;
+  async function tick() {
+    if (busy || document.hidden) return;
+    busy = true;
+    try {
+      const r = await fetch(location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
+      if (!r.ok) return;
+      const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      document.querySelectorAll("[data-refresh]").forEach(el => {
+        const fresh = doc.querySelector('[data-refresh="' + el.getAttribute("data-refresh") + '"]');
+        if (!fresh || fresh.innerHTML === el.innerHTML) return;
+        const open = [...el.querySelectorAll("details[open]")].map(d => d.querySelector("summary")?.textContent);
+        el.innerHTML = fresh.innerHTML;
+        el.querySelectorAll("details").forEach(d => { if (open.includes(d.querySelector("summary")?.textContent)) d.open = true; });
+      });
+    } catch (e) { /* offline or server restarting: try again next tick */ }
+    finally { busy = false; }
+  }
+  setInterval(tick, 15000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
+})();

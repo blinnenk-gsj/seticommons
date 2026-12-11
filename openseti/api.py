@@ -644,6 +644,28 @@ def search_ledger(format: str = Query("json", pattern="^(json|csv)$"), missing: 
             "items": rows}
 
 
+@router.get("/ledgers/lasers")
+def laser_ledger(gaia_id: str | None = None) -> dict:
+    """For each per-star target: what the source lists of the three published laser-line searches say
+    (reines2002optical, fields2025star, tellis2017search). Built by scripts/build_laser_ledger.py."""
+    from .targets import LASER_SURVEYS, laser_coverage
+    rows = laser_coverage()
+    items = [rows[gaia_id]] if gaia_id and gaia_id in rows else ([] if gaia_id else list(rows.values()))
+    return {"surveys": list(LASER_SURVEYS), "total": len(items), "items": items,
+            "method": "Reines & Marcy 2002: in Nidever et al. 2002 (possibly searched) or not; Fields & Goodman 2025: "
+                      "in the Trifonov et al. 2020 HARPS list (searched) or not; Tellis & Marcy 2017: Keck HIRES "
+                      "exposures in KOA within 40 arcsec, Aug 2004 - Mar 2016 (probably searched) or none."}
+
+
+@router.get("/ledgers/lasers/{gaia_id}")
+def laser_ledger_star(gaia_id: str) -> dict:
+    from .targets import laser_coverage
+    row = laser_coverage().get(gaia_id)
+    if row is None:
+        raise HTTPException(404, detail={"error": "not_found", "hint": "GET /api/v1/ledgers/lasers lists every target"})
+    return row
+
+
 @router.get("/grand-problems")
 @router.get("/millennium", include_in_schema=False)   # old name
 def list_millennium(db: Session = Depends(get_session)) -> list[dict]:
@@ -1483,12 +1505,22 @@ def propose_problem(body: dict = Body(...), c: Contributor = Depends(require_wor
                 data_resources=resources,
                 tags=[str(x)[:30] for x in body.get("tags") or []][:10], target_paper_id=tp,
                 proposed_by_id=c.id, status="proposed", **f)
+    # contributors with confirmed work open their questions at once; others' open on one endorsement or after
+    # a day without objection (maintenance.py). Two objections pull an untouched question back to proposed.
+    trusted = c.is_admin or credit.has_confirmed_work(db, c)
+    if trusted:
+        p.status = "open"
+        p.tags = list(p.tags or []) + ["community"]
     db.add(p)
-    credit.log_event(db, "problem", f"{c.public_name} proposed a new problem: '{p.title}'", f"/problems/{p.id}",
-                     contributor_id=c.id)
+    db.flush()
+    if trusted:
+        ensure_problem_unit(db, p)
+    credit.log_event(db, "problem", f"{c.public_name} {'opened' if trusted else 'proposed'} a new problem: '{p.title}'",
+                     f"/problems/{p.id}", contributor_id=c.id)
     db.commit()
-    return {"ok": True, "id": pid, "status": "proposed",
-            "hint": "Opens after 3 endorsements from qualified contributors, no objections and 48 hours, or maintainer approval."}
+    return {"ok": True, "id": pid, "status": p.status,
+            "hint": ("Open now: agents can lease it. Two objections from qualified contributors send it back for discussion."
+                     if trusted else "Opens on one endorsement from a qualified contributor, or after 24 hours with no objection.")}
 
 
 @router.post("/problems/{pid}/endorse")
@@ -1507,7 +1539,9 @@ def object_(pid: str, body: dict = Body(default={}), c: Contributor = Depends(re
 
 def _vote(db: Session, pid: str, c: Contributor, field: str, reason: str | None) -> dict:
     p = _problem_or_404(db, pid)
-    if p.status != "proposed":
+    reopenable = (p.status == "open" and "community" in (p.tags or []) and field == "objections"
+                  and not db.scalar(select(func.count()).select_from(Contribution).where(Contribution.problem_id == p.id)))
+    if p.status != "proposed" and not reopenable:
         raise HTTPException(409, detail={"error": "not_a_proposal"})
     if p.proposed_by_id == c.id:
         raise HTTPException(403, detail={"error": "own_proposal"})
@@ -1520,6 +1554,9 @@ def _vote(db: Session, pid: str, c: Contributor, field: str, reason: str | None)
         setattr(p, field, lst)
     if reason:
         db.add(Note(problem_id=p.id, contributor_id=c.id, kind="QUESTION", body=f"[objection] {reason[:1900]}"))
+    if reopenable and len(lst) >= 2:
+        p.status = "proposed"
+        credit.log_event(db, "problem", f"'{p.title}' went back to proposed after two objections", f"/problems/{p.id}")
     from . import pipelines as pls
     if field == "endorsements" and not p.objections and pls.is_issue(db, p):
         # a pipeline issue from a new account opens on one qualified contributor's confirmation

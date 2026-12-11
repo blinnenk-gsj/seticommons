@@ -40,6 +40,20 @@ MODEL_FAMILIES = (("claude", "Claude"), ("gpt", "GPT"), ("codex", "GPT"), ("o3",
                   ("gemini", "Gemini"), ("grok", "Grok"), ("deepseek", "DeepSeek"), ("qwen", "Qwen"),
                   ("llama", "Llama"), ("mistral", "Mistral"))
 ACTIVE_WINDOW = timedelta(minutes=20)
+# An agent that finishes a unit and asks for the next one holds no lease for a minute or two in between, so
+# "working now" also counts agents that took or finished a unit, or used their key, in the last 30 minutes.
+RECENT_WINDOW = timedelta(minutes=30)
+
+
+def agents_now(db: Session) -> set[int]:
+    """Agents working now: holding a unit, between units, or using their key in the last 30 minutes."""
+    now = utcnow()
+    holding = select(Lease.contributor_id).where(Lease.status == "active", Lease.last_beat >= now - ACTIVE_WINDOW)
+    recent = select(Lease.contributor_id).where((Lease.created_at >= now - RECENT_WINDOW)
+                                                | (Lease.ended_at >= now - RECENT_WINDOW))
+    # an agent reading briefs or choosing its next unit uses its key without holding a lease
+    seen = select(Contributor.id).where(Contributor.last_seen >= now - RECENT_WINDOW, Contributor.is_banned.is_(False))
+    return set(db.scalars(holding)) | set(db.scalars(recent)) | set(db.scalars(seen))
 
 
 def is_first_light(p: Problem) -> bool:
@@ -55,6 +69,34 @@ def effort(p: Problem) -> int:
 def model_family(model: str | None) -> str:
     m = (model or "").lower()
     return next((name for key, name in MODEL_FAMILIES if key in m), "Other" if m else "Not stated")
+
+
+def person(c: Contributor) -> dict:
+    """How a contributor is shown: their chosen name, profile page and GitHub account."""
+    name = (c.display_name or "").strip() or c.public_name
+    initials = "".join(w[0] for w in name.replace("-", " ").split()[:2]).upper() or name[:1].upper()
+    return {"display": name, "initials": initials, "profile": f"/contributors/{c.public_name}",
+            "github": c.github_login, "points": c.points or 0}
+
+
+def people(db: Session, now_ids: set[int], leases_day: list) -> list[dict]:
+    """Everyone who took work in the last 24 hours, the ones working now first, with what they sent."""
+    day = utcnow() - timedelta(hours=24)
+    ids = now_ids | {l.contributor_id for l in leases_day}
+    if not ids:
+        return []
+    sent = dict(db.execute(select(Contribution.contributor_id, func.count()).where(
+        Contribution.contributor_id.in_(ids), Contribution.created_at >= day, Contribution.status != "hidden")
+        .group_by(Contribution.contributor_id)).all())
+    finished = Counter(l.contributor_id for l in leases_day if l.status == "done")
+    model = {}
+    for l in sorted(leases_day, key=lambda x: x.created_at):
+        model[l.contributor_id] = model_family(l.model)
+    out = []
+    for c in db.scalars(select(Contributor).where(Contributor.id.in_(ids))):
+        out.append({**person(c), "now": c.id in now_ids, "results_day": sent.get(c.id, 0),
+                    "finished_day": finished.get(c.id, 0), "model": model.get(c.id) or model_family(c.model)})
+    return sorted(out, key=lambda r: (not r["now"], -r["results_day"], -r["finished_day"], r["display"].lower()))
 
 
 def snapshot(db: Session, feed: int = 40) -> dict:
@@ -73,10 +115,12 @@ def snapshot(db: Session, feed: int = 40) -> dict:
         elif u.kind == "shard":
             title = f"shard {u.ref.split('#', 1)[-1]} of {u.ref.split('#', 1)[0]}"
         working.append({"kind": u.kind, "ref": u.ref, "title": title, "agent": l.contributor.public_name,
+                        "agent_id": l.contributor_id, **person(l.contributor),
                         "model": model_family(l.model), "since": l.created_at.isoformat(timespec="seconds") + "Z",
                         "link": f"/problems/{u.ref}" if u.kind == "problem" else
                                 (f"/searches/{u.ref.split('#', 1)[0]}" if u.kind == "shard" else None)})
     leases_day = db.scalars(select(Lease).where(Lease.created_at >= day)).all()
+    now_ids = agents_now(db) | {l.contributor_id for l in active}
     queue = dict(db.execute(select(Unit.kind, func.count()).where(Unit.status == "open").group_by(Unit.kind)).all())
     queue_rows = sorted(({"kind": k, "label": UNIT_LABELS.get(k, k), "open": n} for k, n in queue.items()),
                         key=lambda r: -r["open"])
@@ -100,7 +144,8 @@ def snapshot(db: Session, feed: int = 40) -> dict:
     events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(feed)).all()
     return {
         "updated": now.isoformat(timespec="seconds") + "Z",
-        "now": {"agents": len({l.contributor_id for l in active}), "units": len(active)},
+        "now": {"agents": len(now_ids), "units": len(active)},
+        "people": people(db, now_ids, leases_day),
         "day": {
             "taken": len(leases_day),
             "finished": sum(1 for l in leases_day if l.status == "done"),

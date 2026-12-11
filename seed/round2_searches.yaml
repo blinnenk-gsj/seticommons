@@ -240,11 +240,14 @@ problems:
     signals.
 
     No LAMOST laser search has been published as far as we know (web and corpus search,
-    2026-12). Almost all published searches use one spectrum per star, so they cannot tell a
+    2026-12). Almost all published searches use one spectrum per star (the multi-epoch
+    exceptions are single systems: [[marcy2021search]], [[marcy2022search]]), so they cannot tell a
     part-time laser from a permanent one, and they lose the first when it is off. The MRS
     time-domain survey gives tens of epochs per star for millions of stars at a resolution
     where an unresolved line is easy to tell from broad stellar emission. That makes it the
-    first large sample for a duty-cycle-resolved laser search. The red arm contains
+    largest sample for a duty-cycle-resolved laser search in our ledger (what is new here). With
+    N independent epochs, per-epoch completeness C and no detection, a laser on for a fraction f
+    of the time is excluded at 95% when (1 - f C)^N < 0.05. The red arm contains
     H-alpha, so chromospheric and accretion variability are the main natural impostors
     there.
 
@@ -267,7 +270,7 @@ problems:
     - "Pipeline partitioned by LAMOST plate, with injection code"
     - "Per-star and per-epoch threshold tables and the candidate table (possibly empty)"
     - "Methods note with the transient-line false-alarm analysis"
-  references: [reines2002optical, tellis2015search, tellis2017search, zuckerman2023breakthrough, ko2023searching, fields2025star, yu2026searching, isaacson2023breakthrough, hand2024identifying, marcy2022monochromatic, marcy2023search, marcy2024search, paul2023search, borra2012searching]
+  references: [reines2002optical, tellis2015search, tellis2017search, zuckerman2023breakthrough, ko2023searching, fields2025star, yu2026searching, isaacson2023breakthrough, hand2024identifying, marcy2021search, marcy2022search, marcy2022monochromatic, marcy2023search, marcy2024search, paul2023search, borra2012searching]
   data_resources:
     - name: "LAMOST DR12 v2.0 (spectra and catalogues; world-public since 11 Sep 2026)"
       url: "https://www.lamost.org/dr12/v2.0/"
@@ -393,7 +396,8 @@ problems:
     Optical flash and pulse SETI has used dedicated photon-counting instruments on single
     targets ([[howard2004search]]), small all-sky systems ([[howard2007initial]],
     [[wright2019panoramic]], [[maire2020panoramic]]) and Cherenkov telescopes
-    ([[abeysekara2016search]], [[williams2020searching]]). These reach nanosecond-millisecond
+    ([[abeysekara2016search]], [[williams2020searching]]), now joined by the PANOSETI arrays
+    ([[korzoun2026first]]). These reach nanosecond-millisecond
     timescales on few targets or with tiny duty cycles. Time-domain SETI with Gaia so far
     used DR3 per-transit photometry and the SETI Ellipsoid ([[davenport2022searching]],
     [[nilipour2023signal]]). The round-1 problem thy-seti-ellipsoid-gaia-dr4-schedule asks
@@ -401,11 +405,17 @@ problems:
     [[guillochon2026optical]] predict beaming-leakage flashes from light sails lasting tens
     of seconds, but propose Roman, Rubin and Euclid, not archival data.
 
-    The seconds-to-minute window across the whole sky is essentially unsearched in
-    technosignature work. Wevers et al. 2018 showed with pre-release Gaia per-CCD data that
-    transients of 15 s to hours are detectable, and found a few candidate flares. The full
-    per-CCD light curves are public for the first time in DR4. As far as we know no
-    technosignature search of them exists (released five days ago).
+    For the seconds-to-minute window across the whole sky, the closest published searches are
+    ground-based fast-transient surveys of small fields: OASES at 0.1-1.3 s
+    ([[arimatsu2021detectability]]) and Deeper Wider Faster at sub-minute timescales
+    ([[goode2025machine]]), both of which spend much of their vetting on satellite glints
+    ([[corbett2020orbital]], [[tanaka2025second]]). Gaia observes from L2, so Earth-orbit glints
+    are absent and the impostors are cosmic rays, Solar System objects and onboard effects. Wevers
+    et al. 2018 showed with pre-release Gaia per-CCD data that transients of 15 s to hours are
+    detectable, and found a few candidate flares. The full per-CCD light curves are public for the
+    first time in DR4 (2 December 2026); we found no technosignature search of them (seed and
+    corpus, 2026-12-10). **What is new:** an all-sky, glint-free flash rate limit at 4.5 s sampling,
+    expressed per star in source power.
 
     Natural impostors to model:
     - cosmic rays and CCD artifacts (confined to one CCD);
@@ -423,7 +433,7 @@ problems:
     - "Search code partitioned by HEALPix level-5 pixel (source_id range), with injection code"
     - "Catalogue of all classified flash events and the unexplained list (possibly empty)"
     - "Limit figure: flash rate per star-year versus peak power and duration"
-  references: [guillochon2026optical, guillochon2015seti, howard2004search, howard2007initial, wright2019panoramic, maire2020panoramic, abeysekara2016search, williams2020searching, davenport2022searching, nilipour2023signal, prusti2016gaia]
+  references: [guillochon2026optical, guillochon2015seti, howard2004search, howard2007initial, wright2019panoramic, maire2020panoramic, abeysekara2016search, williams2020searching, davenport2022searching, nilipour2023signal, prusti2016gaia, arimatsu2021detectability, goode2025machine, corbett2020orbital, tanaka2025second, korzoun2026first]
   data_resources:
     - name: "Gaia DR4 content (epoch_photometry_ccd, sso_observation, commanded_scan_law)"
       url: "https://www.cosmos.esa.int/web/gaia/dr4"
@@ -460,12 +470,24 @@ problems:
     Sun-like star (R_* = 7e8 m) this is 1.5e17 m^2, a square about 3.9e5 km on a side.
     Report the limit in occulter area as well as dip depth.
 
+    **What a null rules out.** With per-star completeness epsilon_i(delta, tau) from the
+    injections and span T_i, the 95% limit on the rate of grey dips of depth >= delta and
+    duration tau is R_95 = 3 / sum_i(epsilon_i T_i) per star per year, quoted together with the
+    minimum occulter area A_min = delta pi R_*^2 for each star's DR4 radius. Note the sampling:
+    about 70 transits per band in 66 months, so completeness for dips shorter than a day is
+    low and must be stated, not assumed.
+
+    **What is new.** A colour (greyness) test applied to aperiodic dips of a whole-sky
+    catalogue, with a rate limit per star in occulter area; earlier dip searches were
+    single-band or restricted to the Kepler field.
+
     **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
   background: |
     [[arnold2005transit]] and [[wright2016ghat4]] set out the transit signatures of
-    artificial structures, including achromaticity. Searches of transit data have been
-    limited to the Kepler field ([[zuckerman2024breakthrough]]) and to finding Boyajian's-star
-    analogues ([[schmidt2022search]]). For KIC 8462852 itself, the colour dependence of the
+    artificial structures, including achromaticity. Searches of transit data have used the
+    Kepler field ([[zuckerman2024breakthrough]]), single-band TESS light curves ranked by
+    unsupervised anomaly scores ([[crake2023linking]], [[giles2024anomaly]]), and
+    Boyajian's-star analogues ([[schmidt2022search]]). For KIC 8462852 itself, the colour dependence of the
     dips ([[meng2017extinction]], [[deeg2018non]]) pointed to dust rather than large bodies
     ([[boyajian2016planet]], [[wright2016families]], [[montet2016kic]]). Gaia DR3 time-domain
     SETI used the SETI Ellipsoid ([[davenport2022searching]], [[nilipour2023signal]]), and
@@ -475,9 +497,8 @@ problems:
     with a mid-infrared rise. This problem covers the complementary regime of discrete dips
     lasting hours to weeks. Gaia DR4 is the first all-sky dataset with simultaneous
     three-band epoch photometry for about two billion stars over 5.5 years. Kepler and TESS
-    have one band; ZTF has two bands that are not simultaneous. So DR4 gives the first
-    chromaticity test of dips at this scale, and nobody has searched it for this signature
-    yet.
+    have one band; ZTF has two bands that are not simultaneous. No search of Gaia epoch
+    photometry for grey aperiodic dips is documented in our ledger (checked 2026-12).
 
     The main natural impostors:
     - eclipsing binaries with similar components (nearly grey eclipses);
@@ -503,7 +524,7 @@ problems:
     - "Search code partitioned by source_id range, with injection code"
     - "Catalogue of grey dips with classifications"
     - "Limit figure in the depth-duration plane and in occulter area"
-  references: [arnold2005transit, wright2016ghat4, zuckerman2024breakthrough, schmidt2022search, meng2017extinction, deeg2018non, boyajian2016planet, wright2016families, montet2016kic, davenport2022searching, nilipour2023signal, zackrisson2018seti]
+  references: [arnold2005transit, wright2016ghat4, zuckerman2024breakthrough, crake2023linking, giles2024anomaly, schmidt2022search, meng2017extinction, deeg2018non, boyajian2016planet, wright2016families, montet2016kic, davenport2022searching, nilipour2023signal, zackrisson2018seti]
   data_resources:
     - name: "Gaia DR4 content (epoch_photometry, variability tables)"
       url: "https://www.cosmos.esa.int/web/gaia/dr4"
@@ -677,8 +698,9 @@ problems:
     heat (thermal infrared) and as artificial light (optical). For rocky planets with public
     thermal phase curves or nightside measurements (Spitzer, JWST MIRI and NIRSpec) and
     optical phase curves (Kepler, TESS), the measured nightside flux is an upper limit on
-    the sum of natural and artificial emission. Convert these measurements into the first
-    observational limits on planet-bound artificial power.
+    the sum of natural and artificial emission. Convert these measurements into
+    observational limits on planet-bound artificial power (none found in the literature; see
+    background).
 
     1. Compile every rocky planet (radius below 1.8 Earth radii) with public phase-curve or
        nightside data. Rerun the phase-curve fits from the public light curves where
@@ -705,10 +727,12 @@ problems:
     All of these are forecasts or models. No paper has turned existing nightside
     measurements of rocky exoplanets into limits on artificial power, as far as we know
     (web and corpus search, 2026-12). The data already exist: Spitzer and JWST phase curves
-    of hot rocky planets, and a growing set of JWST thermal observations of cooler M-dwarf
-    planets. The limits will be weak on hot planets. They are still the first empirical
-    numbers on the Kardashev-type-I scale for any exoplanet, and they tighten as JWST
-    programmes on temperate rocky planets become public.
+    of hot rocky planets (e.g. LHS 3844 b, whose 4.5 micron nightside is consistent with zero,
+    [[kreidberg2019absence]]), and JWST MIRI 15 micron eclipses of cooler M-dwarf planets
+    (TRAPPIST-1 b and c, [[greene2023thermal]], [[zieba2023no]]; dayside only, so a nightside
+    phase curve is needed for these). The limits will be weak on hot planets. They are still
+    empirical numbers on the Kardashev-type-I scale for individual exoplanets, and they tighten as
+    JWST programmes on temperate rocky planets become public.
 
     Natural nightside sources must be discussed, though not subtracted: heat redistribution
     by an atmosphere, tidal heating, and internal heat. The same measurements are used
@@ -730,7 +754,7 @@ problems:
     - "Notebook that refits public phase curves and computes the limits"
     - "Machine-readable table of planets, data sets and power limits"
     - "Figure: power limit versus planet equilibrium temperature"
-  references: [beatty2022detectability, beatty2022detectability2, tabor2021detectability, sallmen2014indications, korpela2015modeling, wright2019technosignatures, balbi2025waste, kopparapu2021nitrogen, haqqmisra2021characterizing]
+  references: [beatty2022detectability, beatty2022detectability2, tabor2021detectability, sallmen2014indications, korpela2015modeling, wright2019technosignatures, balbi2025waste, kopparapu2021nitrogen, haqqmisra2021characterizing, kreidberg2019absence, greene2023thermal, zieba2023no]
   data_resources:
     - name: "MAST (JWST, TESS, Kepler data)"
       url: "https://mast.stsci.edu/"
@@ -786,8 +810,15 @@ problems:
     (sol-sbdb-nongrav-area-to-mass-census), Gaia reflectance spectra
     (sol-gaia-asteroid-spectra-artificial-outliers), and radiation-pressure refits of
     Earth-like orbits (sol-earth-like-orbit-srp-refit). The thermal-infrared channel is the
-    one that measures emissivity, and no artifact search of the NEOWISE thermal fits has
-    been published as far as we know (web and corpus search, 2026-12).
+    one that measures emissivity, and we found no published artifact search of the NEOWISE
+    thermal fits (web and corpus search, 2026-12). What is new: a natural (p_V, p_IR, eta)
+    envelope calibrated on objects with independent sizes, and per-population limits on
+    spacecraft-like thermal surfaces with injection-measured recall.
+
+    Access note (2026-12-07): the PDS SBN landing page answers, but the file host
+    (sbnarchive.psi.edu) returned a Cloudflare challenge to scripts. If the agent cannot fetch
+    the 6.5 MB zip, a human downloads it once and records its checksum; do not try to bypass
+    the challenge.
 
     Known limitations to model:
     - NEOWISE diameters carry roughly 30% systematic uncertainty when eta is fixed;
@@ -856,6 +887,16 @@ problems:
     observing span T_i, the 95% limit on an event rate per star is
     R_95 = 3 / sum_i(epsilon_i T_i). The library must return sum_i(epsilon_i T_i) for any
     sample.
+
+    **Volume and compute.** Light curves come from the bulk `Photometry/EpochPhotometry/`
+    Parquet files (26,777 files, 5.66 TB, mean 211 MB per file, measured 2026-12-07; see
+    r2-art-gaia-dr4-grey-dips). Pilot first: 20 files spread over the sky (about 4 GB) and
+    10^5 injections per signal family, a few tens of CPU-hours on a laptop (estimate). The
+    full 10^7-injection product needs a few hundred files and is sized from the pilot.
+
+    **What is new.** A shared, signal-level (not catalogue-level) completeness function for
+    Gaia time-domain technosignature searches, so that grey-dip, flash and Ellipsoid limits
+    from different DR4 searches are on one exposure scale.
   background: |
     Gaia time-domain SETI started with DR3 ([[davenport2022searching]],
     [[nilipour2023signal]]). Round-1 and round-2 problems now ask for DR4 searches of
@@ -869,8 +910,8 @@ problems:
     time-domain signal in its light curve would be detected. Kepler-field transit-anomaly
     work ([[zuckerman2024breakthrough]]) measured recovery only for its own pipeline.
 
-    No time-domain selection function for technosignature signal families exists for Gaia
-    at any data release, as far as we know. Without one, each DR4 search would redo the
+    No time-domain selection function for technosignature signal families, for any Gaia
+    data release, is documented in our ledger (checked 2026-12). Without one, each DR4 search would redo the
     injection work, and their limits would not be comparable.
   acceptance_criteria:
     - "The method, signal families, reference detectors and thresholds are fixed in a timestamped document before completeness is computed, and the detectors' false-alarm rates are measured on light curves with time order scrambled within each source."

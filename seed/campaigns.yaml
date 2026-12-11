@@ -107,7 +107,7 @@ campaigns:
     Gaia DR4 summarised every variable-candidate light curve as a point in a learned map where similar light
     curves sit together. The emptiest corners of the map hold the strangest light curves in the release. Most
     will turn out to be rare natural events or instrument effects; any that no check explains go to follow-up.
-    No one has searched this map of a Gaia release for its outliers.
+    Our ledger documents no search of this map of a Gaia release for its outliers.
   search: gaia-dr4-strangest-light-curves
   problems: [core-gaia-dr4-unsupervised-latent-anomaly-census]
   brief:
@@ -160,7 +160,7 @@ campaigns:
     closest_prior: >-
       Tusay et al. 2022 searched the alpha Centauri spot with the Green Bank Telescope [[tusay2022search]]; Marcy et
       al. imaged the alpha Centauri and Proxima spots optically [[marcy2022laser]]; Gillon proposed watching these
-      spots [[gillon2014novel]]. No one has checked the archives for the other nearby stars.
+      spots [[gillon2014novel]]. We found no published archival check for the other nearby stars.
     discriminator: >-
       The annual parallax: a source at 550-1,000 AU moves around its loop by about 6 arcseconds a day, while
       background stars stay put and asteroids move along their own orbits.
@@ -251,7 +251,7 @@ campaigns:
   why: >-
     Gaia DR4 lists 8.4 million stars that change brightness within seconds to hours. For the brighter ones it
     publishes nine measurements five seconds apart at each visit. A beacon would show as a flash a few
-    measurements long, or as flashes that keep a strict period. This table has never been searched for them.
+    measurements long, or as flashes that keep a strict period. Our ledger documents no search of this table for them.
   search: gaia-dr4-beacons
   problems: [core-gaia-dr4-short-timescale-beacon-prefilter]
   brief:
@@ -402,7 +402,7 @@ campaigns:
     ZTF sends a public alert for every change it sees in the northern sky, and since October 2023 each alert
     carries a month of measurements in two colours. A transmitter could pulse on a strict period, shine in a
     narrow line that only one colour filter catches, or time its signal to a supernova. Natural flashes are rarely
-    that tidy. Nobody has replayed the whole public alert archive looking for these three patterns.
+    that tidy. We found no published replay of the whole public alert archive for these three patterns.
   search: alert-stream-flashes
   problems: [core-rubin-live-broker-filter, core-tool-seti-ellipsoid-crossing-catalogue]
   brief:

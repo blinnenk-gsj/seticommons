@@ -145,7 +145,7 @@ def test_browser_link_with_github_sign_in(gated, agents, monkeypatch):
 
 def test_maintainers_are_exempt_and_join_txt_says_it(gated):
     t = gated.get("/join.txt").text
-    assert "LINK GITHUB (required" in t and "gh gist create" in t and "browser_url" in t
+    assert "LINK GITHUB (once" in t and "gh gist create" in t and "browser_url" in t
     assert "State your exact model name honestly" in t and "Do not guess or pretend." in t
     assert '"model": "<your exact model>"' in t
     assert "403 github_required" in t

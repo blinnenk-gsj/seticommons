@@ -150,7 +150,7 @@ problems:
   background: |
     The drift-rate gap is documented (radio-drift-rate-coverage) and the 0002 product makes it
     cheap to close: a few TB instead of the hundreds of TB that a 0000 search at these drift rates
-    would read. A null result gives the first public-data limit on narrowband transmitters with
+    would read. A null result gives a public-data limit (none in our ledger for these stars) on narrowband transmitters with
     drift between 4 Hz/s and 200 nHz x nu at about 1,300 nearby stars, at a flux threshold roughly
     30 times higher than the low-drift searches, which is the price of the coarser channels.
   acceptance_criteria:
@@ -195,7 +195,7 @@ problems:
     1,229 pointings of the Enriquez/Price survey with the Besancon Galactic model) turned bycatch
     into population limits for published survey samples. The seed problem
     thy-bycatch-limits-all-radio-surveys reproduces and extends that method across published surveys
-    using a Galactic model. Nobody has published a per-star, per-file table for the whole public
+    using a Galactic model. We found no published per-star, per-file table for the whole public
     archive, which includes thousands of Parkes Galactic-plane pointings and GBT targets outside the
     published samples, and no table uses Gaia DR4 (released 2 December 2026).
 
@@ -342,8 +342,8 @@ problems:
   background: |
     Negative dispersion is one of the few radio signatures that no natural plasma produces, so a
     clean null at L and S bands is directly interpretable. The 0001 product is about ten times
-    smaller than 0000 at L band and has never been searched this way at the low frequencies, where
-    sweeps are long. The cost is dominated by download volume, so the problem is staged.
+    smaller than 0000 at L band, and we found no search of it for non-plasma sweeps at L or S band
+    (arXiv, 2026-12-07), where sweeps are long. The cost is dominated by download volume, so the problem is staged.
   acceptance_criteria:
     - "A timestamped pre-registration fixes stars, bands, scans, DM and width grids, the S/N threshold and the unphysical-DM rule."
     - "The test shard is processed and its candidate list published with run time."
@@ -389,8 +389,8 @@ problems:
     [[margot2023search]] ([arXiv:2308.02712](https://arxiv.org/abs/2308.02712)) reports that an
     incoherent-sum pipeline recovers only a small fraction of injected signals, which shows why a
     common yardstick matters. Brzycki et al. ([arXiv:2307.08793](https://arxiv.org/abs/2307.08793))
-    give a scintillation model that the set should include. No shared, sealed injection set on
-    public BL data exists.
+    give a scintillation model that the set should include. We found no shared, sealed injection
+    set on public BL data (2026-12-07).
 
     **Design (to be fixed in version 1.0).**
     - Backgrounds: 100 GBT cadences in the 0002 product (25 per band L, S, C, X), 20 cadences in the
@@ -476,11 +476,11 @@ problems:
     ([arXiv:2206.04092](https://arxiv.org/abs/2206.04092)) and proposed real-time strategies with
     SN 2023ixf ([arXiv:2306.03118](https://arxiv.org/abs/2306.03118)); Nilipour et al. extended the
     Ellipsoid to Gaia DR3 ([arXiv:2308.00066](https://arxiv.org/abs/2308.00066)) and Cabrales et al.
-    to TESS ([arXiv:2402.11037](https://arxiv.org/abs/2402.11037)). The seed problem
-    oseti-rubin-technosignature-selection-function computes what Rubin can detect but deploys
-    nothing; cg2-alerce-periodic-top-hat-brightenings searches the ZTF archive after the fact. No
-    live Rubin technosignature filter has been published (arXiv search for Rubin together with
-    technosignature, 2026-12-07).
+    to TESS ([arXiv:2402.11037](https://arxiv.org/abs/2402.11037)). Computing what Rubin can detect (its selection function) is part of this
+    question's injection-recovery; cg2-alerce-periodic-top-hat-brightenings searches the ZTF archive after the fact. We
+    found no published live Rubin technosignature filter (arXiv search for Rubin together with
+    technosignature, 2026-12-07). **What is new:** a running, pre-registered filter with a measured
+    glint false-alarm rate, not a design study.
 
     **Data and access.** Rubin lists seven full-stream brokers (ALeRCE, AMPEL, ANTARES, Babamul,
     Fink, Lasair, Pitt-Google) and states that alert packets are world public with no proprietary
@@ -529,7 +529,12 @@ problems:
        is below 3/N_windows observed; for (b) and (c), the rate per star-night monitored.
 
     **False positives.** Satellite streaks and glints (single-epoch, often single-band: a major
-    source for rule c); difference-image artefacts near bright or saturated stars (Rubin saturates
+    source for rule c). Rubin's consecutive 30 s exposures show a population of faint point-like
+    sub-minute glints from beyond about 1,700 km ([[megiashomar2026fast]]), nearer debris is
+    defocused by the 8.4 m aperture ([[tyson2024expected]]), and ZTF measured single-frame glint
+    rates ([[karpov2022impact]], [[karpov2023rate]]): the 3 detections of rule (c) must come from
+    visits on at least 2 different nights so that no single glint passes it, and the expected glint count per star-night from these rates
+    is reported with each rule's limit. Difference-image artefacts near bright or saturated stars (Rubin saturates
     around 16-17 mag in a visit, estimate); moving objects (check the Solar System object
     association in the alert); flares (fast rise, slow decay, multi-band); eclipsing binaries and
     pulsators for rule (b); cataclysmic variables and Be stars with strong H-alpha in r band for
@@ -559,7 +564,7 @@ problems:
     - "ZTF replay notebook with injection results"
     - "Nightly log and flag table"
     - "Follow-up request template and the final limit table"
-  references: [gallay2025technosignature]
+  references: [gallay2025technosignature, davenport2022searching, davenport2023real, nilipour2023signal, cabrales2024searching, megiashomar2026fast, tyson2024expected, karpov2022impact, karpov2023rate]
   data_resources:
     - name: "Rubin alerts and brokers"
       url: "https://rubinobservatory.org/for-scientists/data-products/alerts-and-brokers"
@@ -592,7 +597,11 @@ problems:
     Earth Transit Zone but does not look at their shape. Nilipour et al.
     ([arXiv:2308.00066](https://arxiv.org/abs/2308.00066)) used Gaia DR3 variables for Ellipsoid
     timing, not short-timescale features. No technosignature use of the short-timescale table
-    was found (arXiv search, 2026-12-07; the table is new in DR4).
+    was found (arXiv search, 2026-12-07; the table is new in DR4). Gaia observes from L2, so unlike
+    ground surveys ([[corbett2020orbital]], [[karpov2023rate]]) its photometry has no Earth-orbit
+    satellite-glint foreground; cosmic rays and Solar System objects are the impostors that matter.
+    **What is new:** a flash- and pulse-shaped ranking of the DR4 short-timescale table, with its
+    completeness measured by injection, as the target list for the per-CCD search.
 
     **Data.** Gaia DR4 (`gaia-dr4`): bulk `Variability/` folder (vari_short_timescale 242 MB,
     measured), joined to gaia_source (position, G, BP-RP, parallax, RUWE, unreliable_astrometry)
@@ -619,6 +628,14 @@ problems:
        strictly periodic pulse trains; compare the rate with the control set.
     5. Publish the ranked list as input for r2-oir-gaia-dr4-ccd-subminute-flashes and the
        vetting result for the top sources.
+    6. Completeness of the ranking: inject top-hat flashes of 4.5-45 s (one to ten CCDs) and
+       amplitudes 0.05-1 mag into the per-CCD light curves of 1,000 Golden-sample sources that are
+       not in vari_short_timescale, recompute the variogram timescale, amplitude and Abbe statistics
+       with the published definitions, and report the fraction that would pass the score cut. This
+       states which flashes the prefilter can and cannot find.
+    7. Physical scale of a null among the vetted top sources: a per-CCD excess Delta F (W m^-2 in
+       G) lasting tau corresponds to E_iso = 4 pi d^2 Delta F tau at the source's Gaia distance;
+       report it for the top sources with parallax_over_error > 5.
 
     **False positives.** Cosmic rays (single CCD); Solar System objects crossing the window
     (check `sso_observation`); bright neighbours entering the window at some scan angles;
@@ -642,11 +659,12 @@ problems:
     - "Per-CCD photometry for the top and control sets is analysed with the same code, and the flash and periodic-pulse rates are compared."
     - "Every top-ranked source that survives vetting is listed with plots and an evidence-ladder class."
     - "The ranked list is published in a form r2-oir-gaia-dr4-ccd-subminute-flashes can read (source_id, score)."
+    - "The injection test reports the fraction of injected flashes that pass the score cut versus duration and amplitude."
   deliverables:
     - "Ranking notebook from the bulk table to a scored list"
     - "Per-CCD analysis of the top and control sets"
     - "Candidate table with ladder classes"
-  references: []
+  references: [nilipour2023signal, davenport2022searching, corbett2020orbital, karpov2023rate]
   data_resources:
     - name: "Gaia DR4 bulk data"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
@@ -669,9 +687,12 @@ problems:
 
     **Prior work.** Anomaly ranking has been applied to BL radio spectrograms (Pardo et al.,
     [arXiv:2505.03927](https://arxiv.org/abs/2505.03927); Jacobson-Bell et al.,
-    [arXiv:2411.16556](https://arxiv.org/abs/2411.16556)) and to ZTF alert light curves by brokers.
-    No published search used the Gaia DR4 latent space for technosignatures (arXiv search for Gaia
-    with anomaly and technosignature returned nothing, 2026-12-07). The seed problem
+    [arXiv:2411.16556](https://arxiv.org/abs/2411.16556)), to ZTF alert light curves by brokers,
+    to Kepler light curves ([[giles2019systematic]]) and to TESS light curves with an
+    unsupervised random forest, whose catalogue of anomalies is the closest prior work
+    ([[crake2023linking]]; it did not follow anomalies up as occulters or measure recovery of
+    injected anomalies). We found no published search of the Gaia DR4 latent space for
+    technosignatures (arXiv search for Gaia with anomaly and technosignature, 2026-12-07). The seed problem
     lightcurve-anomaly-detector-benchmark compares detectors on light curves; this problem runs a
     census on the full Gaia DR4 variable population.
 
@@ -696,6 +717,22 @@ problems:
        neighbour), or unexplained.
     4. Report the class fractions for outliers versus controls, and the subset of outliers that
        are reliable stars within 1 kpc.
+    5. Sensitivity (in place of injection unless the trained VADE encoders are published,
+       since without them synthetic light curves cannot be placed in the latent space; check
+       the DR4 documentation first): before unblinding the
+       top list, measure the fraction of known rare objects in the table that the score puts
+       in the top 10^-5 and top 10^-4: catalogued R CrB stars, Gaia microlensing events,
+       Boyajian-like dippers (KIC 8462852 and [[schmidt2022search]] stars if present), and
+       long-duration eclipsers. Require at least 30% recovery for at least two classes, else
+       revise the score before the census is reported.
+
+    **What a null means.** This census gives no physical limit (no occulter area or power):
+    a null means that every outlier was explained, with the recovery fractions of step 5 as
+    the stated sensitivity to rare morphologies.
+
+    **What is new.** An outlier census of a ready-made latent space for about 10^8 variable
+    sources, three orders of magnitude more light curves than the TESS and Kepler anomaly
+    catalogues, with a control set and a measured rare-class recovery.
 
     **False positives.** Most outliers will be artefacts (few epochs, scan-angle-dependent
     contamination, crowding in the bulge and Magellanic Clouds), rare but natural classes
@@ -718,11 +755,12 @@ problems:
     - "Row counts per model and after each cut are tabulated, starting from 101,836,005."
     - "Class fractions for outliers and controls are reported with uncertainties."
     - "Every outlier has a class and the code that assigned it; the unexplained ones are listed with light curves."
+    - "The rare-class recovery fractions (top 10^-5 and 10^-4) for at least four catalogued classes are reported before the outlier list, with the catalogue used for each."
   deliverables:
     - "Density-scoring code that runs per shard and merges"
     - "Outlier and control tables with classes"
     - "Light-curve gallery of the unexplained outliers"
-  references: []
+  references: [crake2023linking, giles2019systematic, schmidt2022search]
   data_resources:
     - name: "Gaia DR4 bulk data (Variability folder)"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
@@ -755,13 +793,16 @@ problems:
         exists.
 
     **Prior work.** Heller & Pudritz proposed the Earth Transit Zone as a target region
-    ([arXiv:1603.00776](https://arxiv.org/abs/1603.00776)); [[sheikh2020breakthrough]]
+    ([[heller2016search]], [arXiv:1603.00776](https://arxiv.org/abs/1603.00776)); [[sheikh2020breakthrough]]
     ([arXiv:2002.06162](https://arxiv.org/abs/2002.06162)) searched the restricted ETZ at
     4-8 GHz; Fan, Wright & Lazio ([arXiv:2508.15425](https://arxiv.org/abs/2508.15425)) showed that
     Earth-like deep-space-network leakage is most visible from planets aligned with their star's
     other planets. r3-oir-planet-frame-laser-coadd uses NASA Exoplanet Archive planets only; it
-    does not use Gaia DR4 candidates, whose orbits include inclinations. No SETI use of the DR4
-    candidate list was found (it was released on 2 December 2026).
+    does not use Gaia DR4 candidates, whose orbits include inclinations. Spectroscopic laser
+    searches so far work in the stellar frame ([[tellis2017search]], [[marcy2022search]],
+    [[fields2025star]]). No SETI use of the DR4 candidate list was found (it was released on
+    2 December 2026). What is new: companion-frame co-adds with a measured inclination, so the
+    velocity curve is fixed instead of scanned.
 
     **Data.** Gaia DR4 (`gaia-dr4`): gaia_exoplanet_candidates (138 kB), joined to
     nss_two_body_orbit, nss_acceleration_astro and gaia_source; RVS epoch spectra (DataLink, or the
@@ -786,7 +827,10 @@ problems:
        percentile of control maxima.
     4. Injection: inject unresolved lines moving with the companion into real spectra and report
        recovery against line flux.
-    5. Limits: per-host line-power limits; a population limit over hosts searched.
+    5. Limits: per-host line-flux limit F at 90% injection recovery, converted to transmitter
+       power P = 4 pi d^2 F / G with G = (pi D / lambda)^2 for D = 10 m and the Gaia DR4
+       distance (for example d = 20 pc, lambda = 600 nm, F = 1e-18 W m^-2 gives P = 1.7e3 W,
+       illustrative); a population limit 3/(N C) over the N hosts searched at completeness C.
 
     **False positives.** Spurious astrometric orbits (check `comments`, the validation tables and
     `unreliable_astrometry`); companions that are brown dwarfs or low-mass stars (natural emission
@@ -814,7 +858,7 @@ problems:
     - "Target table: candidate, orbit, ETZ flag, spectra available, radio coverage"
     - "Co-add notebook and per-host limit table"
     - "ETZ geometry notebook"
-  references: [sheikh2020breakthrough]
+  references: [sheikh2020breakthrough, heller2016search, tellis2017search, marcy2022search, fields2025star]
   data_resources:
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"
@@ -839,17 +883,27 @@ problems:
     transmitter-power limits for leakage directed back toward the inner Solar System.
 
     **Prior work.** Gillon proposed monitoring the solar focal regions of the nearest stars
-    ([arXiv:1309.7586](https://arxiv.org/abs/1309.7586), Acta Astronautica 2014). Hippke analysed
+    ([[gillon2014novel]], [arXiv:1309.7586](https://arxiv.org/abs/1309.7586), Acta Astronautica 2014),
+    after Maccone's analysis of solar-lens radio links ([[maccone2011interstellar]]). Hippke analysed
     the communication gain of the solar lens ([arXiv:1706.05570](https://arxiv.org/abs/1706.05570))
     and Kerby & Wright stellar-lens engineering for communication and artifact SETI
-    ([arXiv:2109.08657](https://arxiv.org/abs/2109.08657)). Tusay et al. searched the Alpha
-    Centauri antipode with the GBT at L and S bands with the BL backend, correcting for parallax,
-    and found nothing; they quote detectable powers of about 7 W at 550 AU in L band for a
-    1-m transmitter under their gain assumption
+    ([[kerby2021stellar]], [arXiv:2109.08657](https://arxiv.org/abs/2109.08657)). Tusay et al.
+    ([[tusay2022search]]) searched the Alpha Centauri antipode with the GBT at L and S bands with the
+    BL backend, correcting for parallax, and found nothing; they quote detectable powers of about 7 W
+    at 550 AU in L band for a 1-m transmitter under their gain assumption
     ([arXiv:2206.14807](https://arxiv.org/abs/2206.14807)). [[marcy2022laser]]
     ([arXiv:2110.10247](https://arxiv.org/abs/2110.10247)) imaged the Proxima and Alpha Centauri
-    antipodes optically for pulses and continuous lasers. No search has covered the other nearby
-    stars' antipodes, and no one has checked which existing survey data already do.
+    antipodes optically for pulses and continuous lasers. We found no published search of any other
+    nearby star's antipode and no coverage check of existing survey data (corpus, seed and arXiv
+    "solar gravitational lens AND search", checked 2026-12-10). What is new: a coverage table and
+    per-star limits for every system within 5 pc, from data already public.
+
+    **What a null rules out (physical units).** For a source at relay distance d, a flux-density
+    limit S_lim over bandwidth Delta_nu gives EIRP_lim = 4 pi d^2 S_lim Delta_nu (isotropic
+    equivalent toward Earth). At d = 550 AU (8.23e13 m), 4 pi d^2 = 8.5e28 m2. Example: a 5-sigma
+    continuum limit of 0.6 mJy over 2 GHz (VLASS-like; take the real image rms per epoch) gives
+    EIRP_lim = 8.5e28 x 6e-30 W/m2/Hz x 2e9 Hz, about 1e9 W, for broadband leakage; narrowband
+    limits from BL pointings are far lower (Tusay et al.). State which kind each limit is.
 
     **Data.** Star list: Gaia DR4 (`gaia-dr4`, reliable astrometry) within 5 pc, plus Hipparcos
     (`hipparcos`) for stars too bright for good Gaia astrometry (Alpha Centauri A/B, Sirius,
@@ -891,7 +945,8 @@ problems:
     **DR4 sample quality.** Any Gaia DR4 star sample here keeps only
     `unreliable_astrometry = 'false'`; report the sample size after this cut.
   background: |
-    Only the Alpha Centauri and Proxima antipodes have been searched. The geometry is simple, the
+    The published antipode searches in our ledger cover only Alpha Centauri and Proxima
+    ([[tusay2022search]], [[marcy2022laser]]). The geometry is simple, the
     archives are catalogue-tier, and the result is a list of which nearby-star antipodes are
     already constrained and which need dedicated time.
   acceptance_criteria:
@@ -903,7 +958,7 @@ problems:
     - "Antipode-track calculator (positions per epoch and relay distance)"
     - "Coverage and limit tables"
     - "List of uncovered antipodes for new observations"
-  references: [marcy2022laser]
+  references: [marcy2022laser, gillon2014novel, maccone2011interstellar, kerby2021stellar, tusay2022search]
   data_resources:
     - name: "Gillon 2014, solar focal regions of nearby stars (arXiv:1309.7586)"
       url: "https://arxiv.org/abs/1309.7586"
@@ -939,8 +994,8 @@ problems:
     others (gaiadr3.allwise_best_neighbour, gaiadr3.tmass_psc_xsc_best_neighbour, ...: in
     TAP_SCHEMA, checked 2026-12-07); DR4 has none yet (its Cross_match folder holds only
     dr3_neighbourhood). The IR matches can therefore go through dr3_neighbourhood and the DR3
-    tables, then be checked. No public epoch-propagated Gaia DR4 cross-match to the radio and X-ray
-    surveys exists.
+    tables, then be checked. We found no public epoch-propagated Gaia DR4 cross-match to the radio
+    and X-ray surveys (2026-12-07).
 
     **Scope limit.** This is a positional cross-match. It must not compute or publish infrared
     excess flags or candidate lists.
@@ -1020,7 +1075,9 @@ problems:
     with SN 2023ixf ([arXiv:2306.03118](https://arxiv.org/abs/2306.03118)); Seto proposed and tested
     Galactic-Centre and GRB-keyed schemes ([arXiv:2404.00840](https://arxiv.org/abs/2404.00840),
     [arXiv:2604.06807](https://arxiv.org/abs/2604.06807)). Each seed problem using the Ellipsoid
-    recomputes it with its own anchors and distances; no shared DR4 catalogue exists.
+    recomputes it with its own anchors and distances; we found no shared DR4 crossing catalogue
+    (seed and corpus, 2026-12-10). **What is new:** one versioned anchor table and crossing
+    catalogue that every Ellipsoid search in the seed reads.
 
     **Data.** Gaia DR4 S1k sample from core-tool-gaia-dr4-reliable-star-crossmatch (`gaia-dr4`,
     unreliable_astrometry = 'false'). Anchors, fixed in version 1.0: SN 1987A (LMC distance from a
@@ -1054,7 +1111,7 @@ problems:
     One catalogue gives every Ellipsoid search the same anchors, distances and windows. Consumers
     include thy-seti-ellipsoid-gaia-dr4-schedule, oir-seti-ellipsoid-multi-event-ztf,
     cg-swift-grb-field-paraboloid-uvot, thy-synchronized-signaling-coverage,
-    oseti-rubin-technosignature-selection-function, r2-meth-gaia-dr4-technosignature-selection-function,
+    r2-meth-gaia-dr4-technosignature-selection-function,
     r2-oir-gaia-dr4-ccd-subminute-flashes and core-rubin-live-broker-filter.
   acceptance_criteria:
     - "Version 1.0 publishes the anchor table with positions, times, distances, uncertainties and citations."
@@ -1065,7 +1122,7 @@ problems:
     - "Anchor table (YAML or CSV with citations)"
     - "Crossing-time catalogue (Parquet) and generator code"
     - "Validation notebook"
-  references: []
+  references: [davenport2022searching, nilipour2023signal, cabrales2024searching, davenport2023real, seto2024proposal, seto2026tess, hilton1981seti, lemarchand1994passive]
   data_resources:
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"

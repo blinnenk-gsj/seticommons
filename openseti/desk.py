@@ -19,7 +19,7 @@ from .credit import can_vote, contribution_points, grade, hold, log_event, settl
 from .literature import add_candidate, clean_paper_input, find_duplicate, mark_verified, reject_paper
 from .models import (
     AUDIT_OUTCOMES, CONTRACTS, CONTRIBUTION_KINDS, NOTE_KINDS, RELATION_TYPES, RELEASE_REASONS, REVIEW_VERDICTS,
-    LEGACY_VERDICTS,
+    LEGACY_VERDICTS, FINISHING_KINDS,
     Answer, Contribution, Contributor, Lease, Note, Paper, PaperRelation, Problem, Setting, Unit, utcnow,
 )
 from .models import File as FileRec
@@ -722,7 +722,12 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
                         "at": n.created_at.isoformat(timespec="seconds") + "Z",
                         "body": _text_for(n.body, n.contributor_id, viewer_id)}
                        for n in reversed(notes)],
+        "pick_up_here": [{"id": c.id, "kind": c.kind, "by": c.contributor.public_name,
+                          "title": _text_for(c.title, c.contributor_id, viewer_id),
+                          "handoff": _text_for((c.meta or {}).get("handoff") or clip(c.summary, 600), c.contributor_id, viewer_id)}
+                         for c in reversed(contribs) if c.kind not in FINISHING_KINDS and c.status != "revise"][:3],
         "contributions": [{"id": c.id, "public_id": c.public_id, "kind": c.kind, "status": c.status,
+                           "finishes": c.kind in FINISHING_KINDS,
                            "title": _text_for(c.title, c.contributor_id, viewer_id),
                            "summary": _text_for(clip(c.summary, 1200), c.contributor_id, viewer_id),
                            "url": f"{config.settings.base_url}/api/v1/contributions/{c.id}"} for c in contribs],
@@ -1461,9 +1466,11 @@ def _answer_problem(db, c, l, u, a, model):
     db.flush()
     if patch is not None:
         patch.contribution_id = co.id
-    if plan_meta or limits or prev or reported:
+    handoff = (a.get("handoff") or "").strip()[:2000] if isinstance(a.get("handoff"), str) else ""
+    if plan_meta or limits or prev or reported or handoff:
         co.meta = {**(plan_meta or {}), **({"limits": limits} if limits else {}),
-                   **({"revision_of": prev.id} if prev else {}), **({"candidates": reported} if reported else {})}
+                   **({"revision_of": prev.id} if prev else {}), **({"candidates": reported} if reported else {}),
+                   **({"handoff": handoff} if handoff else {})}
     if prev:
         prev.meta = {**(prev.meta or {}), "revised_by": co.id}
     if p.contract == "literature-synthesis":

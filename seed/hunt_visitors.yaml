@@ -6,8 +6,15 @@
 # coverage map ranks highest: radiation-pressure refits of every near-Earth asteroid, Gaia DR4 astrometry
 # of 436,551 objects, shapes and phase curves that rock does not produce (Gaia DR4, ZTF/Fink, TESS,
 # ALCDEF), self-luminous near-Earth objects, the SDSS file of 506,200 unlinked moving sources, objects that
-# left the Earth-Moon system at low speed, NEOCP objects flagged as artificial, Rubin's new discoveries,
-# and two lunar surface searches.
+# left the Earth-Moon system at low speed, NEOCP objects flagged as artificial, and Rubin's new discoveries.
+# (Lunar and Martian image-anomaly searches were withdrawn by the maintainer in December 2026.)
+#
+# Glint brightness used by the light-curve questions: a flat facet of area A and specular reflectance rho,
+# while Earth (or Gaia, or TESS) is inside its reflected beam, has the Sun's surface brightness, so
+#   V_glint ~ 18.7 - 2.5 log10(rho A / 1 m^2) + 5 log10(Delta / 1 au)
+# independent of the heliocentric distance (V_sun = -26.74, solar solid angle at 1 au 6.80e-5 sr). The beam
+# is the Sun's angular diameter wide (9.3e-3 rad / r_au), so a facet spinning with period P glints for about
+# P x 9.3e-3 / (4 pi r_au), about 2.7 s for P = 1 h at r = 1 au.
 #
 # Measured on 2026-12-07/08 (User-Agent "SETICommons-kit"), unless marked as an estimate:
 #   - Gaia DR4 TAP: gaiadr4.sso_source 436,551 rows; 55,539 with a photometric-inversion solution
@@ -576,8 +583,19 @@ problems:
        asteroids with published A1, recover JPL's values within 2 sigma.
     2. Positive controls: 2020 SO (A/m from its astrometry; [[battle2024challenges]]) and at least five
        other artificial objects with survey astrometry from the Project Pluto list; 'Oumuamua's radial
-       term ([[micheli2018nongravitational]]); 2003 RM ([[farnocchia2023asteroid]]); the dark comets of
-       [[seligman2023dark]].
+       term ([[micheli2018nongravitational]]; independent refit preferring a radial r^-1 to r^-2 law,
+       [[spada2023revisiting]]); 2003 RM ([[farnocchia2023asteroid]]); the dark comets of
+       [[seligman2023dark]]; and the active interstellar comet 3I/ATLAS, whose acceleration matches its
+       measured mass loss for a nucleus about 1 km across ([[forbes2026size]]), as the outgassing control.
+
+    **Null model, stated for every search that uses the harness.** A significant non-gravitational term
+    is first explained by natural physics: radiation pressure on a rock of normal density
+    (A/m = 3 / (4 rho_bulk R), e.g. 7.5e-5 m2/kg for R = 5 m at 2,000 kg/m3), Yarkovsky drift (A2), and
+    sublimation of water, CO2 or CO with the Marsden g(r) law (model C), which explains the dark comets
+    and 'Oumuamua under the outgassing hypotheses of [[seligman2019anomalous]]. Only a radial term that
+    model C fits worse, at a density no rock has, moves an object up the evidence ladder. Unit
+    conversion: 1 au/d2 = 20.04 m/s2; at 1 au, a = (1 + rho) (S_1au / c) (A/m) with
+    S_1au / c = 4.54e-6 N/m2.
     3. Injection: shift the real observation sets of 500 NEAs (chosen to span arc length, number of
        oppositions and H) to orbits with injected A/m (1e-5 to 1 m2/kg), A2, and impulses (1e-5 to
        1e-2 m/s), keeping real epochs, sites and errors; report recovery and false-alarm rate per model
@@ -594,7 +612,8 @@ problems:
     cg2-mpc-neo-impulsive-orbit-breaks, sol-itf-interstellar-linking-search, cg2-mpc-itf-geocentric-tracklet-linking)
     and several new ones need orbit refits with extra terms. Without a shared harness each would re-implement
     weighting and model comparison differently and their limits could not be combined. The injection suite
-    also gives, for the first time, the detectable A/m as a function of arc and observing history, which turns
+    also gives the detectable A/m as a function of arc and observing history (we found no published table of
+    it for real survey astrometry; corpus and arXiv checked 2026-12-07), which turns
     every null result into a population limit.
   acceptance_criteria:
     - "The harness is public code (open licence) that takes an MPC designation or an ADES file and returns, for models G, R, Y, C and I, the fitted parameters, covariances, chi2, BIC and per-observation residuals."
@@ -606,7 +625,7 @@ problems:
     - "Python package or repository with a command-line entry point and a notebook running the validation set"
     - "Validation table (JPL comparison, positive controls) and injection-recovery table with plots"
     - "A one-page note on recommended thresholds per model, cited by the searches that use the harness"
-  references: [holman2023assist, veres2017statistical, eggl2020star, parts2025seti, greenberg2020yarkovsky, battle2024challenges, micheli2018nongravitational, farnocchia2023asteroid, seligman2023dark]
+  references: [holman2023assist, veres2017statistical, eggl2020star, parts2025seti, greenberg2020yarkovsky, battle2024challenges, micheli2018nongravitational, spada2023revisiting, seligman2019anomalous, forbes2026size, farnocchia2023asteroid, seligman2023dark]
   data_resources:
     - name: "MPC observations API (GET with JSON body)"
       url: "https://data.minorplanetcenter.net/api/get-obs"
@@ -713,7 +732,11 @@ problems:
     Fit, with and without a radial radiation-pressure term A1 (r/1 au)^-2:
     1. 2020 SO (the Surveyor 2 Centaur stage, [[battle2024challenges]]): report A/m with its
        uncertainty and the Delta-chi2 against gravity only.
-    2. 1I/'Oumuamua: compare your A1 with [[micheli2018nongravitational]].
+    2. 1I/'Oumuamua: compare your A1 with [[micheli2018nongravitational]] (about 4.9e-6 m/s2 at 1 au
+       for an r^-2 law, i.e. 2.5e-7 au/d2) and fit the r^-n power law of [[spada2023revisiting]].
+       Report the A/m that radiation pressure alone would need (about 0.5 m2/kg face-on for a perfect
+       reflector) next to the outgassing reading of the same number ([[seligman2019anomalous]]):
+       the data measure the acceleration, not its cause.
     3. One dark comet from [[seligman2023dark]] (e.g. 2005 VL1): fit the radial-only, transverse-only and
        A1+A2+A3 models and say which the data prefer.
 
@@ -739,7 +762,7 @@ problems:
   deliverables:
     - "Notebook and a three-row result table"
     - "Residual plots with and without the radiation-pressure term"
-  references: [battle2024challenges, micheli2018nongravitational, seligman2023dark]
+  references: [battle2024challenges, micheli2018nongravitational, spada2023revisiting, seligman2019anomalous, seligman2023dark]
   data_resources:
     - name: "MPC observations API"
       url: "https://data.minorplanetcenter.net/api/get-obs"
@@ -755,8 +778,9 @@ problems:
   statement: |
     Objects posted on the MPC's NEO Confirmation Page that turn out to move like human hardware are
     removed with the note "was suspected artificial". The MPC's page of former NEOCP objects listed
-    2,736 entries for 1 August to 7 December 2026, 49 of them suspected artificial. Nobody publishes
-    whether each of these was matched to a known object. Some will be satellites in high orbits, some
+    2,736 entries for 1 August to 7 December 2026, 49 of them suspected artificial. We found no public
+    table that records whether each of these was matched to a known object (MPC NEOCP pages and the
+    Project Pluto pseudo-MPEC index checked 2026-12-07). Some will be satellites in high orbits, some
     rocket stages, some unidentified. An object that moves like hardware and matches nothing we launched
     is exactly what this hunt looks for.
 
@@ -779,7 +803,7 @@ problems:
 
     **What a result means.** A table that says, for each of the 49 (and each future) suspected
     artificial object, "matched to X", "consistent with GEO/HEO hardware but unmatched", or "no data
-    kept". The unmatched fraction is a measured number nobody has published; any unmatched object with
+    kept". The unmatched fraction becomes a measured number (we found it published nowhere); any unmatched object with
     a heliocentric or Earth-Moon-L-point orbit goes to the candidate list.
   background: |
     Discovery surveys and the MPC remove artificial objects from the asteroid stream as noise, so this
@@ -812,7 +836,10 @@ problems:
     (`gaiadr4.sso_source`: spin_period, pole_lat, pole_long, ba_ratio, ca_ratio, phot_inv_sol_residuals).
     1,464 have b/a below 0.3 and the minimum is 0.15 (TAP counts 2026-12-07). Rocks this elongated are
     rare; 'Oumuamua's ratio was about 6:1 or more ([[meech2017brief]]), and cylindrical rocket stages
-    and flat panels are among the few things that are. List and explain these objects.
+    and flat panels are among the few things that are. Natural routes to extreme shapes exist and are
+    the null model: tidal fragmentation produces ejected fragments with c/a below 1/10
+    ([[zhang2020tidal]]), and contact binaries and tumblers mimic elongation in sparse photometry.
+    List and explain these objects.
 
     1. Read the DR4 datamodel for the units and meaning of spin_period, ba_ratio, ca_ratio,
        phot_inv_sol_residuals, phot_inversion_flags and the second (alias) solutions (ba_ratio2,
@@ -836,8 +863,10 @@ problems:
     their orbit fit become candidates; the rest set the natural tail that the other screens use.
   background: |
     Shape is one of the few properties that separates manufactured objects from rubble. Gaia DR4 is the
-    first catalogue with uniform shape solutions for tens of thousands of objects; its extreme tail has not
-    been examined.
+    first catalogue with uniform shape solutions for tens of thousands of objects; we found no published
+    examination of its extreme tail (DR4 was released on 2 December 2026; corpus checked 2026-12-07).
+    What is new: a vetted extreme-shape tail from one homogeneous pipeline, with the natural fraction
+    measured rather than assumed.
   acceptance_criteria:
     - "The units and definitions of the shape and spin columns are quoted from the DR4 documentation."
     - "Every object with ba_ratio < 0.3 is listed with LCDB comparison (where available), number of transits, phase range, flags and a classification."
@@ -845,7 +874,7 @@ problems:
   deliverables:
     - "Notebook and classified table"
     - "Histogram of ba_ratio for all solutions with the confirmed tail marked"
-  references: [meech2017brief, warner2009asteroid]
+  references: [meech2017brief, zhang2020tidal, warner2009asteroid]
   data_resources:
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"
@@ -883,9 +912,20 @@ problems:
     **Volume and compute.** 369 MB; about 10 ms per light curve; under 1 CPU-h plus a few hundred
     TESScut cutouts for vetting. Fast.
 
-    **What a result means.** Either a short list of vetted glint candidates, or the first limit on
-    glint rates among bright main-belt asteroids with continuous coverage: the fraction of objects
-    with a glint above a given duration x amplitude in about a month.
+    **What a null rules out (physical units).** A flat facet glints at
+    V_glint = 18.7 - 2.5 log10(rho A / 1 m2) + 5 log10(Delta / 1 au) for about
+    t_g = P x 9.3e-3 / (4 pi r_au) seconds (file header). A 0.3 mag excess in one 1,800 s cadence on an
+    object of mean magnitude V_obj needs
+    rho A >= 0.32 x 10^(-0.4 (V_obj - 18.7)) x (Delta / 1 au)^2 x (1800 s / t_g) m2.
+    Example: V_obj = 15, Delta = 2 au, P = 1 h, r = 2.5 au gives t_g = 1.1 s and rho A >= about
+    6e4 m2. TESS therefore constrains only large flat facets (hundreds of metres across) or slow
+    rotators (t_g grows with P); state the limit in this form, not as a glint count alone.
+
+    **What a result means.** Either a short list of vetted glint candidates, or a limit on glint rates
+    among bright main-belt asteroids with continuous coverage: the fraction of objects with a glint
+    above a given duration x amplitude in about a month, converted to facet area with the formula
+    above. We found no published glint search of TSSYS-DR1 (corpus and arXiv "TESS AND asteroid AND
+    glint", 2026-12-07).
   background: |
     The Gaia DR4 specular-flash search (hunt-gaia-dr4-sso-specular-flashes) has sparse but precise
     sampling; TESS has dense but shallow sampling of brighter objects. A glint survives in both only if it
@@ -923,8 +963,9 @@ problems:
     non-gravitational accelerations among objects whose JPL fits needed them; [[farnocchia2023asteroid]]
     studied 2003 RM. [[greenberg2020yarkovsky]] fitted A2 for 600 NEAs. sol-sbdb-nongrav-area-to-mass-census
     converts only the published JPL values; sol-earth-like-orbit-srp-refit refits only about 100
-    Earth-like orbits. [[parts2025seti]] shows the method on a few objects. No blind A1 census of the
-    whole NEA population exists.
+    Earth-like orbits. [[parts2025seti]] shows the method on a few objects. We found no published blind
+    A1 census of the whole NEA population (corpus and arXiv "near-Earth AND radiation pressure AND
+    census", checked 2026-12-07).
 
     **Data.** Object list: `https://minorplanetcenter.net/iau/MPCORB/NEA.txt` (8.8 MB; about 43,000
     NEAs; select arc > 1 year or >= 2 oppositions). Astrometry: MPC get-obs (ADES_DF) or the bulk
@@ -956,8 +997,8 @@ problems:
     request for colours and spectra).
   background: |
     Area-to-mass is the one property that separates a hollow object from a rock using astrometry alone,
-    and 2020 SO showed that it works. The census either finds hollow objects among the NEAs or gives the
-    first population limit on them at each size, which is the hunt's central number.
+    and 2020 SO showed that it works. The census either finds hollow objects among the NEAs or gives a
+    population limit on them at each size (none is in our ledger), which is the hunt's central number.
   acceptance_criteria:
     - "The pre-registration (object list rule, models, thresholds, density test) is timestamped before any real fit."
     - "A per-object table gives A/m, sigma, Delta-chi2, implied density range and flags for every object fitted, with the harness version."
@@ -992,8 +1033,15 @@ problems:
     **Prior work.** The Gaia Focused Product Release gave epoch astrometry and Gaia-only orbits for about
     157,000 asteroids over the same 66 months ([[gaiacollaboration2023focused]]) and Gaia DR3 the first
     Solar System survey ([[tanga2023gaia]]). Yarkovsky drifts have been
-    measured with Gaia data for selected objects. No search of Gaia residuals for radial
-    (radiation-pressure) terms or impulses across the whole sample exists.
+    measured with Gaia data for selected objects. We found no published search of Gaia residuals for
+    radial (radiation-pressure) terms or impulses across the whole sample (corpus and arXiv "Gaia AND
+    asteroid AND non-gravitational", checked 2026-12-07). Null model: the natural terms of the harness
+    (radiation pressure on rock of normal density, Yarkovsky, Marsden-law outgassing; see
+    `h-visitors-tool-orbit-fit-harness`).
+
+    **What a null rules out.** Per orbital class and H bin, the largest A/m (m2/kg) that the injection
+    tests would have recovered at 90%, converted to the smallest bulk density allowed,
+    rho_bulk = 3 / (4 R (A/m)), with R from H at albedos 0.05-0.5.
 
     **Data.** TAP `https://gea.esac.esa.int/tap-server/tap` (the sync queue often answers 503; use
     async and retry): `gaiadr4.sso_observation` (source_id, epoch, ra, dec, ra/dec_error_random,
@@ -1032,7 +1080,7 @@ problems:
   background: |
     The Gaia sample is dominated by main-belt objects that no Visitors question covers. Their astrometric
     precision lets a 66-month arc detect A/m values that ground data need decades for. A null result
-    gives the first A/m limit for the main belt, where [[papagiannis1983importance]] argued probes might
+    gives a population-wide A/m limit for the main belt (none is in our ledger), where [[papagiannis1983importance]] argued probes might
     sit.
   acceptance_criteria:
     - "The stage 1 screen is run on all sso_source objects with at least 20 good transits and the number processed is reported."
@@ -1092,8 +1140,12 @@ problems:
     natural model fits, repeated over several apparitions; reported with a request for dense photometry).
   background: |
     ZTF has observed far more small bodies than Gaia, to fainter limits and at larger phase angles. The
-    sHG1G2 fits make the whole population comparable for the first time, but their failures and outliers
-    have been treated as noise.
+    sHG1G2 fits make the whole population comparable, but their failures and outliers have been treated
+    as noise ([[carry2024combined]] reports them as fit failures; we found no study of them as a
+    population, corpus checked 2026-12-07). What a null rules out: per H bin, the fraction of objects
+    with a phase function or residual pattern outside the natural domain, at the completeness measured
+    on artificial controls and injected glints; glint limits convert to facet area with the formula in
+    the file header.
   acceptance_criteria:
     - "The natural-domain definition and flag thresholds are fixed and timestamped before inspecting flagged objects."
     - "All 192,586 rows (or the version used) are scored and the score table is published."
@@ -1150,7 +1202,11 @@ problems:
   background: |
     Artificial illumination is one of the few signatures that rock cannot mimic. Near-Earth geometry
     gives the lever arm the TNO test lacks, and ZTF photometry exists for thousands of NEAs. A null result
-    gives the first emission limit, in watts, on every NEA tested.
+    gives an emission limit, in watts, on every NEA tested; we found no published per-object limit of
+    this kind for NEAs (corpus checked 2026-12-07). Conversion: a self-luminous term of apparent
+    magnitude m_L in r band at distance Delta means an isotropic in-band power
+    P = 4 pi Delta^2 F_0 10^(-0.4 m_L) Delta_lambda, with F_0 Delta_lambda the band's zero-point flux
+    in W/m2 (state the zero point used).
   acceptance_criteria:
     - "The sample rule, model and threshold are pre-registered."
     - "Per-object L (or its 95% upper limit), the self-luminous fraction at 1 au and the luminosity limit in watts are tabulated."
@@ -1177,8 +1233,20 @@ problems:
     & Carry ([[sergeyev2021million]]) rebuilt the catalogue: 1,542,522 detections, of which 506,200 are
     moving sources not matched to any known object at the time. Each has a rate of motion, five-band
     colours and a position. Today's orbit catalogue is several times larger, so most should now match
-    known asteroids. What remains is a sample from 1998-2009 that nobody has linked under geocentric
-    or Lagrange-point hypotheses or screened for colours that rock does not have.
+    known asteroids. What remains is a sample from 1998-2009 for which we found no published linking
+    under geocentric or Lagrange-point hypotheses and no screen for colours that rock does not have
+    (corpus and arXiv checked 2026-12-07).
+
+    **What a null rules out.** At the SDSS limit (r about 22.2 for a five-minute pass; confirm the
+    catalogue's completeness in step 0) an object at geocentric distance Delta has
+    H_lim = r_lim - 5 log10(r_helio Delta) - phase term; at the Earth-Moon L4/L5 distance
+    (Delta = 2.57e-3 au, r_helio = 1 au) that is H about 35 before phase and trailing losses, a diameter
+    D = 1329 km / sqrt(p) x 10^(-H/5) of well under a metre at albedo 0.15. But an L4/L5 object moves
+    about 0.5 deg/h, far faster than the moving-object rates the SDSS catalogue accepts, so step 0 must
+    state the catalogue's rate limit and the geocentric distances it implies (only slow geocentric
+    objects, near the edge of the Hill sphere or near a stationary point of their apparent motion,
+    can be in it). Report the
+    limits on unexplained movers in these units and within that rate window.
 
     1. Re-identify every unlinked source against today's MPC orbits (positions at the SDSS epochs from
        MPCORB with a fast propagator, or SkyBoT); keep the remainder.
@@ -1359,6 +1427,10 @@ problems:
     3. Group by observer and session; reject features coincident in time across unrelated objects from
        the same observer (instrumental) and points flagged by the observer.
     4. Injection into 1,000 real blocks; report recovery versus amplitude and duration.
+    5. Convert the limit to facet area with the glint formula in the file header: for exposure time
+       t_exp, a 0.3 mag excess needs
+       rho A >= 0.32 x 10^(-0.4 (V_obj - 18.7)) x (Delta / 1 au)^2 x max(1, t_exp / t_g) m2.
+       Close approaches (small Delta) are where ALCDEF reaches square-metre facets.
 
     **Data.** `https://alcdef.org/` (full ZIP download linked on the site; size to be recorded in step 0;
     the format is the ALCDEF standard text). LCDB summary: `https://minplanobs.org/MPInfo/datazips/LCLIST_PUB_CURRENT.zip`.

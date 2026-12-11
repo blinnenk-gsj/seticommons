@@ -1,0 +1,198 @@
+# SETI Commons, Infrared waste heat hunt (channel id: infrared): new expert-level questions from the
+# 2026-12-10 audit (auditor "infrared").
+# Gaps:
+#   1. Background galaxies supplied the excess of every Hephaistos candidate resolved so far, but the
+#      contamination rate of stellar mid-IR excess has only been modelled from number counts or tested with
+#      JWST, star by star. Euclid DR1 now gives public 0.1-0.3 arcsec imaging over about 1,900 deg2, enough
+#      to measure the rate directly for thousands of excess stars.
+#   2. Cold (10-50 K) waste-heat limits exist only as proposals for a few hundred targeted stars within
+#      25 pc (art-slysh-halo-farir-limits). Stacking public Herschel-ATLAS maps at every nearby Gaia star
+#      they cover gives a population-mean limit far below single-star sensitivity.
+# Facts checked 2026-12-10 with User-Agent "SETICommons-kit":
+#   - Gaia DR3 TAP: 8,344 sources with parallax > 3.3333 mas and parallax_over_error > 10 in the box
+#     RA 195-205, Dec 24-34 deg (about 87 deg2 at the north Galactic pole), i.e. about 95 per deg2 at high
+#     latitude. The Gaia DR4 TAP connection was reset that day, so DR4 counts are left to the solver.
+#   - https://www.h-atlas.org/public-data/download lists the DR1 (GAMA fields, 161 deg2) and DR2 (NGP and
+#     SGP, about 500 deg2) maps and catalogues; Content-Length: NGP.tar.gz 3,151,939,343 bytes,
+#     SGP.tar.gz 5,513,366,449 bytes, HATLAS_NGP_DR2_BACKSUB250.FITS 332,536,320 bytes,
+#     HATLAS_NGP_DR2_CATALOGUE_V1.4.FITS 54,872,640 bytes; no account needed.
+#   - Euclid DR1 access as recorded in seed/datasets.yaml (id euclid-q1, verified 2026-12-07).
+# Scale used below (derivation): a swarm intercepting a fraction gamma of a star's luminosity L and
+# radiating as a blackbody at T adds F_nu = gamma L pi B_nu(T) / (sigma T^4) / (4 pi d^2). For the Sun at
+# 100 pc and T = 30 K this is about 96 Jy per unit gamma at 250 micron. The radiator sits at
+# r = sqrt(L / (16 pi sigma T^4)): about 190 au for the Sun at 20 K, scaling as T^-2 and L^0.5.
+# Evidence ladder: artefact / astrophysical / unexplained after checks; nothing is ever called artificial.
+
+papers: []
+
+problems:
+
+- id: x-infrared-euclid-excess-host-galaxy-census
+  title: "Search Euclid's sharp images for the galaxies hiding behind Dyson sphere candidates"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    What fraction f_bg of nearby stars with a WISE mid-infrared excess has a background galaxy inside
+    the W3/W4 beam bright enough to supply that excess, as a function of excess flux, W3-W4 colour and
+    Galactic latitude? JWST resolved Hephaistos candidates D and E into blends with a Hot DOG and a
+    dusty starburst within about 1 arcsec ([[zackrisson2026project]]), and archival images found
+    contamination in two of nine candidates ([[ren2026archival]]), one star at a time. Euclid DR1 images
+    the sky at about 0.16 arcsec (VIS) and 0.3 arcsec (NISP Y, J, H) over about 1,900 deg2, so the same
+    test can be run on every excess star in that footprint at once. Builds on
+    `h-ir-tool-photosphere-baseline` (excess list) and feeds `artifacts-ir-excess-false-positive-rates`
+    and `h-ir-excess-comotion-centroid-test`.
+
+    **Data.** Gaia DR4 `gaia_source` (parallax > 3.3333 mas, parallax_over_error > 10,
+    unreliable_astrometry = 'false') inside the Euclid DR1 MER tiles; about 95 such stars per deg2 at
+    high latitude (Gaia DR3 count, 2026-12-10), so of order 10^5 in the footprint, to be counted. AllWISE
+    (allwise_p3as_psd) W1-W4 and CatWISE2020 W1/W2 from IRSA TAP. Euclid DR1 MER catalogue
+    (euclid_dr1_mer_catalogue_wide_survey) and PHZ classification and photometric redshifts
+    (euclid_dr1_phz_classification_wide) from IRSA TAP; VIS and NISP mosaic cutouts from IRSA or the
+    public bucket s3://nasa-irsa-euclid-dr1/ (seed/datasets.yaml, id euclid-q1). Before the photosphere
+    baseline exists, define the excess with a pre-registered W1-W3 and W1-W4 cut against Gaia BP-RP.
+
+    **Volume and compute.** TAP cones of 15 arcsec around about 10^4 excess and control stars: MB.
+    VIS and NISP H cutouts of 30 arcsec for the same stars at about 100 kB each: a few GB. Source
+    detection and injections: tens of CPU-hours. Pilot: the first 100 deg2 of tiles.
+
+    **Test (pre-register).**
+    1. Excess sample: W3 (or W4) S/N > 5 and excess above the photosphere > 5 sigma after the
+       calibration floor. Control: three stars per excess star with no excess, matched in W1
+       magnitude, Gaia colour and Galactic latitude.
+    2. Propagate each Gaia position to the Euclid epoch. List MER sources classified as non-stellar
+       (PHZ class) within r = 6.5 arcsec (W3 beam) and 12 arcsec (W4 beam), outside the star's own
+       saturation and halo mask, whose radius is recorded per star.
+    3. Statistic: Delta f = f(excess) - f(control), the excess-sample fraction with at least one such
+       galaxy brighter than H_AB = 20, 22 and 24 inside r, minus the control fraction, per W3 excess
+       flux bin and latitude bin, with binomial errors. For each galaxy, predict its W3/W4 flux from its
+       Euclid photometric redshift and a template set (Hot DOG [[assef2015half]], dusty starburst,
+       AGN, passive), and classify each excess star as "background can supply >= 50% of the excess",
+       "galaxy present but too faint", or "no galaxy above the completeness limit".
+    4. Completeness by injection: add PSF-convolved Sersic galaxies (H_AB = 20-24, separations
+       0.5-6 arcsec) to the VIS and NISP cutouts of 300 real stars with G = 10-17, run the same
+       detection, and report recovery per (separation, magnitude, star G). Required: >= 90% at
+       separation >= 2 arcsec and H_AB <= 22 for G > 12; inside that radius the star counts as
+       untested.
+
+    **What a null buys and what a detection looks like.** The output is an empirical f_bg(S_W3, b),
+    the expected-contaminant curve that every WISE excess search needs, measured rather than modelled
+    from number counts ([[kennedy2012confusion]]). Stars with a significant excess, no galaxy down to
+    the completeness limit and a co-moving excess (`h-ir-excess-comotion-centroid-test`) move up the
+    evidence ladder; for them the excess converts directly into gamma = L_excess / L_star. A result
+    of Delta f consistent with 1 at all fluxes would mean WISE-only stellar excess cannot be used for
+    waste-heat claims at high latitude without imaging.
+  background: |
+    Every Hephaistos candidate resolved so far has been traced to a background source
+    ([[ren2024background]], [[ren2025high]], [[ren2026archival]], [[zackrisson2026project]]), out of
+    seven selected from about five million stars ([[suazo2024project]]). The AllWISE anomaly follow-up
+    of [[solarz2020spectroscopic]] found that most mid-IR outliers are dusty low-redshift galaxies and
+    unusual quasars, and [[kennedy2012confusion]] showed that the WISE excesses of Kepler-field stars
+    follow extragalactic number counts. What is new: a direct, high-resolution imaging census of the
+    galaxies inside the WISE beams of thousands of excess stars, with a matched control; we found none
+    in the seed or corpus (2026-12-10), and the existing vetting used JWST or archival images for
+    single candidates.
+  acceptance_criteria:
+    - "The excess and control samples, the galaxy-selection rule and the decision thresholds are pre-registered, and the sample sizes after the DR4 reliability cut and the footprint match are reported."
+    - "Delta f with binomial errors is published per W3 excess-flux bin, latitude bin and galaxy magnitude limit."
+    - "The galaxy-injection completeness table is published, with the untested radius per star."
+    - "Every excess star is listed with its verdict (background can supply the excess / galaxy too faint / no galaxy) and the evidence; any Hephaistos or Contardo-Hogg star in the footprint is reported individually."
+  deliverables:
+    - "Notebook from TAP queries to the verdict table"
+    - "f_bg table and figure, as a lookup usable by artifacts-ir-excess-false-positive-rates"
+    - "Injection code and completeness table"
+  references: [zackrisson2026project, ren2026archival, ren2024background, ren2025high, suazo2024project, contardo2024datadriven, kennedy2012confusion, assef2015half, solarz2020spectroscopic]
+  data_resources:
+    - name: "IRSA TAP (Euclid DR1 MER and PHZ tables, AllWISE, CatWISE2020)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "Euclid DR1 at IRSA (overview and access services)"
+      url: "https://irsa.ipac.caltech.edu/data/Euclid/docs/overview_dr1.html"
+    - name: "Euclid DR1 public bucket (images; no credentials)"
+      url: "https://nasa-irsa-euclid-dr1.s3.amazonaws.com/index.html"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-infrared, false-positives, background-galaxies, euclid, wise, gaia-dr4, vetting, contamination]
+
+- id: x-infrared-hatlas-stacked-cold-waste-heat
+  title: "Search for cold waste heat around 50,000 nearby stars by stacking Herschel-ATLAS maps"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    What is the mean far-infrared (100-500 micron) excess, in units of each star's own luminosity, of
+    the reliable Gaia DR4 stars within 300 pc that lie inside the public Herschel-ATLAS maps, and how
+    large a fraction of them can host a 10-50 K radiator carrying a fraction gamma of their light?
+    Single nearby stars reach cold limits only where Herschel pointed at them (DEBRIS, DUNES:
+    `art-slysh-halo-farir-limits`). A stack of tens of thousands of untargeted stars in a wide survey
+    averages down the instrumental and confusion noise and bounds the population mean.
+
+    **Data.** H-ATLAS DR2 maps of the NGP and SGP fields (about 500 deg2) and DR1 maps of the three
+    GAMA fields (161 deg2): background-subtracted PACS 100/160 and SPIRE 250/350/500 micron maps with
+    sigma and mask maps, and the source catalogues for masking, from
+    https://www.h-atlas.org/public-data/download (NGP.tar.gz 3.15 GB, SGP.tar.gz 5.51 GB, measured
+    2026-12-10). Gaia DR4 `gaia_source` with parallax > 3.3333 mas, parallax_over_error > 10 and
+    unreliable_astrometry = 'false' inside the map footprints (about 95 per deg2 at high latitude from a
+    DR3 count, so 5-6 x 10^4 stars; report the DR4 count), with luminosities from the DR4
+    astrophysical parameters.
+
+    **Volume and compute.** About 9 GB of DR2 maps plus the DR1 maps; stacking and 1,000 random
+    stacks take CPU-hours on a laptop.
+
+    **Test (pre-register).**
+    1. For each star i, band b and temperature T, compute u_i,b(T) = L_i pi B_nu(T) / (sigma T^4) /
+       (4 pi d_i^2), the flux per unit gamma. For the Sun at 100 pc and T = 30 K, u is about 96 Jy at
+       250 micron. The photosphere is negligible at these wavelengths but is subtracted anyway.
+    2. Read the point-source flux S_i,b at the Gaia position (propagated to 2010) from the
+       beam-convolved maps. Estimator: <gamma>_T = sum_i w_i S_i,b / u_i,b / sum_i w_i with
+       w_i = u_i,b^2 / sigma_i,b^2, where sigma_i,b combines the sigma map and the confusion noise
+       measured at random positions. Combine bands by the same weighting for each T.
+    3. Null distribution: 1,000 stacks at random positions inside the mask and one stack at positions
+       offset by 60 arcsec from each star. Report the stacked value as z against this distribution.
+       Run with and without masking stars within two beams of an H-ATLAS source above 5 sigma.
+    4. Limits: <gamma>_95 at T = 10, 20, 30 and 50 K for the full sample and for FGK and M subsamples.
+       Because gamma >= 0, the fraction of stars with gamma >= x is at most <gamma>_95 / x (Markov
+       bound), reported as a function of x.
+    5. Injection: add point sources of flux gamma_inj u_i,b (gamma_inj = 3 levels spanning the expected
+       limit) at 1,000 star positions in copies of the maps and recover the injected mean within 10%,
+       with its error; repeat with extended sources of radius r/d where r = sqrt(L / (16 pi sigma T^4))
+       exceeds a third of the beam.
+
+    **Geometry.** A 20 K radiator sits about 190 au from the Sun (780 au at 10 K): 1.9 and 7.8 arcsec
+    at 100 pc, inside the 18-36 arcsec SPIRE beams; for M dwarfs (L of a few per cent of the Sun) the
+    radius is five or more times smaller. Stars within about 30 pc are checked individually for
+    resolved emission.
+
+    **What a null buys and what a detection looks like.** With the scale above, a stacked 3-sigma
+    error of 0.15 mJy would bound <gamma> to about 1.6e-6 for Sun-like stars at 100 pc; the M-dwarf-
+    dominated sample at 100-300 pc reaches higher values, computed per subsample. A positive stack in
+    FGK stars is expected from natural debris discs (about 17% of F-K stars with fractional
+    luminosity near 1e-5, [[sibthorpe2018analysis]]) and is astrophysical unless it exceeds that
+    expectation; a positive stack in M dwarfs, where cold debris is rarer, or one driven by a few
+    stars, is followed star by star. What is new: a population-mean cold waste-heat limit from a blank
+    survey, for stars no targeted programme observed; we found no such stack in the seed or corpus
+    (2026-12-10).
+  background: |
+    Cold waste heat was suggested by [[slysh1985search]] and quantified by [[garrett2026slysh]], who
+    proposes Herschel reanalyses of targeted nearby stars; [[wright2023application]] treats Dyson
+    spheres as heat engines whose radiators can be cold. Herschel debris-disc surveys
+    ([[sibthorpe2018analysis]], [[eiroa2013dust]]) give the natural cold-excess rate the stack must be
+    compared with. Mid-infrared searches ([[suazo2022project]], [[contardo2024datadriven]]) do not reach
+    below about 100 K. Stacking at known positions is a standard far-IR technique for galaxy
+    populations; here it is applied to nearby stars.
+  acceptance_criteria:
+    - "The star list (DR4 count after the reliability cut and footprint), weights, masks and the null construction are pre-registered."
+    - "The random-position null distribution and the offset stack are published, and the injection recovers the mean within 10%."
+    - "<gamma>_95 at 10, 20, 30 and 50 K is published for the full sample and the FGK and M subsamples, with the Markov-bound curve of the allowed fraction versus gamma."
+    - "Any significant stack is classified on the evidence ladder against the debris-disc expectation, with the stars that drive it listed."
+  deliverables:
+    - "Notebook from Gaia query and map download to the stacked limits"
+    - "Table of per-star u_i,b, map fluxes and weights; figure of <gamma>_95 versus T"
+  references: [garrett2026slysh, slysh1985search, wright2023application, sibthorpe2018analysis, eiroa2013dust, suazo2022project, contardo2024datadriven, kennedy2012confusion]
+  data_resources:
+    - name: "Herschel-ATLAS public data (DR1, DR2 maps and catalogues; no account)"
+      url: "https://www.h-atlas.org/public-data/download"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "Herschel at IRSA (other fields, if extended later)"
+      url: "https://irsa.ipac.caltech.edu/Missions/herschel.html"
+  tags: [hunt-infrared, cold-waste-heat, far-infrared, herschel, h-atlas, stacking, gaia-dr4, population-limit]

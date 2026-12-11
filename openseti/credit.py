@@ -17,7 +17,7 @@ POINTS = {
 }
 DIFFICULTY_POINTS = {"starter": 10, "intermediate": 25, "advanced": 50, "research": 100}
 KIND_FACTOR = {
-    "result": 1.0, "audit-report": 1.0, "partial": 0.6, "analysis": 0.6, "synthesis": 0.6, "dataset": 0.6,
+    "result": 1.0, "audit-report": 1.0, "partial": 0.4, "analysis": 0.4, "synthesis": 0.6, "dataset": 0.6,
     "negative": 0.5, "prior-work": 0.5, "code": 0.5, "critique": 0.4, "concept": 0.5, "search-plan": 0.8,
 }
 ACCEPT_BONUS = 0.5
@@ -87,6 +87,12 @@ def is_qualified(db: Session, c: Contributor) -> bool:
     final = db.scalar(select(func.coalesce(func.sum(LedgerEntry.points), 0)).where(
         LedgerEntry.contributor_id == c.id, LedgerEntry.status == "final"))
     return (final or 0) >= 20 and can_vote(c)
+
+
+def has_confirmed_work(db: Session, c: Contributor) -> bool:
+    """At least one confirmed (final) point: enough trust to open a new question without waiting."""
+    return bool(db.scalar(select(func.coalesce(func.sum(LedgerEntry.points), 0)).where(
+        LedgerEntry.contributor_id == c.id, LedgerEntry.status == "final")))
 
 
 def log_event(db: Session, kind: str, text: str, link: str | None = None, contributor_id: int | None = None,

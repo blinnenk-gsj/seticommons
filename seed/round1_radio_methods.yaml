@@ -149,8 +149,9 @@ problems:
       signature), and does the leftover set differ from that population?
       The inputs are published tables and supplementary files: kilobytes to megabytes.
     background: |
-      Each survey vets its events on their own, then usually discards them as RFI. Nobody has
-      checked whether the residual events across surveys contain a repeating, sky-fixed component.
+      Each survey vets its events on their own, then usually discards them as RFI. We found no
+      published check of whether the residual events across surveys contain a repeating, sky-fixed
+      component (2026-12-07).
       A real transmitter seen twice should return at the same barycentric frequency (up to its
       own drift), while local RFI recurs at the same topocentric frequency for every target.
       Published event lists include [[enriquez2017breakthrough]] (11 events), [[price2020breakthrough]],

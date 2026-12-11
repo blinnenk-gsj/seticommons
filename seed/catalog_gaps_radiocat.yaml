@@ -183,6 +183,15 @@ problems:
        probability. The flags and model are fixed before the corrected values are examined.
     4. For each flagged pulsar, compute the distance at which Pdot_int would become 0 (d_crit), and
        compare it with the parallax posterior and both DM models.
+    5. Injection: add a spin-up term Pdot_ext = -k x |Pdot_obs| (k = 0.1, 0.5, 1, 2) to 200 randomly
+       chosen sample pulsars and rerun steps 2-3; report the fraction flagged for each k.
+
+    **What a null rules out.** Pdot_int = Pdot_nat - |Pdot_ext|, and the natural braking Pdot_nat is
+    not known independently, so the census limits the net spin-up: an external torque that exceeds
+    the natural braking by more than 3 sigma_int (the error of Pdot_int) would have raised flag A.
+    In power, net spin-up dE/dt = 4 pi^2 I |Pdot_net| / P^3 < 4 pi^2 I (3 sigma_int) / P^3, with
+    I = 1e38 kg m^2. Examples: P = 1 s and 3 sigma_int = 1e-17 gives < 4e22 W; P = 5 ms and
+    3 sigma_int = 1e-21 gives < 3e25 W. Tabulate this power limit for every pulsar.
 
     **False positives.** Distance errors are the main mimic: DM distances can be off by a factor of
     two, and the Shklovskii term grows with d. Acceleration by an unseen wide companion or a nearby
@@ -204,19 +213,24 @@ problems:
     community a list of the most precise apparent-acceleration measurements, which also constrain the
     Galactic potential. And it gives technosignature searches a clean statement: no field pulsar shows
     an unexplained spin-up at a given level. That supplies an upper limit on the torques some
-    proposals would imply, since the modulation scheme of arXiv:1311.4608 itself changes pulse
-    amplitudes, not the period. The negative-`P1` entries outside clusters in the old snapshot show
-    that the residue is not empty before correction.
+    proposals would imply; the modulation scheme of [[chennamangalam2014jumping]] itself changes
+    pulse amplitudes, not the period, so this census tests harnessing, not that scheme. The
+    negative-`P1` entries outside clusters in the old snapshot show that the residue is not empty
+    before correction.
+
+    **What is new.** A uniform, error-propagated Pdot_int for every field pulsar with a proper motion,
+    and a per-pulsar limit on net spin-up power in watts.
   acceptance_criteria:
     - "The catalogue version (and date) is recorded, the sample selection reproduces the per-cut counts, and the B/psr rehearsal numbers (35 negative P1, 31 in GCs, 11 non-GC negative P1I) are reproduced or the difference explained."
-    - "Pdot_int with a 68% and 99.7% interval is tabulated for every pulsar in the sample, with the distance source (parallax or DM model) stated."
+    - "Pdot_int with a 68% and 99.7% interval is tabulated for every pulsar in the sample, with the distance source (parallax or DM model) stated, together with the net spin-up power limit 4 pi^2 I (3 sigma_int) / P^3 in W."
     - "The Galactic acceleration model and its assumed uncertainty are stated and varied (at least two potentials)."
+    - "The injection test (k = 0.1, 0.5, 1, 2 on 200 pulsars) is reported as the flagged fraction per k."
     - "Every flagged pulsar has d_crit, a Gaia wide-companion search result, the F2 check, and the original timing reference checked, and is assigned an evidence-ladder class."
   deliverables:
     - "Script from the psrcat tarball to the Pdot_int table (with Monte Carlo errors)"
     - "Table of flagged pulsars with all checks and ladder class"
     - "Figure: P vs Pdot_int with the death line and flagged pulsars"
-  references: []
+  references: [chennamangalam2014jumping]
   data_resources:
     - name: "ATNF Pulsar Catalogue (psrcat) downloads"
       url: "https://www.atnf.csiro.au/research/pulsar/psrcat/download.html"
@@ -242,8 +256,11 @@ problems:
     published tables.
 
     **Prior searches.** MWA technosignature searches image raw visibilities at 10 kHz toward selected
-    fields: the Galactic Centre at 150 MHz ([arXiv:2202.03324](https://arxiv.org/abs/2202.03324)) and
-    an extragalactic widefield search ([arXiv:2408.10372](https://arxiv.org/abs/2408.10372)). Seed
+    fields: Vela at 98-128 MHz ([[tremblay2020seti]]), the Galactic Centre at 150 MHz
+    ([[tremblay2022search]], [arXiv:2202.03324](https://arxiv.org/abs/2202.03324)) and an
+    extragalactic widefield search ([[tremblay2024extragalactic]],
+    [arXiv:2408.10372](https://arxiv.org/abs/2408.10372)). The OVRO-LWA imaged the northern sky at
+    50-86 MHz in ~10 Hz channels for one 30 s epoch ([[kosogorov2026all]]). Seed
     problem ub-mwa-archive-72-90-and-271-300 proposes the same visibility method for archive slices.
     The GLEAM sub-band fluxes have been used for spectral shapes of natural sources (peaked-spectrum
     and steep-spectrum samples). A web and arXiv search on 2026-12-07 found no technosignature or
@@ -294,7 +311,10 @@ problems:
     **False positives.** FM broadcast at 87.5-108 MHz (sub-bands 092-107) and Australian DAB+ in
     174-230 MHz, directly or reflected by aircraft and meteors. These are not sky-fixed, so spikes
     that cluster in one sub-band within a few degrees or along a scan are rejected. Others are
-    satellites (ORBCOMM at 137-138 MHz falls in the 134-139 MHz gap, but harmonics may not); sidelobes
+    satellites (ORBCOMM at 137-138 MHz falls in the 134-139 MHz gap, but harmonics may not; Starlink
+    unintended emission near 120-125, 135, 150, 161 and 175 MHz, [[divruno2023unintended]],
+    [[bassa2024bright]], imaged at the MWA site by [[grigg2023detection]], matters for GLEAM-X
+    observations from 2019 on, while GLEAM's 2013-2015 data predate Starlink); sidelobes
     and blends of bright sources such as Fornax A, Pictor A and the Galactic plane edge; and
     mosaic-edge and priorised-fitting failures (check `resmNNN` and `resstdNNN`). Natural sources that
     can mimic a spike are pulsars with diffractive scintillation at low DM (cross-match ATNF), long
@@ -325,7 +345,7 @@ problems:
     - "Notebook from the two VizieR files to the spike and dip tables"
     - "Candidate table (position, sub-band, S_k, model_k, z_k, sibling z, catalogue, ladder class)"
     - "Per-sub-band flux limit map (W m^-2) for spikes, as a function of sky position"
-  references: []
+  references: [tremblay2020seti, tremblay2022search, tremblay2024extragalactic, kosogorov2026all, divruno2023unintended, bassa2024bright, grigg2023detection]
   data_resources:
     - name: "GLEAM EGC v2 (VizieR VIII/100, CfA mirror)"
       url: "https://vizier.cfa.harvard.edu/ftp/cats/VIII/100/"
@@ -364,8 +384,8 @@ problems:
     activity indicator ([arXiv:2312.07162](https://arxiv.org/abs/2312.07162)). One radio-emitting F
     star was traced to an M-dwarf companion
     ([arXiv:2512.10072](https://arxiv.org/abs/2512.10072)), which shows how such a case is resolved.
-    The VLASS stellar technosignature search ([arXiv:2611.31943](https://arxiv.org/abs/2611.31943))
-    used Stokes I only. Seed problem rad-stellar-continuum-low-frequency-limits uses V-LoTSS M dwarfs as
+    The VLASS stellar technosignature search ([[croft2026wideband]],
+    [arXiv:2611.31943](https://arxiv.org/abs/2611.31943)) used Stokes I only. Seed problem rad-stellar-continuum-low-frequency-limits uses V-LoTSS M dwarfs as
     controls. All of these start from radio detections and explain the stars found. None measures
     Stokes V at every star of a pre-defined "no natural coherent emitter expected" sample and reports
     a limit, or a residue, for that sample. That is the gap here.
@@ -440,7 +460,7 @@ problems:
     - "Sample-definition query (Gaia ADQL + X-ray cross-match) and the frozen sample table"
     - "Forced-photometry code (CASDA cutouts, V-LoTSS cross-match) and per-star measurement table"
     - "Limit table and figure: fraction vs spectral luminosity at 144 MHz and 888 MHz"
-  references: []
+  references: [croft2026wideband]
   data_resources:
     - name: "V-LoTSS catalogue (VizieR J/A+A/670/A124)"
       url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/A+A/670/A124"
@@ -528,7 +548,7 @@ problems:
     emission. MGPS-1.3 is unusual in releasing all 14 planes for the whole survey, and in covering
     the inner Galactic plane where most stars in any distance-limited sample lie. The built-in OH
     1612 MHz positive control makes the completeness measurement physical rather than synthetic. A
-    null result gives the first band-limited flux limit over about 500 deg^2 of the Galactic plane
+    null result gives a band-limited flux limit (none is in our ledger) over about 500 deg^2 of the Galactic plane
     at L band for emitters tens of MHz wide, a class that narrowband (Hz-kHz) searches do not target.
   acceptance_criteria:
     - "The selection rule, the per-plane correction method, the null (dips) and the OH positive-control list are timestamped before any tile's spike list is inspected."

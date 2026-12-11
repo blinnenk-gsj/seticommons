@@ -1,0 +1,207 @@
+# Expert-audit additions to the "Laser lines" hunt (HUNT_ID lasers), written 2026-12-10.
+# Two questions that fill gaps of seed/maps/lasers.yaml with public data:
+#   - ESPRESSO (row eso-archive-harps-espresso): no laser search of any ESPRESSO spectrum in our ledger;
+#     the HARPS all-epoch question does not cover it and the planet-frame question uses it for planets only.
+#   - CARMENES DR1 planet-frame co-add (cell carmenes-dr1 x planet-doppler-line, marked gap).
+# Measured for this file (ESO TAP https://archive.eso.org/tap_obs, ivoa.ObsCore, 2026-12-10, User-Agent
+# "SETICommons-kit"): instrument_name = 'ESPRESSO' and dataproduct_type = 'spectrum': 28,047 products of
+# 1,837 target names, MJD 58364-61380, 377.2-790.0 nm, mean em_res_power 143,473, sum(access_estsize)
+# 1,221,211,871 (about 1.2 TB if the unit is kB, as for the other ESO counts in seed/hunt_lasers.yaml).
+# Per target (products / distinct nights / size): 'V V645 Cen' (Proxima) 118 / 101 / 4.4 GB;
+# 'NAME Barnards star' 274 / 267 / 12.7 GB; 'tau Cet' 129 / 118 / 2.4 GB; 'alf Cen B' 147 / 127 / 2.7 GB;
+# 'LHS1140' 117 / 101 / 4.4 GB; 'eps Ind' 2,103 / 21 / 78 GB; 'HD 131977' 2,369 / 5 / 89 GB (all 25 s
+# exposures); 'HD 191408' 2,240 / 106 / 82 GB.
+
+problems:
+
+- id: x-lasers-espresso-nearest-stars-all-epochs
+  title: "Search every public ESPRESSO spectrum of stars within 20 pc for laser lines, epoch by epoch"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    Question: do any of the stars within 20 pc that ESPRESSO has observed show an unresolved emission
+    line, steady or present in only some epochs, that the star, the sky and the instrument do not
+    explain; and if not, what laser power and duty cycle does each star's ESPRESSO record exclude?
+    ESPRESSO on the VLT (8.2 m, R about 140,000, 377-790 nm) is the most sensitive public echelle
+    archive for the nearest stars, and its dense asteroseismology runs (hundreds of 25 s exposures
+    per night) sample time scales of minutes that no laser search in our ledger has covered.
+
+    **Prior work.** [[marcy2021search]] searched 107 HARPS spectra of Proxima Centauri (20-120 kW
+    for a 10 m launcher) and found etalon-ghost combs in the instrument frame; [[marcy2022search]]
+    searched 15,362 HARPS spectra of alpha Cen A and B at a threshold of 10% of the continuum
+    (1.4-5.4 MW); [[fields2025star]] searched one HARPS spectrum each of 2,821 stars;
+    [[tellis2017search]] and [[zuckerman2023breakthrough]] searched Keck and APF spectra. The open
+    question `h-lasers-harps-all-epochs-transient-lines` covers HARPS only, and
+    `r3-oir-planet-frame-laser-coadd` uses ESPRESSO only for planet-frame co-adds. We found no laser
+    search of ESPRESSO spectra (arXiv search 2026-12-10). What is new: ESPRESSO depth for the nearest
+    stars, and duty-cycle limits on minute time scales from the asteroseismology runs.
+
+    **Data.** ESO TAP https://archive.eso.org/tap_obs, `ivoa.ObsCore` with instrument_name =
+    'ESPRESSO' and dataproduct_type = 'spectrum': 28,047 products of 1,837 target names, MJD
+    58364-61380, 377-790 nm, mean resolving power 143,000, about 1.2 TB in total (measured
+    2026-12-10; see the file header for per-star counts). Query:
+    `SELECT obs_publisher_did, access_url, target_name, s_ra, s_dec, t_min, t_exptime, snr, access_estsize FROM ivoa.ObsCore WHERE instrument_name = 'ESPRESSO' AND dataproduct_type = 'spectrum'`.
+    Sample: products within 5 arcsec (epoch-propagated) of Gaia DR4 stars with parallax > 50 mas and
+    `unreliable_astrometry = 'false'`. Read from each header whether fibre B carried the sky or a
+    simultaneous reference (Fabry-Perot or laser frequency comb), and whether the 1-D product is
+    sky-subtracted. Raw frames for survivors come from the same archive.
+
+    **Volume and compute.** Stratum A (monitoring: one or a few spectra per night): the pilot is
+    Proxima Centauri, Barnard's star, tau Ceti, alpha Cen B and LHS 1140, 785 products, about 26 GB
+    (measured). Step 1 counts the full 20 pc sample; expect a few hundred GB. Stratum B (dense runs:
+    eps Ind, HD 131977, HD 191408; about 250 GB): start with one night per star (a few GB). Line search
+    at about 2 s per spectrum: about 15 CPU-hours for all 28,047 products; injection-recovery on 10%
+    of spectra adds a similar amount. Shard = one star.
+
+    **Test (pre-register before running).**
+    1. Per star, a stellar-frame median template from all its spectra (shift by the pipeline
+       barycentric RV); residual = spectrum / template. Matched filter with the instrumental
+       profile (FWHM about 2.1 km/s; measure it from telluric lines); candidate at >= 6 sigma
+       with fitted width 0.8-1.5 times the profile.
+    2. Reject: features at a fixed topocentric wavelength (UVES sky atlas, telluric model; the same
+       feature in other ESPRESSO targets of the same night); features on a bright line of the
+       fibre-B reference when it carried one; evenly spaced combs fixed in the instrument frame
+       (etalon ghosts, as in [[marcy2021search]]); single-pixel features or features in one of the
+       two detectors only where both cover the wavelength (cosmic rays); known chromospheric lines
+       at the star's velocity (H alpha, H beta, Na D, He I D3, Ca II H and K).
+    3. Classes: steady (in at least half the nights), recurrent (two or more nights), transient (one
+       exposure or one night only, below 2 sigma at the same stellar-frame wavelength elsewhere).
+       In stratum B also search stacks of 4, 16 and 64 consecutive exposures, so lines lasting
+       minutes to an hour are found at full depth.
+    4. Injection-recovery: unresolved lines at 30 wavelengths per star and 4-12 sigma into real
+       spectra; report the 50% and 90% recovery flux per star versus wavelength.
+    5. Limits. Line flux F at 90% recovery per epoch; power P = 4 pi d^2 F / G with
+       G = (pi D / lambda)^2 for a diffraction-limited launcher of diameter D = 10 m. Example
+       (illustrative): Proxima Centauri, d = 1.30 pc, lambda = 650 nm, G = 2.3e15, F = 1e-17 W m^-2
+       gives P = 90 W. Duty cycle: with N independent nights, per-epoch completeness C and no
+       detection, a laser on for a fraction f of the time is excluded at 95% when
+       (1 - f C)^N < 0.05; in stratum B use independent stacks within a night for time scales of
+       minutes, stating the stack length.
+    6. Unit check: reproduce the power conversion of [[marcy2021search]] for Proxima (their quoted
+       20-120 kW) from their threshold with the formula above, and explain any factor between it
+       and the ESPRESSO limit (threshold definition, aperture, wavelength).
+
+    **What a null rules out.** For each star within 20 pc with ESPRESSO data, the continuous laser
+    power at 90% completeness for a 10 m launcher aimed at Earth, and the duty cycle down to
+    minutes for the stratum-B stars. A candidate is never a claim: it goes up the evidence ladder
+    (artefact / astrophysical / unexplained after checks) with a raw-frame check and a request for
+    a new spectrum.
+  background: |
+    The nearest stars are the cheapest targets in power, and ESPRESSO collects about four times the
+    light of HARPS at higher resolution. The archive is small enough for a laptop for most stars,
+    and the asteroseismology runs give a time resolution that multi-night searches lack.
+    [[marcy2021search]] is the closest precedent: one star, HARPS, and a warning that instrument
+    ghosts can look like combs.
+  acceptance_criteria:
+    - "Step 1 publishes the TAP query, the Gaia DR4 cross-match (parallax > 50 mas, reliable astrometry), and per star the number of products, nights, total size and fibre-B modes, with the query date."
+    - "Thresholds, rejection rules, classes and the stratum-B stack lengths are timestamped before any spectrum beyond the pilot is searched."
+    - "Injection-recovery gives the 50% and 90% recovery line flux per star versus wavelength."
+    - "The marcy2021search conversion for Proxima is reproduced, and the comparison with the ESPRESSO limit is stated with its factors."
+    - "Per-star per-epoch power limits and duty-cycle limits (stratum A over nights, stratum B over stated minute time scales) are published with the formula written out."
+    - "Every survivor is listed with archive ids, nights, the fibre-B and same-night checks, a raw-frame check and an evidence-ladder class."
+  deliverables:
+    - "Notebook from the ESO TAP query to the candidate table and limits for the pilot stars"
+    - "Per-star limit table (Parquet) with completeness and duty-cycle columns"
+    - "Candidate table with ladder classes"
+  references: [marcy2021search, marcy2022search, fields2025star, tellis2017search, zuckerman2023breakthrough]
+  data_resources:
+    - name: "ESO archive TAP (ivoa.ObsCore, ESPRESSO)"
+      url: "https://archive.eso.org/tap_obs"
+    - name: "ESO Science Archive portal"
+      url: "https://archive.eso.org/scienceportal/home"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+    - name: "UVES sky emission atlas"
+      url: "https://www.eso.org/observing/dfo/quality/UVES/pipeline/sky_spectrum.html"
+  tags: [hunt-lasers, laser-line, espresso, eso-archive-harps-espresso, nearby-stars, transient-lines, duty-cycle, multi-epoch, open-data, speed-fast]
+
+- id: x-lasers-carmenes-planet-frame-m-dwarfs
+  title: "Co-add CARMENES spectra in the frame of known planets of nearby M dwarfs to search for planet-borne lasers"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Question: for each known planet of an M dwarf in CARMENES DR1, does a persistent unresolved
+    emission line appear when all public spectra are shifted to the planet's rest frame and
+    co-added, and if not, what continuous laser power on that planet is excluded? Close-in and
+    habitable-zone planets of late M dwarfs move fast: for P = 4.9 d and a = 0.025 au the orbital
+    speed 2 pi a / P is about 56 km/s, so over an orbit a planet-borne line crosses tens of CARMENES
+    resolution elements (about 3.2 km/s each). A stellar-frame search smears such a line out, while
+    the planet-frame co-add adds it up, gaining about sqrt(N) for N spectra.
+
+    **Prior work.** `r3-oir-planet-frame-laser-coadd` poses the planet-frame co-add for HARPS and
+    ESPRESSO (open); `h-lasers-carmenes-dr1-m-dwarf-lines` searches CARMENES in the stellar frame.
+    [[reines2002optical]] used difference spectra for lasers on orbiting bodies, and the APF
+    pipeline authors ([[zuckerman2023breakthrough]], [[ko2023searching]]) note reduced sensitivity to
+    lasers on fast-orbiting planets. M-dwarf laser searches so far work in the stellar frame
+    ([[marcy2021search]], [[kanodia2021searching]], [[fields2025star]]). We found no planet-frame
+    laser search of M-dwarf planets (arXiv and corpus search 2026-12-10). What is new: the planet
+    frame for the nearest M-dwarf planets, at 514-1063 nm where these stars are brightest and the
+    planets' orbital speeds are largest.
+
+    **Data.** CARMENES DR1 VIS ([[ribas2023carmenes]]) at the GAVO data centre: TAP
+    https://dc.g-vo.org/tap, table `carmenes.data` (18,267 spectra of 345 targets, 513.6-1063.1 nm,
+    columns accref, ssa_targname, ssa_dateObs, ssa_snr, rv_drift; measured 2026-12-07). Planets:
+    NASA Exoplanet Archive TAP (https://exoplanetarchive.ipac.caltech.edu/TAP), table `pscomppars`
+    (pl_orbper, pl_orbpererr1, pl_tranmid or the RV time of periastron, pl_orbeccen, pl_orbincl,
+    pl_bmassj, st_mass, sy_dist), matched to CARMENES targets by position (Gaia DR4, epoch-propagated,
+    5 arcsec). Step 1 counts the planets with at least 20 CARMENES spectra of the host.
+
+    **Volume and compute.** At most 18 GB (about 1 MB per spectrum); only hosts with planets are
+    needed. The shift-and-add over the K_p grid, four control frames and 1,000 phase shuffles take
+    0.5-5 CPU-hours per host: under 100 CPU-hours in total. Shard = one host. Test shard: the host
+    with the most DR1 spectra among those with a planet of P < 10 d.
+
+    **Test (pre-register before running).**
+    1. Per host, divide each spectrum by the stellar-frame median template (as in
+       `h-lasers-carmenes-dr1-m-dwarf-lines`); mask telluric and airglow lines in the topocentric
+       frame and the fibre-B Fabry-Perot positions in the instrument frame; sigma-clip per pixel
+       across epochs (cosmic rays, flares).
+    2. Planet velocity v_p(t) = K_p [cos(nu + omega) + e cos(omega)] from the ephemeris. For transiting
+       planets K_p follows from P, M_* and i; for RV-only planets scan K_p from 0.2 to 1.0 times the
+       orbital speed in steps of 1.5 km/s, both signs. Propagate the ephemeris uncertainty to the
+       epochs; where the phase uncertainty exceeds 0.05, widen the grid in phase as well.
+    3. Shift residuals to the planet frame, co-add with inverse-variance weights, matched-filter with
+       the instrumental profile.
+    4. Control frames: wrong sign (-v_p), phases shuffled among spectra (1,000 shuffles), stellar
+       frame, topocentric frame. A candidate peak must exceed the 99.99th percentile of the
+       control-frame maxima over wavelength and the K_p grid (this sets the trials factor).
+    5. Injection-recovery: lines that follow v_p(t) at 10 wavelengths and a grid of fluxes into
+       real spectra of every host, with K_p mismatches of 0, 5 and 10 km/s; report the 50% and 90%
+       recovery flux.
+    6. Limits: per planet, P = 4 pi d^2 F / G with G = (pi D / lambda)^2 for D = 10 m and F the
+       90%-recovery line flux of the co-add. Example (illustrative): d = 3.83 pc, lambda = 800 nm,
+       G = 1.5e15, F = 1e-18 W m^-2 gives P = 114 W. Population limit: with N planets searched at
+       completeness C and no survivor, fewer than 3/(N C) host a continuous laser above their limit
+       (95%).
+
+    **What a null rules out.** A continuous, Earth-directed laser on or orbiting each searched
+    planet, above the stated power for a 10 m launcher, with the population limit over all planets.
+    A peak that survives the controls is placed on the evidence ladder (artefact / astrophysical /
+    unexplained after checks); natural planetary emission at these resolutions and temperatures
+    is not expected, but any match to a molecular or atomic line in the planet frame is reported.
+  background: |
+    The planet frame is orthogonal to every main false-positive population: sky and telluric lines
+    live in the topocentric frame, stellar activity in the stellar frame, and reference-fibre leakage
+    in the instrument frame. M dwarfs host most of the nearest known planets, their habitable zones
+    are close in, and CARMENES DR1 gives tens of epochs per star in one small, indexed release.
+  acceptance_criteria:
+    - "Step 1 publishes the planet list (ephemeris source, uncertainties, number of host spectra) with query dates."
+    - "The K_p grid, masks, control frames, shuffle count and the 99.99th-percentile threshold are timestamped before any real co-add is inspected."
+    - "Control-frame distributions are published for every planet, and the false-alarm probability is derived from them."
+    - "Injection-recovery gives 50% and 90% recovery flux per planet against K_p mismatch."
+    - "Per-planet power limits (formula written out) and the population limit are published; every peak above threshold has an evidence-ladder class."
+  deliverables:
+    - "Planet-frame co-add notebook for one host, from the GAVO TAP query to the limit"
+    - "Per-planet limit table and control-frame distributions"
+    - "Candidate table (possibly empty)"
+  references: [ribas2023carmenes, reines2002optical, zuckerman2023breakthrough, ko2023searching, marcy2021search, kanodia2021searching, fields2025star]
+  data_resources:
+    - name: "CARMENES DR1 spectra at GAVO (TAP table carmenes.data)"
+      url: "https://dc.g-vo.org/browse/carmenes/q"
+    - name: "NASA Exoplanet Archive TAP (pscomppars)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-lasers, laser-line, carmenes, m-dwarfs, exoplanets, doppler, nearby-stars, multi-epoch, open-data, speed-fast]

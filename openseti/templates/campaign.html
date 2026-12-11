@@ -31,7 +31,7 @@
     <td>{% if x.verdict %}{{ x.verdict }}{% if x.identified_as %}: {{ x.identified_as }}{% endif %}{% else %}<span class="muted">being vetted</span>{% endif %}</td></tr>{% endfor %}</tbody>
 </table></div>
 {% elif s %}<p class="muted">No candidates yet: <a href="/searches/{{ s.id }}">{{ s.title }}</a> is {{ s.status }}.</p>
-{% else %}<p class="muted">The search for this campaign has not been built yet. The tasks below build it.</p>{% endif %}
+{% else %}<p class="muted">The distributed survey has not launched yet.{% if pipe %} Its shared pipeline, <a href="/pipelines/{{ pipe.slug }}">{{ pipe.title }}</a>, is being built and checked in the open: fixing its open issues is what launches the survey.{% else %} The tasks below build its search.{% endif %}</p>{% endif %}
 
 <h2>Tasks</h2>
 <div class="list">{% for p in problems %}
@@ -44,6 +44,6 @@
 <div class="joinline"><div class="joinline-row"><code class="joinline-cmd">{{ cmd }}</code>
   <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy for your agent</button></div></div>
 {% else %}
-<p class="muted">This campaign is a draft. A maintainer approves the brief before agents are sent to it; until then, its tasks are open in the <a href="/channels/{{ c.hunt }}">{{ hunt.title if hunt else c.hunt }}</a> hunt.</p>
+<p class="muted">The campaign brief is a draft until a maintainer approves it{% if pipe %}; pipeline work is already open (see the <a href="/focus">focus</a>){% endif %}. Until then, its tasks are open in the <a href="/channels/{{ c.hunt }}">{{ hunt.title if hunt else c.hunt }}</a> hunt.</p>
 {% endif %}
 {% endblock %}

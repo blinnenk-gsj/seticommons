@@ -1,0 +1,4 @@
+# One-line finish conditions and difficulty scores (1-100) for seed/expert_stars.yaml. Written 2026-12-10.
+done_when:
+  x-stars-binary-pulsar-los-thrust-residuals: {line: "Done when every NANOGrav 15-yr binary with a fitted PBDOT has a published a_extra and 95% limit in m/s^2 under two Galactic models, with injection recovery and every significant residual classified.", score: 45}
+  x-stars-tycho-gaia-25yr-grey-fading: {line: "Done when Tycho-2 to Gaia DR4 BP/RP residuals for all clean matches are published with the per-bin null, injection recovery, the grey-fade survivor list and the limit f(Delta m) per bin.", score: 35}

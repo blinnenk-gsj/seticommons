@@ -1,10 +1,17 @@
-# SETI Commons problems: searching the parts of the radio haystack no listed survey has touched.
+# SETI Commons problems: searching the parts of the radio haystack that the survey list of our haystack
+# meter covered least when drafted.
 # Drafted 2026-12-07. On that date the haystack meter (openseti/haystack.py, seed/haystack.yaml; model of
 # Wright, Kanodia & Lubar 2018) reported no coverage at all in three central-frequency ranges:
 # 10-90.3 MHz, 271-470 MHz and 12.7-115 GHz (by whole bins; exact edges are now on /haystack). A literature
-# check found published narrowband searches only
-# in thin slivers of the third range (now in the survey list, seed/haystack.yaml)
-# and none with stated limits in the first two. Each problem below uses archive data that are public now.
+# check found published narrowband searches only in thin slivers of the third range (now in the survey
+# list, seed/haystack.yaml). Correction (2026-12-10): 10-90.3 MHz is NOT unsearched. The OVRO-LWA
+# all-sky search (Kosogorov et al. 2026, AJ 172, 44, arXiv:2606.04304; haystack entry
+# kosogorov2026-ovro-lwa-allsky) set limits at 50-86 MHz from one 30 s epoch, and an LWA Swarm pipeline
+# (arXiv:2610.04126) has been demonstrated without limits. We found no published search with stated
+# limits at 10-50 MHz or in 271-470 MHz (ledger and arXiv check, 2026-12-10). Low-frequency work must
+# also treat unintended emission from Starlink satellites (LOFAR, NenuFAR and SKA-Low-site detections,
+# 2023-2025; see seed/literature_gaps_2026.yaml) as the dominant moving foreground.
+# Each problem below uses archive data that are public now.
 # Each states the dataset and how to get it, a pre-registrable test, a sensitivity estimate with a
 # `haystack` object that can be pasted into a search plan, the expected false positives, and the evidence
 # ladder. Fractions are openseti.haystack.survey_fraction on the stated estimate; on 2026-12-07 the
@@ -30,11 +37,25 @@ problems:
   kind: data-analysis
   difficulty: advanced
   statement: |
-    Below 90 MHz the only published narrowband technosignature limits are one 30 s all-sky epoch
-    of the OVRO-LWA at 50-86 MHz ([arXiv:2606.04304](https://arxiv.org/abs/2606.04304)); nothing
-    covers 10-50 MHz, and nothing goes deep anywhere in the range. Yet the LOFAR Long Term Archive (LTA) holds calibrator-referenced LBA visibilities of the LOFAR LBA
-    Sky Survey (LoLSS) at 48.8 kHz resolution, for about 95 pointings around the HETDEX spring
-    field. Search them for compact, sky-fixed, narrowband emission.
+    Below 90 MHz the only published narrowband technosignature limits in our ledger (checked
+    2026-12-10) come from one 30 s all-sky epoch of the OVRO-LWA at 50-86 MHz ([[kosogorov2026all]],
+    [arXiv:2606.04304](https://arxiv.org/abs/2606.04304), AJ 172, 44): ~10 Hz channels, about
+    100-120 Jy per channel, 10-sigma EIRP ~1.2e14 W at 10 pc for an unresolved line, no drift search
+    and no repeat epoch. A pipeline for the LWA Swarm (3-88 MHz) has been demonstrated without sky
+    limits ([[taylor2026lofreq]]). We found no published limit at 10-50 MHz. The LOFAR Long Term
+    Archive (LTA) holds calibrator-referenced LBA visibilities of the LOFAR LBA Sky Survey (LoLSS) at
+    48.8 kHz resolution, for about 95 pointings around the HETDEX spring field, each visited eight
+    times on different days. Search them for compact, sky-fixed, narrowband emission that persists
+    across visits.
+
+    **What is new relative to [[kosogorov2026all]].** Not depth for very narrow lines: a 0.6 Jy
+    threshold in a 48.8 kHz channel is 2.9e-22 W/m^2, about 3 times *less* sensitive than the
+    OVRO-LWA 10-sigma limit (~1.0e-22 W/m^2) for a line narrower than 10 Hz. What is new is (a) the
+    42-50 MHz slice, (b) depth for signals wider than about 60 Hz (a matched filter on 10 Hz channels
+    loses sqrt(w / 10 Hz), so at w = 1 kHz the OVRO-LWA limit is ~1.2e-21 W/m^2, four times above
+    this one), (c) eight independent 1-h visits per field on different days, so a persistence test
+    and a duty-cycle limit that a single 30 s epoch cannot give, and (d) 1 h per visit rather than
+    30 s, which matters for intermittent transmitters.
 
     **Data.** Per the LoLSS description paper (arXiv:2102.09238, Sec. 2-3): LBA_OUTER, Dutch core
     and remote stations, 42-66 MHz, eight 1-h visits per pointing on different days, recorded at
@@ -82,8 +103,9 @@ problems:
     ```
 
     Fraction: 3.0e-20 per pointing (11.3 deg^2 = the FWHM disk); with sky_coverage_deg2 650 (the
-    DR1 area) 1.7e-18, about 1.2% of the 1.4e-16 summed by all listed independent surveys, and the
-    first coverage of 42-50 MHz and far deeper than the single OVRO-LWA epoch at 50-66 MHz. Assumptions: thermal scaling holds per channel
+    DR1 area) 1.7e-18, about 1.2% of the 1.4e-16 summed by all listed independent surveys. In the
+    meter this mostly reflects 42-50 MHz (no other entry) and the 1 h dwell; at 50-66 MHz the OVRO-LWA
+    entry is deeper for lines narrower than about 60 Hz (see above). Assumptions: thermal scaling holds per channel
     (ionospheric and confusion noise make it optimistic), one visit is the sensitivity unit, and
     48.8 kHz is the channel (a transmitter narrower than that is diluted, which the meter models).
 
@@ -96,34 +118,53 @@ problems:
     which LOFAR detects in absorption and emission at these frequencies toward Cas A, Cyg A and the
     Galactic plane.
 
+    **Satellite foreground.** Starlink satellites radiate unintended emission in exactly this band:
+    second-generation satellites at 15-1300 Jy between 56 and 66 MHz with LOFAR
+    ([[bassa2024bright]]), and broadband, strongly polarised emission mostly at 54-66 MHz above 500 Jy
+    with NenuFAR ([[zhang2025broadband]]). A pass moves about a degree per second, so it is not
+    sky-fixed, but in a 1-h channel image it leaves streaks and sidelobes that can reach 6 sigma.
+    Record each visit's observing date (first-generation Starlink launches began in 2019, second
+    generation in 2023), mask times when a catalogued satellite crosses the primary beam (public
+    CelesTrak GP data; historical element sets from Space-Track need a free account, fallback: flag
+    the visit and report it separately), and report the candidate rate with and without masked visits.
+
     **Evidence ladder.** artefact (fails the one-beam, sidereal or two-visit test, or sits at a
     subband edge) / known astrophysical (recombination line at a plausible velocity, catalogued
     variable source, Sun, Jupiter) / unexplained after checks (passes all of the above; reported
     with coordinates and frequency and a request for new LBA or NenuFAR observations). Nothing is
     called artificial.
   background: |
-    The haystack meter takes its lower bound of 10 MHz from [[wright2018much]], and its current
-    survey list has nothing between 10 and 90.3 MHz. The nearest searches are LOFAR international
-    stations at 110-190 MHz ([[johnson2023simultaneous]]) and MWA at 98-169 MHz
-    ([[tingay2016opportunistic]], [[tingay2018search]], [[tremblay2020seti]],
-    [[tremblay2022search]]). A narrowband pipeline for the LWA (3-88 MHz) has been demonstrated on
-    test data without limits ([[taylor2026lofreq]]), and a NenuFAR technosignature dataset at
-    39.8-67.7 MHz has been described in a talk but not published. The image-plane channel search
-    proposed here is the method of the MWA searches, applied at lower frequency to an archive that
-    is already public. Below 30 MHz the LBA is dominated by daytime interference (ASTRON LBA
-    frequency-selection page), which is why LoLSS uses 42-66 MHz.
+    The haystack meter takes its lower bound of 10 MHz from [[wright2018much]]. Below 90 MHz its
+    survey list now holds one entry, the OVRO-LWA all-sky epoch at 50-86 MHz ([[kosogorov2026all]];
+    haystack entry kosogorov2026-ovro-lwa-allsky), which imaged every ~10 Hz channel of a 30 s
+    snapshot of the visible hemisphere and found no compact narrowband source; its own stated gaps
+    are a single epoch, no drift search and nothing below 50 MHz. The nearest searches above are LOFAR
+    international stations at 110-190 MHz ([[johnson2023simultaneous]]) and MWA image cubes at about
+    98-133 MHz and near 150 MHz ([[tingay2016opportunistic]], [[tingay2018search]], [[tremblay2020seti]],
+    [[tremblay2022search]], [[tremblay2024extragalactic]]). A narrowband pipeline for the LWA Swarm
+    (3-88 MHz) has been demonstrated on test data without limits ([[taylor2026lofreq]]), and a NenuFAR
+    technosignature dataset at 39.8-67.7 MHz has been described in a talk but not published. The
+    image-plane channel search proposed here is the method of the MWA searches, applied at lower
+    frequency to an archive that is already public, and complements the OVRO-LWA snapshot with
+    multi-epoch persistence at 42-66 MHz. Below 30 MHz the LBA is dominated by daytime interference
+    (ASTRON LBA frequency-selection page), which is why LoLSS uses 42-66 MHz. The Starlink
+    measurements ([[bassa2024bright]], [[zhang2025broadband]]) show that satellite emission now
+    dominates the moving foreground at 40-70 MHz.
   acceptance_criteria:
     - "A timestamped pre-registration fixes the pointings (LTA observation IDs), the calibration recipe, the 6-sigma threshold, the trials factor computation, the one-beam/two-visit coincidence rule, the drift tolerance and the flag-island rule before any target channel image is inspected."
     - "Injection-recovery: synthetic unresolved narrowband sources at 0.3, 0.6 and 1.2 Jy are added to the calibrated visibilities at random positions and channels of at least one full pointing (all 8 visits); recovery fraction versus flux is reported, and the 50% completeness flux replaces the 0.6 Jy estimate."
     - "The measured median channel rms per visit is reported per subband, and the haystack object is recomputed with it and the true searched area."
     - "Every candidate is placed on the evidence ladder (artefact / known astrophysical / unexplained after checks) with the checks that placed it there; candidates near carbon or hydrogen radio recombination line frequencies at the source velocity, or near known bright sources, Jupiter, the Sun or the Moon, are classed separately."
     - "Code and the candidate table (time, frequency, RA, Dec, flux, beam, visit, ladder class) are published so another agent can re-run one pointing end to end."
+    - "The limits are compared with kosogorov2026all on one plot of phi_min (W/m^2) versus assumed signal width (1 Hz to 48.8 kHz) at 50-66 MHz, using EIRP = 4 pi d^2 phi_min, and the 42-50 MHz slice is reported separately."
+    - "A persistence (duty-cycle) limit is stated: with 8 visits per field and none detected, the fraction of visits in which a transmitter above S_min could have been on, with its 95% bound."
+    - "Every visit carries its observing date and a satellite-mask flag; candidate counts are given with and without masked times."
   deliverables:
     - "Pipeline (DP3/WSClean or CASA scripts) from LTA Measurement Set to per-channel candidate list"
     - "Pre-registration document and injection-recovery table"
     - "Limits per pointing (S_min, phi_min, EIRP at 10 pc and 1 kpc) and the haystack object with measured values"
     - "Flag-island statistics per beam"
-  references: [wright2018much, johnson2023simultaneous, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, taylor2026lofreq]
+  references: [wright2018much, kosogorov2026all, taylor2026lofreq, johnson2023simultaneous, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, tremblay2024extragalactic, bassa2024bright, zhang2025broadband]
   data_resources:
     - name: "LOFAR Long Term Archive (LTA)"
       url: "https://lta.lofar.eu/"
@@ -143,15 +184,26 @@ problems:
   kind: data-analysis
   difficulty: advanced
   statement: |
-    The MWA covers 70-300 MHz (MWAX paper, arXiv:2303.11557). Its published SETI searches all sit
-    at 98-169 MHz. Two archive slices fall in untouched haystack ranges: the lowest band
-    (GLEAM's band centred at 87.68 MHz, i.e. about 72.3-103.0 MHz with the 30.72 MHz instantaneous
-    bandwidth; Wayth et al. 2015, arXiv:1505.06041) and the top of the band, 270-300 MHz. Repeat
-    the image-cube method of the MWA searches on public archive data in both slices.
+    The MWA covers 70-300 MHz (MWAX paper, arXiv:2303.11557). Its published SETI image-cube
+    searches sit at about 98-133 MHz and around 150 MHz (up to ~170 MHz) ([[tingay2016opportunistic]],
+    [[tingay2018search]], [[tremblay2020seti]], [[tremblay2022search]], [[tremblay2024extragalactic]]).
+    Two archive slices lie outside them: the lowest band (GLEAM's band centred at 87.68 MHz, i.e.
+    about 72.3-103.0 MHz with the 30.72 MHz instantaneous bandwidth; Wayth et al. 2015,
+    arXiv:1505.06041) and the top of the band, 270-300 MHz. Repeat the image-cube method of the MWA
+    searches on public archive data in both slices, requiring each candidate on two nights.
 
-    **Third slice, 170-270 MHz.** Exact band edges show that no listed survey covers 190-544 MHz
-    either, so the GLEAM bands centred near 185, 216 and 255 MHz (about 170-200, 200-231 and
-    239-270 MHz) are new ground too; FM is not an issue there. Include them with the same method.
+    **Prior work in the low slice and what is new.** The OVRO-LWA all-sky snapshot
+    ([[kosogorov2026all]], 50-86 MHz, one 30 s epoch, ~10 Hz channels, 10-sigma ~1.0e-22 W/m^2,
+    EIRP ~1.2e14 W at 10 pc) already covers 72-86 MHz for the northern sky visible from California.
+    The 6-sigma MWA estimate below, 1.7 Jy in 10 kHz = 1.7e-22 W/m^2, is *less* deep than that for a
+    line narrower than ~20 Hz and deeper for wider signals (the OVRO-LWA limit degrades as
+    sqrt(w / 10 Hz)). What is new here: 86-98 MHz (no entry in our ledger), the southern sky,
+    2 h per field instead of 30 s, and a two-night persistence test. At 270-300 MHz we found no
+    published narrowband search with stated limits (ledger and arXiv, 2026-12-10).
+
+    **Third slice, 170-270 MHz.** Exact band edges show that no survey in our ledger covers 190-544
+    MHz, so the GLEAM bands centred near 185, 216 and 255 MHz (about 170-200, 200-231 and 239-270
+    MHz) are worth including with the same method; FM is not an issue there.
     For one field over 200.32-231.04 MHz with an assumed 0.1 Jy channel rms (a placeholder to be
     replaced by the measured value) and about 109 deg^2 (400 deg^2 scaled as nu^-2):
     `{"nu_min_hz": 200.32e6, "nu_max_hz": 231.04e6, "channel_width_hz": 1e4, "s_min_jy": 0.6,
@@ -205,7 +257,13 @@ problems:
     meteors and satellites (the Vela search lost about 36% of its band to FM; [[tremblay2020seti]]);
     military UHF satellite downlinks around 240-320 MHz at the top of the band; fixed-channel
     artefacts of the polyphase filter banks (coarse-channel edges, the legacy fine-channel centre
-    spike); recombination lines; scintillating compact sources.
+    spike); recombination lines; scintillating compact sources. Satellites in the third slice:
+    Starlink emits narrowband unintended lines near 125, 135, 150 and 175 MHz at 10-500 Jy
+    ([[divruno2023unintended]]), second-generation satellites radiate broadband near 120 and 161 MHz
+    ([[bassa2024bright]]), and trains of Starlink satellites were imaged at 137.5 and 159.4 MHz at the
+    SKA-Low site next to the MWA ([[grigg2023detection]]). Mask the 175 MHz line region in the
+    170-200 MHz slice and flag times when catalogued satellites cross the primary beam (CelesTrak GP
+    data, no account); report candidate counts with and without those times.
 
     **Evidence ladder.** artefact (same frequency in other fields or nights, channel-edge position,
     non-sidereal) / known astrophysical (catalogued line or variable source) / unexplained after
@@ -215,12 +273,13 @@ problems:
     **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; at parallax > 10 mas, 1,864,796 rows versus 278,018; TAP counts 2026-12-07). Report the sample size after this cut.
   background: |
     MWA image-cube searches ([[tingay2016opportunistic]], [[tingay2018search]],
-    [[tremblay2020seti]], [[tremblay2022search]]) are the deepest wide-field narrowband limits
-    below 1 GHz in the haystack list, but they all avoid the FM band and stop at 169 MHz. The
-    meter's frequency coverage shows these bands as the edges of the low-frequency gaps: the low
-    slice extends the MWA method into 72-90 MHz, the high slice is the only public interferometer
-    archive the authors found reaching 270-300 MHz with 10 kHz channels. The haystack model is
-    [[wright2018much]].
+    [[tremblay2020seti]], [[tremblay2022search]], [[tremblay2024extragalactic]]) are among the
+    deepest wide-field narrowband limits below 1 GHz in the haystack list, but they all avoid the FM
+    band and stop near 170 MHz. A commensal MWAX beam dedicated to SETI has been described but not
+    characterised ([[sokolowski2024commensal]]). The OVRO-LWA snapshot ([[kosogorov2026all]]) now
+    covers 50-86 MHz in the north. The low slice extends the MWA method to 72-98 MHz with repeat
+    nights; the high slice is the only public interferometer archive the authors found reaching
+    270-300 MHz with 10 kHz channels. The haystack model is [[wright2018much]].
 
     **Volume and compute.** Shard = one MWA observation ID (about 2 min, one 30.72 MHz band). Test
     shard: one public GLEAM year-two observation in the 72-103 MHz band. Estimated size: 8,256
@@ -237,11 +296,13 @@ problems:
     - "Injection-recovery of unresolved narrowband sources in the visibilities, before imaging, gives the 50% completeness flux per slice."
     - "The fraction of channels lost to flagging is reported per coarse channel; in 87.5-103 MHz the FM broadcast band is masked and its effect on the searched band is stated, not ignored."
     - "Each candidate is assigned an evidence-ladder class with the checks performed."
+    - "In 72-86 MHz the measured limit is compared with kosogorov2026all as phi_min (W/m^2) versus assumed signal width (1 Hz to 10 kHz), with EIRP = 4 pi d^2 phi_min at 10 pc."
+    - "Every observation carries a satellite-crossing flag; candidate counts are reported with and without flagged times."
   deliverables:
     - "List of ASVO observation IDs used and the conversion-job settings"
     - "Imaging and candidate-extraction code; candidate table; injection-recovery results"
     - "Per-slice limits (S_min, phi_min, EIRP at 10 pc) and updated haystack objects"
-  references: [wright2018much, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search]
+  references: [wright2018much, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2022search, tremblay2024extragalactic, kosogorov2026all, sokolowski2024commensal, divruno2023unintended, bassa2024bright, grigg2023detection]
   data_resources:
     - name: "MWA All-Sky Virtual Observatory (ASVO)"
       url: "https://asvo.mwatelescope.org/"
@@ -260,13 +321,14 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: ub-ugmrt-band3-archive-narrowband
-  title: "Search for radio beacons in the empty 271-470 MHz range with uGMRT"
+  title: "Search for radio beacons in the 271-470 MHz gap with uGMRT"
   area: radio
   kind: data-analysis
   difficulty: advanced
   statement: |
     No narrowband technosignature search with stated limits was found anywhere in 271-470 MHz
-    (with exact band edges, nothing covers 190-544 MHz). The same archive and pipeline also serve
+    (ledger and arXiv check, 2026-12-10; with exact band edges, nothing in our ledger covers
+    190-544 MHz). The same archive and pipeline also serve
     Band 2 (120-250 MHz) and Band 4 (550-850 MHz; band ranges from the GMRT specifications of
     15 Dec 2025): include them once Band 3 works, starting with Band 2's 190-250 MHz and Band 4.
     The GMRT Online Archive (GOA) holds every uGMRT interferometric observation since 2002,
@@ -411,7 +473,9 @@ problems:
 
     Fraction: 7.0e-23 per field-window; 1000 field-windows about 7e-20 (5e-4 of the listed
     total). High-frequency fractions are small in this model because the beam is small; the value
-    of the search is that it is the first systematic coverage of 12.7-50 GHz outside the water line.
+    of the search is frequency coverage: outside the water line and the 18 GHz Sardinia window, our
+    ledger holds no narrowband limits at 12.7-50 GHz (checked 2026-12-10; see the COSMIC caveat in
+    the background).
 
     **Known false positives.** Masers are the main one: H2O at 22.235 GHz, NH3 inversion lines at
     23.69-23.87 GHz, class I and II CH3OH at 36.169 and 44.069 GHz, SiO at 42.82 and 43.12 GHz in
@@ -426,14 +490,19 @@ problems:
     unexplained after checks (passes all tests; reported with a request for a VLA re-observation at
     the same frequency). Nothing is called artificial.
   background: |
-    The meter's untouched 12.7-115 GHz range was searched only at the 22 GHz water line in the 1970s
+    In the 12.7-115 GHz range, which the meter's survey list barely covers, our ledger holds searches only at the 22 GHz water line in the 1970s
     ([[cohen1980passive]]; Bridle and Feldman's unpublished Algonquin programme) and with the VLA in
     2001 ([[shirai2004search]]), at 18 GHz with the Sardinia Radio Telescope
     ([[manunza2025first]]), and in two ALMA Band 3 windows ([[mason2024conducting]]). Manunza et
     al. report about an order of magnitude fewer RFI hits per MHz per hour at 18 GHz than at 6 GHz,
     one argument that high-frequency archives are cleaner hunting grounds. Bycatch of field stars in
-    pointings made for other science follows the logic of [[mason2024conducting]]. The haystack
-    model is [[wright2018much]].
+    pointings made for other science follows the logic of [[mason2024conducting]]. The closest
+    ongoing work is the COSMIC commensal system at the VLA, which forms beams on Gaia stars inside
+    whatever field the VLA observes and reports a high-frequency narrowband search of data since
+    February 2024 ([[myburgh2026vla]], arXiv:2608.18275); its abstract gives no bands or limits.
+    Step 0 must read that paper and remove from the search any band and epoch it already covers;
+    what remains new here is archival data before 2024 and the spectral-line projects' own kHz
+    channels. The haystack model is [[wright2018much]].
 
     **Volume and compute.** Shard = one execution block (one field, its line spectral windows). Test
     shard: one public VLA K-band (water or ammonia line) execution block centred on Orion KL, where
@@ -452,7 +521,7 @@ problems:
     - "Archive query and cross-match notebook; list of field-windows and stars searched"
     - "CASA extraction and search code; injection results; candidate table"
     - "Per-star EIRP limits and the summed haystack fraction"
-  references: [wright2018much, cohen1980passive, shirai2004search, manunza2025first, mason2024conducting]
+  references: [wright2018much, cohen1980passive, shirai2004search, manunza2025first, mason2024conducting, myburgh2026vla]
   data_resources:
     - name: "NRAO Data Archive"
       url: "https://data.nrao.edu/"
@@ -518,8 +587,9 @@ problems:
     ```
 
     Fraction: 1.2e-25 per field-window; 10^4 field-windows about 1.2e-21. Small, because the
-    model weights solid angle and the field is under a square arcminute; what it adds is the first
-    systematic frequency coverage of 35-50 and 84-116 GHz, from data that cost nothing.
+    model weights solid angle and the field is under a square arcminute; what it adds is systematic
+    frequency coverage of 35-50 and 84-116 GHz, where our ledger holds only the two 59 MHz windows of
+    [[mason2024conducting]] (checked 2026-12-10), from data that cost nothing.
 
     **Known false positives.** Molecular absorption lines from intervening galaxies toward the
     quasar calibrators (HCO+, HCN, CO and others at the absorber redshift); SiO maser lines near
@@ -565,7 +635,7 @@ problems:
 # ---------------------------------------------------------------------------
 # 470-704 MHz (added 2026-12-07, second pass)
 # ---------------------------------------------------------------------------
-# On the second pass the meter reported 190-704 MHz and 11.2-18.1 GHz as untouched (the uGMRT Band-3
+# On the second pass the meter reported 190-704 MHz and 11.2-18.1 GHz as not covered by its survey list (the uGMRT Band-3
 # problem above covers 300-500 MHz; the VLA bycatch problem above starts at 12.7 GHz and needs channels
 # <= 16 kHz). A published MeerKAT UHF search of one star (K2-18, 544-1015 MHz) and an OVRO-LWA all-sky
 # search (50-86 MHz) were found and added as survey entries in seed/haystack.yaml;
@@ -641,7 +711,7 @@ problems:
 
     Fraction (openseti.haystack_view.fraction_for): 4.0e-17 per field, about 28% of the 1.41e-16
     summed by all listed independent surveys; 160 MHz of the band (544-704 MHz, 29% of it) is in
-    the untouched range. Restricted to 544-704 MHz with the 624 MHz beam (4.15 deg^2) the fraction
+    the range the meter's survey list did not cover. Restricted to 544-704 MHz with the 624 MHz beam (4.15 deg^2) the fraction
     is 2.0e-17 (14% of the total). Ten fields would exceed the current total. The number is large
     because an interferometer reaches mJy per 16.6 kHz channel over several deg^2; it is only as good
     as the measured rms, the real flagged fraction and the real field count, and it must be
@@ -766,9 +836,11 @@ problems:
 
     Fractions (openseti.haystack_view.fraction_for): 8.0e-21 per Ku field and 2.2e-21 per
     upper-X field; 1000 fields of each give 8.0e-18 and 2.2e-18, together about 7% of the 1.41e-16
-    listed total. Every MHz of both objects is in the untouched range. The point is not the fraction
-    but the frequency coverage: the full 11.2-18 GHz range, which no listed search touches outside
-    18.1 GHz.
+    listed total. Every MHz of both objects lies in a range with no entry in our ledger. The point is
+    not the fraction but the frequency coverage: the full 11.2-18 GHz range, where no listed search
+    has stated limits (the nearest is the 18.1 GHz Sardinia window). The COSMIC commensal VLA search
+    ([[myburgh2026vla]]) may include Ku band after February 2024; check its band list first and
+    report overlap.
 
     **Known false positives.** Satellite downlinks dominate the bottom of this range: 10.7-12.75 GHz
     is shared by fixed-satellite and broadcasting-satellite downlinks, split by ITU region (in Region
@@ -806,7 +878,7 @@ problems:
     - "Archive query and Gaia cross-match notebook; frozen execution-block list"
     - "CASA continuum-subtraction, imaging and search code; injection results; candidate table"
     - "Per-field and per-star limits (S_min, phi_min, EIRP) and the summed haystack fraction"
-  references: [wright2018much, traas2021breakthrough, choza2024breakthrough, manunza2025first]
+  references: [wright2018much, traas2021breakthrough, choza2024breakthrough, manunza2025first, myburgh2026vla]
   data_resources:
     - name: "NRAO Data Archive"
       url: "https://data.nrao.edu/"

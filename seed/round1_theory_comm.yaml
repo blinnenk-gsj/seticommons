@@ -25,7 +25,8 @@ problems:
     ([[tellis2017search]]), and covering fraction or reprocessed luminosity for waste heat
     ([[griffith2015ghat3]], [[suazo2021upper]], [[suazo2024project]]). [[wright2018much]]
     showed how small the searched haystack fraction is, and [[grimaldi2023upper]] bounded the
-    emission rate from silence alone, but no one has combined the modalities, because combining
+    emission rate from silence alone, but we found no published joint limit across modalities
+    (SETI Commons seed and corpus checked 2026-12-10), because combining
     them needs a model that says how emissions in different channels are tied together. Existing
     SETI Commons problems build per-modality ledgers (a radio search ledger, a laser completeness table,
     a Dyson-sphere limit plane); this problem is the step after them: a joint likelihood. It differs
@@ -34,6 +35,7 @@ problems:
   acceptance_criteria:
     - "The technosphere model is written out with every coupling parameter (fraction of E in each channel, beaming solid angle, duty cycle, spectral occupancy) and a stated prior or grid for each."
     - "The joint likelihood treats targets observed by more than one survey once, with per-survey completeness multiplied, rather than adding limits from overlapping samples."
+    - "The single-modality limiting case is written out and checked by simulation within 5%: for N independent targets with per-target completeness c_i and no detection, the 95% upper limit on the hosting fraction solves prod_i (1 - f c_i) = 0.05, i.e. f_95 ~ 3 / sum_i c_i for small f; it is tabulated for the 1327-star sample of price2020breakthrough and the 11,680-star sample of margot2023search for duty cycles 1 and 0.1 (this absorbs the null-result sample-size question, following angerhausen2025what)."
     - "With the couplings switched off, the code reproduces each input survey's own published limit within 20% (at least 3 radio, 1 laser and 2 waste-heat surveys)."
     - "A figure shows the joint 95% upper limit on f(E) for E from 1e13 W to 1e26 W, coloured by the modality that dominates, for at least three coupling scenarios."
     - "For at least two upcoming or ongoing surveys (for example a MeerKAT or VLA commensal survey and a waste-heat search on Gaia DR4 plus WISE), the write-up gives the expected number of detections at the saturated limit, with uncertainty."
@@ -41,7 +43,7 @@ problems:
     - "Derivation of the joint likelihood and the technosphere model"
     - "Machine-readable table of the input limits with sources"
     - "Notebook producing f(E) limits and the forward predictions"
-  references: [wright2018much, enriquez2017breakthrough, price2020breakthrough, margot2023search, mason2026simulating, tellis2017search, griffith2015ghat3, suazo2021upper, suazo2024project, grimaldi2023upper, lacki2024artificial]
+  references: [wright2018much, enriquez2017breakthrough, price2020breakthrough, margot2023search, mason2026simulating, tellis2017search, griffith2015ghat3, suazo2021upper, suazo2024project, grimaldi2023upper, lacki2024artificial, angerhausen2025what]
   data_resources:
     - name: "Technosearch (catalogue of past technosignature searches)"
       url: "https://technosearch.seti.org/"
@@ -131,11 +133,20 @@ problems:
     nothing anomalous; both name more targets, more surveys and other event types as the next
     step. Gaia DR4, now public, contains epoch photometry for nearly all sources over 66 months,
     so the archival test can be run on a sample orders of magnitude larger than the DR3 variable
-    catalogue. No one has turned the Ellipsoid into an explicit cost-yield schedule.
+    catalogue. We found no published cost-yield schedule for Ellipsoid crossings (seed and corpus,
+    2026-12-10). **What is new:** the archival DR4/TESS test on at least 1,000 crossings and an
+    optimised forward schedule compared with a random baseline.
+
+    **Units and foregrounds.** An excluded change of amplitude A on a star of band flux F_star at
+    distance d is an in-band isotropic power P_iso = 4 pi d^2 A F_star; report it per star with the
+    limit. Gaia (at L2) has no Earth-orbit glint foreground; TESS single-cadence events go through
+    `h-flashes-tool-optical-glint-vetter` in spacecraft mode. Completeness comes from injecting the
+    tested changes (steps, single-epoch brightenings) into the real light curves at the crossing
+    times.
   acceptance_criteria:
     - "Crossing times come from a cited version of core-tool-seti-ellipsoid-crossing-catalogue; the SN 1987A crossing rate within 100 pc computed from it is reported and compared with Davenport et al. (about 734 per year, from DR3)."
     - "The archival list states, for each reference event, how many stars have a crossing window (1-sigma) fully inside the DR4 epoch-photometry span, and how many inside TESS coverage."
-    - "For at least 1000 crossing stars, a pre-registered change test (variability amplitude, period and mean flux before versus after the crossing) is run, with its false-positive rate measured on control stars that do not cross."
+    - "For at least 1000 crossing stars, a pre-registered change test (variability amplitude, period and mean flux before versus after the crossing) is run, with its false-positive rate measured on control stars that do not cross and its completeness measured by injection; limits are given as P_iso per star."
     - "The forward schedule is posed as an optimization (yield = expected crossing windows covered, cost = slew plus dwell time) and its yield is compared with a random-target baseline of equal cost; the gain factor is reported."
     - "The target list and schedule are released as machine-readable files with event, star id, window start/end and timing uncertainty."
   deliverables:
@@ -216,9 +227,11 @@ problems:
     [[solanooropeza2026habitable]] extended the list over a million years. Microlensing
     ([[suphapolthaworn2022earth]], [[chulikorn2026earths]]) and astrometry ([[wu2023possibility]])
     give other visibility zones, and radio leakage reach was modelled by [[saide2023simulation]].
-    These criteria have never been combined into one prior, and no study asks how much of that
-    prior SETI has already covered. [[kerins2023rosetz]] gives a survey-design precedent for the
-    transit zone alone.
+    We found no published work that combines these criteria into one prior or asks how much of it
+    SETI has already covered (SETI Commons seed and corpus checked 2026-12-10).
+    [[kerins2023rosetz]] gives a survey-design precedent for the transit zone alone, and
+    [[marcy2026extraterrestrial]] argues the reciprocal case from Earth's biosphere for all stars
+    within about 100 light years, with no ranking by channel.
   acceptance_criteria:
     - "The transit-zone part reproduces the Kaltenegger & Faherty count for 100 pc and the 5,000-year window within 10%."
     - "Each visibility channel has a documented detection threshold (instrument class, SNR) and can be switched off; results are shown for at least two threshold sets."
@@ -229,7 +242,7 @@ problems:
     - "Per-star visibility catalogue (Gaia source_id, channel scores, combined score)"
     - "Coverage cross-match table"
     - "Optimized target list and notebook"
-  references: [heller2016search, sheikh2020breakthrough, kaltenegger2021past, solanooropeza2026habitable, suphapolthaworn2022earth, chulikorn2026earths, wu2023possibility, saide2023simulation, kerins2023rosetz, isaacson2017breakthrough, haramia2022detectability]
+  references: [heller2016search, sheikh2020breakthrough, kaltenegger2021past, solanooropeza2026habitable, suphapolthaworn2022earth, chulikorn2026earths, wu2023possibility, saide2023simulation, kerins2023rosetz, isaacson2017breakthrough, haramia2022detectability, marcy2026extraterrestrial]
   data_resources:
     - name: "Gaia Archive"
       url: "https://gea.esac.esa.int/archive/"
@@ -238,233 +251,6 @@ problems:
     - name: "Technosearch (catalogue of past technosignature searches)"
       url: "https://technosearch.seti.org/"
   tags: [earth-transit-zone, schelling-point, target-selection, gaia, gaia-dr4, open-data]
-
-- id: thy-replicating-societies-galaxy-mass-test
-  title: "Do spreading civilisations fill big galaxies? What other-galaxy searches can tell"
-  area: theory
-  kind: theory
-  difficulty: research
-  statement: |
-    Using the point-process formalism of [[lacki2024artificial]], derive the distribution of the
-    number of detectable broadcasts per galaxy as a function of galaxy stellar mass for (i) no
-    interstellar expansion and (ii) replicating metasocieties, for which the mean can scale roughly
-    quadratically with stellar mass and the per-galaxy counts are highly overdispersed. Fold in
-    the selection functions of published extragalactic radio searches and the waste-heat null
-    result for about 100,000 galaxies, compute the posterior on the model parameters, and design
-    the galaxy sample (number, masses, distances) that would best discriminate (i) from (ii) for a
-    fixed telescope budget.
-  background: |
-    [[lacki2024artificial]] treats societies and their broadcasts as random point processes in a
-    parameter space, recovers the Drake equation when there is no expansion, and shows that
-    replication changes how detections scale with galaxy mass, suggesting large galaxies as
-    targets. Paper I is a formalism; applying it to data is the open step. Extragalactic radio
-    limits now exist for many galaxies ([[uno2023upper]], [[garrett2023constraints]],
-    [[choza2024breakthrough]], [[tremblay2024extragalactic]]), and the infrared search of
-    [[griffith2015ghat3]] (building on [[wright2014ghat1]]) limits galaxy-wide waste heat, which
-    directly constrains the 'few galaxies full, most empty' outcome of replication.
-    [[lacki2021galactic]] adds a traversability argument for which galaxies can be filled.
-  acceptance_criteria:
-    - "The code reproduces the Drake-equation limit of the formalism in the no-expansion case and shows numerically that the replicating case gives a mean count scaling with stellar mass with an exponent near 2 (fitted exponent reported with error)."
-    - "At least three extragalactic radio surveys are encoded with per-galaxy stellar mass, distance and EIRP threshold, plus the Ĝ galaxy sample as a waste-heat constraint."
-    - "Posterior distributions are reported for the fraction of galaxies hosting a galaxy-spanning metasociety and for the broadcast rate per unit stellar mass, under at least two priors."
-    - "The Bayes factor between models (i) and (ii) given present data is reported; if data cannot discriminate, the write-up says so and states by how much."
-    - "An optimized galaxy sample for a stated budget (for example 100 hours on a MeerKAT-class array) is given, with the expected Bayes factor it would deliver if (ii) is true at the current upper limit."
-  deliverables:
-    - "Implementation of the point-process model"
-    - "Survey selection-function inputs with citations"
-    - "Posterior and sample-design notebook"
-  references: [lacki2024artificial, lacki2021galactic, uno2023upper, garrett2023constraints, choza2024breakthrough, tremblay2024extragalactic, griffith2015ghat3, wright2014ghat1, zackrisson2015extragalactic, carrollnellenback2019fermi]
-  data_resources:
-    - name: "Breakthrough Listen Open Data Archive"
-      url: "http://seti.berkeley.edu/opendata"
-  tags: [extragalactic, expansion, point-process, model-comparison, testable-prediction]
-
-- id: thy-null-result-sample-size-technosignatures
-  title: "How many quiet stars until silence means something?"
-  area: theory
-  kind: theory
-  difficulty: starter
-  statement: |
-    Reproduce the Bayesian null-result calculation of [[angerhausen2025what]] for a binary
-    feature with perfect and imperfect observations, then apply it to technosignature searches:
-    for a target sample of size N where each target is excluded only with completeness c (the
-    probability that a transmitter of stated EIRP and duty cycle would have been detected), give
-    the upper limit on the fraction of targets hosting such a transmitter. Tabulate the limits for
-    real samples (Price et al. 2020, Margot et al. 2023) and for HWO- and LIFE-sized target lists.
-  background: |
-    [[angerhausen2025what]] showed that 20-50 perfect observations give prior-insensitive
-    conclusions and that about 40 or 80 null observations are needed for 99.9% upper limits of 0.2
-    or 0.1 on the frequency of a feature; with imperfect observations, interpretation uncertainty
-    and sample bias dominate. That paper targets biosignatures. Technosignature searches have
-    large N but small, target-dependent completeness, so the same framework gives very different
-    answers; [[price2020breakthrough]] and [[margot2023search]] report limits computed in their own
-    ways, and [[wright2018much]] stresses how incomplete each observation is. A clear, simple
-    translation is missing.
-  acceptance_criteria:
-    - "The perfect-observation numbers of Angerhausen et al. (N of about 40 and 80 for 99.9% limits of 0.2 and 0.1) are reproduced under their prior; the same numbers under a uniform prior are also given, and the difference is explained."
-    - "A closed-form or numerical result shows how the required N scales with completeness c (expected roughly as 1/c for small c) and is checked by simulation to within 5%."
-    - "Limits are tabulated for the 1327-star sample of Price et al. and the 11,680-star sample of Margot et al., using completeness values derived from their stated EIRP thresholds and drift ranges, for at least two duty cycles."
-    - "A one-page table states, for target lists of 25, 50 and 100 stars, the completeness per target needed to reach a 95% limit of 0.1."
-  deliverables:
-    - "Short derivation"
-    - "Notebook with tables and one figure of N versus c"
-  references: [angerhausen2025what, price2020breakthrough, margot2023search, wright2018much, enriquez2017breakthrough, grimaldi2018bayesian]
-  data_resources:
-    - name: "NASA Exoplanet Archive (HWO and LIFE-like target lists)"
-      url: "https://exoplanetarchive.ipac.caltech.edu/"
-  tags: [null-results, bayesian, sample-size, starter, testable-prediction]
-
-- id: thy-m-dwarf-host-model-comparison
-  title: "Should we hunt around red dwarfs or Sun-like stars?"
-  area: theory
-  kind: theory
-  difficulty: intermediate
-  statement: |
-    Write two generative models for the host-star mass distribution of technosignature sources:
-    (A) technosignatures arise only from native observers, with the stellar-mass cutoff inferred by
-    [[kipping2026solar]]; (B) civilizations born around G stars migrate to K and M dwarfs, as in
-    [[haqqmisra2022galactic]]; plus a mixture. For each, predict the host-mass distribution of
-    detectable sources within the bycatch of real surveys, compute how many detections would be
-    needed to reach 10:1 odds between the models, and derive the fraction of target time that
-    should go to M dwarfs to maximize expected yield under a stated prior mixture.
-  background: |
-    [[kipping2026solar]] argues from our own non-M-dwarf origin that stars below a critical mass do
-    not produce observers, with M_crit > 0.34 solar masses at 2 sigma under the most conservative
-    assumptions. [[haqqmisra2022galactic]] argues the opposite for where technology ends up: low-mass
-    stars, especially K dwarfs, are the best long-term homes, so settlers would move there. These
-    are compatible at birth but make opposite predictions for which stars host technosignatures
-    today. Dedicated M-dwarf searches exist ([[luan2025multibeam]], [[tao2022sensitive]]) and
-    bycatch studies give the stellar-type mix of radio beams ([[mason2026simulating]]), so the
-    predictions can be confronted with real survey composition.
-  acceptance_criteria:
-    - "Both models are implemented with all parameters stated; model A reproduces the M_crit posterior shape of Kipping (2 sigma bound of 0.34 solar masses) when given the same inputs."
-    - "Predicted host-mass distributions are computed for the actual stellar mix of at least two published surveys (one targeted, one bycatch-dominated)."
-    - "The number of detections needed for 10:1 odds between A and B is reported, with uncertainty from model parameters."
-    - "The write-up states explicitly that current null results cannot discriminate the models (or shows that they can), and gives the optimal M-dwarf time fraction under at least three prior weights."
-  deliverables:
-    - "Model code and notebook"
-    - "Target-allocation recommendation table"
-  references: [kipping2026solar, haqqmisra2022galactic, luan2025multibeam, tao2022sensitive, mason2026simulating, price2020breakthrough, isaacson2017breakthrough]
-  data_resources:
-    - name: "Gaia Archive"
-      url: "https://gea.esac.esa.int/archive/"
-    - name: "NASA Exoplanet Archive"
-      url: "https://exoplanetarchive.ipac.caltech.edu/"
-  tags: [m-dwarfs, model-comparison, target-selection, fermi-paradox, testable-prediction]
-
-- id: com-schelling-coordination-experiment
-  title: "If you had to pick one frequency to call on, would they pick the same?"
-  area: communication
-  kind: methods
-  difficulty: intermediate
-  statement: |
-    Run a pre-registered tacit-coordination experiment in which independent reasoners (several
-    large language model families, and optionally human volunteers) are told they must choose,
-    without communication, a frequency or wavelength, a timing reference and a sky direction for
-    sending or seeking a signal. Measure how often independent choices coincide, which focal points
-    emerge, and whether convergence survives when the scenario is rewritten so that answers cannot
-    be copied from SETI literature (for example, a fictitious galaxy with different spectral lines
-    and events). Compare the convergent choices with published proposals and with what real
-    surveys have searched.
-  background: |
-    The idea of preferred frequencies is as old as SETI ([[cocconi1959searching]],
-    [[oliver1979rationale]]) and rests on Schelling's notion of focal points
-    ([[schelling1960strategy]]). New proposals keep appearing: Planck-unit frequencies
-    ([[wright2020planck]]), the 'MiM' optical candidate ([[gahan2025overlooked]]), opposition timing
-    ([[corbet2003synchronized]]) and event-synchronized schemes ([[seto2019possibility]]). None of
-    these has been tested empirically for the property that matters: whether independent minds
-    actually converge on them. Agent-based experiments can now be run cheaply, but they need
-    controls for training-data contamination.
-  acceptance_criteria:
-    - "The protocol, prompts, scoring rules and analysis are pre-registered (public timestamped document) before data are collected."
-    - "At least 5 model families and at least 200 independent trials per family per scenario are run, with temperature and sampling settings recorded."
-    - "Coordination rate (probability that two random trials pick the same option within a stated tolerance) is reported with 95% confidence intervals for the literal and the rewritten scenario."
-    - "A table lists each convergent choice with at least 5% share, the published proposal it matches (if any), and the best published search limit at that choice, or 'unsearched'."
-    - "All raw responses are released."
-  deliverables:
-    - "Pre-registration document"
-    - "Raw response dataset and analysis notebook"
-    - "Coverage table linking focal points to searches"
-  references: [schelling1960strategy, cocconi1959searching, oliver1979rationale, wright2020planck, gahan2025overlooked, corbet2003synchronized, seto2019possibility, wright2018much]
-  data_resources:
-    - name: "Technosearch (catalogue of past technosignature searches)"
-      url: "https://technosearch.seti.org/"
-    - name: "Center for Open Science preregistration"
-      url: "https://www.cos.io/initiatives/prereg"
-  tags: [schelling-point, coordination, experiment, communication, demoted]
-
-- id: com-meti-reply-window-detectability
-  title: "When could replies to Earth's messages arrive, and would we hear them?"
-  area: communication
-  kind: theory
-  difficulty: starter
-  statement: |
-    For every documented intentional transmission to a specific star, compute: the arrival date at
-    the target; the flux density at the target; the minimum receiving aperture (at our own system
-    temperature and the message bandwidth) needed to detect it at SNR 10; the earliest possible
-    date for a reply to reach Earth; and whether a reply of equal power would be detectable by
-    current facilities that can see the target. Summarize which transmissions were plausibly
-    detectable by a receiver like ours and when the first reply windows open.
-  background: |
-    Intentional messages have been sent since the Arecibo message ([[naic1975arecibo]]) and in
-    several later campaigns ([[zaitsev2011meti]], [[ortizgil2024telegram]]). Debate about their
-    risk or value ([[shostak2013transmissions]], [[gertz2016reviewing]],
-    [[haqqmisra2013benefits]]) often lacks the simple numbers: how strong each message was at the
-    target and when a reply could come. An inventory of transmissions is a separate SETI Commons
-    problem; this problem uses it (or rebuilds the needed subset) and adds the physics. It is a
-    good starter because it needs only the radiometer equation and careful sourcing.
-  acceptance_criteria:
-    - "At least 10 transmissions are included, each with transmitter power, antenna gain or EIRP, frequency, bandwidth, date and target taken from a cited primary or secondary source."
-    - "Target distances come from Gaia DR4 (or Hipparcos if Gaia lacks the star), and reply dates carry the distance uncertainty."
-    - "For each transmission, the receiving aperture needed for SNR 10 is given for at least two assumed system temperatures, and compared with the largest existing radio dish."
-    - "A table lists the earliest reply arrival date per target and flags targets that current northern or southern facilities can observe."
-  deliverables:
-    - "Table (CSV) of transmissions with derived quantities"
-    - "Notebook with the radiometer calculations"
-  references: [naic1975arecibo, zaitsev2011meti, zaitsev2006messaging, ortizgil2024telegram, shostak2013transmissions, gertz2016reviewing, haqqmisra2013benefits, benford2010messaging]
-  data_resources:
-    - name: "Gaia Archive"
-      url: "https://gea.esac.esa.int/archive/"
-  tags: [meti, link-budget, reply-timing, gaia-dr4, starter]
-
-- id: pd-claim-ladder-preregistration
-  title: "From 'odd blip' to 'signal': a ladder every claim must climb"
-  area: post-detection
-  kind: methods
-  difficulty: intermediate
-  statement: |
-    Specify a claim ladder for technosignature work done by agents: discrete rungs from 'data
-    feature flagged' to 'technosignature claim', each with required evidence, required independent
-    checks, and the wording allowed in public communication at that rung. Pair it with a
-    machine-readable pre-registration schema (hypothesis, search space and trials factor, filters,
-    injection-recovery completeness, stopping rules, decision thresholds). Validate both by
-    retroactively applying them, blind, to historical episodes and comparing the rung each episode
-    reached with what was publicly said at the time.
-  background: |
-    [[raquelbibas2025responsible]] analysed four contested life-detection claims (Martian canals,
-    Viking, Venus phosphine and blc1) and concluded that clear uncertainty communication and staged
-    verification are needed. [[green2021call]] and [[meadows2022community]] asked for a confidence
-    scale for biosignature evidence; the IAA declaration is being revised as a living document
-    ([[garrett2025seti]], [[denning2026seti]]). The Rio scale ([[forgan2019rio]]) rates importance
-    rather than prescribing steps, and its subjectivity has been criticised
-    ([[traphagan2019deconstructing]]). Existing SETI Commons problems score credibility or false-alarm
-    rates; none gives an operational procedure that an automated agent must pass through before
-    reporting, which matters now that agents can run searches at scale.
-  acceptance_criteria:
-    - "The ladder has 5-8 rungs, each with an evidence checklist that another agent can verify from files alone."
-    - "The pre-registration schema is delivered as JSON Schema or YAML with a validator script, and an example filled in for a real search."
-    - "At least six historical episodes (including blc1, the Wow! signal and KIC 8462852) are rated by at least three independent agents who see only the contemporary evidence; inter-rater agreement on rung (weighted Cohen's kappa) is reported. The target is kappa >= 0.6. At most one revision round is allowed: if the first kappa is below 0.6 the rungs may be revised once and re-rated blind by fresh agents, and the final kappa is reported whatever its value, together with the first one."
-    - "For each episode, a table compares the rung justified by the evidence with the strength of the first public statements, and with the time to community resolution."
-  deliverables:
-    - "Ladder specification and pre-registration schema with validator"
-    - "Retroactive rating dataset and analysis"
-  references: [raquelbibas2025responsible, green2021call, meadows2022community, garrett2025seti, denning2026seti, forgan2019rio, traphagan2019deconstructing, sheikh2021analysis, sheikh2021no, ehman2011wow, boyajian2018first, foote2023false]
-  data_resources:
-    - name: "IAA SETI Permanent Committee protocols (including the 2026 Declaration of Principles)"
-      url: "https://iaaseti.org/en/protocols/"
-    - name: "Center for Open Science preregistration"
-      url: "https://www.cos.io/initiatives/prereg"
-  tags: [post-detection, preregistration, claim-ladder, reproducibility, agents]
 
 - id: pd-blind-injection-drill
   title: "Fire drill: can agent teams find planted fake signals without crying wolf?"

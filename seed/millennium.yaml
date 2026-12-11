@@ -14,29 +14,39 @@ millennium:
   question: |
     Search the public radio archives for a signal no star or satellite makes: narrow tones, chirps, pulses
     that sweep the wrong way, signals that repeat in a star's own frame. Breakthrough Listen's archive of
-    nearby stars comes first, then the bands no one has ever searched: below 90 MHz, 270-470 MHz and most
-    of 12-50 GHz. If nothing is found, every star gets a number: the faintest transmitter it could have.
+    nearby stars comes first, then the bands that published searches have barely covered: 10-50 MHz,
+    270-470 MHz and most of 12-50 GHz (no matching narrowband search is documented in our ledger), and
+    depth and repeat epochs below 90 MHz, where the only narrowband limits come from one 30 s OVRO-LWA epoch. If nothing is found, every star gets a number: the faintest transmitter it could have.
   why: |
     Radio is where SETI began and where most people expect the first signal. Much of the public data has
-    only been searched once, for one kind of signal, and whole frequency ranges have never been searched
-    at all.
+    only been searched once, for one kind of signal, and whole frequency ranges have no narrowband
+    search with stated limits in our ledger.
   state: |
     Breakthrough Listen and UCLA searches of nearby stars at 1-2 GHz found no transmitter
     ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]]), mostly for narrow
-    drifting tones in one pipeline. Chirps, short bursts, modulated carriers and other frequency ranges
-    are largely unsearched.
+    drifting tones in one pipeline. At low frequencies the MWA searched 98-133 MHz
+    ([[tingay2016opportunistic]], [[tingay2018search]], [[tremblay2020seti]], [[tremblay2024extragalactic]]),
+    international LOFAR stations 110-190 MHz ([[johnson2023simultaneous]]), and the OVRO-LWA imaged the whole
+    visible sky at 50-86 MHz in one 30 s epoch, reaching about 1e14 W EIRP at 10 pc ([[kosogorov2026all]]);
+    Starlink's unintended emission is now a major low-frequency foreground ([[divruno2023unintended]],
+    [[bassa2024bright]]). Chirps, short bursts, modulated carriers and several frequency ranges have few
+    or no published searches in our ledger.
   scoreboard:
   - measure: Narrowband transmitter rate, stars within 50 pc, 1.1-1.9 GHz
     best_now: Fewer than about 0.1% host a high-duty-cycle transmitter of about 1e13 W EIRP (692 stars; nominal limit, no pipeline-efficiency correction)
     ref: enriquez2017breakthrough
-    next: The same statement with a measured pipeline recovery rate, and a first limit in a band never searched (below 90 MHz or 270-470 MHz)
+    next: The same statement with a measured pipeline recovery rate, and a first ledgered limit at 10-50 MHz or 270-470 MHz
+  - measure: Narrowband transmitter limit below 90 MHz
+    best_now: About 1.2e14 W EIRP at 10 pc for an unresolved ~10 Hz line, 50-86 MHz, whole visible sky, one 30 s epoch (10 sigma)
+    ref: kosogorov2026all
+    next: Multi-epoch limits (persistence and duty cycle) at 42-86 MHz from archived LOFAR LBA or MWA data, and any limit at 10-42 MHz
   - measure: Narrowband transmitter rate with pipeline efficiency included, stars within 100 pc, 1.15-1.73 GHz
     best_now: Fewer than 6.6% host a continuous transmitter above 1e13 W EIRP (95% confidence, injection-recovery included)
     ref: margot2023search
     next: An efficiency-corrected limit below 2% (a factor 3 tighter) from combining the public Breakthrough Listen and UCLA L-band archives
   resolution:
   - A published search of the public Breakthrough Listen archive for at least one new signal shape, with measured recovery.
-  - A first narrowband search of a frequency range never searched before.
+  - A narrowband search with stated limits and measured completeness in a frequency range where our ledger documents none (10-50 MHz, 271-470 MHz or most of 12-50 GHz).
   - A transmitter limit for every nearby star that any public radio observation covers.
   observables:
   - Breakthrough Listen open data (GBT, Parkes)
@@ -79,8 +89,10 @@ millennium:
     - h-radio-askap-hi-cube-spikes
     - h-radio-alfalfa-hipass-cube-spikes
     - h-radio-lotss-hba-narrowband-nearby-stars
+    - x-radio-bl-close-in-planet-ephemeris-drift
+    - x-radio-starlink-uemr-mimic-rate-lowfreq-imaging
   areas: [radio]
-  references: [enriquez2017breakthrough, price2020breakthrough, margot2023search]
+  references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, johnson2023simultaneous, kosogorov2026all, divruno2023unintended, bassa2024bright]
 
 - id: m14-laser-signal
   number: 2
@@ -145,6 +157,8 @@ millennium:
     - h-lasers-desi-galaxy-unresolved-lines
     - h-lasers-schelling-wavelength-stack
     - h-lasers-cross-survey-line-recurrence
+    - x-lasers-espresso-nearest-stars-all-epochs
+    - x-lasers-carmenes-planet-frame-m-dwarfs
   areas: [optical-ir]
   references: [tellis2017search]
 
@@ -159,7 +173,7 @@ millennium:
   why: |
     A Dyson sphere or swarm is the best-known idea in SETI, and the one that does not need anyone to want
     to be found. The infrared archives (IRAS, AKARI, WISE, Spitzer, Herschel, now SPHEREx) cover the
-    whole sky, but most of them have never been searched this way.
+    whole sky, but for most of them our ledger documents no star-by-star waste-heat limits.
   state: |
     The idea goes back to [[dyson1960search]]. IRAS, WISE and Gaia searches ([[carrigan2009iras]],
     [[griffith2015ghat3]], [[zackrisson2018seti]], [[suazo2024project]]) have produced limits and
@@ -226,6 +240,8 @@ millennium:
     - h-ir-herschel-galex-irx-galaxy-imbalance
     - h-ir-lotss-dr3-ir-radio-galaxy-excess
     - h-ir-alma-bycatch-cold-waste-heat
+    - x-infrared-euclid-excess-host-galaxy-census
+    - x-infrared-hatlas-stacked-cold-waste-heat
   areas: [artifacts]
   references: [dyson1960search, carrigan2009iras, wright2014ghat1, griffith2015ghat3, zackrisson2018seti, suazo2024project]
 
@@ -278,6 +294,7 @@ millennium:
     - h-flashes-jwst-tso-ramp-flashes-and-transient-lines
     - h-flashes-chandra-2sxps-nearby-star-xray-transients
     - h-flashes-erass1-single-pass-xray-flashes
+    - x-flashes-ztf-alert-glint-foreground-on-stars
   areas: [optical-ir]
   references: [howard2007initial]
 
@@ -291,12 +308,15 @@ millennium:
     still be hiding in each region.
   why: |
     A probe here is the one technosignature we could visit. Asteroid surveys have recorded hundreds of
-    thousands of objects with a precision no one has yet checked for this, and Rubin is about to add
+    thousands of objects with a precision that, as far as our ledger shows, has not been checked for this, and Rubin is about to add
     millions more.
   state: |
-    Early searches at the Earth-Moon libration points were small. Modern surveys (NEO surveys,
-    lunar imaging, photographic plate archives) were not designed for artifacts and their completeness
-    for artificial objects is unknown. Interstellar-object claims ([[bialy2018could]]) are contested
+    Early searches at the Earth-Moon libration points were small; a 2021 wide-field survey of 8,340 deg2
+    around Earth-Moon L4/L5 limited bright co-orbitals to a handful at H < 26
+    ([arXiv:2110.14743](https://arxiv.org/abs/2110.14743)). NEO surveys were not designed for artifacts and
+    their completeness for artificial objects is unknown. 'Oumuamua's non-gravitational acceleration has
+    natural explanations ([[seligman2019anomalous]], [[desch2021oumuamua]]), and 3I/ATLAS behaves as a comet
+    ([[cordiner2025jwst]]). Interstellar-object claims ([[bialy2018could]]) are contested
     ([[zuckerman2022oumuamua]]).
   scoreboard:
     - measure: "Objects near the Earth-Moon L3, L4 and L5 libration points"
@@ -310,7 +330,7 @@ millennium:
     - measure: "Completeness of Solar System surveys for artificial objects, region by region"
       best_now: "No published measurement"
       ref: haqqmisra2012likelihood
-      next: "A first census of searched volume and limiting size for each region from published survey depths (solar-system-seti-coverage-census)"
+      next: "Searched volume and limiting size at Earth-Moon L4/L5 and for interstellar objects from survey pointing histories (earth-moon-lagrange-coorbital-limits-update, x-visitors-ztf-interstellar-survey-limit)"
   resolution:
     - "A census of searched volume and limiting size per region, from published survey depths and cadences."
     - "Updated limits for Earth-Moon L4/L5 and Earth co-orbital space from public survey data."
@@ -321,7 +341,6 @@ millennium:
     - "Digitised photographic plate archives"
   milestones:
     # 1. Where has anyone looked, and where could a probe survive?
-    - solar-system-seti-coverage-census
     - sol-probe-parking-orbit-longevity
     # 2. Calibration of the data sets
     - cneos-velocity-error-calibration
@@ -365,8 +384,9 @@ millennium:
     - h-visitors-earth-departure-backtrace
     - h-visitors-rubin-new-neo-screen
     - h-visitors-alcdef-lightcurve-glints
+    - x-visitors-ztf-interstellar-survey-limit
   areas: [solar-system]
-  references: [bracewell1960communications, freitas1980search, haqqmisra2012likelihood, bialy2018could, zuckerman2022oumuamua, villarroel2022glint]
+  references: [bracewell1960communications, freitas1980search, haqqmisra2012likelihood, bialy2018could, zuckerman2022oumuamua, villarroel2022glint, seligman2019anomalous, desch2021oumuamua, cordiner2025jwst]
 
 - id: m11-engineered-stars
   number: 6
@@ -374,8 +394,8 @@ millennium:
   question: |
     Look for stars that are being pushed by a stellar engine, spun down, or salted with elements they
     cannot make themselves, using Gaia, decades of radial velocities, rotation periods and large
-    spectroscopic surveys. Start with our 359 nearest neighbours, where Gaia DR4 measures the smallest
-    pushes.
+    spectroscopic surveys. Start with the 359 targets in Gaia DR4's nearby-star dynamics sample (a 10 pc
+    study; six have adopted distances of 10.2-29 pc), where Gaia DR4 measures the smallest pushes.
   why: |
     A civilisation that outlives its star or needs to move might act on the star itself. These changes do
     not depend on anyone wanting to be found, and Gaia DR4 has just made them measurable for the first
@@ -416,7 +436,6 @@ millennium:
     - "Abundances and spectra from APOGEE, GALAH and the ESO archive"
   milestones:
     # 1. What an engineered star would show
-    - artifacts-stellar-engine-signatures
     # 2. Thrust: stars that accelerate without a companion
     - cg-hgca-stellar-thrust-25yr-baseline
     - cg-gaia-dr4-jerk-free-accelerations
@@ -440,6 +459,7 @@ millennium:
     - h-stars-wide-binary-escape-and-twins
     - h-stars-gaia-gspspec-lanthanide-salting
     - h-stars-ogle-gaia-pulsator-phase-codes
+    - x-stars-binary-pulsar-los-thrust-residuals
   areas: [artifacts]
   references: [shkadov1987possibility, badescu2000stellar, caplan2019stellar, forgan2013possibility, lingam2020constraints,
                huang2026gaia, whitmire1980nuclear, huang2026calibrated, torlakcik2026stellar]
@@ -488,6 +508,7 @@ millennium:
     - fu-art-random-transiter-tess-gaia-dr4
     - fu-art-schmidt-slow-dippers-modern-photometry
     - lightcurve-anomaly-detector-benchmark
+    - x-stars-tycho-gaia-25yr-grey-fading
   areas: [artifacts]
   references: [boyajian2018first, boyajian2016planet]
 
@@ -508,7 +529,7 @@ millennium:
     target list ([[heller2016search]], [[wells2018transit]]), and one radio search covered part of it
     ([[sheikh2020breakthrough]]). The SETI Ellipsoid has been searched with Gaia and TESS
     ([[davenport2022searching]], [[nilipour2023signal]], [[cabrales2023searching]]). Each search used
-    one marker and one data set; nobody has asked how much of the combined schedule space is covered,
+    one marker and one data set; we found no published estimate of how much of the combined schedule space is covered,
     or whether independent reasoners would pick the same schedules.
   scoreboard:
     - measure: "Radio narrowband search of the restricted Earth Transit Zone, 3.95-8.00 GHz"
@@ -537,7 +558,6 @@ millennium:
     - "Radio searches of the Earth Transit Zone"
   milestones:
     # 1. Would independent reasoners choose the same schedule?
-    - com-schelling-coordination-experiment
     # 2. Earth Transit Zone
     - audit-sheikh2020breakthrough
     - r3-meth-earth-transit-zone-anomaly-enrichment
@@ -706,9 +726,10 @@ millennium:
     Haystack-fraction estimates ([[wright2018much]]) and Bayesian treatments of null results
     ([[grimaldi2018bayesian]]) exist, and individual surveys report transmitter-rate limits
     ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]]), but the limits use
-    different conventions and nobody has combined radio, optical, infrared and artifact searches.
-    Whole frequency ranges (below 90 MHz, 270-470 MHz, most of 12-50 GHz and above) have never had a
-    narrowband search at all, so part of the haystack is empty by neglect rather than by measurement.
+    different conventions and we found no combination of radio, optical, infrared and artifact searches.
+    Some frequency ranges (10-50 MHz, 270-470 MHz, most of 12-50 GHz and above) have no narrowband search
+    with stated limits in our ledger, and below 90 MHz there is one 30 s all-sky epoch ([[kosogorov2026all]]),
+    so part of the haystack is empty by neglect rather than by measurement.
   scoreboard:
     - measure: Combined prevalence limit across radio, optical, infrared and artifact searches
       best_now: No published measurement
@@ -722,14 +743,12 @@ millennium:
   observables:
     - "Published survey limits (EIRP, laser power, covering fraction, transit depth)"
     - "Breakthrough Listen and other public search data for re-analysis"
-    - "Archival radio, optical, infrared and high-energy data never searched for technosignatures"
+    - "Archival radio, optical, infrared and high-energy data with no technosignature search in our ledger"
   milestones:
     # 1. Ledger: what has been searched (the haystack)
     - radio-unified-search-ledger
     - audit-wright2018much
-    - solar-system-seti-coverage-census
     # 2. Unit harmonisation: one convention for every limit
-    - radio-figure-of-merit-harmonisation
     - oseti-unified-completeness
     - radio-extragalactic-limits-consistency
     - meth-exo-ipm-broadening-survey-reassessment
@@ -753,8 +772,6 @@ millennium:
     - artifacts-extragalactic-kardashev-synthesis
     # 5. Combined limit
     - audit-grimaldi2018bayesian
-    - thy-null-result-sample-size-technosignatures
-    - theory-drake-L-posterior-null-searches
     - thy-joint-prevalence-across-modalities
   areas: [theory, radio, optical-ir, artifacts]
   references: [wright2018much, grimaldi2018bayesian, enriquez2017breakthrough, price2020breakthrough, margot2023search, tarter2001search]
@@ -826,8 +843,6 @@ millennium:
     # 4. Calibration of the scales on those cases
     - unified-ambiguity-scoring-past-claims
     # 5. Protocol used before any new claim
-    - pd-protocol-gap-analysis
-    - pd-claim-ladder-preregistration
     - pd-blind-injection-drill
   areas: [methods, post-detection, radio]
   references: [sheikh2021analysis, forgan2019rio, almar2011discovery, ma2023deep]
@@ -851,13 +866,13 @@ millennium:
     [[sheikh2021analysis]]), and some argue that any engineered signature can be explained naturally
     given enough freedom ([[cirkovic2018astroengineering]]). Natural masers and scintillation already
     mimic some proposed markers ([[strelnitski1997natural]], [[cordes1991interstellar]]). No criterion
-    has been tested against a full census of known sources, and nobody has measured its false-positive
-    rate.
+    has been tested against a full census of known sources, and we found no measured false-positive
+    rate for any of them.
   scoreboard:
     - measure: "Broadening of a narrowband radio line by the interstellar medium at 1 GHz"
       best_now: "Below about 0.1 Hz on most Galactic lines of sight"
       ref: cordes1991interstellar
-      next: "The narrowest observed natural line in each radio band, with the source named, set against this floor (theory-natural-emission-frontier)"
+      next: "The narrowest observed natural line in each radio band, with the source named, set against this floor (methods-artificiality-criteria-benchmark)"
     - measure: "Natural rate of extreme mid-infrared excess among main-sequence FGK stars"
       best_now: "53 of 4,898,812 stars, read as extreme debris disks or collisions (fractional infrared luminosity 0.005-0.1)"
       ref: contardo2024datadriven
@@ -877,8 +892,6 @@ millennium:
     - "Breakthrough Listen data with known human-made signals (Voyager, satellites) as positive controls"
   milestones:
     # 1. Where nature stops
-    - theory-natural-emission-frontier
-    - technosignature-gas-false-positives
     - artifacts-ir-excess-false-positive-rates
     # 2. Candidate criteria, observable by observable
     - art-ir-excess-sed-model-selection
@@ -941,16 +954,11 @@ millennium:
   milestones:
     # 1. Ground truth: what Earth emits
     - plan-viirs-earth-nightside-lightcurves
-    - comm-meti-transmission-inventory
     # 2. Radio: leakage and deliberate transmissions
     - radio-earth-leakage-detectability
-    - com-meti-reply-window-detectability
-    - comm-meti-decision-model
     # 3. Atmospheres: published detectability reproduced, false positives, persistence
     - audit-kopparapu2021nitrogen
     - audit-schwieterman2024artificial
-    - technosignature-gas-false-positives
-    - technosignature-persistence-after-collapse
     - plan-information-metric-real-spectra
     # 4. Limits from data that exist
     - plan-jwst-rocky-technogas-limits
@@ -968,7 +976,7 @@ millennium:
     searched, what already sits in public archives and what new observations cost.
   why: |
     Most target lists are set by habit. A public ranking points volunteers and telescopes at the searches
-    that matter most, starting with archives that no one has looked through.
+    that matter most, starting with archives for which our ledger documents no search.
   state: |
     Strategy has been argued qualitatively ([[wright2021strategies]]), and the cost of a beacon has been
     used to predict what a sender would build ([[benford2010messaging]]). No public, updatable model
@@ -1000,8 +1008,6 @@ millennium:
     - radio-non-narrowband-morphology-map
     - oseti-pulse-duty-cycle-coverage
     # 2. What current and coming facilities can deliver
-    - oseti-rubin-technosignature-selection-function
-    - oseti-iact-commensal-yield
     # 3. What a sender would build, and how to search for it
     - comm-optical-link-calculator
     - comm-optimal-beacon-joint-strategy
@@ -1036,15 +1042,15 @@ millennium:
     - measure: "Odds from the timing of life and of intelligence on Earth"
       best_now: "Better than 3:1 that abiogenesis is fast; 3:2 that intelligence is rare"
       ref: kipping2020objective
-      next: "The same odds computed in one framework with hard-steps models (theory-hard-steps-unification, audit-kipping2020objective)"
+      next: "The same odds computed in one framework with hard-steps models (audit-kipping2020objective)"
     - measure: "Expanding (loud) civilisations: share of universe volume and time to contact"
       best_now: "40-50% of the volume now; contact in about 200 Myr to 2 Gyr (model fitted to human earliness)"
       ref: hanson2021loud
-      next: "The model compared with at least two rival settlement models on the same assumptions (theory-galactic-settlement-benchmark)"
+      next: "The model's predicted galaxy-scale waste heat compared with the extragalactic limits (radio-extragalactic-limits-consistency, artifacts-extragalactic-kardashev-synthesis)"
     - measure: "Explanations of the silence made quantitative in one shared framework"
       best_now: "No published measurement"
       ref: brin1983great
-      next: "At least three explanations in one framework with code, and the observations that would change their odds by a stated factor (theory-fermi-solutions-catalogue)"
+      next: "At least three explanations in one framework with code, and the observations that would change their odds by a stated factor (thy-joint-prevalence-across-modalities)"
   resolution:
     - "A machine-readable catalogue of explanations, each with the observables it predicts."
     - "At least three explanations made quantitative in one shared framework, with code."
@@ -1055,21 +1061,14 @@ millennium:
     - "Combined search limits from Millennium Problem 1"
   milestones:
     # 1. The catalogue
-    - theory-fermi-solutions-catalogue
     # 2. Drake-type uncertainty
     - audit-maccone2010statistical
     - audit-sandberg2018dissolving
     # 3. Timing and rarity arguments
-    - theory-hard-steps-unification
     - audit-kipping2020objective
     - audit-westby2020astrobiological
-    - theory-ghz-modern-update
     # 4. Expansion and settlement
-    - theory-galactic-settlement-benchmark
     - audit-bjork2007exploring
-    - thy-replicating-societies-galaxy-mass-test
-    - thy-m-dwarf-host-model-comparison
     # 5. What a first detection would look like under each model
-    - theory-longevity-distribution-detectability
   areas: [theory]
   references: [hart1975explanation, brin1983great, sandberg2018dissolving, kipping2020objective, hanson2021loud, haqqmisra2022galactic]

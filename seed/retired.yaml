@@ -59,3 +59,60 @@ retired:
   reason: "Withdrawn by the maintainer: DASCH plate light curves and positions are too noisy for this search."
 - id: h-stars-dasch-century-fading
   reason: "Withdrawn by the maintainer: DASCH plate light curves and positions are too noisy for this search."
+
+# Expert audit, 2026-12-10.
+- id: radio-figure-of-merit-harmonisation
+  merged_into: radio-unified-search-ledger
+  reason: "Now step 5 of the search-ledger audit: one figure-of-merit convention for at least 15 surveys."
+- id: thy-replicating-societies-galaxy-mass-test
+  merged_into: radio-extragalactic-limits-consistency
+  reason: "The galaxy-mass scaling test now runs on the same per-galaxy limits."
+- id: thy-null-result-sample-size-technosignatures
+  merged_into: thy-joint-prevalence-across-modalities
+  reason: "The single-modality sample-size limit (f_95 ~ 3/sum c_i) is now an acceptance criterion of the joint-prevalence question."
+- id: solar-system-seti-coverage-census
+  merged_into: earth-moon-lagrange-coorbital-limits-update
+  reason: "L4/L5 and co-orbital coverage is that problem; the lunar and Mars image parts are out of scope; NEO volume lives in sol-rubin-artifact-yield-forecast."
+- id: artifacts-stellar-engine-signatures
+  merged_into: cg-hgca-stellar-thrust-25yr-baseline
+  reason: "The astrometric channel is searched there and in h-stars-nearest-3d-acceleration-census; the rest was heuristic."
+- id: theory-natural-emission-frontier
+  merged_into: methods-artificiality-criteria-benchmark
+  reason: "The hardest natural mimics are now measured empirically in the benchmark."
+- id: pd-claim-ladder-preregistration
+  merged_into: technosignature-claim-false-alarm-framework
+  reason: "The platform already pre-registers and uses an evidence ladder; the calibrated part belongs in the framework."
+- id: technosignature-gas-false-positives
+  merged_into: plan-jwst-rocky-technogas-limits
+  reason: "Natural ceilings on industrial gases matter only as the interpretation step of the real JWST limits."
+- id: oseti-rubin-technosignature-selection-function
+  merged_into: core-rubin-live-broker-filter
+  reason: "The selection function is the injection-recovery of the live Rubin filter."
+- id: theory-hard-steps-unification
+  reason: "Withdrawn (expert audit 2026-12-10): a well-trodden analysis of heuristic timing arguments that changes nothing about what or where to search."
+- id: theory-longevity-distribution-detectability
+  reason: "Withdrawn (expert audit 2026-12-10): heuristic longevity modelling that changes no target, band or method."
+- id: theory-drake-L-posterior-null-searches
+  reason: "Withdrawn (expert audit 2026-12-10): a well-trodden analysis of a heuristic equation; the quantitative part lives in thy-joint-prevalence-across-modalities."
+- id: theory-galactic-settlement-benchmark
+  reason: "Withdrawn (expert audit 2026-12-10): settlement simulators are well trodden and change nothing about what or where to search."
+- id: theory-fermi-solutions-catalogue
+  reason: "Withdrawn (expert audit 2026-12-10): literature bookkeeping that moves no search forward."
+- id: theory-ghz-modern-update
+  reason: "Withdrawn (expert audit 2026-12-10): no search weights its targets by the Galactic habitable zone; low value for the search."
+- id: thy-m-dwarf-host-model-comparison
+  reason: "Withdrawn (expert audit 2026-12-10): with zero detections the host models cannot be told apart, and the searches already span all spectral types."
+- id: com-schelling-coordination-experiment
+  reason: "Withdrawn (expert audit 2026-12-10): what language models converge on says nothing about senders; h-lasers-schelling-wavelength-stack does the real search."
+- id: comm-meti-decision-model
+  reason: "Withdrawn (expert audit 2026-12-10): METI policy; moves no search forward."
+- id: pd-protocol-gap-analysis
+  reason: "Withdrawn (expert audit 2026-12-10): post-detection policy bookkeeping; moves no search forward."
+- id: technosignature-persistence-after-collapse
+  reason: "Withdrawn (expert audit 2026-12-10): heuristic decay modelling that changes no target."
+- id: oseti-iact-commensal-yield
+  reason: "Withdrawn (expert audit 2026-12-10): a forecast for IACT data that are not public."
+- id: comm-meti-transmission-inventory
+  reason: "Withdrawn (expert audit 2026-12-10): the earliest possible replies to Earth's targeted messages arrive after about 2045, so the inventory changes no current search."
+- id: com-meti-reply-window-detectability
+  reason: "Withdrawn (expert audit 2026-12-10): the earliest possible replies to Earth's targeted messages arrive after about 2045; nothing to search now."

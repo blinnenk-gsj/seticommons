@@ -1,0 +1,988 @@
+# Literature gaps, 2026-12-10.
+# SETI and technosignature-adjacent papers that were missing from both the curated seed files and
+# seed/corpus/papers.jsonl (checked by arXiv id, DOI and normalised title against the full index).
+# Candidates came from systematic arXiv API queries (2018-2026) and keyless OpenAlex/Crossref searches.
+# Every entry was checked against the arXiv API (title, authors, date, id); entries with a DOI were also
+# checked against Crossref (venue, volume, page, year). Fields that could not be verified are null.
+# Summaries, claims and gaps are written in our own words from the arXiv abstracts.
+papers:
+  - id: marcy2026extraterrestrial
+    title: "Extraterrestrial Silence within 100 Light Years Despite Earth's Detectable Biosphere"
+    authors: ["Marcy, G. W."]
+    year: 2026
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2612.12114"
+    url: null
+    areas: [radio, optical-ir, theory]
+    kind: theory
+    summary: "Marcy argues that any technological civilization within about 100 light years could have learned from Earth's biosignatures and surface features that Earth is inhabited, and asks whether such neighbours would have aimed radio or laser beacons at us. He estimates the flux such beacons would deliver and compares it with the sensitivity of SETI programs and of ordinary multiwavelength surveys, as well as with spectroscopy of large stellar samples. He concludes that persistent, Earth-directed beacons from this volume are disfavoured, and notes that no probes have been found either."
+    key_claims:
+      - text: "Earth-directed beacons powered at only tens of megawatts from within 100 light years would already have been picked up by SETI searches or by routine astronomical surveys across the spectrum"
+        type: limit
+      - text: "Spectra of hundreds of thousands of nearby stars contain no laser beacon lines, although such lines would have been detectable"
+        type: limit
+      - text: "Persistent communicative civilizations deliberately signalling Earth from within 100 light years are therefore unlikely"
+        type: theoretical
+    relations:
+      - target: marcy2021search
+        type: extends
+      - target: tellis2017search
+        type: cites
+    gaps: "The argument assumes continuous, Earth-targeted beacons and a motivation to contact; intermittent, non-targeted or deliberately quiet civilizations are not constrained, and the duty cycle and sky coverage of the surveys invoked are not quantified star by star."
+    verified: "arxiv"
+  - id: foster2022extraterrestrial
+    title: "Extraterrestrial Axion Search with the Breakthrough Listen Galactic Center Survey"
+    authors: ["Foster, J. W.", "Witte, S. J.", "Lawson, M.", "Linden, T.", "et al."]
+    year: 2022
+    venue: "Phys. Rev. Lett. 129, 251102"
+    doi: "10.1103/PhysRevLett.129.251102"
+    arxiv: "2202.08274"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "The authors reuse Breakthrough Listen's high-resolution Green Bank C-band spectra of the Galactic Center to look for nearly monochromatic radio lines expected when axion dark matter converts to photons in neutron-star magnetospheres. They model the neutron-star population of the inner parsec and simulate each star's line flux with ray tracing, find no signal, and set leading limits on the axion-photon coupling. The paper shows that SETI narrowband archives can serve fundamental physics and that natural narrowband lines are a possible confusion source for technosignature searches."
+    key_claims:
+      - text: "No axion-conversion lines were found in the Breakthrough Listen Galactic Center C-band data"
+        type: limit
+      - text: "Axion-photon couplings down to about 1e-11 GeV^-1 are excluded for dark-matter axion masses between 15 and 35 micro-eV"
+        type: limit
+    search_parameters:
+      regime: radio
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "Galactic Center (inner-parsec neutron star population)"
+      signal_type: "nearly monochromatic lines from axion-photon conversion"
+      sensitivity: "coupling limit g ~ 1e-11 GeV^-1 for 15-35 micro-eV axions"
+      instrument: "GBT (Breakthrough Listen C-band archival data)"
+      data_public: unknown
+      code_url: null
+    relations:
+      - target: gajjar2021breakthrough
+        type: reanalyzes
+    gaps: "The limits depend on the assumed neutron-star population and magnetosphere models, and the paper does not discuss how such astrophysical narrowband lines would be told apart from technosignature candidates in SETI pipelines."
+    verified: "arxiv+crossref"
+  - id: messerschmitt2020technological
+    title: "Technological Challenges in Low-mass Interstellar Probe Communication"
+    authors: ["Messerschmitt, D.", "Lubin, P.", "Morrison, I."]
+    year: 2020
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2001.09987"
+    url: null
+    areas: [communication]
+    kind: theory
+    summary: "Building on an earlier design for an optical downlink from a swarm of gram-scale probes near Proxima Centauri, the authors list the technical problems that would block such a link if built today. They find no fundamental physical barrier but large shortfalls in available hardware and several unsolved system-design issues, and they compare a swarm receiver with one that listens to a single probe."
+    key_claims:
+      - text: "No fundamental physical limit forbids optical communication from low-mass interstellar probes, but off-the-shelf technology falls well short"
+        type: theoretical
+      - text: "The hardest system issues are probe mass, multiplexing many probes to one target, pointing and attitude control, and Doppler uncertainty from poorly known probe speeds"
+        type: theoretical
+      - text: "The hardest technologies are electrical power, high-power wavelength-agile lasers, narrow agile optical filter banks and single-photon detectors with very low dark counts"
+        type: theoretical
+    gaps: "The study addresses human probes and does not translate its link budgets into expected signatures or detectability of comparable extraterrestrial probe-to-home traffic."
+    verified: "arxiv"
+  - id: eubanks2023swarming
+    title: "Swarming Proxima Centauri: Optical Communication Over Interstellar Distances"
+    authors: ["Eubanks, T. M.", "Blase, W. P.", "Hein, A.", "Hibberd, A.", "et al."]
+    year: 2023
+    venue: "arXiv preprint (Breakthrough Starshot Communications Group report)"
+    doi: null
+    arxiv: "2309.07061"
+    url: null
+    areas: [communication]
+    kind: theory
+    summary: "The paper proposes launching hundreds of gram-scale probes at 0.2c over up to a year and letting them coalesce during a 20-year cruise into a mesh about 100,000 km across around Proxima b. Formation control would use launch-velocity modulation plus drag from the interstellar medium, and synchronized clocks with betavoltaic power would let the swarm return data far faster than a single probe."
+    key_claims:
+      - text: "A string of hundreds of gram-scale probes launched at 0.2c could be shaped in flight into a lens-like network roughly 100,000 km across centred on Proxima b"
+        type: theoretical
+      - text: "Swarm clock synchronization and betavoltaic power could raise data return by orders of magnitude over a single probe"
+        type: theoretical
+    gaps: "Feasibility rests on projected clock, power and attitude-control technology, and the observable leakage such a swarm would produce for an outside observer is not estimated."
+    verified: "arxiv"
+  - id: murphy2021results
+    title: "First results from the REAL-time Transient Acquisition backend (REALTA) at the Irish LOFAR station"
+    authors: ["Murphy, P. C.", "Callanan, P.", "McCauley, J.", "McKenna, D. J.", "et al."]
+    year: 2021
+    venue: "A&A 655, A16"
+    doi: "10.1051/0004-6361/202140415"
+    arxiv: "2108.11251"
+    url: null
+    areas: [radio, methods]
+    kind: instrument
+    summary: "The paper describes REALTA, a local computing backend at the Irish LOFAR station that records and processes the station's high data rate in near real time. First results cover pulsars, fast radio bursts, rotating radio transients, Jupiter, the Sun and a SETI search, showing that a single international LOFAR station can run low-frequency technosignature work on modest local hardware."
+    key_claims:
+      - text: "A single-institution backend can record and post-process the I-LOFAR station data stream in near real time"
+        type: methodological
+      - text: "First REALTA science includes a SETI observing mode alongside pulsar, FRB, RRAT, solar and Jovian observations"
+        type: empirical
+    relations:
+      - target: johnson2023simultaneous
+        type: complements
+    gaps: "The SETI component is a demonstration; sensitivity limits, target lists and narrowband search completeness are left to later papers."
+    verified: "arxiv+crossref"
+  - id: sokolowski2024commensal
+    title: "A commensal Fast Radio Burst search pipeline for the Murchison Widefield Array"
+    authors: ["Sokolowski, M.", "Morrison, I. S.", "Price, D.", "Sleap, G.", "et al."]
+    year: 2024
+    venue: "PASA 41, e011"
+    doi: "10.1017/pasa.2024.7"
+    arxiv: "2401.04346"
+    url: null
+    areas: [radio, methods]
+    kind: instrument
+    summary: "The authors present a commensal fast-radio-burst pipeline driven by the new MWAX multibeam beamformer on the Murchison Widefield Array, verified on bright pulsars. The same beamformer supplies a second commensal beam that is dedicated to SETI, so the paper documents infrastructure for continuous low-frequency technosignature observing alongside regular MWA programmes."
+    key_claims:
+      - text: "The MWAX beamformer forms extra incoherent and coherent beams commensally with any MWA observation; one is used for FRB searches and a second for SETI"
+        type: methodological
+      - text: "Vela was detected in every 200-230 MHz test with folded S/N above 10, and single pulses were seen from PSR B0950+08"
+        type: empirical
+      - text: "A few to a few tens of FRBs per year are expected once the bandwidth grows from 1.28 MHz to 12.8 MHz"
+        type: theoretical
+    relations:
+      - target: tingay2016opportunistic
+        type: complements
+    gaps: "The SETI beam is mentioned but not characterised here; its spectral resolution, drift-rate coverage and sensitivity still need a dedicated description."
+    verified: "arxiv+crossref"
+  - id: lingam2018implications
+    title: "Implications of Captured Interstellar Objects for Panspermia and Extraterrestrial Life"
+    authors: ["Lingam, M.", "Loeb, A."]
+    year: 2018
+    venue: "AJ 156, 193"
+    doi: "10.3847/1538-3881/aae09a"
+    arxiv: "1801.10254"
+    url: null
+    areas: [solar-system, theory]
+    kind: theory
+    summary: "Lingam and Loeb estimate how often three-body interactions capture interstellar objects into the Solar System and into the Alpha Centauri AB binary. They find captured bodies up to tens of km for the Sun-Jupiter pair and up to Earth size for Alpha Centauri, and discuss what this means for transferring life and how captured comets might be recognised."
+    key_claims:
+      - text: "The largest object captured by the Sun-Jupiter system is a few tens of km across"
+        type: theoretical
+      - text: "The Alpha Centauri AB binary can capture objects up to roughly Earth size"
+        type: theoretical
+      - text: "Captured interstellar comets could be identified by their orbits and by oxygen isotope ratios in their water"
+        type: theoretical
+    gaps: "The capture model is order-of-magnitude, and no search of known minor-body catalogues for captured objects is carried out."
+    verified: "arxiv+crossref"
+  - id: corbett2020orbital
+    title: "Orbital Foregrounds for Ultra-short Duration Transients"
+    authors: ["Corbett, H.", "Law, N. M.", "Vasquez Soto, A.", "Howard, W. S.", "et al."]
+    year: 2020
+    venue: "ApJL 903, L27"
+    doi: "10.3847/2041-8213/abbee5"
+    arxiv: "2011.02495"
+    url: null
+    areas: [optical-ir, methods]
+    kind: survey
+    summary: "Using the Evryscope Fast Transient Engine, the authors measure how often sunlight glints from Earth-orbiting objects produce sub-second, star-like flashes. These orbital flashes vastly outnumber public alerts from all fast-transient programmes and dominate untriggered fast-transient searches with wide-field, low-resolution cameras, although arcminute-localised events such as FRBs rarely coincide with one."
+    key_claims:
+      - text: "Orbital flashes that look like real point-source transients occur at about 1800 (+600/-280) per sky per hour, peaking near g = 13"
+        type: empirical
+      - text: "About 340 (+150/-85) per sky per hour are bright enough to be seen by eye under suburban skies (V ~ 4)"
+        type: empirical
+      - text: "The chance that an arcminute-localised event coincides with an orbital flash is about 1e-5"
+        type: empirical
+    search_parameters:
+      regime: optical
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky"
+      signal_type: "sub-second optical flashes (satellite glints)"
+      sensitivity: "flash rates measured to roughly g ~ 13-14"
+      instrument: "Evryscopes"
+      data_public: unknown
+      code_url: null
+    gaps: "Only flashes brighter than the Evryscope limit are measured, so the faint glint population relevant to deep surveys and to historical plate transients is not constrained."
+    verified: "arxiv+crossref"
+  - id: karpov2022impact
+    title: "Impact of satellite glints on the transient science on ZTF scale"
+    authors: ["Karpov, S.", "Peloton, J."]
+    year: 2022
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2202.05719"
+    url: null
+    areas: [optical-ir, methods]
+    kind: method
+    summary: "Karpov and Peloton build a routine for the FINK alert broker that spots series of repeated flashes along the track of an otherwise invisible satellite in a single ZTF exposure. Applied to two years of ZTF alerts, it finds tens of thousands of glint events from hundreds of satellites in all orbit classes, showing that glints are a major source of false fast-transient alerts."
+    key_claims:
+      - text: "About 73,000 glint events affected 3.6% of ZTF science images between November 2019 and December 2021"
+        type: empirical
+      - text: "The events trace more than 300 satellites from low Earth to geostationary orbit, with individual flashes lasting 0.1 to 0.001 s at 4-14 mag"
+        type: empirical
+    gaps: "Only glints that repeat along a visible track are identified; isolated single flashes, which matter most for one-off transient claims, are not classified."
+    verified: "arxiv"
+  - id: karpov2023rate
+    title: "The rate of satellite glints in ZTF and LSST sky surveys"
+    authors: ["Karpov, S.", "Peloton, J."]
+    year: 2023
+    venue: "Contrib. Astron. Obs. Skalnate Pleso 53(4)"
+    doi: "10.31577/caosp.2023.53.4.69"
+    arxiv: "2310.17322"
+    url: null
+    areas: [optical-ir, methods]
+    kind: method
+    summary: "This proceedings paper extends the authors' ZTF glint study to isolated single-frame events. Using three independent methods on more than three years of ZTF data, they estimate what share of these one-off point sources come from satellites and give an all-sky rate for satellite glints."
+    key_claims:
+      - text: "At least 20% of isolated single-frame ZTF events are linked to artificial satellites"
+        type: empirical
+      - text: "Satellite glints last from a fraction of a second to milliseconds, with a mean all-sky rate of up to 80,000 per hour"
+        type: empirical
+    gaps: "The remaining isolated events are not classified, so the residual rate of genuinely astrophysical or unexplained single-frame flashes is still unknown."
+    verified: "arxiv+crossref"
+  - id: tyson2024expected
+    title: "Expected Impact of Glints from Space Debris in the LSST"
+    authors: ["Tyson, J. A.", "Snyder, A.", "Polin, D.", "Rawls, M. L.", "et al."]
+    year: 2024
+    venue: "ApJL 966, L38"
+    doi: "10.3847/2041-8213/ad41e6"
+    arxiv: "2403.04942"
+    url: null
+    areas: [optical-ir, methods]
+    kind: theory
+    summary: "Tyson and colleagues revisit an estimate of how bright tumbling centimetre-scale debris appears to the Rubin Observatory. Including the defocus of nearby low-orbit objects in the 8.4 m Simonyi telescope and their finite range, they find such debris far fainter than claimed and of little consequence for LSST transient alerts."
+    key_claims:
+      - text: "Defocus and finite range lower the predicted S/N of LEO debris by about a factor of 6 relative to the earlier estimate"
+        type: theoretical
+      - text: "Debris of 1-10 cm in LEO poses no threat to LSST alert generation; only tumbling pieces larger than about 10 cm (or unusually reflective) give detectable 1 ms glints"
+        type: theoretical
+      - text: "Roughly one in five low-altitude twilight exposures might be affected"
+        type: theoretical
+    gaps: "The model covers low Earth orbit; glints from higher orbits, which are less defocused, are left to observational studies."
+    verified: "arxiv+crossref"
+  - id: tanaka2025second
+    title: "Second-timescale Glints from Satellites and Space Debris Detected with Tomo-e Gozen"
+    authors: ["Tanaka, M.", "Takahashi, I.", "Yoshida, N.", "Ueda, N.", "et al."]
+    year: 2025
+    venue: "ApJ 994, 175"
+    doi: "10.3847/1538-4357/ae0f99"
+    arxiv: "2509.25947"
+    url: null
+    areas: [optical-ir, methods]
+    kind: survey
+    summary: "Observing at two frames per second with the Tomo-e Gozen camera on the Kiso Schmidt telescope, the authors find 1554 point-like flashes lasting a single 0.5 s frame. The brighter ones match catalogued satellites and debris with high apogees, and most fainter ones are likely uncatalogued high-orbit debris of 0.3-1 m, so high-altitude glints are a significant foreground for second-timescale transient searches."
+    key_claims:
+      - text: "1554 single-frame (0.5 s) glints of 11-16 mag were found; those brighter than 14 mag are often matched to known objects with apogees above 30,000 km"
+        type: empirical
+      - text: "The glint rate at 15.5 mag is 4.7 +/- 0.2 per square degree per hour on average and 9.0 +/- 0.3 near the celestial equator"
+        type: empirical
+    search_parameters:
+      regime: optical
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "wide-field sky survey"
+      signal_type: "second-timescale optical flashes"
+      sensitivity: "single-frame detections of 11-16 mag at 2 frames per second"
+      instrument: "Tomo-e Gozen on the 1.05 m Kiso Schmidt"
+      data_public: unknown
+      code_url: null
+    gaps: "The orbits of faint glints are inferred statistically rather than measured, so the share from geosynchronous objects versus other high orbits is uncertain."
+    verified: "arxiv+crossref"
+  - id: arimatsu2021detectability
+    title: "Detectability of Optical Transients with Timescales of Subseconds"
+    authors: ["Arimatsu, K.", "Tsumura, K.", "Usui, F.", "Ootsubo, T.", "et al."]
+    year: 2021
+    venue: "AJ 161, 135"
+    doi: "10.3847/1538-3881/abd94d"
+    arxiv: "2101.02454"
+    url: null
+    areas: [optical-ir, methods]
+    kind: survey
+    summary: "Using the OASES campaign, in which two independent wide-field high-cadence systems watched the same field at once, the authors search for optical transients lasting 0.1-1.3 s. Simultaneous coverage lets them reject single-site artefacts; they find no astronomical candidates and set the first rate limits on such events near the ecliptic and Galactic plane."
+    key_claims:
+      - text: "No sub-second optical transient meeting the two-site detection criteria was found"
+        type: limit
+      - text: "Upper limits on the event rate are about 0.090 per hour per square degree at V = 12 and 0.38 at V = 13"
+        type: limit
+    search_parameters:
+      regime: optical
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "selected field near the ecliptic and Galactic plane"
+      signal_type: "optical transients of 0.1-1.3 s"
+      sensitivity: "V ~ 12-13 mag"
+      instrument: "OASES (two independent wide-field high-cadence systems)"
+      data_public: unknown
+      code_url: null
+    gaps: "Only one field and bright magnitudes are covered; the two-site method is not extended to deeper or all-sky monitoring."
+    verified: "arxiv+crossref"
+  - id: megiashomar2026fast
+    title: "The Fast Transient Foreground Fog of LSST"
+    authors: ["Megias Homar, G.", "Kulkarni, S. R.", "Lage, C. S.", "Tyson, J. A.", "et al."]
+    year: 2026
+    venue: "arXiv preprint (accepted by PASP)"
+    doi: null
+    arxiv: "2610.09394"
+    url: null
+    areas: [optical-ir, methods]
+    kind: survey
+    summary: "With nearly 3000 pairs of consecutive 30 s Rubin LSST exposures, the authors measure the population of faint, point-like, sub-minute events to about 23 mag. The 8.4 m aperture defocuses low-orbit debris, so unresolved events must lie beyond about 1700 km, revealing a population of millimetre-scale glints at medium-Earth-orbit altitudes. They argue that simultaneous parallax observations from separated telescopes are the clean way to isolate truly celestial sub-minute transients."
+    key_claims:
+      - text: "Faint sub-minute PSF-like events occur at no less than (9.55 +/- 0.14) x 10^6 per sky per day to about 23 mag"
+        type: empirical
+      - text: "For a 1 arcsec PSF, unresolved events must be farther than 1732 km, and a population of glints from ~1-3 mm debris in medium Earth orbit is identified"
+        type: empirical
+      - text: "Two isolated events deep in Earth's shadow are best explained by an eclipsing binary and a stellar flare"
+        type: empirical
+    search_parameters:
+      regime: optical
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: null
+      target_type: "4,755 deg^2 of sky (472 deg^2 hr area-time)"
+      signal_type: "sub-minute point-like optical transients"
+      sensitivity: "to about 23 mag (median ~22.3)"
+      instrument: "Rubin Observatory LSST on the Simonyi 8.4 m telescope"
+      data_public: unknown
+      code_url: null
+    gaps: "Without parallax, the distance of individual events is not measured, so faint debris glints and astrophysical or unexplained transients still cannot be separated event by event."
+    verified: "arxiv"
+  - id: goode2025machine
+    title: "A machine-learning empowered search for sub-minute optical transient events with the Deeper, Wider, Faster programme"
+    authors: ["Goode, S. R.", "Webb, S. A.", "Cooke, J.", "Zhang, J.", "et al."]
+    year: 2025
+    venue: "MNRAS 543, 3915"
+    doi: "10.1093/mnras/staf1561"
+    arxiv: "2509.07592"
+    url: null
+    areas: [optical-ir, methods]
+    kind: survey
+    summary: "The authors adapt machine-learning tools from the Deeper, Wider, Faster programme to find single-detection, sub-minute optical transients to about 23 mag. A pilot run on about 672,000 light curves yields two high-quality candidates; they examine false-positive sources in detail, rejecting electronic artefacts, asteroids and low-orbit satellite glints."
+    key_claims:
+      - text: "Two high-quality sub-minute transient candidates were found among 671,761 light curves"
+        type: empirical
+      - text: "Satellite glints below 800 km are ruled out for the candidates and higher-altitude glints are strongly disfavoured"
+        type: empirical
+      - text: "The implied sky rate of such sub-minute candidates is 4.72 (+6.39/-3.28) x 10^5 per day"
+        type: empirical
+    search_parameters:
+      regime: optical
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: 671761
+      target_type: "light curves from DWF fields"
+      signal_type: "single-detection sub-minute optical transients"
+      sensitivity: "to about m ~ 23"
+      instrument: "Deeper, Wider, Faster programme"
+      data_public: unknown
+      code_url: "https://github.com/simongoode/SMOTEs"
+    gaps: "Two candidates are too few to establish a population, and high-orbit glints can be disfavoured but not excluded without simultaneous multi-site imaging."
+    verified: "arxiv+crossref"
+  - id: wiersema2022short
+    title: "Short timescale imaging polarimetry of geostationary satellite Thor-6: The nature of micro-glints"
+    authors: ["Wiersema, K.", "Chote, P.", "Marchant, J.", "Covino, S.", "et al."]
+    year: 2022
+    venue: "Adv. Space Res. 70, 3003"
+    doi: "10.1016/j.asr.2022.07.034"
+    arxiv: "2207.12981"
+    url: null
+    areas: [optical-ir, methods]
+    kind: method
+    summary: "The authors obtain the first simultaneous fast linear polarimetry and photometry of a geostationary satellite, Thor-6, with the MOPTOP polarimeter on the Liverpool Telescope. The satellite shows short glint-like brightenings lasting down to seconds, but its polarization curve stays smooth through them, which constrains which spacecraft surfaces produce the micro-glints."
+    key_claims:
+      - text: "The geostationary satellite Thor-6 shows micro-glints as short as a few seconds"
+        type: empirical
+      - text: "Micro-glints do not produce strong features in the linear polarization light curve"
+        type: empirical
+    gaps: "Only one satellite is studied, so it is unclear how typical these glint and polarization properties are of the geostationary population."
+    verified: "arxiv+crossref"
+  - id: solarz2020spectroscopic
+    title: "Spectroscopic observations of the machine-learning selected anomaly catalogue from the AllWISE Sky Survey"
+    authors: ["Solarz, A.", "Thomas, R.", "Montenegro-Montes, F. M.", "Gromadzki, M.", "et al."]
+    year: 2020
+    venue: "A&A 642, A103"
+    doi: "10.1051/0004-6361/202038439"
+    arxiv: "2008.10658"
+    url: null
+    areas: [artifacts, methods]
+    kind: survey
+    summary: "A one-class support vector machine trained on WISE sources with SDSS spectra flagged AllWISE objects whose photometry does not fit known classes. Optical and near-infrared spectra of 36 bright flagged sources show that most are rare subtypes of familiar objects, chiefly dusty low-redshift galaxies and unusual quasars, so the method finds rare but not unknown objects."
+    key_claims:
+      - text: "Of 36 anomalous AllWISE sources followed up, 53% are low-redshift galaxies with much hot dust, 33% are broad-line QSOs and 3% are dusty Galactic objects"
+        type: empirical
+      - text: "Four objects (11%) remain unidentified because of low S/N or featureless spectra"
+        type: empirical
+    search_parameters:
+      regime: infrared
+      freq_min_ghz: null
+      freq_max_ghz: null
+      wavelength_nm: null
+      n_targets: 36
+      target_type: "ML-selected anomalous AllWISE sources (g < 19.5)"
+      signal_type: "anomalous mid-infrared photometry"
+      sensitivity: null
+      instrument: "AllWISE selection with optical/NIR spectroscopic follow-up"
+      data_public: unknown
+      code_url: null
+    gaps: "Only the brightest anomalies are followed up, and the selection is not tuned to warm, stellar-like infrared excess, so its value for waste-heat searches is untested."
+    verified: "arxiv+crossref"
+  - id: crake2023linking
+    title: "Linking Anomalous Behaviour with Stellar Properties: An Unsupervised Exploration of TESS Light Curves"
+    authors: ["Crake, D. A.", "Martinez-Galarza, J. R."]
+    year: 2023
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2301.10264"
+    url: null
+    areas: [methods, artifacts]
+    kind: method
+    summary: "Crake and Martinez-Galarza apply an unsupervised random forest to TESS light curves, publish a catalogue of anomalous ones, and relate anomaly scores to stellar properties. Most anomalies are known classes in unusual configurations, and the kinds of anomaly differ from those found earlier in Kepler, showing that what counts as anomalous depends on the parent population."
+    key_claims:
+      - text: "A catalogue of anomalous TESS light curves is produced with an unsupervised random forest"
+        type: methodological
+      - text: "Anomalies include unclassified objects and known classes with extreme parameters, such as rapid pulsators, long-period deep eclipsing binaries and YSOs with irregular dimming"
+        type: empirical
+      - text: "The mix of anomaly types differs between TESS and Kepler samples"
+        type: empirical
+    relations:
+      - target: giles2019systematic
+        type: extends
+    gaps: "Anomalies are not followed up for artificial-occulter signatures, and recovery rates for injected transit anomalies are not measured."
+    verified: "arxiv"
+  - id: divruno2023unintended
+    title: "Unintended electromagnetic radiation from Starlink satellites detected with LOFAR between 110 and 188 MHz"
+    authors: ["Di Vruno, F.", "Winkel, B.", "Bassa, C. G.", "Józsa, G. I. G.", "et al."]
+    year: 2023
+    venue: "A&A 676, A75"
+    doi: "10.1051/0004-6361/202346374"
+    arxiv: "2307.02316"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "LOFAR observations of 68 Starlink satellites between 110 and 188 MHz detect broadband and narrowband emission that appears to be generated by the satellites themselves rather than intended transmissions. The authors measure flux densities and field strengths, simulate the aggregate effect of whole constellations, and note that ITU limits for intended emissions do not cover such unintended radiation."
+    key_claims:
+      - text: "Unintended emission was seen from 47 of 68 Starlink satellites observed"
+        type: empirical
+      - text: "Broadband emission reached 0.1-10 Jy and narrowband lines (bandwidth < 12.2 kHz) at 125, 135, 150 and 175 MHz reached 10-500 Jy; lines at 143.05 MHz were reflections of the GRAVES radar"
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.11
+      freq_max_ghz: 0.188
+      wavelength_nm: null
+      n_targets: 68
+      target_type: "Starlink satellites"
+      signal_type: "broadband and narrowband unintended emission"
+      sensitivity: "flux densities down to ~0.1 Jy"
+      instrument: "LOFAR"
+      data_public: unknown
+      code_url: null
+    gaps: "The emission mechanism on the satellites is not identified, and the paper does not assess how such signals would mimic or mask narrowband technosignatures in low-frequency SETI data."
+    verified: "arxiv+crossref"
+  - id: bassa2024bright
+    title: "Bright unintended electromagnetic radiation from second-generation Starlink satellites"
+    authors: ["Bassa, C. G.", "Di Vruno, F.", "Winkel, B.", "Jozsa, G. I. G.", "et al."]
+    year: 2024
+    venue: "A&A 689, L10"
+    doi: "10.1051/0004-6361/202451856"
+    arxiv: "2409.11767"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "LOFAR observations of second-generation Starlink satellites in the 10-88 and 110-188 MHz bands find broadband unintended emission at 40-70 MHz and 110-188 MHz. After correcting for distance, the new satellites radiate up to 32 times more than the first generation, exceeding electromagnetic compatibility norms and ITU-R thresholds that protect the 150.05-153 MHz radio astronomy band."
+    key_claims:
+      - text: "Second-generation Starlink satellites emit broadband UEMR of 15-1300 Jy between 56 and 66 MHz and 2-100 Jy in 8 MHz windows centred near 120 and 161 MHz"
+        type: empirical
+      - text: "The UEMR is up to 32 times stronger than that from first-generation satellites"
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.01
+      freq_max_ghz: 0.188
+      wavelength_nm: null
+      n_targets: null
+      target_type: "Starlink v2-Mini satellites"
+      signal_type: "broadband unintended emission"
+      sensitivity: "flux densities down to ~2 Jy"
+      instrument: "LOFAR"
+      data_public: unknown
+      code_url: null
+    gaps: "The trend is measured for one operator; how quickly the aggregate low-frequency satellite foreground grows, and its impact on all-sky SETI imaging, remain to be quantified."
+    verified: "arxiv+crossref"
+  - id: zhang2025broadband
+    title: "Broadband polarized radio emission detected from Starlink satellites below 100 MHz with NenuFAR"
+    authors: ["Zhang, X.", "Zarka, P.", "Viou, C.", "Loh, A.", "et al."]
+    year: 2025
+    venue: "A&A 698, A244"
+    doi: "10.1051/0004-6361/202554152"
+    arxiv: "2504.10032"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Forty hours of NenuFAR imaging between 30.8 and 78.3 MHz, both tracking predicted Starlink passes and scanning high-elevation sky, detect broadband, highly polarized emission from Starlink satellites. Cross-matching with orbits and analysis of spectra and polarization indicate the emission is intrinsic to the satellites and differs between satellite generations."
+    key_claims:
+      - text: "Starlink satellites emit broadband radiation mostly between 54 and 66 MHz with flux densities above 500 Jy"
+        type: empirical
+      - text: "The signals are strongly polarized and unlikely to be ground RFI or reflected sky emission"
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.0308
+      freq_max_ghz: 0.0783
+      wavelength_nm: null
+      n_targets: null
+      target_type: "Starlink satellites (tracked and untargeted)"
+      signal_type: "broadband polarized unintended emission"
+      sensitivity: null
+      instrument: "NenuFAR"
+      data_public: unknown
+      code_url: null
+    gaps: "The physical source of the emission is not established, and mitigation is discussed only in general terms."
+    verified: "arxiv+crossref"
+  - id: grigg2023detection
+    title: "Detection of intended and unintended emissions from Starlink satellites in the SKA-Low frequency range, at the SKA-Low site, with an SKA-Low station analogue"
+    authors: ["Grigg, D.", "Tingay, S.", "Sokolowski, M.", "Wayth, R.", "et al."]
+    year: 2023
+    venue: "A&A 678, L6"
+    doi: "10.1051/0004-6361/202347654"
+    arxiv: "2309.15672"
+    url: null
+    areas: [radio, methods]
+    kind: survey
+    summary: "Using the EDA2 prototype station at the future SKA-Low site, the authors make all-sky images at 137.5 and 159.4 MHz and detect trains of Starlink satellites. Time differencing isolates both intended and unintended transmissions, some reaching about a million Jy per beam, which shows the satellites will be bright at SKA-Low frequencies without mitigation."
+    key_claims:
+      - text: "Starlink satellites were detected at 137.5 and 159.4 MHz in all-sky EDA2 images with 0.926 MHz and 2 s resolution"
+        type: empirical
+      - text: "Detected transmissions reached about 1e6 Jy/beam and ranged from periodic bursts to steady emission"
+        type: empirical
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.1375
+      freq_max_ghz: 0.1594
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky (satellite trains)"
+      signal_type: "intended and unintended satellite emission"
+      sensitivity: null
+      instrument: "EDA2 (SKA-Low prototype station)"
+      data_public: unknown
+      code_url: null
+    gaps: "Only two frequencies and a few nights are sampled, so spectral and temporal coverage of the satellite foreground is incomplete."
+    verified: "arxiv+crossref"
+  - id: siraj2019identifying
+    title: "Identifying Interstellar Objects Trapped in the Solar System through Their Orbital Parameters"
+    authors: ["Siraj, A.", "Loeb, A."]
+    year: 2019
+    venue: "ApJL 872, L10"
+    doi: "10.3847/2041-8213/ab042a"
+    arxiv: "1811.09632"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Siraj and Loeb simulate interstellar objects captured by the Sun-Jupiter system, drawing initial velocities from the local stellar velocity distribution. Comparing the captured orbits with Centaurs, they find a high-inclination region where captured interstellar objects should outnumber native bodies, so they could be identified by orbit alone, and they list eight known candidates."
+    key_claims:
+      - text: "Thousands of 'Oumuamua-sized captured interstellar objects should sit on high-inclination Centaur-like orbits, for a number density of ~1e15 pc^-3"
+        type: theoretical
+      - text: "Eight known objects are flagged as possible captured interstellar bodies"
+        type: empirical
+      - text: "LSST should detect several hundred such objects"
+        type: theoretical
+    gaps: "The candidate list is based on orbits alone; no spectroscopic or isotopic test of the flagged objects is made."
+    verified: "arxiv+crossref"
+  - id: eubanks2021interstellar
+    title: "Interstellar Objects in the Solar System: 1. Isotropic Kinematics from the Gaia Early Data Release 3"
+    authors: ["Eubanks, T. M.", "Hein, A. M.", "Lingam, M.", "Hibberd, A.", "et al."]
+    year: 2021
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2103.03289"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "The authors combine the local stellar velocity distribution from the Gaia EDR3 Catalogue of Nearby Stars with gravitational focusing to predict the arrival rate and speeds of interstellar objects. They estimate how many 'Oumuamua-like and Borisov-like objects pass close to the Sun and which Galactic populations they come from, for use in survey and mission planning."
+    key_claims:
+      - text: "For an 'Oumuamua-type number density of ~0.1 au^-3, about 6.9 such objects per year pass within 1 au of the Sun, half with v_inf above 40 km/s"
+        type: theoretical
+      - text: "About 92% of incoming objects come from the thin disk, ~6% (about 4 per decade) from the thick disk and ~1 per decade from the halo"
+        type: theoretical
+      - text: "Very slow arrivals (v_inf below ~1.5 km/s) are so rare that any such object is likely a lost Solar System body"
+        type: theoretical
+    gaps: "The model assumes interstellar objects share stellar kinematics; size distributions and detection biases are not included."
+    verified: "arxiv"
+  - id: hein2022interstellar
+    title: "Interstellar Now! Missions to Explore Nearby Interstellar Objects"
+    authors: ["Hein, A. M.", "Eubanks, T. M.", "Lingam, M.", "Hibberd, A.", "et al."]
+    year: 2022
+    venue: "Adv. Space Res. 69, 402"
+    doi: "10.1016/j.asr.2021.06.052"
+    arxiv: "2008.07647"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Hein and colleagues map classes of interstellar objects to feasible mission types, from flybys to rendezvous and sample return, and argue that existing or near-term technology suffices for several classes. Direct exploration would measure composition, structure and isotopes of material formed around other stars."
+    key_claims:
+      - text: "Flyby, rendezvous and sample-return missions to a range of interstellar object classes are feasible with existing or near-term technology"
+        type: theoretical
+    gaps: "Mission concepts assume early detection and ready spacecraft; response-time requirements are not tied to realistic survey discovery lead times."
+    verified: "arxiv+crossref"
+  - id: do2018interstellar
+    title: "Interstellar Interlopers: Number Density and Origin of 'Oumuamua-like Objects"
+    authors: ["Do, A.", "Tucker, M. A.", "Tonry, J."]
+    year: 2018
+    venue: "ApJL 855, L10"
+    doi: "10.3847/2041-8213/aaae67"
+    arxiv: "1801.02821"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Do, Tucker and Tonry compute Pan-STARRS' detection volume for 'Oumuamua-like objects as a function of approach direction and size, and infer the implied interstellar number density. The resulting mass density is too high to be supplied by inner-system material ejected during planet formation, which points to released Oort clouds but raises the problem of 'Oumuamua's dry surface."
+    key_claims:
+      - text: "The interstellar number density of 'Oumuamua-like objects is about 0.2 au^-3"
+        type: empirical
+      - text: "This corresponds to about 4 Earth masses per cubic parsec, which requires contributions from essentially every star"
+        type: theoretical
+    gaps: "The estimate rests on a single detection, so its statistical uncertainty spans orders of magnitude."
+    verified: "arxiv+crossref"
+  - id: seligman2019anomalous
+    title: "On the Anomalous Acceleration of 1I/2017 U1 'Oumuamua"
+    authors: ["Seligman, D.", "Laughlin, G.", "Batygin, K."]
+    year: 2019
+    venue: "ApJL 876, L26"
+    doi: "10.3847/2041-8213/ab0bb5"
+    arxiv: "1903.04723"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Seligman, Laughlin and Batygin show that 'Oumuamua's 8-hour period and measured non-gravitational acceleration can be reproduced by outgassing from a jet that follows the sub-solar point on an elongated icy body. Ray-traced light curves match the observed tumbling, and the model implies a size of about 260 m and a modest mass loss."
+    key_claims:
+      - text: "Sub-solar-tracking outgassing reproduces the 8 h photometric period and the ~2.5e-4 cm s^-2 non-gravitational acceleration at 1.4 au"
+        type: theoretical
+      - text: "The model implies a long semi-axis of ~260 m, loss of ~10% of the mass over ~100 days and a very low C/O ratio"
+        type: theoretical
+    relations:
+      - target: bialy2018could
+        type: complements
+    gaps: "The required volatile, with little CO or CO2 and no detected dust, is not specified, which later papers attempted."
+    verified: "arxiv+crossref"
+  - id: hui2019insights
+    title: "New Insights into Interstellar Object 1I/2017 U1 ('Oumuamua) from SOHO/STEREO Nondetections"
+    authors: ["Hui, M.-T.", "Knight, M. M."]
+    year: 2019
+    venue: "AJ 158, 256"
+    doi: "10.3847/1538-3881/ab50b8"
+    arxiv: "1910.10303"
+    url: null
+    areas: [solar-system]
+    kind: survey
+    summary: "Hui and Knight search SOHO and STEREO images from before 'Oumuamua's discovery and do not detect it. The forward-scattering geometry makes the non-detection a strong limit on any dust coma and water production near perihelion, which in turn requires a very low bulk density if standard outgassing drove the non-gravitational acceleration."
+    key_claims:
+      - text: "The dust cross-section near perihelion was at most ~2.1e4 m^2 (albedo 0.1), equivalent to at most ~20 kg of dust"
+        type: limit
+      - text: "Water production at 0.375 au was below ~6.1e25 s^-1, at least ten times below earlier limits once scaled"
+        type: limit
+      - text: "Under default assumptions, outgassing-driven acceleration needs a bulk density of at most ~40 kg m^-3"
+        type: theoretical
+    gaps: "Activity that switched on after perihelion, for example through thermal fracturing, is offered as an alternative but not tested."
+    verified: "arxiv+crossref"
+  - id: zhang2020tidal
+    title: "Tidal fragmentation as the origin of 1I/2017 U1 ('Oumuamua)"
+    authors: ["Zhang, Y.", "Lin, D. N. C."]
+    year: 2020
+    venue: "Nat. Astron. 4, 852"
+    doi: "10.1038/s41550-020-1065-8"
+    arxiv: "2004.07218"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Zhang and Lin simulate volatile-rich bodies passing close to their host stars and show that tidal fragmentation can produce many elongated, rocky-surfaced fragments of about 100 m that are then ejected. Buried water ice can survive to drive weak outgassing, giving a natural explanation for 'Oumuamua's shape, dryness, acceleration and abundance."
+    key_claims:
+      - text: "Tidal fragmentation during close stellar encounters produces ejected fragments with axis ratios c/a below 1/10 and sizes near 100 m"
+        type: theoretical
+      - text: "Buried H2O can survive in these fragments and supply the non-gravitational acceleration without visible cometary activity"
+        type: theoretical
+    relations:
+      - target: jackson2021oumuamua
+        type: complements
+    gaps: "Whether the predicted fragment population matches the 'Oumuamua-like number density is argued qualitatively rather than computed."
+    verified: "arxiv+crossref"
+  - id: desch2021oumuamua
+    title: "1I/'Oumuamua as an N2 Ice Fragment of an Exo-Pluto Surface II: Generation of N2 Ice Fragments and the Origin of 'Oumuamua"
+    authors: ["Desch, S. J.", "Jackson, A. P."]
+    year: 2021
+    venue: "JGR Planets 126, e2020JE006807"
+    doi: "10.1029/2020JE006807"
+    arxiv: "2103.08812"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "In the companion to Jackson and Desch, the authors show that impacts on Pluto-like bodies during the early dynamical instability of planetary systems would eject vast numbers of nitrogen-ice fragments. The predicted numbers agree with the rates of 'Oumuamua-like and Borisov-like interstellar objects if other systems behave like ours, and they estimate 'Oumuamua's age and likely birthplace."
+    key_claims:
+      - text: "Kuiper-belt impacts would eject ~1e14 fragments, roughly half N2 ice and half H2O ice"
+        type: theoretical
+      - text: "'Oumuamua was likely ejected 0.4-0.5 Gyr ago from a young (~1e8 yr) system"
+        type: theoretical
+    relations:
+      - target: jackson2021oumuamua
+        type: extends
+    gaps: "The N2-ice model relies on assumed ejection efficiencies across the Galaxy and remains contested by later work on sublimation and albedo."
+    verified: "arxiv+crossref"
+  - id: spada2023revisiting
+    title: "Revisiting the trajectory of the interstellar object 'Oumuamua: preference for a radially directed non-gravitational acceleration?"
+    authors: ["Spada, F."]
+    year: 2023
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2304.06964"
+    url: null
+    areas: [solar-system]
+    kind: method
+    summary: "Spada re-fits the astrometry of 'Oumuamua, confirms the non-gravitational acceleration independently, and compares several parametrisations of it. The data prefer a radial acceleration pointing away from the Sun that falls off with heliocentric distance as a power law with exponent between 1 and 2, which constrains but does not settle the physical cause."
+    key_claims:
+      - text: "The non-gravitational acceleration of 'Oumuamua is independently confirmed"
+        type: empirical
+      - text: "The fit strongly prefers a radially directed acceleration and moderately prefers a power-law scaling with exponent between 1 and 2"
+        type: empirical
+    gaps: "Dynamics alone cannot discriminate radiation pressure from outgassing, and the code is available only on request."
+    verified: "arxiv"
+  - id: hopkins2023galactic
+    title: "The Galactic Interstellar Object Population: A Framework for Prediction and Inference"
+    authors: ["Hopkins, M. J.", "Lintott, C.", "Bannister, M. T.", "Mackereth, J. T.", "et al."]
+    year: 2023
+    venue: "AJ 166, 241"
+    doi: "10.3847/1538-3881/ad03e6"
+    arxiv: "2308.05801"
+    url: null
+    areas: [solar-system]
+    kind: method
+    summary: "Hopkins and colleagues build a framework that predicts the Galactic population of interstellar objects from APOGEE stellar data and a protoplanetary disk chemistry model, and then uses observed objects to infer the underlying processes. They predict a composition gradient across the disk that mirrors the stellar metallicity gradient and constrain how interstellar object production depends on host metallicity."
+    key_claims:
+      - text: "The predicted water mass fraction near the Sun is consistent with that inferred for 2I/Borisov"
+        type: empirical
+      - text: "The Galactic stellar metallicity gradient implies a matching compositional gradient in interstellar objects"
+        type: theoretical
+    gaps: "With only a handful of known objects, the inference step is a demonstration; its power depends on LSST discoveries."
+    verified: "arxiv+crossref"
+  - id: marceta2023synthetic
+    title: "Synthetic Detections of Interstellar Objects with the Rubin Observatory Legacy Survey of Space and Time"
+    authors: ["Marceta, D.", "Seligman, D. Z."]
+    year: 2023
+    venue: "Planet. Sci. J. 4, 230"
+    doi: "10.3847/psj/ad08c1"
+    arxiv: "2310.17575"
+    url: null
+    areas: [solar-system]
+    kind: method
+    summary: "Marceta and Seligman inject simulated Galactic populations of interstellar objects with varied kinematics, albedos and size distributions into a moving-object survey simulator for LSST. They find that the expected detection rate depends strongly on the size distribution and albedo, and that fast sky motion with trailing losses is the main barrier to discovery."
+    key_claims:
+      - text: "LSST should detect between ~0 and 70 asteroidal interstellar objects per year, depending on size-distribution slope and albedo"
+        type: theoretical
+      - text: "Many otherwise detectable objects are missed because they move faster than 0.5 deg per day"
+        type: theoretical
+      - text: "The mean diameter of detectable inactive objects ranges from ~50 to 600 m"
+        type: theoretical
+    gaps: "The study shows that linking fast movers is the bottleneck but does not develop the linking algorithm itself."
+    verified: "arxiv+crossref"
+  - id: hoover2021population
+    title: "The Population of Interstellar Objects Detectable with the LSST and Accessible for $\\textit{In Situ}$ Rendezvous with Various Mission Designs"
+    authors: ["Hoover, D. J.", "Seligman, D. Z.", "Payne, M. J."]
+    year: 2021
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2109.10406"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Hoover, Seligman and Payne generate a synthetic population of 'Oumuamua-like objects from Galactic kinematics and identify which LSST would detect and which a spacecraft could reach. Detectable objects cluster towards the solar apex and anti-apex at high inclination, and only a few would be reachable even with an ambitious propulsion concept."
+    key_claims:
+      - text: "LSST should find of order 15 interstellar objects over its ~10-year survey"
+        type: theoretical
+      - text: "About 1-3 detectable targets would be reachable with Bridge-like propulsion but only ~0.0007-0.001 with Comet Interceptor capability"
+        type: theoretical
+      - text: "The ecliptic or the solar apex is the best place to search, depending on survey depth"
+        type: theoretical
+    gaps: "Cometary activity is ignored, so active objects such as Borisov or 3I/ATLAS, which are brighter, are not represented."
+    verified: "arxiv"
+  - id: siraj2023physical
+    title: "Physical Considerations for an Intercept Mission to a 1I/'Oumuamua-Like Interstellar Object"
+    authors: ["Siraj, A.", "Loeb, A.", "Moro-Martin, A.", "Elowitz, M.", "et al."]
+    year: 2023
+    venue: "J. Astron. Instrum. 12, 2340001"
+    doi: "10.1142/s2251171723400019"
+    arxiv: "2211.02120"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Siraj and colleagues review interstellar-object studies and set out requirements for a rendezvous mission whose main goal is a resolved image of an 'Oumuamua-like object. They tie required approach distances to object size and imaging resolution and extend population models to estimate how many reachable targets LSST will provide."
+    key_claims:
+      - text: "Between 0.38 and 84 'Oumuamua-like objects should be found by LSST in ten years (95% confidence)"
+        type: theoretical
+      - text: "Objects between one third of 'Oumuamua's size and its full size are the best imaging-rendezvous targets"
+        type: theoretical
+    gaps: "Spacecraft architectures and costs for the required rapid response are discussed qualitatively rather than designed."
+    verified: "arxiv+crossref"
+  - id: siraj2020detecting
+    title: "Detecting Interstellar Objects through Stellar Occultations"
+    authors: ["Siraj, A.", "Loeb, A."]
+    year: 2020
+    venue: "ApJL 891, L3"
+    doi: "10.3847/2041-8213/ab74d9"
+    arxiv: "2001.02681"
+    url: null
+    areas: [solar-system, methods]
+    kind: method
+    summary: "Siraj and Loeb propose finding interstellar objects through the stellar occultations they cause, which last about 0.1 s and occur at high ecliptic inclinations. Continuous monitoring of all bright stars with 1 m telescopes at 0.1 s cadence would find about one per year."
+    key_claims:
+      - text: "Occultations by interstellar objects last about 0.1 s and are concentrated at high ecliptic inclination"
+        type: theoretical
+      - text: "Monitoring all ~7e6 stars brighter than R ~ 12.5 at 0.1 s cadence with 1 m telescopes would find about one interstellar object per year"
+        type: theoretical
+    gaps: "The proposal assumes an all-sky high-cadence network that does not exist, and false positives from scintillation and other occulters are not modelled."
+    verified: "arxiv+crossref"
+  - id: bolin2025interstellar
+    title: "Interstellar comet 3I/ATLAS: discovery and physical description"
+    authors: ["Bolin, B. T.", "Belyakov, M.", "Fremling, C.", "Graham, M. J.", "et al."]
+    year: 2025
+    venue: "MNRAS Lett. 542, L139"
+    doi: "10.1093/mnrasl/slaf078"
+    arxiv: "2507.05252"
+    url: null
+    areas: [solar-system]
+    kind: survey
+    summary: "Bolin and colleagues describe the discovery of the third interstellar object, 3I/ATLAS, and its first multi-band photometry from three telescopes days after discovery. They report colours, a red spectral slope, an active dusty coma and dust production rates, establishing it as an interstellar comet."
+    key_claims:
+      - text: "3I/ATLAS has eccentricity ~6.08 and v_inf ~57 km/s"
+        type: empirical
+      - text: "Its colours give a spectral slope of 16.0 +/- 1.9% per 100 nm and the coma shows A(0)f-rho ~ 281 cm"
+        type: empirical
+      - text: "Dust production is estimated at ~0.1-1 kg/s"
+        type: empirical
+    relations:
+      - target: seligman2025discovery
+        type: complements
+    gaps: "Early photometry cannot separate nucleus from coma, so nucleus size and gas composition are left to later observations."
+    verified: "arxiv+crossref"
+  - id: cordiner2025jwst
+    title: "JWST Detection of a Carbon-dioxide-dominated Gas Coma Surrounding Interstellar Object 3I/ATLAS"
+    authors: ["Cordiner, M. A.", "Roth, N. X.", "Kelley, M. S. P.", "Bodewits, D.", "et al."]
+    year: 2025
+    venue: "ApJL 991, L43"
+    doi: "10.3847/2041-8213/ae0647"
+    arxiv: "2508.18209"
+    url: null
+    areas: [solar-system]
+    kind: survey
+    summary: "JWST NIRSpec spectra of 3I/ATLAS at 3.32 au show a coma dominated by carbon dioxide, with water, carbon monoxide, carbonyl sulfide, water ice and dust also present. The CO2-to-water ratio is among the highest measured in any comet, pointing to an unusual, CO2-rich natural nucleus."
+    key_claims:
+      - text: "The coma CO2/H2O mixing ratio is 7.6 +/- 0.3, 4.5 sigma above the trend for Solar System comets at similar heliocentric distance"
+        type: empirical
+      - text: "H2O, CO, OCS, water ice and dust are detected alongside CO2"
+        type: empirical
+    gaps: "A single epoch is reported, so the evolution of composition with heliocentric distance is not covered here."
+    verified: "arxiv+crossref"
+  - id: forbes2026size
+    title: "The Size of 3I/ATLAS from Non-gravitational Acceleration"
+    authors: ["Forbes, J. C.", "Butler, H."]
+    year: 2026
+    venue: "Res. Notes AAS 10, 12"
+    doi: "10.3847/2515-5172/ae3747"
+    arxiv: "2512.18341"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Forbes and Butler compare the mass loss needed to drive the non-gravitational acceleration of 3I/ATLAS with measured mass-loss estimates. The two agree if the nucleus is about 1 km across, with the size scaling weakly with the assumed outgassing asymmetry and density."
+    key_claims:
+      - text: "Mass loss and non-gravitational acceleration agree for a nucleus about 1 km in diameter"
+        type: theoretical
+      - text: "For one recent acceleration solution the diameter is 820-1050 m (asymmetry 0.5, density 0.5 g cm^-3), scaling as (asymmetry/density)^(1/3)"
+        type: theoretical
+    gaps: "The estimate needs large extrapolations of mass-loss rates along the orbit, which dominate its systematic uncertainty."
+    verified: "arxiv+crossref"
+  - id: taylor2025kinematic
+    title: "The Kinematic Age of 3I/ATLAS and Its Implications for Early Planet Formation"
+    authors: ["Taylor, A. G.", "Seligman, D. Z."]
+    year: 2025
+    venue: "ApJL 990, L14"
+    doi: "10.3847/2041-8213/adfa28"
+    arxiv: "2507.08111"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Taylor and Seligman use the kinematics of the three known interstellar objects to infer their ages and the metallicities of their parent stars. 3I/ATLAS, arriving at 58 km/s, is likely several billion years old, which suggests interstellar objects form efficiently early in Galactic history and at low metallicity."
+    key_claims:
+      - text: "3I/ATLAS is likely ~3-11 Gyr old if interstellar objects follow the stellar age-velocity relation"
+        type: theoretical
+      - text: "There is a 12% chance that 3I/ATLAS formed around a star with [Fe/H] <= -0.4"
+        type: theoretical
+    gaps: "Ages assume interstellar objects heat dynamically like stars, which is not independently tested."
+    verified: "arxiv+crossref"
+  - id: cloete2024machine
+    title: "Machine learning methods for automated interstellar object classification with LSST"
+    authors: ["Cloete, R.", "Veres, P.", "Loeb, A."]
+    year: 2024
+    venue: "A&A 691, A338"
+    doi: "10.1051/0004-6361/202451118"
+    arxiv: "2412.02112"
+    url: null
+    areas: [solar-system, methods]
+    kind: method
+    summary: "Cloete, Veres and Loeb train several machine-learning classifiers to pick interstellar-object tracklets out of simulated LSST detections. Gradient boosting and random forests perform best, and derived orbit-quality quantities matter more than raw observables."
+    key_claims:
+      - text: "Gradient boosting reached precision 0.9987, recall 0.9986 and F1 0.9987 on simulated LSST tracklets"
+        type: methodological
+      - text: "Random forests and gradient boosting beat stochastic gradient descent and neural networks for this task"
+        type: methodological
+    gaps: "Performance is measured only on simulated data, and how it holds up with real LSST linking errors and rare classes is untested."
+    verified: "arxiv+crossref"
+  - id: ezell2023detection
+    title: "Detection Rate of <50-meter Interstellar Objects with LSST"
+    authors: ["Ezell, C.", "Loeb, A."]
+    year: 2023
+    venue: "arXiv preprint"
+    doi: null
+    arxiv: "2303.14766"
+    url: null
+    areas: [solar-system]
+    kind: theory
+    summary: "Ezell and Loeb estimate how many small interstellar objects of 1-50 m LSST will find, calibrating the population on past detections and testing two albedo distributions. Detections rise with size, giving up to about one small object every two years."
+    key_claims:
+      - text: "LSST should detect up to one interstellar object smaller than 50 m about every two years"
+        type: theoretical
+      - text: "A survey one magnitude deeper would raise the rate about tenfold"
+        type: theoretical
+    gaps: "Trailing losses and linking efficiency for fast-moving small objects, which other studies find dominant, are treated simply."
+    verified: "arxiv"
+  - id: kosogorov2026all
+    title: "All-Sky Ultra-Narrowband Spectral Imaging with the OVRO-LWA: Technosignature Constraints and Axion-Like Particle Prospects"
+    authors: ["Kosogorov, N.", "Hallinan, G.", "Hellbourg, G.", "Anderson, M. M.", "et al."]
+    year: 2026
+    venue: "AJ 172, 44"
+    doi: "10.3847/1538-3881/ae77f0"
+    arxiv: "2606.04304"
+    url: null
+    areas: [radio]
+    kind: survey
+    summary: "Channelises OVRO-LWA all-sky data to about 10 Hz and images every channel of one 30 s epoch at 50-86 MHz, looking for compact sky-fixed ultra-narrowband sources. No candidate survives; the paper turns the image noise into limits on isotropic transmitters and on axion-like-particle lines."
+    key_claims:
+      - text: "10-sigma limit of about 1.2e14 W EIRP at 10 pc for an unresolved ~10 Hz line at 50-86 MHz, from a single 30 s epoch over the visible hemisphere."
+        type: limit
+      - text: "First imaging (rather than beamformed) narrowband technosignature search below 90 MHz, so every visible star is covered at once."
+        type: methodological
+    search_parameters:
+      regime: radio
+      freq_min_ghz: 0.050
+      freq_max_ghz: 0.086
+      wavelength_nm: null
+      n_targets: null
+      target_type: "all-sky (visible hemisphere)"
+      signal_type: "narrowband, no drift correction"
+      sensitivity: "EIRP ~1.2e14 W at 10 pc (10 sigma), ~100 Jy per 9.9 Hz channel"
+      instrument: "OVRO-LWA"
+      data_public: unknown
+      code_url: null
+    relations:
+      - target: taylor2026lofreq
+        type: complements
+      - target: tremblay2020seti
+        type: complements
+    gaps: "One 30 s epoch, no drift-rate search, sensitivity falls toward the horizon; nothing below 50 MHz and no repeat epochs to test persistence."
+    verified: "arxiv+crossref"

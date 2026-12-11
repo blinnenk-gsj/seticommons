@@ -148,8 +148,9 @@ problems:
     opposite: thousands of 8-second looks at the same few square degrees, in three bands at once, with every
     detection kept. Its era (1997-2001) also predates large satellite constellations, so the glint foreground
     can be measured at a time when it was small. Sub-second glints from geosynchronous satellites are now known
-    to be a large optical foreground (Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497));
-    recovering them near the belt gives the search a built-in positive control.
+    to be a large optical foreground (Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497);
+    [[corbett2020orbital]] for untargeted sub-second searches); recovering them near the belt gives the search a
+    built-in positive control.
   acceptance_criteria:
     - "For each of the 35 fields, the number of scans used, the coverage map (N_cov per position) and the number of detections retrieved are published with the retrieval date."
     - "Every one-scan source and repeater passing steps 2-3 is listed with ndet, ph_qual, cc_flg, the scan time, site, glint geometry (belt and shadow) and its ladder rung."
@@ -160,7 +161,7 @@ problems:
     - "Candidate table (field, scan_key, jdate, ra, dec, J/H/Ks, ndet, geometry flags, ladder rung)"
     - "Per-field coverage and rate limits; repeater period-search results"
     - "Notebook from TAP to limits, with the injection and null tests"
-  references: [wright2014nearinfrared, maire2019search]
+  references: [wright2014nearinfrared, maire2019search, nir2021high, corbett2020orbital]
   data_resources:
     - name: "IRSA TAP (pt_src_c, pscan_dat_c, deepcal_src)"
       url: "https://irsa.ipac.caltech.edu/TAP"
@@ -195,9 +196,14 @@ problems:
     geometry.
 
     **Prior searches.** Optical sub-second glints from geosynchronous satellites have a measured rate of tens per
-    square degree per day (Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497)). No
-    infrared survey has been searched for single-frame flashes, and 2MASS (1997-2001) is the only all-sky
-    near-infrared survey with simultaneous three-band frames. The calibration-field problem
+    square degree per day (Nir et al. 2021, [arXiv:2011.03497](https://arxiv.org/abs/2011.03497)); orbital
+    flashes dominate untargeted sub-second optical searches ([[corbett2020orbital]]) and second-scale
+    flashes trace high-orbit debris ([[tanaka2025second]]). Optical sub-second rate limits for
+    astrophysical flashes come from OASES ([[arimatsu2021detectability]]). We found no published
+    single-frame flash search of an infrared survey (seed and corpus, 2026-12-10; the NEOWISE version
+    is posed in h-flashes-neowise-two-band-single-frame-flashes), and 2MASS (1997-2001) is the only
+    all-sky near-infrared survey with simultaneous three-band frames. **What is new:** an all-sky
+    near-infrared sub-second flash rate limit from a time when the glint foreground was small. The calibration-field problem
     (cg3-2mass-calfield-one-scan-transients-repeaters) uses repetition in 6 square degrees; this one uses
     the frame structure over 41,000 square degrees, where no repetition exists, so it has to rely on
     simultaneity and frame counts.
@@ -238,6 +244,11 @@ problems:
        dominated by noise and confirm that noise candidates do not prefer any geometry; repeat the
        geometry statistics with times shifted by 12 hours (random geometry) to measure the chance
        distribution.
+    6. **Completeness and units:** from the per-frame detection threshold implied by step 1, compute
+       the probability that a flash of given J, H, Ks fluence inside one 1.3 s frame passes steps 2-3
+       (the flash may fall anywhere in the frame; no frame-level images are public, so this is a
+       model, stated as such). Express the rate limit versus fluence F (J m^-2 per band); for flashes
+       on catalogued stars with Gaia distances also give E_iso = 4 pi d^2 F.
 
     **False positives.** Noise and faint steady stars at the frame limit (step 1); streak fragments of
     satellites and meteors (several candidates in one scan, aligned); cosmic rays coinciding on two arrays
@@ -260,12 +271,12 @@ problems:
     - "The single-frame probability versus SNR for steady sources and the chosen SNR_min per band are reported with the sample used."
     - "Candidate rates per unit exposure are given for the four geometry classes, with the time-shifted null."
     - "Every candidate outside sunlit near-belt geometry has its cross-match results and ladder rung tabulated."
-    - "A rate limit for flashes in Earth's shadow (per deg^2 per hour, versus magnitude) is derived."
+    - "A rate limit for flashes in Earth's shadow (per deg^2 per hour, versus magnitude and fluence) is derived, with the completeness model of step 6."
   deliverables:
     - "Candidate table (designation or cntr, jdate, site, J/H/Ks, ndet, geometry class, counterparts, ladder rung)"
     - "Figure of candidate rate versus distance from the geostationary belt, sunlit versus shadow"
     - "Notebook from TAP to the rate limits"
-  references: [wright2014nearinfrared]
+  references: [wright2014nearinfrared, nir2021high, corbett2020orbital, tanaka2025second, arimatsu2021detectability, maire2019search]
   data_resources:
     - name: "IRSA TAP (fp_psc, pt_src_rej)"
       url: "https://irsa.ipac.caltech.edu/TAP"
@@ -299,9 +310,9 @@ problems:
     **Prior searches.** Narrowband technosignature searches above 35 GHz are few: the first ALMA search
     covered two Band 3 windows near 91-93 GHz towards 28 stars in calibrator fields (Mason et al. 2024,
     [arXiv:2411.19827](https://arxiv.org/abs/2411.19827)); SETI Commons' ub-alma-calibrator-scan-bycatch extends
-    that to ALMA Bands 1 and 3. Nothing has been searched above 950 GHz, and no heterodyne data from space
-    have been used. An arXiv search on 2026-12-07 ("SETI" with terahertz, submillimetre or far-infrared)
-    returned no such study. The HIFI reference spectra have so far been used only to check ON-target data
+    that to ALMA Bands 1 and 3. We found no narrowband radio-style search above 950 GHz and no use of
+    heterodyne data from space: an arXiv search on 2026-12-07 ("SETI" with terahertz, submillimetre or
+    far-infrared) returned no such study. The HIFI reference spectra have so far been used only to check ON-target data
     for contamination.
 
     **Data.** ESA Herschel legacy repository (plain HTTP, worked on 2026-12-07 while the HSA TAP returned 503):
@@ -363,7 +374,8 @@ problems:
     and the atmosphere becomes opaque at higher frequencies. Herschel/HIFI recorded thousands of reference
     spectra above the atmosphere at very high spectral resolution, and they sit unused. A transmitter at these
     frequencies would suffer much less interstellar dispersion and scattering than one at gigahertz frequencies
-    but higher Doppler drift; the limits from this search would be the first in most of the 480-1910 GHz range.
+    but higher Doppler drift; our ledger holds no narrowband limits in most of the 480-1910 GHz range, so this
+    search would supply them.
   acceptance_criteria:
     - "The list of observations used (obsid, mode, reference scheme, OFF coordinates, integration time, backends) is published with the retrieval date."
     - "The injection-recovery curve and false-alarm rate per band and spectrometer are reported."
@@ -400,15 +412,16 @@ problems:
     regions, evolved stars, comets and galaxies. The HIFI team released baseline-corrected versions of about
     two thirds of them and an automatic line catalogue with identifications against CDMS and JPL for 278
     observations, but explicitly did not release the lines it could not assign (the "U-lines"). Rebuild the
-    U-line list, then ask the technosignature questions nobody has asked of it: are any unidentified lines
+    U-line list, then ask technosignature questions of it that we found no study asking: are any unidentified lines
     much narrower than every identified line of the same source, present in both polarisations and stable
     in sky frequency, or arranged in equally spaced combs?
 
     **Prior searches.** Full HIFI line surveys identify most features with radiative-transfer models (for
     example Sgr B2(M): 92 isotopologues of 49 molecules, Möller et al. 2021,
     [arXiv:2104.13150](https://arxiv.org/abs/2104.13150)) and treat leftovers as unknown molecules or
-    blends. No technosignature test has been applied to unidentified lines in any submillimetre line
-    survey, and the HIFI U-lines have never been published as a set. The reference-position problem
+    blends. We found no technosignature test applied to unidentified lines in a submillimetre line
+    survey (arXiv, 2026-12-07), and the HIFI release notes state that the U-lines were not released as
+    a set. The reference-position problem
     (cg3-herschel-hifi-off-position-narrowband) covers blank sky; this one covers the targets themselves.
     Line combs in optical spectra are posed in cg-desi-dr1-residual-spectral-comb and, in the mid-infrared,
     cg2-jwst-miri-mrs-co2-co-laser-combs.
@@ -520,8 +533,8 @@ problems:
     **Prior searches.** The Feature Finder papers (Hopwood et al. 2020,
     [arXiv:2005.12459](https://arxiv.org/abs/2005.12459); Benson et al. 2020, line identification and off-axis
     spectra, [arXiv:2005.12461](https://arxiv.org/abs/2005.12461)) describe the catalogue and the template
-    match; neither studied the unmatched features as a population. No technosignature use of SPIRE FTS
-    spectra exists (arXiv search, 2026-12-07). At 1.2 GHz resolution every line is unresolved, so this
+    match; neither studied the unmatched features as a population. We found no technosignature use of
+    SPIRE FTS spectra (arXiv search, 2026-12-07). At 1.2 GHz resolution every line is unresolved, so this
     problem relies on frequency identity and repetition, not width (the HIFI problems test width).
 
     **Data.** ESA legacy repository (worked on 2026-12-07):
@@ -625,10 +638,12 @@ problems:
     The transient flags have been used to map the South Atlantic Anomaly (Nguyen et al. 2026,
     [arXiv:2607.02809](https://arxiv.org/abs/2607.02809)) and satellite trails have been counted (73% of
     images, about 2.2 trails per exposure; Borlaff et al. 2026,
-    [arXiv:2605.27501](https://arxiv.org/abs/2605.27501)). Nobody has used the two focal planes as a
+    [arXiv:2605.27501](https://arxiv.org/abs/2605.27501)). We found no use of the two focal planes as a
     coincidence detector for point-like flashes, which is the classic false-alarm rejection of pulsed optical
     and near-infrared SETI ([[wright2014nearinfrared]], [[maire2019search]]) applied to a 40-square-degree
-    field. No SPHEREx technosignature study exists (arXiv search, 2026-12-07).
+    field, and no SPHEREx technosignature study (arXiv search, 2026-12-07). **What is new:** a two-colour,
+    sub-exposure infrared flash rate limit from space, with cosmic rays rejected by coincidence and
+    glints by morphology and geometry ([[corbett2020orbital]], [[tanaka2025second]]).
 
     **Data.** IRSA TAP `spherex.obscore` (collections spherex_dr1_deep, 233,681 images, and spherex_qr3_deep,
     99,454, on 2026-12-07; columns obs_id, energy_bandpassname = SPHEREx-D1..D6, t_min, t_exptime, s_region,
@@ -693,21 +708,22 @@ problems:
     (point-like in both bands, same exposure half, not a satellite geometry, above the null; reported with
     exposure, position and the monitoring that would catch a repeat).
   background: |
-    Wide-field sub-second searches in the infrared do not exist; SPHEREx's onboard jump detection was built to
-    remove cosmic rays but also records every fast brightening. The deep fields near the ecliptic poles are
+    We found no published wide-field sub-second search in the infrared (the 2MASS and NEOWISE versions are
+    posed in cg3-2mass-allsky-single-frame-triband-flashes and h-flashes-neowise-two-band-single-frame-flashes);
+    SPHEREx's onboard jump detection was built to remove cosmic rays but also records every fast brightening. The deep fields near the ecliptic poles are
     visited thousands of times, far from the geostationary belt and with few asteroids, which makes them the
     cleanest place to test whether the flag coincidences are all explained.
   acceptance_criteria:
     - "The list of exposures and detector pairs used (obs_id, detectors, t_min) and the rejected ones (SAA, transient fraction) are published."
     - "The coincidence count and the shifted-pair null are reported per detector pair and per week."
     - "Every point-like coincidence above the null is tabulated with flag shapes, counterparts, repetition at its position, satellite geometry and ladder rung."
-    - "The flash fluence threshold is derived and the rate limit per deg^2 per hour is given for catalogued stars and empty positions."
+    - "The flash fluence threshold is derived and calibrated by injection, and the rate limit per deg^2 per hour is given for catalogued stars and empty positions; for catalogued stars with Gaia distances the fluence is also given as E_iso = 4 pi d^2 F."
     - "Code reads only FLAGS extensions (or documents why more was needed) and runs on a laptop shard by shard."
   deliverables:
     - "Coincidence catalogue with ladder rungs"
     - "Rate limits and the derivation of the fluence threshold"
     - "Notebook from ObsCore to the limits, including the shifted-pair null"
-  references: [wright2014nearinfrared, maire2019search, hippke2018interstellar]
+  references: [wright2014nearinfrared, maire2019search, hippke2018interstellar, corbett2020orbital, tanaka2025second]
   data_resources:
     - name: "IRSA TAP (spherex.obscore)"
       url: "https://irsa.ipac.caltech.edu/TAP"
@@ -744,7 +760,11 @@ problems:
     targets extended emission (PAH and Paschen-alpha, Saydjari et al. 2026,
     [arXiv:2611.12846](https://arxiv.org/abs/2611.12846)), and terrestrial airglow lines are known in the data
     (He I 1.083 um, O I 0.8446 and 1.1287 um; Hui et al. 2026, [arXiv:2605.00851](https://arxiv.org/abs/2605.00851)).
-    No search for continuum-free point sources exists (arXiv search, 2026-12-07).
+    We found no search for continuum-free point sources in SPHEREx data (arXiv search, 2026-12-07);
+    the optical analogues are the monochromatic-light search toward the Galactic Centre
+    ([[marcy2022monochromatic]]) and the
+    open MUSE question `h-lasers-muse-archive-line-only-sources`. What is new: 0.75-5 micron and the
+    deep-field revisits.
 
     **Data.**
     - DR1 all-sky HiPS cube (released 2026-11-01): HEALPix order 5, 512 x 512 tiles, 12.9-arcsec pixels,
@@ -796,7 +816,11 @@ problems:
        common redshift; a second line identifies a galaxy or nebula.
     6. **Off-star stacking (limits only):** for the Gaia DR4 sample above, stack channel images at offsets
        of 2-10 pixels from each star (12-60 arcsec, beyond the PSF wings; about 120-6,000 au at 10-100 pc)
-       and report per-star line-flux and isotropic-equivalent power limits per channel.
+       and report per-star line-flux limits F and power limits per channel: isotropic
+       EIRP = 4 pi d^2 F, and for a beamed laser P = EIRP / G with G = (pi D / lambda)^2
+       (D = 10 m: G = 6.2e13 at 4 micron, so F = 1e-18 W m^-2 at 20 pc gives P = 7.7e4 W,
+       illustrative). Note that a beam aimed at Earth from 120-6,000 au off the star is a
+       different geometry from a planet-based laser; state the assumption.
     7. **Null and completeness:** inject PSF-shaped single-channel sources of known flux into the tile cubes
        and into cutouts; report recovery versus flux and channel, and the false-candidate rate from the same
        search on channel images built from a random half of the exposures differenced against the other half.

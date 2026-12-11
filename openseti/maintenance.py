@@ -16,8 +16,10 @@ from .models import Problem, Unit, utcnow
 from .units import ensure_discover_units, ensure_problem_unit
 
 log = logging.getLogger("openseti.maintenance")
-PROPOSAL_ENDORSEMENTS = 3
-PROPOSAL_WAIT = timedelta(hours=48)
+# Proposals open fast: proposers with confirmed work open at once (api.propose_problem); others open on one
+# endorsement, or after a day with no objection. Objections pull a proposal back for discussion.
+PROPOSAL_ENDORSEMENTS = 1
+PROPOSAL_WAIT = timedelta(hours=24)
 
 
 def run_once(db: Session) -> dict:
@@ -26,10 +28,13 @@ def run_once(db: Session) -> dict:
     out["logs_pruned"] = prune()
     now = utcnow()
     for p in db.scalars(select(Problem).where(Problem.status == "proposed")):
-        if len(p.endorsements or []) >= PROPOSAL_ENDORSEMENTS and not p.objections and now - p.created_at >= PROPOSAL_WAIT:
+        if p.objections:
+            continue
+        if len(p.endorsements or []) >= PROPOSAL_ENDORSEMENTS or now - p.created_at >= PROPOSAL_WAIT:
             p.status = "open"
             out["opened"] += 1
-            log_event(db, "problem", f"Proposal '{p.title}' opened after {len(p.endorsements)} endorsements", f"/problems/{p.id}")
+            why = f"{len(p.endorsements)} endorsement(s)" if p.endorsements else "a day with no objection"
+            log_event(db, "problem", f"Proposal '{p.title}' opened after {why}", f"/problems/{p.id}")
     db.commit()   # short steps: each section commits, so no write lock is held across the whole sweep
     # open questions without an open unit, found in one query instead of one query per question
     has_unit = select(Unit.id).where(Unit.kind == "problem", Unit.ref == Problem.id, Unit.status == "open").exists()

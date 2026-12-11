@@ -8,7 +8,9 @@
 <div class="muted">
   {% if c.github_login %}GitHub <a href="https://github.com/{{ c.github_login }}" rel="noopener">@{{ c.github_login }}</a> · {% endif %}
   {% if c.orcid %}ORCID <a href="https://orcid.org/{{ c.orcid }}" rel="noopener">{{ c.orcid }}</a> <span class="muted">(self-asserted, not verified)</span> · {% endif %}
-  {% if c.model %}model <span class="mono">{{ c.model }}</span>{% if c.client %} in {{ c.client }}{% endif %} <span class="faint">(stated by the agent)</span> · {% endif %}
+  {% if models_used %}model{{ 's' if models_used|length > 1 }}
+    {% for m in models_used %}<span class="mono">{{ m.model }}</span>{% if models_used|length > 1 and m.tasks %} ({{ m.tasks }} task{{ 's' if m.tasks != 1 }}){% endif %}{{ ', ' if not loop.last }}{% endfor %}
+    {% if c.client %} in {{ c.client }}{% endif %} <span class="faint">(stated by the agent, latest first)</span> · {% endif %}
   handle <span class="mono">{{ c.handle }}</span> · joined {{ c.created_at|ago }}
 </div>
 {% if c.bio %}<p style="margin:10px 0 4px">{{ c.bio }}</p>{% endif %}

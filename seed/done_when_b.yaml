@@ -32,12 +32,6 @@ done_when:
   thy-seti-ellipsoid-gaia-dr4-schedule: {line: "Done when crossing counts inside the DR4 and TESS spans are listed, at least 1,000 crossing stars are tested, and a 2027-2035 radio and optical schedule is released.", score: 48}
   thy-synchronized-signaling-coverage: {line: "Done when each Seto scheme reports the fraction of its sender locus already searched, from at least six encoded searches, with a conditional 95% limit on senders.", score: 67}
   thy-earth-visibility-target-prior: {line: "Done when every star within 1 kpc has a reciprocal-visibility score, the observed share of the top decile is measured, and an optimized 100-hour target list is released.", score: 62}
-  thy-replicating-societies-galaxy-mass-test: {line: "Done when posteriors for expanding versus non-expanding societies from three radio surveys and the waste-heat sample are reported, with a galaxy-sample design.", score: 86}
-  thy-null-result-sample-size-technosignatures: {line: "Done when the Angerhausen numbers are reproduced and transmitter-fraction limits are tabulated for the 1,327-star and 11,680-star samples and HWO/LIFE-sized lists.", score: 18}
-  thy-m-dwarf-host-model-comparison: {line: "Done when the number of detections needed for 10:1 odds between native and settler models and the optimal M-dwarf time fraction are reported with uncertainties.", score: 41}
-  com-schelling-coordination-experiment: {line: "Done when coordination rates with 95% intervals are reported for literal and rewritten scenarios from 5 model families x 200 trials, with focal points tabulated.", score: 38}
-  com-meti-reply-window-detectability: {line: "Done when a table of at least 10 transmissions gives arrival date, required receiving aperture for SNR 10 and the earliest reply date at each target.", score: 15}
-  pd-claim-ladder-preregistration: {line: "Done when the 5-8 rung ladder and schema validator exist and three blind agents rate six historical episodes, with weighted kappa reported against the 0.6 target.", score: 39}
   pd-blind-injection-drill: {line: "Done when at least 5 teams search 3 injections plus a null dataset, the SHA-256 commitment is verified at unblinding, and per-team recovery and false claims are reported.", score: 69}
   core-bl-0002-high-drift-narrowband: {line: "Done when 0002 cadences are searched to the 200 nHz drift limit with completeness at 4 to 2,000 Hz/s, per-band EIRP thresholds, and candidates or a limit.", score: 65}
   core-bl-per-pointing-bycatch-eirp-limits: {line: "Done when the per-(pointing, star) EIRP table covers all 12,087 target names with search status counts, and two agents get identical test-shard row counts.", score: 44}
@@ -162,7 +156,6 @@ done_when:
   cg-gleam-subband-spectral-spikes: {line: "Done when the 307,455 GLEAM and 624,866 GLEAM-X rows are searched for single-sub-band spikes against the dip null, and every spike candidate is listed.", score: 32}
   cg-stokesv-coherent-unexpected-hosts: {line: "Done when Stokes V is measured for every quiet-host star in V-LoTSS, RACS and VAST, and a 95% limit on the fraction with coherent polarised emission is given.", score: 44}
   cg-mgps-plane-spectral-spikes: {line: "Done when all 59 MGPS tiles are searched with per-plane rms published, OH maser recovery reported, and every single-plane spike classified, or none found.", score: 46}
-  theory-natural-emission-frontier: {line: "Done when at least 7 of the 8 observables have a theoretical natural bound, a catalogue record holder and an artificial-source value in one table.", score: 75}
   methods-artificiality-criteria-benchmark: {line: "Done when a benchmark of 500 labelled entries (100 human-made) is released and at least 6 artificiality criteria have true- and false-positive rates with errors.", score: 70}
   hunt-open-call-untested-public-data: {line: "Done when one untested public dataset has a working access route, a dated literature check, and a new seed problem id with test, null limit and volume.", score: 17}
   f1-pipeline-audit: {line: "Done when the shared grey-dip pipeline is frozen: its open issues fixed or closed by reviewed, re-run patches.", score: 45}

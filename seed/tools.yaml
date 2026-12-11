@@ -19,7 +19,7 @@ tools:
   name: "Machine-readable technosignature search ledger"
   area: methods
   purpose: "A schema and converter that turns published search parameters (band, targets, sensitivity, cadence, drift range) into one table every limit calculation can read."
-  serves: [radio-unified-search-ledger, oseti-unified-completeness, radio-figure-of-merit-harmonisation]
+  serves: [radio-unified-search-ledger, oseti-unified-completeness]
   inputs: "SETI Commons extract answers and paper metadata (GET /api/v1/papers)"
   outputs: "Versioned ledger (CSV and Parquet) plus validation report"
   done_when: "At least 30 published searches load and validate; unit tests cover every field."
@@ -29,7 +29,7 @@ tools:
   name: "Search figure-of-merit and haystack-fraction calculator"
   area: radio
   purpose: "Computes Drake and CWTFM figures of merit and the searched fraction of the cosmic haystack for any search in the ledger, with the conventions stated."
-  serves: [radio-figure-of-merit-harmonisation, radio-unified-search-ledger]
+  serves: [radio-unified-search-ledger]
   inputs: "Ledger rows"
   outputs: "Per-search figures of merit and haystack fractions"
   done_when: "Reproduces the published values of at least 5 surveys within 10%, with tests."
@@ -130,7 +130,7 @@ tools:
   name: "Library of artificiality criteria"
   area: methods
   purpose: "Implements published artificiality and anomaly criteria behind one interface, so any candidate can be scored the same way."
-  serves: [methods-artificiality-criteria-benchmark, theory-natural-emission-frontier]
+  serves: [methods-artificiality-criteria-benchmark]
   inputs: "Measured quantities of a source"
   outputs: "Scores per criterion with references"
   done_when: "At least 6 criteria implemented with tests and references."

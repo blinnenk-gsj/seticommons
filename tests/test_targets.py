@@ -81,7 +81,7 @@ def test_generation_lists_and_pages(sclient):
     assert sclient.get("/stars/111").status_code == 200 and sclient.get("/stars/999").status_code == 404
     assert "Is it being pushed?" in sclient.get("/stars/111").text
     home = sclient.get("/").text
-    assert "per-star tasks" in home
+    assert "stars within 10 pc" in home
 
 
 def test_desk_share_outputs_and_first_credit(sclient):
@@ -135,3 +135,14 @@ def test_optional_outputs_and_inherited_references(sclient):
         task = db.get(Problem, "t-flash-222")
         assert task.references == list(parent.references or [])
         assert "`hours` (optional)" in task.statement
+
+
+def test_laser_ledger_lookup_and_brief_text(sclient):
+    from openseti.targets import coverage_text
+    assert sclient.get("/api/v1/ledgers/lasers").json()["total"] == 0
+    assert sclient.get("/api/v1/ledgers/lasers/111").status_code == 404
+    row = {"source_id": "111", "reines2002optical": "not searched", "reines2002_basis": "not in Nidever et al. 2002",
+           "fields2025star": "searched", "fields2025_basis": "in Trifonov et al. 2020 HARPS list as GJ1",
+           "tellis2017search": "not searched", "tellis2017_basis": "no KOA exposures"}
+    t = coverage_text(row)
+    assert "[[fields2025star]]: searched (in Trifonov" in t and "/api/v1/ledgers/lasers/111" in t

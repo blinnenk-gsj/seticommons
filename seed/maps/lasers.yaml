@@ -1,7 +1,7 @@
 # Coverage map of the "Laser lines" hunt (HUNT_ID lasers), drafted 2026-12-07/08.
 # Rows: public datasets that could hold a laser line. Columns: signal shapes. One cell per pair that is not
 # trivially impossible. Status: published (a paper with a limit exists), task (a SETI Commons question covers it),
-# gap (nobody covers it), not-possible (a physical or instrumental reason). Counts, sizes and URLs were
+# gap (no paper or question we found covers it), not-possible (a physical or instrumental reason). Counts, sizes and URLs were
 # measured on 2026-12-07 unless the text says otherwise (see the header of seed/hunt_lasers.yaml).
 # Conference abstracts without a stated limit (ALIAS on APOGEE, HPF M-dwarf searches) are not "published".
 hunt: lasers
@@ -82,7 +82,7 @@ cells:
   - {dataset: sdss, signal: galaxy-line, status: task, task: h-lasers-desi-galaxy-unresolved-lines, value: low, why: "SDSS galaxies are the natural second sample once the DESI pipeline exists."}
   # ---- APOGEE
   - {dataset: sdss-apogee, signal: steady-line, status: task, task: oseti-apogee-1550nm-laser-lines, value: high, why: "ALIAS conference abstracts (isaacson2023breakthrough, hand2024identifying) report anomalous-line work but no published limit."}
-  - {dataset: sdss-apogee, signal: transient-line, status: gap, value: medium, why: "Per-visit apVisit spectra (typically several visits per star) are not used by any question."}
+  - {dataset: sdss-apogee, signal: transient-line, status: task, task: oseti-apogee-1550nm-laser-lines, value: medium, why: "Its test searches apVisit spectra and has a transient class (revised 2026-12-10)."}
   - {dataset: sdss-apogee, signal: planet-doppler-line, status: gap, value: low, why: "13 km/s per element and a few visits; feasible only for hot planets with many visits."}
   # ---- RAVE
   - {dataset: rave-dr6, signal: steady-line, status: task, task: cg-rave-dr6-laser-lines-fibre-coincidence, value: medium}
@@ -94,8 +94,8 @@ cells:
   - {dataset: eso-giraffe, signal: steady-line, status: task, task: h-lasers-eso-giraffe-gaia-eso-lines, value: high}
   - {dataset: eso-giraffe, signal: transient-line, status: task, task: h-lasers-eso-giraffe-gaia-eso-lines, value: medium}
   # ---- HARPS / ESPRESSO
-  - {dataset: eso-archive-harps-espresso, signal: steady-line, status: published, papers: [fields2025star], limit: "One HARPS spectrum of each of 2,821 stars searched; 285 peaks found, three spikes (GJ 317, HIP 87607, CD-31 2415) still unexplained.", task: fu-oir-harps-tier5-laser-spikes, value: high}
-  - {dataset: eso-archive-harps-espresso, signal: transient-line, status: task, task: h-lasers-harps-all-epochs-transient-lines, value: high}
+  - {dataset: eso-archive-harps-espresso, signal: steady-line, status: published, papers: [fields2025star, marcy2021search, marcy2022search], limit: "One HARPS spectrum of each of 2,821 stars searched; 285 peaks found, three spikes (GJ 317, HIP 87607, CD-31 2415) still unexplained. All-epoch HARPS searches of Proxima (107 spectra, 20-120 kW) and alpha Cen A/B (15,362 spectra, 1.4-5.4 MW). ESPRESSO: no published search; task x-lasers-espresso-nearest-stars-all-epochs.", task: fu-oir-harps-tier5-laser-spikes, value: high}
+  - {dataset: eso-archive-harps-espresso, signal: transient-line, status: task, task: h-lasers-harps-all-epochs-transient-lines, value: high, why: "ESPRESSO, including minute-cadence runs: x-lasers-espresso-nearest-stars-all-epochs."}
   - {dataset: eso-archive-harps-espresso, signal: planet-doppler-line, status: task, task: r3-oir-planet-frame-laser-coadd, value: high}
   - {dataset: eso-archive-harps-espresso, signal: line-comb, status: gap, value: low, why: "Residual autocorrelation at fixed spacings in R 115,000 spectra would test frequency combs; no question does it."}
   - {dataset: eso-archive-harps-espresso, signal: spectral-modulation, status: gap, value: low, why: "The Borra-type test at high resolution was done with APF and Levy spectra (isaacson2019breakthrough), not on the HARPS archive."}
@@ -113,13 +113,13 @@ cells:
   # ---- CARMENES
   - {dataset: carmenes-dr1, signal: steady-line, status: task, task: h-lasers-carmenes-dr1-m-dwarf-lines, value: high}
   - {dataset: carmenes-dr1, signal: transient-line, status: task, task: h-lasers-carmenes-dr1-m-dwarf-lines, value: high}
-  - {dataset: carmenes-dr1, signal: planet-doppler-line, status: gap, value: medium, why: "Tens of epochs per nearby M dwarf with known planets; the planet-frame co-add has not been applied to CARMENES."}
+  - {dataset: carmenes-dr1, signal: planet-doppler-line, status: task, task: x-lasers-carmenes-planet-frame-m-dwarfs, value: medium, why: "Tens of epochs per nearby M dwarf with known planets (added 2026-12-10)."}
   # ---- HARPS-N
   - {dataset: tng-harpsn, signal: steady-line, status: task, task: h-lasers-harpsn-northern-echelle-lines, value: medium}
   - {dataset: tng-harpsn, signal: transient-line, status: task, task: h-lasers-harpsn-northern-echelle-lines, value: medium}
   - {dataset: tng-harpsn, signal: planet-doppler-line, status: gap, value: medium, why: "Northern planet hosts (Kepler, K2 fields) with dense RV series; the planet-frame co-add uses ESO data only."}
   # ---- Keck HIRES
-  - {dataset: keck-koa-hires, signal: steady-line, status: published, papers: [reines2002optical, tellis2015search, tellis2017search], limit: "577 stars (about 50 kW for a 10 m launcher) and 5,600 FGKM planet-search stars (3 kW to 13 MW); no candidates. Other HIRES programmes not searched.", task: h-lasers-koa-hires-beyond-cps, value: medium}
+  - {dataset: keck-koa-hires, signal: steady-line, status: published, papers: [reines2002optical, tellis2015search, tellis2017search], limit: "577 stars (about 50 kW for a 10 m launcher) and 5,600 FGKM planet-search stars (3 kW to 13 MW); no candidates; APF searches in zuckerman2023breakthrough. We found no laser search of other HIRES programmes.", task: h-lasers-koa-hires-beyond-cps, value: medium}
   - {dataset: keck-koa-hires, signal: transient-line, status: gap, value: medium, why: "The published searches used combined or single spectra of planet-search stars; an all-epoch search like h-lasers-harps-all-epochs-transient-lines is not posed for HIRES."}
   - {dataset: keck-koa-hires, signal: planet-doppler-line, status: gap, value: medium, why: "Decades of HIRES RV spectra of planet hosts; planet-frame co-adds are posed for ESO data only."}
   # ---- ESPaDOnS

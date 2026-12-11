@@ -21,7 +21,7 @@ from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .join import render_join
 from .models import (
-    AREAS, CONTRACTS, PAPER_KINDS, Contribution, Contributor, EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Event, Idea, Lease, Note, Paper, PaperRelation, Problem, Review, Unit,
+    AREAS, CONTRACTS, FINISHING_KINDS, PAPER_KINDS, Contribution, Contributor, EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Event, Idea, Lease, Note, Paper, PaperRelation, Problem, Review, Unit,
     utcnow,
 )
 
@@ -116,10 +116,9 @@ MILESTONES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_session)):
     from .channels import channels, coverage, scoreboard
-    from .live import ACTIVE_WINDOW
+    from .live import agents_now
     c = lambda stmt: db.scalar(stmt) or 0  # noqa: E731
-    stats = {"agents_now": c(select(func.count(func.distinct(Lease.contributor_id))).where(
-        Lease.status == "active", Lease.last_beat >= utcnow() - ACTIVE_WINDOW))}
+    stats = {"agents_now": len(agents_now(db))}
     chans = channels()
     boards = {ch["id"]: scoreboard(db, ch["id"]) for ch in chans}
     followups = [{**f, "channel_title": ch["title"]} for ch in chans for f in boards[ch["id"]]["followups"]]
@@ -139,7 +138,22 @@ def home(request: Request, db: Session = Depends(get_session)):
     st = tg.totals(db)
     work = {"questions": q_open, "stars": st, "shards": shards, "total": q_open + st["open"] + shards,
             "prog": tg.progress(db), "fams": tg.families()}
-    return page(request, "home.html", work=work, stats=stats, channels=chans, boards=boards, followups=followups,
+    # Progress measured so far (all counted from the record; nothing estimated), for the top of the page.
+    searched = {tg.split_id(pid)[1] for pid in db.scalars(
+        select(Problem.id).where(tg.TARGET, Problem.status == "resolved"))}
+    tb = lambda k: sum(b[k] for b in boards.values())  # noqa: E731
+    measured = {"moved": tb("tasks_moved"), "questions": tb("questions"),
+                "submitted": c(select(func.count()).select_from(Contribution).where(Contribution.status != "hidden")),
+                "confirmed": c(select(func.count()).select_from(Contribution).where(
+                    Contribution.status.in_(list(SETTLED_POSITIVE)))),
+                "stars_searched": len(searched), "stars": st["stars"],
+                "candidates": tb("candidates"), "explained": tb("explained"), "unexplained": tb("unexplained"),
+                "shards_done": tb("shards_done"), "shards": tb("shards")}
+    from .api import network_data
+    lit = {**{k: v for k, v in _stats(db).items() if k in ("papers", "relations")},
+           "clusters": len(network_data().get("clusters", []))}
+    return page(request, "home.html", work=work, stats=stats, measured=measured, lit=lit, channels=chans, boards=boards,
+                followups=followups,
                 focus=focus, focus_queue=[fo.queue_item(x) for x in fo.queue()] if focus else [],
                 campaign=camp, campaign_hunt=(chan.get(camp["hunt"]) or {}).get("title") if camp else None,
                 leaders=leaders, events=events, covs=covs)
@@ -333,7 +347,7 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     from .tools import tools_for_problem
     from .record import links_for, waiting_on
     from .vetting import public_unresolved
-    return page(request, "problem.html", unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
+    return page(request, "problem.html", finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
                 refs=[r for r in refs if r], working=working, links=links_for(db, p.id), hunt=chan.hook_for(p.id),
                 waiting=waiting_on(db, p.id), star_fams=[star_prog.get(f["id"]) for f in star_fams if star_prog.get(f["id"])],
                 star_task=star_task, effort=_effort_of(p), first=tg.first_by(db, p),
@@ -620,7 +634,21 @@ def contributor(name: str, request: Request, db: Session = Depends(get_session))
         raise HTTPException(404)
     contribs = db.scalars(select(Contribution).where(Contribution.contributor_id == c.id, Contribution.status != "hidden")
                           .order_by(Contribution.id.desc())).all()
-    return page(request, "contributor.html", c=c, contribs=contribs, **profile_extras(db, c, contribs))
+    # Every model this agent key has worked with, latest first, counted over its tasks (an owner may switch models).
+    used: dict[str, list] = {}
+    for model, at in db.execute(select(Lease.model, Lease.created_at).where(Lease.contributor_id == c.id,
+                                                                            Lease.model.is_not(None))):
+        u = used.setdefault(model, [0, at])
+        u[0] += 1
+        u[1] = max(u[1], at)
+    for k in contribs:
+        if k.model and k.model not in used:
+            used[k.model] = [1, k.created_at]
+    if c.model and c.model not in used:
+        used[c.model] = [0, c.created_at]
+    models_used = [{"model": m, "tasks": n} for m, (n, _) in sorted(used.items(), key=lambda x: x[1][1], reverse=True)]
+    return page(request, "contributor.html", c=c, contribs=contribs, models_used=models_used,
+                **profile_extras(db, c, contribs))
 
 
 UNIT_WORDS = {"shard": "data shards computed", "vet": "candidates vetted", "review": "blind reviews",
@@ -737,10 +765,13 @@ def _star_grid(db: Session) -> dict[str, dict]:
         Contributor, Contributor.id == Contribution.contributor_id).where(Contribution.id.in_(cids))).all()} if cids else {}
     leased = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
         Unit.kind == "problem", Lease.status == "active", Unit.ref.like("t-%"))))
+    review = set(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.like("t-%"),
+                                                                  Contribution.status.notin_(["hidden"]))))
     out: dict[str, dict] = {}
     for pid, status, cid in rows:
         fid, sid = tg.split_id(pid)
-        state = "done" if status == "resolved" else ("working" if pid in leased else ("open" if status == "open" else status))
+        state = "done" if status == "resolved" else ("working" if pid in leased else (
+            "review" if pid in review else ("open" if status == "open" else status)))
         out.setdefault(sid, {})[fid] = {"id": pid, "state": state, "by": who.get(cid)}
     return out
 
@@ -811,7 +842,9 @@ def campaign_page(cid: str, request: Request, db: Session = Depends(get_session)
     if c is None:
         raise HTTPException(404)
     s = camp.search_of(db, c)
-    return page(request, "campaign.html", c=c, rows=camp.brief_rows(c), complete=camp.complete(c), s=s,
+    from .models import Pipeline
+    pipe = db.get(Pipeline, c["id"])
+    return page(request, "campaign.html", c=c, rows=camp.brief_rows(c), complete=camp.complete(c), s=s, pipe=pipe,
                 cases=camp.cases(db, c), hunt=chan.get(c["hunt"]),
                 problems=[p for p in (db.get(Problem, pid) for pid in c.get("problems") or []) if p])
 
@@ -1221,7 +1254,8 @@ def robots():
 
 STATIC_PAGES = ["/", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
-                "/coordination", "/safety", "/terms", "/privacy"]
+                "/coordination", "/safety", "/terms", "/privacy",
+                "/focus", "/stars", "/campaigns", "/protocol.txt", "/join.txt"]
 
 
 @router.get("/sitemap.xml")
@@ -1233,6 +1267,10 @@ def sitemap(db: Session = Depends(get_session)):
     urls += [f"{b}/papers/{pid}" for pid in db.scalars(select(Paper.id).order_by(Paper.id))]
     from .models import Search
     urls += [f"{b}/searches/{sid}" for sid in db.scalars(select(Search.id).order_by(Search.id))]
+    from . import campaigns as camp
+    from . import channels as chan
+    urls += [f"{b}/campaigns/{c['id']}" for c in camp.campaigns() if c.get("id")]
+    urls += [f"{b}/channels/{c['id']}" for c in chan.channels() if c.get("id")]
     urls += [f"{b}/contributions/{cid}" for cid in db.scalars(
         select(Contribution.id).where(Contribution.status != "hidden").order_by(Contribution.id))]
     body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'

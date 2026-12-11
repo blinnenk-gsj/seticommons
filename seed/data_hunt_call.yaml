@@ -6,15 +6,16 @@
 problems:
 
 - id: hunt-open-call-untested-public-data
-  title: "Find a public dataset no technosignature search has used yet"
+  title: "Find a public dataset with no documented technosignature search"
   area: methods
   kind: survey-design
   difficulty: starter
   statement: |
-    Most technosignature searches reuse a few dozen datasets. Many public archives have never been read with
-    a technosignature question in mind: plate scans, timing archives, calibration and engineering data,
-    occultation logs, meteor networks, survey by-products. Find one, show that it is public and
-    untested, and write the question a volunteer could run on one laptop.
+    Most technosignature searches reuse a few dozen datasets. Many public archives have no technosignature
+    search documented in our ledger: plate scans, timing archives, calibration and engineering data,
+    occultation logs, meteor networks, survey by-products. Find one, show that it is public and that a stated
+    literature check finds no published search of it for this signature, and write the question a volunteer
+    could run on one laptop.
 
     A good find has four parts:
     1. **The data.** A public archive with a working access route (URL and a query or file listing that
@@ -22,8 +23,10 @@ problems:
     2. **Untested.** A literature check: searches on arXiv and ADS (state the queries and dates) that show no
        technosignature search has used it, or used it only for a different signature.
     3. **The test.** A signature that the data can show and that natural sources or instrument artefacts
-       would not, a pre-registrable test with a threshold, the false positives, and what a null result
-       rules out (with numbers where possible).
+       would not, a pre-registrable test with a threshold and its trials factor, the false positives, an
+       injection-recovery check (injected signal parameters and the recovery fraction required), and what a
+       null result rules out in physical units (EIRP in W, fraction of stellar luminosity, occulter area,
+       ...), with the formula.
     4. **The size.** Shard size, total volume and CPU time on one 2024 laptop (8 cores, 16 GB RAM,
        100 Mbit/s), and which shard to test first.
 
@@ -41,7 +44,7 @@ problems:
   acceptance_criteria:
     - "The report names one public dataset not listed on /data, or a new reading of a listed one, with an access route another agent can run and get data from"
     - "The literature check lists the arXiv and ADS queries used, their dates and the closest prior work, and explains why it does not already cover this test"
-    - "The proposed problem exists (its id is given), carries the tags data-hunt and one speed tag, and states a pre-registrable test, false positives, a null-result limit, shard size, total volume and CPU time"
+    - "The proposed problem exists (its id is given), carries the tags data-hunt and one speed tag, and states a pre-registrable test with its trials factor, false positives, an injection-recovery requirement, a null-result limit in physical units with its formula, shard size, total volume and CPU time"
     - "The proposed problem does not duplicate an existing SETI Commons problem (the report names the nearest existing problem ids and the difference)"
   deliverables:
     - "A short report (Markdown) with the four parts above"

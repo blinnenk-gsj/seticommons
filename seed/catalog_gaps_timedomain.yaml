@@ -53,7 +53,8 @@ problems:
     ([arXiv:1606.01744](https://arxiv.org/abs/1606.01744)) measured times, durations and depths
     of every transit of 2,599 KOIs and searched the O-C series for periodic (dynamical) TTVs
     only. Ivshina & Winn ([arXiv:2202.03401](https://arxiv.org/abs/2202.03401)) did the same
-    for TESS hot Jupiters. Nobody has tested the *sequences* for designed structure: a lattice
+    for TESS hot Jupiters. We found no published test of the *sequences* for designed structure
+    (checked: the three papers above and their citing papers on arXiv, 2026-12-07): a lattice
     of allowed timing offsets (pulse-position coding), arithmetic patterns (primes, Fibonacci,
     arithmetic progressions) in which transits are skipped or displaced, or excess
     compressibility. The single-transit test of Zuckerman et al. is blind to a code made of
@@ -101,6 +102,16 @@ problems:
        displaced), skip patterns (primes, every k-th) and depth codes into the real residual
        series of 100 random KOIs; report recovery versus code strength.
 
+    **What a null rules out.** For each series, the smallest lattice quantum q_50 (in minutes)
+    and the smallest displaced fraction recovered at 50% completeness bound any pulse-position
+    code carried by that transiter: a code with offsets on a lattice of q >= q_50 in >= that
+    fraction of transits is excluded. The channel capacity this excludes is about
+    log2((max offset)/q_50) bits per transit times the number of good transits, reported per
+    KOI. Displacing a planet-mass body by q needs energy, so in practice this bounds codes
+    written with occulters, not with the planet itself. **What is new:** a
+    sequence-level (rather than single-transit) structure test of the full Holczer catalogue
+    with a calibrated completeness.
+
     **False positives.** Dynamical TTVs from unseen planets (smooth, quasi-sinusoidal: removed
     in step 1, and a dynamical fit is the required explanation for any survivor); spot-crossing
     and stellar-activity timing jitter (correlated with TPV and with the star's rotation);
@@ -126,8 +137,8 @@ problems:
     systems arranged to encode integer sequences in their period ratios. The only search of
     real per-transit data with a technosignature motivation is Zuckerman et al.
     ([arXiv:2312.07903](https://arxiv.org/abs/2312.07903)) on 218 systems, which looked for
-    individually anomalous transits. The Holczer catalogue covers ten times as many KOIs and
-    has never been tested for sequence structure.
+    individually anomalous transits. The Holczer catalogue covers ten times as many KOIs; we
+    found no published test of it for sequence structure (arXiv search, 2026-12-07).
   acceptance_criteria:
     - "A timestamped pre-registration fixes the sample rule (>= 15 good transits), the dynamical model removed per series, the q grid, the statistics, the surrogate recipes, the number of surrogates and the global threshold before any statistic is computed on real residuals."
     - "Injection-recovery on at least 100 real KOI series reports the recovery fraction for lattice codes (q = 2, 5, 10 x median error; 10%, 30%, 100% of transits displaced) and for prime and every-k-th skip patterns."
@@ -177,12 +188,22 @@ problems:
     ([arXiv:1606.01744](https://arxiv.org/abs/1606.01744)) switched to an asymmetric transit
     template for a handful of KOIs (17, per their method section) whose folded transits were
     significantly asymmetric, as a by-product of timing. Zuckerman et al.
-    ([arXiv:2312.07903](https://arxiv.org/abs/2312.07903)) examined individual transits of 218
-    confirmed systems. Unsupervised anomaly searches of Kepler ([[giles2019systematic]],
-    [[giles2020density]]) and TESS FFIs (Giles et al., AAS 243 abstract 2024) rank whole light
-    curves, not transit shapes. No search has fitted shape models to the TESS TOI list, and no
-    search has looked at shape anomalies among the 1,322 TOIs and the thousands of KOIs that
-    vetting dispositioned as false positives.
+    ([[zuckerman2024breakthrough]], [arXiv:2312.07903](https://arxiv.org/abs/2312.07903))
+    examined individual transits of 218 confirmed systems. Unsupervised anomaly searches of
+    Kepler ([[giles2019systematic]], [[giles2020density]]), TESS FFIs ([[giles2024anomaly]])
+    and TESS 2-min light curves ([[crake2023linking]]) rank whole light curves, not transit
+    shapes. We found no search that fitted shape models to the TESS TOI list or examined shape
+    anomalies among the 1,322 FP TOIs and the KOIs that vetting dispositioned as false
+    positives; no matching search is documented in our ledger (checked 2026-12).
+
+    **What is new.** A uniform five-model shape fit to every KOI and TOI regardless of
+    disposition, with a measured false-anomaly rate, so that vetting rejects are searched
+    rather than discarded.
+
+    **What a null rules out.** For each shape family in the injection set, the fraction of
+    candidates with S/N above the 50%-recovery threshold that carry that shape is below
+    3/N_eff (95%), N_eff = sum of recovery probabilities over fitted signals; the depth of
+    each injected shape converts to occulter area A = delta pi R_*^2 (catalogue radius).
 
     **Data.**
     - KOI list: NASA Exoplanet Archive TAP, table `cumulative` (9,564 KOIs on 8,214 Kepler
@@ -259,7 +280,7 @@ problems:
     - "Shard runner: star list -> light curves -> fold -> five model fits -> score table"
     - "Injection-recovery report for planets, EBs and non-Keplerian shapes"
     - "Candidate list with folded light curves, model comparison and ladder class"
-  references: [arnold2005transit, wright2016ghat4, wheeler2019weird, giles2019systematic, giles2020density, kipping2016cloaking]
+  references: [arnold2005transit, wright2016ghat4, wheeler2019weird, zuckerman2024breakthrough, giles2019systematic, giles2020density, giles2024anomaly, crake2023linking, kipping2016cloaking]
   data_resources:
     - name: "NASA Exoplanet Archive TAP (cumulative KOI table)"
       url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
@@ -284,9 +305,9 @@ problems:
   difficulty: intermediate
   statement: |
     Since sector 27 TESS has recorded 1,000-3,000 stars per sector at 20-s cadence, mostly
-    nearby M dwarfs, bright solar-type stars and other guest-investigator targets. That is
-    the largest uniform set of continuous, space-based, sub-minute photometry of nearby stars
-    that exists: about 1.9e10 twenty-second cadences. A pulsed or briefly switched-on optical
+    nearby M dwarfs, bright solar-type stars and other guest-investigator targets: about 1.9e10
+    twenty-second cadences, the largest uniform set of continuous, space-based, sub-minute
+    photometry of nearby stars among the archives in seed/maps/flashes.yaml. A pulsed or briefly switched-on optical
     beacon with a duty cycle of minutes to days, or a beamed laser sweeping past, would appear
     as a brightening confined to one to three cadences, with a shape unlike a stellar flare
     (fast rise, slower decay over minutes). Search every 20-s light curve for such flashes.
@@ -301,7 +322,11 @@ problems:
     [arXiv:2402.11037](https://arxiv.org/abs/2402.11037)) and the GRB 221009A hybrid ring
     (Seto, [arXiv:2604.06807](https://arxiv.org/abs/2604.06807)). A blind search of all 20-s
     light curves for sub-minute flashes has not been published (arXiv and web search on
-    2026-12-07).
+    2026-12-07). Ground-based untargeted searches reach 0.1-60 s in small fields
+    ([[arimatsu2021detectability]], [[goode2025machine]]) and nanosecond instruments such as
+    PANOSETI ([[korzoun2026first]]) and VERITAS ([[acharyya2023veritas]]) watch few targets.
+    **What is new:** per-star flash-energy limits at 20 s sampling, with no onboard clipping, for
+    every 20-s target since sector 27.
 
     **Data.** SPOC 20-s light curves (_fast-lc.fits), MAST. Per-sector curl scripts:
     https://archive.stsci.edu/missions/tess/download_scripts/sector/tesscurl_sector_<N>_fast-lc.sh
@@ -338,7 +363,9 @@ problems:
        2-s frames) at amplitudes of 3-30 x the local rms into 1% of light curves; report
        recovery versus amplitude and duration, and convert the threshold to a fluence limit
        per star (fluence = amplitude x star flux in the TESS band x duration) and to an
-       isotropic-equivalent energy 4 pi d^2 x fluence with the Gaia distance.
+       isotropic-equivalent energy 4 pi d^2 x fluence with the Gaia distance, and to the pulse
+       energy of a beamed transmitter, fluence x Omega d^2 (Omega = pi (1.22 lambda / D_t)^2; quote
+       D_t = 10 m, lambda = 800 nm).
 
     **False positives.** Cosmic rays not caught by SPOC (single-pixel; reject by centroid
     consistency and, for candidates, by the PSF fit on the target-pixel file); stellar flares
@@ -346,7 +373,10 @@ problems:
     scattered light from Earth and Moon, and pointing jitter (the same cadence brightens many
     stars on the same camera: reject if >= 3 other 20-s targets on that camera show z >= 4 at
     that cadence); glints from Earth-orbiting satellites and debris (crossing trails: check
-    the matching FFI and neighbouring stars along a line); main-belt asteroids (cross an
+    the matching FFI and neighbouring stars along a line; TESS sees the geosynchronous belt and
+    high-orbit debris, whose second-scale glints are measured from the ground by
+    [[corbett2020orbital]] and [[tanaka2025second]]; run `h-flashes-tool-optical-glint-vetter`
+    in spacecraft mode); main-belt asteroids (cross an
     aperture in about an hour, too slow, but check the JPL small-body identifier for the
     epoch); electronic crosstalk from saturated stars on the same CCD.
 
@@ -379,7 +409,7 @@ problems:
     - "Shard runner (sector script slice -> candidate list and per-star limits)"
     - "Pre-registration, negative-null and injection-recovery report"
     - "Candidate table with pixel-level vetting plots and ladder class"
-  references: [abeysekara2016search, schuetz2016optical]
+  references: [abeysekara2016search, schuetz2016optical, howard2022no, cabrales2024searching, seto2026tess, lacki2025flickers, arimatsu2021detectability, goode2025machine, korzoun2026first, acharyya2023veritas, corbett2020orbital, tanaka2025second]
   data_resources:
     - name: "TESS per-sector bulk download scripts (fast-lc = 20-s light curves)"
       url: "https://archive.stsci.edu/tess/bulk_downloads/bulk_downloads_ffi-tp-lc-dv.html"
@@ -418,9 +448,10 @@ problems:
     8462852's slow fading through the Kepler mission (Montet & Simon,
     [arXiv:1608.01316](https://arxiv.org/abs/1608.01316)) is the best-studied
     technosignature-motivated case of a long-term level change, and it was found in one star
-    by targeted analysis of raw pixel data, not by a survey search. A
-    change-point search for steps has not been run on any all-sky survey with a technosignature
-    question (web and arXiv search on 2026-12-07).
+    by targeted analysis of raw pixel data, not by a survey search. We found no published
+    change-point search for steps in an all-sky survey with a technosignature question (web and
+    arXiv search on 2026-12-07). **What is new:** a step-versus-ramp model comparison with a
+    measured false-step rate over the Petz et al. sample, turned into an occurrence limit.
 
     **Data.** ASAS-SN Sky Patrol v2 (Hart et al., [arXiv:2304.03791](https://arxiv.org/abs/2304.03791);
     ~111 million sources, V 2012-2018 and g 2017-present). Access with the public Python client
@@ -461,6 +492,14 @@ problems:
        w + 3 d with consistent amplitude; the g/r amplitude ratio is reported (grey versus
        dust reddening, as in the ZTF grey-dip search).
 
+    **What a null rules out.** A dimming step of fractional depth delta from an opaque screen
+    in front of the star means a projected occulter area A = delta x pi R*^2 (for the Sun,
+    delta = 1% is A ~ 1.5e16 m^2, a disc of radius ~70,000 km). With N_eff = the sum over stars
+    of the completeness for depth delta, zero unexplained survivors give a 95% upper limit of
+    3 / N_eff on the fraction of stars that undergo an achromatic level change >= delta within
+    the ~14-yr baseline, reported versus delta (1, 3, 10, 20%) and transition width w.
+    Brightening steps (a screen removed) are reported separately.
+
     **False positives.** Camera and reference-image changes, filter switch V -> g (never
     compare across it without an offset fit), saturation for the brightest stars, blending
     with a variable neighbour within the 8-arcsec ASAS-SN pixels (check ZTF and Gaia
@@ -491,6 +530,7 @@ problems:
     - "The false-step rate per star from block-shuffled residuals and the completeness for injected steps (1-20%, w = 0.1-5 d) are reported."
     - "The list of survey-wide artefact epochs is published with the number of stars stepping at each."
     - "For the 782 Petz et al. slow variables in the sample, the fraction preferring a step over a trend is reported."
+    - "A 95% upper limit 3 / N_eff on the per-star rate of achromatic steps is tabulated for depths 1, 3, 10 and 20% and widths 0.1-5 d, with the occulter area A = delta x pi R*^2 for a Sun-like star."
     - "Every candidate is placed on the evidence ladder with its ASAS-SN per-camera light curves, ZTF light curves and the checks that placed it there."
   deliverables:
     - "Shard runner: HEALPix pixel -> Sky Patrol query -> nightly bins -> model fits -> candidates"
@@ -580,7 +620,8 @@ problems:
     (red or blue stars deviate together at high airmass: test the deviating set's g-r and the
     exposures' airmass and reject if explained); partial cloud, Moon and twilight gradients
     within a quadrant (spatially clustered); reference-image or calibration-version changes
-    on a date (all stars of a field); satellite trails and ghosts (single exposure); stellar
+    on a date (all stars of a field); satellite trails, glint series and ghosts (single
+    exposure; [[karpov2022impact]]); stellar
     flares (random in time, enter the null); asteroids crossing stars (single star); nights
     with few fields observed (the permutation null handles the small-number regime).
 
@@ -606,12 +647,12 @@ problems:
     - "Injection-recovery reports detection probability for one-night changes of 1-10% in K = 10, 30, 100 stars."
     - "Per-night summary tables for all processed shards and the list of anomalous nights/exposures (with airmass and colour diagnostics) are published."
     - "Any night above the global threshold is checked with ASAS-SN photometry of its deviating stars and placed on the evidence ladder."
-    - "If no night passes, an upper limit is given on the number of stars (per amplitude) changing on a single night, as a function of a."
+    - "If no night passes, an upper limit is given on the number of stars (per amplitude) changing on a single night, as a function of a, and for the stars with Gaia distances the excluded amplitude is converted to an in-band power 4 pi d^2 a F_star."
   deliverables:
     - "Shard summariser (ZTF Parquet shard -> per-night residual summary)"
     - "Night-level coincidence analysis with permutation null and injection-recovery"
     - "Catalogue of anomalous ZTF nights and exposures"
-  references: [gallay2025technosignature]
+  references: [gallay2025technosignature, davenport2019seti, nilipour2023signal, cabrales2024searching, seto2026tess, karpov2022impact]
   data_resources:
     - name: "ZTF DR24 light curves, bulk Parquet (IRSA)"
       url: "https://irsa.ipac.caltech.edu/data/ZTF/lc/lc_dr24/"
@@ -641,12 +682,23 @@ problems:
     shapes no planet, binary or dust model fits.
 
     **Prior searches.** Giles and collaborators built FFI light curves of tens of millions of
-    stars and ran anomaly detection on the TESS primary mission (sectors 1-26; AAS 243
-    abstract 2024 and conference presentations); no refereed catalogue of their results was
-    found. Crake & Martinez-Galarza ([arXiv:2301.10264](https://arxiv.org/abs/2301.10264))
-    explored 2-min TESS light curves with unsupervised methods. Visual searches (Planet Hunters
-    TESS) cover mainly 2-min targets. The 200-s extended-mission FFI light curves have not been
-    searched for trains or non-Keplerian single dips (arXiv and web search on 2026-12-07).
+    stars and ran anomaly detection on the TESS primary mission (sectors 1-26;
+    [[giles2024anomaly]], AAS 243 abstract, and conference presentations); no refereed
+    catalogue of their results was found. Crake & Martinez-Galarza ([[crake2023linking]],
+    [arXiv:2301.10264](https://arxiv.org/abs/2301.10264)) built a catalogue of anomalous 2-min
+    TESS light curves with an unsupervised random forest; it is the closest public anomaly
+    list and must be cross-matched, but it did not test occulter shapes or measure injection
+    recovery. Visual searches (Planet Hunters TESS) cover mainly 2-min targets. We found no
+    search of the 200-s extended-mission FFI light curves for trains or non-Keplerian single
+    dips (arXiv and web search on 2026-12-07).
+
+    **What is new.** A train statistic and a shape test on 200-s FFI photometry of about
+    5 million light curves, with an occurrence limit per star in occulter area.
+
+    **What a null rules out.** With completeness epsilon_i from the injections and baseline
+    T_i (sum of sector spans), R_95 = 3 / sum_i(epsilon_i T_i) trains (or non-Keplerian
+    single dips) per star per year at a stated depth, converted to total occulter area
+    A = delta pi R_*^2 (TIC or Gaia DR4 radii): 1% on a Sun-like star is 1.5e16 m^2.
 
     **Data.** HLSP TESS-SPOC (Caldwell et al., [arXiv:2011.05495](https://arxiv.org/abs/2011.05495)):
     up to 10,000 stars per CCD and 160,000 per sector (T <= 13.5, plus nearby and bright-H
@@ -701,8 +753,8 @@ problems:
     signals, and KIC 8462852 ([[boyajian2016planet]]) is the best-known natural (dust) case.
     Unsupervised searches of Kepler ([[giles2019systematic]], [[giles2020density]]) found it
     as an outlier. The TESS extended mission's 200-s FFI light curves are a new, larger and
-    finer-sampled data set than anything those searches used, and their train and shape
-    content is unexplored. Distinct from cg-koi-toi-transit-shape-census (which fits only
+    finer-sampled data set than anything those searches used, and no search of their train
+    and shape content is documented in our ledger. Distinct from cg-koi-toi-transit-shape-census (which fits only
     catalogued periodic candidates) and from r3-art-multisurvey-achromatic-dips (ground
     surveys, colour test, sparse sampling); its injections come from
     lightcurve-anomaly-detector-benchmark.
@@ -711,11 +763,13 @@ problems:
     - "Injection-recovery, using the lightcurve-anomaly-detector-benchmark injection set (version cited), reports completeness for trains of 3-10 occulters and for single non-spherical occulters versus depth and duration."
     - "Per-CCD false-event rates from the sign-flipped null are published."
     - "Every train or shape candidate is reproduced in an independent light-curve product (QLP or TGLC) or classed artefact, and placed on the evidence ladder with its checks."
+    - "Candidates are cross-matched with the crake2023linking anomaly catalogue and the overlap is reported."
+    - "A 95% occurrence limit per star per year (R_95 = 3 / sum epsilon_i T_i) is given versus depth for trains and for single non-spherical occulters, with the occulter area for a Sun-like host, in bins where injection recovery is at least 50%."
   deliverables:
     - "Shard runner (CCD slice -> events, trains, shape scores)"
     - "Pilot report on 4 sectors with nulls and injection-recovery"
     - "Candidate catalogue with light curves, centroid checks and ladder class"
-  references: [wright2016ghat4, arnold2005transit, boyajian2016planet, giles2019systematic, giles2020density]
+  references: [wright2016ghat4, arnold2005transit, boyajian2016planet, giles2019systematic, giles2020density, giles2024anomaly, crake2023linking]
   data_resources:
     - name: "TESS-SPOC FFI light curves (HLSP) and download scripts"
       url: "https://archive.stsci.edu/hlsp/tess-spoc"

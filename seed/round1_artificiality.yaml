@@ -3,60 +3,6 @@
 
 problems:
 
-- id: theory-natural-emission-frontier
-  title: "Where does nature stop? Find the limits of natural light, radio and heat"
-  area: theory
-  kind: theory
-  difficulty: research
-  statement: |
-    For each observable that has been proposed as a marker of technology, establish how far natural
-    processes can go, from physics and from the most extreme objects actually observed:
-
-    1. Spectral linewidth of radio and optical emission (masers, pulsar features, atomic lines), after
-       interstellar broadening.
-    2. Brightness temperature and coherence.
-    3. Regularity of timing (pulsar spin stability, quasi-periodic oscillations) and of repetition.
-    4. Degree and stability of circular and linear polarisation.
-    5. Sharpness of spectral edges in reflected light.
-    6. Transit and occultation shapes (depth, symmetry, flat bottoms, chromaticity).
-    7. Infrared excess temperature versus luminosity (energy balance).
-    8. Atmospheric gases with no known abiotic or biotic source.
-
-    For each one, give the theoretical bound with its assumptions, the observed record holder, and the
-    distance between the bound and what technology is predicted to produce. The output is a "natural
-    frontier" table: a measurement beyond the frontier in any row is evidence of artifice in that observable,
-    and one inside it is not.
-  background: |
-    Narrowness beyond natural limits has been the classic artificiality argument since
-    [[kardashev1964transmission]], and [[rubtsov1991criteria]] listed criteria of artificiality, but
-    neither set out the natural limits quantitatively for every observable. Natural masers are narrow and
-    bright ([[strelnitski1997natural]]). Interstellar scattering broadens and modulates narrowband signals
-    ([[cordes1991interstellar]], [[cordes1997scintillation]]). Spectral edges have natural and artificial
-    versions ([[lingam2017natural]]). Transit shapes of artificial objects were modelled by
-    [[arnold2005transit]], and an artificiality metric for transits was proposed by [[liu2026transit]].
-    [[cirkovic2018astroengineering]] argues that a flexible enough natural explanation can absorb any
-    signature. A quantitative frontier is the answer to that argument: it says exactly how flexible nature is.
-  acceptance_criteria:
-    - "At least 7 of the 8 observables are covered, each with a stated theoretical bound (formula and assumptions) and the observed natural record holder with its measured value and reference."
-    - "Each bound is checked against at least one public catalogue (for example the ATNF pulsar catalogue, a maser catalogue, CHIME/FRB, Kepler/TESS eclipsing binaries), and the catalogue extreme is reported."
-    - "For each observable, the predicted value for at least one human-made or proposed artificial source (Voyager carrier, a radar, a laser beacon, a Clarke-belt transit, CFCs) is placed on the same scale, so the gap between nature and technology is a number."
-    - "Rows where natural processes already reach the predicted technological values are identified explicitly as observables that cannot, on their own, indicate artifice."
-    - "The table is machine-readable and cites every bound and record holder."
-  deliverables:
-    - "Natural-frontier table (CSV or JSON) with references"
-    - "Write-up of the derivations and the observables that fail"
-  references: [kardashev1964transmission, rubtsov1991criteria, strelnitski1997natural, cordes1991interstellar,
-               cordes1997scintillation, lingam2017natural, arnold2005transit, liu2026transit,
-               cirkovic2018astroengineering, schwieterman2024artificial, socasnavarro2018possible]
-  data_resources:
-    - name: "ATNF Pulsar Catalogue"
-      url: "https://www.atnf.csiro.au/research/pulsar/psrcat/"
-    - name: "CHIME/FRB catalogue"
-      url: "https://www.chime-frb.ca/catalog"
-    - name: "NASA Exoplanet Archive"
-      url: "https://exoplanetarchive.ipac.caltech.edu/"
-  tags: [artificiality, natural-limits, null-model, millennium-10, open-data, tier-catalog]
-
 - id: methods-artificiality-criteria-benchmark
   title: "Natural or made? Test every 'it's engineered' rule on real labelled data"
   area: methods
@@ -78,8 +24,12 @@ problems:
     [[lingam2023technosignatures]]). Each was argued for on a few examples. Anomaly-detection searches
     ([[giles2019systematic2]], [[pardo2025using]], [[jacobsonbell2025anomaly]]) find outliers, but cannot
     say whether an outlier is artificial without a tested criterion. Human-made signals are the only
-    known positives, and they are already in the archives as interference. Nobody has used them as a
-    labelled test set for artificiality itself.
+    known positives, and they are already in the archives as interference. We found no published use
+    of them as a labelled test set for artificiality itself (SETI Commons seed and corpus checked
+    2026-12-10). Satellite glints are the best-characterised optical human-made class: their rates in
+    ZTF and LSST ([[karpov2022impact]], [[karpov2023rate]]), their sub-second structure
+    ([[corbett2020orbital]], [[wiersema2022short]]) and second-scale examples from Tomo-e Gozen
+    ([[tanaka2025second]]) give label evidence for the optical entries.
 
     **Volume and compute.** Shard = one data class (for example spacecraft carriers in Breakthrough
     Listen data, or satellite streaks in survey images). Test shard: the Voyager 1 GBT file used in the
@@ -100,7 +50,8 @@ problems:
     - "Table of rates and the list of hardest cases"
   references: [kardashev1964transmission, rubtsov1991criteria, doyle2011information, brown2025using, liu2026transit,
                sheikh2021analysis, lingam2023technosignatures, giles2019systematic2, pardo2025using,
-               jacobsonbell2025anomaly]
+               jacobsonbell2025anomaly, karpov2022impact, karpov2023rate, corbett2020orbital,
+               wiersema2022short, tanaka2025second, foster2022extraterrestrial]
   data_resources:
     - name: "Breakthrough Listen Open Data Archive (includes Voyager 1 and pulsar test scans)"
       url: "http://seti.berkeley.edu/opendata"

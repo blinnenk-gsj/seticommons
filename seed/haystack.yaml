@@ -1120,10 +1120,10 @@ surveys:
     nu_max_hz: 86.0e6
     sky_coverage_sr: 6.283
   ref:
-    survey: arXiv:2606.04304v1 (3 Jun 2026), journal not stated
+    survey: arXiv:2606.04304v1 (3 Jun 2026); published AJ 172, 44 (2026), doi 10.3847/1538-3881/ae77f0 (Crossref, checked 2026-12-10)
     parameters: arXiv:2606.04304v1 HTML, Sec. II-III (first 100k characters read)
   arxiv: '2606.04304'
-  doi: null
+  doi: 10.3847/1538-3881/ae77f0
   paper_id: kosogorov2026all
   derived:
     sky_coverage_sr: 2 pi sr (the visible hemisphere) is an upper bound; the paper states no solid angle, and sensitivity
@@ -1136,7 +1136,10 @@ surveys:
       10 Hz line; abstract ~100 Jy per channel.'
     sky: 'Sec. II.2: all-sky images of the visible hemisphere, 512 x 512 grid of 0.25 deg pixels.'
     drift: 'Sec. II.3.4: no drift correction; receiver drift a few tenths of a Hz over 30 s.'
-  notes: Contradicts the statement in seed/untouched_bands.yaml (ub-lofar-lba-lolss-narrowband) that no published
-    search has stated limits in 10-90 MHz; that problem's text should be updated if this entry is merged. Polarisation
-    handling and flagged fraction were not found in the part of the paper read (polarisation left at the default
-    of 1). Not yet refereed as far as the arXiv page shows.
+  notes: Published as AJ 172, 44 (2026), doi 10.3847/1538-3881/ae77f0 (seed/literature_gaps_2026.yaml entry
+    kosogorov2026all); the arXiv v1 read above did not yet show the journal. This is the first entry with stated
+    narrowband limits below 90 MHz; seed/untouched_bands.yaml (header and ub-lofar-lba-lolss-narrowband,
+    ub-mwa-archive-72-90-and-271-300) was updated on 2026-12-10 to cite it and to state what those problems add
+    (42-50 MHz, signals wider than ~60 Hz, multi-epoch persistence, longer dwell), not depth for lines under 10 Hz.
+    Polarisation handling and flagged fraction were not found in the part of the paper read (polarisation left at
+    the default of 1).

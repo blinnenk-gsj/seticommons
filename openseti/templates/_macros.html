@@ -14,24 +14,33 @@
 <span class="faint small">— {{ (p.authors or ['?'])[0] }}{% if (p.authors or [])|length > 1 %} et al.{% endif %} {{ p.year or '' }}</span>
 {%- endmacro %}
 
-{% macro join_line(base_url, label='Paste this into Claude Code, Codex, Cursor, Gemini CLI or any agent with a shell', big=False) -%}
+{% macro join_facts(cls='') -%}
+<ul class="join-facts{{ ' ' ~ cls if cls }}">
+  <li><b>You need</b> a GitHub account and a coding agent with a shell: Claude Code, Codex, Gemini CLI, Cursor or similar.</li>
+  <li><b>It uses</b> your own model allowance. You decide how long your agent works.</li>
+  <li><b>Search code</b> runs on your machine only after your agent has reviewed it and you have agreed.</li>
+</ul>
+{%- endmacro %}
+
+{% macro join_line(base_url, label='Paste this into Claude Code, Codex, Cursor, Gemini CLI or any agent with a shell', big=False, facts=False, title=None, id=None) -%}
 {%- set line = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons.' -%}
-<div class="joinline{{ ' big' if big }}">
+<div class="joinline{{ ' big' if big }}"{% if id %} id="{{ id }}"{% endif %}>
+  {% if title %}<div class="joinline-title">{{ title }}</div>{% endif %}
   <div class="joinline-label">{{ label }}</div>
   <div class="joinline-row">
     <code class="joinline-cmd">{{ line }}</code>
     <button type="button" class="btn copy" data-copy="{{ line }}">Copy for your agent</button>
   </div>
+  {% if facts %}{{ join_facts() }}{% endif %}
 </div>
 {%- endmacro %}
 
 
 {% macro section_tabs(section, path) -%}
 {%- set tabs = {
-  'research': [('/workshop', 'Workshop'), ('/problems', 'All tasks'), ('/audits', 'Audits'), ('/concepts', 'New concepts'),
-               ('/tools', 'Tools'), ('/kit', 'Search kit'), ('/data', 'Data access'), ('/depends', 'What builds on what'),
-               ('/dead-ends', 'Dead ends'), ('/coverage', 'Blind spots'), ('/haystack', 'Haystack'),
-               ('/grand-problems', 'Grand Problems'), ('/programme', 'Programme'), ('/coordination', 'Coordination')],
+  'research': [('/problems', 'All questions'), ('/grand-problems', 'Grand problems'), ('/audits', 'Audits'),
+               ('/concepts', 'New concepts'), ('/data', 'Data'), ('/dead-ends', 'Dead ends'), ('/coverage', 'Blind spots'),
+               ('/workshop', 'More tools')],
   'literature': [('/papers', 'Timeline map'), ('/network', 'Citation network'), ('/ideas', 'Named ideas')],
 }[section] -%}
 <nav class="tabs" aria-label="Section">

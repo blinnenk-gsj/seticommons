@@ -1,0 +1,3 @@
+done_when:
+  x-lasers-espresso-nearest-stars-all-epochs: {line: "Done when every public ESPRESSO spectrum of the stars within 20 pc has been searched with injection-recovery, and per-star power and duty-cycle limits plus a ladder-classed candidate table are published.", score: 70}
+  x-lasers-carmenes-planet-frame-m-dwarfs: {line: "Done when every known planet with at least 20 CARMENES DR1 host spectra has a planet-frame co-add with control frames, and per-planet power limits plus the population limit are published.", score: 65}

@@ -53,10 +53,12 @@ problems:
     emitter or occulter displaced by a measured number of AU from a star with no detectable
     companion? Classify every DR4 VIM and report the residue.
 
-    **Prior searches.** None in SETI. VIM models have been part of Gaia non-single-star processing
-    since DR3 (870 solutions in gaiadr3.nss_vim_fl; model described by Halbwachs et al. 2023,
-    [arXiv:2206.05726](https://arxiv.org/abs/2206.05726)), and no study has classified them as a
-    population. The closest open problems here (fu-art-random-transiter-tess-gaia-dr4,
+    **Prior searches.** No SETI use of VIM solutions is documented in our ledger. VIM models have
+    been part of Gaia non-single-star processing since DR3 (870 solutions in gaiadr3.nss_vim_fl;
+    model described by Halbwachs et al. 2023, [arXiv:2206.05726](https://arxiv.org/abs/2206.05726)),
+    and an arXiv search on 2026-12-07 found no population classification of them. **What is
+    new:** using the VIM offset as a measured position of variable light, with a false-alarm rate
+    from constant stars, to bound displaced variable emitters or reflectors. The closest open problems here (fu-art-random-transiter-tess-gaia-dr4,
     r2-art-gaia-dr4-grey-dips) use astrometry only to decide which star of a pair dims; none treats
     the VIM offset as a measurement of where the variable light is.
 
@@ -107,7 +109,19 @@ problems:
     (DataLink, or the Golden-sample file that holds it if G < 16), shuffle the flux values among
     transits 1,000 times, refit, and require the true offset to exceed 99.9% of the shuffles.
     Report the distribution of s and of the variable fraction for the full sample and for the
-    residue.
+    residue. Injection: into the epoch astrometry of 200 of the control stars, add a variable
+    point source at offsets D = 0.5, 1, 2, 5 mas carrying 1, 3, 10 and 20% of the flux
+    (sinusoidal, periods 10-500 d), refit, and report the fraction recovered at D/sigma_D >= 5
+    as a function of G, D and variable fraction.
+
+    **What a null rules out.** Only light that is displaced from the star moves the photocentre;
+    an occulter in front of the star does not, so this test bounds variable *reflectors or
+    emitters* at separation s, not screens. A reflector of projected area A and geometric albedo
+    p at distance s returns a flux fraction f ~ p A / (pi s^2), so a residue-free result excludes,
+    for every star where injections at (D, f) are recovered at >= 50%, variable reflectors with
+    A >= pi s^2 f_min / p (for s = 1 AU, f_min = 1% and p = 1: A >= 7e20 m^2, an area equal to a
+    disc of radius ~1.5e7 km). The limit is reported per star as A_min(s) and summarised as the
+    number of stars where it is reached.
 
     **False positives.** Variable companions (eclipsing or pulsating) unresolved by Gaia;
     blended variable background stars within the Gaia window (1-2 arcsec); scan-angle-dependent
@@ -135,6 +149,7 @@ problems:
   acceptance_criteria:
     - "All 3,775 nss_vim_fl rows plus the VIMO and VIMA solutions are classified into the three ladder rungs, with the rule (a)-(d) or catalogue flag that decided each."
     - "The control-star false-alarm rate for D/sigma_D >= 5 is reported, and every residue source has its flux-shuffle result."
+    - "Injection-recovery on at least 200 control stars gives the recovered fraction versus G, offset D (0.5-5 mas) and variable fraction (1-20%), and the reflector-area limit A_min = pi s^2 f_min / p is tabulated for p = 0.1 and 1."
     - "Histograms of D (mas), projected separation s (AU) and variable fraction are published for the full sample and for the residue."
     - "Every residue source has the cross-match results (Gaia DR4, Legacy DR10 or PS1/SkyMapper, 2MASS) and its SED fit tabulated."
     - "Code runs end to end from TAP or bulk files on a laptop and reproduces the table."
@@ -169,12 +184,12 @@ problems:
   difficulty: intermediate
   statement: |
     A stellar engine that pushes its star produces a steady acceleration of the star's barycentre.
-    The only published search (Huang et al. 2026, [arXiv:2608.16060](https://arxiv.org/abs/2608.16060))
-    used the 34-month Gaia DR3 Acceleration7 solutions; its clearest limit
+    The only astrometric stellar-engine search in our ledger ([[huang2026gaia]],
+    [arXiv:2608.16060](https://arxiv.org/abs/2608.16060)) used the 34-month Gaia DR3 Acceleration7 solutions; its clearest limit
     (fraction < 1.21e-5 of 406,984 stars within 200 pc) applies above a transverse acceleration
     a0 = 2.6e-4 m/s^2, and its lowest threshold is about 1.1e-5 m/s^2. The authors list
     Hipparcos-Gaia proper-motion anomalies as the next step but did not use them (their Sec. 5.5).
-    The Hipparcos-Gaia Catalog of Accelerations (HGCA, Brandt 2021,
+    The Hipparcos-Gaia Catalog of Accelerations (HGCA, [[brandt2021hipparcos]],
     [arXiv:2105.11662](https://arxiv.org/abs/2105.11662)) compares three proper motions of
     115,346 stars over a 24.75-year baseline and reaches accelerations two to four orders of
     magnitude smaller. Search it for accelerations that no allowed companion explains, and test
@@ -183,11 +198,16 @@ problems:
 
     **Prior searches.** Stellar engines on Gaia: [arXiv:2608.16060](https://arxiv.org/abs/2608.16060)
     (DR3 accelerations only, population limit); 0.01c hypervelocity engines
-    ([arXiv:2009.08874](https://arxiv.org/abs/2009.08874)); theory of
-    signatures (open problem artifacts-stellar-engine-signatures, no data). The HGCA and the
+    ([[lingam2020constraints]]); theory of
+    signatures (theory only, no data). The HGCA and the
     Kervella et al. proper-motion-anomaly catalogues ([arXiv:1811.08902](https://arxiv.org/abs/1811.08902);
-    [arXiv:2109.10912](https://arxiv.org/abs/2109.10912)) are used only to find companions; no one has
-    asked which anomalies are left once every allowed companion is excluded.
+    [arXiv:2109.10912](https://arxiv.org/abs/2109.10912)) are used to find companions; no
+    study in our ledger asks which anomalies are left once every allowed companion is
+    excluded (checked 2026-12).
+
+    **What is new.** A companion-subtracted acceleration census on a 25-year baseline, two to
+    four orders of magnitude below the DR3 thresholds, with a chord-versus-instantaneous
+    constancy test that separates steady thrust from orbits.
 
     **Data.**
     - HGCA EDR3: VizieR J/ApJS/254/42/catalog (115,346 rows; columns pmRA, pmDE, pmRAhg, pmDEhg,
@@ -273,10 +293,10 @@ problems:
   background: |
     Proper-motion anomalies between Hipparcos (epoch 1991.25), the Hipparcos-Gaia positional
     proper motion and Gaia are the standard tool for finding long-period companions of nearby
-    stars (Kervella et al. 2019, 2022; Brandt 2021). The same measurement bounds non-gravitational
+    stars (Kervella et al. 2019, 2022; [[brandt2021hipparcos]]). The same measurement bounds non-gravitational
     acceleration of the stellar barycentre, which is what a thrusting stellar engine would cause
-    ([[forgan2013possibility]]; [arXiv:2009.08874](https://arxiv.org/abs/2009.08874)). The only search so far
-    ([arXiv:2608.16060](https://arxiv.org/abs/2608.16060)) is limited by the 34-month DR3 baseline; the 25-year chord gains a factor
+    ([[forgan2013possibility]]; [[lingam2020constraints]]). The only astrometric search in our ledger
+    ([[huang2026gaia]]) is limited by the 34-month DR3 baseline; the 25-year chord gains a factor
     of ~100 in angular acceleration at fixed error, and DR4 adds a second, independent
     acceleration and a jerk. Even so, photon-driven engines remain far below any catalogue
     reach, so a null result here constrains only high-thrust engines; stating that boundary
@@ -291,7 +311,7 @@ problems:
     - "Notebook: HGCA + Kervella + DR4 join, companion-exclusion grid, constant-thrust test"
     - "Limit curve (fraction vs a0 and P0) with injection-recovery"
     - "Table of significant accelerators with ladder rung and reason"
-  references: [forgan2013possibility]
+  references: [huang2026gaia, brandt2021hipparcos, forgan2013possibility, lingam2020constraints]
   data_resources:
     - name: "Hipparcos-Gaia Catalog of Accelerations, EDR3 edition (VizieR J/ApJS/254/42)"
       url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=J/ApJS/254/42"
@@ -317,8 +337,8 @@ problems:
   kind: data-analysis
   difficulty: advanced
   statement: |
-    Repeat and extend the only stellar-engine astrometric search
-    ([arXiv:2608.16060](https://arxiv.org/abs/2608.16060)) with Gaia DR4.
+    Repeat and extend the only stellar-engine astrometric search in our ledger
+    ([[huang2026gaia]], [arXiv:2608.16060](https://arxiv.org/abs/2608.16060)) with Gaia DR4.
     DR4 doubles the baseline to 66 months and fits every acceleration solution with a jerk term
     (solution_type JerkColour, 3,365,820 rows all-sky). A steady thrust gives a significant
     acceleration with zero jerk; a binary gives a jerk of order (2 pi / P) times the acceleration.
@@ -355,7 +375,14 @@ problems:
     0.024 mas/yr^3; solutions are published at significance >= 5. A 5-sigma acceleration of
     0.055 mas/yr^2 is a = 1.50e-7 x 0.055 x d[pc] = 8.3e-9 x d[pc] m/s^2: 1.7e-6 m/s^2 at
     200 pc and 8e-8 m/s^2 at 10 pc, against 1.1e-5 m/s^2 (lowest) and 2.6e-4 m/s^2 (headline)
-    in DR3.
+    in DR3. In thrust-power units P0 = M a c, a solar-mass star at 10 pc gives
+    2e30 x 8.3e-8 x 3e8 = 5e31 W, about 1.3e5 L_sun; a photon (Shkadov) engine gives at most
+    L/(M c) ~ 6.4e-13 m/s^2 on the Sun, so a null constrains only mass-exhaust or other
+    high-thrust phases, and the write-up must say so.
+
+    **What is new.** The jerk term: DR4 fits acceleration and its time derivative together,
+    which separates a steadily pushed star from an orbiting one, and the acceleration floor
+    drops by about a factor of 5 from DR3.
 
     **Test (pre-register).**
     1. Reproduce the DR3 result first (same cuts, same model) to validate the code.
@@ -397,11 +424,12 @@ problems:
     - "A pre-registration fixes the DR4 parent cuts, the three-component model, the jerk criterion and the injection grid."
     - "The DR4 limit curve (fraction vs a0 and vs P0) is reported with the searchable fraction, on the same plot as the DR3 curve."
     - "The per-source follow-up list (significance >= 10, jerk consistent with zero, no orbit) is published with ladder rung for each source."
+    - "Injection-recovery at five constant accelerations between 1e-7 and 1e-5 m/s^2 reports, per distance bin, the recovered fraction and the fraction absorbed by the binary component; limits are quoted only where recovery is at least 50%."
   deliverables:
     - "Code reproducing arXiv:2608.16060 on DR3 and running on DR4"
     - "DR4 limit curves and injection-recovery tables"
     - "Follow-up list with companion-exclusion results"
-  references: []
+  references: [huang2026gaia, forgan2013possibility, lingam2020constraints]
   data_resources:
     - name: "Gaia DR4 bulk: Non-single_stars/NssAccelerationAstro"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"
@@ -432,12 +460,18 @@ problems:
     contributes light but little mass. Natural answers exist (below); a large, light reflecting
     or emitting structure in orbit would also do it. Find these systems and classify them.
 
-    **Prior searches.** None in SETI. Gaia DR3 validation compared astrometric orbits with
+    **Prior searches.** No SETI search of this kind is documented in our ledger (checked
+    2026-12). Gaia DR3 validation compared astrometric orbits with
     ground-based RVs for small samples (exoplanet candidates: Marcussen & Albrecht 2023,
     [arXiv:2305.08623](https://arxiv.org/abs/2305.08623), who found several astrometric
     "planets" were binaries) and the NSS pipeline combined astrometry and RV where both fit
-    (253,233 AstroSpectroSB1 solutions in DR4). The systems where the two disagree were never
-    published as a class, and DR4 (5 days old) has not been searched at all.
+    (253,233 AstroSpectroSB1 solutions in DR4). We found no publication that treats the
+    systems where the two disagree as a class, and no DR4 analysis of them (DR4 was released
+    2 December 2026).
+
+    **What is new.** A test that needs no model of the orbiter: a photocentre orbit larger
+    than any RV-allowed mass can produce, applied to every DR4 astrometric orbit with Gaia
+    RVs, with the false-candidate rate measured on systems where astrometry and RV agree.
 
     **Data.** Gaia DR4.
     - gaiadr4.nss_two_body_orbit (bulk Gaia/gdr4/Non-single_stars/NssTwoBodyOrbit/, 2.7 GB):
@@ -476,6 +510,19 @@ problems:
     5. Null test: run steps 2-3 on AstroSpectroSB1 systems (astrometry and RV agree by
        construction; expect no candidates) and on Orbital systems with periods scrambled among
        sources; report the false-candidate rate.
+    6. Injection-recovery: for 10,000 AstroSpectroSB1 systems, replace the observed RV
+       scatter by the scatter expected if part of the photocentre motion came from a
+       massless luminous orbiter (beta - B = 0.01, 0.03, 0.1, 0.3), keeping the real per-epoch
+       errors and epoch counts; report the recovered fraction (Z > 5) versus beta - B, period
+       and G. Limits are quoted only in bins with recovery of at least 50%.
+
+    **What a null rules out.** In each period bin, no orbiter contributing a luminosity
+    fraction beta_lim (the 50%-recovery value) without matching mass: occurrence below
+    3/N_eff at 95%, where N_eff is the sum of recovery fractions over tested systems. For a
+    Lambertian reflector of albedo p at orbital radius a_rel, the reflected fraction is
+    roughly p A / (4 pi a_rel^2), so the minimum area is A ~ 4 pi a_rel^2 beta_lim / p: for
+    a_rel = 1 AU, beta_lim = 0.03 and p = 0.5 this is 1.7e22 m^2, about 6% of a sphere of
+    radius 1 AU. Only very large structures are in reach, and the write-up must say so.
 
     **False positives.** Spurious astrometric orbits, especially at scan-law periods and for
     close optical pairs (Holl et al. 2023, [arXiv:2212.11971](https://arxiv.org/abs/2212.11971)):
@@ -539,14 +586,16 @@ problems:
     bump. Gaia DR3 published externally calibrated sampled XP spectra for 34,468,373 sources
     (gaia_source.has_xp_sampled, TAP count 2026-12-07), mostly G < 15. Search all of them for
     bumps at wavelengths where no astrophysical line is expected, and turn the null result into a
-    per-star EIRP limit. The sensitivity is poor per star but the sample is 30 times larger than
-    any spectroscopic laser search and covers 330-1050 nm.
+    per-star EIRP limit. The sensitivity is poor per star but the sample is thousands of times
+    larger than any published spectroscopic laser search with limits (5,600 stars in
+    [[tellis2017search]]) and covers 330-1050 nm.
 
     **Prior searches.** Laser-line searches use high-resolution spectra of hundreds to thousands
-    of stars (e.g. HARPS archive, [arXiv:2508.08628](https://arxiv.org/abs/2508.08628)) and open
-    problems here target Gaia RVS (oir-gaia-rvs-laser-lines, 846-870 nm, 1 million stars), DESI,
-    APOGEE and others. No search of XP spectra for technosignatures was found (web and arXiv
-    search 2026-12-07); XP has been used for astrophysical emission-line stars (the DR3 ESP-ELS
+    of stars ([[tellis2017search]], [[zuckerman2023breakthrough]], [[fields2025star]]) and open
+    problems here target Gaia DR4 RVS (oir-gaia-rvs-laser-lines, 846-870 nm, about 250 million mean
+    spectra), DESI, APOGEE and others. No search of XP spectra for technosignatures was found (web
+    and arXiv search 2026-12-07). What is new: the full 330-1050 nm range for tens of millions of
+    stars, at the price of very low resolution. XP has been used for astrophysical emission-line stars (the DR3 ESP-ELS
     module, astrophysical_parameters.classlabel_espels and ew_espels_halpha) and for data-driven
     stellar parameters.
 
@@ -615,8 +664,8 @@ problems:
     independent spectrum; reported with EIRP and a request for high-resolution spectroscopy).
   background: |
     Low-resolution all-sky spectra are the opposite trade to the usual laser searches: millions of
-    stars, poor per-star depth. Nobody has computed what Gaia XP can say about continuous lasers,
-    and the answer (EIRP limits of order 1e20-1e23 W, depending on host luminosity, for 34.5
+    stars, poor per-star depth. We found no calculation of what Gaia XP can say about continuous
+    lasers, and the answer (EIRP limits of order 1e20-1e23 W, depending on host luminosity, for 34.5
     million stars) is a coverage point the laser-search literature does not have. The same residual
     pipeline doubles as an anomaly census of XP spectra and a calibration of XP ripple artefacts,
     which other XP users need.
@@ -625,12 +674,12 @@ problems:
     - "Injection-recovery completeness is reported vs equivalent width, wavelength, G and colour, and converted to EIRP_min per star."
     - "The positive-minus-negative detection excess outside masks is reported with its uncertainty."
     - "Every unmasked candidate is classified on the ladder with the external-spectrum check where one exists."
-    - "Per-star EIRP limits for all processed stars are released as a table (source_id, wavelength range, EIRP_min)."
+    - "Per-star EIRP limits for all processed stars are released as a table (source_id, wavelength range, EIRP_min), with the transmitter power P = EIRP_min / G, G = (pi D / lambda)^2 for D = 10 m, written out."
   deliverables:
     - "Sharded pipeline (one command per shard) and merged candidate table"
     - "Injection-recovery and EIRP limit tables"
     - "Short note on XP artefact families found"
-  references: []
+  references: [tellis2017search, zuckerman2023breakthrough, fields2025star]
   data_resources:
     - name: "Gaia DR3 XP sampled mean spectra (bulk CSV.gz)"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr3/Spectroscopy/xp_sampled_mean_spectrum/"

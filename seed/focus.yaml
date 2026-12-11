@@ -28,10 +28,11 @@ focuses:
     cloud or instrument fault explains?
   why: >-
     Gaia DR4 (released 2 December 2026) measured about 80 million suitable stars some 70 times each over five and
-    a half years, in three colours at once. An opaque object larger than a dust grain passing in front of a star
-    dims every colour equally; dust and starspots do not. No one has searched a Gaia release for this. Whatever we
-    find, the result is a first: either a short list of unexplained stars or the tightest limit yet on how often
-    stars are crossed by large opaque bodies.
+    a half years, in three colours at once. An opaque object much larger than a dust grain passing in front of a
+    star dims every colour equally; small-grain dust and starspots dim blue more than red (large grains can pass
+    the grey test, which the injection tests measure). No grey-dip search of a Gaia release is documented in our
+    ledger. The result is either a short list of unexplained stars or a measured limit on how often stars are
+    crossed by large opaque bodies, published with its sensitivity and compared with earlier limits.
   outcome: >-
     A published rate limit (or a list of unexplained stars) for grey dips of 2-50% depth lasting 1-30 days, with
     every flagged star explained, sent to follow-up or counted, and every number reproducible from the pinned
@@ -431,8 +432,8 @@ focuses:
     Gaia DR4 lists 8.4 million stars whose brightness changes on timescales down to tens of seconds, and for the
     brighter ones it publishes nine measurements five seconds apart at every visit, about 70 visits over five and
     a half years. A beacon aimed our way or swept across the sky would appear exactly there: a short flash in a
-    few consecutive measurements, or flashes that keep a strict period. No one has searched this table for
-    such signals. Whatever we find, the result is a first: a short list of flashes no one can explain, or a
+    few consecutive measurements, or flashes that keep a strict period. Our ledger documents no search of this
+    table for such signals. Whatever we find, the result is new: a short list of flashes no one can explain, or a
     measured limit on how often stars flash for 5-15 seconds.
   outcome: >-
     A published rate limit (flashes per star per hour of observation, by amplitude and duration) for about 1.4
@@ -498,10 +499,10 @@ focuses:
   why: >-
     ZTF has photographed the northern sky every few nights since 2018, in green and red light, and seven years of its
     light curves are public. About 20 million suitable stars have hundreds of measurements each. An opaque
-    object much larger than a dust grain passing in front of a star dims both colours equally; dust dims green
-    more than red. Searching all of ZTF for such grey dips gives either a short list of stars worth a closer look
-    or the tightest limit yet on how often stars are crossed by large opaque bodies, and a second survey to
-    compare with the Gaia DR4 grey-dip search.
+    object much larger than a dust grain passing in front of a star dims both colours equally; small-grain dust
+    dims green more than red. Searching all of ZTF for such grey dips gives either a short list of stars worth a
+    closer look or a measured limit on how often stars are crossed by large opaque bodies, with its sensitivity,
+    and a second survey to compare with the Gaia DR4 grey-dip search.
   outcome: >-
     A published rate limit (or a list of unexplained stars) for grey dips of 5-50% depth lasting 1-30 days, with
     every flagged star explained, sent to follow-up or counted, and every number reproducible from the pinned
@@ -643,8 +644,8 @@ focuses:
     the way. For a star within a few hundred light years the delay is tiny. A transmitter can sweep its
     frequency either way and by any amount, so a pulse that sweeps upward, or sweeps far too much, is one of the
     few radio signatures with no natural explanation. Breakthrough Listen has public L- and S-band data of the
-    nearby stars it observed in 2016-2019, and no one has searched them for such pulses; a GPU search at 4-8 GHz
-    found none.
+    nearby stars it observed in 2016-2019, and we found no published search of them for such pulses; a GPU search
+    at 4-8 GHz found none ([[gajjar2022searching]]).
   outcome: >-
     A published limit on how many nearby stars emit such pulses above a stated fluence (or a short list of
     pulses unexplained after checks), with every flagged pulse explained, sent to re-observation or counted, and
@@ -1064,7 +1065,12 @@ problems:
     - "pipeline-patch contribution"
   background: |
     Version 1 is the draft written when the search was set: checked end to end on one test shard, with a
-    photosphere locus measured on 96 calibration shards and the open issues listed in its README.
+    photosphere locus measured on 96 calibration shards and the open issues listed in its README. Closest prior
+    work: Project Hephaistos combined Gaia DR3, 2MASS and WISE into partial-sphere limits and a candidate list
+    [[suazo2022project]] [[suazo2024project]]; three of its seven candidates lie near radio sources, and the sky
+    density of dust-obscured background galaxies is enough to explain all seven [[ren2024background]]. That is why the background-source term (BG_MAX) and co-motion vetting are
+    built into this pipeline rather than left to follow-up.
+  references: [suazo2022project, suazo2024project, ren2024background]
   tags: [speed-fast]
 
 - id: irwh-calibration-recheck
@@ -1211,7 +1217,11 @@ problems:
     - "pipeline-patch contribution"
   background: |
     Version 1 is the draft written when the question was set: tested on one test shard and three pilot shards,
-    with provisional thresholds and the open issues listed in its README.
+    with provisional thresholds and the open issues listed in its README. Closest prior work in method: an
+    unsupervised anomaly ranking of TESS light curves and its link to stellar properties [[crake2023linking]].
+    Most of its anomalies were known classes with extreme parameters, and it measured no recovery of injected
+    anomalies; this pipeline must report both, by class of outlier and by injection.
+  references: [crake2023linking]
   tags: [speed-fast]
 
 - id: gslc-pi-reference-size
@@ -1322,6 +1332,8 @@ problems:
   background: |
     Version 1 is the draft written when the search was set: relay geometry checked against Tusay et al. 2022,
     measured on one shard (Barnard's Star). The core search it answers is core-sgl-antipode-archival-coverage.
+    Closest prior work: the Green Bank search of the alpha Centauri relay spot [[tusay2022search]].
+  references: [tusay2022search]
   tags: [speed-fast]
 
 - id: slr-pi-ps1-flags
@@ -1396,10 +1408,11 @@ problems:
     Parkes pointings covered a predicted relay position. Once the pointing table of the bycatch search
     (bl-bycatch-eirp-limits, core-bl-per-pointing-bycatch-eirp-limits) exists, add the BL pointings whose beam held
     each track at the pointing's date, with the narrowband EIRP limit of the BL search that covered it (Tusay et
-    al. 2022 did this by hand for alpha Cen).
+    al. 2022 did this by hand for alpha Cen [[tusay2022search]]).
   acceptance_criteria:
     - "Uses the BL pointing table; lists every pointing within one beam of a track at its date."
     - "A pipeline-patch adds the BL coverage rows and limits."
+  references: [tusay2022search, price2020breakthrough]
 
 - id: slr-pi-optical-limits
   title: "Replace the percentile limiting magnitude with an injection-calibrated one"
@@ -1463,7 +1476,10 @@ problems:
     - "pipeline-patch contribution"
   background: |
     Version 1 is the draft written when the search was set: tested on one shard (GJ 876). The core search it
-    answers is core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz.
+    answers is core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz. Closest prior work: the Keck/HIRES
+    laser-line search of 5600 stars [[tellis2017search]], which searched the stellar rest frame; adding spectra
+    in the frame of a Gaia-predicted companion is what is new here.
+  references: [tellis2017search, tellis2015search]
   tags: [speed-fast]
 
 - id: gpl-pi-orbit-covariance
@@ -1580,7 +1596,9 @@ problems:
     - "pipeline-patch contribution"
   background: |
     Version 1 is the draft written when the search was set, measured on the test shard t60 only. The core search
-    it answers is core-bl-per-pointing-bycatch-eirp-limits.
+    it answers is core-bl-per-pointing-bycatch-eirp-limits. Thresholds follow the published GBT and Parkes
+    searches [[price2020breakthrough]] [[painter2025novel]].
+  references: [price2020breakthrough, painter2025novel]
   tags: [speed-fast]
 
 - id: bl-bycatch-pi-sefd-provisional-bands
@@ -1596,6 +1614,7 @@ problems:
   acceptance_criteria:
     - "Each SEFD is given with its source (paper table or observatory document)."
     - "A pipeline-patch updates the values, with a dated amendment, and reports the change on the test shard."
+  references: [price2020breakthrough]
   tags: [speed-fast]
 
 - id: bl-bycatch-pi-parkes-beams
@@ -1625,6 +1644,7 @@ problems:
   acceptance_criteria:
     - "Each added sample cites the table or data release its targets and dates come from, with S/N and drift range."
     - "A pipeline-patch adds them and reports the change in published pointings on the test shard."
+  references: [price2020breakthrough, painter2025novel, gajjar2021breakthrough]
 
 - id: bl-bycatch-pi-commanded-positions
   title: "Check: the southern positions the pointing audit could not verify"
@@ -1775,8 +1795,8 @@ problems:
     reached (DataLink, the archive's bulk routes), what it would cost per source, and how many sources the search
     could then cover.
   acceptance_criteria:
-    - "States each access route with its documentation, rate limits and cost per source."
-    - "A concrete proposal (number of sources, download, order) for a follow-up search."
+    - "States each access route with its documentation, rate limits and cost per source, with bytes and seconds measured on at least 10 faint sources of the test shard (gently, one request at a time)."
+    - "A concrete proposal (number of sources, download, order) for a follow-up search: how many of the top-ranked faint sources fit in 100 GB of download and 1,000 volunteer CPU-hours, and the fraction of the short-timescale sample that brings under the per-CCD test."
 
 # ---------------------------------------------------------------- focus 8: ZTF grey dips
 
@@ -1916,7 +1936,10 @@ problems:
     - "pipeline-patch contribution"
   background: |
     Version 1 is the draft written when the question was set: tested on one shard, with the limitations listed
-    in its README. The core search it answers is core-bl-0002-high-drift-narrowband.
+    in its README. The core search it answers is core-bl-0002-high-drift-narrowband. The same cadences were
+    searched at high spectral resolution for drifts up to a few Hz/s [[price2020breakthrough]] and with
+    statistical vetting across bands [[painter2025novel]]; injections should follow [[brzycki2022setigen]].
+  references: [price2020breakthrough, painter2025novel, brzycki2022setigen]
   tags: [speed-fast]
 
 - id: bl-hd-pi-channel-response
@@ -1928,12 +1951,13 @@ problems:
     completeness.py spreads an injected tone over the two nearest channels in proportion to distance. The real
     0002 product comes from a polyphase filterbank and an FFT of 1,024 points per coarse channel, so a tone
     between two fine channels loses more power (scalloping) and leaks into further channels. Replace the
-    injection with setigen (arXiv:2203.09668) or a measured channel response, and report how the completeness
-    table of the test shard changes.
+    injection with setigen [[brzycki2022setigen]] or a measured channel response, and report how the
+    completeness table of the test shard changes.
   acceptance_criteria:
     - "The new injection reproduces the 0002 response to a tone at several sub-channel offsets, shown on real data or on a documented model."
     - "The completeness table of the test shard is re-made and the change is reported per drift and S/N."
   deliverables: ["pipeline-patch contribution"]
+  references: [brzycki2022setigen]
   tags: [speed-medium]
 
 - id: bl-hd-pi-slow-drift-normalisation
@@ -1967,6 +1991,7 @@ problems:
     - "A table of differences between cadences.json and the published target lists, with the reason for each."
     - "Any fix to make_shards.py, with the new cadence and shard counts."
   deliverables: ["pipeline-patch contribution"]
+  references: [price2020breakthrough, painter2025novel]
   tags: [speed-medium]
 
 - id: bl-hd-pi-integrity
@@ -2016,7 +2041,10 @@ problems:
   background: |
     Version 1 is the draft written when the question was set: tested on one target shard and two pulsar control
     scans, with the open issues listed under this question. The core search it answers is
-    core-bl-0001-negative-dm-pulses.
+    core-bl-0001-negative-dm-pulses. Closest prior work: a neural-network search for negatively dispersed
+    pulses in Breakthrough Listen GBT 4-8 GHz data of 1883 stars [[gajjar2022searching]]; the L- and S-band scans of
+    [[price2020breakthrough]] are the ones this pipeline reads.
+  references: [gajjar2022searching, price2020breakthrough]
   tags: [speed-fast]
 
 - id: bl-ndm-pi-download-speed

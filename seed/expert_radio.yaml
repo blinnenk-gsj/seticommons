@@ -1,0 +1,203 @@
+# SETI Commons, Radio signals hunt: new expert-level questions from the 2026-12-10 audit (auditor "radio").
+# Gap 1: every published Breakthrough Listen narrowband search fits one straight drift line per scan and asks
+# the cadence filter for the same line in all ON scans. A transmitter on a known planet with an orbit of a
+# day or two drifts tens of Hz/s and the drift itself changes within one cadence, by an amount fixed by the
+# published orbit. No ledger search follows the predicted orbital track (ledger and arXiv, 2026-12-10).
+# Gap 2: Starlink unintended emission is now the brightest moving foreground at 40-190 MHz, and the LOFAR
+# papers that found it state that its effect on low-frequency SETI was not assessed. Every low-frequency
+# imaging question in this hunt needs a measured mimic rate and a mask.
+# Facts checked 2026-12-10 with User-Agent "SETICommons-kit": the BL open-data API lists 3 L-band and 3
+# S-band 0002 files for target HIP43587 (55 Cnc) and 6 L-band 0002 files for HIP98505 (HD 189733); the NASA
+# Exoplanet Archive TAP returns P = 0.7365474 d for 55 Cnc e; CelesTrak serves current Starlink GP elements
+# without an account; lofarantpos (LOFAR station and antenna positions) is on PyPI.
+
+papers: []
+
+problems:
+
+- id: x-radio-bl-close-in-planet-ephemeris-drift
+  title: "Search for transmitters on known short-period planets along their predicted Doppler tracks in Breakthrough Listen data"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A transmitter fixed on the surface of a known planet with an orbital period under about 3 days
+    has a received frequency whose drift and curvature follow from the published orbit. Its
+    line-of-sight acceleration is a_los = omega^2 a sin(i) cos(2 pi phi) (phi = 0 at transit; omega
+    = 2 pi / P; the planet's own spin, tidally locked, adds at most omega^2 R_p ~ 0.1 m/s^2), so the
+    drift is nu a_los / c and the drift rate changes at nu omega^3 a sin(i) / c. Examples at 1.4 GHz:
+    55 Cnc e (P = 0.737 d, a = 0.0154 au) has a_los up to 22.5 m/s^2, a drift up to about 105 Hz/s
+    and a curvature up to 0.0104 Hz/s^2; HD 189733 b (P = 2.22 d) reaches about 23 Hz/s and
+    7.6e-4 Hz/s^2. Over the ~1,200 s between the first and last ON scan of a BL cadence the
+    curvature moves the line by j t^2 / 2 ~ 7.5 kHz for 55 Cnc e (2.6 channels of the 2.86 kHz
+    0002 product) away from a straight-line extrapolation, so a cadence filter that requires one
+    straight track through all ON scans can reject it.
+
+    **Falsifiable statement.** For each selected planet, no narrowband signal with S/N >= the
+    pre-registered threshold follows the predicted track nu(t) = nu_0 [1 - v_los(t)/c] (v_los from
+    the ephemeris, topocentric terms added) in all ON scans and is absent from the OFF scans. A null
+    sets, per planet, EIRP < 4 pi d^2 phi_min.
+
+    **Data.** Breakthrough Listen open data (http://seti.berkeley.edu/opendata/api/, no account):
+    0002 files (2.86 kHz x 1.07 s, about 0.2-0.3 GB per GBT scan) of the ON and OFF scans. The API
+    lists 3 L-band and 3 S-band 0002 files for HIP43587 (55 Cnc) and 6 L-band 0002 files for
+    HIP98505 (HD 189733) (2026-12-10). Ephemerides from the NASA Exoplanet Archive TAP service
+    (https://exoplanetarchive.ipac.caltech.edu/TAP, no account): P, T0, a, i, and their errors.
+    **Step 0:** cross-match all confirmed planets with P < 3 d against BL target names via the API
+    and publish the list with file counts, bands, MJDs and the ephemeris phase error at each MJD
+    (sigma_phi from sigma_P x elapsed cycles and sigma_T0). Planets with sigma_phi > 0.05 are
+    searched over phi in a widened window, and the window is stated.
+
+    **Volume and compute.** Of order 10-40 planets x 6 scans x 0.25 GB per band: a few to 20 GB.
+    De-Doppler along a one-parameter family of tracks (nu_0 free; phi within its error window) is
+    cheaper than a full drift search. Laptop. **Pilot:** 55 Cnc e and HD 189733 b, L band.
+
+    **Observable, threshold and trials.** For each ON scan, sum power along the predicted curved
+    track (within each 1.07 s spectrum the drift moves the line by at most 112 Hz, well inside one
+    0002 channel); add the three ON scans' track sums. Threshold: S/N >= 10 on the summed statistic
+    and >= 4 in each ON scan separately, no power above 3 sigma along the same track in any OFF scan.
+    Trials: N_nu0 (channels in the band) x N_phi (phase steps across the error window), stated per
+    planet; the global false-alarm rate is set by running the same pipeline on (a) the OFF scans as
+    if they were ONs and (b) ON scans of 20 BL stars without known planets, using the 55 Cnc e
+    track. The track-matched test also reduces trials: a free search at +/-400 Hz/s in 0002 data has
+    about 85 drift steps of 9.5 Hz/s and no curvature term.
+
+    **Injection-recovery (pre-register).** With setigen ([[brzycki2022setigen]]) inject at least
+    1,000 signals per planet into the real 0002 cadences: half on the predicted curved track, half
+    on straight tracks with the same mean drift. Report recovery against S/N for both, for the
+    pipeline in this problem and for the standard linear cadence filter of turboSETI
+    ([[enriquez2019turboseti]]). Acceptance: the curved-track pipeline recovers >= 90% of on-track
+    injections at the quoted threshold, and the table shows how many the linear filter loses.
+
+    **What a null rules out.** Radiometer threshold for a line inside one 0002 channel: S_min =
+    SNR x SEFD / sqrt(n_pol Delta nu t), phi_min = S_min Delta nu. With SNR 10, SEFD ~ 10 Jy (GBT L
+    band), Delta nu = 2.86 kHz, t = 3 x 300 s, n_pol = 2: S_min ~ 0.044 Jy, phi_min ~ 1.3e-24 W/m^2,
+    EIRP < 4 pi d^2 phi_min ~ 2.4e12 W for 55 Cnc (12.6 pc). Population: with N planets searched at
+    completeness C, fewer than 3/(N C) of such planets host a continuous isotropic transmitter above
+    the per-planet EIRP (95%). Phases near secondary eclipse (planet behind the star) are reported
+    separately.
+
+    **Prior work and what is new.** The drift range a transmitter on an orbiting planet produces was
+    set out by [[sheikh2019choosing]] (see radio-drift-rate-coverage); BL searches of these stars used
+    +/-4 Hz/s and straight tracks ([[price2020breakthrough]], [[enriquez2017breakthrough]]).
+    core-bl-0002-high-drift-narrowband extends the straight-track search to +/-380 Hz/s without orbit
+    information. Planet-targeted searches ([[tusay2024radio]] on TRAPPIST-1,
+    [[barrett2025breakthrough]] on 27 eclipsing TESS planets) observed at chosen orbital phases with
+    a standard drift search. **What is new:** a search that uses each planet's published orbit to
+    predict the drift and its change across the cadence, keeps signals the straight-line cadence
+    filter rejects, cuts the trials factor, and states a per-planet EIRP limit at the observed
+    orbital phase.
+
+    **Evidence ladder.** Artefact (also in OFF scans, in the scans of other stars along the same
+    track shape, or tied to an LO harmonic) / known origin (satellite match from
+    rad-satellite-ephemeris-hit-attribution) / unexplained after checks (follows the predicted track
+    in all ONs, absent in OFFs, not satellite; reported with frequency, phase and the request for a
+    new observation at a phase where the predicted drift differs in sign).
+  background: |
+    Most known planets with BL data were searched with drift limits of a few Hz/s and one straight
+    track per scan. Close-in planets are the case where the drift is both large and known in
+    advance: their ephemerides give the line-of-sight acceleration at every observation time to a
+    few per cent. A signal from such a planet would therefore carry a timing signature that no
+    terrestrial interferer shares. The test turns that into a filter and a limit.
+  acceptance_criteria:
+    - "Step 0 publishes the planet list (P < 3 d, BL target name, bands, MJDs, 0002 file URLs and md5, ephemeris source and phase error at each MJD)."
+    - "Thresholds, track family, phase window, OFF-scan rule and trials factor are pre-registered before any ON scan of a selected planet is searched."
+    - "Injection-recovery with at least 1,000 injections per planet (on-track and straight) is reported for the new pipeline and for the linear cadence filter; the new pipeline recovers >= 90% of on-track injections at the quoted threshold."
+    - "The false-alarm rate is measured on OFF scans and on 20 stars without known planets using the same tracks."
+    - "Per planet: phi_min and EIRP = 4 pi d^2 phi_min with SEFD, Delta nu, t and n_pol stated; the population limit 3/(N C) is given."
+    - "Every candidate has its dynamic spectra along the predicted track, the OFF scans, the satellite check and an evidence-ladder class."
+  deliverables:
+    - "Ephemeris-to-track code (topocentric plus orbital terms) and the curved de-Doppler pipeline"
+    - "Planet list with file manifest and phase errors"
+    - "Injection table comparing curved-track and straight-track recovery"
+    - "Per-planet EIRP limits and candidate list"
+  references: [sheikh2019choosing, price2020breakthrough, enriquez2017breakthrough, enriquez2019turboseti, brzycki2022setigen, tusay2024radio, barrett2025breakthrough, lebofsky2019breakthrough]
+  data_resources:
+    - name: "Breakthrough Listen open data API"
+      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "NASA Exoplanet Archive TAP service"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
+  tags: [hunt-radio, breakthrough-listen, narrowband, high-drift, exoplanets, ephemeris, cadence-filter, open-data, laptop, speed-fast]
+
+- id: x-radio-starlink-uemr-mimic-rate-lowfreq-imaging
+  title: "Measure how often Starlink emission mimics a star-fixed narrowband source in LOFAR and MWA channel images"
+  area: methods
+  kind: methods
+  difficulty: advanced
+  statement: |
+    Every low-frequency imaging search in this hunt (ub-lofar-lba-lolss-narrowband,
+    h-radio-lotss-hba-narrowband-nearby-stars, ub-mwa-archive-72-90-and-271-300,
+    cg-gleam-subband-spectral-spikes) looks for a compact source in one channel at a star. Starlink
+    satellites emit unintended lines narrower than 12.2 kHz at 125, 135, 150 and 175 MHz with
+    10-500 Jy ([[divruno2023unintended]]), broadband 15-1300 Jy at 56-66 MHz and 2-100 Jy in 8 MHz
+    windows near 120 and 161 MHz from second-generation satellites ([[bassa2024bright]]), and strongly
+    polarised emission above 500 Jy mostly at 54-66 MHz ([[zhang2025broadband]]); trains of
+    satellites reach about 1e6 Jy/beam at 137.5 and 159.4 MHz at the MWA site
+    ([[grigg2023detection]]). Those papers state that the effect on SETI imaging was not assessed.
+
+    **Falsifiable statement.** For a LoTSS-like 8 h HBA pointing and a LoLSS-like LBA pointing, the
+    expected number of satellite-made peaks per star per channel that pass the hunt's tests (S/N >= 6
+    in one channel, neighbours < 2 sigma, present in both halves of the track, compact to within
+    1.5 PSF widths) is below 0.01 per pointing after a stated mask. If simulation gives more, the
+    mask is tightened until it holds, and the sky and frequency fraction it costs is reported.
+
+    **Data and tools (all without account).** Current Starlink GP elements from CelesTrak
+    (https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle), propagated with SGP4.
+    Historical element sets for the dates of archived pointings need a free Space-Track account;
+    **fallback:** current shells with randomised epochs, since the mimic rate depends on shell
+    geometry and pass statistics, not on which satellite crossed. LOFAR station positions from the
+    lofarantpos package (https://pypi.org/project/lofarantpos/). UEMR spectra and flux distributions
+    from the four papers above (line frequencies, widths, flux ranges); MWA tile positions from a
+    public MWA metafits file if available, otherwise LOFAR only. Measured channel rms values from the
+    hunt's pilot pointings, or 5 mJy per 12.2 kHz channel (HBA, estimate) and the LoLSS figure.
+
+    **Method.** (1) For one LoTSS-like field (8 h, 1 s, 12.2 kHz) and one LoLSS-like field, list
+    every satellite pass within 20 deg of the phase centre. (2) Compute visibilities for each pass
+    with exact spherical-wavefront delays: at 550 km altitude a baseline longer than sqrt(h lambda
+    / 2) ~ 740 m at 150 MHz (1.2 km at 60 MHz) sees the satellite in its near field, so a far-field
+    simulator is wrong. Use the core and a subset of remote stations (a few hundred baselines).
+    (3) Form dirty images at 100 star positions per field by direct Fourier sum, per channel and per
+    4 h half; add Gaussian noise at the measured rms. (4) Apply the hunt's tests and count passes.
+    (5) Repeat for draws from the published flux ranges and for line frequencies from the papers.
+
+    **Injection-recovery.** Inject 1,000 sky-fixed one-channel sources at 3-20 sigma at star
+    positions into the same simulated visibilities and show the mask keeps >= 90% of those at
+    >= 8 sigma; report the fraction lost per mask element (frequency mask, time flagging during
+    passes within X deg, sidelobe-level cut).
+
+    **What the null buys, in physical units.** The mask's cost in sensitivity sets the hunt's
+    limits: if a fraction f_t of the visibilities is flagged, phi_min rises by 1/sqrt(1 - f_t), so
+    EIRP_min = 4 pi d^2 phi_min / sqrt(1 - f_t). The result is a table of mimic rate and EIRP penalty
+    per band (42-66 MHz and 120-168 MHz) that the four imaging questions cite.
+
+    **Prior work and what is new.** The four Starlink papers measured the emission and its strength;
+    [[divruno2023unintended]] and [[bassa2024bright]] simulated its aggregate effect on astronomy but
+    did not test SETI candidate rules. MWA and LOFAR technosignature searches
+    ([[tremblay2020seti]], [[tremblay2024extragalactic]], [[johnson2023simultaneous]]) and the
+    OVRO-LWA all-sky search ([[kosogorov2026all]]) used RFI flagging but no satellite-specific
+    mimic test. **What is new:** a measured false-candidate rate from real constellation geometry and
+    published emission, through near-field imaging of real array layouts, and the mask that brings
+    it below a stated level at a stated cost.
+  background: |
+    The low-frequency bands where the hunt's questions add new coverage are also where satellite
+    unintended emission is brightest. A satellite crossing the field is not sky-fixed, so it should
+    fail the tests, but its sidelobes in an 8 h channel image, and repeated passes of one shell in
+    both halves of a track, can leave peaks near stars. Without a measured rate, a 6-sigma
+    narrowband source at a star in these images cannot be classed.
+  acceptance_criteria:
+    - "The simulation code, element-set source and epochs, array layouts, UEMR spectra and flux distributions used, and the test definitions are public and pre-registered."
+    - "The near-field delay is validated: for a 1 km baseline at 550 km altitude the simulated phase matches the analytic spherical-wavefront phase to < 1 degree, and far-field and near-field images of one pass are shown side by side."
+    - "Mimic rate per star per channel per pointing is reported for HBA and LBA fields, before and after the mask, with bootstrap errors over passes."
+    - "Injection-recovery of 1,000 sky-fixed sources shows the mask keeps >= 90% of sources at >= 8 sigma; losses per mask element are tabulated."
+    - "The EIRP penalty 1/sqrt(1 - f_t) for each band is stated and the four imaging questions are named as users."
+  deliverables:
+    - "Near-field visibility simulator for satellite passes (LOFAR layout; MWA if layout available)"
+    - "Mimic-rate table and mask recipe per band"
+    - "Injection-recovery table for the mask"
+  references: [divruno2023unintended, bassa2024bright, zhang2025broadband, grigg2023detection, tremblay2020seti, tremblay2024extragalactic, johnson2023simultaneous, kosogorov2026all, shimwell2022lofar]
+  data_resources:
+    - name: "CelesTrak Starlink GP elements"
+      url: "https://celestrak.org/NORAD/elements/gp.php?GROUP=starlink&FORMAT=tle"
+    - name: "lofarantpos (LOFAR antenna positions)"
+      url: "https://pypi.org/project/lofarantpos/"
+  tags: [hunt-radio, satellites, starlink, foreground, low-frequency, lofar, mwa, image-plane, narrowband, methods, laptop, speed-medium]

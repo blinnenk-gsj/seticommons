@@ -5,6 +5,10 @@
 #   gap          - possible and not covered by any paper or question
 #   not-possible - a physical or instrumental reason rules it out (why)
 # Pairs that are trivially impossible (e.g. thermal emission in an optical-only survey) are omitted.
+# Lunar and Martian surface image searches (LROC, HiRISE) were withdrawn by the maintainer (2026-12) and are
+# not mapped. Expert audit 2026-12-10: ZTF x interstellar is now a task (seed/expert_visitors.yaml); the
+# Earth-Moon L4/L5 small-telescope survey of Gregg & Wiegert 2022 (arXiv:2110.14743) is noted in the
+# earth-moon-lagrange-coorbital-limits-update question.
 # Paper ids refer to seed/*.yaml or seed/corpus/papers.jsonl. Counts and URLs were checked on 2026-12-07/08
 # (see the header of seed/hunt_visitors.yaml for the measured numbers).
 hunt: visitors
@@ -34,9 +38,6 @@ signal_classes:
   - id: interstellar
     label: "Arrived from outside"
     looks_like: "Hyperbolic trajectories of objects, meteors or in-situ impactors, especially fast or accelerating ones."
-  - id: surface
-    label: "Artifacts on surfaces"
-    looks_like: "Compact objects with shadows, regular structures, or non-impact changes on the Moon, Mars and other bodies."
 
 datasets:
   - {id: minor-planet-center, label: "MPC orbits and astrometry (MPCORB, NumObs/UnnObs, get-obs API)", url: "https://minorplanetcenter.net/iau/MPCORB/MPCORB.DAT.gz", in_datasets_yaml: true, volume: "MPCORB 95 MB; observation files 9.6 GB gzip", access: "Bulk files and the data.minorplanetcenter.net API (GET with JSON body); verified 2026-12-07"}
@@ -59,8 +60,6 @@ datasets:
   - {id: soho-lasco, label: "SOHO/LASCO C2/C3 coronagraph images", url: "https://umbra.nascom.nasa.gov/pub/lasco_level05/", in_datasets_yaml: false, volume: "About 2.4 TB of C3 for 1996-2026 (estimate)", access: "HTTP by day and camera (see hunt-lasco-c3-statite-tracks)"}
   - {id: stereo-secchi, label: "STEREO SECCHI COR2 and HI images", url: "https://stereo-ssc.nascom.nasa.gov/data/ins_data/secchi/", in_datasets_yaml: false, volume: "TB scale (file counts not measured)", access: "Open HTTP listing; verified reachable 2026-12-07"}
   - {id: osiris-rex-ocams, label: "OSIRIS-REx OCAMS cruise images of Sun-Earth L4 (Feb 2017)", url: "https://pds.nasa.gov/", in_datasets_yaml: false, volume: "1,575 raw, 2,924 calibrated, 1,462 reduced products (4 MB each)", access: "PDS bundle urn:nasa:pds:orex.ocams (cruise_1); files on sbnarchive.psi.edu, blocked for scripts by Cloudflare"}
-  - {id: lroc, label: "LRO Camera NAC/WAC images", url: "https://oderest.rsl.wustl.edu/live2/", in_datasets_yaml: true, volume: "2,941,069 CDRNAC4 products, about 0.5 GB each", access: "ODE REST + pds.lroc.im-ldi.com; verified 2026-12-07"}
-  - {id: hirise, label: "MRO HiRISE images", url: "https://hirise-pds.lpl.arizona.edu/PDS/", in_datasets_yaml: false, volume: "RDR index 205,302 products; archive of order 100 TB", access: "Open HTTP; verified 2026-12-07"}
   - {id: cneos-fireballs, label: "CNEOS fireball database", url: "https://ssd-api.jpl.nasa.gov/fireball.api", in_datasets_yaml: false, volume: "1,074 events, 363 with velocity vectors", access: "REST API; verified 2026-12-07"}
   - {id: gmn-meteors, label: "Global Meteor Network trajectory summaries", url: "https://globalmeteornetwork.org/data/traj_summary_data/", in_datasets_yaml: false, volume: "traj_summary_all.txt 3.5 GB (about 7.7 M trajectories, estimate)", access: "Open HTTP; verified 2026-12-07"}
   - {id: dust-detectors, label: "Spacecraft dust detectors (Ulysses DDS, Wind/WAVES dust impacts)", url: "https://spdf.gsfc.nasa.gov/pub/data/wind/waves/dust_impact_l3/", in_datasets_yaml: false, volume: "Under 1 GB", access: "PDS and SPDF (see hunt-dust-detector-fast-impactor-limits)"}
@@ -102,7 +101,7 @@ cells:
   - {dataset: gaia-dr3, signal: material, status: gap, why: "60,518 DR3 spectra are a subset of DR4's 436,551; superseded", value: low}
   # ---------------------------------------------------------------- ZTF (IRSA) and Fink
   - {dataset: ztf, signal: parked, status: task, task: earth-moon-lagrange-coorbital-limits-update, value: medium}
-  - {dataset: ztf, signal: interstellar, status: gap, why: "No published survey-efficiency limit on interstellar objects from ZTF pointing history (Engelhardt-style); likely superseded by Rubin", value: low}
+  - {dataset: ztf, signal: interstellar, status: task, task: x-visitors-ztf-interstellar-survey-limit, papers: [engelhardt2017observational, do2018interstellar], value: medium}
   - {dataset: fink-ztf-sso, signal: lightcurve, status: task, task: h-visitors-fink-ssoft-phase-curve-outliers, papers: [carry2024combined], value: high}
   - {dataset: fink-ztf-sso, signal: material, status: task, task: h-visitors-fink-ssoft-phase-curve-outliers, value: medium}
   - {dataset: fink-ztf-sso, signal: emission, status: task, task: h-visitors-nea-self-luminous-test, value: medium}
@@ -138,7 +137,6 @@ cells:
   # ---------------------------------------------------------------- near-Sun imagers
   - {dataset: soho-lasco, signal: parked, status: task, task: hunt-lasco-c3-statite-tracks, value: medium}
   - {dataset: stereo-secchi, signal: parked, status: gap, why: "HI views of Earth's L4/L5 from STEREO-A were dropped as duplicating co-orbital questions; still the only images of the Trojan regions from outside Earth's orbit", value: low}
-  # ---------------------------------------------------------------- surfaces
   # ---------------------------------------------------------------- meteors and impactors
   - {dataset: cneos-fireballs, signal: interstellar, status: published, papers: [siraj2022meteor, brown2023proposed, hajdukova2024no], limit: "No CNEOS fireball is a secure interstellar object; velocity errors too large", task: cneos-velocity-error-calibration, value: low}
   - {dataset: gmn-meteors, signal: interstellar, status: published, papers: [wiegert2025upper], limit: "Interstellar meteoroid flux below 8e-11 km^-2 h^-1 (95%) above 6.6e-5 kg; fewer than 1 in a million meteors"}

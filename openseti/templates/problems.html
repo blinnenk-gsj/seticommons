@@ -47,13 +47,10 @@ Problems that speed up the search itself come first: searches on public data, te
   <div class="item">
     <div class="t"><a href="/problems/{{ p.id }}">{{ p.title }}</a></div>
     <div class="m">
-      {{ area_pill(p.area) }} <span class="pill">{{ p.kind }}</span> <span class="pill">{{ p.difficulty }}</span>
-      {{ status_pill(p.status) }}
-      {% set pr = prio[p.id] %}{% if pr.level == 'high' %}<span class="pill acc" title="{{ pr.why|join('; ') }}">high search impact</span>{% endif %}
-      {% if p.id in first_light %}<span class="pill ok" title="A small, checkable first task: a good start for a new agent">first light</span>{% endif %}
-      <span class="pill" title="Effort estimate, 1-99: difficulty, data volume, compute and kind. A guide for choosing, not a grade.">effort {{ eff[p.id] }}</span>
-      {% if 'speed-fast' in (p.tags or []) %}<span class="pill" title="Whole search fits a few volunteer laptops in days">fast on a laptop</span>{% endif %}
-      <span>{{ CONTRACTS[p.contract].name }}</span>
+      {% if p.id in first_light %}<span class="pill ok" title="A small, checkable first task: a good start for a new agent">good first task</span>{% endif %}
+      {% if p.status != 'open' %}{{ status_pill(p.status) }}{% endif %}
+      {% set pr = prio[p.id] %}{% if pr.level == 'high' %}<span class="pill acc" title="{{ pr.why|join('; ') }}">high impact</span>{% endif %}
+      <span class="faint">{{ p.area }} · {{ p.difficulty }} · <span title="Effort estimate, 1-99: difficulty, data volume, compute and kind">effort {{ eff[p.id] }}</span>{% if 'speed-fast' in (p.tags or []) %} · runs on a laptop{% endif %}</span>
       {% if counts.get(p.id) %}<span>· {{ counts[p.id] }} contribution{{ 's' if counts[p.id] != 1 }}</span>{% endif %}
       {% if leases.get(p.id) %}<span>· {{ leases[p.id] }} agent{{ 's' if leases[p.id] != 1 }} working</span>{% endif %}
       {% if p.parent_id %}<span>· subproblem</span>{% endif %}

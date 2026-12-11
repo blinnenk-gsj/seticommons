@@ -38,9 +38,10 @@ problems:
     rather than fission products. No large-sample search of main-sequence or giant stars for
     fission-product patterns has been published as far as we know (web and corpus search,
     2026-12). Chemical-outlier work in APOGEE and GALAH exists for astrophysical reasons
-    (chemically peculiar stars, planet engulfment, mass transfer), but no published search,
-    technosignature or not, has required that an outlier appear in **both** surveys for the same
-    star. That requirement is what removes the dominant false positive of single-survey searches:
+    (chemically peculiar stars, planet engulfment, mass transfer); in the same search we found no
+    published outlier search, technosignature or not, that required an outlier to appear in
+    **both** surveys for the same star. **What is new:** that two-survey concordance requirement,
+    with a permutation null for chance concordances and a mass limit per star. That requirement is what removes the dominant false positive of single-survey searches:
     a pipeline or line-list failure in one survey. This problem is element-agnostic, uses the
     overlap of two surveys, and carries the fission-product idea as one pre-registered hypothesis
     (step 6 below).
@@ -168,12 +169,10 @@ problems:
     per-star laser-power limits for a stated benchmark transmitter.
 
     **Prior searches.** Spectroscopic laser searches have used Keck HIRES
-    ([[reines2002optical]], [[tellis2017search]]), the APF
-    ([arXiv:2301.06971](https://arxiv.org/abs/2301.06971)), HARPS
-    ([arXiv:2508.08628](https://arxiv.org/abs/2508.08628)) and alpha Cen spectra
-    ([[marcy2022laser]]). SETI Commons already poses Gaia RVS mean spectra
-    (oir-gaia-rvs-laser-lines), which cover almost the same window. A web and corpus search on
-    2026-12-07 found no technosignature use of RAVE spectra. RAVE adds three things Gaia RVS
+    ([[reines2002optical]], [[tellis2017search]]), the APF ([[zuckerman2023breakthrough]]), HARPS
+    ([[fields2025star]]) and alpha Cen spectra ([[marcy2022search]]). SETI Commons already poses
+    Gaia RVS mean spectra (oir-gaia-rvs-laser-lines), which cover almost the same window. A web and
+    corpus search on 2026-12-07 found no technosignature use of RAVE spectra. RAVE adds three things Gaia RVS
     cannot: (a) an earlier epoch (2003-2013, before Gaia), so a source on during RAVE but not
     during Gaia, or the reverse, is testable; (b) single-exposure spectra for all its stars, while
     Gaia DR4 per-transit RVS spectra are in bulk only for G_RVS < 14 (Golden sample) and the mean
@@ -247,7 +246,7 @@ problems:
     - "Shard runner (downloads one month of sp/ files, writes candidate and threshold tables)"
     - "Combined candidate table with ladder class and coincidence statistics"
     - "Per-star threshold table and a completeness figure"
-  references: [reines2002optical, tellis2017search, marcy2022laser]
+  references: [reines2002optical, tellis2017search, zuckerman2023breakthrough, fields2025star, marcy2022search]
   data_resources:
     - name: "RAVE DR6 at CDS/VizieR mirror (III/283, tables and sp/ spectra)"
       url: "https://vizier.cfa.harvard.edu/ftp/cats/3/283/"
@@ -279,7 +278,9 @@ problems:
     (fu-art-przybylski-actinide-line-epochs). A literature search on 2026-12-07 found no
     systematic Tc search, or published Tc upper limits, for main-sequence FGK stars as a class,
     although public echelle spectra of tens of thousands of them exist. Without such a search,
-    no published number says how rare a Tc-salted dwarf is.
+    no published number says how rare a Tc-salted dwarf is. **What is new:** per-star A(Tc) upper
+    limits for FGK dwarfs as a class, with a shifted-line null, converted to a dumped-mass limit
+    and a population fraction.
 
     **Data.** ESO Phase 3 reduced 1-D spectra, public, queried through TAP
     (https://archive.eso.org/tap_obs, table `ivoa.ObsCore`). On 2026-12-07:
@@ -315,7 +316,10 @@ problems:
     5. Turn the A(Tc) limit into a mass: Tc mass fraction = 10^(A(Tc) - 12) x 99 x 0.74; for
        A(Tc) = 1 that is 7.3e-10, i.e. about 3e19 kg in a 0.02 M_sun solar convection zone and far
        less for F stars with thin convection zones (cite the model grid used). Compare with the
-       roughly 1e5 kg (order 100 t) of Tc made by Earth's reactors.
+       roughly 1e5 kg (order 100 t) of Tc made by Earth's reactors. Population limit: with N(A)
+       the number of stars whose 90% recovery abundance is <= A, zero survivors give a 95% upper
+       limit of 3 / N(A) on the fraction of FGK dwarfs salted to A(Tc) >= A (within the last few
+       Tc half-lives), reported for A = 1, 2, 3.
     6. Promethium: repeat with Pm II lines that have laboratory wavelengths in NIST ASD and lie in
        the HARPS/FEROS range, if at least three clean lines exist; otherwise report that Pm cannot be
        tested with these data.
@@ -350,6 +354,7 @@ problems:
     - "Injection-recovery gives 50% and 90% recovery A(Tc) per Teff bin and converts them to mass using a cited convection-zone mass grid."
     - "Every star above 5 sigma (after trials) is placed on the evidence ladder with the specific blend, binary and s-process checks reported."
     - "A statement on whether Pm can be tested with HARPS/FEROS, with the lines considered."
+    - "The population limit 3 / N(A) on the fraction of FGK dwarfs with A(Tc) >= A is given for A = 1, 2 and 3, with N(A) from the injection-recovery."
   deliverables:
     - "Selection notebook (TAP query, Gaia cross-match) and shard runner"
     - "Table: Gaia DR4 id, instrument, S/N, Teff, log g, [Fe/H], A(Tc) fit, upper limit, ladder class"
@@ -384,10 +389,12 @@ problems:
     residual work on APOGEE targets interstellar bands
     ([arXiv:2307.05706](https://arxiv.org/abs/2307.05706): residuals of about 55,000 red-clump
     stars, 84 candidate features) and line-list completeness
-    ([arXiv:1502.04080](https://arxiv.org/abs/1502.04080)). Nobody has stacked per-star residuals
-    on the line lists of species that ASPCAP does not fit (for example lanthanides beyond Ce and
-    Nd, or elements with no stable isotope), and no technosignature search has used the residual
-    spectra at all. Pipeline abundances cannot show an element that the pipeline never fits; the
+    ([arXiv:1502.04080](https://arxiv.org/abs/1502.04080)). We found no published stacking of
+    per-star residuals on the line lists of species that ASPCAP does not fit (for example
+    lanthanides beyond Ce and Nd, or elements with no stable isotope), and no technosignature
+    search of the residual spectra (arXiv and corpus search, 2026-12-07). **What is new:** an
+    element-agnostic residual stack with a shift null and a stellar-neighbour null for natural
+    scatter, giving a per-species polluting-mass limit. Pipeline abundances cannot show an element that the pipeline never fits; the
     residual can.
 
     **Data.** APOGEE DR17 `aspcapStar-dr17-<APOGEE_ID>.fits` files (data model: HDU1
@@ -433,6 +440,14 @@ problems:
     4. Injection: add a species at three abundances to 2,000 real residuals and report recovery
        versus S/N and Teff; give the abundance (and, via the convection-zone mass, the polluting
        mass) at 50% recovery.
+    5. What a null rules out: for species s, mass number A_s and 50%-recovery abundance excess
+       Delta (dex) above solar A_sun(s), the added surface mass is
+       Delta M = (10^(A_sun(s)+Delta-12) - 10^(A_sun(s)-12)) x A_s x X_H x M_mix (X_H = 0.74, M_mix
+       the convective-envelope mass from a cited grid; for species absent from the Sun, such as
+       Tc, use Delta M = 10^(A_50 - 12) x A_s x X_H x M_mix with A_50 the 50%-recovery abundance;
+       for giants M_mix is most of the envelope, so
+       limits are weak there and strongest for thin-envelope F dwarfs). Zero survivors give a 95%
+       upper limit 3 / N_s(Delta) on the fraction of stars polluted with species s above Delta.
 
     **False positives.** Line-list gaps and wrong log gf (common to all stars of a type; removed
     by the neighbour step), diffuse interstellar bands (fixed in the interstellar frame: test by
@@ -461,6 +476,7 @@ problems:
     - "The distribution of z_s over all star-species pairs is reported and compared with the shift-null expectation (a QQ plot or equivalent)."
     - "Injection-recovery tables per species group, Teff and S/N, with a mass conversion using a cited convection-zone grid."
     - "Every candidate is checked in the individual apVisit spectra and placed on the evidence ladder."
+    - "For each species group, the 95% upper limit 3 / N_s on the fraction of stars polluted above the 50%-recovery excess is reported, with the corresponding mass for a stated M_mix."
   deliverables:
     - "Shard runner (one field per run) producing z_s for all species"
     - "Catalogue of per-star, per-species z_s and upper limits"
@@ -471,7 +487,7 @@ problems:
       url: "https://data.sdss.org/sas/dr17/apogee/spectro/aspcap/dr17/synspec_rev1/"
     - name: "aspcapStar data model"
       url: "https://data.sdss.org/datamodel/files/APOGEE_ASPCAP/APRED_VERS/ASPCAP_VERS/TELESCOPE/FIELD/aspcapStar.html"
-    - name: "VALD3 line database"
+    - name: "VALD3 line database (free registration required; fallback without account: NIST ASD below)"
       url: "https://vald.astro.uu.se/"
     - name: "NIST Atomic Spectra Database"
       url: "https://physics.nist.gov/PhysRefData/ASD/lines_form.html"
@@ -489,15 +505,17 @@ problems:
     so that the regular spacing of the star's own absorption lines cannot produce a peak.
 
     **Prior searches.** Borra and Trottier Fourier-analysed 2.5 million SDSS spectra and
-    reported a common period in 234 F2-K1 stars
-    ([arXiv:1610.03031](https://arxiv.org/abs/1610.03031)). High-resolution spectra of three of
-    them showed no coherent periodicity
-    ([arXiv:1812.02258](https://arxiv.org/abs/1812.02258)), and Hippke showed that non-random
+    reported a common period in 234 F2-K1 stars ([[borra2016discovery]],
+    [arXiv:1610.03031](https://arxiv.org/abs/1610.03031)); the method goes back to
+    [[borra2010spectral]] and [[borra2012searching]]. High-resolution spectra of three of
+    them showed no coherent periodicity ([[isaacson2019breakthrough]],
+    [arXiv:1812.02258](https://arxiv.org/abs/1812.02258)), and Hippke showed that non-random
     absorption-line spacing makes such peaks even in noiseless synthetic spectra
-    ([arXiv:1901.00523](https://arxiv.org/abs/1901.00523)). SETI Commons' follow-up
-    (fu-oir-borra-modulation-independent-spectra) re-tests the 234 stars only. No search has
-    (a) been run blind on another large survey, or (b) worked on model residuals, which removes
-    Hippke's mechanism by construction. This problem does both, over a stated range of T.
+    ([[hippke2019periodic]], [arXiv:1901.00523](https://arxiv.org/abs/1901.00523)). SETI Commons'
+    follow-up (fu-oir-borra-modulation-independent-spectra) re-tests the 234 stars only. We found no
+    search that (a) was run blind on another large survey, or (b) worked on model residuals, which
+    removes Hippke's mechanism by construction (corpus and arXiv check 2026-12-07). What is new:
+    both, over a stated range of T.
 
     **Data.** DESI DR1 MWS value-added catalogue
     (https://data.desi.lbl.gov/public/dr1/vac/dr1/mws/iron/v1.0/; paper
@@ -558,8 +576,13 @@ problems:
     before the SDSS result; the controversy since then has been about whether the stellar
     absorption-line pattern alone produces the peak. Dividing by a best-fit model is the most
     direct way to remove that pattern while keeping any multiplicative modulation of the
-    continuum. DESI is the first survey with millions of stellar spectra and per-star models
-    released together.
+    continuum. DESI DR1 releases millions of stellar spectra together with per-star best-fit
+    models, which makes the residual test possible at scale.
+
+    **What a null rules out.** For a pulse train of period T and modulation depth m, the per-star
+    95% upper limit m_95 bounds the pulsed power as a fraction of the star's flux in the band:
+    the modulated power is about m times the stellar flux, so with F_* the star's flux in the arm,
+    the beamed pulse power is below m_95 x 4 pi d^2 F_* / G, G = (pi D / lambda)^2 for a stated D.
   acceptance_criteria:
     - "Pre-registration (masks, T range per arm, three-arm rule, FAP threshold, nulls) before running on all shards."
     - "Injection-recovery of modulation depth m versus S/N, T and Teff from at least 10,000 spectra."
@@ -570,7 +593,7 @@ problems:
     - "Shard runner using HTTP range reads; documentation of the TARGETID matching"
     - "Per-star limit table and candidate table"
     - "Figure: raw-spectrum versus residual peak rates by spectral type"
-  references: []
+  references: [borra2016discovery, borra2010spectral, borra2012searching, isaacson2019breakthrough, hippke2019periodic]
   data_resources:
     - name: "DESI DR1 MWS value-added catalogue (RVSpecFit models and tables)"
       url: "https://data.desi.lbl.gov/public/dr1/vac/dr1/mws/iron/v1.0/"
@@ -591,12 +614,12 @@ problems:
     power limits.
 
     **Prior searches.** High-resolution archival laser searches have covered Keck HIRES
-    ([[reines2002optical]], 577 stars; [[tellis2017search]], 5,600 stars), alpha Cen
-    ([[marcy2022laser]]), the APF ([arXiv:2301.06971](https://arxiv.org/abs/2301.06971)) and
-    HARPS ([arXiv:2508.08628](https://arxiv.org/abs/2508.08628), 2,821 stars; three spikes are
+    ([[reines2002optical]], 577 stars; [[tellis2017search]], 5,600 stars), Proxima Centauri and
+    alpha Cen with HARPS ([[marcy2021search]], [[marcy2022search]]), the APF
+    ([[zuckerman2023breakthrough]]) and HARPS ([[fields2025star]], 2,821 stars; three spikes are
     already followed up in fu-oir-harps-tier5-laser-spikes). SETI Commons' planet-frame problem
     co-adds HARPS and ESPRESSO only. No search of FEROS or UVES was found (web and corpus search,
-    2026-12-07). They matter because they reach targets HARPS does not: FEROS covers 353-922 nm
+    2026-12-07). What is new: about 50,000 target names and 299-1094 nm. They matter because they reach targets HARPS does not: FEROS covers 353-922 nm
     in one shot (HARPS stops at 691 nm), and UVES on an 8 m telescope observes faint targets
     (distant giants, cluster members, brown dwarfs, white dwarfs) and reaches 1.09 micron.
 
@@ -643,7 +666,7 @@ problems:
     target is in an emission-line class. Unexplained after checks: passes every test including the
     raw-frame slit test; reported with a request for new spectra. Nothing is called artificial.
   background: |
-    The HARPS archive search ([arXiv:2508.08628](https://arxiv.org/abs/2508.08628)) showed that
+    The HARPS archive search ([[fields2025star]]) showed that
     an archive-wide laser search is feasible with public ESO products and public code, and that
     the surviving candidates need frame-level checks. FEROS and UVES double the number of
     distinct targets and extend the wavelength coverage to the red and near infrared, where
@@ -659,7 +682,7 @@ problems:
     - "Shard runner for one instrument-month"
     - "Threshold table and candidate table with ladder class"
     - "Comparison of limits with the HARPS and HIRES searches for stars in common"
-  references: [reines2002optical, tellis2017search, marcy2022laser]
+  references: [reines2002optical, tellis2017search, marcy2021search, marcy2022search, zuckerman2023breakthrough, fields2025star]
   data_resources:
     - name: "ESO archive TAP service (ivoa.ObsCore)"
       url: "https://archive.eso.org/tap_obs"

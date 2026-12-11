@@ -88,8 +88,11 @@ problems:
        1,000 random non-nearby stars of the same magnitudes to measure the false-alarm rate per
        transit.
     6. Limits: for each star, line-flux upper limit F_lim (W m^-2) per transit, converted to an
-       isotropic-equivalent power EIRP_lim = 4 pi d^2 F_lim with d = 1/parallax, and the duty-cycle
-       coverage (number of transits times the RVS integration per transit, a few seconds per CCD).
+       isotropic-equivalent power EIRP_lim = 4 pi d^2 F_lim with d = 1/parallax, and to transmitter
+       power P_lim = EIRP_lim / G with G = (pi D / lambda)^2 = 1.3e15 for D = 10 m at 858 nm (so
+       F_lim = 1e-17 W m^-2 at 20 pc gives EIRP_lim = 4.8e19 W and P_lim = 3.6e4 W, illustrative),
+       and the duty-cycle coverage (number of transits times the RVS integration per transit, a few
+       seconds per CCD).
 
     **False positives (both stages).** Ca II triplet and Paschen emission in active stars,
     emission-line and young stars, and flares in M dwarfs (known wavelengths; per-CCD G shows a
@@ -113,8 +116,10 @@ problems:
     problem oseti-apogee-1550nm-laser-lines, but no laser search of the Gaia RVS spectra has
     been published as far as we know (an arXiv search on 2026-12-07 for "SETI" with "Gaia" and
     "RVS" returned no such study). Earlier spectroscopic searches ([[reines2002optical]],
-    [[tellis2017search]], [[marcy2022laser]], [[fields2025star]]) used one or a few spectra per star
-    and covered at most a few thousand stars.
+    [[tellis2017search]], [[fields2025star]]) used one or a few spectra per star and covered at most
+    a few thousand stars; [[marcy2021search]] (Proxima Centauri) and [[marcy2022search]] (alpha Cen)
+    used many HARPS epochs of one system each. What is new: millions of stars in stage 1, and in
+    stage 2 a per-transit time series with a same-transit check by a second instrument (RP).
 
     RVS mean spectra have three properties that make stage 1 different from the high-resolution
     searches. They are averages over typically tens of transits, so a laser that is on only part
@@ -141,7 +146,7 @@ problems:
     - "One pipeline, partitioned by source_id, that runs on mean spectra (stage 1) and per transit on epoch spectra (stage 2)"
     - "Stage 1: table of per-star thresholds (W), the candidate list (possibly empty) and a short methods note with the injection-recovery figures"
     - "Stage 2: candidate table (source_id, transit_id, rest wavelength, S/N, RP prediction and result, ladder rung), per-star EIRP limits and duty-cycle coverage for the 50-pc sample, and a notebook from TAP/DataLink to limits with the injection test"
-  references: [zuckerman2023breakthrough, isaacson2023breakthrough, hand2024identifying, reines2002optical, tellis2017search, marcy2022laser, fields2025star, lipman2019breakthrough, hippke2018interstellar]
+  references: [zuckerman2023breakthrough, isaacson2023breakthrough, hand2024identifying, reines2002optical, tellis2017search, marcy2021search, marcy2022search, fields2025star, lipman2019breakthrough, hippke2018interstellar]
   data_resources:
     - name: "Gaia DR4 bulk download, Spectroscopy folder (rvs_mean_spectrum, rvs_epoch_spectrum)"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/Spectroscopy/"
@@ -283,8 +288,9 @@ problems:
     searches ([[suazo2022project]], [[suazo2024project]]) explicitly excluded white dwarfs.
     The optical-deficit channel applies the idea of [[zackrisson2018seti]] (stars too faint
     for their spectral type) to a population where the spectral type fixes the radius
-    unusually well. Natural infrared excesses (dusty debris discs in a few per cent of white
-    dwarfs, low-mass companions, background confusion) and natural radius discrepancies
+    unusually well. Natural infrared excesses (dusty debris discs in about 1.5 per cent of single
+    white dwarfs, [[wilson2019unbiased]]; unWISE colour-plus-flux candidates confirmed by Spitzer at a
+    95% rate, [[lai2021infrared]]; low-mass companions, background confusion) and natural radius discrepancies
     (unresolved double white dwarfs, which err in the opposite direction, and model
     systematics) must be modelled.
 
@@ -305,7 +311,7 @@ problems:
     - "Cross-match and injection notebook"
     - "Table of infrared-excess and underluminous white dwarfs with classifications"
     - "Short write-up with the limit plots"
-  references: [zuckerman2022infrared, semiz2015dyson, amiri2026dyson, amiri2024detectability, gertz2019there, suazo2022project, suazo2024project, zackrisson2018seti, wright2020dyson, huang2026calibrated2]
+  references: [zuckerman2022infrared, semiz2015dyson, amiri2026dyson, amiri2024detectability, gertz2019there, suazo2022project, suazo2024project, zackrisson2018seti, wright2020dyson, huang2026calibrated2, wilson2019unbiased, lai2021infrared]
   data_resources:
     - name: "Catalogue of white dwarfs in Gaia EDR3 (Gentile Fusillo et al. 2021, VizieR J/MNRAS/508/3877)"
       url: "https://doi.org/10.26093/cds/vizier.75083877"
@@ -329,15 +335,27 @@ problems:
   kind: data-analysis
   difficulty: intermediate
   statement: |
-    Use archival far-infrared and submillimetre photometry of nearby stars to place the first
-    explicit limits on cold technological waste heat, the "Slysh halo" of
-    [[garrett2026slysh]]: grey, line-free blackbody emission at 10-80 K from structures in
-    the outer parts of planetary systems. For every star in the Herschel DEBRIS and DUNES
-    samples (several hundred FGKM stars within about 20-25 pc), compute the maximum cold
-    blackbody luminosity allowed by the 70, 100, 160 micron (PACS) and 250-500 micron
-    (SPIRE) data as a function of temperature, and identify detected excesses that are not
+    Use archival far-infrared and submillimetre photometry of nearby stars to place explicit
+    limits on cold technological waste heat, the "Slysh halo" of [[garrett2026slysh]] (which
+    proposes this reanalysis but does not carry it out): grey, line-free blackbody emission at
+    10-80 K from structures in the outer parts of planetary systems. For every star in the
+    Herschel DEBRIS and DUNES samples (several hundred FGKM stars within about 20-25 pc), compute
+    the maximum cold blackbody luminosity allowed by the 70, 100, 160 micron (PACS) and 250-500
+    micron (SPIRE) data as a function of temperature, and identify detected excesses that are not
     distinguishable from a pure blackbody of that kind. Catalogue-level data: well under 1 GB;
     image cut-outs a few GB if remeasured.
+
+    **Geometry matters.** A radiator in equilibrium at T sits at r = sqrt(L / (16 pi sigma T^4)):
+    for the Sun about 780 au at 10 K, 190 au at 20 K, 50 au at 40 K and 12 au at 80 K. At 10-20 pc
+    the 10-20 K cases subtend 10-80 arcsec, larger than the PACS 160 micron beam (about 11 arcsec),
+    so point-source photometry underestimates them. Report each limit as point-source or
+    extended-aperture (aperture radius r/d plus the beam), and remeasure on the maps where r/d
+    exceeds half the beam.
+
+    **Formula and injection.** L_cold,95 = gamma_95 L_star, with gamma at T fixed by the band flux
+    gamma L pi B_nu(T) / (sigma T^4) / (4 pi d^2). Inject point sources and rings of radius r/d
+    with known flux into the level-2.5 maps of at least 30 stars (off-star positions too) and report
+    the recovered fraction at 3 and 5 sigma; quote limits only where recovery is at least 90%.
   background: |
     Waste-heat searches have worked almost entirely in the mid-infrared and are blind below
     about 100 K ([[carrigan2009iras]], [[wright2014ghat2]], [[suazo2022project]]).
@@ -369,7 +387,7 @@ problems:
     - "Table of per-star cold-luminosity limits"
     - "Notebook with SED fits and the background-count estimate"
     - "Short note on which stars remain consistent with a Slysh halo and what observation would decide each"
-  references: [garrett2026slysh, slysh1985search, wright2023application, wright2014ghat1, wright2014ghat2, carrigan2009iras, suazo2022project, timofeev2000search]
+  references: [garrett2026slysh, slysh1985search, wright2023application, wright2014ghat1, wright2014ghat2, carrigan2009iras, suazo2022project, timofeev2000search, sibthorpe2018analysis, eiroa2013dust]
   data_resources:
     - name: "Herschel at IRSA (catalogues and high-level images)"
       url: "https://irsa.ipac.caltech.edu/Missions/herschel.html"
@@ -414,9 +432,9 @@ problems:
     large opaque bodies. [[wright2016families]] listed the solution families, and
     [[schmidt2022search]] found more "slow dippers" across the northern sky. [[wright2016ghat4]]
     lists achromatic dimming and anomalous infrared balance among megastructure
-    signatures, and [[zackrisson2018seti]] used optical deficits in a static way. As far as we
-    know nobody has run a population-wide search requiring both grey optical fading and a
-    matching infrared rise, which is the combination that most cleanly separates a growing
+    signatures, and [[zackrisson2018seti]] used optical deficits in a static way. We found no
+    published population-wide search (seed and corpus, 2026-12-10) requiring both grey optical
+    fading and a matching infrared rise, which is the combination that most cleanly separates a growing
     swarm from interstellar or circumstellar dust (reddening), starspots (colour change) and
     calibration drifts (common to neighbouring stars). The infrared test is limited: W1/W2
     respond mainly to waste heat hotter than about 300-500 K, so cold swarms will pass this
@@ -466,12 +484,20 @@ problems:
     infrared excess, and ran a pilot on 6,725 Kepler FGK stars. Repeat and extend the
     search on (a) the full Kepler rotation catalogue of Santos et al. (about 55,000 stars)
     and (b) the Gaia DR4 rotational-modulation table `gaiadr4.vari_rotation_modulation`
-    (18,237,848 rows, TAP count 2026-12-07; check in DR4 how many have a valid
-    best_rotation_period; DR3 had 474,026 stars), using Gaia DR4 astrophysical parameters
+    (18,237,848 rows, of which 17,657,444 have a non-null best_rotation_period, TAP counts
+    2026-12-07; DR3 had 474,026 stars), using Gaia DR4 astrophysical parameters
     (gaiadr4.ap_*) to define comparison groups. Find stars that rotate
     significantly more slowly than peers of the same colour, gravity, metallicity and,
     where available, age, and give a calibrated population limit. Catalogue-level data:
     tens of GB (vari_rotation_modulation is 29 GB in DR4 bulk).
+
+    **What a null rules out.** A star whose period is lengthened from P to (1 + s) P has lost
+    rotational energy Delta E = (1/2) I Omega^2 [1 - 1/(1+s)^2], with I = k M R^2 (k about 0.07
+    for the Sun). For the Sun (I about 6.7e46 kg m^2, P = 25.4 d) E_rot is about 2.8e35 J, so
+    s = 0.2 means Delta E about 8.5e34 J, an average of about 2.7e18 W (7e-9 L_sun) if extracted
+    over 1 Gyr. Report the limits on the fraction of stars with s >= 0.2 and s >= 0.5 together with
+    the corresponding Delta E per spectral-type bin, so the result reads as a limit on harvested
+    energy, not only on a period offset.
   background: |
     The pilot ([[torlakcik2026stellar]]) applied eight false-positive filters, found two
     stars beyond 4 sigma that are better explained by unresolved binarity and low
@@ -483,6 +509,10 @@ problems:
     aliasing, so the selection function must be modelled rather than assumed.
     [[huang2026gaia]] gives a template for turning a Gaia-based dynamical search into a
     model-conditional upper limit.
+
+    **What is new.** An 8x larger Kepler sample and a Gaia DR4 sample about 2,600 times larger than
+    the pilot, comparison groups that include metallicity and age, and a measured natural
+    slow-outlier rate (the null model) that the pilot lacked.
 
     **Volume and compute.** Shard = one HEALPix level-3 pixel of the Gaia rotation table (768 pixels,
     selected by source_id range), and the Kepler catalogue as one shard. Test shard: the Santos et al.
@@ -497,7 +527,8 @@ problems:
     - "Comparison groups use at least colour, surface gravity and metallicity; the outlier statistic is defined and its null distribution is measured by shuffling stars between groups or by bootstrap."
     - "The false-outlier rate from known causes (binaries flagged by Gaia RUWE or non-single-star solutions, subgiants, period harmonics) is quantified by injecting period errors and by cross-checking stars present in both Kepler and Gaia catalogues."
     - "Every star beyond the stated threshold is listed with the evidence for or against each ordinary explanation."
-    - "A 95% upper limit on the fraction of stars spun down by at least 20% and by at least 50% relative to peers is reported for the combined sample, with the selection function stated."
+    - "A 95% upper limit on the fraction of stars spun down by at least 20% and by at least 50% in period relative to peers is reported for the combined sample, with the selection function stated and the corresponding rotational energy loss Delta E (J) per spectral-type bin."
+    - "Recovery is measured by injecting period lengthenings of s = 0.1, 0.2 and 0.5 into 1,000 randomly chosen stars per catalogue; the fraction recovered beyond the outlier threshold is reported for each s."
   deliverables:
     - "Notebook reproducing the Kepler pilot and extending it to Gaia DR4"
     - "Outlier table"
@@ -544,9 +575,17 @@ problems:
     were instrumental, because nearby stars showed the same excursions.
     [[gallay2025technosignature]] ran Ellipsoid filters on ZTF alerts, which only cover
     sources that already triggered an alert. [[davenport2023real]] and
-    [[nilipour2023signal]] discuss real-time and Gaia DR3 strategies. No search has yet used
-    full archival ground-based light curves for many events at once, and none has
-    published recovery fractions that turn the null results into limits.
+    [[nilipour2023signal]] discuss real-time and Gaia DR3 strategies. We found no published search
+    that uses full archival ground-based light curves for many events at once, or that publishes
+    recovery fractions turning the null into limits (seed and corpus, 2026-12-10). **What is new:**
+    multi-anchor Ellipsoid windows on full ZTF and ASAS-SN light curves, with injection-calibrated
+    per-star power limits.
+
+    **Foreground and units.** Single-epoch brightenings inside a window go through
+    `h-flashes-tool-optical-glint-vetter`; satellite glints are a major source of one-off ZTF
+    detections ([[karpov2022impact]], [[karpov2023rate]]). An excluded amplitude A on a star of
+    band flux F_star at distance d is an in-band isotropic power P_iso = 4 pi d^2 A F_star over the
+    exposure (30 s for ZTF, 90 s for ASAS-SN), stated per star with the limit.
 
     **Volume and compute.** Shard = one event (all stars whose window for that event falls in the ZTF or
     ASAS-SN span). Test shard: the SN 1987A Ellipsoid stars within 100 pc that ZTF observes (from the
@@ -558,12 +597,12 @@ problems:
     - "At least 1,000 star-event crossings with light-curve coverage inside the window are analysed."
     - "Injection-recovery of single-epoch flashes, multi-day brightenings and dips into the real light curves gives recovery fraction versus amplitude and duration for ZTF and ASAS-SN separately."
     - "Every flagged event is tested against stars within a stated radius in the same exposures; the fraction removed as instrumental is reported."
-    - "A limit is stated in the form: fewer than X% of the analysed stars emitted a signal above amplitude A lasting at least D during their window, at 95% confidence."
+    - "A limit is stated in the form: fewer than X% of the analysed stars emitted a signal above amplitude A lasting at least D during their window, at 95% confidence, with A also given as P_iso = 4 pi d^2 A F_star per star."
   deliverables:
     - "Target list of star-event pairs selected from the shared crossing catalogue, with their ZTF and ASAS-SN coverage"
     - "Search and injection notebook"
     - "Candidate table and short report"
-  references: [hilton1981seti, hilton1988ceti, davenport2022searching, cabrales2023searching, cabrales2024searching, seto2026tess, seto2025hybrid, gallay2025technosignature, davenport2023real, nilipour2023signal, seto2021search]
+  references: [hilton1981seti, hilton1988ceti, davenport2022searching, cabrales2023searching, cabrales2024searching, seto2026tess, seto2025hybrid, gallay2025technosignature, davenport2023real, nilipour2023signal, seto2021search, karpov2022impact, karpov2023rate]
   data_resources:
     - name: "Gaia Archive (DR4 astrometry, gaiadr4.gaia_source; EDR3 Gaia Catalogue of Nearby Stars)"
       url: "https://gea.esac.esa.int/archive/"
@@ -604,8 +643,8 @@ problems:
     within a galaxy, while [[wright2021dynamics]] argues that a transition to galaxy-wide
     energy use might start in galactic centres, which a radial analysis can test against the
     outskirts hypothesis. [[zackrisson2015extragalactic]] and [[lacki2019sunscreen]] show how
-    partial obscuration would change optical luminosity and colours. No resolved search of a
-    large integral-field sample has been published as far as we know.
+    partial obscuration would change optical luminosity and colours. We found no published
+    waste-heat search of a large integral-field sample (seed and corpus, 2026-12-10).
 
     **Volume and compute.** Shard = one MaNGA galaxy (one plate-ifu). Test shard: plate-ifu 7443-12701,
     DAP file `manga-7443-12701-MAPS-HYB10-MILESHC-MASTARSSP.fits.gz` (10.0 MB, measured by HTTP HEAD
@@ -655,16 +694,34 @@ problems:
     regression, and a common community pipeline). Report what fraction of the injected
     amplitude survives as a function of timescale and depth. Data volume: about 10^4 target
     pixel files and cut-outs, about 50 GB.
+
+    **Data.** Kepler DR25 target-pixel files and cotrending basis vectors (MAST), TESS SPOC
+    target-pixel files and TESSCut FFI cut-outs for sectors 1 to the latest public one (stated).
+
+    **Volume and compute.** About 50 GB; pixel-level injection, aperture photometry and three
+    detrendings take about 1-3 CPU-minutes per target, so 4,000 targets x 5 families x 4
+    depths is about 1,000-3,000 CPU-hours (estimate). Pilot: 100 Kepler and 100 TESS targets,
+    two families, about 30 CPU-hours.
+
+    **Injection grid (pre-register).** Depths 0.1%, 0.3%, 1% and 3%; timescales 1, 3, 10, 30,
+    100 and 300 days and the full baseline (Kepler about 1,460 d; TESS per-sector 27 d and
+    multi-sector stitched). The output is the surviving fraction S(tau, depth) per method; a
+    downstream search's limit on a slow dimming of fractional depth delta is then delta / S, i.e.
+    a projected occulter area A = (delta / S) pi R*^2.
   background: |
     The long-term fading of KIC 8462852 ([[montet2016kic]]) was found in full-frame images
     because the standard light curves had removed it, and the dips of
-    [[boyajian2016planet]] were found by eye. Most technosignature searches in Kepler and
-    TESS ([[wheeler2019weird]], [[giles2024anomaly]], [[zuckerman2023detection]],
+    [[boyajian2016planet]] were found by eye. [[montet2017long]] measured long-term variability
+    of Kepler stars from full-frame images for the same reason. Most technosignature searches in
+    Kepler and TESS ([[wheeler2019weird]], [[giles2024anomaly]], [[zuckerman2023detection]],
     [[socasnavarro2022technosignatures]]) start from detrended light curves, so any slow
     signal that detrending removes is invisible to all of them. The open problem
     lightcurve-anomaly-detector-benchmark measures recovery of artificial transit shapes;
-    this problem measures the earlier, upstream loss. No published table gives the
-    survival of slow signals through these pipelines as far as we know.
+    this problem measures the earlier, upstream loss.
+
+    **What is new.** We found no published table of the survival fraction of slow (> 30 d)
+    signals through PDC, pixel-level regression and community detrending for both missions
+    (seed and corpus checked 2026-12-10); this problem produces it.
   acceptance_criteria:
     - "Injections are made at the pixel level (scaled stellar PSF flux) into at least 2,000 Kepler and 2,000 TESS targets covering a range of magnitudes and crowding."
     - "At least five signal families are injected (linear dimming, sigmoid step, single long dip, transit train with growing depth, slow sinusoid), with timescales from 1 day to the full baseline."
@@ -674,7 +731,7 @@ problems:
     - "Injection code operating on target-pixel files and FFI cut-outs"
     - "Transfer-function tables and figures"
     - "Short guidance note for search pipelines"
-  references: [montet2016kic, boyajian2016planet, wheeler2019weird, giles2024anomaly, zuckerman2023detection, socasnavarro2022technosignatures, wright2016ghat4]
+  references: [montet2016kic, montet2017long, boyajian2016planet, wheeler2019weird, giles2024anomaly, zuckerman2023detection, socasnavarro2022technosignatures, wright2016ghat4]
   data_resources:
     - name: "MAST Kepler archive"
       url: "https://archive.stsci.edu/missions-and-data/kepler"
@@ -705,7 +762,10 @@ problems:
     [[mullan2026examination]] proposed flares as another factor. [[korn2026project]] found
     nothing unusual in the stars themselves and could not explain the excess, while
     [[zackrisson2026project]] used JWST/MIRI to show that candidates D and E are blends with
-    a Hot DOG at z of about 0.9 and a dusty starburst at z of about 0.4. Each of these papers
+    a Hot DOG at z of about 0.9 and a dusty starburst at z of about 0.4; [[ren2025high]] imaged the
+    radio source near candidate G at high resolution. [[mignone2026machine]] prioritises Dyson-sphere
+    candidates with machine learning (full text not read here); compare its scores with this tool's
+    posteriors on the same objects. Each of these papers
     used its own reasoning; no common, probabilistic model exists that takes the same
     photometry and returns calibrated odds for each explanation. The open problem
     artifacts-ir-excess-false-positive-rates estimates how many chance alignments to expect
@@ -722,7 +782,7 @@ problems:
     - "Open SED model-selection package with tests"
     - "Calibration report"
     - "Time-stamped prediction table for the remaining candidates"
-  references: [suazo2024project, ren2024background, blain2024did, ren2026archival, mullan2026examination, korn2026project, zackrisson2026project, wright2014ghat1, wright2020dyson, curtis2026g, contardo2024datadriven]
+  references: [suazo2024project, ren2024background, blain2024did, ren2026archival, mullan2026examination, korn2026project, zackrisson2026project, wright2014ghat1, wright2020dyson, curtis2026g, contardo2024datadriven, mignone2026machine, ren2025high]
   data_resources:
     - name: "Gaia Archive (DR4, gaiadr4.gaia_source; DR3 for the photometry the Hephaistos selection used)"
       url: "https://gea.esac.esa.int/archive/"
@@ -760,8 +820,14 @@ problems:
     [[korzoun2026first]], [[johnson2026panoramic]]) and Cherenkov arrays
     ([[panov2025four]]) work at nanosecond timescales, where sky background is negligible.
     At microseconds to milliseconds the sky background, scintillation, satellite and
-    debris glints, aircraft, meteors, cosmic-ray hits and Cherenkov flashes all matter, and no
-    published false-alarm budget exists for this regime as far as we know.
+    debris glints, aircraft, meteors, cosmic-ray hits and Cherenkov flashes all matter. Parts of the
+    impostor budget exist: orbital glint foregrounds for ultra-short transients ([[corbett2020orbital]]),
+    sub-millisecond micro-glints of a geostationary satellite ([[wiersema2022short]]), second-scale glints
+    measured with the Tomo-e Gozen CMOS camera ([[tanaka2025second]]), glint rates for ZTF and LSST
+    ([[karpov2023rate]], [[megiashomar2026fast]]), the detectability of sub-second optical transients
+    ([[arimatsu2021detectability]]) and a sub-minute transient search ([[goode2025machine]]). We found no
+    budget that combines all classes for microsecond-to-millisecond beacons (SETI Commons seed and
+    corpus checked 2026-12-10); assembling it from these rates is the first step here.
     [[hippke2018interstellar3]] discusses limits on pulse duration, and
     [[lacki2025flickers]] shows how intensity autocorrelation can reveal rapid variability.
     The open problem oseti-pulse-duty-cycle-coverage computes coverage for existing surveys
@@ -776,7 +842,7 @@ problems:
     - "Design note with derivations"
     - "Monte Carlo and false-alarm budget code"
     - "Configuration trade-off table"
-  references: [apai2026interstellar, howard2004search, howard2007initial, wright2018panoramic, maire2022panoramic, korzoun2026first, johnson2026panoramic, panov2025four, hippke2018interstellar3, lacki2025flickers]
+  references: [apai2026interstellar, howard2004search, howard2007initial, wright2018panoramic, maire2022panoramic, korzoun2026first, johnson2026panoramic, panov2025four, hippke2018interstellar3, lacki2025flickers, corbett2020orbital, wiersema2022short, tanaka2025second, karpov2023rate, megiashomar2026fast, arimatsu2021detectability, goode2025machine]
   data_resources:
     - name: "Technosearch (SETI Institute bibliography of searches)"
       url: "https://technosearch.seti.org"
@@ -807,7 +873,10 @@ problems:
     debris-disc fractional luminosities. Observed debris-disc statistics (for example the
     roughly 20% incidence of cold discs around nearby Sun-like stars in DEBRIS/DUNES, and the
     rarity of very bright warm discs around older stars) could therefore already constrain
-    past swarm prevalence. As far as we know nobody has made this comparison quantitatively;
+    past swarm prevalence; the measured rates to compare with are in [[sibthorpe2018analysis]]
+    (DEBRIS, 17% of F-K stars at f ~ 1e-5), [[patel2014sensitive]] (warm WISE excess within 75 pc)
+    and [[kennedy2012confusion]] (fewer than about 1 in 1,000 stars with large 12 micron excess). We
+    found no quantitative comparison of this kind in the seed or corpus (2026-12-10);
     [[cataldi2016debris]] discusses debris discs in the context of life searches, not
     technosignatures.
   acceptance_criteria:
@@ -819,7 +888,7 @@ problems:
     - "Model code"
     - "Derivation note"
     - "Limit plot versus covering fraction and age"
-  references: [lacki2025ground, lacki2026dust, suazo2022project, wright2020dyson, cataldi2016debris, zuckerman2022infrared]
+  references: [lacki2025ground, lacki2026dust, suazo2022project, wright2020dyson, cataldi2016debris, zuckerman2022infrared, sibthorpe2018analysis, patel2014sensitive, kennedy2012confusion]
   data_resources:
     - name: "Herschel at IRSA (DEBRIS/DUNES photometry via catalogues)"
       url: "https://irsa.ipac.caltech.edu/Missions/herschel.html"

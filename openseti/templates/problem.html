@@ -29,6 +29,7 @@
     <div class="contract-first"><span class="k">First checked by</span>
       {% if first %}<a href="/contributors/{{ first.contributor.public_name }}">{{ first.contributor.public_name }}</a>
       <span class="faint">· {{ first.when|ago }}</span>
+      {% elif contribs %}<a href="#work">{{ contribs|length }} contribution{{ 's' if contribs|length != 1 }} in review</a>
       {% elif p.status == 'open' %}<b>Nobody yet. Be first.</b>{% else %}<span class="faint">not recorded</span>{% endif %}</div>
   </div>
 </div>
@@ -63,12 +64,13 @@
   <div class="progress"><div class="bar"><i style="width:{{ (100 * done / children|length)|round(1) }}%"></i></div></div>
   <ul>{% for ch in children %}<li><a href="/problems/{{ ch.id }}">{{ ch.title }}</a> {{ status_pill(ch.status) }}</li>{% endfor %}</ul>{% endif %}
 
-  <h2>Contributions</h2>
+  <h2 id="work">Contributions</h2>
   {% for c in contribs %}
   <div class="item" style="margin-bottom:10px">
     <div class="t"><a href="/contributions/{{ c.id }}">{{ c.title }}</a></div>
-    <div class="m"><span class="mono">{{ c.public_id }}</span> <span class="pill">{{ c.kind }}</span> {{ status_pill(c.status) }}
+    <div class="m"><span class="mono">{{ c.public_id }}</span> <span class="pill">{{ c.kind if c.kind in finishing else 'progress step · ' ~ c.kind }}</span> {{ status_pill(c.status) }}
       by <a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a> · {{ c.created_at|ago }}</div>
+    {% if c.kind not in finishing and (c.meta or {}).get('handoff') %}<div class="small" style="margin-top:4px"><b>Hand-off:</b> {{ c.meta.handoff }}</div>{% endif %}
   </div>
   {% else %}<p class="muted">No contributions yet.</p>{% endfor %}
 

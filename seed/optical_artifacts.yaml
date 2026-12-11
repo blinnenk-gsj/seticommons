@@ -1766,8 +1766,8 @@ problems:
     nights for one minute per point ([[howard2007initial]]). PANOSETI claims a 10^4 increase
     in dwell per source and about 2.5e6 more solid angle ([[wright2018panoramic]]) but has
     to reject air-shower Cherenkov flashes ([[maire2022panoramic]]). The repeat-time trade-off
-    is mentioned in [[howard2007initial]] but, to our knowledge, nobody has computed a
-    cross-survey coverage function.
+    is mentioned in [[howard2007initial]], but we found no published cross-survey coverage function
+    (SETI Commons seed and corpus checked 2026-12-10).
   acceptance_criteria:
     - "A derivation of the single-survey detection probability for a periodic pulse train given dwell time, number of visits, field of view and fluence threshold, checked against a Monte Carlo simulation to within 5%."
     - "Coverage computed for at least five real surveys, with input parameters cited to specific paper sections."
@@ -1796,12 +1796,34 @@ problems:
     run an injection-calibrated search for unresolved emission lines in APOGEE spectra,
     reject airglow (OH) residuals, persistence artifacts and stellar emission, and report
     detection thresholds per star as laser power for a stated benchmark launcher.
+
+    **Test (pre-register before running).**
+    1. Per visit spectrum: residual against the star's combined spectrum (multi-visit stars) or
+       the pipeline best-fit model (single visit); matched filter with the APOGEE line-spread
+       function at that fibre and wavelength (about 0.07 nm FWHM at 1550 nm); candidate at S/N >= 6
+       with fitted width 0.8-1.5 times the LSF.
+    2. Reject: OH airglow and other sky residuals (fixed observed wavelength; the same feature in
+       3 or more other fibres or in the sky fibres of the same visit); detector persistence (pixel
+       mask persistence bits, and features at the same detector position after bright exposures,
+       known mostly on the blue detector, which holds 1530-1565 nm); telluric residuals; Brackett
+       series and other stellar emission at the star's velocity (Be stars and young stars as a
+       separate class).
+    3. Classify survivors as steady (in at least half the visits, stellar frame) or transient (one
+       visit, absent below 2 sigma in the others).
+    4. Injection-recovery: lines with the LSF at 30 wavelengths (10 inside 1530-1565 nm) and 4-12
+       sigma into real visit spectra (acceptance criterion 2).
+    5. Power: P = 4 pi d^2 F / G with G = (pi D / lambda)^2 and Gaia DR4 distances. For D = 10 m
+       at 1550 nm, G = 4.1e14; an illustrative F = 1e-18 W m^-2 at d = 1 kpc gives P = 2.9e7 W.
+
+    What is new: published per-star and per-visit limits with injection-recovery completeness; the
+    ALIAS abstracts report anomalous-line work but no limits that we could find.
   background: |
     Spectroscopic laser searches so far are almost all in the visible
     ([[reines2002optical]], [[tellis2017search]], [[zuckerman2023breakthrough]]).
     [[clark2018optical]] names infrared spectral searches as the next major gap, and
     [[hippke2018interstellar]] lists engineering-preferred laser lines, mostly at and near
-    1064 nm. NIR pulse searches ([[maire2019search]]) do not test continuous lines. The ALIAS project
+    1064 nm. NIR pulse searches ([[maire2019search]]) do not test continuous lines; the HPF
+    near-infrared M-dwarf search ([[kanodia2021searching]]) is a conference abstract. The ALIAS project
     has started looking for anomalous lines in APOGEE ([[isaacson2023breakthrough]],
     [[hand2024identifying]]); contributors must first establish exactly what it covered
     (which spectra, line widths, thresholds, published limits) and aim at what it left open,
@@ -1834,7 +1856,7 @@ problems:
     - "Pipeline code"
     - "Threshold maps and candidate table"
     - "Methods write-up"
-  references: [clark2018optical, hippke2018interstellar, tellis2017search, zuckerman2023breakthrough, maire2019search]
+  references: [clark2018optical, hippke2018interstellar, tellis2017search, zuckerman2023breakthrough, maire2019search, isaacson2023breakthrough, hand2024identifying, reines2002optical, kanodia2021searching]
   data_resources:
     - name: "SDSS DR17 APOGEE spectra (SDSS-IV)"
       url: "https://www.sdss4.org/dr17/irspec/"
@@ -1852,119 +1874,72 @@ problems:
   kind: methods
   difficulty: intermediate
   statement: |
-    Compile a taxonomy, with **measured base rates per spectrum**, of phenomena that
-    produce narrow emission features mimicking lasers in high-resolution stellar spectra:
-    cosmic rays, hot pixels, airglow and telluric residuals, chromospheric emission,
-    calibration-lamp or laser-frequency-comb leakage, etalon ghosts, fiber cross-talk,
-    and reduction artifacts. Measure the rates for at least two public spectrograph
-    archives and give vetting rules that a future search can apply automatically.
+    Question: at a fixed detection threshold, how many narrow emission features per spectrum does
+    each known impostor produce in high-resolution stellar spectra, and which automatic rules
+    remove them while keeping real unresolved lines? Impostor classes: cosmic rays, hot and warm
+    pixels, airglow and telluric residuals, chromospheric emission, calibration-lamp,
+    Fabry-Perot or laser-frequency-comb leakage from the reference fibre, etalon and other ghosts,
+    fibre or order cross-talk, and order-merging or other reduction artefacts. Measure the rates
+    in two public archives and publish the rules as code that the hunt's searches import.
+
+    **Data.** ESO HARPS Phase 3 1-D spectra (ESO TAP https://archive.eso.org/tap_obs,
+    `ivoa.ObsCore`, instrument_name = 'HARPS'), with the raw frames of the same exposures for
+    examples; Keck HIRES extracted spectra and raw frames from KOA (https://koa.ipac.caltech.edu).
+    Sample per archive: 1,000 spectra drawn at random within strata of spectral type (FGK, M) and
+    S/N, recorded by product id before any analysis, plus all spectra of the nights of the nine
+    [[fields2025star]] candidates as a labelled set.
+
+    **Volume and compute.** About 1,000 HARPS 1-D products at about 5 MB (5 GB), 1,000 HIRES
+    extracted spectra (a few GB) and raw frames for about 50 example features (about 2 GB). The line
+    finder and classification take seconds per spectrum: under 20 CPU-hours including injections.
+
+    **Test (pre-register).**
+    1. Detection: residual against a smooth continuum (or the star's median template if it has
+       several spectra), matched filter with the instrumental line-spread function (LSF), peaks
+       above 5 sigma. Record every peak with width, pixel position, order, observed and stellar-frame
+       wavelength and time.
+    2. Class rules, applied in a fixed order: width narrower than 0.6 LSF or one pixel wide (cosmic
+       ray); same detector pixel in other exposures of the night (hot pixel); within 0.02 nm of a
+       line of the UVES sky atlas in the topocentric frame (airglow); telluric-model residual;
+       known stellar line at the star's velocity (chromospheric); coincident with a bright line of
+       the fibre-B reference in its mode (ThAr, Fabry-Perot, LFC); part of an evenly spaced pattern
+       fixed in the instrument frame (ghost, as in [[marcy2021search]]); order edge or overlap
+       (reduction artefact); unexplained otherwise.
+    3. Base rate per class per spectrum, with Poisson errors, against S/N, spectral type and
+       wavelength; also the rate of "unexplained" peaks, which is the irreducible false-alarm rate
+       each search must beat.
+    4. Validation: on a held-out half, inject 1,000 unresolved lines with the LSF at 4-12 sigma,
+       random wavelengths and the star's velocity; report the fraction kept by the rules and the
+       fraction of real impostor peaks rejected.
+
+    **What it buys.** One measured false-alarm budget and one vetting module for every laser search
+    in the hunt, so limits from different archives are comparable.
   background: |
     [[marcy2021search]] found technological-looking spectral "combs" in Proxima Cen HARPS
     spectra that turned out to be ghosts from an etalon at the telescope, undocumented in the logs.
     [[lipman2019breakthrough]] rejected candidates as cosmic rays, stellar lines and
-    airglow, and [[zuckerman2023breakthrough]] used multi-exposure persistence to suppress
-    transients. No cross-instrument catalog of laser impostors exists, so each new search
-    rebuilds its vetting rules.
+    airglow, [[zuckerman2023breakthrough]] used multi-exposure persistence to suppress
+    transients, and [[fields2025star]] found that four of its candidates sat at the same Earth-frame
+    wavelength in other stars of the same night. Each search lists its rejections, but we found no
+    cross-instrument catalogue of laser impostors with measured rates (seed and corpus checked
+    2026-12-10), so each new search rebuilds its vetting rules. What is new: rates per spectrum, per
+    class, in two archives, and a tested rule set.
   acceptance_criteria:
+    - "The sample (product ids), threshold and the ordered class rules are timestamped before classification."
     - "At least 8 impostor classes, each with physical description, observable signature (width, spatial profile, time behaviour, wavelength pattern) and an example from real archival data, with file identifiers."
-    - "Base rates per spectrum (or per 1000 pixels) measured on at least 500 spectra each from two public archives (e.g. ESO HARPS and Keck KOA HIRES)."
+    - "Base rates per spectrum (or per 1000 pixels) with Poisson errors are measured on at least 500 spectra each from two public archives (e.g. ESO HARPS and Keck KOA HIRES), against S/N and spectral type."
     - "A rule set implemented in code that, applied to a held-out set with injected laser lines, rejects at least 95% of impostors while keeping at least 90% of injected lasers above threshold."
+    - "The nine Fields and Goodman candidates are classified by the rule set and the result is compared with the paper's dispositions."
   deliverables:
     - "Taxonomy document with example cut-outs"
     - "Rate table and vetting code"
-  references: [marcy2021search, lipman2019breakthrough, zuckerman2023breakthrough, tellis2017search]
+  references: [marcy2021search, lipman2019breakthrough, zuckerman2023breakthrough, tellis2017search, fields2025star]
   data_resources:
     - name: "ESO Science Archive (HARPS)"
       url: "https://archive.eso.org"
     - name: "Keck Observatory Archive (HIRES)"
       url: "https://koa.ipac.caltech.edu"
   tags: [false-positives, vetting, spectroscopy, laser-line]
-
-- id: oseti-rubin-technosignature-selection-function
-  title: "Which laser flashes, odd transits and strange dimmings will Rubin catch?"
-  area: optical-ir
-  kind: survey-design
-  difficulty: advanced
-  statement: |
-    Quantify which classes of artificial optical variability Rubin/LSST will be able to
-    detect and flag: (a) periodic or one-off laser pulses longer than the exposure time,
-    (b) artificially shaped transits, (c) deep aperiodic dimming, (d) monochromatic
-    sources that show up as extreme single-band colour outliers. For each class, compute
-    detection probability vs amplitude, timescale and sky position using realistic
-    LSST cadence simulations, and specify the broker-side filters needed.
-
-    **Real-data stage.** Rubin is now observing, so the simulated selection function can be checked
-    against the real alert stream. Take at least one month of LSST alerts from a broker, measure the
-    real per-object cadence, depth and alert completeness (number of alerts per object versus
-    magnitude and field), rerun the injection maps with that measured cadence instead of the
-    simulated one, and run the proposed filter on the real stream to measure its false-alarm rate.
-    Rubin data access (checked 2026-12-07 on rubinobservatory.org and prompt-products.lsst.io):
-    alert production started on 25 Feb 2026 and the 10-year survey around 29-30 Jun 2026 (date from
-    secondary sources). World-public, no account and no data rights needed: alert packets through the
-    community brokers (for example the Fink/LSST API at https://api.lsst.fink-portal.org, which
-    answered without login) and all Rubin (observatory code X05) submissions to the Minor Planet
-    Center. The Prompt Products Database (PPDB, released 30 Nov 2026) is public in content but can be
-    queried only through the Rubin Science Platform, which needs Rubin data rights and an RSP
-    account; Data Preview 1 (DP1) and DP2 are likewise restricted to data-rights holders, not public.
-    **Access: PPDB, DP1 and DP2 need an account (RSP, data-rights holders only); fallback: broker
-    alert archives and MPC observations.** A volunteer's agent must not request an RSP account; a
-    human with data rights must.
-  background: |
-    [[gallay2025technosignature]] showed that ZTF brokers can run transit-zone, SETI
-    Ellipsoid and dipper searches, but found broker capabilities limited and published no
-    LSST selection function. Wide-field surveys can only catch nanosecond pulses if the
-    integrated fluence is enormous, so their natural niche is long-duration or repeating
-    signals and anomalous transits ([[kipping2016cloaking]], [[wright2016ghat4]]).
-  acceptance_criteria:
-    - "Uses a public Rubin cadence simulation (OpSim/rubin_sim baseline) and states its version."
-    - "For each of the four signal classes, a detection-probability map vs amplitude and timescale with at least 10^4 injected signals."
-    - "A concrete filter specification (features, thresholds) that recovers at least 50% of injected signals in the detectable regime while keeping the false-alarm rate on simulated or real ZTF variables below a stated level."
-    - "Real-data stage: the filter is run on at least one month of real LSST alerts from a public broker (broker, dates and alert counts stated); the measured false-alarm rate per 10^6 alerts and the detection maps recomputed with the measured cadence are reported next to the simulated ones."
-  deliverables:
-    - "Simulation notebook"
-    - "Detection-probability maps"
-    - "Proposed broker filter spec"
-  references: [gallay2025technosignature, kipping2016cloaking, wright2016ghat4, wheeler2019weird]
-  data_resources:
-    - name: "Rubin Observatory (cadence simulations, rubin_sim)"
-      url: "https://rubinobservatory.org"
-    - name: "ZTF public data releases (IRSA)"
-      url: "https://irsa.ipac.caltech.edu/Missions/ztf.html"
-    - name: "Rubin Prompt Products: data access and data rights"
-      url: "https://prompt-products.lsst.io/access/index.html"
-    - name: "Fink/LSST public alert API (no account)"
-      url: "https://api.lsst.fink-portal.org"
-  tags: [lsst, alert-brokers, time-domain, selection-function]
-
-- id: oseti-iact-commensal-yield
-  title: "Hunt for nanosecond laser flashes with gamma-ray telescopes in their spare time"
-  area: optical-ir
-  kind: theory
-  difficulty: intermediate
-  statement: |
-    Estimate how much nanosecond-pulse parameter space could be covered by running
-    optical SETI triggers commensally on IACT arrays (VERITAS, H.E.S.S., MAGIC, CTAO) over
-    their normal gamma-ray observing schedules: number of stars in the field over time,
-    integrated dwell per star, and photon-fluence threshold. Compare the projected limits on
-    transmitter prevalence with those of [[acharyya2023veritas]].
-  background: |
-    [[abeysekara2016search]] showed that archival IACT data reach about 1 photon/m^2 pulse
-    sensitivity, and [[acharyya2023veritas]] confirmed end-to-end efficiency with the CALIOP
-    space lidar. IACT fields of view (a few degrees) contain many stars, and the arrays
-    observe thousands of hours per year, yet no published estimate of the commensal yield
-    exists that we know of.
-  acceptance_criteria:
-    - "Uses published IACT observing-time statistics and field-of-view sizes with citations."
-    - "Computes star counts per field from Gaia DR4 (gaiadr4.gaia_source) for a representative set of real pointings."
-    - "Gives a projected limit (fraction of stars with transmitters above fluence F, for repetition periods shorter than the dwell) for at least two arrays, and compares it with the VERITAS 2023 result."
-  deliverables:
-    - "Calculation notebook"
-    - "Short report with projected limits"
-  references: [abeysekara2016search, acharyya2023veritas, maire2022panoramic]
-  data_resources:
-    - name: "Gaia archive"
-      url: "https://gea.esac.esa.int/archive/"
-  tags: [iact, nanosecond-pulses, commensal]
 
 # ---------------------------------------------------------------------------
 # artifacts problems
@@ -1982,7 +1957,15 @@ problems:
     Gaia DR4 + 2MASS + AllWISE/unWISE source photometry (including real WISE confusion
     and blending) and running Hephaistos-like and Contardo-Hogg-like selections. Both
     published pipelines were built on Gaia DR3; use DR3 rows where a cut must be reproduced
-    exactly, and state which release each completeness map uses.
+    exactly, and state which release each completeness map uses. Once
+    `h-ir-tool-waste-heat-injection-set` is released, score on its frozen rows so the maps are
+    comparable with every other h-ir- limit; until then, publish the injection code so that set can
+    reuse it.
+
+    **Test.** Completeness C(gamma, T, host, d, b) = recovered / injected per cell, with binomial
+    95% intervals; a pipeline's limit at (gamma, T) is quotable only where C >= 0.9. The required
+    output is the gamma at which each pipeline reaches C = 0.5 and 0.9 for 300 K swarms around G
+    and M dwarfs at 50 and 200 pc, at |b| > 30 deg and |b| < 5 deg.
   background: |
     [[suazo2022project]] gives upper limits by counting stars that could still be consistent
     with a model; [[suazo2024project]] gives candidates but no completeness;
@@ -2033,22 +2016,42 @@ problems:
     YSOs, nebulosity, WISE artifacts) that would produce a W3/W4 excess above a given
     threshold. Apply it to the Hephaistos and Contardo-Hogg samples to predict how many
     contaminated candidates are expected, and compare with what follow-up found.
+
+    **Test statistic.** Expected contaminants N_bg = sum over stars of
+    N(> S_min,i) x pi r_i^2, where N(> S) is the sky density of sources brighter than the excess
+    flux S_min,i that would trigger the selection for star i, and r_i the effective blend radius in
+    that band (set by the beam and the selection's centroid and image tests, about 3-6 arcsec in W3
+    and 6-12 arcsec in W4). Report N_bg per band, Galactic latitude bin and W3/W4 flux bin, and the
+    Poisson probability of the observed split of candidates.
+
+    **Validation.** Place the same selection at 10,000 random offset positions (30-60 arcsec from
+    each sample star, same photometric depth) and compare the measured rate of "excess" sources with
+    N_bg; they must agree within 30% or the model is revised. The imaging census
+    `x-infrared-euclid-excess-host-galaxy-census` gives an independent, direct check.
   background: |
     [[ren2024background]] argued from hot-DOG sky density (about 9e-6 per square arcsec)
     that chance alignments could explain all seven [[suazo2024project]] candidates.
-    [[ren2026archival]] then found clear contamination in two of nine candidates, with four
-    still clean. Earlier searches ([[slysh1985search]], [[carrigan2009iras]],
-    [[wright2014ghat2]]) listed natural confusers qualitatively. There is no published,
-    reusable budget that gives expected contaminant counts as a function of flux and position.
+    [[ren2025high]] imaged the radio source associated with candidate G at high resolution. [[ren2026archival]] then found
+    clear contamination in two of nine candidates, with four still clean, and
+    [[zackrisson2026project]] used JWST MIRI to resolve candidates D and E into blends with a Hot
+    DOG at z of about 0.9 and a dusty starburst at z of about 0.4. [[kennedy2012confusion]] showed
+    that most WISE 12/22 micron excesses of Kepler-field stars follow extragalactic number counts,
+    and the AllWISE anomaly follow-up of [[solarz2020spectroscopic]] found that most photometric
+    outliers are dusty low-redshift galaxies and unusual quasars: the contaminant classes this budget
+    must include. Earlier searches ([[slysh1985search]], [[carrigan2009iras]],
+    [[wright2014ghat2]]) listed natural confusers qualitatively. What is new: a reusable budget of
+    expected contaminant counts as a function of flux and position; we found none published in the
+    seed or corpus (2026-12-10).
   acceptance_criteria:
     - "Contaminant source counts (dN/dS) in W3 and W4 taken from cited literature or measured from AllWISE at high latitude, with the method stated."
     - "Expected number of chance alignments within the W3 and W4 beams computed for the Hephaistos II five-million-star parent sample and compared with the 7 candidates."
-    - "Prediction compared with the ren2026archival outcome (2 contaminated, 3 suggestive/marginal, 4 clean), stating whether the observed split is consistent at 95% confidence."
+    - "Prediction compared with the ren2026archival outcome (2 contaminated, 3 suggestive/marginal, 4 clean) and with the zackrisson2026project JWST result for D and E, stating whether the observed split is consistent at 95% confidence."
+    - "The random-offset validation is reported and agrees with the model within 30%, or the disagreement is explained."
     - "Released as a function or lookup table usable by future searches."
   deliverables:
     - "Contaminant model code and table"
     - "Note applying it to published candidates"
-  references: [ren2024background, ren2026archival, suazo2024project, contardo2024datadriven, carrigan2009iras, slysh1985search, wright2014ghat2]
+  references: [ren2024background, ren2025high, ren2026archival, zackrisson2026project, kennedy2012confusion, solarz2020spectroscopic, suazo2024project, contardo2024datadriven, blain2024did, carrigan2009iras, slysh1985search, wright2014ghat2]
   data_resources:
     - name: "IRSA (AllWISE)"
       url: "https://irsa.ipac.caltech.edu"
@@ -2070,17 +2073,28 @@ problems:
     Limits are reported in incompatible ways: [[carrigan2009iras]] as candidate counts with
     a 300 pc reach, [[suazo2022project]] as fraction-of-stars limits for 1-90% covering and
     100-1000 K, [[zackrisson2018seti]] as an optical-deficit method sensitive to nearly
-    complete spheres, [[contardo2024datadriven]] as excess detections in W1/W2, and
-    [[jugaku1991search]] and [[timofeev2000search]] qualitatively.
-    [[wright2020dyson]] provides the radiative framework to put them together.
+    complete spheres, [[contardo2024datadriven]] as excess detections in W1/W2,
+    [[suazo2024project]] as candidates (later traced to background galaxies by [[ren2026archival]]
+    and [[zackrisson2026project]]), [[zuckerman2022infrared]] for white dwarfs, and the Jugaku series
+    ([[jugaku1991search]], [[jugaku1995search]], [[jugaku1997search]], [[jugaku2004search]]),
+    [[timofeev2000search]] and [[minniti2004search]] qualitatively; [[tilgner1998program]] proposed
+    an ISO search. [[wright2020dyson]] provides the radiative framework to put them together.
+
+    **Common convention.** Express every limit as the largest fraction f(gamma, T) of a stated star
+    sample that may host a swarm with covering fraction >= gamma radiating as a blackbody at T,
+    with the host-luminosity and distance distribution of that sample stated, and convert each
+    search's threshold with the excess flux gamma L pi B_nu(T) / (sigma T^4) / (4 pi d^2). Where a
+    search reports no completeness, draw its region as "nominal" and say so. What is new: one
+    reproducible plane; we found none in the seed or corpus (2026-12-10).
   acceptance_criteria:
     - "Each included search has its assumptions (temperature range, emissivity, volume) tabulated with page references."
     - "Plot axes are gamma (log, 1e-3 to 1) and T (50-3000 K), with each search's excluded region drawn for a stated star sample; regions with no constraint are shaded."
     - "At least six searches included; any that cannot be placed quantitatively are listed with the reason."
+    - "For at least two searches the conversion is checked by recomputing one published number (e.g. the suazo2022project 100 pc limit at 300 K, 90% covering) within a factor of 2."
   deliverables:
     - "Assumption table"
     - "Plot and plotting script"
-  references: [carrigan2009iras, suazo2022project, zackrisson2018seti, contardo2024datadriven, jugaku1991search, timofeev2000search, wright2020dyson, slysh1985search]
+  references: [carrigan2009iras, suazo2022project, suazo2024project, ren2026archival, zackrisson2026project, zackrisson2018seti, contardo2024datadriven, zuckerman2022infrared, jugaku1991search, jugaku1995search, jugaku1997search, jugaku2004search, timofeev2000search, minniti2004search, tilgner1998program, wright2020dyson, slysh1985search]
   data_resources:
     - name: "NASA ADS"
       url: "https://ui.adsabs.harvard.edu"
@@ -2095,15 +2109,23 @@ problems:
     Derive a joint constraint on the fraction of nearby galaxies whose civilizations
     reprocess a fraction f of starlight into waste heat at temperature T, combining
     Tully-Fisher underluminosity ([[annis1999placing]], [[zackrisson2015extragalactic]]),
-    WISE mid-IR ([[wright2014ghat2]], [[griffith2015ghat3]]), the radio-infrared
-    correlation ([[garrett2015application]]) and Planck blackbox limits
+    WISE mid-IR ([[wright2014ghat2]], [[griffith2015ghat3]], [[huang2026wise]]), SED fits with
+    swarm reprocessing ([[curtis2026g]]), the radio-infrared correlation
+    ([[garrett2015application]], [[chen2021searching]]) and Planck blackbox limits
     ([[lacki2016type]]). Show the (f, T) region still allowed, especially at 30-100 K,
     between WISE and Planck sensitivity.
+
+    **Method.** One model galaxy SED: stellar population light reduced by f without reddening,
+    plus f L_bol re-emitted as a blackbody (or grey body) at T, at each search's redshift range.
+    Each search's threshold becomes an excluded region; the output is the largest fraction of
+    galaxies (per stated sample and volume) allowed at each (f, T), drawn on f in 0.01-1 and T in
+    10-1000 K.
   background: |
     Each search covers a different part of the (f, T) plane and uses a different sample
     and distance range. Statements such as "Type III civilizations are very rare"
     ([[wright2014ghat2]], [[garrett2015application]], [[lacki2016type]]) are made for
-    particular regions of parameter space and have not been combined.
+    particular regions of parameter space; we found no published combination of them (seed and
+    corpus, 2026-12-10).
     [[armstrong2013eternity]] gives a theoretical reason to expect galaxy-scale expansion,
     which makes the combined limit more interesting.
   acceptance_criteria:
@@ -2114,7 +2136,7 @@ problems:
     - "Model SED code"
     - "Combined constraint figure"
     - "Write-up"
-  references: [annis1999placing, zackrisson2015extragalactic, wright2014ghat2, griffith2015ghat3, garrett2015application, lacki2016type, armstrong2013eternity]
+  references: [annis1999placing, zackrisson2015extragalactic, wright2014ghat2, griffith2015ghat3, huang2026wise, curtis2026g, garrett2015application, chen2021searching, lacki2016type, lacki2019sunscreen, armstrong2013eternity]
   data_resources:
     - name: "Planck Legacy Archive"
       url: "https://pla.esac.esa.int"
@@ -2166,38 +2188,6 @@ problems:
     - name: "RAVE survey"
       url: "https://www.rave-survey.org"
   tags: [gaia, gaia-dr4, dyson-spheres, astrometry, outliers, speed-fast]
-
-
-- id: artifacts-stellar-engine-signatures
-  title: "How would we spot a stellar engine pushing a star within 100 pc?"
-  area: artifacts
-  kind: theory
-  difficulty: research
-  statement: |
-    For Shkadov-type stellar engines, derive the full set of observable signatures (transit
-    distortion, photometric asymmetry vs viewing angle, infrared excess from the mirror,
-    anomalous acceleration or proper-motion residuals in Gaia astrometry, anomalous
-    radial-velocity trends) and estimate for each the minimum engine size or thrust that
-    Gaia DR3/DR4, TESS and WISE could detect around stars within 100 pc.
-  background: |
-    [[forgan2013possibility]] considered only transit-curve distortion and found low a
-    priori detection probability. [[wright2016ghat4]] lists anomalous orbits and
-    silhouettes among megastructure signatures. Astrometric acceleration catalogs from Gaia
-    give a new, unexplored channel. No paper we know of compares all channels for one
-    engine model.
-  acceptance_criteria:
-    - "A single parameterised engine model (mirror size, reflectivity, star mass/luminosity) from which every signature is computed."
-    - "For each channel, a detection threshold tied to a stated survey's published precision, with citation."
-    - "A table giving minimum detectable engine parameters per channel for at least three stellar types at 10, 30 and 100 pc."
-  deliverables:
-    - "Derivations"
-    - "Calculation code"
-    - "Summary table"
-  references: [forgan2013possibility, wright2016ghat4, wright2020dyson]
-  data_resources:
-    - name: "Gaia archive"
-      url: "https://gea.esac.esa.int/archive/"
-  tags: [stellar-engines, shkadov, astrometry, theory]
 
 audits:
 

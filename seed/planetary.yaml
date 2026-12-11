@@ -1342,190 +1342,187 @@ problems:
       url: "https://science.nasa.gov/astrophysics/programs/habitable-worlds-observatory/"
   tags: [hwo, atmospheric, detectability, cfc, no2, city-lights]
 
-- id: technosignature-gas-false-positives
-  title: "Can nature make CFCs and other industrial gases? Know the fakes first"
-  area: atmospheric
-  kind: literature
-  difficulty: intermediate
-  statement: |
-    For each proposed atmospheric technosignature gas (CFC-11, CFC-12, CF4, C2F6, C3F8, SF6, NF3,
-    NO2, N2O, NH3), compile known abiotic and biotic production pathways on Earth and in planetary
-    environments. Give quantitative fluxes where measured, and estimate the steady-state abundance each
-    pathway could support on an Earth-like planet. Flag the gases whose natural ceiling lies within
-    an order of magnitude of the abundances assumed in the detectability papers.
-  background: |
-    Atmospheric technosignature papers argue informally that their target gases have few natural sources
-    ([[lin2014detecting]], [[schwieterman2024artificial]]). Others acknowledge that natural sources
-    exist but do not bound them ([[kopparapu2021nitrogen]], [[haqqmisra2022disruption]]). Geochemistry
-    records small natural fluxes of some of these gases on Earth, for example from crustal and volcanic
-    sources. A systematic false-positive budget is a prerequisite for treating any detection as
-    evidence of technology.
-  acceptance_criteria:
-    - "All 10 listed gases are covered, each with at least one primary-literature citation for every pathway listed, or an explicit statement that none is known."
-    - "Each pathway gives a flux (with units and uncertainty) or is marked as unquantified."
-    - "For each gas, the natural steady-state ceiling (using a stated atmospheric lifetime) is compared numerically with the abundance assumed in the relevant detectability paper."
-  deliverables:
-    - "Structured table (CSV/YAML) with citations"
-    - "Short written synthesis ranking gases by false-positive risk"
-  references: [lin2014detecting, schwieterman2024artificial, kopparapu2021nitrogen, haqqmisra2022disruption, haqqmisra2022detectability]
-  data_resources:
-    - name: "NASA ADS"
-      url: "https://ui.adsabs.harvard.edu"
-  tags: [false-positives, atmospheric, cfc, fluorinated-gases]
-
-- id: technosignature-persistence-after-collapse
-  title: "How long would a city's air pollution last after the city is gone?"
-  area: atmospheric
-  kind: theory
-  difficulty: advanced
-  statement: |
-    For an Earth-like planet around G, K and M dwarf hosts, model how CFC-11, CFC-12, CF4, SF6, NO2,
-    N2O and NH3 abundances decay after a technological source switches off. Combine the decay with the
-    detectability thresholds from the literature to estimate, for each gas and host type, how long a
-    signature stays detectable (the "afterglow window").
-  background: |
-    [[lin2014detecting]] noted that CFC lifetimes range from ~10 to ~1e5 years, so the mix of
-    species could tell an active civilization from an extinct one. [[stevens2016observational]]
-    discussed signatures of self-destruction but did not compute decay with photochemistry.
-    [[wright2022case]] argues that technosignatures may outlive their creators. Host-star UV strongly
-    affects photolysis lifetimes ([[kopparapu2021nitrogen]]), so detectability windows should depend on
-    stellar type. As far as we know they have not been computed.
-  acceptance_criteria:
-    - "A photochemical model (named and versioned) gives decay curves for at least 5 gases x 3 host types, starting from stated initial abundances."
-    - "Detectable-duration estimates are tied to explicit detection thresholds taken from cited papers, with the threshold source given for each."
-    - "Results include a check of lifetimes against known Earth values (e.g. the CF4 lifetime of order 1e4-1e5 yr) within stated tolerances."
-  deliverables:
-    - "Decay-curve dataset and figure"
-    - "Table of detectability windows by gas and host type"
-  references: [lin2014detecting, stevens2016observational, wright2022case, kopparapu2021nitrogen, schwieterman2024artificial]
-  data_resources:
-    - name: "Atmos photochemical-climate model (VPL)"
-      url: "https://github.com/VirtualPlanetaryLaboratory/atmos"
-  tags: [longevity, photochemistry, atmospheric]
-
 - id: clarke-exobelt-empirical-limits
   title: "Search for belts of satellites around exoplanets in Kepler and TESS transits"
   area: atmospheric
   kind: data-analysis
   difficulty: advanced
   statement: |
-    Using the best available phase-folded transit light curves of small planets (Kepler and TESS),
-    fit exobelt models that include limb darkening, as in Sallmen et al., to the in-transit and
-    near-transit residuals. Derive upper limits on face-on fractional opacity of a geosynchronous-type
-    belt for each planet, and compile them into the first empirical exobelt constraint table.
-  background: |
-    [[socasnavarro2018possible]] proposed that dense geosynchronous satellite belts could imprint transit
-    light curves at fractional opacities near 1e-4. [[sallmen2019improved]] showed that limb darkening
-    makes detection much harder and that such belts are unstable around habitable-zone M-dwarf planets.
-    Both papers are simulations. We know of no published limits derived from real transit data, though
-    the light curves are public.
+    For each of the 300 small transiting planets (radius < 4 Earth radii) with the highest transit S/N
+    in Kepler and TESS, what is the 95% upper limit on the projected opaque area of an equatorial
+    satellite belt ("Clarke exobelt") around the planet? A belt seen nearly edge-on adds shallow
+    shoulders to the transit, starting and ending a time r_b / v_orb before and after the planet's
+    ingress and egress, where r_b is the belt radius and v_orb the planet's orbital speed.
+
+    **Data.** Planet list and parameters: NASA Exoplanet Archive TAP table `pscomppars`
+    (https://exoplanetarchive.ipac.caltech.edu/TAP; pl_rade < 4, tran_flag = 1; record the query date).
+    Light curves: Kepler DR25 long- and short-cadence SAP and PDCSAP fluxes and TESS SPOC 2-min light
+    curves (sectors 1 to the latest public one, stated) from MAST, e.g. with lightkurve. No account needed.
 
     **Volume and compute.** Shard = one planet. Test shard: Kepler-10 b (KIC 11904151), all Kepler long-
     and short-cadence quarters (about 50-100 MB, estimate). Volume: confirmed transiting planets with
     radius below 4 Earth radii number 2,473 (Kepler), 472 (K2) and 591 (TESS) by discovery facility
     (NASA Exoplanet Archive TAP count, 2026-12-07); at 30-100 MB per Kepler star and about 2 MB per TESS
     2-min sector, about 100-250 GB in total (estimate), 2-6 hours at 100 Mbit/s. Compute: phase folding
-    plus an MCMC fit of the belt model is about 0.1-1 CPU-h per planet, so 350-3,500 CPU-h for all of
-    them (estimate); start with the 300 highest-S/N planets.
+    plus an MCMC fit of the belt model is about 0.1-1 CPU-h per planet, so 30-300 CPU-h for the first
+    300 planets and 350-3,500 CPU-h for all of them (estimate). Start with the 300.
+
+    **Test (pre-register).** Detrend with a method that masks the transit plus a margin of 3 x the
+    longest shoulder tested. Fit the phase-folded light curve with a limb-darkened planet model plus a
+    belt: a thin opaque ring in the planet's orbital plane (assumes the planet's equator is aligned with
+    its orbit), at r_b/R_p = 3, 6.6 (Earth's geostationary ratio) and 10, each capped at half the Hill
+    radius, with the belt's projected opaque area A_b free and >= 0. Limb darkening follows
+    [[sallmen2019improved]]. The detection statistic is Delta chi^2 of planet+belt over planet alone;
+    a detection needs Delta chi^2 > 25 after a trials factor of 3 x the number of planets, and must
+    survive odd/even and per-season splits.
+
+    **Injection-recovery.** Before fitting real data, inject belts into the raw (pre-detrending) light
+    curves of 50 planets spanning Kepler and TESS, at the three r_b values and at shoulder depths
+    A_b / (pi R*^2) of 1, 3, 5 and 10 times each planet's 1-sigma depth error. Required: >= 90%
+    recovery at 5 sigma, with the recovered A_b unbiased within 20%.
+
+    **What a null rules out.** A_b < delta_95 x pi R*^2, with delta_95 the 95% upper limit on the
+    shoulder depth. Example: for a Sun-sized star (pi R*^2 = 1.52e18 m^2) and delta_95 = 10 ppm,
+    A_b < 1.5e13 m^2, the area of 1.5e12 satellites of 10 m^2 each. For a 0.2 R_sun M dwarf the same
+    depth gives A_b < 6e11 m^2. Also report the face-on fractional opacity in the parameterisation of
+    [[socasnavarro2018possible]] so the limits compare with their simulations.
+
+    **What it buys.** Measured exobelt limits per planet instead of simulated detectability, and the
+    first-pass completeness needed before TESS and PLATO are used to set occurrence limits.
+  background: |
+    [[socasnavarro2018possible]] proposed that dense geosynchronous satellite belts could imprint transit
+    light curves at fractional opacities near 1e-4. [[sallmen2019improved]] showed that limb darkening
+    makes detection much harder and that such belts are unstable around habitable-zone M-dwarf planets.
+    Both papers are simulations. The closest data analysis is the search for planetary rings in Kepler
+    transits by Aizawa et al. ([arXiv:1803.09114](https://arxiv.org/abs/1803.09114)), which fits ring
+    models to phase-folded Kepler candidates; a belt differs from a ring in being geometrically thin and
+    unresolved in radius, so it shows up as shoulders, not as a changed ingress shape.
+
+    **What is new.** No matching exobelt fit to real transit data is documented in our ledger (seed and
+    corpus checked 2026-12-10, plus an arXiv search for "exobelt", which returned only the two
+    simulation papers); this problem turns the proposal into per-planet limits in m^2.
   acceptance_criteria:
-    - "Limits are derived for at least 20 transiting planets, including at least 5 with radius < 2 Earth radii, with the light-curve source and detrending method documented for each."
-    - "Injection-recovery tests show that the pipeline recovers injected exobelts at the stated opacity threshold with >= 90% completeness."
-    - "Limits are reported as 95% upper bounds on face-on opacity, and the dynamical-stability caveat from Sallmen et al. is flagged per planet."
+    - "The pre-registration (detrending, r_b grid, Hill cap, Delta chi^2 threshold, trials factor) is timestamped before any real light curve is fitted."
+    - "Injection-recovery on 50 planets at the stated depths shows >= 90% recovery at 5 sigma with recovered A_b within 20% of the injected value, or the achieved values are reported."
+    - "Limits are derived for at least 300 planets (or all available if fewer pass the S/N cut), including at least 50 with radius < 2 Earth radii, with light-curve source, sectors/quarters and detrending documented for each."
+    - "Each limit is reported as a 95% upper bound on A_b in m^2 per r_b value, using the formula A_b = delta_95 pi R*^2, and as a face-on opacity; the Sallmen et al. stability caveat is flagged per planet."
+    - "Any planet with Delta chi^2 above threshold is listed with per-season fits and the evidence-ladder class (artefact / astrophysical, e.g. spot crossing or TTV smearing / unexplained after checks)."
   deliverables:
     - "Pipeline code"
     - "Table of upper limits"
     - "Injection-recovery figure"
   references: [socasnavarro2018possible, sallmen2019improved]
   data_resources:
+    - name: "NASA Exoplanet Archive TAP (pscomppars)"
+      url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
     - name: "MAST Kepler archive"
       url: "https://archive.stsci.edu/missions-and-data/kepler"
     - name: "MAST TESS archive"
       url: "https://archive.stsci.edu/missions-and-data/tess"
   tags: [exobelt, transits, limits, artifacts, speed-medium]
 
-- id: solar-system-seti-coverage-census
-  title: "How much of the Solar System have we actually searched for probes?"
-  area: solar-system
-  kind: survey-design
-  difficulty: research
-  statement: |
-    Quantify the search completeness of existing imaging datasets for artifacts in the Solar System,
-    as a function of object size, albedo and location. Cover at least: lunar surface (LROC NAC),
-    Mars surface (HiRISE), Earth-Moon Lagrange regions, Earth co-orbital space, and the near-Earth volume
-    covered by NEO surveys. Express coverage in a haystack-style framework so that searches can be compared.
-
-    **Named sub-deliverable: Earth-Moon L4/L5 and Earth co-orbital coverage.** Do not recompute survey
-    pointings or detection efficiencies for these regions: reuse the limits of
-    earth-moon-lagrange-coorbital-limits-update (run that problem first, or cite its published version)
-    and convert them into the common coverage metric used here.
-  background: |
-    The argument that artifacts would have gone unnoticed ([[freitas1983here]], [[haqqmisra2012likelihood]])
-    has never been backed by actual coverage numbers. The lunar archive is often cited as an untapped
-    resource ([[davies2013searching]], [[lesnikowski2020unsupervised]]). Co-orbitals and Lagrange regions
-    have been proposed as probe sites ([[benford2019looking]], [[gertz2020strategies]]), and only
-    photographic searches were done in the early 1980s ([[freitas1980search]], [[valdes1983search]]).
-    [[wright2018much]] gives a completeness formalism for radio that could be adapted.
-  acceptance_criteria:
-    - "For each region, a documented calculation of the fraction covered at a stated detection threshold (minimum size at given albedo, or minimum resolved size for surfaces), with dataset versions and footprints cited."
-    - "Coverage results are combined into one comparable metric (haystack fraction or equivalent), with the definition written out."
-    - "A sensitivity analysis shows how the coverage numbers change with the assumed artifact albedo (at least 0.05, 0.25, 0.9)."
-    - "The Earth-Moon L4/L5 and co-orbital rows are derived from the published limits of earth-moon-lagrange-coorbital-limits-update (version cited), not from a separate pointing analysis."
-  deliverables:
-    - "Coverage table and figure"
-    - "Sub-deliverable: Earth-Moon L4/L5 and Earth co-orbital coverage, converted from earth-moon-lagrange-coorbital-limits-update"
-    - "Code computing coverage from public footprint files"
-  references: [freitas1983here, haqqmisra2012likelihood, davies2013searching, lesnikowski2020unsupervised, benford2019looking, gertz2020strategies, freitas1980search, valdes1983search, wright2018much]
-  data_resources:
-    - name: "LROC data and image search (Arizona State University)"
-      url: "https://wms.lroc.asu.edu/lroc"
-    - name: "PDS Imaging Node"
-      url: "https://pds-imaging.jpl.nasa.gov"
-    - name: "Minor Planet Center"
-      url: "https://minorplanetcenter.net"
-  tags: [coverage, artifacts, moon, lagrange-points, co-orbitals]
-
 - id: earth-moon-lagrange-coorbital-limits-update
-  title: "Search for probes parked at Earth-Moon L4/L5 and alongside Earth in sky surveys"
+  title: "Search for objects parked at the Earth-Moon L4 and L5 points in ZTF images"
   area: solar-system
-  kind: observational
+  kind: data-analysis
   difficulty: advanced
   statement: |
-    Use archival wide-field survey data (e.g. Pan-STARRS, ZTF, and Rubin when available) to derive
-    upper limits on undiscovered objects, natural or artificial, in the Earth-Moon L4/L5 regions and
-    among Earth quasi-satellites and co-orbitals. Express the limits as a function of size and albedo,
-    and compare them with the photographic limits of the 1980s.
+    How many objects larger than a given size could sit in the Earth-Moon L4 and L5 regions without
+    having been seen? Answer it with ZTF's public science images: select every exposure that covered
+    the libration regions, search them for trailed sources moving at the rates and directions that
+    L4/L5 libration orbits produce, measure completeness by injection, and turn zero (or few)
+    unexplained detections into a number limit versus diameter and albedo.
+
+    **Prior work.** Freitas & Valdes ([[freitas1980search]]) and Valdes & Freitas
+    ([[valdes1983search]]) searched the Earth-Moon L4/L5 points photographically. Gregg & Wiegert
+    (MNRAS 2022, [arXiv:2110.14743](https://arxiv.org/abs/2110.14743)) surveyed 8,340 deg2 around
+    them with small telescopes to 15th magnitude, found no lunar Trojans and set N <~ 5 for H < 26.
+    Polarimetric imaging has been used to argue for Kordylewski dust clouds at L5
+    ([arXiv:1910.07471](https://arxiv.org/abs/1910.07471)); that concerns dust, not discrete objects.
+    The Sun-Earth L4/L5 points (a different target) have DECam limits ([[markwardt2020search]],
+    [[lifset2021search]]) and one known Trojan ([[connors2011earth]]). What is new: a limit several
+    magnitudes deeper than Gregg & Wiegert's (ZTF reaches about V = 20.5 before trailing losses), from a survey that imaged these regions on hundreds
+    of nights, with injection-measured completeness for trailed sources.
+
+    **Data.** ZTF exposure metadata: IRSA TAP table `ztf.ztf_current_meta_sci` (per CCD quadrant:
+    obsjd, exptime, field, ccdid, qid, filtercode, seeing, maglimit, corner coordinates ra1..dec4).
+    One night (2020-05-31/06-01) has 24,510 quadrant rows from 398 exposures, and June 2020 has
+    13,063 exposures (TAP counts 2026-12-10). Science images:
+    `https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/` (public, about 35 MB per quadrant
+    image). Lunar geometry: JPL Horizons (Moon, id 301) or DE440; L4/L5 positions follow from the
+    Moon's state vector (the equilateral points of the Earth-Moon pair).
+
+    **Volume and compute.** Step 0 (metadata only): query the exposures whose quadrant footprints
+    fall within the libration regions (stated as a box around each point, e.g. +/-15 deg along the
+    Moon's orbit and +/-10 deg across; justify the size from published L4/L5 stability maps) for
+    2018-2025: tens of MB, 1-2 CPU-h. Pilot: one night near first quarter, when L5 is high in the
+    evening sky, about 20-50 quadrant images (1-2 GB). Full run: injection-recovery on a sample of 200
+    nights is about 300 GB (estimate; about 7 h at 100 Mbit/s) and about 130 CPU-h at 1 CPU-minute per
+    quadrant image; all nights about 2 TB and about 1,000 CPU-h. The pilot alone is a publishable limit
+    for one night.
+
+    **Test (pre-register).**
+    1. Motion model: an L4/L5 object moves with the Moon, about 13 deg/day (0.55 deg/h) relative to
+       the stars, plus diurnal parallax (up to about 1 deg at lunar distance); in a 30 s ZTF exposure
+       it trails about 16 arcsec. Generate the expected rate and direction per exposure from
+       libration orbits sampled across the region.
+    2. Detection: a matched filter for trails of the predicted length and position angle (+/-20 deg)
+       on the difference or science images, threshold at 5 sigma, with masks for stars, ghosts and
+       bad pixels; a candidate needs two exposures in one night consistent with one libration orbit.
+    3. Injection: synthetic trails at the predicted rates, at magnitudes 17-21, into at least 1,000
+       real quadrant images; completeness versus magnitude, rate and image quality.
+    4. Vetting: Earth satellites (CelesTrak SATCAT and Bill-Gray/tles high-orbit sets at the exposure
+       time), known NEOs (MPC, JPL), and image artefacts (satellite glints are single-exposure).
+    5. Limit: from completeness and the number of nights, the 95% upper limit on the number of objects
+       above diameter D per point, at albedos 0.05 and 0.9.
+
+    **What a null rules out (physical units).** At the libration points (Delta = 2.57e-3 au from Earth,
+    r about 1 au), V = H - 12.95 + phase term and D = 1329 km / sqrt(p) x 10^(-H/5). A 1 m object of
+    albedo 0.15 has H = 32.7 and V about 19.7 before phase; with a typical phase loss of 1-2 mag and
+    a trailing loss of about 2 mag (16 arcsec trail over a 2 arcsec seeing disc), a ZTF limit near
+    V = 20.5 reaches objects of a few metres. Compare numerically with Gregg & Wiegert (N <~ 5 for
+    H < 26, i.e. D of tens of metres) and with the 1980 and 1983 Icarus limits.
+
+    **False positives.** Satellites in high Earth orbits (the dominant class; also crossing the
+    region at similar rates); unrelated fast NEOs; trails from ghosts and diffraction spikes;
+    cosmic-ray tracks (single exposure); difference-image artefacts near bright stars.
+
+    **Evidence ladder.** artefact (single-exposure or image feature) / known origin (catalogued
+    satellite, rocket body, known NEO, natural captured object) / unexplained after checks (a source
+    seen in two or more exposures on a libration-orbit track, matching no catalogue; reported with
+    cutouts and a request for targeted recovery).
   background: |
-    The only dedicated searches of the Earth-Moon libration regions are photographic
-    ([[freitas1980search]], [[valdes1983search]]). Modern CCD surveys must have imaged these regions
-    many times while hunting near-Earth objects, but their detection efficiency there has not been turned
-    into an artifact limit. [[benford2019looking]] proposes co-orbitals as observable targets but derives
-    no limits.
-
-    **Volume and compute.** Shard = one survey night: all exposures of one survey that cover the
-    Earth-Moon L4 or L5 region (about 60 deg ahead of or behind the Moon along its orbit) that night.
-    Test shard: one ZTF night near first quarter, when L5 is high in the evening sky, chosen from the
-    IRSA ZTF exposure metadata (about 20-50 quadrant images of about 35 MB each, roughly 1-2 GB;
-    estimate). Volume: metadata for all nights is small; injection-recovery on a sample of 200 nights is
-    about 300 GB (estimate), about 7 hours at 100 Mbit/s; all ZTF nights 2018-2025 would be about 2 TB.
-    Compute: synthetic moving-object injection and detection at about 1 CPU-minute per quadrant image,
-    about 130 CPU-h for 200 nights and about 1,000 CPU-h for all (estimate).
+    The Earth-Moon L4/L5 points are the classic proposed parking places for a probe watching Earth
+    ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]). The dedicated searches in
+    our ledger are the two photographic searches of 1980-1983 and the small-telescope survey of
+    Gregg & Wiegert (2022); modern NEO surveys image these regions often, but their pipelines link
+    only slower heliocentric motion, and their detection efficiency there has not been turned into an
+    object limit that we could find (corpus and arXiv "Earth-Moon AND L4/L5", checked 2026-12-10).
+    Related questions: cg2-mpc-itf-geocentric-tracklet-linking (linking of reported tracklets, no
+    images) and sol-earth-like-orbit-srp-refit (Sun-centred Earth-like orbits).
   acceptance_criteria:
-    - "The survey pointings and detection efficiencies used are documented and taken from public sources."
-    - "Limits are given as the maximum allowed number of objects above a given size (at albedo 0.05 and 0.9) per region, with the method for handling apparent motion and phase angle stated."
-    - "A direct numerical comparison with the limits quoted in the 1980 and 1983 Icarus papers is provided."
+    - "Step 0 publishes the ADQL query, the region definition and the list of covering exposures with dates, filters and maglimit."
+    - "The pre-registration fixes the motion model, the trail filter, the two-exposure rule and the injection set before any real image is searched."
+    - "Injection into at least 1,000 real quadrant images gives completeness versus magnitude and rate; trailing loss is measured, not assumed."
+    - "Every two-exposure candidate is listed with cutouts, satellite and NEO checks and a ladder class."
+    - "Limits are given as the maximum allowed number of objects above a given diameter (at albedo 0.05 and 0.9) per point, and compared numerically with Gregg & Wiegert (arXiv:2110.14743) and the 1980 and 1983 Icarus papers."
   deliverables:
-    - "Analysis notebook"
-    - "Limits table and comparison figure"
-  references: [freitas1980search, valdes1983search, benford2019looking, gertz2020strategies]
+    - "Exposure-selection and trail-search notebook (pilot night first)"
+    - "Injection-recovery table"
+    - "Candidate table and the limits table with comparison figure"
+  references: [freitas1980search, valdes1983search, freitas1983here, benford2019looking, gertz2020strategies, markwardt2020search, lifset2021search, connors2011earth]
   data_resources:
-    - name: "Pan-STARRS data archive (MAST)"
-      url: "https://panstarrs.stsci.edu"
-    - name: "Zwicky Transient Facility"
-      url: "https://www.ztf.caltech.edu"
-    - name: "JPL Small-Body Database"
-      url: "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html"
-  tags: [lagrange-points, co-orbitals, probes, limits, speed-medium]
-
+    - name: "IRSA TAP (ZTF exposure metadata ztf.ztf_current_meta_sci)"
+      url: "https://irsa.ipac.caltech.edu/TAP"
+    - name: "ZTF science images (IRSA IBE)"
+      url: "https://irsa.ipac.caltech.edu/ibe/data/ztf/products/sci/"
+    - name: "JPL Horizons API (Moon ephemeris)"
+      url: "https://ssd.jpl.nasa.gov/api/horizons.api"
+    - name: "CelesTrak SATCAT"
+      url: "https://celestrak.org/pub/satcat.csv"
+    - name: "Gregg & Wiegert 2022, lunar Trojan survey (arXiv:2110.14743)"
+      url: "https://arxiv.org/abs/2110.14743"
+  tags: [lagrange-points, co-orbitals, probes, limits, ztf, cislunar, open-data, speed-medium]
 
 - id: cneos-velocity-error-calibration
   title: "Are 'interstellar' fireballs real or measurement error? Calibrate CNEOS"
@@ -1534,15 +1531,49 @@ problems:
   difficulty: intermediate
   statement: |
     Using every CNEOS fireball that has an independently measured trajectory in the literature, build an
-    empirical error model for CNEOS speed and radiant as a function of speed, altitude and date. Apply it
-    to the full CNEOS catalogue to predict how many events should appear hyperbolic purely through
-    measurement error, and compare with how many do.
+    empirical error model for CNEOS speed and radiant as a function of speed, energy, altitude and
+    report date. Apply it to the full CNEOS catalogue to predict how many events should appear
+    hyperbolic purely through measurement error, compare with how many do, and turn the result into an
+    upper limit on the flux of interstellar impactors at metre scale.
+
+    **Prior work and the open disagreement.** [[brown2023proposed]] reported, from events with
+    independent data, speed errors of 10-15 km/s and radiant errors above ten degrees at high speeds.
+    Socas-Navarro ([arXiv:2405.17219](https://arxiv.org/abs/2405.17219)) disputed the speed
+    dependence and the size of those errors and, with an error distribution from 18 calibrated events,
+    put the probability that the 2014-01-08 event is interstellar at 94%. Peña-Asensio,
+    Socas-Navarro & Seligman (A&A 2025, [arXiv:2508.01454](https://arxiv.org/abs/2508.01454)) found
+    that report date (after late 2017) and impact energy (above 0.45 kt) separate accurate from
+    inaccurate CNEOS solutions, and that the hyperbolic candidates are outliers in a velocity-balance
+    test. [[hajdukova2024no]] found no hyperbolic CNEOS event that survives its velocity
+    uncertainties. What is new here: both published error models (and a refit on the union of their
+    calibration events) propagated over the whole catalogue, so the conclusion is shown to depend, or
+    not, on which calibration is used, plus a physical flux limit.
+
+    **Test (pre-register).**
+    1. Calibration set: every CNEOS event with an independent trajectory (ground camera networks,
+       infrasound, seismic or video), each with its source; expect about 18-20 events.
+    2. Error models: (a) Brown & Borovička as published; (b) the Peña-Asensio et al. split by report
+       date and energy; (c) a refit with leave-one-out validation. Fit speed and radiant errors with
+       stated functional forms.
+    3. Monte Carlo: perturb every one of the CNEOS events with velocity vectors by each error model
+       (at least 1e4 realisations) and count events with heliocentric v > v_esc(1 au) at 3 sigma;
+       compare with the observed count.
+    4. Positive control: inject synthetic interstellar impactors (v_inf drawn from a published
+       population model, e.g. [[eubanks2021interstellar]]) into the catalogue and report the fraction
+       recovered as hyperbolic under each error model.
+
+    **What a null rules out (physical units).** If the observed hyperbolic count is consistent with
+    errors, the limit on interstellar impactors is Phi < N_95 / (A_Earth x T x epsilon), with
+    A_Earth = 5.1e8 km2, T the catalogue span with velocity vectors, and epsilon the recovery fraction
+    from step 4; state it per energy bin (e.g. above 0.1 kt, about 2 t or a 1 m stony body at
+    20 km/s, and less mass at interstellar speeds) and compare with
+    the millimetre-scale limit of [[wiegert2025upper]] (8e-11 km^-2 h^-1 above 6.6e-5 kg).
   background: |
     The IM1 interstellar claim ([[siraj2022meteor]]) relied on CNEOS data without published per-event
-    uncertainties. [[brown2023proposed]] showed, from events with independent data, that speed errors of
-    10-15 km/s and radiant errors of more than ten degrees occur at high speeds. A catalogue-wide false
-    positive rate for "interstellar" bolides would settle how much weight any CNEOS-based hyperbolic
-    claim deserves.
+    uncertainties; the seismic localisation that followed ([[siraj2023localizing]]) was disputed
+    ([[fernando2024seismic]]). A catalogue-wide false positive rate for "interstellar" bolides, shown
+    under each published error model, would settle how much weight any CNEOS-based hyperbolic claim
+    deserves.
 
     **Volume and compute.** Shard = the whole catalogue (one shard). Test shard: the 2014-01-08 event
     (IM1) with its literature trajectory. Volume: the CNEOS fireball API lists 1,074 events, of which
@@ -1551,13 +1582,15 @@ problems:
   acceptance_criteria:
     - "The calibration set lists every CNEOS event used, with the independent trajectory source cited per event."
     - "The error model gives speed and radiant uncertainty distributions with stated functional forms, fitted parameters, and goodness-of-fit diagnostics."
-    - "Monte Carlo propagation over the full CNEOS catalogue gives the expected number of apparently hyperbolic events, with a confidence interval, compared against the observed count."
+    - "Monte Carlo propagation over the full CNEOS catalogue gives the expected number of apparently hyperbolic events, with a confidence interval, compared against the observed count, separately for each of the three error models."
+    - "Injected interstellar impactors give a recovery fraction per error model and energy bin."
+    - "An interstellar impactor flux limit per energy bin is stated in km^-2 yr^-1 with the formula and exposure used."
     - "Code and the exact CNEOS download date/version are provided."
   deliverables:
     - "Calibration table"
     - "Error-model notebook"
-    - "Predicted vs observed hyperbolic counts"
-  references: [siraj2022meteor, brown2023proposed]
+    - "Predicted vs observed hyperbolic counts per error model, and the flux-limit table"
+  references: [siraj2022meteor, brown2023proposed, hajdukova2024no, siraj2023localizing, fernando2024seismic, eubanks2021interstellar, wiegert2025upper]
   data_resources:
     - name: "CNEOS fireball and bolide data"
       url: "https://cneos.jpl.nasa.gov/fireballs/"
@@ -1603,9 +1636,29 @@ problems:
     Quantitative scales such as the Loeb Scale ([[trivedi2025quantitative]]) are not yet calibrated
     against natural populations. Rubin is expected to find many more interstellar objects, so thresholds
     fixed in advance would prevent a-posteriori anomaly hunting.
+
+    **Calibration inputs (closest prior work).** Acceleration without visible outgassing: the
+    'Oumuamua analyses [[seligman2019anomalous]], [[hui2019insights]] (SOHO/STEREO non-detections that
+    bound its activity) and [[spada2023revisiting]]; for 3I/ATLAS the CO2-dominated coma seen by JWST
+    ([[cordiner2025jwst]]), the physical description of [[bolin2025interstellar]] and the size bound
+    from its non-gravitational acceleration ([[forbes2026size]]). Kinematics: the Galactic population
+    model of [[hopkins2023galactic]], the isotropic-kinematics predictions of [[eubanks2021interstellar]]
+    and the kinematic-age method of [[taylor2025kinematic]]. Expected number of objects (which sets the
+    trials factor over a survey): Rubin yield forecasts [[marceta2023synthetic]], [[hoover2021population]],
+    [[ezell2023detection]] and automated classification [[cloete2024machine]].
+
+    **Test (pre-register).** For the acceleration metric use the mass-loss budget: an object of radius R
+    and bulk density rho accelerated by a outgassing at speed v needs dM/dt ~ a (4/3) pi R^3 rho / v
+    (for R = 100 m, rho = 500 kg/m^3, a = 5e-6 m/s^2 and v = 300 m/s this is about 35 kg/s). Flag the
+    acceleration as unexplained only if this rate exceeds the 3-sigma production upper limits of every
+    volatile with a measured limit, after allowing for undetectable species (H2, N2) explicitly. For the
+    kinematic metric flag a heliocentric excess speed outside the central 99.9% of the
+    [[hopkins2023galactic]] prediction. Combine metrics with a Bonferroni or equivalent correction over
+    metrics and over the expected number of objects in the survey period.
   acceptance_criteria:
     - "Each anomaly metric has a numerical threshold with the reference natural-population distribution cited and a stated per-object false-alarm probability."
     - "The protocol is applied retrospectively to 1I, 2I and 3I, reporting which thresholds each object crosses."
+    - "For 1I and 3I the required mass-loss rate is computed from the published non-gravitational acceleration over the stated (R, rho, v) grid and compared with each cited production upper limit or measurement, giving the ratio per volatile."
     - "A trials correction for the number of metrics is specified and used in the combined verdict."
     - "The protocol document is versioned and time-stamped so it can serve as a pre-registration."
     - "The protocol is run on real Rubin data: the public 3I/ATLAS commissioning stamps (Zenodo record 19244429) and MPC observations from X05, with the date of the data used and which metrics the public data could and could not evaluate."
@@ -1613,7 +1666,7 @@ problems:
     - "Protocol document"
     - "Calibration notebook"
     - "Retrospective scoring table for 1I/2I/3I"
-  references: [bialy2018could, oumuamuaissi2019natural, jackson2021oumuamua, bergner2023acceleration, hibberd2025interstellar, seligman2025discovery, trivedi2025quantitative, micheli2018nongravitational, enriquez2018breakthrough]
+  references: [bialy2018could, oumuamuaissi2019natural, jackson2021oumuamua, bergner2023acceleration, hibberd2025interstellar, seligman2025discovery, trivedi2025quantitative, micheli2018nongravitational, enriquez2018breakthrough, seligman2019anomalous, hui2019insights, spada2023revisiting, cordiner2025jwst, bolin2025interstellar, forbes2026size, hopkins2023galactic, eubanks2021interstellar, taylor2025kinematic, marceta2023synthetic, hoover2021population, ezell2023detection, cloete2024machine]
   data_resources:
     - name: "Minor Planet Center"
       url: "https://minorplanetcenter.net"
@@ -1624,7 +1677,6 @@ problems:
     - name: "Rubin Prompt Products: data access and data rights"
       url: "https://prompt-products.lsst.io/access/index.html"
   tags: [interstellar-objects, pre-registration, oumuamua, 3i-atlas]
-
 
 - id: lightcurve-anomaly-detector-benchmark
   title: "Plant fake megastructure transits in 10^4 Kepler and TESS stars: which finders catch them?"
@@ -1649,15 +1701,37 @@ problems:
     The frozen injection set (light-curve list, shape parameters, random seeds, truth tables) is the shared
     calibration set for the transit-shape searches cg-koi-toi-transit-shape-census and
     cg-tess-ffi-occulter-trains, which use it instead of building their own non-Keplerian injections.
+
+    **Data.** Kepler DR25 long-cadence PDCSAP light curves (MAST) and TESS SPOC 2-min light curves,
+    sectors 1-80 (MAST; state the sectors used), drawn at random within stated magnitude bins
+    (Kepler Kp 10-16, TESS Tmag 7-13) with a fixed seed. Injections are multiplicative on the
+    PDCSAP flux; a 500-star subset is also injected on SAP flux before detrending to measure the
+    detrending loss (see art-photometric-pipeline-slow-signal-transfer).
+
+    **Volume and compute.** 10^4 light curves are about 30-60 GB for Kepler (all quarters) and about
+    20 GB for TESS (estimate). BLS and the weird detector run in about 1 CPU-minute per light curve,
+    so 3 detectors x 2 x 10^4 light curves is a few hundred CPU-hours (estimate). Pilot: 1,000 light
+    curves and two signal families, about 20 CPU-hours.
+
+    **Parameter grid (minimum).** Depths 100 ppm-1%; durations 1 h-5 d for transits and 1-80 d for
+    aperiodic dips; occulter aspect ratios 1-10 for non-spherical shapes; trains of 2-10 occulters;
+    S/N 5-50. Each injection records its projected occulter area A = delta x pi R*^2 (m^2, with R*
+    from the TIC or the Kepler stellar table), so recovery curves translate a null directly into an
+    occulter-area limit.
   background: |
     [[arnold2005transit]], [[forgan2013possibility]], [[kipping2016cloaking]] and [[wright2016ghat4]]
     predict qualitative transit anomalies from artificial occulters. Anomaly detectors for photometry have
     been demonstrated on a handful of known oddities ([[wheeler2019weird]], [[giles2019systematic]],
     [[giles2020density]]), with Boyajian's star as the standard test case, and [[wheeler2019weird]] showed
-    recovery of known KOIs. None has been tested with injected signals designed around technosignature
-    hypotheses, and nobody has published recovery curves for artificial shapes, so a null result from
-    Kepler or TESS cannot be turned into a limit. [[lazio2019datadriven]] recommends data mining of surveys
-    as a priority but defines no benchmark.
+    recovery of known KOIs. More recent unsupervised searches of TESS light curves for megastructures and
+    non-spherical occulters ([[giles2024anomaly]]) and an anomaly catalogue linking unusual TESS light
+    curves to stellar properties ([[crake2023linking]]) report what they flagged, but we found no
+    published recovery curves for injected artificial shapes across several detectors (seed and corpus
+    checked 2026-12-10), so a null result from Kepler or TESS cannot yet be turned into a limit.
+    [[lazio2019datadriven]] recommends data mining of surveys as a priority but defines no benchmark.
+
+    **What is new.** A frozen, shared truth set and per-detector recovery curves in occulter area, so
+    every transit-shape search on the platform states its completeness on the same footing.
   acceptance_criteria:
     - "At least 5 signal families (covering non-spherical shapes, trains, aperiodic dips and exobelt-like features) with physically motivated parameter ranges are injected into at least 10^4 real Kepler and TESS light curves, with public injection code and fixed random seeds."
     - "Completeness vs S/N, amplitude and duty cycle is reported for every detector-signal pair (at least three detectors, including BLS and one model-free method), along with false-positive rates on uninjected light curves."
@@ -1667,7 +1741,7 @@ problems:
   deliverables:
     - "Frozen injection set, injection code and scoring harness"
     - "Recovery tables and figures of recovery vs S/N per detector and shape family"
-  references: [wheeler2019weird, giles2019systematic, giles2020density, lazio2019datadriven, socasnavarro2018possible, arnold2005transit, forgan2013possibility, kipping2016cloaking, wright2016ghat4]
+  references: [wheeler2019weird, giles2019systematic, giles2020density, giles2024anomaly, crake2023linking, lazio2019datadriven, socasnavarro2018possible, arnold2005transit, forgan2013possibility, kipping2016cloaking, wright2016ghat4]
   data_resources:
     - name: "MAST Kepler archive"
       url: "https://archive.stsci.edu/missions-and-data/kepler"
@@ -1789,7 +1863,6 @@ audits:
     - "The dependence on the systematic noise floor is reported."
     - "Input files and scripts are public."
   difficulty: intermediate
-
 
 - id: audit-giles2019systematic
   target: giles2019systematic

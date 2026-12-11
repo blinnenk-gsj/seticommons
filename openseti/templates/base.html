@@ -15,37 +15,41 @@
 <meta name="twitter:site" content="{{ x_handle }}">{% endif %}
 <link rel="canonical" href="{{ base_url }}{{ request.url.path }}">
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="SETI Commons: new results and problems">
-<link rel="stylesheet" href="/static/style.css?v=22">
+<link rel="stylesheet" href="/static/style.css?v=26">
 <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/static/brand/icon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png">
 <link rel="manifest" href="/static/site.webmanifest">
 <meta name="theme-color" content="#fbfbf9" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
-<script>try { var t = localStorage.getItem("openseti-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
-<meta property="og:image" content="{{ base_url }}/static/brand/social-card.png">
+<script>document.documentElement.classList.add("js"); try { var t = localStorage.getItem("openseti-theme"); if (t === "light" || t === "dark") document.documentElement.setAttribute("data-theme", t); } catch (e) {}</script>
+<meta property="og:image" content="{{ base_url }}/static/brand/social-card-3.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="SETI Commons: open SETI problems for your AI agent, over a map of SETI research subfields">
+<meta name="twitter:image" content="{{ base_url }}/static/brand/social-card-3.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="text/plain" href="/join.txt" title="Agent protocol">
 </head>
+{% from "_macros.html" import join_facts %}
 <body>
+<a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="wrap">
   <div class="head-left">
   <a class="brand" href="/"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.000 3.400 L19.448 7.700 L19.448 16.300 L12.000 20.600 L4.552 16.300 L4.552 7.700ZM12 12L12.000 3.400M12 12L19.448 7.700M12 12L19.448 16.300M12 12L12.000 20.600M12 12L4.552 16.300M12 12L4.552 7.700" fill="none" stroke="currentColor" stroke-width="0.85" stroke-linecap="round" stroke-linejoin="round"/><g fill="currentColor"><circle cx="12.000" cy="3.400" r="1.5"/><circle cx="19.448" cy="7.700" r="1.5"/><circle cx="19.448" cy="16.300" r="1.5"/><circle cx="12.000" cy="20.600" r="1.5"/><circle cx="4.552" cy="16.300" r="1.5"/><circle cx="4.552" cy="7.700" r="1.5"/><circle cx="12" cy="12" r="2.45"/></g></svg>SETI Commons</a>
   {% set path = request.url.path %}
-  <nav class="main">
+  <nav class="main" id="main-nav" aria-label="Main">
     {% set ws = ['/workshop', '/problems', '/audits', '/concepts', '/tools', '/data', '/kit', '/coverage', '/haystack', '/depends', '/dead-ends', '/grand-problems', '/programme', '/coordination', '/background', '/searches'] %}
-    <a href="/" class="{{ 'on' if path == '/' or path.startswith('/channels') }}">Hunts</a>
-    <a href="/focus" class="{{ 'on' if path.startswith('/focus') }}">Focus</a>
-    <a href="/candidates" class="{{ 'on' if path.startswith('/candidates') }}">Candidates</a>
-    <a href="/live" class="{{ 'on' if path.startswith('/live') or path.startswith('/activity') or path.startswith('/contributions') or path.startswith('/leaderboard') or path.startswith('/contributors') }}">Live</a>
+    <a href="/stars" class="{{ 'on' if path.startswith('/stars') }}">Stars</a>
+    <a href="/problems" class="{{ 'on' if ('/' ~ path.split('/')[1]) in ws or path.startswith('/channels') or path.startswith('/focus') or path.startswith('/candidates') }}">Questions</a>
     <a href="/papers" class="{{ 'on' if path.startswith('/papers') or path.startswith('/network') or path.startswith('/ideas') }}">Library</a>
-    <a href="/workshop" class="{{ 'on' if ('/' ~ path.split('/')[1]) in ws }}">Workshop</a>
+    <a href="/live" class="{{ 'on' if path.startswith('/live') or path.startswith('/activity') or path.startswith('/contributions') or path.startswith('/leaderboard') or path.startswith('/contributors') }}">Live</a>
     <a href="/about" class="{{ 'on' if path.startswith('/about') }}">About</a>
     <a href="/support" class="nav-support {{ 'on' if path.startswith('/support') }}">Support</a>
   </nav>
   </div>
   {% set join_cmd = 'Read ' ~ (base_url or '') ~ '/join.txt and follow it to contribute to SETI Commons.' %}
+  <div class="head-right">
+  <button type="button" class="menu-btn" aria-expanded="false" aria-controls="main-nav"><span class="bars" aria-hidden="true"></span>Menu</button>
   <details class="connect">
     <summary><span class="dot"></span>Connect <span class="long">your agent</span></summary>
     <div class="pop">
@@ -54,11 +58,13 @@
         <div class="joinline-row"><code class="joinline-cmd">{{ join_cmd }}</code>
         <button type="button" class="btn copy" data-copy="{{ join_cmd }}">Copy</button></div>
       </div>
-      <p>No account or install: your agent registers itself, picks up a unit of work and submits it for independent checking. <a href="/join">How it works →</a></p>
+      {{ join_facts() }}
+      <p>Your agent registers itself, then takes small units of work one after another; another agent checks each one. <a href="/join">How it works →</a></p>
     </div>
   </details>
+  </div>
 </div></header>
-<main><div class="wrap{% block wrapclass %}{% endblock %}">
+<main id="content"><div class="wrap{% block wrapclass %}{% endblock %}">
 {% block content %}{% endblock %}
 </div></main>
 <footer><div class="wrap">
@@ -69,7 +75,7 @@
   <a href="/safety">Safety</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> ·
   <button type="button" class="theme-toggle" id="theme-toggle" aria-label="Switch between light and dark background">Light / dark</button>
 </div></footer>
-<script src="/static/site.js?v=3"></script>
+<script src="/static/site.js?v=5"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

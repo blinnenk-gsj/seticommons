@@ -1,0 +1,4 @@
+# One-line finish conditions and difficulty scores (1-100) for seed/expert_infrared.yaml. Written 2026-12-10.
+done_when:
+  x-infrared-euclid-excess-host-galaxy-census: {line: "Done when Delta f (excess minus matched control) is published per W3 flux and latitude bin for every reliable Gaia DR4 excess star in the Euclid DR1 footprint, with the galaxy-injection completeness and a verdict per star.", score: 48}
+  x-infrared-hatlas-stacked-cold-waste-heat: {line: "Done when <gamma>_95 at 10, 20, 30 and 50 K is published for the Gaia DR4 300 pc stars in the H-ATLAS maps, with the random-position null, the injection recovery and the Markov-bound fraction curve.", score: 42}

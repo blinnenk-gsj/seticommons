@@ -1,0 +1,192 @@
+# SETI Commons, Engineered stars hunt: new expert-level questions from the 2026-12-10 audit (auditor "stars").
+# Gaps taken from seed/maps/stars.yaml:
+#   - atnf-pulsar-catalogue x stellar-thrust ("gap"): binary-pulsar orbital-period derivatives measure the
+#     line-of-sight acceleration of a binary to ~1e-11 m/s^2, far below any optical thrust search, and our
+#     ledger has no study that reads the residual as thrust.
+#   - hipparcos x secular-fading ("gap", not proposed): a 25-year, two-colour (Tycho BT/VT to Gaia BP/RP)
+#     grey-fading census of bright stars.
+# Facts checked 2026-12-10 with User-Agent "SETICommons-kit":
+#   - Zenodo record 16051178 (NANOGrav 15-yr data set, release v2.1.0, 2025-07-17) holds one file,
+#     NANOGrav15yr_PulsarTiming_v2.1.0.tar.gz, 638,719,668 bytes; par/tim files for tempo2 and PINT.
+#   - VizieR B/psr (ATNF catalogue mirror) has no PBDOT column; www.atnf.csiro.au did not answer from the
+#     drafting network (also noted in seed/datasets.yaml).
+#   - Gaia TAP: gaiadr3.tycho2tdsc_merge_best_neighbour 2,518,330 rows; gaiadr3.hipparcos2_best_neighbour
+#     99,525 rows. VizieR CfA mirror answers for I/259/tyc2 (BTmag, VTmag) and I/311/hip2 (Hpmag, e_Hpmag).
+#   - arXiv API: 2010.04018 (Chakrabarti et al., Galactic accelerations from binary pulsars) and
+#     2012.01916 (Riello et al., Gaia EDR3 photometric content and validation) exist with those titles.
+
+papers: []
+
+problems:
+
+- id: x-stars-binary-pulsar-los-thrust-residuals
+  title: "Stellar thrust at 1e-11 m/s^2: unexplained line-of-sight accelerations of NANOGrav binary pulsars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    A binary pulsar's observed orbital-period derivative contains the line-of-sight acceleration of the
+    binary: Pbdot_obs / Pb = Pbdot_GR / Pb + (a_Gal + a_Shk + a_extra) / c, with a_Shk = mu^2 d (the
+    Shklovskii term, mu the proper motion), a_Gal the Galactic acceleration difference between the
+    pulsar and the Sun projected on the line of sight, and Pbdot_GR the gravitational-wave decay from
+    the masses. For millisecond pulsars with long timing baselines this measures accelerations to about
+    1e-11 m/s^2, two orders below the best optical thrust searches in this hunt. Question: for every
+    binary in the NANOGrav 15-yr data set with a fitted PBDOT, what is a_extra, and is any significantly
+    non-zero after GR, Shklovskii and a pre-registered Galactic model? The answer is a per-system table
+    of a_extra with 95% limits in m/s^2 and a list (possibly empty) of significant residuals.
+
+    **Data.** NANOGrav 15-yr data set, Zenodo record 16051178 (release v2.1.0,
+    NANOGrav15yr_PulsarTiming_v2.1.0.tar.gz, 639 MB, no account; [[agazie2023nanograv]]): narrowband
+    par files give PB, PBDOT, PX, PMRA/PMDEC (or PMELONG/PMELAT), and M2/SINI or H3/STIG for the
+    masses. Distances: timing parallax PX; where poor, Gaia DR4 parallaxes of optical companions (cone
+    search on the Gaia TAP) or the DM distance with a pre-registered 40% error. Galactic model: a
+    published axisymmetric potential (e.g. galpy MWPotential2014 or McMillan 2017, fixed before
+    running) plus the vertical term from the measured Oort limit.
+
+    **Volume and compute.** One 639 MB download; per-pulsar arithmetic and a 10^4-draw Monte Carlo over
+    distance, proper motion and mass errors: CPU-minutes. Optional refits of PBDOT with PINT on the tim
+    files for a few systems: CPU-hours.
+
+    **Test (pre-register).**
+    1. Sample: binaries whose par file fits PBDOT; record N and the fit uncertainty of each.
+    2. Pbdot_GR from the Peters formula with the timing masses (negligible for Pb > a few days; state
+       the value). a_Shk = mu^2 d, a_Gal from the chosen model at the pulsar position.
+    3. a_extra = c (Pbdot_obs - Pbdot_GR) / Pb - a_Shk - a_Gal, with errors from the Monte Carlo.
+       Significance threshold 4 sigma after a Bonferroni factor N; also test whether the residuals
+       of all systems are consistent with zero (chi^2) or with a single rescaling of the Galactic model.
+    4. Spin cross-check: P1/P0 = (intrinsic spin-down) + a/c; intrinsic spin-down is positive, so a
+       negative a_extra must also satisfy P1/P0 - a_Shk/c - a_Gal/c >= a_extra/c. Flag violations.
+    5. Natural explanations for a residual: distance error (Shklovskii scales with d), Galactic model
+       error (compare two models), a third body (check PB-independent signatures: higher spin
+       derivatives F2/F3 in the par file, timing noise), nearby globular cluster or molecular cloud.
+    6. Injection: add a_extra = 1e-11, 3e-11 and 1e-10 m/s^2 to the observed Pbdot of every system
+       (as Delta Pbdot = Pb a / c, keeping the real errors) and report the recovery fraction at the
+       threshold; for at least three systems, also inject into the tim files and refit with PINT.
+
+    **What a null rules out.** |a_extra| < a_95 per system. A photon drive would need power
+    P = M_sys a c (about 1e28 W, or 25 L_sun, for M_sys = 1.6 M_sun and a = 1e-11 m/s^2), far beyond
+    any pulsar's optical output; a mass-ejecting engine needs dM/dt = M_sys a / v_ex, about
+    5e-10 M_sun/yr at v_ex = 1,000 km/s. Population form: fewer than 3/N of such binaries carry a
+    sustained push above a_95 (95%).
+
+    **What is new.** Binary-pulsar accelerations have been used to weigh the Galactic disc (Chakrabarti
+    et al. 2021, [arXiv:2010.04018](https://arxiv.org/abs/2010.04018)), which assumes no extra force; our
+    ledger (corpus grep, 2026-12-10) has no study that reads the per-system residual as a thrust limit,
+    and the map marks this cell as a gap. It is the most precise line-of-sight acceleration test of any
+    star in the hunt.
+  background: |
+    Stellar-engine searches in this hunt use optical astrometry and RVs, reaching about 1e-9 m/s^2 for
+    the best nearby stars (`h-stars-nearest-3d-acceleration-census`, `h-stars-harps-rvbank-precision-thrust`)
+    and about 1e-5 m/s^2 in the Gaia DR3 search ([[huang2026gaia]]). Engine concepts
+    ([[forgan2013possibility]], [[caplan2019stellar]]) apply to any star; a neutron-star binary is an
+    odd target for engineering, so this is chiefly a calibration of how deep a thrust limit public data
+    can reach, and a cross-check of the Shklovskii and Galactic corrections used by
+    `cg-atnf-intrinsic-spinup-census` for spin periods. Distances dominate the error budget, so the
+    table also shows which systems would gain most from better parallaxes.
+  acceptance_criteria:
+    - "The data release, Galactic model, distance rules, threshold and trials factor are fixed in a timestamped note before any a_extra is computed."
+    - "A per-system table gives Pb, Pbdot_obs, Pbdot_GR, a_Shk, a_Gal, a_extra with 1-sigma errors and a_95 in m/s^2, for every binary with a fitted PBDOT; the sample count is reproduced from the par files."
+    - "The result is repeated with a second Galactic model and the change in each a_extra is reported."
+    - "Injected accelerations of 1e-11, 3e-11 and 1e-10 m/s^2 are recovered, with recovery fractions tabulated."
+    - "Every system above threshold is listed with the distance, Galactic-model, third-body and spin cross-checks and an evidence-ladder class."
+  deliverables:
+    - "Script from the Zenodo tarball to the per-system acceleration table (CSV)"
+    - "Figure: a_extra against distance with a_95, and the photon-drive power and dM/dt scales"
+    - "One-page note on systematics and which parallaxes would improve the limits most"
+  references: [agazie2023nanograv, huang2026gaia, forgan2013possibility, caplan2019stellar]
+  data_resources:
+    - name: "NANOGrav 15-yr data set v2.1.0 (Zenodo 16051178)"
+      url: "https://zenodo.org/records/16051178"
+    - name: "PINT pulsar timing package"
+      url: "https://github.com/nanograv/PINT"
+    - name: "galpy (Galactic potentials)"
+      url: "https://github.com/jobovy/galpy"
+    - name: "Gaia DR4 TAP"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-stars, stellar-thrust, pulsars, nanograv, pulsar-timing, line-of-sight-acceleration, open-data, speed-fast]
+
+- id: x-stars-tycho-gaia-25yr-grey-fading
+  title: "Grey fading over 25 years: Tycho-2 BT/VT against Gaia DR4 BP/RP for 2.5 million bright stars"
+  area: artifacts
+  kind: data-analysis
+  difficulty: intermediate
+  statement: |
+    A screen that grows slowly in front of a star dims it equally at all wavelengths. Tycho-2 measured
+    BT and VT for 2.5 million stars in 1989.9-1993.2 and Hipparcos measured Hp for 118,000 of them
+    (mean errors of about 0.002 mag at Hp = 9); Gaia DR4 gives G, BP and RP means for 2014.6-2020.1. Question: which bright stars
+    faded by more than a pre-registered threshold over these ~26 years by the same amount in blue and
+    red, and what fraction of stars can have faded grey by more than Delta m? The answer is a candidate
+    list and a limit f(Delta m) per magnitude and colour bin.
+
+    **Data.** Tycho-2, VizieR I/259/tyc2 (BTmag, VTmag, errors) and Hipparcos new reduction I/311/hip2
+    (Hpmag, e_Hpmag) on the CfA mirror https://vizier.cfa.harvard.edu; Hipparcos main catalogue I/239
+    for variability flags. Cross-match: Gaia TAP gaiadr3.tycho2tdsc_merge_best_neighbour (2,518,330
+    rows) and gaiadr3.hipparcos2_best_neighbour (99,525 rows), then gaiadr4.dr3_neighbourhood to DR4;
+    DR4 gaia_source photometry, RUWE, ipd flags and vari_summary.
+
+    **Volume and compute.** About 1 GB of tables; robust regression on a few million rows: CPU-minutes.
+
+    **Test (pre-register).**
+    1. Sample: single Gaia match, RUWE < 1.4, no neighbour within 10 arcsec brighter than G + 3, not
+       saturated in Gaia (G > 5), Tycho errors below a pre-registered limit (e.g. sigma_VT < 0.05 mag).
+       Record N per magnitude bin.
+    2. Natural-scatter null: in narrow bins of BT-VT and VT, fit robust empirical transformations
+       BP_pred(BT, VT) and RP_pred(BT, VT) (and G_pred(Hp, colour) for Hipparcos stars) on the
+       ensemble. Residuals dBP = BP - BP_pred and dRP = RP - RP_pred measure the change since Tycho.
+       The null distribution is the ensemble's residual distribution in each bin (its core width and
+       its empirically fitted tails), so the transformation scatter, photometric errors and ordinary
+       stellar variability are all part of the null.
+    3. Grey fade: dBP and dRP both positive (fainter) beyond the bin threshold that gives fewer than 1
+       expected null outlier per bin, |dBP - dRP| consistent with zero within 2 sigma, and the ratio
+       inconsistent with R_V = 3.1 dust at 3 sigma. Hipparcos stars must also show dG > threshold
+       against Hp.
+    4. Injection: add grey and R_V = 3.1 dusty fades of 0.02, 0.05, 0.1 and 0.2 mag to the DR4
+       magnitudes of 10^4 random sample stars per bin, rerun steps 2-3 with the injected stars in the
+       ensemble, and report recovery and grey/dusty classification rates.
+    5. Within-Gaia check for survivors: the DR4 epoch-photometry trend (does the fade continue?) and
+       ZTF/ASAS-SN light curves; Hipparcos epoch photometry for variability in 1989-1993.
+    6. Limit: with zero unexplained survivors, f(Delta m) < 3 / N_eff, N_eff = sum of recovery
+       fractions, per bin.
+
+    **What a null rules out.** A grey fade Delta m means a covered fraction q = 1 - 10^(-0.4 Delta m)
+    of the stellar disc, an opaque area A = q pi R_*^2: q = 4.5% and A = 6.9e16 m^2 for Delta m = 0.05
+    mag on a Sun-like star, added over 26 years (2.6e15 m^2/yr). The limit bounds how many bright stars
+    gained such a screen between 1991 and 2017.
+
+    **False positives.** Transformation residuals that depend on spectral type or metallicity at
+    fixed BT-VT (test with Gaia XP-based parameters), Tycho photometry biases near the faint limit
+    (errors rise steeply below VT about 11), Gaia saturation and gating for G < 6, unresolved binaries
+    resolved by Gaia but blended in Tycho, long-period and semi-regular variables, R CrB stars, young
+    stars, and proper-motion changes of the photometric neighbourhood.
+
+    **What is new.** Long-baseline fading has been measured on plates for single stars
+    ([[schaefer2016kic]], with the caveats of [[hippke2016statistical]]), in Kepler FFIs over four
+    years ([[montet2017long]]) and in ASAS-SN over a decade in one band; our ledger (corpus grep,
+    2026-12-10) has no two-colour, 25-year grey-fading census of all Tycho-2 stars, and the map marks
+    this cell as a gap.
+  background: |
+    Secular dimming of KIC 8462852 ([[montet2016kic]]) motivated grey-fading tests; this hunt runs them
+    in Gaia over 66 months (`h-stars-gaia-dr4-grey-secular-trends`) and in Kepler FFIs over four years
+    (`h-stars-kepler-ffi-secular-fading`). Tycho-2 extends the baseline to 26 years for bright stars,
+    at the cost of a cross-system transformation; Gaia's photometric calibration and its relation to
+    Tycho and Hipparcos are described in Riello et al. 2021
+    ([arXiv:2012.01916](https://arxiv.org/abs/2012.01916)). Opaque structures as the cause of grey
+    dimming: [[wright2016ghat4]].
+  acceptance_criteria:
+    - "Sample cuts, bins, transformation method, null-tail fit and the grey criterion are fixed in a timestamped note before residuals of individual stars are inspected."
+    - "Per-bin residual distributions (core width and tails) and the expected number of null outliers per bin are published."
+    - "Injected grey and dusty fades of 0.02-0.2 mag are recovered and classified, with recovery fractions per bin."
+    - "Every survivor is listed with dBP, dRP, dG(Hp), environment flags, Gaia epoch and ZTF/ASAS-SN checks and an evidence-ladder class."
+    - "The limit f(Delta m) < 3 / N_eff is given per magnitude and colour bin, with Delta m converted to covered fraction and opaque area for the bin's typical radius."
+  deliverables:
+    - "Notebook from the VizieR and TAP queries to the residual table (Parquet)"
+    - "Survivor table and limit table; figure of dBP against dRP with the grey and dust lines"
+  references: [schaefer2016kic, hippke2016statistical, montet2016kic, montet2017long, wright2016ghat4]
+  data_resources:
+    - name: "Tycho-2 (VizieR I/259, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/259"
+    - name: "Hipparcos new reduction (VizieR I/311, CfA mirror)"
+      url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=I/311"
+    - name: "Gaia TAP (DR3 Tycho-2 and Hipparcos cross-matches; DR4 photometry)"
+      url: "https://gea.esac.esa.int/tap-server/tap"
+  tags: [hunt-stars, secular-fading, grey-dips, tycho-2, hipparcos, gaia-dr4, open-data, speed-fast]

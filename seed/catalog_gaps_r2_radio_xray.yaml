@@ -46,7 +46,7 @@ problems:
   statement: |
     Narrowband X-rays near 1 keV have been argued to be the physical optimum for targeted interstellar
     communication, because focusing optics are limited by atomic-scale surface roughness
-    ([arXiv:1711.05761](https://arxiv.org/abs/1711.05761)). A strong, unresolved X-ray line would put
+    ([[hippke2017interstellar2]], [arXiv:1711.05761](https://arxiv.org/abs/1711.05761)). A strong, unresolved X-ray line would put
     most of a source's counts into one energy band, in a ratio that no absorbed thermal plasma,
     power law or blackbody can produce. The eRASS1 Main catalogue gives maximum-likelihood counts for
     every source in five contiguous bands (0.2-0.5, 0.5-1.0, 1.0-2.0, 2.0-5.0, 5.0-8.0 keV) and three
@@ -56,13 +56,15 @@ problems:
 
     **Prior searches.** Hippke & Forgan searched 24,247 archival pointed X-ray spectra of 6,454
     objects for monochromatic features and found 19, all most likely natural
-    ([arXiv:1712.06639](https://arxiv.org/abs/1712.06639)). Corbet proposed parasitic X-ray SETI
-    ([arXiv:1609.00330](https://arxiv.org/abs/1609.00330)) and Lacki & DiKerby reviewed high-energy SETI
-    and found almost no observational work ([arXiv:2506.16351](https://arxiv.org/abs/2506.16351)).
-    The eRASS1 catalogue paper ([arXiv:2401.17274](https://arxiv.org/abs/2401.17274)) and its stellar
-    identifications treat band colours only to classify natural sources. An arXiv search for
-    eROSITA together with technosignature or SETI returned nothing (2026-12-07). No survey-wide,
-    unbiased band-confinement test of an all-sky X-ray catalogue has been published.
+    ([[hippke2017interstellar4]], [arXiv:1712.06639](https://arxiv.org/abs/1712.06639)). Corbet
+    proposed parasitic X-ray SETI ([[corbet2016seti]], [arXiv:1609.00330](https://arxiv.org/abs/1609.00330))
+    and Lacki & DiKerby reviewed high-energy SETI and found almost no observational work
+    ([[lacki2025possibilities]], [arXiv:2506.16351](https://arxiv.org/abs/2506.16351)).
+    The eRASS1 catalogue paper ([[merloni2024srg]], [arXiv:2401.17274](https://arxiv.org/abs/2401.17274))
+    and its stellar identifications treat band colours only to classify natural sources. An arXiv
+    search for eROSITA together with technosignature or SETI returned nothing (2026-12-07), and we
+    found no survey-wide, unbiased band-confinement test of an all-sky X-ray catalogue. What is new:
+    every catalogued source tested, instead of the pointed targets of [[hippke2017interstellar4]].
 
     **Data.** eRASS1 Main v1.2 (dataset id `erosita-de-dr1`):
     https://erosita.mpe.mpg.de/dr1/AllSkySurveyData_dr1/Catalogues_dr1/MerloniA_DR1/eRASS1_Main.v1.2.fits.tar.gz
@@ -148,12 +150,13 @@ problems:
     **DR4 sample quality.** Any Gaia DR4 star sample here keeps only `unreliable_astrometry = 'false'`: a parallax cut alone admits many spurious faint sources (at parallax > 40 mas and parallax_over_error > 10, 391,366 rows versus 4,677 reliable ones; TAP counts 2026-12-07). Report the sample size after this cut.
   background: |
     X-ray communication beams can be very narrow, so any detectable leakage would be rare, but the
-    test is almost free: one catalogue file and a few CPU-hours. eRASS1 is the first all-sky X-ray
-    survey with calibrated narrow hard bands and released per-source spectra, so a band-confinement
-    test can be run without selecting targets. The Fe K positive control makes the test's power
-    measurable on real sources. A null result gives the first survey-wide limit on the fraction of
-    X-ray sources dominated by one unresolved line, and per-star limits on line luminosity for stars
-    within 100 pc in the eROSITA-DE half of the sky.
+    test is almost free: one catalogue file and a few CPU-hours. eRASS1 is an all-sky X-ray survey
+    with calibrated narrow hard bands and released per-source spectra, so a band-confinement test
+    can be run without selecting targets. The Fe K positive control makes the test's power
+    measurable on real sources. A null result gives a survey-wide limit on the fraction of X-ray
+    sources dominated by one unresolved line (none in our ledger), and per-star limits on line
+    luminosity L = 4 pi d^2 F_line (isotropic) for stars within 100 pc in the eROSITA-DE half of
+    the sky; a beamed transmitter of gain G needs L / G.
   acceptance_criteria:
     - "A timestamped pre-registration fixes the catalogue versions (eRASS:3 Main v1.3 from DR2 and eRASS1 Main v1.2 from DR1), the sample cuts, the four continuum families, the response used, the p < 1e-6 threshold and the stage-2 2 Delta C > 25 rule before the real fits are run."
     - "The number of sources after each cut is tabulated, starting from the 1,975,540 rows of eRASS:3 Main and the 930,203 rows of eRASS1 Main."
@@ -166,7 +169,7 @@ problems:
     - "Simulation and injection code with the recovery table"
     - "Candidate table: IAUNAME, counterpart, confined band, p-value, stage-2 line energy and significance, 2RXS status, ladder class"
     - "Per-star line-luminosity limit table for stars within 100 pc"
-  references: []
+  references: [hippke2017interstellar2, hippke2017interstellar4, corbet2016seti, lacki2025possibilities, merloni2024srg]
   data_resources:
     - name: "eROSITA-DE DR2 catalogues (eRASS:3 Main v1.3, Hard v1.2, counterpart tables; catalogue only)"
       url: "https://erosita.mpe.mpg.de/dr2/AllSkySurveyData_dr2/Catalogues_dr2/"
@@ -210,8 +213,10 @@ problems:
     ([arXiv:2205.12908](https://arxiv.org/abs/2205.12908)). Seed problem
     cg-xmm-xrb-achromatic-occultations-and-lens-flashes covers Galactic X-ray binaries with XMM-Newton;
     this problem covers the extragalactic population with Chandra, whose resolution separates
-    individual X-ray binaries in nearby galaxies. No catalogue-wide extragalactic occultation search
-    has been published.
+    individual X-ray binaries in nearby galaxies. We found no published catalogue-wide extragalactic
+    occultation search (seed, corpus and arXiv checked 2026-12-07; the papers above are the closest
+    prior work). **What is new:** every CSC galaxy within 15 Mpc instead of three, with
+    injection-calibrated occurrence limits.
 
     **Data.** Chandra Source Catalog: release 2.2 (October 2026, 432,713 unique sources and more than
     1.4 million detections, from the CSC home page) supersedes 2.1; use 2.2 and state it, or 2.1 for
@@ -246,10 +251,13 @@ problems:
     4. Null and trials: the same scan on time-reversed and segment-shuffled light curves; the
        global threshold is chosen so that fewer than 0.1 false candidates are expected in the whole
        sample. Inject opaque discs crossing a finite source at 10 depths and durations and report
-       the recovery table against count rate.
+       the recovery table against count rate. Required: >= 90% recovery of total occultations of
+       >= 300 s in detections with >= 1,000 net counts, or the achieved fraction is reported.
     5. Occurrence: from the null (or the candidates), derive the rate of total occultations per source
-       per unit time as a function of duration, and compare with the expected rate for planets
-       (Imara & Di Stefano estimates).
+       per unit time as a function of duration, R(t_dur) < 3.0 / sum_i (eps_i T_i) at 95% for zero
+       candidates (eps_i the injection efficiency, T_i the clean exposure of detection i), and the
+       covering fraction tau < 3.0 t_dur / sum_i (eps_i T_i). Compare with the expected rate for
+       planets ([[imara2018searching]]).
 
     **False positives.** Dither across a chip gap or bad column (periodic at the 707 s or 1,000 s
     dither periods; check the CSC dither flag and the source position); background flares; pile-up
@@ -266,12 +274,13 @@ problems:
     companion) is stated with it.
   background: |
     Di Stefano et al. showed that one Chandra galaxy field can contain a usable transit; the same
-    archive holds hundreds of nearby galaxies that have never been searched. Extragalactic X-ray
-    binaries and ULXs are the only objects in other galaxies whose individual light curves can be
-    measured on minute time scales, so the search reaches bodies around compact objects at distances
-    of Mpc. A null result gives the first population-level occurrence limit for occulting bodies around
-    extragalactic X-ray binaries, which is useful for planet formation around compact objects whatever
-    the technosignature outcome.
+    archive holds hundreds of nearby galaxies for which no occultation search is documented in our
+    ledger. Extragalactic X-ray binaries and ULXs are the only objects in other galaxies whose
+    individual light curves can be measured on minute time scales, so the search reaches bodies
+    around compact objects at distances of Mpc. A null result gives a population-level occurrence
+    limit for occulting bodies around extragalactic X-ray binaries, which is useful for planet
+    formation around compact objects whatever the technosignature outcome. Closest prior work:
+    [[imara2018searching]], [[corbet2016seti]], [[lacki2025possibilities]].
   acceptance_criteria:
     - "The pre-registration fixes the CSC version, galaxy list and distance cut, count threshold, bands, dip-duration grid, depth, achromaticity and edge rules, and the global threshold before the scan."
     - "The number of galaxies, sources, detections and total exposure in the sample is tabulated, and M51, M101 and M104 are included so that the Di Stefano et al. M51-ULS-1b event is recovered as a positive control."
@@ -282,7 +291,7 @@ problems:
     - "Query and download scripts (getProperties ADQL plus search_csc) that reproduce the sample"
     - "Light-curve and box-dip scan pipeline with injections"
     - "Occurrence-rate limit table and candidate list with ladder classes"
-  references: []
+  references: [imara2018searching, corbet2016seti, lacki2025possibilities]
   data_resources:
     - name: "Chandra Source Catalog home page (release notes, CSCview, CLI)"
       url: "https://cxc.cfa.harvard.edu/csc/"
@@ -318,13 +327,13 @@ problems:
     ([arXiv:2512.08663](https://arxiv.org/abs/2512.08663)) and RACS. RACS-high is the first catalogue at
     1655.5 MHz over 90% of the sky ([arXiv:2501.04978](https://arxiv.org/abs/2501.04978)), and RACS-low2
     gives a second 887.5 MHz epoch ([arXiv:2606.16182](https://arxiv.org/abs/2606.16182)). Technosignature
-    work with these surveys is limited to stellar positions (VLASS:
+    work with these surveys is limited to stellar positions (VLASS: [[croft2026wideband]],
     [arXiv:2611.31943](https://arxiv.org/abs/2611.31943); seed problems
     rad-stellar-continuum-low-frequency-limits and r2-rad-stacked-continuum-mean-leakage) and to
     proposals for broadband leakage searches
     ([arXiv:2605.10212](https://arxiv.org/abs/2605.10212)). Seed problem cg-gleam-subband-spectral-spikes
-    tests 7.68 MHz sub-bands inside GLEAM only (72-231 MHz). No search of the whole sky for persistent,
-    band-confined compact sources across surveys has been published.
+    tests 7.68 MHz sub-bands inside GLEAM only (72-231 MHz). We found no published search of the whole
+    sky for persistent, band-confined compact sources across surveys (web and arXiv, 2026-12-07).
 
     **Data.** Frequencies and epochs: TGSS ADR1, 150 MHz, 2010-2012
     ([arXiv:1603.04368](https://arxiv.org/abs/1603.04368); `TGSSADR1_7sigma_catalog.tsv`, 70,260,588
@@ -391,7 +400,9 @@ problems:
     and since 2021 the RACS epochs have added three new frequencies at uniform depth. A technological
     emitter that is band-limited and persistent would be invisible to narrowband searches if it uses
     wideband modulation, and would be flagged by catalogue cross-matching as an incomplete match and
-    then dropped. This is a laptop-scale census of exactly those dropped sources.
+    then dropped. This is a laptop-scale census of exactly those dropped sources. It complements the
+    broadband-leakage framework of [[garrett2026isolating]], which targets emission that is broad
+    in frequency rather than confined to one survey band.
   acceptance_criteria:
     - "The pre-registration fixes the catalogue versions, frequency groups, compactness, persistence and confinement thresholds (alpha_low > +3, alpha_high < -3), and the image-check rules before any cross-match is inspected."
     - "Per-survey sky coverage masks are used so that a missing match is counted only where the other survey covers the position; the coverage overlap of each survey pair is tabulated."
@@ -402,7 +413,7 @@ problems:
     - "Cross-match and confinement pipeline across the nine catalogues, runnable per HEALPix shard"
     - "Candidate table with cutouts and ladder classes"
     - "Limit table: sky density and EIRP versus frequency group"
-  references: []
+  references: [croft2026wideband, garrett2026isolating]
   data_resources:
     - name: "TGSS ADR1 7-sigma catalogue"
       url: "https://tgssadr.strw.leidenuniv.nl/catalogs/TGSSADR1_7sigma_catalog.tsv"
@@ -438,8 +449,9 @@ problems:
     RACS-low and RACS-mid with Gaia DR3, finding eight, by matching radio sources that move with the
     star at the star's position ([arXiv:2306.08059](https://arxiv.org/abs/2306.08059)). The VLASS
     technosignature search of 210,191 stars measured flux at the star only
-    ([arXiv:2611.31943](https://arxiv.org/abs/2611.31943)). No search for co-moving radio sources offset
-    from nearby stars, and no technosignature reading of such sources, has been published.
+    ([[croft2026wideband]], [arXiv:2611.31943](https://arxiv.org/abs/2611.31943)). We found no
+    published search for co-moving radio sources offset from nearby stars, and no technosignature
+    reading of such sources (web and arXiv, 2026-12-07).
 
     **Data.** FIRST (HEASARC `first`, 946,432 rows, checked; 1.4 GHz, 5 arcsec, 1993-2011 with a
     per-source observation epoch) and NVSS (HEASARC `nvss`, 1,773,484 rows, checked; 45 arcsec, used
@@ -493,7 +505,7 @@ problems:
   background: |
     Radio surveys with arcsecond resolution now span three decades, long enough to measure the proper
     motions of nearby stars from radio positions alone. Driessen et al. used this to find radio stars.
-    The same data also test something nobody has looked for: radio emitters that are gravitationally
+    The same data also test something we found no published search for: radio emitters that are gravitationally
     bound to a star but displaced from it. Natural examples (radio-loud brown-dwarf companions) are
     interesting in their own right, so the search has value even with a null technosignature result.
   acceptance_criteria:
@@ -506,7 +518,7 @@ problems:
     - "Notebook: Gaia sample, epoch propagation, multi-epoch pair matching and rotated null"
     - "Candidate table with per-epoch positions, flux densities and counterpart checks"
     - "Limit curve versus projected separation"
-  references: []
+  references: [croft2026wideband]
   data_resources:
     - name: "HEASARC TAP (first, nvss)"
       url: "https://heasarc.gsfc.nasa.gov/xamin/vo/tap"
@@ -542,8 +554,9 @@ problems:
     Variability Analysis searches the whole sky with one-week bins
     ([arXiv:2402.07994](https://arxiv.org/abs/2402.07994)). Seed problem
     cg-fermi-4fgl-unassociated-nearby-star-annihilation-limits uses persistent catalogue sources.
-    No untriggered, per-star search for short GeV multiplets across all nearby stars has been
-    published.
+    We found no published untriggered, per-star search for short GeV multiplets across all nearby
+    stars (seed and corpus, 2026-12-10). **What is new:** per-star GeV burst-energy limits for the
+    4,677 reliable stars within 25 pc at 100 s-1 day.
 
     **Data.** LAT weekly photon files (P305) at
     https://heasarc.gsfc.nasa.gov/FTP/fermi/data/lat/weekly/photon/ : 957 files from week 9 to week
@@ -599,8 +612,9 @@ problems:
     The LAT has watched the whole sky every three hours since 2008, so every nearby star has about 18
     years of continuous GeV coverage, but stars have been examined only by stacking or at the times of
     known flares. A per-star, untriggered multiplet search is cheap because the stars are few and the
-    photons above 1 GeV are sparse. It gives the first per-star limits on short GeV bursts from the
-    solar neighbourhood, useful for stellar flare physics as well as for technosignatures, and it
+    photons above 1 GeV are sparse. It gives per-star limits on short GeV bursts from the solar
+    neighbourhood, useful for stellar flare physics as well as for technosignatures
+    ([[lacki2025possibilities]] discusses high-energy SETI targets), and it
     complements the persistent-source limits of the 4FGL problem.
   acceptance_criteria:
     - "The pre-registration fixes the star list, event class, energy cut, PSF radius rule, window lengths, control positions, vetoes and the global threshold before the real positions are scanned."
@@ -612,7 +626,7 @@ problems:
     - "Streaming pipeline that filters the weekly photon files to star regions and computes exposures"
     - "Multiplet scan with control positions and injections"
     - "Per-star limit table and candidate list"
-  references: []
+  references: [lacki2025possibilities]
   data_resources:
     - name: "Fermi-LAT weekly photon files"
       url: "https://heasarc.gsfc.nasa.gov/FTP/fermi/data/lat/weekly/photon/"
@@ -648,8 +662,8 @@ problems:
     short-lived Galactic radio transients ([arXiv:2604.11881](https://arxiv.org/abs/2604.11881)) and
     extreme scattering events ([arXiv:2610.37464](https://arxiv.org/abs/2610.37464)). Stokes V at
     quiet stars in VAST is covered by seed problem cg-stokesv-coherent-unexpected-hosts. None of these
-    tests light-curve shape for two-level switching, and no technosignature analysis of VAST light
-    curves has been published.
+    tests light-curve shape for two-level switching, and we found no published technosignature
+    analysis of VAST light curves (2026-12-07).
 
     **Data.** VAST Extragalactic DR1 light-curve database and cutouts on the CSIRO Data Access Portal,
     https://doi.org/10.25919/nh9d-t846 (measurement, source and image tables in CSV and Parquet, about

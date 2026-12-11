@@ -209,7 +209,7 @@ problems:
     - CD-31 2415 (oscillating red giant), 2018-02-11, 3931.24 A.
 
     The authors recommended optimal extraction, cosmic-ray and airglow filters, and activity
-    tests. None of these has been done. The public ESO archive now holds more data on these stars:
+    tests. We found no published follow-up that ran them (arXiv search 2026-12-07). The public ESO archive now holds more data on these stars:
     HIP 87607 has HARPS spectra up to MJD 61277 (2026); GJ 317 has 157 HARPS spectra up to MJD
     60648 and 54 NIRPS spectra (2024-2025); CD-31 2415 has 5 HARPS spectra (archive query
     2026-12-07).
@@ -218,7 +218,9 @@ problems:
     1. **Frame test.** Convert every candidate wavelength in the paper (all nine) to topocentric
        air wavelength. Compare them with each other and with the UVES sky-emission atlas. Note
        that the HD 96673 spike, attributed to airglow, is at 3931.31 A, within 0.07 A of the
-       CD-31 2415 spike. Check whether both lie at the same observed-frame wavelength.
+       CD-31 2415 spike. Check whether both lie at the same observed-frame wavelength, and whether
+       any spike sits on an instrument-frame ghost pattern like the etalon combs found in HARPS
+       spectra of Proxima Centauri ([[marcy2021search]]).
     2. **Raw-frame test.** In the raw HARPS frames, check whether the spike's profile across
        and along the order matches the fibre-A stellar trace and the instrumental line-spread
        function, as a real optical line must. A cosmic ray or detector defect is sharper or offset.
@@ -266,7 +268,7 @@ problems:
     - "Notebook that pulls the ESO raw and reduced files by query and runs all four tests"
     - "Table of the nine candidates in both frames, and per-spike disposition table"
     - "Figures: raw-frame cut-outs and the later-epoch stacks"
-  references: [fields2025star, tellis2017search, zuckerman2023breakthrough, marcy2022monochromatic]
+  references: [fields2025star, tellis2017search, zuckerman2023breakthrough, marcy2022monochromatic, marcy2021search]
   data_resources:
     - name: "ESO Science Archive (raw and reduced HARPS, NIRPS spectra)"
       url: "https://archive.eso.org/scienceportal/home"
@@ -302,10 +304,17 @@ problems:
        F = sqrt(lambda D / 2), and a fringe lasts about F / v_perp. At lambda = 500 nm:
        low Earth orbit (D = 500 km, v = 7 km/s) gives F = 0.35 m and 50 microseconds;
        geostationary (D = 3.6e4 km, apparent v about 3 km/s) gives F = 3 m and about 1 ms;
-       an asteroid at 1 AU (v = 20 km/s) gives F = 6 m and 0.3 ms. The 4.4 s spacing then implies
-       an edge separation of v x 4.4 s (31 km, 13 km and 88 km respectively). Fit the measured
+       an asteroid at 1 AU (v = 20 km/s) gives F = 190 m and about 10 ms. The 4.4 s spacing then
+       implies an edge separation of v x 4.4 s (31 km, 13 km and 88 km respectively). Fit the measured
        pulse profiles to Fresnel straight-edge and disc models to obtain the allowed (D, v, size)
        region.
+    2b. Glint alternative. A tumbling satellite or debris piece can give two specular glints half a
+       rotation apart; glints of 0.1 s to seconds are common ([[nir2021high]], [[corbett2020orbital]],
+       [[tanaka2025second]]), and geostationary micro-glints last down to seconds
+       ([[wiersema2022short]]). Fit the profiles with a glint model (symmetric, width set by the
+       facet's angular size and the spin rate) as well, and state for which object classes a 4.4 s
+       half-period and the measured widths are possible; two near-identical pairs four years apart
+       would then need the same spin geometry, which is the test.
     3. Conjunction check. Query JPL small-body identification (sb_ident) and the MPC orbit
        catalogue for all known minor planets within 1 arcmin of each star at each epoch. Check
        catalogued artificial objects with historical element sets (Space-Track, which needs a free
@@ -323,9 +332,10 @@ problems:
     nanosecond-pulse searches have reported isolated, never-repeated coincidences, for example
     HIP 107395 in [[howard2004search]]. Those cannot be tested now because no public data exist at
     nanosecond resolution. The Stanton events are different: they last milliseconds or longer, are
-    double, and come with a specific physical hypothesis that predicts measurable geometry. As
-    far as we know (corpus search, 2026-12), nobody has checked them against catalogued
-    satellites or minor planets. The test needs only the published event data and public orbital
+    double, and come with a specific physical hypothesis that predicts measurable geometry. We
+    found no published check of them against catalogued satellites or minor planets (corpus
+    search, 2026-12). **What is new:** a quantitative occultation-versus-glint test of the
+    published profiles with public orbital catalogues. The test needs only the published event data and public orbital
     catalogues. It is cheap and could close the case either way.
 
     **Volume and compute.** Shard = one event (one star, one epoch). Test shard: the HD 89389 double
@@ -338,12 +348,12 @@ problems:
     - "All event parameters used are quoted with their location in the source paper; missing parameters are listed explicitly and the dependent steps are marked not done."
     - "The allowed (distance, transverse speed, size) region from the profile fits is shown, with the Fresnel calculation written out and checked numerically for the three benchmark distances."
     - "The minor-planet search is reproducible (exact API queries saved) and reports every object found within the search radius with its predicted separation and distance; the artificial-object search reports the catalogue epochs used and, if element sets were not available, says so."
-    - "A verdict per event (known occultation / unexplained after checks / diffraction hypothesis rejected) with the evidence."
+    - "A verdict per event (known occultation / glint consistent with a catalogued or plausible tumbling object / unexplained after checks / diffraction hypothesis rejected) with the evidence, including the glint-model fit of step 2b."
   deliverables:
     - "Notebook with the profile fits and conjunction queries"
     - "Figure: allowed region in (D, v) with catalogued objects overplotted"
     - "Short note listing which observations (e.g. simultaneous telescopes at a stated baseline) would decide the remaining cases"
-  references: [stanton2025unexplained, stanton2025telescope, stanton2019exploring, howard2004search]
+  references: [stanton2025unexplained, stanton2025telescope, stanton2019exploring, howard2004search, nir2021high, corbett2020orbital, tanaka2025second, wiersema2022short]
   data_resources:
     - name: "Stanton 2025, open-access paper with the event data"
       url: "https://doi.org/10.1016/j.actaastro.2025.04.044"
@@ -463,6 +473,15 @@ problems:
     power to see it) -> episodic behaviour, with the limit stated. The test cannot reach 200 ppm ->
     report the achieved depth limit and say the question stays open. Dips with a centroid on a
     third, contaminating source -> **artefact** of blending.
+
+    **Physical scale.** An opaque occulter causing depth delta on a host of radius R_* covers
+    at least A = delta pi R_*^2 / f_host, where f_host is the host's share of the aperture
+    flux. For 200 ppm, R_* = 1 R_sun and f_host = 1 this is 3.0e14 m^2 (a square about
+    17,000 km on a side); report the area limit with the DR4 radius and flux share of each
+    candidate host.
+
+    **What is new.** A like-for-like rate comparison of the K2 dips with a second epoch
+    eight years later, and a host assignment, which the K2 data alone could not make.
   background: |
     Breakthrough Listen observed HD 139139 at C band and found no narrowband signal above about
     10 TW EIRP ([[brzycki2019breakthrough]]). An AAS abstract, "Demystifying the Random Transiter"
@@ -598,8 +617,12 @@ problems:
 
     The ESO archive holds public spectra spanning more than two decades (query 2026-12-07):
     32 UVES spectra (MJD 52061-57867, 2001-2017), 970 HARPS spectra (MJD 53067-54869,
-    2004-2009) and 20 CRIRES spectra (MJD 59518-60764, 2021-2025). This allows a test nobody has
-    run: line-strength **constancy**.
+    2004-2009) and 20 CRIRES spectra (MJD 59518-60764, 2021-2025). This allows a test for which we
+    found no published result (literature search on the star, 2026-12-07): line-strength
+    **constancy**. **What is new:** an epoch-by-epoch test of the claimed short-lived-actinide
+    lines over 24 years, against the scatter of comparison lines; a decay with Es-254's 276-d
+    half-life would change a line by a factor 2^(-t/276 d), i.e. vanish within the HARPS span
+    alone, unless replenished.
 
     1. **Identification test.** For each line attributed to a short-lived species, fit spectrum
        syntheses with and without the species, using current line lists (VALD, NIST) and a model
@@ -646,7 +669,7 @@ problems:
       url: "https://archive.eso.org/scienceportal/home"
     - name: "ESO archive ObsCore TAP service"
       url: "https://archive.eso.org/tap_obs"
-    - name: "VALD atomic line database"
+    - name: "VALD atomic line database (free registration required; fallback: NIST ASD below)"
       url: "https://vald.astro.uu.se/"
     - name: "NIST Atomic Spectra Database lines"
       url: "https://physics.nist.gov/PhysRefData/ASD/lines_form.html"

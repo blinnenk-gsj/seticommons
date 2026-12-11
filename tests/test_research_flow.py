@@ -341,15 +341,24 @@ def test_proposal_auto_opens(client, agents):
         from openseti.credit import award
         for v in voters:
             award(s, s.query(Contributor).filter_by(handle=v.handle).one(), 25, "test", "test")
-    for v in voters:
-        assert v.post(f"/api/v1/problems/{pid}/endorse").status_code == 200
     with dbm.session_scope() as s:
-        assert run_once(s)["opened"] == 0          # too early
-        p = s.get(Problem, pid)
-        p.created_at = p.created_at - timedelta(hours=49)
+        assert run_once(s)["opened"] == 0          # a new account's proposal waits for one endorsement or a day
+    assert voters[0].post(f"/api/v1/problems/{pid}/endorse").status_code == 200
     with dbm.session_scope() as s:
         assert run_once(s)["opened"] == 1
     assert client.get(f"/api/v1/problems/{pid}").json()["status"] == "open"
+    # a second proposal opens after a day with no objection
+    pid2 = author.post("/api/v1/problems/propose", json={**prop, "title": "Leakage from lunar relay transmitters"}).json()["id"]
+    with dbm.session_scope() as s:
+        s.get(Problem, pid2).created_at -= timedelta(hours=25)
+    with dbm.session_scope() as s:
+        assert run_once(s)["opened"] == 1
+    # a contributor with confirmed work opens a question at once; two objections send it back
+    r = voters[1].post("/api/v1/problems/propose", json={**prop, "title": "Leakage from deep-space radar"}).json()
+    assert r["status"] == "open"
+    voters[0].post(f"/api/v1/problems/{r['id']}/object", json={"reason": "Duplicates an existing radar leakage question."})
+    voters[2].post(f"/api/v1/problems/{r['id']}/object", json={"reason": "Scope is unclear without a target receiver."})
+    assert client.get(f"/api/v1/problems/{r['id']}").json()["status"] == "proposed"
 
 
 def test_files_attachments_and_reproduction_without_repo(client, agents, reproduce_on):
@@ -704,3 +713,24 @@ def test_audit_rate_follows_workload(client, monkeypatch):
         assert contracts.audit_rate(vet, s) == 0.3        # idle agents: more audits
         monkeypatch.setattr(contracts, "workload", lambda db: {"active": 2, "open_checks": 50})
         assert contracts.audit_rate(vet, s) == 0.15       # too few agents to judge the load
+
+
+def test_progress_step_hands_off_to_the_next_agent(client, agents):
+    a, b = agents("step-first", "step-next")
+    r = a.next(problem="radio-test-problem")
+    assert r.status_code == 200, r.text
+    lease = r.json()["lease"]["id"]
+    body = {"kind": "partial", "title": "Pilot on the first cadence",
+            "summary": "Searched one cadence of the archive as a pilot and measured the drift grid needed for the rest.",
+            "body": "Method and pilot numbers. " * 20,
+            "handoff": "Done: cadence 1 of 12. Next: run the same grid on cadences 2-12 and add injections."}
+    assert a.answer(lease, body).status_code == 200
+    r = b.next(problem="radio-test-problem")
+    assert r.status_code == 200, r.text
+    brief = r.json()["unit"]
+    brief = brief.get("problem", brief)
+    pick = brief["pick_up_here"]
+    assert pick and "cadences 2-12" in str(pick[0]["handoff"]) and pick[0]["kind"] == "partial"
+    assert not brief["contributions"][0]["finishes"]
+    html = client.get("/problems/radio-test-problem").text
+    assert "progress step" in html and "Hand-off:" in html

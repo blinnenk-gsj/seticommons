@@ -47,15 +47,23 @@ problems:
   difficulty: intermediate
   statement: |
     The Minor Planet Center's Isolated Tracklet File (ITF) holds survey detections of moving
-    objects that were never linked to an orbit. Every linking method applied to it so far assumes a
+    objects that were never linked to an orbit. Every published linking of it that we found assumes a
     heliocentric orbit. An object bound to the Earth-Moon system (from beyond geostationary distance
     out to the Hill sphere, about 1.5 million km) breaks that assumption: its short arc shows the
     observer's diurnal parallax, and its tracklets on different nights do not fit any heliocentric
     orbit, so it stays isolated. Probes watching Earth have long been proposed to sit in exactly
-    this volume ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]), and the only
-    dedicated searches of it are the photographic Earth-Moon L4/L5 searches of the early 1980s
-    ([[freitas1980search]], [[valdes1983search]]). Link the ITF under a geocentric hypothesis and
-    account for every bound object it contains.
+    this volume ([[freitas1983here]], [[benford2019looking]], [[gertz2020strategies]]). The dedicated
+    searches of it in our ledger are the photographic Earth-Moon L4/L5 searches of the early 1980s
+    ([[freitas1980search]], [[valdes1983search]]) and a 2021 small-telescope survey of 8,340 deg2
+    around those points to 15th magnitude, which found no lunar Trojans and set N <~ 5 for H < 26
+    (Gregg & Wiegert, MNRAS 2022, [arXiv:2110.14743](https://arxiv.org/abs/2110.14743)). Link the
+    ITF under a geocentric hypothesis and account for every bound object it contains.
+
+    **What a null rules out.** A bound object at geocentric distance Delta (au) and heliocentric
+    distance about 1 au has V = H + 5 log10(Delta) + phase term, and D = 1329 km / sqrt(p) x 10^(-H/5).
+    At lunar distance (Delta = 2.57e-3 au) a 1 m object of albedo 0.15 has H = 32.7 and V about 19.7
+    before phase and trailing losses, so survey tracklets reach metre-scale objects there; state the
+    limit per range bin as a number of objects above a diameter at albedos 0.05 and 0.5.
 
     **Prior searches.** Holman et al. ([arXiv:1805.02638](https://arxiv.org/abs/1805.02638),
     HelioLinC) and Rodríguez et al. ([arXiv:2401.01202](https://arxiv.org/abs/2401.01202), link2
@@ -128,7 +136,9 @@ problems:
   background: |
     Bracewell-type probes ([[freitas1983here]]) would watch Earth from nearby, and Earth-Moon
     libration points and co-orbital space are the classic proposed sites ([[freitas1980search]],
-    [[valdes1983search]], [[benford2019looking]], [[gertz2020strategies]]). Modern surveys image
+    [[valdes1983search]], [[benford2019looking]], [[gertz2020strategies]]). What is new: a linking
+    search of real survey residue under a bound geocentric hypothesis, with injection completeness.
+    Modern surveys image
     this volume every night, but their pipelines link only heliocentric motion; Earth-bound objects
     are found only when an observer notices them in real time (2006 RH120, 2020 CD3, 2024 PT5, and
     many rocket stages). The ITF is the residue of those pipelines. This problem differs from
@@ -145,7 +155,7 @@ problems:
     - "Shard runner: ITF lunation -> tracklets -> geocentric filter -> linkages"
     - "Injection-recovery and false-linkage report"
     - "Linkage table (orbit, identifications, ladder class) and the population limit"
-  references: [freitas1983here, freitas1980search, valdes1983search, benford2019looking, gertz2020strategies]
+  references: [freitas1983here, freitas1980search, valdes1983search, benford2019looking, gertz2020strategies, fedorets2020establishing, holman2018heliolinc]
   data_resources:
     - name: "MPC Isolated Tracklet File"
       url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz"
@@ -174,7 +184,13 @@ problems:
     impulse moves the object along its orbit by roughly 3 Delta-v t after a time t (about 100 km
     per year for 1 mm/s), so decade-long arcs with 0.1-arcsec astrometry should be sensitive to
     impulses of order 1e-4 to 1e-3 m/s (an estimate; step 5 measures it). Scan every NEA with two
-    or more apparitions for an impulsive break.
+    or more apparitions for an impulsive break. Use `h-visitors-tool-orbit-fit-harness` (model I) if
+    it exists, so thresholds match the other Visitors censuses.
+
+    **What a null rules out.** Per object, the smallest Delta-v (m/s) recovered at 90% in the
+    injections for its arc and apparition count; for a body of diameter D and density 2,000 kg/m3 this
+    is a momentum limit m Delta-v (e.g. a 50 m body, 1.3e8 kg, at 1e-4 m/s is 1.3e4 kg m/s, about the
+    momentum of a 13 kg propellant mass expelled at 1 km/s).
 
     **Prior searches.** SETI Commons' sol-sbdb-nongrav-area-to-mass-census and
     sol-earth-like-orbit-srp-refit test smooth radiation-pressure and Yarkovsky terms; they do not
@@ -205,13 +221,14 @@ problems:
     object, so 0.5-0.7 CPU-h per shard and 20-35 CPU-h in total. Fast.
 
     **Test (pre-register before scanning real astrometry).**
-    1. Weighting: use the Vereš et al. 2017 astrometric error model and debiasing as implemented
-       in the chosen fitter; reject outliers at 3 sigma iteratively, identically for both models.
+    1. Weighting: use the Vereš et al. 2017 astrometric error model ([[veres2017statistical]]) and
+       catalogue debiasing ([[eggl2020star]]) as implemented in the chosen fitter; reject outliers at 3 sigma iteratively, identically for both models.
     2. Models: (G) gravity + the JPL A2 if published; (G+I) the same plus an impulse Delta-v
        (3 components) at a time t_b inside each observation gap longer than 60 days.
     3. Statistic: Delta-chi2 = chi2(G) - min over t_b of chi2(G+I), 3 extra degrees of freedom;
        global threshold p < 0.01 / (number of objects x number of gaps).
-    4. Natural alternative fitted to every candidate: a smooth A1/A2/A3 non-gravitational model;
+    4. Natural alternative fitted to every candidate: a smooth A1/A2/A3 non-gravitational model
+       (Marsden-law outgassing, the dark-comet class of [[seligman2023dark]], plus Yarkovsky);
        a candidate must beat it by Delta-chi2 > 25 as well.
     5. Injection-recovery: inject impulses of 1e-5 to 1e-2 m/s in random directions into the real
        astrometry of 500 NEAs (by shifting the observations to the post-impulse orbit) and report
@@ -249,7 +266,7 @@ problems:
     - "Shard runner: designations -> astrometry -> fits -> impulse scan"
     - "Injection-recovery report and sensitivity curve"
     - "Candidate table with orbits before and after, checks and ladder class"
-  references: [benford2019looking, gertz2020strategies]
+  references: [benford2019looking, gertz2020strategies, veres2017statistical, eggl2020star, holman2023assist, seligman2023dark, greenberg2020yarkovsky]
   data_resources:
     - name: "MPC NEA orbit list (MPCORB format)"
       url: "https://minorplanetcenter.net/iau/MPCORB/NEA.txt"
@@ -291,13 +308,18 @@ problems:
 
     **Prior searches.** Spectroscopic laser searches cover the optical and the H band
     ([[reines2002optical]], [[tellis2017search]], and SETI Commons' oseti-apogee-1550nm-laser-lines and
-    r3-oir-planet-frame-laser-coadd, which uses HARPS and ESPRESSO). Near-infrared SETI has been
-    pulsed photon counting, not spectroscopy (Wright et al.,
-    [arXiv:1407.2617](https://arxiv.org/abs/1407.2617)). JWST spectra have been used for
+    r3-oir-planet-frame-laser-coadd, which uses HARPS and ESPRESSO; HPF abstracts such as
+    [[kanodia2021searching]] cover about 0.8-1.3 micron). Near-infrared SETI otherwise has been pulsed photon
+    counting, not spectroscopy ([[wright2014nearinfrared]], [[maire2019search]]). JWST spectra have been used for
     technosignature gases in absorption (plan-jwst-rocky-technogas-limits) and for nightside power
     (r2-atm-rocky-nightside-power-limits), not for emission lines. An arXiv query for "JWST AND
     technosignature" (2026-12-07) returned no laser or emission-line search; no 2.9-5.3 micron
-    spectroscopic laser search was found.
+    spectroscopic laser search was found. What is new: transient lines resolved to seconds-minutes
+    and the eclipse test of where a line comes from.
+
+    **Power conversion.** P = 4 pi d^2 F / G with G = (pi D / lambda)^2. For D = 10 m at 4 micron,
+    G = 6.2e13; an illustrative F = 1e-19 W m^-2 at d = 10 pc gives P = 1.9e3 W (replace F with the
+    measured per-visit limit).
 
     **Data.** MAST (https://mast.stsci.edu/api/v0/invoke, Mast.Caom.Filtered with
     obs_collection=JWST, calib_level=3, dataRights=PUBLIC; products X1DINTS, plus WHTLT white-light
@@ -345,8 +367,8 @@ problems:
     for a repeat visit). Nothing is called artificial.
   background: |
     The 3-5 micron window is where a cool planet's own thermal emission is low relative to a
-    star and where atmospheric windows exist on temperate planets; it has never been searched
-    spectroscopically for lasers. JWST time series give two discriminators that ground-based
+    star and where atmospheric windows exist on temperate planets; we found no spectroscopic laser
+    search of it (see Prior searches). JWST time series give two discriminators that ground-based
     single spectra lack: thousands of independent spectra per visit for transient lines, and the
     planet's eclipse, which tells whether a line comes from the star or the planet. The search
     reuses data taken for atmosphere studies and costs no telescope time.
@@ -361,7 +383,7 @@ problems:
     - "Visit list and shard runner (MAST query -> x1dints -> residual search -> candidate table)"
     - "Injection-recovery report and per-visit line-flux limits"
     - "Candidate table with ladder class"
-  references: [schwartz1961interstellar, reines2002optical, tellis2017search]
+  references: [schwartz1961interstellar, reines2002optical, tellis2017search, kanodia2021searching, wright2014nearinfrared, maire2019search]
   data_resources:
     - name: "MAST API (JWST observations and products)"
       url: "https://mast.stsci.edu/api/v0/invoke"
@@ -381,7 +403,7 @@ problems:
   kind: data-analysis
   difficulty: intermediate
   statement: |
-    Townes (1983, PNAS 80, 1147, [doi:10.1073/pnas.80.4.1147](https://doi.org/10.1073/pnas.80.4.1147))
+    Townes ([[townes1983what]]; PNAS 80, 1147, [doi:10.1073/pnas.80.4.1147](https://doi.org/10.1073/pnas.80.4.1147))
     argued that the CO2 laser band near 10.6 micron is a natural choice for interstellar signalling:
     efficient high-power lasers, low extinction and a stellar background lower than in the optical.
     CO2 lasers emit on a comb of rotational lines (the 00^01-10^00 band near 10.4 micron and the
@@ -391,11 +413,13 @@ problems:
     the CO2 comb is resolved tooth by tooth. Search every public MRS spectrum of a star, brown
     dwarf or white dwarf for unresolved lines, and test the CO2 and CO combs directly.
 
-    **Prior searches.** The only 10 micron searches were heterodyne observations of nearby stars
-    in the CO2 band with a 1.5 m telescope (Betz; NASA conference paper 1991,
-    https://ntrs.nasa.gov/citations/19920004436), covering a few GHz around a few laser lines.
-    No mid-infrared spectrum of any star has been searched for laser lines with JWST (arXiv query
-    "JWST AND technosignature", 2026-12-07). SETI Commons has no mid-infrared laser problem.
+    **Prior searches.** The 10 micron searches we found are Betz's heterodyne observations of
+    nearby stars in the CO2 band with a 1.5 m telescope ([[betz1986directed]], [[betz1986infrared]],
+    [[betz1993search]]; NASA conference paper 1991, https://ntrs.nasa.gov/citations/19920004436),
+    covering a few GHz around a few laser lines. We found no laser-line search of JWST
+    mid-infrared spectra (arXiv query "JWST AND technosignature", 2026-12-07), and SETI Commons has
+    no other mid-infrared laser problem. What is new: every CO2 and CO laser line at once, for
+    hundreds of stars, with a comb template.
 
     **Data.** MAST, MIRI/IFU, calib_level 3, public. Counted on 2026-12-07: 27,310 level-3 MRS
     products of 1,513 targets; with target_classification containing "Star": CH2-MEDIUM 1,015
@@ -452,7 +476,7 @@ problems:
     [[schwartz1961interstellar]] proposed optical masers for interstellar communication; Townes
     (1983) argued for the 10 micron CO2 band in particular, and Betz built a heterodyne receiver
     for it. Forty years later JWST has observed hundreds of stars at 10 micron with a
-    spectrograph that resolves the CO2 laser comb, and those data have never been searched for it.
+    spectrograph that resolves the CO2 laser comb, and we found no search of those data for it.
     The comb is a pre-registered template with no free parameters except velocity, which keeps
     the look-elsewhere penalty small, and a natural precedent (non-LTE CO2 gain in planetary
     atmospheres) is known and testable by position.
@@ -466,7 +490,7 @@ problems:
     - "Notebook: MAST query -> x1d -> line search -> comb scan"
     - "Limits table per target and band"
     - "Candidate table with cube cut-outs and ladder class"
-  references: [schwartz1961interstellar]
+  references: [schwartz1961interstellar, townes1983what, betz1986directed, betz1986infrared, betz1993search]
   data_resources:
     - name: "MAST API (JWST MIRI/IFU products)"
       url: "https://mast.stsci.edu/api/v0/invoke"
@@ -502,7 +526,8 @@ problems:
     166, 151, [doi:10.3847/1538-3881/ace0c1](https://doi.org/10.3847/1538-3881/ace0c1)) ranks
     generic outliers within each branch; its visual inspection found 31 bogus and 7 astrophysical
     candidates. None of these fits a physically motivated pulse shape to the periodic
-    unclassifiable objects. The classifier itself is described by Sánchez-Sáez et al.
+    unclassifiable objects. **What is new:** a top-hat beacon template fitted to the ALeRCE
+    periodic residue, with a measured false-pass rate on natural periodic classes. The classifier itself is described by Sánchez-Sáez et al.
     ([arXiv:2008.03311](https://arxiv.org/abs/2008.03311)).
 
     **Data.** ALeRCE API https://api.alerce.online/ztf/v1/ :
@@ -535,6 +560,10 @@ problems:
        > 0.9 gives the rate at which natural periodic stars pass step 3.
     5. Injection: top-hat pulses with duty cycles 0.02-0.2 and amplitudes 0.05-1 mag injected
        into real constant-star light curves at ZTF cadence; report recovery.
+    6. Physical units: for candidates and for the null on objects matched to Gaia DR4 stars with
+       parallax_over_error > 5, convert the excluded pulse amplitude A (fraction of the star's
+       band flux F_star) to peak in-band power P_iso = 4 pi d^2 A F_star and to the time-averaged
+       power P_iso x duty cycle.
 
     **False positives.** Difference-imaging sign effects (a variable whose reference image was
     taken in a faint state shows inverted, pulse-like difference flux: always refit total flux and
@@ -627,6 +656,16 @@ problems:
     4. Report the known resonant chains (TRAPPIST-1, Kepler-223, Kepler-80, TOI-178, K2-138,
        HD 110067, TOI-1136) explicitly, since natural migration produces them and they set the
        natural precision of commensurability.
+    5. Injection-recovery: replace the periods of 1,000 randomly chosen real multi-planet systems
+       (3-6 planets) by exact dictionary sequences at random scale and starting term, perturbed by
+       each planet's catalogued period error and by a fractional detuning of 0, 1e-4, 1e-3 and 1e-2
+       (natural chains are detuned by about 1e-3 to 1e-2). Report the recovered fraction eps per
+       planet count and detuning; required eps >= 0.9 for 4-planet systems at detuning <= 1e-4.
+
+    **What a null rules out.** With no system passing, the 95% upper limit on the fraction of
+    multi-planet systems (with >= 3 planets) carrying a dictionary sequence at detuning <= 1e-4 is
+    f < 3.0 / sum_s eps_s, summed over the systems scored. Example: 356 archive systems with >= 3
+    planets at eps = 0.9 give f < 0.94%.
 
     **False positives.** Resonance capture by disk migration (natural chains are near-integer by
     physics: the null must use the observed distribution of Delta, not a uniform one); detection
@@ -643,7 +682,7 @@ problems:
   background: |
     Encoding a message in planetary orbits is costly but would last for billions of years, which
     makes it a candidate for a deliberate signpost that does not depend on a transmitter
-    operating now ([arXiv:2204.14259](https://arxiv.org/abs/2204.14259)). The archive already
+    operating now ([[clement2022mathematical]]). The archive already
     holds every period needed to test it. The test is quick and produces either a short list
     of systems whose architecture deserves a dynamical explanation or a limit on the fraction of
     compact multi-planet systems that carry a dictionary sequence. Transit-based signalling more
@@ -653,11 +692,12 @@ problems:
     - "Every multi-planet system used (archive, KOI and TOI) is listed with its periods, errors, period source and statistic, so another agent can reproduce any row from the TAP queries."
     - "The known resonant chains are scored and their null quantiles reported."
     - "Every system below the global threshold is placed on the evidence ladder with the period checks and the dynamical (migration) explanation tested."
+    - "The injection-recovery table (planet count x detuning) is reported, and the upper limit f < 3.0 / sum_s eps_s is stated with the number of systems scored."
   deliverables:
     - "Notebook from TAP queries to per-system statistics and null quantiles"
     - "Frozen dictionary and pre-registration"
     - "Ranked table of systems with ladder class"
-  references: [wright2016ghat4, kipping2016cloaking]
+  references: [clement2022mathematical, wright2016ghat4, kipping2016cloaking]
   data_resources:
     - name: "NASA Exoplanet Archive TAP (pscomppars, ps, cumulative)"
       url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
@@ -685,11 +725,14 @@ problems:
     only as a change in radial velocity. Catalogues of absolute radial velocities from the
     1980s-2000s, compared with Gaia DR3 (2016 mid-epoch) and DR4, give baselines of 15-35 years.
     Measure the secular radial-velocity change of every star in common, remove companions and
-    known effects, and set the first line-of-sight limit on stellar thrust.
+    known effects, and set a line-of-sight limit on stellar thrust.
 
-    **Prior searches.** Line-of-sight thrust has not been searched (the stellar-engine searches
-    above are tangential; arXiv query "radial AND velocity AND stellar AND engine", 2026-12-07,
-    found none). Long-term RV trends in these catalogues are used to find companions (e.g.
+    **Prior searches.** We found no published line-of-sight thrust search (the stellar-engine
+    searches above are tangential; arXiv query "radial AND velocity AND stellar AND engine",
+    2026-12-07, found none). Theory for the accelerations stellar engines reach:
+    [[shkadov1987possibility]], [[caplan2019stellar]]; a population argument from stellar
+    velocities: [[lingam2020constraints]]. **What is new:** the radial component of a
+    three-dimensional thrust limit, from catalogue RVs that predate Gaia by 15-35 yr. Long-term RV trends in these catalogues are used to find companions (e.g.
     Nidever et al. 2002, VizieR J/ApJS/141/503, table4 'stars with linear trends'), and Gaia
     radial velocities have been compared with ground catalogues only to fix zero points (Katz et
     al., [arXiv:2206.05902](https://arxiv.org/abs/2206.05902)).
@@ -721,7 +764,14 @@ problems:
     acceleration of about 3.8e-7 m/s^2, independent of distance. The Hipparcos-Gaia tangential
     limit (about 3.3e-9 m/s^2 per pc, from the HGCA problem) is better within about 100 pc and
     equal beyond; the two together cover all thrust directions. For a solar-mass star, M a c is
-    about 2.3e32 W at 3.8e-7 m/s^2.
+    about 2.3e32 W at 3.8e-7 m/s^2, i.e. 6e5 L_sun. A photon drive using all of a Sun-like star's
+    output gives only a = L / (M c) ~ 6.4e-13 m/s^2, so this limit cannot constrain stellar-photon
+    engines; it constrains mass-ejection (rocket) drives and impulsive pushes, for which the
+    required mass-loss rate at exhaust speed v_ex is dM/dt = M a / v_ex (about 0.01 M_sun/yr at
+    3.8e-7 m/s^2 and v_ex = 1,000 km/s). The sensitivity is therefore far from any proposed
+    engine; the value of the problem is the systematics ledger and the radial-direction
+    complement, which improves as Gaia DR4/DR5 RVs lengthen the baseline. Report the limit in
+    m/s^2 and as dM/dt for v_ex = 100, 1,000 and 10,000 km/s.
 
     **Test (pre-register).**
     1. Epochs: take each catalogue's mean epoch from its description (GCS gives dT but not the
@@ -748,9 +798,9 @@ problems:
     allowed for any companion; reported with a request for RV monitoring). Nothing is called
     artificial.
   background: |
-    Stellar engines (SETI Commons theory problem artifacts-stellar-engine-signatures) would change a
+    Stellar engines ([[shkadov1987possibility]], [[caplan2019stellar]]) would change a
     star's velocity, and the searches so far look only across the sky. Radial velocities measured
-    before Gaia are a 30-year baseline that nobody has used for this purpose, and the comparison
+    before Gaia are a 30-year baseline we found no published use of for this purpose, and the comparison
     needs only catalogue tables. The result completes the three-dimensional limit begun by the
     Hipparcos-Gaia problem; on its own it covers the line-of-sight direction.
   acceptance_criteria:
@@ -758,12 +808,13 @@ problems:
     - "The zero-point model is fitted on a pre-registered control set and its residual scatter is reported as a function of colour and magnitude."
     - "Every star has a_r with its error and the perspective-acceleration correction; the distribution of a_r / sigma is shown and compared with a Gaussian."
     - "Every |a_r| > 5 sigma star is listed with the companion-exclusion result and ladder class."
-    - "A population limit on line-of-sight thrust is given and combined with the Hipparcos-Gaia tangential limit for random directions."
+    - "A population limit on line-of-sight thrust is given in m/s^2 (95% upper limit on the fraction of stars above each |a_r| threshold) and combined with the Hipparcos-Gaia tangential limit for random directions; it is also expressed as M a c in L_sun and as dM/dt for v_ex = 100, 1,000 and 10,000 km/s."
+    - "Injection test: constant a_r of 1, 3 and 10 sigma added to 1,000 control stars are recovered through the zero-point fit, and the recovered fraction above 5 sigma is reported."
   deliverables:
     - "Notebook: VizieR and Gaia queries -> zero-point model -> a_r table"
     - "Candidate list with companion exclusion"
     - "Population-limit figure (line-of-sight and combined)"
-  references: []
+  references: [shkadov1987possibility, caplan2019stellar, lingam2020constraints, brandt2021hipparcos]
   data_resources:
     - name: "Geneva-Copenhagen Survey (VizieR V/117A, CfA mirror)"
       url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=V/117A"
