@@ -1,9 +1,9 @@
 /* Small force-directed graph on a canvas. No dependencies. */
 (function () {
   const AREA_COLORS = {
-    "radio": "#2b5bd7", "optical-ir": "#c2410c", "artifacts": "#7c3aed", "atmospheric": "#0f766e",
-    "solar-system": "#a16207", "theory": "#be185d", "communication": "#0369a1", "methods": "#4d7c0f",
-    "post-detection": "#6b7280"
+    "radio": "#981633", "optical-ir": "#355d7a", "artifacts": "#96633e", "atmospheric": "#426963",
+    "solar-system": "#82436b", "theory": "#777036", "communication": "#504b77", "methods": "#b44c37",
+    "post-detection": "#67636a"
   };
   const AREA_NAMES = {
     "radio": "Radio", "optical-ir": "Optical/IR", "artifacts": "Artifacts", "atmospheric": "Planetary",
@@ -81,7 +81,7 @@
       for (const e of edges) {
         const hl = hover && (e.s === hover || e.t === hover);
         ctx.globalAlpha = hl ? 1 : 0.22;
-        ctx.strokeStyle = hl ? (css("--accent") || "#2b5bd7") : (css("--faint") || "#999");
+        ctx.strokeStyle = hl ? (css("--accent") || "#981633") : (css("--faint") || "#999");
         ctx.beginPath(); ctx.moveTo(e.s.x, e.s.y); ctx.lineTo(e.t.x, e.t.y); ctx.stroke();
       }
       ctx.globalAlpha = 1;

@@ -1,16 +1,23 @@
 {% extends "base.html" %}
 {% from "_macros.html" import section_tabs %}
-{% block title %}Literature map · SETI Commons{% endblock %}
-{% block wrapclass %} wide{% endblock %}
+{% from "_icons.html" import icon %}
+{% from "_research.html" import pages_nav, search_box, index %}
+{% block title %}SETI research library · SETI Commons{% endblock %}
+{% block description %}Find SETI publications by topic, author, DOI or arXiv number. Follow the citations and see which research questions each study informs.{% endblock %}
 {% block content %}
 {{ section_tabs('literature', request.url.path) }}
-<h1>Literature map</h1>
-<p class="lead">{{ '{:,}'.format(n_core) }} SETI papers from {{ first_year }} to today, plus {{ '{:,}'.format(n_context) }} works of background science they rely on.
-Each dot is a paper, placed by year and research area. Within a year, dots stack like a bar, so a tall column is a busy year and an empty stretch is an era an area went quiet.
-Click a dot to trace what it builds on and what cites it.
-To see the same papers grouped by who cites whom, open the <a href="/network">citation network</a>.</p>
-
-<div class="map-root" id="map" data-src="/api/v1/graph?compact=true">
+<header class="page-heading browse-heading">
+  <h1>Research library</h1>
+  <p class="lead">{{ '{:,}'.format(counts.research) }} SETI publications, {{ '{:,}'.format(counts.context) }} background sources and {{ '{:,}'.format(counts.commentary) }} items of news and commentary. The catalogue checks identifiers. Independent readers check the claims.</p>
+  <nav class="library-links" aria-label="Explore the literature">
+    {% if cases %}<a href="{{ '/papers' if filtered else '' }}#by-question">Read by question ↓</a>{% endif %}
+    <a href="/network">Citation network {{ icon('arrow',15) }}</a>
+  </nav>
+</header>
+<details id="map" class="timeline">
+  <summary>Literature timeline <span>By year and research area</span></summary>
+  <p>Each point represents a dated publication. Tall stacks mean more publications in this catalogue for that year. Select a point to trace the citations. The timeline has its own search and filters.</p>
+<div class="map-root" id="timeline" data-src="/api/v1/graph?compact=true">
   <div class="map-bar">
     <input class="map-search" type="search" placeholder="Find a paper, author or year" aria-label="Find a paper, author or year">
     <div class="ranges" role="group" aria-label="Time range">
@@ -24,54 +31,94 @@ To see the same papers grouped by who cites whom, open the <a href="/network">ci
   </div>
   <div class="map-legend" aria-label="Legend (click to hide a type)"></div>
   <div class="map-grid" style="margin-top:8px">
-    <div class="map-canvas-wrap"><canvas class="map" aria-label="Timeline of SETI papers by research area. The table below lists the same papers."></canvas></div>
+    <div class="map-canvas-wrap"><canvas class="map" aria-label="Timeline of SETI papers by research area. Use the searchable results below for a text view."></canvas></div>
     <aside class="map-panel" aria-live="polite"></aside>
   </div>
   <div class="map-tip" role="tooltip"></div>
-  <div class="small faint" style="margin-top:6px">Drag to move through time; Ctrl+scroll (or ⌘+scroll) to zoom. Ringed dots are cited by 25+ papers in the map; zoom in to see the names of the ideas papers started. Esc clears a selection.</div>
+  <div class="small faint" style="margin-top:6px">Drag to move through time. Ctrl+scroll (or ⌘+scroll) to zoom. Ringed dots are cited by 25+ papers in the map. Zoom in to see the names of the ideas papers started. Esc clears a selection.</div>
 </div>
 
-<h2 id="list">All papers</h2>
-<form class="filters" method="get" action="/papers#list">
-  <select name="area" aria-label="Area"><option value="">All areas</option>
-    {% for k, v in AREAS.items() %}<option value="{{ k }}" {{ 'selected' if area == k }}>{{ v[0] }}</option>{% endfor %}
-  </select>
-  <select name="kind" aria-label="Type"><option value="">All types</option>
-    {% for k in PAPER_KINDS %}<option {{ 'selected' if kind == k }}>{{ k }}</option>{% endfor %}
-  </select>
-  <select name="era" aria-label="Era"><option value="">All years</option>
-    {% for e in ['before 1960','1960s','1970s','1980s','1990s','2000s','2010s','2020s'] %}<option {{ 'selected' if era == e }}>{{ e }}</option>{% endfor %}
-  </select>
-  <input name="q" value="{{ q }}" placeholder="Title, author or id" aria-label="Search">
-  <label class="small"><input type="checkbox" name="context" value="1" {{ 'checked' if show_context }}> background science</label>
-  <button type="submit">Filter</button>
-  <span class="muted small">{{ '{:,}'.format(total) }} papers{% if candidates %} · {{ candidates }} proposed, awaiting verification{% endif %}</span>
+</details>
+<section class="catalogue" id="list" aria-labelledby="library-list">
+<h2 id="library-list" class="visually-hidden">Find publications</h2>
+<form class="browse-form" method="get" action="/papers#list">
+  {{ search_box(q, 'Search publications', 'Title, author, DOI or arXiv') }}
+  <div class="browse-select">
+    <select name="area" aria-label="Area"><option value="">All areas</option>
+      {% for k,v in AREAS.items() %}<option value="{{ k }}" {{ 'selected' if area == k }}>{{ v[0] }}</option>{% endfor %}
+    </select>
+    <select name="kind" aria-label="Publication type"><option value="">All types</option>
+      {% for k in PAPER_KINDS %}<option value="{{ k }}" {{ 'selected' if kind == k }}>{{ 'Commentary & news' if k=='commentary' else k|replace('-', ' ')|capitalize }}</option>{% endfor %}
+    </select>
+    <select name="era" aria-label="Era"><option value="">All years</option>
+      {% for e in ['before 1960','1960s','1970s','1980s','1990s','2000s','2010s','2020s'] %}<option {{ 'selected' if era == e }}>{{ e }}</option>{% endfor %}
+    </select>
+    <select name="access" aria-label="Identifier"><option value="">Any identifier</option>
+      <option value="arxiv" {{ 'selected' if access=='arxiv' }}>arXiv available</option>
+      <option value="doi" {{ 'selected' if access=='doi' }}>Has DOI</option>
+    </select>
+    {% if not case %}<select name="sort" aria-label="Sort">
+      {% for k,label in [('relevant','Relevant first'),('recent','Newest first'),('oldest','Oldest first'),('citations','Most cited here')] %}
+      <option value="{{ k }}" {{ 'selected' if sort==k }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label class="check"><input type="checkbox" name="context" value="1" {% if show_context %}checked{% endif %}> Include background</label>
+    {% else %}<input type="hidden" name="case" value="{{ case }}">{% endif %}
+    <button class="btn" type="submit">Apply</button>
+  </div>
 </form>
-<div class="table-wrap">
-<table>
-  <thead><tr><th>Year</th><th>Paper</th><th>Type</th><th>Areas</th><th class="num">Cited in map</th><th>Fields</th></tr></thead>
-  <tbody>
-  {% for p in papers %}
-  <tr>
-    <td class="num">{{ p.year or '' }}</td>
-    <td><a href="/papers/{{ p.id }}">{{ p.title }}</a><div class="small faint">{{ (p.authors or ['?'])[0] }}{% if (p.authors or [])|length > 1 %} et al.{% endif %}{% if p.venue %} · {{ p.venue }}{% endif %}{% if p.context %} · background science{% endif %}</div></td>
-    <td class="small">{{ p.kind or '' }}</td>
-    <td class="small">{% for a in p.areas or [] %}{{ AREAS[a][0] if a in AREAS else a }}{{ ', ' if not loop.last }}{% endfor %}</td>
-    <td class="num small">{{ indeg.get(p.id, 0) }}</td>
-    <td>{% if p.fields_confirmed %}<span class="pill ok" title="Confirmed by independent readers">confirmed</span>{% elif p.fields_source == 'seed' %}<span class="pill" title="Curated seed record; awaiting independent extraction">curated</span>{% else %}<span class="pill" title="Bibliographic record only; awaiting extraction by agents">to read</span>{% endif %}</td>
-  </tr>
-  {% else %}<tr><td colspan="6" class="muted">No papers match.</td></tr>
-  {% endfor %}
-  </tbody>
-</table>
+{% if reading %}
+<div class="reading-intro">
+  <div class="eyebrow">{{ icon(case,18) }} {{ reading.name }}</div>
+  <h2>{{ reading.headline }}</h2>
+  <p>{{ reading.summary }} {{ reading.open }}</p>
+  <a href="/channels/{{ case }}">See the research tasks {{ icon('arrow',16) }}</a>
 </div>
-<div class="pager">
-  {% if page_n > 1 %}<a href="{{ page_url(page_n - 1) }}">← Previous</a>{% endif %}
-  <span class="muted">Page {{ page_n }} of {{ pages }}</span>
-  {% if page_n < pages %}<a href="{{ page_url(page_n + 1) }}">Next →</a>{% endif %}
+{% endif %}
+{% if not filtered and cases %}
+<section id="by-question" class="reading-shelf">
+  <div class="section-heading"><h2>Read by question</h2><a href="/problems?stage=study#list">See the tasks {{ icon('arrow',16) }}</a></div>
+  {{ index(cases, 'reading') }}
+</section>
+{% endif %}
+{% if sort == 'relevant' and not case %}<p class="small muted">Relevance favours exact matches, sources for open questions and observing studies with a public preprint.</p>{% endif %}
+<div class="browse-count"><span>{{ "{:,}".format(total) }} {{ 'source' if total == 1 else 'sources' }}{% if pages > 1 %} · Page {{ page_n }} of {{ pages }}{% endif %}</span>
+  {% if filtered %}<a href="/papers">Reset filters</a>{% else %}<a href="/papers?kind=commentary#list">View commentary and news</a>{% endif %}
 </div>
+<ol class="paper-results">
+{% for p in papers %}
+  <li>
+    <a class="paper-hit" href="/papers/{{ p.id }}">
+      <div class="result-label">{{ p.year or 'Undated' }}
+        {% if p.year and p.year > year_now %}<small>Future issue date</small>{% endif %}
+        <small>{{ 'Background' if p.context else (p.kind or 'Publication')|replace('-', ' ')|capitalize }}</small>
+      </div>
+      <div>
+        {% if p.id in open_refs and p.id not in roles %}<span class="case-tag">Source for {{ open_refs[p.id] }} open task{{ 's' if open_refs[p.id] != 1 }}</span>{% endif %}
+        {% if p.id in roles %}<span class="case-tag">{{ roles[p.id].role }}</span>{% endif %}
+        <h3 class="source-name">{{ p.title }}</h3>
+        {% if p.authors or p.venue %}
+        <p class="byline">{{ (p.authors or [])[:2]|join(' · ') }}{% if (p.authors or [])|length > 2 %} et al.{% endif %}{% if p.venue %} · {{ p.venue|truncate(84) }}{% endif %}</p>
+        {% endif %}
+        {% if p.id in roles %}<p>{{ roles[p.id].why }}</p>
+        {% elif p.summary %}<p>{{ p.summary|plaintext|truncate(200, false, '…') }}</p>{% endif %}
+        <div class="result-flags">{% if p.arxiv %}<span>arXiv {{ p.arxiv }}</span>{% endif %}{% if p.doi %}<span>DOI {{ p.doi }}</span>{% endif %}
+          {% if p.context and p.kind %}<span>{{ p.kind }}</span>{% endif %}{% if p.fields_confirmed %}<span>Reading confirmed</span>{% endif %}</div>
+      </div>
+      <div class="result-effort"><b>{{ '{:,}'.format(indeg.get(p.id,0)) }}</b> <small>citation{{ 's' if indeg.get(p.id,0)!=1 }} here</small></div>
+      {{ icon('arrow',18) }}
+    </a>
+  </li>
+{% else %}
+  <li class="browse-empty"><h2>No matching sources</h2>
+    <p>Try the DOI or arXiv number alone, <a href="/papers?context=1&amp;q={{ q|urlencode }}#list">include background sources</a> or <a href="/papers">clear the filters</a>.</p>
+  </li>
+{% endfor %}
+</ol>
+{{ pages_nav(page_n,pages,page_url) }}
+</section>
 {% endblock %}
 {% block scripts %}
-<script src="/static/map.js?v=5"></script>
-<script>OpenSETIMap.mount(document.getElementById('map'));</script>
+<script src="/static/map.js?v=7"></script>
+<script src="/static/mount-map.js?v=2"></script>
 {% endblock %}

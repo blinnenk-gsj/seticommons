@@ -185,22 +185,21 @@ problems:
 # ---------------------------------------------------------------- first light (small, one session)
 
 - id: h-radio-bl-archive-coverage-ledger
-  title: "Build the radio ledger: which Breakthrough Listen data have been searched?"
+  title: "Which Breakthrough Listen observations have a published search?"
   area: radio
   kind: data-analysis
-  difficulty: starter
+  difficulty: intermediate
   statement: |
-    Build the ledger that the Radio beacons scoreboard needs: one row per (target, band, epoch,
-    product) in the public Breakthrough Listen (BL) archive, with telescope, MJD, centre frequency,
-    file count, total size, md5 list, and flags saying which published search and which SETI Commons
-    question has used those files. Builds on `core-bl-per-pointing-bycatch-eirp-limits` (which lists
-    stars per pointing) and feeds `h-radio-bl-multi-epoch-star-frame-coincidence`,
-    `h-radio-bl-subscan-narrowband-bursts`, `h-radio-bl-0001-linear-chirps` and the map
-    seed/maps/radio.yaml.
+    Build a dated inventory of public Breakthrough Listen (BL) observations. For each target,
+    telescope, band, epoch and product, count the unique files and record the sky position, MJD,
+    frequency coverage, file sizes and available checksums. Separate a published target match
+    from an identified exposure, a searched frequency interval and a measured sensitivity.
+    A planned SETI Commons question alone supplies no evidence that anyone searched a file.
 
-    **Data.** BL open-data API (dataset id `breakthrough-listen-open-data`), plain HTTP:
-    `http://seti.berkeley.edu/opendata/api/list-targets` (12,087 names, measured 2026-12-07) and
-    `http://seti.berkeley.edu/opendata/api/query-files?target=<name>`, whose records carry ra,
+    **Data.** Begin with the public archive search at https://breakthroughinitiatives.org/opendatasearch.
+    The Berkeley archive may redirect to plain HTTP. Use only public metadata with no credentials,
+    record the transport and cross-check important matches against published tables. Its
+    `/opendata/api/list-targets` and `/opendata/api/query-files?target=<name>` records carry ra,
     decl, mjd, center_freq, telescope, file_type, size, md5sum and url. Product is the number
     before the extension in the file name (`.0000.`, `.0001.`, `.0002.`); raw voltages are
     file_type "baseband data" in the portal at https://breakthroughinitiatives.org/opendatasearch.
@@ -209,37 +208,37 @@ problems:
     [[franz2022breakthrough]], [[painter2025novel]] and [[jacobsonbell2026breakthrough]] where they
     are public.
 
-    **Volume and compute.** 12,087 API calls at one request per second is about 3.5 hours and a
-    few hundred MB of JSON; no data files are downloaded. Bands from centre frequency: L 1.1-1.9,
-    S 1.8-2.8, C 4-8, X 7.8-11.2 GHz (GBT); Parkes products by receiver.
+    **Pilot.** Freeze the list, cache responses and respect the archive’s access limits. Check
+    30 randomly chosen targets before running the full query. Estimate the required volume and
+    duration from the pilot. Account for overlapping receiver bands using metadata and record
+    unresolved products. Only the metadata are required.
 
-    **Test (pre-register).** Not a hypothesis test. Fix the band rules, the epoch rule (scans more
-    than 12 h apart are separate epochs) and the matching rules to published samples before
-    running. Report: number of HIP stars with files; with 0001; with raw voltages; with two or
-    more epochs in one band (a 30-star random sample gave 8, i.e. about 27%); total TB per product.
+    **Selection.** Specify the band rules and epoch definition before the full run. Record whether
+    a match uses coordinates, target aliases, time or a native file identifier and show the effect
+    of ambiguous matches. Publish the unmatched rows, failed queries and incomplete target lists
+    separately. A failed query cannot establish that a target lacks public data.
 
-    **What it buys.** The denominator for every BL search on the platform, and the list of
-    multi-epoch star-bands no search has compared.
+    **Outcome.** List multi-epoch targets with no comparison found in the specified publications.
+    Preserve per-scan coverage so a future search can use the same file inventory.
   background: |
-    BL released about 1 PB of raw and reduced data ([[lebofsky2019breakthrough]]). Every search
-    question on the platform starts by guessing which files exist. A spot check on 2026-12-07
-    found GJ699 at two epochs and all three products, and 26 of 30 random HIP targets with 0001
-    files. No public table answers "which star-bands were searched for which signal type".
+    [[lebofsky2019breakthrough]] describes the archive and its products. The same observation can
+    yield several files with different time and frequency resolutions. Counting each as a new
+    observing interval would inflate the apparent exposure.
   acceptance_criteria:
     - "A Parquet table with one row per (target, telescope, band, epoch, product), sizes and md5 lists, built from the API with the query date recorded."
     - "Summary counts are reported: targets with files, with 0001, with raw voltages, and with two or more epochs per band, plus total TB per product."
-    - "Each row carries flags for at least four published samples and for every SETI Commons radio question that names files from it."
-    - "The script reruns from scratch and reproduces the counts within 1%."
+    - "Compare at least four published samples. Give source locators and distinguish exact file matches from provisional target associations."
+    - "Reproduce all counts from the dated metadata. Describe any changes observed when querying live data again."
   deliverables:
     - "Ledger table (Parquet) and the script that builds it"
     - "A one-page summary of the counts, for the hunt scoreboard"
   references: [lebofsky2019breakthrough, price2020breakthrough, choza2024breakthrough, choza2024vizier, traas2021breakthrough, franz2022breakthrough, painter2025novel, jacobsonbell2026breakthrough]
   data_resources:
-    - name: "Breakthrough Listen open data API (plain HTTP; check md5)"
-      url: "http://seti.berkeley.edu/opendata/api/"
+    - name: "Breakthrough Listen · release papers and supplementary tables"
+      url: "https://seti.berkeley.edu/listen2019/"
     - name: "Breakthrough Listen open data search portal"
       url: "https://breakthroughinitiatives.org/opendatasearch"
-  tags: [hunt-radio, first-light, breakthrough-listen-open-data, coverage, ledger, open-data, speed-fast]
+  tags: [hunt-radio, breakthrough-listen-open-data, coverage, ledger, open-data, speed-fast]
 
 - id: h-radio-bl-chirp-detector-pilot
   title: "Build a radio chirp finder and test it on one Breakthrough Listen scan"

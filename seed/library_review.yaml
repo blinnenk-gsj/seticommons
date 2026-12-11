@@ -1,0 +1,165 @@
+# Publication-to-preprint matches checked by title, authors and available DOI.
+open_versions:
+  agol2021refining: {doi: "10.3847/PSJ/abd022", arxiv: "2010.01074"}
+  borra2016discovery: {doi: "10.1088/1538-3873/128/969/114201", arxiv: "1610.03031"}
+  gray2020intermittent: {doi: "10.1017/S1473550420000038", arxiv: "2109.06175"}
+  grimaldi2026undetected: {doi: "10.3847/1538-3881/ae394b", arxiv: "2602.17736"}
+  heller2019decryption: {doi: "10.1017/S1473550417000568", arxiv: "1706.00653"}
+  hippke2019periodic: {doi: "10.1088/1538-3873/aafbac", arxiv: "1901.00523"}
+  isaacson2019breakthrough: {doi: "10.1088/1538-3873/aaeae0", arxiv: "1812.02258"}
+  nilipour2023signal: {doi: "10.3847/1538-3881/acde79", arxiv: "2308.00066"}
+  wright2021strategies: {doi: "10.1016/j.actaastro.2021.07.021", arxiv: "2107.07283"}
+  davenport2022searching: {doi: "10.3847/1538-3881/ac82ea", arxiv: "2206.04092"}
+  deeg2018non: {doi: "10.1051/0004-6361/201732453", arxiv: "1801.00720"}
+  barrett2025breakthrough: {doi: "10.1017/pasa.2025.10060", arxiv: "2506.13459"}
+  cabrales2024searching: {doi: "10.3847/1538-3881/ad2064", arxiv: "2402.11037"}
+  hibbard2026results: {doi: "10.3847/1538-3881/ae18d8", arxiv: "2503.09842"}
+  huang2026fast: {doi: "10.3847/1538-3881/ae2470", arxiv: "2511.21085"}
+  huang2026gaia: {doi: "10.3847/1538-4357/ae9a83", arxiv: "2608.16060"}
+  huang2026wise: {doi: "10.3847/1538-3881/ae31e9", arxiv: "2601.07297"}
+  imran2026missed: {doi: "10.66977/xsci.2610.001s", arxiv: "2610.22050"}
+  jacobsonbell2025anomaly: {doi: "10.3847/1538-3881/adb8e7", arxiv: "2411.16556"}
+  jacobsonbell2025breakthrough: {doi: "10.3847/2515-5172/ae3083", arxiv: "2512.19763"}
+  li2026dual: {doi: "10.3847/1538-3881/ae28cc", arxiv: "2509.09654"}
+  li2026narrowband: {doi: "10.3847/1538-4357/ae8025", arxiv: "2603.19023"}
+  li2026wavelet: {doi: "10.3847/1538-3881/ae8f34", arxiv: "2605.23739"}
+  luan2025multibeam: {doi: "10.3847/1538-3881/adbaef", arxiv: "2502.20419"}
+  manunza2025first: {doi: "10.1016/j.actaastro.2025.04.007", arxiv: "2410.09288"}
+  pardo2025using: {doi: "10.3847/1538-3881/add52b", arxiv: "2505.03927"}
+  ren2025high: {doi: "10.1093/mnrasl/slaf006", arxiv: "2501.05152"}
+  seto2026tess: {doi: "10.3847/1538-4357/ae48ea", arxiv: "2604.06807"}
+  sheikh2026search: {doi: "10.3847/1538-3881/ae6651", arxiv: "2512.18142"}
+  song2026deep: {doi: "10.3847/1538-3881/ae8516", arxiv: "2509.06310"}
+  takahashi2026rotational: {doi: "10.3847/1538-4357/ae4c39", arxiv: "2603.01032"}
+  tremblay2024extragalactic: {doi: "10.3847/1538-4357/ad6b11", arxiv: "2408.10372"}
+  tremblay2025cosmic: {doi: "10.3847/1538-3881/ad9ea5", arxiv: "2501.17997"}
+  tusay2022search: {doi: "10.3847/1538-3881/ac8358", arxiv: "2206.14807"}
+  zhao2026improved: {doi: "10.3847/1538-3881/ae28ca", arxiv: "2512.15809"}
+
+# Methods, astronomical catalogues, foregrounds and natural control populations.
+# These remain searchable and citable. Keep them outside the direct SETI reading queue.
+supporting:
+  - agazie2023nanograv
+  - allison2022first
+  - arimatsu2021detectability
+  - assef2015half
+  - barnes2001hi
+  - bock2026spherex
+  - bolin2025interstellar
+  - brandt2021hipparcos
+  - buder2024galah
+  - caldwell2020tess
+  - carry2024combined
+  - churchwell2009spitzer
+  - cloete2024machine
+  - connors2011earth
+  - contardo2024datadriven
+  - cordiner2025jwst
+  - cotten2016comprehensive
+  - crake2023linking
+  - desi2025data
+  - eggl2020star
+  - eiroa2013dust
+  - elbadry2021million
+  - engelhardt2017observational
+  - evans2010chandra
+  - evans20202sxps
+  - evans2024chandra
+  - farnocchia2023asteroid
+  - fedorets2020establishing
+  - foster2022extraterrestrial
+  - gaiacollaboration2023focused
+  - gentilefusillo2021catalogue
+  - giles2019systematic
+  - giles2020density
+  - gilliland2010initial
+  - gilmore2022gaiaeso
+  - goode2025machine
+  - greenberg2020yarkovsky
+  - greene2023thermal
+  - haynes2018arecibo
+  - hodgkin2021gaia
+  - holman2018heliolinc
+  - holman2023assist
+  - hopkins2023galactic
+  - howard2022no
+  - hui2019insights
+  - ishihara2010akari
+  - jacobsonbell2026nanograv
+  - keith2010high
+  - kennedy2012confusion
+  - kovacs2002box
+  - kreidberg2019absence
+  - kupfer2021year
+  - lai2021infrared
+  - lifset2021search
+  - loyd2018muscles
+  - mainzer2014initial
+  - marceta2023synthetic
+  - markwardt2020search
+  - marocco2021catwise2020
+  - masci2019zwicky
+  - meech2017brief
+  - megiashomar2026fast
+  - meisner2023untimely
+  - merloni2024srg
+  - micheli2018nongravitational
+  - montet2017long
+  - murphy2021results
+  - neugebauer1984infrared
+  - pal2020solar
+  - patel2014sensitive
+  - perdelwitz2024analysis
+  - petit2014polarbase
+  - planck2016planck
+  - ribas2023carmenes
+  - robert2024frequency
+  - schlafly2019unwise
+  - seligman2023dark
+  - seligman2024two
+  - seligman2025discovery
+  - sergeyev2021million
+  - sharkey2021lunarlike
+  - shimwell2022lofar
+  - sibthorpe2018analysis
+  - siraj2022meteor
+  - solarz2020spectroscopic
+  - spada2023revisiting
+  - speyerer2016quantifying
+  - tanga2023gaia
+  - tonry2018atlas
+  - toomey2025parkes
+  - trifonov2020public
+  - verberne2024improved
+  - veres2017statistical
+  - wagner2014distribution
+  - warner2009asteroid
+  - westmeier2022wallaby
+  - wheeler2019weird
+  - wiegert2025upper
+  - wiersema2022short
+  - wilson2019unbiased
+  - yoon2025first
+  - zieba2023no
+
+# Keep public-attitude surveys in the history and policy collection.
+kinds:
+  eldadi2025surveys: policy
+  impey2026extraterrestrial: policy
+  duran2026epistemic: policy
+  engesser2026communicating: policy
+  depaulis2026global: policy
+  hessman2025detection: commentary
+
+notes:
+  borra2016discovery: "The SDSS analysis reported periodic structure in some stellar spectra. Isaacson et al. tested three targets at higher resolution. Hippke examined ordinary absorption lines as a control."
+  isaacson2019breakthrough: "Three stars selected from the SDSS report were observed with the Automated Planet Finder. The reported modulation did not recur in these three spectra. The other targets were outside this check."
+  hippke2019periodic: "Synthetic solar spectra show how the spacing of absorption lines can generate Fourier peaks. Apply the same sampling and processing to the synthetic and observed spectra before interpreting a peak."
+  grimaldi2026undetected: "A Bayesian analysis conditions on an assumed number of missed contacts. Its implications for future detectability depend on that assumption and the emission model. The paper does not establish that any such contact occurred."
+  cabrales2024searching: "The authors examined TESS light curves of 32 stars near predicted SN 1987A ellipsoid crossings. Their timing and target cuts provide a starting point for a separate, cadence-aware test of short pulses."
+  nilipour2023signal: "This Gaia DR3 study compares predicted crossing times for four historical supernovae with the epochs of published variable-star light curves. Survey dates and gaps determine which predictions can be tested."
+  song2026deep: "Five FAST L-band pointings sampled TRAPPIST-1 in October 2024. The observing log provides the timestamps for an independent test of which planet alignments, if any, the observations covered."
+  jacobsonbell2025breakthrough: "Green Bank observed 3I/ATLAS on 18 December 2025 in receiver bands spanning 1–12 GHz. Compare thresholds at the time and frequency of each observation before combining with another telescope."
+  sheikh2026search: "The Allen Telescope Array searched 3I/ATLAS for narrowband radio signals. Interpret each limit at its observing date, telescope distance and drift rate."
+  li2026narrowband: "FAST searched for narrowband emission from 3I/ATLAS across several epochs. Compare its observation log with the periodic search before counting any exposure twice."
+  hessman2025detection: "Satire. The paper imagines industrial distilling on GJ 1132b. It supplies no evidence for an extraterrestrial civilisation."

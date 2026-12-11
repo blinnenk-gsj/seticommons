@@ -733,7 +733,7 @@ problems:
     - "Notebook from the DR1 Parquet tables to per-source model likelihood ratios"
     - "Candidate table with ladder classes"
     - "Limit table for two-level sources"
-  references: []
+  references: [deruiter2026vast]
   data_resources:
     - name: "VAST Extragalactic DR1 light-curve database and cutouts (CSIRO DAP)"
       url: "https://doi.org/10.25919/nh9d-t846"

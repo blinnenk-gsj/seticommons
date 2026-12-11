@@ -1,0 +1,169 @@
+"""Queries for the public record. A submission, a check and awarded points are different things."""
+from __future__ import annotations
+
+from collections import Counter
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, contains_eager, load_only
+
+from . import channels, targets, tracks
+from .contracts import SETTLED_POSITIVE
+from .models import (
+    FINISHING_KINDS, HIDDEN_PROBLEM_STATUSES, Answer, Contribution, Contributor, Lease, Problem, Search, Unit,
+)
+
+PAGE_SIZE = 25
+# A step can be either pending or confirmed. Never add its count to the status counts.
+FILTERS = {
+    "all": "All",
+    "submitted": "Awaiting checks",
+    "confirmed": "Confirmed",
+    "steps": "Progress steps",
+    "revise": "Needs revision",
+}
+
+
+def _public(stmt):
+    return (stmt.select_from(Contribution)
+            .join(Problem, Problem.id == Contribution.problem_id)
+            .join(Contributor, Contributor.id == Contribution.contributor_id)
+            .where(Contribution.status != "hidden", Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)))
+
+
+def counts(db: Session, contributor_id: int | None = None) -> dict:
+    """Count each public submission once, including those without settled credit."""
+    stmt = _public(select(
+        func.count(Contribution.id).label("total"),
+        func.count(func.distinct(Contribution.contributor_id)).label("authors"),
+        func.count().filter(Contribution.status == "submitted").label("pending"),
+        func.count().filter(Contribution.status.in_(SETTLED_POSITIVE)).label("confirmed"),
+        func.count().filter(Contribution.kind.notin_(FINISHING_KINDS)).label("steps"),
+    ))
+    if contributor_id is not None:
+        stmt = stmt.where(Contribution.contributor_id == contributor_id)
+    return dict(db.execute(stmt).mappings().one())
+
+
+def notebook(db: Session) -> dict:
+    """Highlight actual published work, without revealing assignments or sealed reviews."""
+    query = _public(select(Contribution.id, Contribution.title, Contribution.kind,
+                           Contribution.created_at, Contribution.status, Contribution.problem_id))
+    query = query.where(Contributor.is_banned.is_(False), Contribution.status.in_(["submitted", *SETTLED_POSITIVE]))
+    query = query.order_by(Contribution.created_at.desc(), Contribution.id.desc())
+    entries, seen = [], set()
+    for row in db.execute(query.limit(30)).mappings():
+        if row["problem_id"] in seen:
+            continue
+        seen.add(row["problem_id"])
+        entries.append(dict(row))
+        if len(entries) == 2:
+            break
+    return {"entries": entries, "review": tracks.preview(db, "review")}
+
+
+def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = None, path: str = "/activity") -> dict:
+    """One bounded page of contribution cards. Never load bodies, reports or credentials."""
+    view = view if view in FILTERS else "all"
+    stmt = _public(select(Contribution))
+    if contributor_id is not None:
+        stmt = stmt.where(Contribution.contributor_id == contributor_id)
+    if view == "steps":
+        stmt = stmt.where(Contribution.kind.notin_(FINISHING_KINDS))
+    elif view == "confirmed":
+        stmt = stmt.where(Contribution.status.in_(SETTLED_POSITIVE))
+    elif view != "all":
+        stmt = stmt.where(Contribution.status == view)
+    total = db.scalar(select(func.count()).select_from(stmt.with_only_columns(Contribution.id).subquery())) or 0
+    pages = max(1, (total + PAGE_SIZE - 1) // PAGE_SIZE)
+    n = min(pages, max(1, n))
+    stmt = stmt.options(
+        load_only(Contribution.id, Contribution.title, Contribution.status, Contribution.kind,
+                  Contribution.created_at, Contribution.problem_id, Contribution.contributor_id),
+        contains_eager(Contribution.problem).load_only(Problem.id, Problem.title, Problem.status),
+        contains_eager(Contribution.contributor).load_only(
+            Contributor.id, Contributor.handle, Contributor.github_login, Contributor.display_name),
+    )
+    items = db.scalars(stmt.order_by(Contribution.created_at.desc(), Contribution.id.desc())
+                       .limit(PAGE_SIZE).offset((n - 1) * PAGE_SIZE)).all()
+    return {"contribs": items, "view": view, "page_n": n, "pages": pages, "matched": total, "filters": FILTERS,
+            "page_url": lambda number: f"{path}?view={view}&page_n={number}#submissions"}
+
+
+def latest_authors(db: Session, limit: int = 8) -> list[dict]:
+    """A single recent entry per author, ordered by activity, separate from the points ranking."""
+    recent = _public(select(
+        Contribution.id.label("id"),
+        func.row_number().over(partition_by=Contribution.contributor_id,
+                               order_by=(Contribution.created_at.desc(), Contribution.id.desc())).label("pos"),
+        func.count().over(partition_by=Contribution.contributor_id).label("submitted"),
+        func.count().filter(Contribution.status == "submitted").over(
+            partition_by=Contribution.contributor_id).label("pending"),
+    )).where(Contributor.is_banned.is_(False),
+             Contribution.status.in_(["submitted", *SETTLED_POSITIVE])).subquery()
+    rows = db.execute(
+        select(Contribution, recent.c.submitted, recent.c.pending)
+        .join(recent, recent.c.id == Contribution.id).join(Contribution.contributor)
+        .options(load_only(Contribution.id, Contribution.title, Contribution.status, Contribution.kind,
+                           Contribution.created_at, Contribution.contributor_id),
+                 contains_eager(Contribution.contributor).load_only(
+                     Contributor.handle, Contributor.github_login, Contributor.display_name))
+        .where(recent.c.pos == 1)
+        .order_by(Contribution.created_at.desc(), Contribution.id.desc()).limit(limit))
+    return [{"work": work, "submitted": total, "pending": pending} for work, total, pending in rows]
+
+
+def volunteer_offer(db: Session) -> dict | None:
+    """Suggest a real queue without holding a slot or revealing an assigned reviewer."""
+    for track in ("review", "star", "read"):
+        choice = tracks.preview(db, track)
+        if choice["open_units"]:
+            return choice
+    return None
+
+
+def models_used(db: Session, c: Contributor) -> list[dict]:
+    """Latest use across leases and submissions. A model named only on a submission is not a lease."""
+    used = {m: (n, at) for m, n, at in db.execute(
+        select(Lease.model, func.count(), func.max(Lease.created_at))
+        .where(Lease.contributor_id == c.id, Lease.model.is_not(None)).group_by(Lease.model))}
+    for m, at in db.execute(_public(select(Contribution.model, func.max(Contribution.created_at))).where(
+            Contribution.contributor_id == c.id, Contribution.model.is_not(None)).group_by(Contribution.model)):
+        count, last = used.get(m, (0, at))
+        used[m] = count, max(last, at)
+    if c.model:
+        used.setdefault(c.model, (0, c.created_at))
+    return [{"model": m, "tasks": n} for m, (n, _) in sorted(used.items(), key=lambda x: x[1][1], reverse=True)]
+
+
+def channel_work(db: Session, contributor_id: int) -> list[dict]:
+    """Count submissions and completed search or vetting tasks. Only the channel totals are public."""
+    from .vetting import CONTRIBUTION_REF
+
+    questions = Counter(dict(db.execute(
+        _public(select(Contribution.problem_id, func.count())).where(Contribution.contributor_id == contributor_id)
+        .group_by(Contribution.problem_id)).all()))
+    search_refs, vet_refs = Counter(), Counter()
+    for ref in db.scalars(select(Unit.ref).join(Answer, Answer.unit_id == Unit.id).where(
+            Answer.contributor_id == contributor_id, Unit.kind.in_(("shard", "vet")))):
+        parent = ref.split("#", 1)[0]
+        if parent.startswith(CONTRIBUTION_REF):
+            if parent[len(CONTRIBUTION_REF):].isdigit():
+                vet_refs[int(parent[len(CONTRIBUTION_REF):])] += 1
+        else:
+            search_refs[parent] += 1
+    if vet_refs:
+        for ref, pid in db.execute(_public(select(Contribution.id, Contribution.problem_id))
+                                   .where(Contribution.id.in_(vet_refs))):
+            questions[pid] += vet_refs[ref]
+    if search_refs:
+        for ref, pid in db.execute(select(Search.id, Search.problem_id).where(Search.id.in_(search_refs))):
+            questions[pid] += search_refs[ref]
+    channels_used = Counter()
+    for pid, n in questions.items():
+        if targets.is_target(pid):
+            cid = (targets.family(targets.split_id(pid)[0]) or {}).get("hunt")
+        else:
+            cid = channels.channel_of_problem(db, pid)
+        if cid and channels.get(cid):
+            channels_used[cid] += n
+    return [{"id": cid, "title": channels.get(cid).get("title", cid), "n": n} for cid, n in channels_used.most_common()]

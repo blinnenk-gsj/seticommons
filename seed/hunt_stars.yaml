@@ -284,114 +284,71 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-stars-nearest-3d-acceleration-census
-  title: "Search for stellar engines among the 359 stars of Gaia DR4's 10 pc dynamics sample"
+  title: "Which nearby stars still accelerate after accounting for companions?"
   area: artifacts
   kind: data-analysis
-  difficulty: starter
+  difficulty: advanced
   statement: |
-    Gaia DR4 publishes a curated table, `gaiadr4.nearest_stars_dynamics` (1,077 rows: a linear, an
-    acceleration and a jerk solution for each of 359 stars), for the 359 targets in Gaia DR4's
-    nearby-star dynamics sample (a 10 pc study). No earlier SETI Commons problem used it. The sample is
-    neither complete to 29 pc nor strictly within 10 pc: 12 stars have distance_pc > 10 in at least one
-    solution, up to 29.04 pc (linear solution; 29.07 pc in the jerk solution) for CWISE
-    J061741.79+194512.8 A (TAP, 2026-12-10). For each star it gives the tangential acceleration
-    and jerk from Gaia astrometry (`accel_tan`, `jerk_tan` in mas/yr^2 and mas/yr^3), the radial
-    acceleration from spectroscopic RV time series (`accel_spect`, m/s/yr), the perspective
-    acceleration (`persp_accel_rv`), the Hipparcos-Gaia proper-motion anomaly (`hg_pma_*`), the known
-    multiplicity, masses and spectral types. Build the three-dimensional acceleration of every star,
-    subtract what its known companions and planets explain, and list the stars where a significant
-    acceleration is left. Builds on `cg-hgca-stellar-thrust-25yr-baseline` and
-    `cg-gaia-dr4-jerk-free-accelerations`, which work on much larger samples at much higher thresholds.
+    Use the Gaia DR4 nearby-star dynamics sample [[gaia2026dynamics]] to bound persistent unexplained
+    stellar acceleration. The table contains 1,077 fits for 359 targets in a study of the 10 pc
+    neighbourhood. The three fits per star share observations. Some fitted distances exceed 10 pc.
+    Report these separately and avoid a volume-complete population claim.
 
-    **Why these stars.** A thrust of 1e-9 m/s^2 moves a star about 50 light years in a million
-    years (d = a t^2 / 2), the scale of the mass-ejecting engine of [[caplan2019stellar]]. Converting the
-    table's units: a_t [m/s/yr] = 4.74047 x accel_tan [mas/yr^2] x d [pc], and 1 m/s/yr = 3.17e-8 m/s^2.
-    For Proxima Centauri the table gives accel_tan = 0.0116 +- 0.0033 mas/yr^2, i.e. a tangential error
-    of 0.02 m/s/yr = 6.4e-10 m/s^2, and accel_spect = 0.28 +- 0.10 m/s/yr (8.9e-9 +- 3.2e-9 m/s^2). The
-    only stellar-engine search in our ledger ([[huang2026gaia]], arXiv:2608.16060, Gaia DR3; corpus
-    check 2026-12-10) reached about 1.1e-5 m/s^2 at best. Stars this close therefore reach thresholds
-    three to four orders of magnitude lower.
+    **Start small.** Query `gaiadr4.nearest_stars_dynamics` for one star with a known companion and
+    one comparison star. Verify the column units, epoch, multiplicity, solution quality and which
+    perspective terms have already been removed. Freeze the solution-selection rule and companion
+    catalogues before computing the full sample.
 
-    **What a limit means physically.** A photon drive needs power P = M a c: at a = 1e-9 m/s^2 on a
-    1 M_sun star that is 6e29 W, about 1,600 L_sun, so radiation-pressure (Shkadov) engines, which give
-    at most L / (M c) = 6.4e-13 m/s^2 for the Sun ([[forgan2013possibility]]), stay out of reach. The
-    limit instead bounds engines that eject mass: dM/dt = M a / v_ex, i.e. 3e-8 M_sun/yr at
-    a = 1e-9 m/s^2 and v_ex = 1,000 km/s. Quote every per-star limit both as a in m/s^2 and as dM/dt
-    for v_ex = 1,000 km/s.
+    **Measure a vector.** Compare the linear, acceleration and jerk solutions. Use `accel_ra_linear`,
+    `accel_dec_linear` and `accel_spect` in metres per second per Julian year when present. Divide by
+    31,557,600 to convert to m/s². The angular magnitude `accel_tan` has units of mas/yr². Multiplying
+    by 4.74047 times the distance in parsecs gives a tangential magnitude in m/s per year.
+    That magnitude alone carries no position angle. Check the Hipparcos–Gaia proper motion anomaly
+    over its own time baseline [[brandt2021hipparcos]].
 
-    **Companion-subtraction model.** A bound companion of mass m at true separation r >= s (s the
-    projected separation) pulls with a = G m / r^2 <= G m / s^2; its sky-projected and line-of-sight
-    parts depend on the unknown orientation. For each star, the residual is the measured 3-D vector
-    minus the perspective term, and it counts as explained if some orientation and r >= s of the known
-    companions (masses from the table or a mass-luminosity relation) reproduces it within 2 sigma.
-    Known planets enter through their Keplerian RV and astrometric signatures at the DR4 epoch.
+    **Test orbital explanations.** Check the multiplicity flags and Gaia orbital solutions
+    [[arenou2026binary]] against the Exoplanet Archive, Washington Double Star catalogue and published
+    imaging constraints. For a companion of mass m at projected separation s, Gm/s² is an upper bound
+    on the instantaneous total acceleration if the true separation is at least s. Project each
+    plausible orbit through the actual astrometric and radial velocity observing windows. Include
+    unknown inclination, phase, photocentre motion, correlated errors, activity and instrument offsets.
+    A small jerk measured over a short interval cannot by itself rule out a companion.
 
-    **Data.** Gaia TAP `https://gea.esac.esa.int/tap-server/tap`, table
-    `gaiadr4.nearest_stars_dynamics` (666 kB in bulk). Measured 2026-12-07: 1,077 rows (359 stars, three solutions each), maximum
-    distance_pc 29.07 pc over all solutions (see above); counted over rows, 718 have accel_tan, 546 accel_spect, 375 a Hipparcos-Gaia anomaly; 271 have
-    accel_tan_snr > 5 and 82 hg_pma_snr > 5; multiplicity 1 for 603 rows, 2 for 306, 3-5 for 168.
-    Known companions and planets: the table's own multiplicity and `sys` columns, the NASA Exoplanet
-    Archive (`pscomppars`), the Washington Double Star catalogue on the CfA VizieR mirror (B/wds), and
-    Gaia DR4 `nss_two_body_orbit`, `nss_acceleration_astro` and `nss_resolved_pair`.
+    **Calibrate the test.** Fit a residual vector after the orbital and perspective terms. Record
+    the confidence construction or the likelihood and prior for each 95% bound. Check the result
+    against an alternative companion model. Where a component is missing, give a projected limit
+    or record why even that is unavailable. Inject 1e-9 and 1e-8 m/s² vectors in random directions.
+    Measure recovery, coverage and the false-positive rate across the search.
 
-    **Volume and compute.** Under 50 MB of downloads and minutes of CPU: one session.
-
-    **Test (pre-register).**
-    1. Fix the significance threshold (5 sigma on the acceleration vector after subtracting the
-       perspective term) and the list of companion sources before looking at residuals.
-    2. For each star with a significant acceleration, compute the acceleration that every known bound
-       companion exerts (projected separation, masses; for unknown orbits, the allowed range over
-       orientations) and the RV trend of every known planet. Keep stars whose acceleration lies outside
-       the allowed range.
-    3. For each survivor, compute the minimum mass of an unseen companion that could explain it at
-       each separation (m >= a r^2 / G with r at least the projected separation implied by the jerk
-       limit) and compare with what Gaia DR4 (resolved pairs, RUWE, photometry) and published imaging
-       exclude. Natural endpoint: a brown dwarf, white dwarf or planet allowed by the data.
-    4. Report every survivor, and for the rest the upper limit on unexplained acceleration per star.
-
-    **False positives.** Activity cycles shift the measured RVs by m/s over a decade (convective
-    blueshift), enough to fake accel_spect at the 0.1 m/s/yr level; check against activity indices.
-    Unresolved companions with periods much longer than the baseline; wrong distances or masses;
-    differences in the RV zero points of the spectrographs combined in rv_spect. Galactic tidal
-    accelerations are below 1e-12 m/s^2 at these distances and can be ignored.
-
-    **What a detection looks like.** A single nearby star with a 5-sigma acceleration, constant
-    between the Hipparcos-Gaia chord and the DR4 instantaneous value, for which every companion able to
-    produce it is excluded by imaging and Gaia: reported as "unexplained after checks" with a request
-    for high-contrast imaging and precise RVs. **What a null buys:** per-star limits on unexplained
-    acceleration for all 359 targets of the DR4 10 pc dynamics sample, at 1e-9 to 1e-8 m/s^2 for the
-    best-measured stars, a thousand times below the DR3 search.
-
-    **What is new.** Earlier thrust tests used one or two velocity components on large samples; this
-    is the first in our ledger to combine astrometric, spectroscopic and Hipparcos-Gaia accelerations
-    into a 3-D residual after companion subtraction, at engine-scale (1e-9 m/s^2) sensitivity.
+    **Interpretation.** List significant residuals with the companion masses and separation ranges
+    still allowed by the data. Compare with the DR3 selection in [[huang2026gaia]]. For a stated
+    stellar mass M, express each supported three-dimensional bound as a conditional mass-loss rate
+    M a / v for an ideal collimated outflow at v = 1,000 km/s. A residual alone gives no evidence
+    for the engineering mechanism.
   background: |
-    Stellar engines ([[forgan2013possibility]], [[caplan2019stellar]]) would push their star with a
-    nearly constant force. [[huang2026gaia]] searched Gaia DR3 acceleration solutions within 200 pc;
-    SETI Commons' cg-hgca-stellar-thrust-25yr-baseline and cg-gaia-dr4-jerk-free-accelerations extend that
-    to 25-year and 66-month baselines. None uses the radial component, and none uses the DR4 table
-    that already combines astrometric, spectroscopic and Hipparcos-Gaia accelerations for the 359
-    targets of its 10 pc study, where the thresholds are lowest. [[brandt2021hipparcos]] describes the
-    Hipparcos-Gaia method; [[lingam2020constraints]] discusses which engine types Gaia can constrain.
+    Stellar engines could produce sustained acceleration [[caplan2019stellar]]. A photon drive
+    powered by the star at luminosity L has a characteristic acceleration scale L/(M c)
+    [[forgan2013possibility]]. State which physical models the sensitivity can reach
+    [[lingam2020constraints]]. Binaries and activity are central to the inference.
   acceptance_criteria:
-    - "The full table is retrieved and the row counts (1,077 rows, 359 stars; accel_tan, accel_spect and hg_pma coverage) and the number of stars with distance_pc > 10 per solution are reproduced or corrected."
-    - "The threshold, companion sources and the companion-subtraction rule (orientation range, r >= s, 2-sigma tolerance) are fixed in a timestamped note before residuals are computed."
-    - "Every star with a significant acceleration is listed with the companions considered and the verdict (explained, unseen companion allowed, unexplained)."
-    - "Per-star 95% upper limits on unexplained acceleration are published in m/s^2, with the equivalent dM/dt at v_ex = 1,000 km/s, for all 359 stars."
-    - "The code is checked by adding a known constant acceleration (1e-9 and 1e-8 m/s^2, random direction) to the measured values of every star and recovering it within errors."
+    - "Reproduce or correct the 359-target count, report coverage by solution and component and identify targets beyond 10 pc."
+    - "Document the fit selection, covariance, perspective correction and observing window used for each residual."
+    - "Give a 95% bound in m/s² or a missing-data reason for every target. Distinguish projected and three-dimensional bounds."
+    - "Report recovery and calibration on injected and control samples, including uncertainty and alternative companion models."
+    - "For each significant residual, list ordinary explanations and the additional observations needed to test them."
   deliverables:
-    - "Notebook from the TAP query to the per-star 3-D acceleration table"
-    - "Table of survivors with minimum unseen-companion masses and the data that exclude them"
-    - "Per-star limit table (CSV) and one figure: limit against distance"
-  references: [huang2026gaia, forgan2013possibility, caplan2019stellar, brandt2021hipparcos, lingam2020constraints]
+    - "Source queries, replayable calculations and a table of the available components and limits."
+    - "A plot of sensitivity against distance, a recovery table and case notes for unresolved residuals."
+  references: [gaia2026dynamics, arenou2026binary, huang2026gaia, forgan2013possibility, caplan2019stellar, brandt2021hipparcos, lingam2020constraints]
   data_resources:
+    - {name: "Gaia DR4 dynamics column definitions", url: "https://gaia.aip.de/metadata/gaiadr4/nearest_stars_dynamics/"}
     - name: "Gaia DR4 TAP (gaiadr4.nearest_stars_dynamics)"
       url: "https://gea.esac.esa.int/tap-server/tap"
     - name: "NASA Exoplanet Archive TAP"
       url: "https://exoplanetarchive.ipac.caltech.edu/TAP"
     - name: "Washington Double Star catalogue (VizieR B/wds, CfA mirror)"
       url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=B/wds"
-  tags: [hunt-stars, first-light, stellar-thrust, gaia-dr4, astrometry, radial-velocity, nearby-stars, open-data, speed-fast]
+  tags: [hunt-stars, stellar-thrust, gaia-dr4, astrometry, radial-velocity, nearby-stars, open-data, speed-fast]
 
 - id: h-stars-gaia-rv-trend-thrust
   title: "Search for stars being pushed toward or away from us in 36,784 Gaia velocity trends"

@@ -1,58 +1,52 @@
 # The Grand Problems in SETI.
-# Sixteen grand challenges, the discovery hunts first. None can be solved by one contribution; each moves forward through its
-# milestone problems (ids of problems in the other seed files). Milestones that do not exist are skipped.
+# Sixteen grand challenges, with the discovery searches first. Each milestone links to a problem or
+# audit in the seed files. Each published result links to a source in the literature catalogue.
 # Milestones are listed in dependency order, from foundation to synthesis: work early in a list is
 # what later work builds on. The comments inside each list name the stages.
-# Written for SETI Commons on 2026-12-06, restructured 2026-12-07. Every reference id is in the literature map.
-
-# Restructured 2026-12-09 as the Grand Problems in SETI: discovery hunts first, every hunt question linked.
 millennium:
 
 - id: m13-radio-signal
   number: 1
-  title: Catch a radio signal from another star
+  title: "Which radio signals survive independent checks?"
   question: |
-    Search the public radio archives for a signal no star or satellite makes: narrow tones, chirps, pulses
-    that sweep the wrong way, signals that repeat in a star's own frame. Breakthrough Listen's archive of
-    nearby stars comes first, then the bands that published searches have barely covered: 10-50 MHz,
-    270-470 MHz and most of 12-50 GHz (no matching narrowband search is documented in our ledger), and
-    depth and repeat epochs below 90 MHz, where the only narrowband limits come from one 30 s OVRO-LWA epoch. If nothing is found, every star gets a number: the faintest transmitter it could have.
+    Search for a tone or pulse that follows a sky position and survives interference tests on
+    separate observations. For each target, report the frequencies, observing time, drift range
+    and transmitter powers the search could have detected.
   why: |
-    Radio is where SETI began and where most people expect the first signal. Much of the public data has
-    only been searched once, for one kind of signal, and whole frequency ranges have no narrowband
-    search with stated limits in our ledger.
+    A signal can disappear during a comparison scan simply because the source is intermittent.
+    Observations from another site and a search for related frequencies give different tests of
+    its origin.
   state: |
-    Breakthrough Listen and UCLA searches of nearby stars at 1-2 GHz found no transmitter
-    ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]]), mostly for narrow
-    drifting tones in one pipeline. At low frequencies the MWA searched 98-133 MHz
-    ([[tingay2016opportunistic]], [[tingay2018search]], [[tremblay2020seti]], [[tremblay2024extragalactic]]),
-    international LOFAR stations 110-190 MHz ([[johnson2023simultaneous]]), and the OVRO-LWA imaged the whole
-    visible sky at 50-86 MHz in one 30 s epoch, reaching about 1e14 W EIRP at 10 pc ([[kosogorov2026all]]);
-    Starlink's unintended emission is now a major low-frequency foreground ([[divruno2023unintended]],
-    [[bassa2024bright]]). Chirps, short bursts, modulated carriers and several frequency ranges have few
-    or no published searches in our ledger.
+    A drifting tone near 982 MHz appeared towards Proxima Centauri [[smith2021radio]]. The pattern
+    of related signals favoured local interference [[sheikh2021analysis]]. Nearby-star surveys
+    [[enriquez2017breakthrough]], [[price2020breakthrough]] and [[margot2023search]] also show why
+    sensitivity and pipeline recovery matter. At lower frequencies, a simultaneous two-site search
+    [[johnson2023simultaneous]] offers a useful control for local signals.
   scoreboard:
-  - measure: Narrowband transmitter rate, stars within 50 pc, 1.1-1.9 GHz
-    best_now: Fewer than about 0.1% host a high-duty-cycle transmitter of about 1e13 W EIRP (692 stars; nominal limit, no pipeline-efficiency correction)
-    ref: enriquez2017breakthrough
-    next: The same statement with a measured pipeline recovery rate, and a first ledgered limit at 10-50 MHz or 270-470 MHz
-  - measure: Narrowband transmitter limit below 90 MHz
-    best_now: About 1.2e14 W EIRP at 10 pc for an unresolved ~10 Hz line, 50-86 MHz, whole visible sky, one 30 s epoch (10 sigma)
-    ref: kosogorov2026all
-    next: Multi-epoch limits (persistence and duty cycle) at 42-86 MHz from archived LOFAR LBA or MWA data, and any limit at 10-42 MHz
-  - measure: Narrowband transmitter rate with pipeline efficiency included, stars within 100 pc, 1.15-1.73 GHz
-    best_now: Fewer than 6.6% host a continuous transmitter above 1e13 W EIRP (95% confidence, injection-recovery included)
-    ref: margot2023search
-    next: An efficiency-corrected limit below 2% (a factor 3 tighter) from combining the public Breakthrough Listen and UCLA L-band archives
+    - measure: "Nearby stars at 1.1–1.9 GHz"
+      best_now: "Eleven events passed the first cuts for 692 stars. Detailed checks found them consistent with human interference."
+      ref: enriquez2017breakthrough
+      next: "Measure how often intermittent interference survives the same observing sequence."
+    - measure: "Transmitters within 100 pc"
+      best_now: "The survey reported a 95% upper bound of 6.6% for stars hosting detectable transmitters above 10¹³ W EIRP under its assumptions."
+      ref: margot2023search
+      next: "Apply the measured recovery and duty model to overlapping targets in an independent archive."
+    - measure: "Signals at 50–86 MHz"
+      best_now: "For an unresolved emitter at 10 pc, the reported 10σ EIRP threshold was about 10¹⁴ W."
+      ref: kosogorov2026all
+      next: "Repeat at another epoch and quantify the effect of interference masks."
   resolution:
-  - A published search of the public Breakthrough Listen archive for at least one new signal shape, with measured recovery.
-  - A narrowband search with stated limits and measured completeness in a frequency range where our ledger documents none (10-50 MHz, 271-470 MHz or most of 12-50 GHz).
-  - A transmitter limit for every nearby star that any public radio observation covers.
+    - "A documented search for a second signal shape with recovery measured on held-out injections."
+    - "Per-target limits conditional on signal strength, drift rate, observing time and position in the beam."
+    - "Independent checks of surviving events with time–frequency data and a record of all comparison scans."
   observables:
   - Breakthrough Listen open data (GBT, Parkes)
   - LOFAR, MWA, uGMRT, MeerKAT, VLA and ALMA archives
   - HI survey cubes (GALFA-HI, HI4PI, ASKAP, ALFALFA, HIPASS)
   milestones:
+    - study-blc1-evidence
+    - study-blc1-measure
+    - study-blc1-search
     - thy-bycatch-limits-all-radio-surveys
     - core-bl-per-pointing-bycatch-eirp-limits
     - core-bl-0002-high-drift-narrowband
@@ -92,37 +86,44 @@ millennium:
     - x-radio-bl-close-in-planet-ephemeris-drift
     - x-radio-starlink-uemr-mimic-rate-lowfreq-imaging
   areas: [radio]
-  references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, johnson2023simultaneous, kosogorov2026all, divruno2023unintended, bassa2024bright]
+  references: [enriquez2017breakthrough, price2020breakthrough, margot2023search, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, johnson2023simultaneous, kosogorov2026all, divruno2023unintended, bassa2024bright, smith2021radio, sheikh2021analysis]
 
 - id: m14-laser-signal
   number: 2
-  title: Catch a laser signal
+  title: "Can a spectral line be traced to a distant transmitter?"
   question: |
-    A laser aimed at us would show up as an impossibly narrow line in a star's spectrum. Millions of star
-    spectra sit in public archives (HARPS, SDSS, GALAH, DESI, Gaia, X-shooter, JWST): search them,
-    exposure by exposure, for lines no atom or instrument explains. If nothing is found, each star gets
-    the weakest laser it could have.
+    Look for narrow optical emission from a stellar direction. Test whether a line follows the
+    source across exposures and whether a second instrument can recover it.
   why: |
-    Lasers can outshine their star in one colour across light years, and the spectra to catch them already
-    exist. Most were taken to measure planets or chemistry, and almost none have been searched this
-    way.
+    A sharp line from calibration equipment, the night sky or a detector artefact may pass a
+    single-exposure search. Stars observed on the same night can reveal a common instrumental
+    pattern.
   state: |
-    Keck HIRES spectra of about 5,600 nearby stars showed no laser lines ([[tellis2017search]]). The large
-    public archives, with millions of spectra and many epochs per star, have barely been used.
+    The Keck HIRES analysis measured thresholds by injecting lines into real spectra
+    [[tellis2017search]]. A search of Proxima Centauri showed how calibration light enters a
+    spectrum [[marcy2021search]]. The wider HARPS survey [[fields2025star]] checked candidate
+    wavelengths in repeat exposures and in other stars observed on the same nights.
   scoreboard:
-  - measure: Continuous optical laser rate, warm Earth-size planets around 5600 nearby FGKM stars
-    best_now: Fewer than 0.1% beam lasers toward Earth (laser thresholds 3 kW to 13 MW, Keck HIRES 364-789 nm)
-    ref: tellis2017search
-    next: A factor 10 tighter from archival spectra of 50,000 or more stars (Gaia RVS, DESI DR1, LAMOST), with injection-recovery
+    - measure: "Continuous lasers in Keck spectra"
+      best_now: "For 5,600 stars, thresholds ranged from 3 kW to 13 MW assuming a diffraction-limited 10 m transmitter pointed towards Earth."
+      ref: tellis2017search
+      next: "Recover the wavelength-dependent thresholds and state the beam convention."
+    - measure: "Candidate recurrence in HARPS"
+      best_now: "The initial search used one spectrum per star for 2,821 stars. The team then examined 1,835 more exposures of selected targets."
+      ref: fields2025star
+      next: "Compare repeat rates in detector, observatory and stellar reference frames."
   resolution:
-  - A laser-line search of at least one archive of more than 100,000 spectra, with injection-recovery.
-  - A per-star laser limit for the nearest stars, by wavelength.
-  - Every laser-line candidate from every archive in one table, checked for repeats.
+    - "An exposure-level inventory that separates available spectra from those searched."
+    - "A measurement of injected-line recovery by wavelength, line width and stellar type."
+    - "A repeatability test using comparison stars, multiple epochs and independent instruments where available."
   observables:
   - Public echelle archives (HARPS, HARPS-N, FEROS, UVES, HIRES, CARMENES)
   - Survey spectra (SDSS, GALAH, LAMOST, DESI, Gaia RVS and XP)
   - JWST and MUSE spectra
   milestones:
+    - study-harps-evidence
+    - study-harps-measure
+    - study-harps-search
     - oir-gaia-rvs-laser-lines
     - cg-gaia-xp-sampled-unresolved-line-census
     - oir-desi-dr1-laser-coincidence-search
@@ -160,46 +161,50 @@ millennium:
     - x-lasers-espresso-nearest-stars-all-epochs
     - x-lasers-carmenes-planet-frame-m-dwarfs
   areas: [optical-ir]
-  references: [tellis2017search]
+  references: [tellis2017search, marcy2021search, fields2025star]
 
 - id: m3-waste-heat-census
   number: 3
-  title: "Find a Dyson sphere"
+  title: "How much stellar energy could be reradiated as waste heat?"
   question: |
-    Any civilisation that uses a lot of energy has to get rid of it as heat. Search the infrared sky,
-    star by star and galaxy by galaxy, for stars glowing warmer than they should, from our nearest
-    neighbours to the Magellanic Clouds. If nothing is found, the hunt still says how much of each star's
-    light could be hidden.
+    Measure temperature-dependent upper limits on excess luminosity for a defined sample. Separate
+    emission associated with the star from foreground and background sources. Test the recovery of
+    injected excesses.
   why: |
-    A Dyson sphere or swarm is the best-known idea in SETI, and the one that does not need anyone to want
-    to be found. The infrared archives (IRAS, AKARI, WISE, Spitzer, Herschel, now SPHEREx) cover the
-    whole sky, but for most of them our ledger documents no star-by-star waste-heat limits.
+    The angular resolution of a survey can determine which object appears to emit the light. An
+    excess near a star can arise from a debris disc, a companion or a distant galaxy.
   state: |
-    The idea goes back to [[dyson1960search]]. IRAS, WISE and Gaia searches ([[carrigan2009iras]],
-    [[griffith2015ghat3]], [[zackrisson2018seti]], [[suazo2024project]]) have produced limits and
-    candidates, but candidate lists are contaminated by dust-obscured galaxies and young stars, and
-    no search has published an injection-recovery selection function.
+    The original waste-heat proposal [[dyson1960search]] led to searches with IRAS
+    [[carrigan2009iras]], WISE [[griffith2015ghat3]] and combinations of catalogues
+    [[suazo2022project]], [[suazo2024project]]. Candidates D and E showed no obvious contamination
+    in archival diagnostics [[ren2026archival]]. JWST imaging and spectroscopy attributed their
+    excesses to background galaxies [[zackrisson2026project]]. These two cases supply controls for
+    the source-matching procedure.
   scoreboard:
-    - measure: "Partial Dyson spheres (about 300 K, 90% covering) around stars within 100 pc"
-      best_now: "Fewer than about 2e-5 of about 2.7e5 stars (Gaia DR2 + AllWISE)"
+    - measure: "A 300 K component absorbing 90% of stellar light"
+      best_now: "For about 270,000 stars within 100 pc, a model using Gaia DR2 and AllWISE gave a fraction below about 2 in 100,000."
       ref: suazo2022project
-      next: "The same limit with an injection-recovery selection function, extended down to 10% covering (artifacts-waste-heat-selection-function)"
-    - measure: "Dyson-sphere candidates from Gaia DR3, 2MASS and WISE"
-      best_now: "7 candidates, all M dwarfs, from about 5 million sources"
+      next: "Test sensitivity to lower covering fractions, unresolved blends and missing bands."
+    - measure: "Infrared candidate selection"
+      best_now: "Seven M-dwarf candidates passed the selection from roughly five million sources."
       ref: suazo2024project
-      next: "Each of the 7 explained or kept with stated evidence, and the pipeline's false-positive rate measured (audit-suazo2024project, artifacts-ir-excess-false-positive-rates)"
-    - measure: "Galaxy-wide waste heat, about 1e5 galaxies in WISE"
-      best_now: "No galaxy reprocesses more than 85% of its starlight into the mid-infrared; 50 are consistent with more than 50%"
-      ref: griffith2015ghat3
-      next: "A limit at 25% reprocessing or lower, with SED fits that separate dust heated by star formation (r2-art-desi-galaxy-energy-balance)"
+      next: "Replay the selection on simulated stars with calibrated dust and blending rates."
+    - measure: "Flux attribution for D and E"
+      best_now: "JWST resolved background galaxies within about one arcsecond of both sightlines."
+      ref: zackrisson2026project
+      next: "Measure the rate at which a lower-resolution survey would assign that flux to the star."
   resolution:
-    - "Injection-recovery selection functions for the main Gaia+2MASS+WISE pipelines."
-    - "A combined limit in the covering-fraction versus temperature plane, for stars and for galaxies."
-    - "Every published candidate re-tested and explained or kept, with reasons."
+    - "An end-to-end selection function with injected excesses, real survey masks and plausible contaminants."
+    - "Temperature-dependent bounds with interval calibration, source attribution and explicit missing-data reasons."
+    - "Independent higher-resolution checks for ambiguous sources, with galaxy and stellar populations treated separately."
   observables:
-    - "Gaia DR4 astrometry and photometry (DR3 where a published search is reproduced)"
+    - "Gaia astrometry and photometry, using the original data release for each reproduction"
     - "AllWISE, CatWISE2020, unWISE and 2MASS photometry"
+    - "Resolved images and spectra of Hephaistos candidates D and E"
   milestones:
+    - study-hephaistos-evidence
+    - study-hephaistos-measure
+    - study-hephaistos-search
     # 1. False positives and selection functions
     - artifacts-ir-excess-false-positive-rates
     - art-ir-excess-sed-model-selection
@@ -243,35 +248,44 @@ millennium:
     - x-infrared-euclid-excess-host-galaxy-census
     - x-infrared-hatlas-stacked-cold-waste-heat
   areas: [artifacts]
-  references: [dyson1960search, carrigan2009iras, wright2014ghat1, griffith2015ghat3, zackrisson2018seti, suazo2024project]
+  references: [dyson1960search, carrigan2009iras, wright2014ghat1, griffith2015ghat3, zackrisson2018seti, suazo2024project, suazo2022project, ren2026archival, zackrisson2026project]
 
 - id: m15-optical-flashes
   number: 4
-  title: Catch a flash of light from another star
+  title: "Which short flashes merit independent follow-up?"
   question: |
-    A pulsed beacon would make a star brighten for seconds or less, once or on a rhythm. Search the
-    light curves of nearby stars in TESS, Kepler, ZTF, ATLAS, Gaia, WISE, X-ray and UV archives for
-    brief flashes that are not flares, cosmic rays or satellites.
+    Search optical time series for isolated or repeated pulses. Measure sensitivity as a function
+    of duration, cadence and sky coverage. Check flares, moving objects and detector artefacts.
   why: |
-    Short flashes fall between the cracks: optical SETI instruments watch a few stars for nanoseconds,
-    while sky surveys throw single bright frames away as glitches. Those frames now cover every nearby
-    star for years.
+    A short pulse may fall in a data gap, be diluted by a long exposure or be rejected as a cosmic
+    ray before the light curve reaches the archive. Each effect changes the inference from a null
+    result.
   state: |
-    All-sky searches for nanosecond optical pulses saw none ([[howard2007initial]]). No search has yet
-    gone through the survey archives for flashes of seconds to minutes from every nearby star.
+    Harvard [[howard2007initial]] and VERITAS [[acharyya2023veritas]] investigated very short
+    optical pulses. Survey light curves reach other durations. TESS observations timed to SN 1987A
+    [[cabrales2024searching]] provide windows for a separate pulse search. Resolved stellar flare
+    structure [[howard2022no]] supplies an important control.
   scoreboard:
-  - measure: Nanosecond optical pulses, all-sky
-    best_now: None seen in the Harvard all-sky survey of the northern sky
-    ref: howard2007initial
-    next: A first archive-wide limit on second-to-minute flashes from every star within 100 pc (TESS)
+    - measure: "Nanosecond pulses with VERITAS"
+      best_now: "The team analysed 30 hours dedicated to 136 targets and 249 archival observations of 140 targets. No signal passed as a technosignature."
+      ref: acharyya2023veritas
+      next: "Use observations of a known pulsed source to test the full detection procedure."
+    - measure: "Predicted arrival windows"
+      best_now: "The TESS team examined 32 targets near their predicted crossings and reported no anomalous signatures."
+      ref: cabrales2024searching
+      next: "Intersect the crossing uncertainty with actual exposures and inject flashes at random phases."
   resolution:
-  - A flash search of every star within 100 pc in at least one survey archive, with measured recovery.
-  - A ledger of how many star-seconds each nearby star has been watched at each timescale.
+    - "A target-by-target inventory of usable exposure time, cadence and gaps."
+    - "Pulse recovery by fluence and duration with pre-downlink losses distinguished from processing on the ground."
+    - "Pixel-level checks and independent follow-up criteria for surviving events."
   observables:
   - TESS, Kepler and K2 light curves
   - ZTF, ATLAS, Pan-STARRS, SkyMapper and Gaia epoch photometry
   - WISE/NEOWISE, Swift, XMM, Chandra, eROSITA, GALEX and HST time-tag data
   milestones:
+    - study-sn1987a-evidence
+    - study-sn1987a-measure
+    - study-sn1987a-search
     - r2-oir-gaia-dr4-ccd-subminute-flashes
     - cg2-panstarrs-dr2-intranight-single-exposure-flashes
     - cg2-skymapper-dr4-single-filter-flashes
@@ -296,50 +310,51 @@ millennium:
     - h-flashes-erass1-single-pass-xray-flashes
     - x-flashes-ztf-alert-glint-foreground-on-stars
   areas: [optical-ir]
-  references: [howard2007initial]
+  references: [howard2007initial, acharyya2023veritas, cabrales2024searching, howard2022no]
 
 - id: m4-solar-system-artifacts
   number: 5
-  title: "Find a probe in our Solar System"
+  title: "Would a nearby artificial object stand out in Solar System data?"
   question: |
-    Search the Solar System's own data for something that is not a rock: objects pushed by sunlight like
-    a sail, objects that glint like mirrors, visitors from other stars in old unlinked sightings, and
-    anything parked at the Earth-Moon Lagrange points. If nothing is found, say how small an object could
-    still be hiding in each region.
+    Test observations of moving objects against orbits, ordinary physical forces and observing
+    geometry. Measure which trajectories, brightnesses or radio signals the observations could
+    have revealed.
   why: |
-    A probe here is the one technosignature we could visit. Asteroid surveys have recorded hundreds of
-    thousands of objects with a precision that, as far as our ledger shows, has not been checked for this, and Rubin is about to add
-    millions more.
+    Even a nearby object may move too quickly for a survey’s detection software. A telescope’s
+    sensitivity also changes with an object’s distance and its position in the beam.
   state: |
-    Early searches at the Earth-Moon libration points were small; a 2021 wide-field survey of 8,340 deg2
-    around Earth-Moon L4/L5 limited bright co-orbitals to a handful at H < 26
-    ([arXiv:2110.14743](https://arxiv.org/abs/2110.14743)). NEO surveys were not designed for artifacts and
-    their completeness for artificial objects is unknown. 'Oumuamua's non-gravitational acceleration has
-    natural explanations ([[seligman2019anomalous]], [[desch2021oumuamua]]), and 3I/ATLAS behaves as a comet
-    ([[cordiner2025jwst]]). Interstellar-object claims ([[bialy2018could]]) are contested
-    ([[zuckerman2022oumuamua]]).
+    Photographic searches near Earth–Moon libration points [[freitas1980search]],
+    [[valdes1983search]] provide a baseline for a modern lunar Trojan survey [[gregg2022lunar]].
+    Interstellar visitors pose a different problem. JWST observed a carbon-dioxide-rich coma
+    around 3I/ATLAS [[cordiner2025jwst]]. Radio searches [[sheikh2026search]],
+    [[jacobsonbell2025breakthrough]] and [[li2026narrowband]] constrain specific signals during
+    particular observing intervals.
   scoreboard:
-    - measure: "Objects near the Earth-Moon L3, L4 and L5 libration points"
-      best_now: "None found to 17-19th magnitude on photographic plates (1983)"
-      ref: valdes1983search
-      next: "A limit several magnitudes fainter from modern public survey images, with the size it implies for a stated albedo (earth-moon-lagrange-coorbital-limits-update)"
-    - measure: "Narrowband radio transmitters on interstellar objects"
-      best_now: "Nothing from 1I/'Oumuamua at 1.1-11.6 GHz above about 0.08 W"
+    - measure: "Lunar Trojans"
+      best_now: "A search of 8,340 square degrees found no lunar Trojans. Its estimated upper limit was roughly five for absolute magnitude H < 26."
+      ref: gregg2022lunar
+      next: "Inject trails of known brightness and angular speed into a survey with a different cadence."
+    - measure: "Narrowband signals from 1I/‘Oumuamua"
+      best_now: "Green Bank observations between 1.1 and 11.6 GHz reached a reported threshold near 0.08 W."
       ref: enriquez2018breakthrough
-      next: "Published power limits for 2I/Borisov and 3I/ATLAS from ephemeris-matched data (rad-borisov-archival-narrowband-search, rad-3i-atlas-ephemeris-matched-joint-search)"
-    - measure: "Completeness of Solar System surveys for artificial objects, region by region"
-      best_now: "No published measurement"
-      ref: haqqmisra2012likelihood
-      next: "Searched volume and limiting size at Earth-Moon L4/L5 and for interstellar objects from survey pointing histories (earth-moon-lagrange-coorbital-limits-update, x-visitors-ztf-interstellar-survey-limit)"
+      next: "Recalculate the threshold per receiver band and observing distance."
+    - measure: "3I/ATLAS on 18 December 2025"
+      best_now: "The Green Bank search spanning 1–12 GHz reported no candidate down to a power scale of 0.1 W."
+      ref: jacobsonbell2025breakthrough
+      next: "Compare the usable time, frequency and drift coverage with FAST and the Allen Telescope Array."
   resolution:
-    - "A census of searched volume and limiting size per region, from published survey depths and cadences."
-    - "Updated limits for Earth-Moon L4/L5 and Earth co-orbital space from public survey data."
-    - "A pre-registered anomaly protocol for interstellar objects, ready before the Rubin era peaks."
+    - "Completeness estimates for a defined region of orbital parameter space, including fast-moving and faint objects."
+    - "For each unexplained trajectory, a fit to known forces and uncertainty in the residual acceleration."
+    - "Time-dependent radio and optical constraints with independent epochs and matched control observations."
   observables:
     - "Minor Planet Center and JPL small-body catalogues"
+    - "Breakthrough Listen observations and pointing logs for interstellar objects"
     - "Lunar Reconnaissance Orbiter Camera imagery"
     - "Digitised photographic plate archives"
   milestones:
+    - study-3i-atlas-evidence
+    - study-3i-atlas-measure
+    - study-3i-atlas-search
     # 1. Where has anyone looked, and where could a probe survive?
     - sol-probe-parking-orbit-longevity
     # 2. Calibration of the data sets
@@ -386,49 +401,41 @@ millennium:
     - h-visitors-alcdef-lightcurve-glints
     - x-visitors-ztf-interstellar-survey-limit
   areas: [solar-system]
-  references: [bracewell1960communications, freitas1980search, haqqmisra2012likelihood, bialy2018could, zuckerman2022oumuamua, villarroel2022glint, seligman2019anomalous, desch2021oumuamua, cordiner2025jwst]
+  references: [bracewell1960communications, freitas1980search, haqqmisra2012likelihood, bialy2018could, zuckerman2022oumuamua, villarroel2022glint, seligman2019anomalous, desch2021oumuamua, cordiner2025jwst, valdes1983search, gregg2022lunar, sheikh2026search, jacobsonbell2025breakthrough, li2026narrowband, enriquez2018breakthrough]
 
 - id: m11-engineered-stars
   number: 6
-  title: "Find a star someone has moved or changed"
+  title: "Can ordinary stellar physics explain these outliers?"
   question: |
-    Look for stars that are being pushed by a stellar engine, spun down, or salted with elements they
-    cannot make themselves, using Gaia, decades of radial velocities, rotation periods and large
-    spectroscopic surveys. Start with the 359 targets in Gaia DR4's nearby-star dynamics sample (a 10 pc
-    study; six have adopted distances of 10.2-29 pc), where Gaia DR4 measures the smallest pushes.
+    Measure residual acceleration, unexpected spin-down and unusual abundance patterns. Compare
+    each with physically plausible alternatives and independent observations.
   why: |
-    A civilisation that outlives its star or needs to move might act on the star itself. These changes do
-    not depend on anyone wanting to be found, and Gaia DR4 has just made them measurable for the first
-    time.
+    An unseen companion can accelerate a star. Age and magnetic braking affect rotation. Accreted
+    material changes a white dwarf’s spectrum. Each proposed engineering signature needs a
+    different control population.
   state: |
-    Stellar engines were proposed as a way to steer a star through the Galaxy ([[shkadov1987possibility]],
-    [[badescu2000stellar]]), with designs optimised for acceleration ([[caplan2019stellar]]) and
-    predicted transit signatures ([[forgan2013possibility]]). Population arguments bound how many fast
-    stellar engines can exist ([[lingam2020constraints]]), and a first astrometric search used Gaia DR3
-    ([[huang2026gaia]]). Deliberately adding short-lived elements to a star was suggested as a beacon
-    or a disposal method ([[whitmire1980nuclear]]); polluted white dwarfs have been searched for
-    processed material ([[huang2026calibrated]]); angular-momentum extraction was searched for in the
-    Kepler field ([[torlakcik2026stellar]]). Each idea has at most one search, on one data set, and
-    the natural explanations (binaries, chemically peculiar stars, magnetic braking) are not modelled
-    with a common error budget.
+    Proposed stellar engines [[shkadov1987possibility]], [[caplan2019stellar]] motivate an
+    acceleration search. Gaia DR3 has already constrained one persistent-acceleration model
+    [[huang2026gaia]]. The nearby-star DR4 study [[gaia2026dynamics]] supplies complementary
+    component measurements. Kepler rotation periods [[torlakcik2026stellar]] and polluted white
+    dwarf abundances [[huang2026calibrated]] test separate hypotheses.
   scoreboard:
-    - measure: "Stellar-engine accelerations among 406,984 Gaia DR3 stars within 200 pc"
-      best_now: "Fewer than 1.21e-5 show a persistent transverse acceleration above 2.6e-4 m/s^2 (95%, model-conditional)"
+    - measure: "Persistent sky-plane acceleration"
+      best_now: "For a selected sample of 406,984 Gaia DR3 stars, the model-dependent 95% fraction limit was 1.21 × 10⁻⁵ above 2.60 × 10⁻⁴ m/s²."
       ref: huang2026gaia
-      next: "The same limit at an acceleration threshold several times lower, from the 25-year Hipparcos-Gaia baseline or Gaia DR4 (cg-hgca-stellar-thrust-25yr-baseline, cg-gaia-dr4-jerk-free-accelerations)"
-    - measure: "Angular-momentum extraction (anomalously slow rotation), 6,725 Kepler FGK stars"
-      best_now: "Occurrence of strong signals below 4.5e-4; two slow rotators found, both with likely ordinary explanations"
+      next: "Separate projected and three-dimensional bounds in the 359-target DR4 dynamics sample."
+    - measure: "Slow rotation"
+      best_now: "Two strong outliers in a pilot sample of 6,725 Kepler FGK stars had plausible ordinary explanations."
       ref: torlakcik2026stellar
-      next: "A limit below 1e-4 from TESS and other rotation catalogues (art-angular-momentum-slow-rotators)"
-    - measure: "Processed (siderophile-enriched) material in polluted white dwarfs"
-      best_now: "8 of 697 abundance records favour the processed template at Bayes factor above 10; posterior median fraction 0.011"
+      next: "Repeat with independent ages, rotation measurements and checks for companions."
+    - measure: "Chemical compositions"
+      best_now: "Eight of 697 abundance records favoured the tested processed-material mixture by a Bayes factor above 10. Records can refer to the same star."
       ref: huang2026calibrated
-      next: "The highest-evidence records re-measured with new spectra and each explained or kept (fu-art-polluted-wd-processed-composition)"
+      next: "Group by source and vary the natural-composition reference sample and abundance errors."
   resolution:
-    - "Per-star limits on anomalous acceleration in three dimensions (proper-motion anomaly, astrometric curvature, secular radial-velocity change) for stars within a few hundred parsecs."
-    - "A census of stars and pulsars whose rotation evolves in ways magnetic braking and known torques cannot explain, each explained or kept."
-    - "An abundance-anomaly search for elements no star should show, confirmed in at least two independent surveys, with every candidate explained or kept."
-    - "A combined statement: the fraction of nearby stars that could carry each kind of engineering without these searches having seen it."
+    - "Component-level acceleration limits with orbital alternatives and a clear account of missing measurements."
+    - "A slow-rotation analysis matched on stellar properties, age constraints and measurement selection."
+    - "An abundance comparison calibrated on natural compositions and tested on independent spectra."
   observables:
     - "Hipparcos-Gaia proper-motion anomalies and Gaia DR4 accelerations"
     - "Archival radial velocities (CORAVEL era to APOGEE and LAMOST)"
@@ -461,36 +468,44 @@ millennium:
     - h-stars-ogle-gaia-pulsator-phase-codes
     - x-stars-binary-pulsar-los-thrust-residuals
   areas: [artifacts]
-  references: [shkadov1987possibility, badescu2000stellar, caplan2019stellar, forgan2013possibility, lingam2020constraints,
-               huang2026gaia, whitmire1980nuclear, huang2026calibrated, torlakcik2026stellar]
+  references: [shkadov1987possibility, badescu2000stellar, caplan2019stellar, forgan2013possibility, lingam2020constraints, huang2026gaia, whitmire1980nuclear, huang2026calibrated, torlakcik2026stellar, gaia2026dynamics]
 
 - id: m16-megastructures
   number: 7
-  title: Find a megastructure passing in front of its star
+  title: "What could produce a stellar dip with the same depth in each colour?"
   question: |
-    Something large and solid crossing a star dims it equally in every colour, and on no regular period.
-    Dust reddens the light and planets repeat. Search Gaia DR4, TESS, Kepler and ground surveys for
-    grey, irregular dips and fades, and explain each one that nature can.
+    Measure the occurrence of unusual dips consistent with wavelength-independent dimming. Compare
+    dust, occulting bodies, blends and instrumental errors.
   why: |
-    Boyajian's star showed how much the public cares about this question. Gaia DR4's 66 months of
-    three-colour photometry for a billion stars now make the colour test possible across the whole
-    sky.
+    Colour comparisons can help distinguish an opaque transit from fine dust. Observations taken
+    at different times can mimic a colour change. A noisy measurement can also hide a real
+    difference.
   state: |
-    Boyajian's star dims more in blue than in red, which points to dust rather than a solid structure
-    ([[boyajian2018first]]). No survey-wide search for grey, irregular dips has been published.
+    Kepler recorded irregular dimming in KIC 8462852 [[boyajian2016planet]]. Ground-based
+    observations [[boyajian2018first]], [[deeg2018non]] found stronger dimming at shorter
+    wavelengths in later events. The inference depends on the event, passbands, baseline and time
+    matching.
   scoreboard:
-  - measure: Boyajian's star (KIC 8462852)
-    best_now: 'Dips deeper in blue than in red: dust, not a solid structure'
-    ref: boyajian2018first
-    next: The same colour test for every star in Gaia DR4 (r2-art-gaia-dr4-grey-dips)
+    - measure: "Colour of the 2017 events"
+      best_now: "The ground-based photometry showed stronger dimming in blue bands, consistent with a contribution from dust."
+      ref: boyajian2018first
+      next: "Reconstruct the overlapping dates and baseline choices for the two studies."
+    - measure: "Independent spectrophotometry"
+      best_now: "The GTC measurements also found wavelength-dependent losses."
+      ref: deeg2018non
+      next: "Estimate how often the survey cadence would make a similar dip appear grey."
   resolution:
-  - A published search of Gaia DR4 epoch photometry for grey, aperiodic dips, with measured recovery.
-  - Every candidate checked against dust, eclipsing companions and instrument effects, and the survivors listed.
+    - "A prespecified tolerance for equal depths and sufficient precision to test it."
+    - "Recovery of injected grey and chromatic events through the real cadence and quality masks."
+    - "Independent epochs and checks for blends, eclipses, limb darkening and calibration errors."
   observables:
   - Gaia DR4 epoch photometry
   - TESS and Kepler light curves
   - ZTF, ATLAS and ASAS-SN
   milestones:
+    - study-dimming-evidence
+    - study-dimming-measure
+    - study-dimming-search
     - r2-art-gaia-dr4-grey-dips
     - f1-pipeline-audit
     - f1-independent-rerun
@@ -510,54 +525,52 @@ millennium:
     - lightcurve-anomaly-detector-benchmark
     - x-stars-tycho-gaia-25yr-grey-fading
   areas: [artifacts]
-  references: [boyajian2018first, boyajian2016planet]
+  references: [boyajian2018first, boyajian2016planet, deeg2018non]
 
 - id: m12-signalling-on-a-schedule
   number: 8
-  title: "Catch a signal timed for Earth"
+  title: "When did our observations coincide with a predicted signal window?"
   question: |
-    If someone times a signal to an event both sides can see (a supernova, Earth crossing the Sun, Earth at
-    opposition), we can work out where and when to look. Search every such schedule that public data
-    cover.
+    Use a shared astronomical event or a changing orbital alignment to define when to look.
+    Measure overlap between those predictions and usable observations, propagating uncertainty in
+    the predicted time.
   why: |
-    A schedule turns an all-sky, all-time search into a list of particular stars on particular nights,
-    so archives built for other purposes can test it almost for free.
+    A short observing window reduces the number of trials only if it was specified before
+    examining the data. A small timing offset can move an expected signal into a gap.
   state: |
-    Gamma-ray bursts and supernovae were proposed as shared time markers ([[corbet1999use]],
-    [[lemarchand1994passive]]), as was Earth's opposition seen from another star
-    ([[corbet2003synchronized]]). Stars that see Earth transit the Sun form a small, well-defined
-    target list ([[heller2016search]], [[wells2018transit]]), and one radio search covered part of it
-    ([[sheikh2020breakthrough]]). The SETI Ellipsoid has been searched with Gaia and TESS
-    ([[davenport2022searching]], [[nilipour2023signal]], [[cabrales2023searching]]). Each search used
-    one marker and one data set; we found no published estimate of how much of the combined schedule space is covered,
-    or whether independent reasoners would pick the same schedules.
+    Earth’s transit geometry [[heller2016search]] motivates target selection
+    [[sheikh2020breakthrough]]. The SETI Ellipsoid [[davenport2022searching]] connects supernova
+    light paths to Gaia and TESS observations [[nilipour2023signal]], [[cabrales2024searching]]. A
+    separate geometry uses projected overlap of planets in TRAPPIST-1 [[luger2017planet]],
+    [[tusay2024radio]]. Updated transit forecasts [[agol2024forecast]] can test orbital phase but
+    do not determine the full projected geometry.
   scoreboard:
-    - measure: "Radio narrowband search of the restricted Earth Transit Zone, 3.95-8.00 GHz"
-      best_now: "20 stars (7-143 pc) searched; at least 0.6% of rETZ systems within 150 pc shown to lack such transmitters"
+    - measure: "Restricted Earth Transit Zone"
+      best_now: "A 3.95–8.00 GHz search covered 20 stars at 7–143 pc. The preprint and journal abstract give different population fractions."
       ref: sheikh2020breakthrough
-      next: "Every known rETZ star within 150 pc covered in at least one archive, optical or radio (r3-meth-earth-transit-zone-anomaly-enrichment, core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz)"
-    - measure: "SETI Ellipsoid stars with crossing times inside the Gaia DR3 light curves"
-      best_now: "Less than 0.01% of more than 10 million variable-star candidates, for four historical supernovae"
+      next: "Reconstruct the denominator in each version and report the model assumptions."
+    - measure: "Four historical supernovae"
+      best_now: "Fewer than 0.01% of a sample of over ten million Gaia DR3 variable-star candidates had predicted crossings within the observed date range."
       ref: nilipour2023signal
-      next: "A first light-curve test of every star whose crossing falls in Gaia DR4's longer baseline, with injection-recovery (thy-seti-ellipsoid-gaia-dr4-schedule)"
-    - measure: "SN 1987A Ellipsoid targets searched in TESS photometry"
-      best_now: "32 stars in the continuous viewing zone (5% of TESS data); no anomalies at crossing"
-      ref: cabrales2024searching
-      next: "Several markers searched in ZTF or the full TESS sky, with injection-recovery (oir-seti-ellipsoid-multi-event-ztf)"
-    - measure: "Fraction of the computable schedule space (markers, geometries, delays) tested"
-      best_now: "No published measurement"
-      ref: corbet2003synchronized
-      next: "A first map with the fraction each archive covers (thy-synchronized-signaling-coverage)"
+      next: "Intersect the full crossing distributions with individual usable exposures."
+    - measure: "TRAPPIST-1 alignments"
+      best_now: "Seven potential events entered the Allen Telescope Array analysis during 28 observing hours."
+      ref: tusay2024radio
+      next: "Test the five separate FAST pointings with orbital uncertainty and a time-shift control."
   resolution:
-    - "A map of the computable schedule space (markers, geometries, delays) with the fraction each archive covers."
-    - "Searches of that space in at least three archives (optical photometry, radio, high energy), each with injection-recovery and a stated limit."
-    - "A forward schedule: the stars and nights on which coming data (Gaia DR4/DR5, Rubin) will sample a schedule, published before the data."
+    - "A versioned list of predicted windows with source positions, propagation assumptions and timing uncertainties."
+    - "The fraction of each window and its probability mass observed, with sensitivity by signal class."
+    - "A held-out comparison against matched time-shifted windows, including the full trials factor."
   observables:
-    - "Gaia DR4 epoch photometry; TESS, ZTF and ASAS-SN light curves"
+    - "Gaia DR4 epoch photometry and TESS, ZTF and ASAS-SN light curves"
+    - "TRAPPIST-1 transit timing solutions and radio observing logs from ATA and FAST"
     - "Swift UVOT fields of gamma-ray bursts"
     - "Radio searches of the Earth Transit Zone"
   milestones:
-    # 1. Would independent reasoners choose the same schedule?
+    # 1. Transient alignments in another planetary system
+    - trappist1-ppo-evidence
+    - trappist1-ppo-measure
+    - trappist1-ppo-search
     # 2. Earth Transit Zone
     - audit-sheikh2020breakthrough
     - r3-meth-earth-transit-zone-anomaly-enrichment
@@ -566,6 +579,9 @@ millennium:
     # 3. Opposition
     - r3-oir-opposition-synchronised-archive-and-tess
     # 4. SETI Ellipsoid and gamma-ray-burst paraboloid
+    - study-sn1987a-evidence
+    - study-sn1987a-measure
+    - study-sn1987a-search
     - thy-seti-ellipsoid-gaia-dr4-schedule
     - core-tool-seti-ellipsoid-crossing-catalogue
     - oir-seti-ellipsoid-multi-event-ztf
@@ -577,46 +593,40 @@ millennium:
     # 6. How much of the schedule space is covered
     - thy-synchronized-signaling-coverage
   areas: [methods, theory, optical-ir, radio]
-  references: [corbet1999use, lemarchand1994passive, corbet2003synchronized, heller2016search, wells2018transit,
-               sheikh2020breakthrough, davenport2022searching, nilipour2023signal, cabrales2023searching]
+  references: [corbet1999use, lemarchand1994passive, corbet2003synchronized, heller2016search, wells2018transit, sheikh2020breakthrough, davenport2022searching, nilipour2023signal, cabrales2024searching, tusay2024radio, song2026deep, luger2017planet, agol2021refining, agol2024forecast]
 
 - id: m8-recognising-a-message
   number: 9
-  title: "Find a message hidden in data we already have"
+  title: "Would a hidden pattern survive a blind test?"
   question: |
-    A message need not be a single radio tone. It could sit in the timing of a planet's transits, the
-    spacing of a star's spectral lines, the periods of a planetary system or the bursts of a repeating
-    source. Search public data for that kind of structure, and measure how much a search would have
-    caught.
+    Search spectra, arrival times or orbital periods for structure consistent with an encoded
+    message. Test whether the same method recovers hidden examples and rejects patterns produced
+    by ordinary physics or the instrument.
   why: |
-    Today's pipelines look for signals built like our own. A message built differently could already be in
-    the archives, and no one would have noticed. Recognising one comes first; reading it is a problem we
-    would love to have.
+    A pattern can be statistically unusual without carrying information. A decoding rule chosen
+    after inspecting the data can even make random noise look meaningful.
   state: |
-    Information measures from animal communication have been proposed as a test for language-like
-    structure ([[doyle2011information]]), and the problem of telling a beacon from a natural periodic
-    source is as old as pulsars ([[benford2010how]]). Such measures have rarely been tested blind
-    against natural astrophysical signals and interference, few public data sets have been searched for
-    structure rather than brightness, and no shared decoding benchmark exists.
+    A search of stellar spectra reported periodic structure in 234 stars [[borra2016discovery]].
+    High-resolution follow-up [[isaacson2019breakthrough]] and a test with synthetic spectra
+    [[hippke2019periodic]] asked separate questions about repeatability and physical origin.
+    Information theory [[doyle2011information]] offers ways to quantify structure. A public
+    decoding challenge [[heller2019decryption]] tests interpretation when the presence of a
+    message is already known.
   scoreboard:
-    - measure: "Periodic modulation in stellar spectra, SDSS (2.5 million spectra)"
-      best_now: "Signals with the same period in 234 stars, mostly F2-K1; the authors say confirmation is needed"
-      ref: borra2016discovery
-      next: "The same Fourier test on independent spectra of the 234 stars, with injection-recovery (fu-oir-borra-modulation-independent-spectra)"
-    - measure: "Information-theory metrics tested on natural astrophysical signals"
-      best_now: "No published error rate; metrics were compared on pulsar signals and the Arecibo message only as examples"
-      ref: doyle2011information
-      next: "True- and false-positive rates on a labelled set of natural, interference and engineered signals (comm-information-metrics-discrimination)"
-    - measure: "Blind decoding of a pretend interstellar message"
-      best_now: "One message design (about 2 million bits): 66 correct solutions among over 300 replies in a month, about half independent"
-      ref: heller2019decryption
-      next: "Results for at least five message designs under one blinded protocol (comm-message-decodability-benchmark)"
+    - measure: "Spectral periodicity"
+      best_now: "The reported modulation did not recur in high-resolution observations of three of the stars."
+      ref: isaacson2019breakthrough
+      next: "Reproduce the original measurement and degrade the follow-up spectra to a common resolution."
+    - measure: "Absorption-line controls"
+      best_now: "A synthetic solar spectrum produced Fourier peaks from the spacing of ordinary absorption lines."
+      ref: hippke2019periodic
+      next: "Run the same test across stellar types, noise levels and calibration errors."
   resolution:
-    - "A benchmark of natural, interference and engineered signals on which structure and artificiality metrics are scored."
-    - "Searches for structure in at least five public data streams (transit times, burst arrival times, stellar spectra, orbital period ratios, X-ray spectra), each with injection-recovery and a stated limit."
-    - "A blinded decodability benchmark with results for at least five message designs."
+    - "A fixed set of pattern tests with corrections for all time scales, templates and targets searched."
+    - "Blind recovery of simulated messages mixed with labelled natural and instrumental controls."
+    - "An independent prediction from a proposed decoding rule, checked on data withheld from the analysis."
   observables:
-    - "Transit times from Kepler and TESS; burst arrival times from CHIME/FRB"
+    - "Transit times from Kepler and TESS and burst arrival times from CHIME/FRB"
     - "Stellar spectra (DESI, SDSS, LAMOST) and X-ray survey spectra (eROSITA)"
     - "Orbital periods of multi-planet systems"
   milestones:
@@ -638,40 +648,36 @@ millennium:
     # 4. Reading: could a recognised message be decoded?
     - comm-message-decodability-benchmark
   areas: [communication, methods, radio, optical-ir]
-  references: [kardashev1964transmission, doyle2011information, benford2010how]
+  references: [kardashev1964transmission, doyle2011information, benford2010how, borra2016discovery, isaacson2019breakthrough, hippke2019periodic, heller2019decryption]
 
 - id: m9-unexplained-anomalies
   number: 10
-  title: "Find what nature cannot explain"
+  title: "Which unusual sources survive a second survey?"
   question: |
-    Search the largest surveys (Gaia, WISE, TESS, Kepler, ZTF, X-ray archives) for the strangest objects
-    without deciding in advance what they should look like. Explain every one that nature or the
-    instrument can explain, and publish the short list that is left.
+    Find objects that depart from a well-defined comparison sample. Test their measured properties
+    in independent data and identify which ordinary explanations remain plausible.
   why: |
-    Technology may not look like anything we have predicted. A list of the sky's strangest objects, each
-    explained or still standing, is good astronomy whatever it contains, and it is the one search that
-    does not depend on guessing what others build.
+    An outlier list can mix rare astrophysics, faulty measurements and objects poorly represented
+    in a training set. Measuring how that mix changes across surveys makes the list useful for
+    follow-up.
   state: |
-    Single anomalies drew intense study ([[boyajian2016planet]], [[wright2016families]]), and
-    anomaly-detection methods have been applied to Kepler light curves. There is no survey-wide, explained census
-    with a known false-positive rate.
+    The deep irregular dips of KIC 8462852 [[boyajian2016planet]] prompted a range of proposed
+    explanations [[wright2016families]]. Two distinct Kepler searches [[giles2019systematic]],
+    [[wheeler2019weird]] recovered this object. Their other finds illustrate the value of checking
+    detector artefacts, moving objects and unusual stellar variability.
   scoreboard:
-    - measure: "Unsupervised anomaly detection on Kepler long-cadence light curves"
-      best_now: "Four quarters searched; under 4% of each quarter flagged, with KIC 8462852 recovered"
+    - measure: "Outliers in four Kepler quarters"
+      best_now: "A clustering method flagged fewer than 4% of light curves per quarter. The flagged set included unusual sources and artefacts."
       ref: giles2019systematic
-      next: "All 17 quarters with injection-recovery rates, and the top anomalies explained or kept (lightcurve-anomaly-detector-benchmark, audit-giles2019systematic)"
-    - measure: "Periodic signals of arbitrary shape in Kepler photometry"
-      best_now: "161,786 sources searched; 18 new periodic signals, 4 new single and 2 new double transiters"
+      next: "Compare recovery across quarters at a fixed number of objects for human review."
+    - measure: "Short events with unusual shapes"
+      best_now: "A search of 161,786 Kepler sources reported 18 new periodic signals, four single transits and two double transits."
       ref: wheeler2019weird
-      next: "The search reproduced with measured recovery, then run on TESS full-frame images (audit-wheeler2019weird, cg-tess-ffi-occulter-trains)"
-    - measure: "Survey-wide anomaly census with every top-ranked object explained or kept"
-      best_now: "No published measurement"
-      ref: wright2016families
-      next: "A first complete census for one survey, such as Gaia DR4 (core-gaia-dr4-unsupervised-latent-anomaly-census)"
+      next: "Test which event classes remain recognisable through the cadence and noise of a second survey."
   resolution:
-    - "Benchmarked anomaly detectors with known recovery rates on injected signals."
-    - "For at least one full survey, every top-ranked anomaly explained or kept, with the evidence."
-    - "A public short list of unexplained objects with pre-registered follow-up tests."
+    - "A selection function measured on synthetic events and known rare objects withheld from training."
+    - "An account of false alarms, including instrumental failures and differences between survey populations."
+    - "Independent observations or documented upper limits for a ranked sample, with explanations tested for each source."
   observables:
     - "Gaia DR4, TESS, Kepler, ZTF and ASAS-SN light curves and catalogues"
     - "XMM-Newton and Chandra light curves"
@@ -708,38 +714,37 @@ millennium:
     - fu-art-random-transiter-tess-gaia-dr4
     - fu-art-schmidt-slow-dippers-modern-photometry
   areas: [methods, artifacts]
-  references: [boyajian2016planet, wright2016families]
+  references: [boyajian2016planet, wright2016families, giles2019systematic, wheeler2019weird]
 
 - id: m1-how-empty-is-the-sky
   number: 11
-  title: "How rare are civilisations? Turn every search into one answer"
+  title: "Which populations can existing searches rule out?"
   question: |
-    Every search on this platform ends in one of two ways: something found, or a number saying how rare
-    the thing must be. Collect those numbers from every radio, laser, heat and artifact search ever done
-    and combine them into one answer: the largest share of stars, planets or galaxies that could host
-    each kind of technology without anyone having noticed.
+    Estimate how often a defined kind of transmitter or other observable signature could occur.
+    Combine searches only where their targets and signal assumptions can be reconciled.
   why: |
-    This is the result that cannot fail. Sixty years of silence is usually summed up as "we have barely
-    looked", which is true for some signals and false for others. One combined answer says which ideas the
-    silence already rules out, and points every new search at the ones it does not.
+    One star may appear in several surveys. Repeated looks help more for an intermittent source
+    than for a steady one below the sensitivity of every exposure. The same collection of null
+    results can imply very different bounds.
   state: |
-    Haystack-fraction estimates ([[wright2018much]]) and Bayesian treatments of null results
-    ([[grimaldi2018bayesian]]) exist, and individual surveys report transmitter-rate limits
-    ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]]), but the limits use
-    different conventions and we found no combination of radio, optical, infrared and artifact searches.
-    Some frequency ranges (10-50 MHz, 270-470 MHz, most of 12-50 GHz and above) have no narrowband search
-    with stated limits in our ledger, and below 90 MHz there is one 30 s all-sky epoch ([[kosogorov2026all]]),
-    so part of the haystack is empty by neglect rather than by measurement.
+    An eight-dimensional coverage model [[wright2018much]] describes how much of a chosen search
+    space has been sampled. Population inference [[grimaldi2018bayesian]] also needs a model of
+    how sources occupy it. Radio surveys [[price2020breakthrough]], [[margot2023search]] and
+    infrared limits [[suazo2022project]] constrain different physical signatures. Linking them
+    requires a hypothesis connecting their emitters.
   scoreboard:
-    - measure: Combined prevalence limit across radio, optical, infrared and artifact searches
-      best_now: No published measurement
-      ref: grimaldi2018bayesian
-      next: A first joint limit for at least two modalities in common units, with stated completeness (thy-joint-prevalence-across-modalities)
+    - measure: "Continuous narrowband transmitters"
+      best_now: "For stars within 100 pc the survey reported a 95% upper bound of 6.6% above 10¹³ W equivalent isotropic radiated power, with pipeline recovery included."
+      ref: margot2023search
+      next: "Match targets across surveys and model the chance of detection in at least one exposure per star."
+    - measure: "Stellar energy reradiated at 300 K"
+      best_now: "A Gaia and WISE study placed the fraction below roughly 2 in 100,000 within 100 pc for its model with 90% absorption."
+      ref: suazo2022project
+      next: "Recompute the constraint at lower absorbed fractions, accounting for survey selection."
   resolution:
-    - "A public, versioned ledger of every published search with its sensitivity in common units."
-    - "Completeness (selection-function) corrections for the main pipelines, so that each null is a measured limit rather than a nominal one."
-    - "A combined upper limit on prevalence for each technosignature class, with stated assumptions and completeness."
-    - "A clear list of which classes of hypothesis the combined limit already excludes and which remain untested."
+    - "A target-level ledger of detections, null results, usable coverage and measured recovery."
+    - "An inference model for each signature class that handles repeated observations and shared selection effects."
+    - "Interval coverage verified on simulations, including cases in which no informative upper limit is possible."
   observables:
     - "Published survey limits (EIRP, laser power, covering fraction, transit depth)"
     - "Breakthrough Listen and other public search data for re-analysis"
@@ -774,43 +779,37 @@ millennium:
     - audit-grimaldi2018bayesian
     - thy-joint-prevalence-across-modalities
   areas: [theory, radio, optical-ir, artifacts]
-  references: [wright2018much, grimaldi2018bayesian, enriquez2017breakthrough, price2020breakthrough, margot2023search, tarter2001search]
+  references: [wright2018much, grimaldi2018bayesian, enriquez2017breakthrough, price2020breakthrough, margot2023search, tarter2001search, suazo2022project]
 
 - id: m2-trustworthy-claims
   number: 12
-  title: "Build the test a real signal must pass"
+  title: "Which signals merit independent follow-up?"
   question: |
-    Build one procedure that takes any candidate, from radio, light, heat or anything else, and says how
-    likely it is to be a false alarm. Prove it works by running it on every historical claim.
+    Design a decision rule for when to repeat an observation, request an independent check or set
+    a candidate aside. Validate it on signals whose origins are known.
   why: |
-    Every candidate so far has been interference, an instrument glitch or nature. A real one will arrive
-    looking just like them. Agreeing on the test before the next exciting candidate appears is what lets
-    the world believe it if it survives.
+    When a survey tests billions of possibilities, even a small false-alarm probability can
+    produce many candidates. The chance of an ordinary signal passing a test is a different
+    quantity from the probability that a given candidate has an ordinary origin.
   state: |
-    Ad hoc verification frameworks exist for single cases ([[sheikh2021analysis]]) and ordinal
-    scales rate public impact ([[forgan2019rio]], [[almar2011discovery]]). Machine-learning searches
-    now produce signals of interest at a rate no human can vet by hand ([[ma2023deep]]). There is no
-    shared statistical framework across radio, optical, infrared and artifact claims, and no
-    calibration against the historical record. This problem supplies the statistics; Millennium
-    Problem 10 supplies the physics of where natural processes stop.
+    Eleven radio events from an early survey were consistent with human interference
+    [[enriquez2017breakthrough]]. Related tones helped explain the signal found towards Proxima
+    Centauri [[sheikh2021analysis]]. A machine-learning search [[ma2023deep]] provides a second
+    follow-up example. Communication scales [[forgan2019rio]] address how findings are described
+    to the public.
   scoreboard:
-    - measure: "Share of interference among events that pass the ON-OFF cadence filter, Breakthrough Listen GBT 1.1-1.9 GHz"
-      best_now: "11 of 11 events that passed thresholding in 692 stars were human-made interference"
-      ref: enriquez2017breakthrough
-      next: "A measured pass rate for known interference through the cadence filter, per star-hour, over the public archive (radio-cadence-filter-false-positive-rate)"
-    - measure: "Persistence of machine-learning signals of interest, 820 stars, GBT 1.1-1.9 GHz"
-      best_now: "8 signals of interest from about 2.9 million raw events; none seen again when the five host stars were re-observed"
-      ref: ma2023deep
-      next: "A false-alarm probability for each of the 8 from a documented framework and archival epochs (fu-rad-ma2023-soi-archival-epochs, technosignature-claim-false-alarm-framework)"
-    - measure: "Verification framework calibrated on historical claims across modalities"
-      best_now: "No published measurement; the one detailed framework was applied to a single radio signal (blc1)"
+    - measure: "Frequency relatives"
+      best_now: "Signals at other frequencies shared the drift behaviour of the Proxima candidate and supported an interference explanation."
       ref: sheikh2021analysis
-      next: "One framework scored on at least 10 historical claims in two or more modalities, with inter-rater reliability (unified-ambiguity-scoring-past-claims)"
+      next: "Measure how often a search for related tones rejects an injected sky signal in crowded data."
+    - measure: "Follow-up of a machine-learning search"
+      best_now: "A search of 820 stars selected eight signals in five directions. Green Bank reobserved all five and found no similar signals."
+      ref: ma2023deep
+      next: "Estimate the chance of missing a repeat for a range of duty cycles and observing times."
   resolution:
-    - "Measured base rates for the main false-positive sources (interference, satellites, instrument artefacts) in each modality."
-    - "A documented false-alarm framework that applies to at least radio, optical and infrared candidates."
-    - "Calibration on every historical signal of interest, with inter-rater reliability reported."
-    - "A pre-registered verification protocol that SETI Commons itself uses for any candidate its searches produce."
+    - "A published follow-up rule, tested on held-out interference, artefacts and simulated sky signals."
+    - "A false-alarm rate for the full search, with uncertainty and sensitivity to the assumed prevalence of each class."
+    - "A reproducible evidence record covering the initial signal, negative controls, later observations and reasons for each decision."
   observables:
     - "Historical signals of interest and their dispositions"
     - "Public RFI and instrument-artefact statistics"
@@ -845,47 +844,36 @@ millennium:
     # 5. Protocol used before any new claim
     - pd-blind-injection-drill
   areas: [methods, post-detection, radio]
-  references: [sheikh2021analysis, forgan2019rio, almar2011discovery, ma2023deep]
+  references: [sheikh2021analysis, forgan2019rio, almar2011discovery, ma2023deep, enriquez2017breakthrough]
 
 - id: m10-what-makes-it-artificial
   number: 13
-  title: "Tell technology from nature"
+  title: "Can we distinguish technology from an unusual natural source?"
   question: |
-    Find measurable signs that separate technology from nature without assuming what it is for, find
-    where nature stops in every kind of observation, and show the signs work on every known natural and
-    human-made source.
+    Identify observables that discriminate between a specific technology and its strongest natural
+    or instrumental alternatives. Test how often those distinctions hold in independent data.
   why: |
-    Every search ends with the same question: could nature have done this? Today the answer is argued case
-    by case (pulsars, Boyajian's star, blc1, 'Oumuamua). Agreed signs would make "unexplained" into
-    evidence.
+    An exceptional feature can have several physical origins. Quantifying how often each origin
+    produces the feature lets observers choose the next measurement that would best separate them.
   state: |
-    Criteria have been proposed since the 1960s, from emission narrower than any natural process
-    ([[kardashev1964transmission]], [[rubtsov1991criteria]]) to spectral edges ([[lingam2017natural]]),
-    information content ([[doyle2011information]], [[brown2025using]]) and transit shapes
-    ([[arnold2005transit]], [[liu2026transit]]). Assessment frameworks exist ([[lingam2023technosignatures]],
-    [[sheikh2021analysis]]), and some argue that any engineered signature can be explained naturally
-    given enough freedom ([[cirkovic2018astroengineering]]). Natural masers and scintillation already
-    mimic some proposed markers ([[strelnitski1997natural]], [[cordes1991interstellar]]). No criterion
-    has been tested against a full census of known sources, and we found no measured false-positive
-    rate for any of them.
+    Frameworks for assessing technosignatures [[lingam2023technosignatures]] depend on how well
+    the alternative explanations are specified. Debris discs can produce infrared excesses
+    [[contardo2024datadriven]]. Ordinary absorption lines can create regular Fourier patterns
+    [[hippke2019periodic]]. Chemical comparisons [[huang2026calibrated]] depend on the chosen
+    population of natural materials.
   scoreboard:
-    - measure: "Broadening of a narrowband radio line by the interstellar medium at 1 GHz"
-      best_now: "Below about 0.1 Hz on most Galactic lines of sight"
-      ref: cordes1991interstellar
-      next: "The narrowest observed natural line in each radio band, with the source named, set against this floor (methods-artificiality-criteria-benchmark)"
-    - measure: "Natural rate of extreme mid-infrared excess among main-sequence FGK stars"
-      best_now: "53 of 4,898,812 stars, read as extreme debris disks or collisions (fractional infrared luminosity 0.005-0.1)"
+    - measure: "Mid-infrared excess in FGK stars"
+      best_now: "A search of 4,898,812 stars selected 53 objects. Typical fractional luminosities were consistent with extreme debris discs."
       ref: contardo2024datadriven
-      next: "The natural rate as a function of dust temperature and covering fraction, so a waste-heat candidate can be scored against it (artifacts-ir-excess-false-positive-rates)"
-    - measure: "Artificiality criteria scored on labelled natural and human-made sources"
-      best_now: "No published measurement"
-      ref: lingam2023technosignatures
-      next: "True- and false-positive rates for at least three criteria on one public benchmark (methods-artificiality-criteria-benchmark)"
+      next: "Predict distinguishing spectral features and compare against independent observations."
+    - measure: "White dwarf abundances"
+      best_now: "Eight of 697 records gave a Bayes factor above 10 for a processed-material mixture against the tested natural model."
+      ref: huang2026calibrated
+      next: "Check repeated records for the same star and repeat with a broader natural reference sample."
   resolution:
-    - "For each observable (linewidth, brightness temperature, timing regularity, polarisation, spectral edges, light-curve shape, atmospheric chemistry, energy balance), a derived and observed limit of what natural processes reach, with the most extreme known natural example."
-    - "A public benchmark of labelled natural and human-made sources observed with real instruments, on which every proposed artificiality criterion is scored for true- and false-positive rates."
-    - "A criterion, or combination, that classifies the benchmark with a stated error rate and does not use the purpose of the technology as an input."
-    - "The criterion applied blind to at least one full survey's anomaly list, with the result published whatever it is."
+    - "Explicit competing models with predicted observables, measurement errors and priors."
+    - "Tests on known natural sources, artefacts and examples of human technology observed with comparable sensitivity."
+    - "An independent measurement that favours one explanation, or a quantitative account of what remains ambiguous."
   observables:
     - "Pulsar, maser, FRB and flare catalogues (the natural extremes)"
     - "Earth's own technosignatures as remote sensing sees them: VIIRS night lights, satellite RFI in radio archives, Earth-observation spectra"
@@ -905,48 +893,41 @@ millennium:
     # 4. The benchmark on which every criterion is scored
     - methods-artificiality-criteria-benchmark
   areas: [methods, theory, radio, optical-ir]
-  references: [kardashev1964transmission, rubtsov1991criteria, lingam2017natural, doyle2011information,
-               brown2025using, arnold2005transit, liu2026transit, lingam2023technosignatures, sheikh2021analysis,
-               cirkovic2018astroengineering, strelnitski1997natural, cordes1991interstellar, giles2019systematic2]
+  references: [kardashev1964transmission, rubtsov1991criteria, lingam2017natural, doyle2011information, brown2025using, arnold2005transit, liu2026transit, lingam2023technosignatures, sheikh2021analysis, cirkovic2018astroengineering, strelnitski1997natural, cordes1991interstellar, giles2019systematic2, contardo2024datadriven, hippke2019periodic, huang2026calibrated]
 
 - id: m5-could-we-see-ourselves
   number: 14
-  title: "Could they see us?"
+  title: "Which signs of modern Earth could we detect from another star?"
   question: |
-    Take everything present-day Earth gives away: radio leakage, radar, city lights, polluted air,
-    satellites. Work out how far away each could be seen with today's telescopes, and so how far an
-    Earth-like civilisation is already ruled out.
+    Place a modern Earth analogue at a range of distances. Estimate when a survey would detect
+    each signature and when it could identify its origin. Separate existing capabilities from
+    proposed instruments.
   why: |
-    Earth is the only technological planet we know. If our searches could not see us at the nearest
-    stars, their silence says little. If they could, the silence of our neighbours means something.
+    An exceptionally bright transmission may be visible for seconds in one direction. A faint
+    atmospheric feature may persist but require many transits. The longest detection distance
+    alone cannot tell us which search is most likely to succeed.
   state: |
-    Individual signatures have been modelled ([[lin2014detecting]], [[kopparapu2021nitrogen]],
-    [[haqqmisra2022detectability]], [[socasnavarro2018possible]]) and projected forward
-    ([[haqqmisra2025projections]]), but with different assumptions, telescopes and noise models, and
-    never collected into one table tied to actual survey limits. Earth's deliberate transmissions are
-    the most detectable thing we emit, yet whether to send more is argued without numbers
-    ([[haqqmisra2013benefits]]).
+    A comparison using present-day instruments [[sheikh2025earth]] found very different detection
+    ranges across signatures. Atmospheric models for nitrogen dioxide [[kopparapu2021nitrogen]]
+    and chlorofluorocarbons [[haqqmisra2022detectability]] illustrate how clouds, observing time
+    and systematic errors affect forecasts.
   scoreboard:
-    - measure: "Present-Earth NO2 on an Earth twin around a Sun-like star at 10 pc"
-      best_now: "Detectable at S/N about 5 in about 400 h with a 15 m LUVOIR-like telescope (cloud-free model, 0.2-0.7 um)"
+    - measure: "Detection distance for present-day Earth"
+      best_now: "In the comparison, intermittent planetary radar reached about 1,000 times farther than the strongest non-radio signature by distance."
+      ref: sheikh2025earth
+      next: "Weight each signal by the chance that its beam and duration overlap an observation."
+    - measure: "Nitrogen dioxide in reflected light"
+      best_now: "A cloud-free Earth analogue at 10 pc reached a simulated signal-to-noise ratio near 5 in about 400 hours with a proposed 15 m telescope."
       ref: kopparapu2021nitrogen
-      next: "Detection times for the same planet with clouds, for the Habitable Worlds Observatory design, in one shared table (hwo-atmospheric-technosignature-detectability-table)"
-    - measure: "Earth-level CFC-11 and CFC-12 on TRAPPIST-1e with JWST MIRI"
-      best_now: "S/N 3-5 in about 100 h in transit at a 10 ppm noise floor; not detectable at any exposure at a 50 ppm floor"
+      next: "Repeat with clouds, aerosols and natural sources of nitrogen dioxide."
+    - measure: "Chlorofluorocarbons on a model TRAPPIST-1e"
+      best_now: "The JWST forecast changed from a possible detection in about 100 transit hours at a 10 ppm noise floor to no detection even at five times Earth levels at 50 ppm."
       ref: haqqmisra2022detectability
-      next: "The noise floor actually reached in coadded JWST rocky-planet spectra, which decides between the two cases (plan-jwst-rocky-technogas-limits)"
-    - measure: "Upper limit on a technology gas from a real exoplanet spectrum"
-      best_now: "No published measurement; published numbers are forecasts (e.g. CFCs at 10 times Earth level in about 1.2 days of JWST time)"
-      ref: lin2014detecting
-      next: "A first upper limit from archival JWST transmission spectra of rocky planets (plan-jwst-rocky-technogas-limits)"
-    - measure: "Earth's mobile-tower radio leakage as seen from nearby stars"
-      best_now: "Peak about 4 GW; not detectable from within 10 light-years with a Green Bank-class telescope"
-      ref: saide2023simulation
-      next: "The same calculation for radars and deep-space uplinks, compared star by star with actual survey limits (radio-earth-leakage-detectability)"
+      next: "Test the noise assumptions against repeat observations of a comparable system."
   resolution:
-    - "One consistent detectability table across signatures, instruments and distances, with code."
-    - "For each signature, the nearby stars around which an Earth-level technosphere is already excluded, if any."
-    - "The single most efficient observation that would extend that volume."
+    - "A table of ranges and detection probabilities with observing geometry, duty cycle and integration time."
+    - "An explicit distinction between detecting a feature and establishing a technological cause."
+    - "A comparison with measured instrument performance and a sensitivity analysis for proposed observatories."
   observables:
     - "Published radio and optical survey limits"
     - "JWST transmission spectra of terrestrial exoplanets"
@@ -966,39 +947,36 @@ millennium:
     # 5. One table
     - hwo-atmospheric-technosignature-detectability-table
   areas: [atmospheric, radio, communication]
-  references: [lin2014detecting, kopparapu2021nitrogen, haqqmisra2022detectability, socasnavarro2018possible, haqqmisra2025projections, haqqmisra2013benefits]
+  references: [lin2014detecting, kopparapu2021nitrogen, haqqmisra2022detectability, socasnavarro2018possible, haqqmisra2025projections, haqqmisra2013benefits, sheikh2025earth]
 
 - id: m6-where-to-look-next
   number: 15
-  title: "Where should we look next?"
+  title: "Would the next observing hour teach us more on a new target or a revisit?"
   question: |
-    Rank the possible next searches by how much each would teach us for its cost, given what has been
-    searched, what already sits in public archives and what new observations cost.
+    Compare a deeper observation, a revisit and a new target at the same cost. Estimate how much
+    each would change what we know about a specified population of signals.
   why: |
-    Most target lists are set by habit. A public ranking points volunteers and telescopes at the searches
-    that matter most, starting with archives for which our ledger documents no search.
+    A second observation can expose local interference or catch an intermittent emitter. A new
+    sightline can test a larger population. The choice depends on what the first observation
+    actually covered.
   state: |
-    Strategy has been argued qualitatively ([[wright2021strategies]]), and the cost of a beacon has been
-    used to predict what a sender would build ([[benford2010messaging]]). No public, updatable model
-    ranks candidate searches by expected information gain. Strategies that assume the sender times its
-    signal to an event or a geometry visible from Earth are treated in Millennium Problem 12.
+    SETI strategy proposals [[wright2021strategies]] can be tested against the coverage of public
+    surveys. Published observing bands [[price2020breakthrough]] and search-space measures
+    [[wright2018much]] supply starting points. A forecast also needs measured detection efficiency
+    and a prior over possible signals.
   scoreboard:
-    - measure: "Fraction of an eight-dimensional radio haystack searched by the large surveys"
-      best_now: "About 6e-18, like a large hot tub of water out of Earth's oceans"
-      ref: wright2018much
-      next: "The fraction recomputed with surveys since 2018 and with drift rate and signal shape as added axes (radio-drift-rate-coverage, radio-non-narrowband-morphology-map)"
-    - measure: "Drift-rate range of the largest nearby-star narrowband survey"
-      best_now: "Plus or minus 4 Hz/s over 1.10-3.45 GHz (1327 stars), against a suggested maximum of 200 Hz/s at 1 GHz"
+    - measure: "Frequency coverage across telescopes"
+      best_now: "Green Bank observed 1,138 stars across two receiver bands and Parkes observed 189 in another. The combined programme spanned 1.10–3.45 GHz."
       ref: price2020breakthrough
-      next: "Archival data re-searched to the suggested 200 nHz normalised drift rate, with the gain in coverage stated (radio-drift-rate-coverage)"
-    - measure: "Public ranking of candidate searches by expected information gain per unit cost"
-      best_now: "No published measurement"
-      ref: wright2021strategies
-      next: "A first public model with at least 20 ranked archival re-analyses (hunt-open-call-untested-public-data)"
+      next: "Map usable bandwidth for each star after interference masks, then estimate the value of filling the gaps."
+    - measure: "Volume of search space sampled"
+      best_now: "An eight-dimensional radio search model quantified the effect of chosen boundaries on survey coverage."
+      ref: wright2018much
+      next: "Vary the boundaries and population prior to see when the preferred observing plan changes."
   resolution:
-    - "A public model that scores candidate searches by expected information gain per unit cost."
-    - "A ranked list of at least 20 archival re-analyses that public data allow today."
-    - "Evidence that the ranking changes as results come in, so it can steer later rounds."
+    - "A reproducible inventory of existing coverage, sensitivity and actual observing or processing costs."
+    - "Comparable forecasts of detections and information gain under multiple explicit signal populations."
+    - "An evaluation against a held-out observing campaign, including the conditions under which a different choice would win."
   observables:
     - "Archive contents and depths (Breakthrough Listen, Gaia, WISE, TESS, ZTF, VLASS)"
     - "Published search coverage"
@@ -1017,48 +995,44 @@ millennium:
     # 4. Data no one has used, then the ranked list
     - hunt-open-call-untested-public-data
     - core-tool-gaia-dr4-reliable-star-crossmatch
+    - thy-revisit-identifiability
   areas: [methods, theory, radio, optical-ir]
-  references: [wright2021strategies, benford2010messaging, wright2018much]
+  references: [wright2021strategies, benford2010messaging, wright2018much, price2020breakthrough]
 
 - id: m7-why-the-silence
   number: 16
-  title: "Solve the Great Silence"
+  title: "What could distinguish competing explanations for the silence?"
   question: |
-    Take the proposed answers to "where is everybody?" and turn each one into a model that predicts
-    something different we can observe. Then find the observations that tell them apart.
+    Compare models in which technological sources are rare, short-lived, difficult to detect or
+    unevenly distributed. Identify an observation that would give different predictions under
+    these explanations.
   why: |
-    Answers to the Fermi question are mostly argued, not tested. Linking each one to data tells every
-    search on this platform what its result means for the biggest question in the field.
+    A lack of detections can arise in several ways. A model becomes testable when it predicts how
+    a deeper survey, a wider one or a different kind of search should change the expected number
+    of detections.
   state: |
-    The question is old ([[hart1975explanation]], [[brin1983great]]). Quantitative work spans
-    uncertainty propagation ([[sandberg2018dissolving]]), timing arguments ([[kipping2020objective]],
-    [[hanson2021loud]]) and settlement models ([[haqqmisra2022galactic]]), but these frameworks are
-    rarely compared on shared assumptions or tied to specific data.
+    Uncertainty in rates of emergence [[sandberg2018dissolving]] and the timing of life on Earth
+    [[kipping2020objective]] affects population forecasts. Expansion models [[hanson2021loud]] add
+    assumptions about the spread and visibility of technology. Another calculation
+    [[grimaldi2026undetected]] asks what would follow if earlier signals had crossed Earth
+    unnoticed. Such crossings are hypothetical.
   scoreboard:
-    - measure: "Probability that we are alone in the Milky Way, after the Fermi observation"
-      best_now: "53% to 99.6% depending on the evidence used; searches of nearby stars move it by only a few percentage points"
-      ref: sandberg2018dissolving
-      next: "The update redone with the combined search limits of Millennium Problem 1, with the shift from each search stated (audit-sandberg2018dissolving)"
-    - measure: "Odds from the timing of life and of intelligence on Earth"
-      best_now: "Better than 3:1 that abiogenesis is fast; 3:2 that intelligence is rare"
+    - measure: "Time for intelligence to emerge"
+      best_now: "Under a model fitted to the timing of events on Earth, the odds favoured the rare-intelligence scenario by only 3 to 2."
       ref: kipping2020objective
-      next: "The same odds computed in one framework with hard-steps models (audit-kipping2020objective)"
-    - measure: "Expanding (loud) civilisations: share of universe volume and time to contact"
-      best_now: "40-50% of the volume now; contact in about 200 Myr to 2 Gyr (model fitted to human earliness)"
-      ref: hanson2021loud
-      next: "The model's predicted galaxy-scale waste heat compared with the extragalactic limits (radio-extragalactic-limits-consistency, artifacts-extragalactic-kardashev-synthesis)"
-    - measure: "Explanations of the silence made quantitative in one shared framework"
-      best_now: "No published measurement"
-      ref: brin1983great
-      next: "At least three explanations in one framework with code, and the observations that would change their odds by a stated factor (thy-joint-prevalence-across-modalities)"
+      next: "Vary the available time, age constraints and assumptions about observer selection."
+    - measure: "Nearby versus distant signals"
+      best_now: "In a model conditioned on missed signals over 65 years, high present-day detectability nearby required extreme rates or a special source distribution."
+      ref: grimaldi2026undetected
+      next: "Predict detections in nearby and deep surveys with their measured selection functions, including a model allowing no past signals."
   resolution:
-    - "A machine-readable catalogue of explanations, each with the observables it predicts."
-    - "At least three explanations made quantitative in one shared framework, with code."
-    - "A list of observations that would shift the odds between them by a stated factor."
+    - "Competing models with identifiable parameters and explicit assumptions about source lifetimes and visibility."
+    - "Predicted outcomes for real survey designs, including null results and their dependence on the prior."
+    - "A prospective test with power to separate at least two explanations, or a demonstration that the available observations cannot do so."
   observables:
     - "Exoplanet occurrence rates"
     - "Gaia stellar kinematics and ages"
-    - "Combined search limits from Millennium Problem 1"
+    - "Signal-specific population limits and measured recovery rates from Grand Problem 11"
   milestones:
     # 1. The catalogue
     # 2. Drake-type uncertainty
@@ -1070,5 +1044,6 @@ millennium:
     # 4. Expansion and settlement
     - audit-bjork2007exploring
     # 5. What a first detection would look like under each model
+    - thy-revisit-identifiability
   areas: [theory]
-  references: [hart1975explanation, brin1983great, sandberg2018dissolving, kipping2020objective, hanson2021loud, haqqmisra2022galactic]
+  references: [hart1975explanation, brin1983great, sandberg2018dissolving, kipping2020objective, hanson2021loud, haqqmisra2022galactic, grimaldi2026undetected]

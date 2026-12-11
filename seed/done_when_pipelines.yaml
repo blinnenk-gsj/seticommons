@@ -1,0 +1,78 @@
+# Brief completion tests. Scores are relative difficulty out of 100, never minutes.
+done_when:
+  asf-pipeline-audit: {line: "Patch one evidenced flaw on the current version. Compare the digest, alerts, per-rule flags and candidates on the test night. Date any change to the preregistration.", score: 54}
+  asf-pi-calibration-shard: {line: "Provide a command that produces the canonical CSV and answer from a clean folder. Match the alert counts from the saved-input run.", score: 23}
+  asf-pi-checksums: {line: "Add tests for a truncated file and a changed byte. Reject both and preserve the original test-night digest on intact data.", score: 19}
+  asf-pi-download-rate: {line: "Record at most one timed download per allowed setting on one night. Document the archive policy, choose a conservative default and reproduce the test-night digest.", score: 23}
+  asf-pi-footprint: {line: "Compare alert and exposure footprints on at least three nights. If the inferred limits change by over 10%, patch the calculation and declare the extra data source.", score: 44}
+  asf-pi-forced-photometry: {line: "Measure the recovered fraction and photometric offsets on the test night. Patch the matching rule and compare rule C flags before and after.", score: 47}
+  asf-pi-rule-b: {line: "Inject periodic signals on at least three typical nights. Tabulate recovery by period and duty cycle, recommend retaining or dropping rule B and quantify the effect on limits.", score: 49}
+  asf-pi-star-list-1kpc: {line: "Publish the query, source count and arrival windows from 17 October 2023 through 8 December 2026. Integrate the list, date the amendment and report the test-night changes.", score: 43}
+  bl-bycatch-pipeline-audit: {line: "Correct one documented flaw against the current pipeline. Report the test digest, pointing counts by search status and star rows before and after.", score: 53}
+  bl-bycatch-pi-api-load: {line: "Measure request times at no more than two concurrent requests. Implement a conservative rate or cache rule and show that the test digest is unchanged.", score: 22}
+  bl-bycatch-pi-commanded-positions: {line: "Check the test set and one more shard. Cite the pointing record for each correction and keep ambiguous positions flagged.", score: 28}
+  bl-bycatch-pi-more-published-samples: {line: "Trace new target lists and dates to a table or data release. Record signal-to-noise cuts and drift ranges, add the matches and report the change in searched pointings.", score: 46}
+  bl-bycatch-pi-parkes-beams: {line: "Cite full widths at half maximum by receiver and beam. Update the model or show quantitatively that the present widths are adequate.", score: 44}
+  bl-bycatch-pi-sefd-provisional-bands: {line: "Source the system equivalent flux density of GBT C and X and Parkes 21 cm and UWL. Patch the values, date the amendment and measure the effect on the test shard.", score: 27}
+  bl-high-drift-pipeline-audit: {line: "Patch one evidenced flaw. Compare the test digest, hits, event classes and candidate counts to the base version. Date any change to the preregistered search.", score: 68}
+  bl-hd-pi-cadence-list: {line: "Reconcile cadences.json against the published target lists. Explain each difference and report revised cadence and shard counts after any fix.", score: 40}
+  bl-hd-pi-channel-response: {line: "Reproduce the 0002 channel response at several sub-channel offsets using data or a documented model. Rerun the test injections and compare recovery by drift and signal-to-noise ratio.", score: 70}
+  bl-hd-pi-integrity: {line: "Test a wrong byte range and a truncated input. Reject both, measure added traffic and keep the overhead to a few per cent of a shard.", score: 36}
+  bl-hd-pi-slow-drift-normalisation: {line: "Show the change in signal loss at 5, 10 and 25 Hz/s on the test shard. Check that stationary interference produces no more events after the fix.", score: 49}
+  bl-negative-dm-pipeline-audit: {line: "Fix one flaw tied to a scan and time. Compare the digest, clusters by class, candidates and pulsar controls to the base run. Record any amended cuts with a date.", score: 56}
+  bl-ndm-pi-download-speed: {line: "Compare test-shard transfer times within the archive policy and eight-connection ceiling. Implement the fastest compliant method and match the original digest.", score: 36}
+  bl-ndm-pi-los-dm: {line: "Compare model and version 1 dispersion bounds for every sightline. Patch the bound, date the amendment and report classification changes on test and control scans.", score: 51}
+  bl-ndm-pi-pulsar-leakage: {line: "Document and implement a rule for nearby bright positive-dispersion pulses. Show results for both pulsar controls and preserve the clean test result.", score: 48}
+  bl-ndm-pi-segment-integrity: {line: "Reject a wrong byte range and truncated segment in tests. Report the extra traffic and keep it to a few per cent of the input.", score: 37}
+  bl-ndm-pi-wide-pulses: {line: "Measure completeness with at least ten injections per edge cell. Publish a dated amendment defining the width and dispersion range covered by the limit.", score: 47}
+  f1-pi-calibration-correlated: {line: "Demonstrate the correlations lost in the current shuffle on the test shard. Patch the calibration and compare both false-dip rates.", score: 52}
+  f1-pi-ccd-flags: {line: "Identify each rejection bit in the data model. Read the per-CCD arrays and report added bytes per shard and the change in dips above Z_CUT.", score: 46}
+  f1-pi-gap-intervals: {line: "Check the bulk catalogue against PHOTO gaps. If transits overlap those gaps, mask them and report the effect on the test shard.", score: 37}
+  f1-pi-local-baseline: {line: "Measure both effects and patch the baseline. Compare counts above Z_CUT and injected-dip recovery on the test shard.", score: 50}
+  f1-pi-neighbour-cuts: {line: "Measure the loss from each cut in two sky regions. Add the chosen flags or exclusions to the sample query and date the preregistration amendment.", score: 46}
+  f1-pi-proc-flag-bits: {line: "Report rates of bits 12 and 13 by magnitude and document the bias-correction flags. Patch the cuts and compare counts above Z_CUT.", score: 22}
+  f1-pi-shared-scan-test: {line: "Measure overdispersion on at least two shards. Patch and date the revised test and compare injected grey-dip losses against the previous rule.", score: 67}
+  f1-pi-single-visit-dips: {line: "Separate single-visit from multi-visit dips above Z_CUT on the test shard. Implement the visit rule and record a dated amendment.", score: 39}
+  f1-pi-two-stage: {line: "Publish the intermediate file size and declare the artefact and rescore command. Reproduce the one-stage digest, patch the pipeline and date the change.", score: 48}
+  gbc-pipeline-audit: {line: "Patch an evidenced flaw. Compare the digest, flashes, mirror events, controls by class and survivors against the original version. Date any changes to the test.", score: 55}
+  gbc-pi-ccd-times: {line: "Compare time offsets with af_obs_time. Publish the error distribution and patch the time source, reporting added bytes and changed candidates.", score: 28}
+  gbc-pi-faint-sources: {line: "Time at least ten faint sources serially. Document each route, limits, bytes and time per source. Rank targets within 100 GB and 1,000 CPU-hours and give the fraction covered.", score: 47}
+  gbc-pi-noise-model: {line: "Measure tail fractions by CCD position and window class. Patch the model and compare mirror and control rates before and after.", score: 49}
+  gbc-pi-other-field: {line: "For every test candidate, predict the stars and brightness in the other field at that time. Add the predictions and date any change in selection.", score: 71}
+  gbc-pi-same-scan-test: {line: "Measure burst rates by CCD row and field on at least two shards. Replace the test and report the resulting loss in injected-flash recovery.", score: 65}
+  gbc-pi-sso: {line: "Add one batched query per shard. State the matching radius and time window and list the test candidates that match.", score: 26}
+  gpl-pipeline-audit: {line: "Fix a documented Gaia or ESO processing flaw on the current version. Compare the digest, threshold, recovery and candidates. Date any amended test.", score: 56}
+  gpl-pi-etz-radio: {line: "List every host, the pointings checked and each supported sensitivity threshold with a source. Mark hosts without documented coverage in the checked surveys.", score: 27}
+  gpl-pi-orbit-covariance: {line: "Cite the parameter ordering, show three decoded solutions and compare predicted and published velocities for GJ 876 b. Patch any decoding error.", score: 52}
+  gpl-pi-orbit-draws: {line: "Compare injection recovery on the test shard after the trials correction. Implement the best-supported orbit sampling method and date the amendment.", score: 70}
+  gpl-pi-orbit-sign: {line: "Tabulate each host and published orbit. Fix the sign where justified and report the new test-shard threshold.", score: 47}
+  gpl-pi-slow-companions: {line: "Give velocity scatter, uncertainty and self-injection response for every proposed shard. Supply a revised list and patch if a better selection rule emerges.", score: 49}
+  gpl-pi-telluric-red: {line: "Compare threshold and injected response by wavelength for each method. Implement the selected method and amend the preregistration with a date.", score: 70}
+  gslc-pipeline-audit: {line: "Fix one issue supported by Gaia data or documentation. Compare the digest, outliers and controls by class and surviving candidates. Date any preregistration changes.", score: 53}
+  gslc-pi-flag-limits: {line: "Compare flag rates for outliers and controls. Classify at least 20 light curves by inspection. Patch and date any change to the thresholds.", score: 46}
+  gslc-pi-reference-size: {line: "Give the overlap of top-ranked lists after increasing the reference size or varying K. If the gain warrants it, include new reference files and a dated patch.", score: 50}
+  gslc-pi-score-scaling: {line: "Compare outlier rates by G magnitude and number of transits under both scalings. Patch and date a change only if it improves the comparison.", score: 63}
+  gslc-pi-tap-annotation: {line: "List available columns and bytes per shard. Reduce live queries while matching the test digest or quantify why the switch would cost more.", score: 40}
+  gslc-pi-two-pass: {line: "Declare the intermediate file and rescore command in pipeline.json. Report its size and show that the two-stage test produces the original digest.", score: 45}
+  irwh-calibration-recheck: {line: "Name the frozen version and 96 shards. Compare coefficients with locus.py and held-out residuals with preregistered values by band and colour. Flag every change in classification.", score: 55}
+  irwh-pipeline-audit: {line: "Correct one documented issue. Compare the digest, stars scored, excesses by class and surviving candidates with the base run. Date any amended selection rule.", score: 54}
+  irwh-pi-archive-load: {line: "Measure query times for at least three shards, one at a time. Apply a conservative ESA and IRSA access rule and reproduce the test digest.", score: 23}
+  irwh-pi-background-budget: {line: "For at least five BG_MAX settings, report clean excesses, chance alignments, expected vetting load and median limits at 150, 300 and 600 K.", score: 49}
+  irwh-pi-injection-sky: {line: "Compare recovery versus injected waste heat at 150, 300 and 600 K on four or more shards against the test shard. Flag any need for sky-dependent completeness.", score: 51}
+  irwh-pi-photosphere-anchor: {line: "Patch the anchor and date the method change. Compare gamma_95 by magnitude and held-out excess statistics before and after.", score: 67}
+  irwh-pi-unscored-stars: {line: "Count unscored groups on the calibration shards and document the exclusions. Restore at least one group and report its held-out excess statistics.", score: 49}
+  irwh-pi-w4-red-locus: {line: "Plot W4 residuals by colour on the calibration set. Patch the prediction for BP−RP > 1.3 and compare upper limits and excess counts.", score: 51}
+  slr-pipeline-audit: {line: "Patch one flaw supported by archive records. Compare the digest, epochs by archive, linked sources and candidates to the base run. Date any amended cuts.", score: 54}
+  slr-pi-breakthrough-listen: {line: "Match dated tracks to the pointing table within one beam. Add the matched coverage and applicable limits to the pipeline.", score: 44}
+  slr-pi-calibration-shard: {line: "Run a clean calibration command and produce the canonical CSV and answer. Match the chance-link counts from the saved inputs.", score: 24}
+  slr-pi-optical-limits: {line: "Compare percentile and injection-calibrated depths by night and filter. If the difference exceeds 0.3 mag, patch the method and supply new limits.", score: 52}
+  slr-pi-ps1-flags: {line: "Cite the meaning of each rejection bit. Apply the quality mask and compare single-night detections and chance links.", score: 29}
+  slr-pi-skymapper-movers: {line: "Match known asteroid positions to single-epoch image IDs. Use the result to patch the search or amend the preregistered coverage.", score: 27}
+  slr-pi-undated-catalogues: {line: "Source NVSS, TGSS ADR1 and LoTSS DR2 dates for every target antipode. Patch the dated tracks and report the test-shard changes.", score: 47}
+  slr-pi-vlass-qa: {line: "Compare median absolute deviation with the rms map for each test plane. Correct changes above 10% in sensitivity or 0.5 arcsec in position.", score: 45}
+  ztf-pipeline-audit: {line: "Patch one issue backed by a Gaia or ZTF record. Compare the digest, stars scored, dips above Z_CUT by colour and candidates. Date changes in AMENDMENTS.md.", score: 56}
+  ztf-pi-async-tap: {line: "Implement an asynchronous TAP job with a bounded wait and reproduce the original test-shard digest.", score: 24}
+  ztf-pi-calibration-shard: {line: "From a clean folder, produce the canonical CSV and answer. Verify the counts against calibrate.py on the same input.", score: 26}
+  ztf-pi-checksum-list: {line: "Use the bundled integrity list for the same release. Match the test digest and quantify bytes saved per shard.", score: 20}
+  ztf-pi-large-shard-memory: {line: "Measure peak RAM and elapsed time on at least two shards larger than 2.5 GB. If a run exceeds 3 GB, fix the pipeline or its memory declaration.", score: 29}
+  ztf-pi-split-runs: {line: "Measure injected losses from single-band runs and splitting by duration. If an alternative recovers more real dips with adequate controls, patch and date the rule.", score: 51}

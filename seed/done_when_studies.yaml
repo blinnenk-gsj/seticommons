@@ -1,0 +1,23 @@
+# Short completion criteria for the published case studies.
+done_when:
+  study-blc1-evidence: {line: "Give three source locations across both papers and identify the observation that favours interference. State what an independent telescope would still have needed to see.", score: 19}
+  study-blc1-measure: {line: "Reproduce one scan schedule and compare conditional false-pass fractions for nine period and duty combinations with an independent activity model.", score: 39}
+  study-blc1-search: {line: "Publish a two-night holdout test with matched-family rates, injected-line retention and a reviewable list of survivors or a scoped null.", score: 64}
+  study-harps-evidence: {line: "Separate targets, exposures and candidate counts in the two studies. Cite their selection rules and state whether the overlap can actually be measured.", score: 18}
+  study-harps-measure: {line: "Reconstruct two published benchmarks, show the aperture and distance scaling with units and list the assumptions that still prevent a direct comparison.", score: 40}
+  study-harps-search: {line: "Test one order at three epochs with same-night comparison stars, two reference frames, injected lines and a velocity-shuffle control.", score: 66}
+  study-sn1987a-evidence: {line: "Trace the path-length condition and the sample selection to both papers. Identify the population, timing window and one signal class left unconstrained.", score: 21}
+  study-sn1987a-measure: {line: "Give the target ID, crossing window, unique observed duration, covered probability and the change under two timing offsets.", score: 43}
+  study-sn1987a-search: {line: "Compare five targets with exposure-matched offset windows. Report the corrected excess statistic, pulse recovery and the pixel checks for each surviving peak.", score: 62}
+  study-dimming-evidence: {line: "Compare the two 2017 observing windows and reference levels. Cite the published colour measurements and identify which pairs support a direct comparison.", score: 20}
+  study-dimming-measure: {line: "Reproduce one published colour ratio and compare a constant-depth fit with a wavelength-dependent alternative under at least two covariance assumptions.", score: 42}
+  study-dimming-search: {line: "Report the number of events meeting a prespecified colour-equivalence bound, chromatic leakage and grey-dip recovery for two time-matching tolerances.", score: 63}
+  study-3i-atlas-evidence: {line: "Produce a cited observing log for three telescopes and flag the independence of the two FAST analyses. Identify one interval or signal type the observations do not constrain.", score: 22}
+  study-3i-atlas-measure: {line: "Reconstruct two power thresholds and tabulate unique time–frequency coverage at a chosen power. Bound the effect of missing masks and an intermittent transmitter.", score: 45}
+  study-3i-atlas-search: {line: "Cross-match a dated seven-day sample of public pointings with a site-specific trajectory. Give the closest approach, control rate and eligible files or a bounded coverage gap.", score: 61}
+  study-hephaistos-evidence: {line: "Trace both objects through three studies with source locations. State which observation changed the flux attribution and keep the conclusion specific to D and E.", score: 19}
+  study-hephaistos-measure: {line: "Show the centroid shift and pass probability for two geometries, three flux fractions and a star-only control. State the epoch, band and uncertainty assumptions.", score: 46}
+  study-hephaistos-search: {line: "Compare moving and fixed emission models on an independent sample, with matched controls and injected blends. Return source-level evidence or a band-specific resolution limit.", score: 65}
+  trappist1-ppo-evidence: {line: "Compare the ATA and FAST logs. Explain which predicted planet pairs entered the ATA counts and which alignments remain untested or unknown.", score: 22}
+  trappist1-ppo-measure: {line: "Convert the five FAST scans to BJD_TDB with an error budget. Check the two published timestamp columns and reverse one conversion.", score: 44}
+  trappist1-ppo-search: {line: "Validate one reference event and report overlaps or closest misses for all five FAST scans, with orbital scenarios, time-shift controls and limits on interpretation.", score: 71}

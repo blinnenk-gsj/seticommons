@@ -5,71 +5,62 @@
 problems:
 
   - id: rad-3i-atlas-ephemeris-matched-joint-search
-    title: "Search for a transmitter riding on interstellar visitor 3I/ATLAS in four telescopes' data"
+    title: "Do any radio signals follow the predicted motion of 3I/ATLAS?"
     area: radio
     kind: data-analysis
-    difficulty: intermediate
+    difficulty: advanced
     statement: |
-      Breakthrough Listen has published its 3I/ATLAS observations from four telescopes: GBT,
-      Parkes, the ATA and MeerKAT. Treat them as one experiment. For every scan, use the JPL Horizons
-      ephemeris to predict the topocentric frequency drift that a transmitter riding on 3I/ATLAS
-      would show (from range acceleration plus Earth rotation). Then test whether any hit falls
-      inside a narrow window around that predicted drift more often than chance allows.
-      Report one joint EIRP-versus-frequency limit with consistent assumptions.
+      Test whether more narrowband signals than expected by chance follow the motion of interstellar
+      comet 3I/ATLAS. Start with the MeerKAT hit tables and one documented set of Green Bank
+      Telescope (GBT) target and comparison scans. Extend to Parkes or the Allen Telescope Array
+      only if the frequency and time resolution permit the same test.
 
-      Start from the MeerKAT hit tables (four gzipped JSON files, about 430 MB in total), which need
-      no spectrogram processing. Then add the GBT reduced products (per scan: about 10 GB
-      fine-resolution, 1 GB and 50 MB coarser products) and the Parkes and ATA folders as far as
-      time allows. The hit-table part alone fits on a laptop.
+      Define the signal model before counting hits. A steady tone at rest with the comet's centre
+      of mass would show a first-order frequency drift of −(ν/c) times the time derivative of the
+      observer-to-comet range rate. Use JPL Horizons observer quantity 20 at each telescope site.
+      The topocentric prediction already includes Earth's rotation. Check the sign, units, time
+      standard and any Doppler correction applied to the spectra. Evaluate each hit at its frequency.
+      Test sensitivity to the ephemeris, finite scan length, intrinsic drift and possible rotation
+      of a source on the comet.
+
+      Use simultaneous comparison beams where available and shifted drift tracks matched in band,
+      time and interference environment. Estimate the false-alarm rate for the entire search.
+      Publish limits by scan and frequency only where calibrated sensitivity and signal recovery
+      are available. A list of hits alone cannot establish completeness or a flux threshold.
     background: |
-      Several groups searched 3I/ATLAS for narrowband signals and found nothing: GBT at 1-12 GHz
-      ([[jacobsonbell2025breakthrough]]), the ATA ([[sheikh2026search]]), FAST in narrowband and
-      periodic modes ([[li2026narrowband]], [[li2026periodic]]) and MeerKAT ([[pisano2025further]]).
-      Each paper used its own drift range, S/N definition and EIRP convention, so the limits cannot
-      be compared directly. Unlike a star, an interstellar object has a precisely known ephemeris,
-      so the expected drift of an object-bound transmitter can be predicted. That turns a blind
-      search over thousands of drift bins into a nearly matched-template search with a much
-      smaller trials factor.
-      [[jacobsonbell2025breakthrough]] noted that the expected drift-rate regions did not line up
-      between bands, because the object's radial acceleration changed between observations. That
-      remark is the next step taken here: compute the prediction per scan rather than per session.
-      Earlier interstellar-object searches ([[enriquez2018breakthrough]], [[harp2019radio]],
-      [[tingay2018serendipitous]]) and the review [[davenport2025technosignature]] show that this
-      object class will recur in the Rubin era, so a reusable recipe is worth more than a single
-      limit.
+      Green Bank [[jacobsonbell2025breakthrough]], the Allen Telescope Array [[sheikh2026search]]
+      and FAST [[li2026narrowband]] searched for narrowband signals. FAST also tested periodic
+      modulation [[li2026periodic]]. The MeerKAT report [[pisano2025further]] describes both natural
+      hydroxyl lines and a separate narrowband search. Keep these signal classes distinct.
+      Earlier searches of 1I/‘Oumuamua [[enriquez2018breakthrough]], [[harp2019radio]] and
+      [[tingay2018serendipitous]] provide comparisons for the next interstellar visitor.
 
-      **Volume and compute.** Shard = one scan (one ON or OFF pointing, one compute node, one band)
-      for the GBT, Parkes and ATA folders; for MeerKAT, one monthly hit table. Test shard:
-      `MeerKAT/atlas_hits.json.gz` (70 MB); it needs no spectrogram processing. Measured from the
-      portal listing (2026-12-07): the four MeerKAT hit tables are 70 + 75 + 90 + 197 MB = 432 MB;
-      `GB_ATLAS/` holds about 1,300 files (about 430 scans, each with a 10 GB, a 1 GB and a 50 MB
-      product), about 4.6 TB in total, of which the 1 GB and 50 MB products are about 0.45 TB. The
-      Parkes (three sessions, per-node folders) and ATA (six dates) folders were not sized; budget
-      another 1-3 TB (estimate). CPU (estimate): the hit-table stage and the Horizons predictions
-      take under 10 CPU-h; a tree de-Doppler pass over the GBT 10 GB files at 5-10 CPU-min each is
-      about 40-80 CPU-h, plus as much again for injections, so about 100-200 CPU-h in all. Process
-      one coarse channel at a time to stay under 4 GB of RAM. Bandwidth: 4.6 TB for the GBT folder
-      is about 100 hours at 100 Mbit/s; the 0.45 TB of coarser GBT products alone take about 10
-      hours.
+      **A small first test.** The four compressed MeerKAT files in the public archive total about
+      432 MB. Start with the 70 MB file `atlas_hits.json.gz`. Inspect `tstart`, `sourceName`,
+      `beam`, `frequency`, `driftRate` and the channel metadata. Check overlapping records,
+      particularly the file ending in `_dups.json.gz`, before counting independent trials.
+      The GBT fine-resolution files can be about 10 GB each. Choose a bounded subset, verify
+      its size before downloading and state how much of the archive it represents.
     acceptance_criteria:
-      - "For every scan used, the predicted topocentric drift rate (Hz/s at the scan's centre frequency) is computed from JPL Horizons vectors for the GBT, Parkes, ATA or MeerKAT site, and the code reproduces the Horizons range-rate to better than 1 m/s for three spot-check epochs."
-      - "Hits from at least the MeerKAT JSON tables and the GBT products are tested against the prediction with a stated tolerance tied to each instrument's drift resolution; the number of hits inside the window is compared with a null built from at least 1000 time-shuffled or drift-shifted realisations, and a p-value is reported per telescope and band."
-      - "A single table and figure give EIRP limits versus frequency for all telescopes, using one S/N definition, one bandwidth convention and the Earth-object distance at each scan, with the conversion from each paper's published numbers shown."
-      - "Every published limit that differs from the recomputed value by more than a factor of 2 is listed with the reason."
-      - "The pipeline runs from a single configuration file that takes the object designation and data paths, so it can be rerun on the next interstellar object."
+      - "List all scans used, masks, duplicate handling and any excluded products. Check the sign and convergence of the drift calculation at three epochs using finer time steps."
+      - "Compare MeerKAT and GBT matches using instrument-specific tolerances. Report local and search-wide false-alarm estimates from at least 1,000 matched control realisations, with finite-sample uncertainty."
+      - "Inject simulated tracks into a documented GBT subset to measure recovery versus strength and drift. Separate this from checks applied only to recorded hits."
+      - "Give per-scan equivalent isotropic radiated power (EIRP) limits with distance, bandwidth, threshold and recovery assumptions, or state why a limit cannot be derived. Explain differences from comparable published limits."
     deliverables:
-      - "Notebook or script: ephemeris-to-drift prediction, hit matching, null test"
-      - "joint_limits.csv with telescope, band, epoch, distance, threshold and EIRP"
-      - "Short note comparing the result with the five published 3I/ATLAS radio papers"
+      - "A reproducible script and configuration for ephemerides, hit selection, recovery tests and controls."
+      - "A scan table with band, epoch, predicted drift, resolution, matches, control counts and calibrated limits or missing-data flags."
+      - "A comparison with the published searches that identifies which signal classes and epochs remain untested."
     references: [jacobsonbell2025breakthrough, sheikh2026search, li2026narrowband, li2026periodic, pisano2025further, enriquez2018breakthrough, harp2019radio, tingay2018serendipitous, davenport2025technosignature, seligman2025discovery]
     data_resources:
       - name: "Breakthrough Listen 3I/ATLAS data portal (GBT, Parkes, ATA folders and MeerKAT hit tables)"
         url: "https://bldata.berkeley.edu/ATLAS/"
       - name: "JPL Horizons ephemeris service and API"
         url: "https://ssd.jpl.nasa.gov/horizons/"
+      - name: "JPL Horizons manual · observer quantity 20"
+        url: "https://ssd.jpl.nasa.gov/horizons/manual.html"
       - name: "turboSETI"
         url: "https://github.com/UCBerkeleySETI/turbo_seti"
-    tags: [interstellar-objects, narrowband, drift-rate, cross-survey, open-data, tier-catalog, speed-medium]
+    tags: [interstellar-objects, narrowband, drift-rate, cross-survey, open-data, speed-slow]
 
   - id: rad-borisov-archival-narrowband-search
     title: "Search for radio signals from interstellar visitor 2I/Borisov in Breakthrough Listen data"

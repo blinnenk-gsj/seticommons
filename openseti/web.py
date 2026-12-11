@@ -16,7 +16,8 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import config
+from . import browse, config, studies, tracks
+from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .join import render_join
@@ -79,7 +80,10 @@ def _sci(v) -> Markup:
 
 
 templates.env.filters["sci"] = _sci
-templates.env.globals.update(AREAS=AREAS, CONTRACTS=CONTRACTS, STATUS_TEXT=STATUS_TEXT, PAPER_KINDS=PAPER_KINDS)
+templates.env.globals.update(agent_prompt=tracks.prompt, setup_url=tracks.setup_url, AREAS=AREAS,
+                             duration=tracks.duration, default_minutes=tracks.DEFAULT_MINUTES,
+                             budgets=tracks.BUDGETS, task_limits=tracks.TASK_LIMITS,
+                             CONTRACTS=CONTRACTS, STATUS_TEXT=STATUS_TEXT, PAPER_KINDS=PAPER_KINDS)
 
 
 def page(request: Request, name: str, **ctx) -> HTMLResponse:
@@ -106,57 +110,67 @@ def _stats(db: Session) -> dict:
         "contributions": c(select(func.count()).select_from(Contribution).where(Contribution.status != "hidden")),
         "confirmed": c(select(func.count()).select_from(Contribution).where(Contribution.status.in_(list(SETTLED_POSITIVE)))),
         "contributors": c(select(func.count()).select_from(Contributor)),
-        "active": c(select(func.count()).select_from(Lease).where(Lease.status == "active")),
+        "active": c(select(func.count()).select_from(Lease).where(live_lease())),
     }
 
 
 MILESTONES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
 
 
+def _home_activity(db: Session) -> dict:
+    """One aggregate and four events, without fetching the star chart or channel scoreboards."""
+    from .live import agents_now
+
+    from .community import counts
+    totals = counts(db)
+    return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
+            "events": db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(4)).all()}
+
+
+@router.get("/fragments/activity", response_class=HTMLResponse)
+def activity_fragment(request: Request, db: Session = Depends(get_session)):
+    return page(request, "_activity.html", **_home_activity(db))
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_session)):
-    from .channels import channels, coverage, scoreboard
-    from .live import agents_now
-    c = lambda stmt: db.scalar(stmt) or 0  # noqa: E731
-    stats = {"agents_now": len(agents_now(db))}
+    from . import community, focus as fo, sky, targets as tg
+    from .channels import channels, scoreboard
+    def count(model, *conditions):
+        return db.scalar(select(func.count()).select_from(model).where(*conditions)) or 0
+
     chans = channels()
     boards = {ch["id"]: scoreboard(db, ch["id"]) for ch in chans}
     followups = [{**f, "channel_title": ch["title"]} for ch in chans for f in boards[ch["id"]]["followups"]]
-    leaders = db.scalars(select(Contributor).where(Contributor.is_banned.is_(False), Contributor.points > 0)
-                         .order_by(Contributor.points.desc()).limit(5)).all()
-    events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(8)).all()
-    covs = {ch["id"]: coverage(db, ch["id"]) for ch in chans}
-    from .campaigns import featured
-    from . import focus as fo
-    focus = fo.view(db)
-    camp = featured()
-    if focus and camp and camp.get("id") == focus.get("campaign"):
-        camp = None   # the focus section already shows it
-    from . import targets as tg
-    q_open = db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "open", tg.NOT_TARGET)) or 0
-    shards = db.scalar(select(func.count()).select_from(Unit).where(Unit.status == "open", Unit.kind == "shard")) or 0
-    st = tg.totals(db)
-    work = {"questions": q_open, "stars": st, "shards": shards, "total": q_open + st["open"] + shards,
-            "prog": tg.progress(db), "fams": tg.families()}
-    # Progress measured so far (all counted from the record; nothing estimated), for the top of the page.
-    searched = {tg.split_id(pid)[1] for pid in db.scalars(
-        select(Problem.id).where(tg.TARGET, Problem.status == "resolved"))}
-    tb = lambda k: sum(b[k] for b in boards.values())  # noqa: E731
-    measured = {"moved": tb("tasks_moved"), "questions": tb("questions"),
-                "submitted": c(select(func.count()).select_from(Contribution).where(Contribution.status != "hidden")),
-                "confirmed": c(select(func.count()).select_from(Contribution).where(
-                    Contribution.status.in_(list(SETTLED_POSITIVE)))),
-                "stars_searched": len(searched), "stars": st["stars"],
-                "candidates": tb("candidates"), "explained": tb("explained"), "unexplained": tb("unexplained"),
-                "shards_done": tb("shards_done"), "shards": tb("shards")}
-    from .api import network_data
-    lit = {**{k: v for k, v in _stats(db).items() if k in ("papers", "relations")},
-           "clusters": len(network_data().get("clusters", []))}
-    return page(request, "home.html", work=work, stats=stats, measured=measured, lit=lit, channels=chans, boards=boards,
-                followups=followups,
-                focus=focus, focus_queue=[fo.queue_item(x) for x in fo.queue()] if focus else [],
-                campaign=camp, campaign_hunt=(chan.get(camp["hunt"]) or {}).get("title") if camp else None,
-                leaders=leaders, events=events, covs=covs)
+    activity = _home_activity(db)
+    questions = count(Problem, Problem.status == "open", tg.NOT_TARGET,
+                      Problem.kind.notin_(("audit", "concept", "tooling")))
+    measured = {
+        **activity["measured"],
+        "questions": questions, "stars": len(tg.stars()),
+        "papers": browse.source_counts(db)["research"],
+        "citations": count(PaperRelation, PaperRelation.status == "accepted", PaperRelation.type == "cites"),
+    }
+    starter = tracks.starter(db)
+    book = community.notebook(db)
+    return page(request, "home.html", sky=sky.chart(), measured=measured, channels=chans, boards=boards,
+                cases={c["channel"]: c for c in studies.detail(db)},
+                followups=followups, focus=fo.view(db), events=activity["events"], starter=starter,
+                book=book, review=book["review"], setup_href=tracks.setup_url(track=starter["track"]))
+
+
+@router.get("/desk", response_class=HTMLResponse)
+def volunteer_desk(request: Request, track: str | None = None, minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
+                   db: Session = Depends(get_session)):
+    if track is not None and track not in tracks.TRACKS:
+        raise HTTPException(404)
+    if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS:
+        raise HTTPException(400, "Choose 1 to 1440 minutes and a session of 1, 5 or 10 tasks.")
+    options = {k: tracks.preview(db, k) for k in tracks.TRACKS}
+    track = track or tracks.starter(db, options)["track"]
+    return page(request, "desk.html", selected=options[track], options=options, minutes=minutes, tasks=tasks,
+                setup_href=tracks.setup_url(track=track, minutes=minutes, tasks=tasks),
+                prompt=tracks.prompt(config.settings.base_url, track=track, minutes=minutes, tasks=tasks))
 
 
 @router.get("/channels/{cid}", response_class=HTMLResponse)
@@ -172,11 +186,13 @@ def channel_page(cid: str, request: Request, db: Session = Depends(get_session))
     moves = next_moves(db, cid)
     probs = [q["problem"] for q in qs] + [m["problem"] for m in moves]
     ds = {d["id"]: d for d in datasets()}
-    base = config.settings.base_url
-    cmd = f"Read {base}/join.txt and follow it. Work on the {ch['title']} hunt (channel={cid})."
+    cases = studies.detail(db, cid, web=True)
+    study = cases[0] if cases else None
+    available = tracks.available_problems(db, [s["id"] for s in study["steps"]]) if study else set()
     return page(request, "channel.html", c=ch, s=scoreboard(db, cid), moves=moves, questions=qs,
+                study=study, available=available, cmd=tracks.prompt(config.settings.base_url, channel=cid),
                 eff={p.id: effort(p) for p in probs}, first_light={p.id for p in probs if is_first_light(p)},
-                datasets=[ds[d] for d in ch.get("datasets") or [] if d in ds], cmd=cmd,
+                datasets=[ds[d] for d in ch.get("datasets") or [] if d in ds],
                 others=[o for o in channels() if o["id"] != cid], cov=coverage(db, cid),
                 ready=readiness(db, [p.id for p in probs]))
 
@@ -225,8 +241,8 @@ def workshop_page(request: Request, db: Session = Depends(get_session)):
             L("/depends", "What builds on what", "which pieces unlock the most work")]},
         {"title": "The record", "blurb": "What has been searched, and what it showed.", "links": [
             L("/dead-ends", "Dead ends", "null results, explained candidates, abandoned approaches"),
-            L("/haystack", "Haystack", "how much of the search space anyone has covered"),
-            L("/coverage", "Blind spots", "frequencies and regions nobody has searched"),
+            L("/haystack", "Radio haystack", "coverage estimates for a set of published surveys"),
+            L("/coverage", "Survey coverage", "frequency ranges, measured limits and gaps in the catalogue"),
             L("/grand-problems", "Grand Problems", "the sixteen big searches every question feeds")]},
         {"title": "Run the programme", "blurb": "For maintainers and coordinating agents.", "links": [
             L("/programme", "Programme", "the explore, search, synthesise loop and its searches"),
@@ -259,7 +275,9 @@ PROBLEM_TAG_FILTERS = {
 @router.get("/problems", response_class=HTMLResponse)
 def problems(request: Request, area: str | None = None, kind: str | None = None, status: str = "open",
              difficulty: str | None = None, q: str | None = None, sort: str = "priority",
-             tag: str | None = None, dataset: str | None = None, db: Session = Depends(get_session)):
+             tag: str | None = None, dataset: str | None = None, stage: str | None = None,
+             page_n: int = 1, db: Session = Depends(get_session)):
+    from urllib.parse import urlencode
     from .datasets import datasets, problem_dataset_ids
     ds_names = {d["id"]: d["name"] for d in datasets()}
     dataset = dataset if dataset in ds_names else None
@@ -275,11 +293,18 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
         stmt = stmt.where(Problem.area == area)
     if difficulty:
         stmt = stmt.where(Problem.difficulty == difficulty)
+    if stage in ("available", "handoff") and not audits_only:
+        status = "open"
     if status != "all":
         stmt = stmt.where(Problem.status == status)
     stmt = stmt.where(Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
-    if q:
-        stmt = stmt.where(or_(Problem.title.ilike(f"%{q}%"), Problem.statement.ilike(f"%{q}%")))
+    q = browse.normalise(q)
+    if stage not in (*studies.STAGES, "study", "available", "handoff") or audits_only:
+        stage = None
+    stmt = browse.question_query(stmt, q, stage)
+    if stage == "handoff":
+        stmt = stmt.where(Problem.id.in_(select(Unit.ref).where(
+            Unit.kind == "problem", Unit.status == "open", tracks.scope("handoff"))))
     rows = db.scalars(stmt.order_by(Problem.area, Problem.difficulty, Problem.title)).all()
     from .live import effort, is_first_light
     if tag == "first-light":
@@ -296,19 +321,42 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
     elif sort != "area":
         sort = "priority"
         rows = sorted(rows, key=lambda p: -prio[p.id]["score"])
-    counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(Contribution.status != "hidden")
-                             .group_by(Contribution.problem_id)).all())
+    if q:
+        rows.sort(key=lambda p: (p.id.casefold() != q.casefold(), q.casefold() not in p.title.casefold()))
+    available = tracks.available_problems(db, [p.id for p in rows]) if stage in ("available", "handoff") else set()
+    if stage in ("available", "handoff"):
+        rows = [p for p in rows if p.id in available]
+    total, per_page = len(rows), 24
+    pages = max(1, math.ceil(total / per_page))
+    page_n = max(1, min(pages, page_n))
+    rows = rows[(page_n - 1) * per_page:page_n * per_page]
+    ids = [p.id for p in rows]
+    counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(
+        Contribution.status.notin_(("withdrawn", "hidden")), Contribution.problem_id.in_(ids))
+        .group_by(Contribution.problem_id)).all())
     leases = dict(db.execute(select(Unit.ref, func.count()).join(Lease, Lease.unit_id == Unit.id)
-                             .where(Lease.status == "active", Unit.kind == "problem").group_by(Unit.ref)).all())
+                              .where(live_lease(), Unit.kind == "problem", Unit.ref.in_(ids)).group_by(Unit.ref)).all())
+    params = {"area": area, "kind": kind, "status": status, "difficulty": difficulty, "q": q,
+              "sort": sort, "tag": tag, "dataset": dataset, "stage": stage}
+
+    def search_url(**changes):
+        values = {**params, **changes}
+        return "/problems?" + urlencode({k: v for k, v in values.items() if v}) + "#list"
+
+    cases = [] if audits_only else studies.detail(db)
     return page(request, "problems.html", problems=rows, counts=counts, leases=leases, area=area, kind=kind,
-                status=status, difficulty=difficulty, q=q or "", audits_only=audits_only, prio=prio, sort=sort, eff=eff,
-                first_light={p.id for p in rows if is_first_light(p)},
+                status=status, difficulty=difficulty, q=q, audits_only=audits_only, prio=prio, sort=sort, eff=eff,
+                first_light={p.id for p in rows if is_first_light(p)}, cases=cases, stage=stage, search_url=search_url,
+                case_names={s["id"]: c["name"] for c in cases for s in c["steps"]},
+                pages=pages, total=total, page_n=page_n, page_url=lambda n: search_url(page_n=n),
                 tag=tag, tag_filters=PROBLEM_TAG_FILTERS, dataset=dataset, dataset_name=ds_names.get(dataset))
 
 
 @router.get("/audits", response_class=HTMLResponse)
-def audits(request: Request, area: str | None = None, status: str = "open", db: Session = Depends(get_session)):
-    return problems(request, area=area, kind="audit", status=status, sort="priority", tag=None, dataset=None, db=db)
+def audits(request: Request, area: str | None = None, status: str = "open", q: str | None = None,
+           difficulty: str | None = None, sort: str = "priority", page_n: int = 1, db: Session = Depends(get_session)):
+    return problems(request, area=area, kind="audit", status=status, q=q, difficulty=difficulty, sort=sort,
+                    page_n=page_n, db=db)
 
 
 from .credit import contribution_points  # noqa: E402
@@ -339,16 +387,25 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
         fid, sid = tg.split_id(pid)
         star_task = {"family": tg.family(fid), "star": tg.star(sid), "sid": sid, "first": tg.first_by(db, p),
                      "fields": tg.star_fields(tg.star(sid)) if tg.star(sid) else None}
-    refs = [db.get(Paper, r) for r in p.references or []]
+    keys = p.references or []
+    by_id = {ref.id: ref for ref in db.scalars(select(Paper).where(Paper.id.in_(keys)))}
+    refs = [by_id[key] for key in keys if key in by_id]
+    if parent and parent.status in HIDDEN_PROBLEM_STATUSES:
+        parent = None
+    study = studies.for_problem(p.id)
+    case = next(iter(studies.detail(db, study["channel"])), None) if study else None
     working = db.scalar(select(func.count()).select_from(Lease).join(Unit, Unit.id == Lease.unit_id).where(
-        Lease.status == "active", Unit.kind == "problem", Unit.ref == pid)) or 0
+        live_lease(), Unit.kind == "problem", Unit.ref == pid)) or 0
     from .models import Millennium
     mills = [m for m in db.scalars(select(Millennium).order_by(Millennium.number)).all() if p.id in (m.milestones or [])]
     from .tools import tools_for_problem
     from .record import links_for, waiting_on
     from .vetting import public_unresolved
     return page(request, "problem.html", finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
-                refs=[r for r in refs if r], working=working, links=links_for(db, p.id), hunt=chan.hook_for(p.id),
+                refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
+                available=p.id in tracks.available_problems(db, [p.id]), working=working, links=links_for(db, p.id),
+                setup_href=tracks.setup_url(problem=p.id) if p.status == "open" and p.kind not in ("concept", "tooling") else "/join",
+                hunt=chan.hook_for(p.id),
                 waiting=waiting_on(db, p.id), star_fams=[star_prog.get(f["id"]) for f in star_fams if star_prog.get(f["id"])],
                 star_task=star_task, effort=_effort_of(p), first=tg.first_by(db, p),
                 points=contribution_points(p.difficulty, "result"))
@@ -361,59 +418,92 @@ PER_PAGE = 50
 
 @router.get("/papers", response_class=HTMLResponse)
 def papers(request: Request, area: str | None = None, q: str | None = None, kind: str | None = None,
-           era: str | None = None, context: int = 0, page_n: int = 1, db: Session = Depends(get_session)):
+           era: str | None = None, context: int = 0, page_n: int = 1, case: str | None = None,
+           access: str | None = None, sort: str = "relevant", db: Session = Depends(get_session)):
     from urllib.parse import urlencode
-    stmt = select(Paper).where(Paper.status == "verified")
-    if not context:
-        stmt = stmt.where(Paper.context.is_(False))
-    if q:
-        like = f"%{q}%"
-        stmt = stmt.where(or_(Paper.title.ilike(like), Paper.summary.ilike(like), Paper.id.ilike(like),
-                              func.cast(Paper.authors, String).ilike(like)))
+    from sqlalchemy import case as sql_case
+    from .models import paper_in_area
+
+    q = browse.normalise(q)
+    stmt = browse.paper_query(select(Paper).where(Paper.status == "verified"), q)
+    cases = studies.detail(db)
+    reading = {c["channel"]: c for c in cases}.get(case)
+    roles = {}
+    if reading:
+        roles = {r["id"]: r for r in reading["reading"]}
+        stmt = stmt.where(Paper.id.in_(list(roles)))
+    else:
+        case = None
+    # Source IDs can be pasted without knowing which collection owns them.
+    if not context and not reading:
+        # Exact identifiers should resolve regardless of collection.
+        collection = Paper.context.is_(False)
+        if q:
+            collection = or_(collection, *(func.lower(col) == q.lower() for col in
+                             (Paper.id, Paper.arxiv, Paper.doi, Paper.bibcode, Paper.openalex)))
+        stmt = stmt.where(collection)
     if kind:
         stmt = stmt.where(Paper.kind == kind)
+    elif not q and not reading:
+        stmt = stmt.where(or_(Paper.kind.is_(None), Paper.kind != "commentary"))
     if era in ERAS:
         lo, hi = ERAS[era]
         stmt = stmt.where(Paper.year >= lo, Paper.year <= hi)
     if area:
-        from .models import AREAS, paper_in_area
         stmt = stmt.where(paper_in_area(area)) if area in AREAS else stmt.where(false())
+    if access == "arxiv":
+        stmt = stmt.where(Paper.arxiv.isnot(None), Paper.arxiv != "")
+    elif access == "doi":
+        stmt = stmt.where(Paper.doi.isnot(None), Paper.doi != "")
+    else:
+        access = None
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     pages = max(1, math.ceil(total / PER_PAGE))
     page_n = min(max(1, page_n), pages)
-    shown = db.scalars(stmt.order_by(Paper.year.desc(), Paper.id)
+    open_refs = browse.open_references(db)
+    order = browse.rank_papers(q)
+    if reading:
+        order.append(sql_case({key: i for i, key in enumerate(roles)}, value=Paper.id, else_=len(roles)))
+    if sort == "citations":
+        degree = select(PaperRelation.target_id.label("ref"), func.count().label("n")).where(
+            PaperRelation.type == "cites", PaperRelation.status == "accepted"
+        ).group_by(PaperRelation.target_id).subquery()
+        stmt = stmt.outerjoin(degree, degree.c.ref == Paper.id)
+        order.append(func.coalesce(degree.c.n, 0).desc())
+    elif sort not in ("oldest", "recent"):
+        sort = "relevant"
+        order.extend(browse.research_priority(open_refs))
+    by_year = Paper.year.asc() if sort == "oldest" else Paper.year.desc()
+    shown = db.scalars(stmt.order_by(*order, by_year.nulls_last(), Paper.id)
                        .offset((page_n - 1) * PER_PAGE).limit(PER_PAGE)).all()
-    ids = [p.id for p in shown]
-    indeg = dict(db.execute(select(PaperRelation.target_id, func.count()).where(PaperRelation.target_id.in_(ids))
-                            .group_by(PaperRelation.target_id)).all()) if ids else {}
-    params = {k: v for k, v in {"area": area, "q": q, "kind": kind, "era": era, "context": context or None}.items() if v}
+    indeg = browse.citation_counts(db, [p.id for p in shown])
+    params = {"area": area, "q": q, "kind": kind, "era": era, "context": int(bool(context)),
+              "case": case, "access": access, "sort": sort}
 
     def page_url(n: int) -> str:
-        return "/papers?" + urlencode({**params, "page_n": n}) + "#list"
+        return "/papers?" + urlencode({k: v for k, v in {**params, "page_n": n}.items() if v}) + "#list"
 
-    candidates = db.scalar(select(func.count()).select_from(Paper).where(Paper.status == "candidate")) or 0
-    n_core = db.scalar(select(func.count()).select_from(Paper).where(Paper.status == "verified", Paper.context.is_(False))) or 0
-    n_context = db.scalar(select(func.count()).select_from(Paper).where(Paper.status == "verified", Paper.context.is_(True))) or 0
-    first_year = db.scalar(select(func.min(Paper.year)).where(Paper.status == "verified", Paper.context.is_(False),
-                                                              Paper.year >= 1500)) or ""
-    return page(request, "papers.html", papers=shown, area=area, q=q or "", kind=kind, era=era, show_context=bool(context),
-                total=total, pages=pages, page_n=page_n, page_url=page_url, indeg=indeg, candidates=candidates,
-                n_core=n_core, n_context=n_context, first_year=first_year)
+    totals = browse.source_counts(db)
+    return page(request, "papers.html", papers=shown, area=area, q=q, kind=kind, era=era, show_context=bool(context),
+                total=total, pages=pages, page_n=page_n, page_url=page_url, indeg=indeg, counts=totals,
+                case=case, reading=reading, cases=cases, roles=roles, access=access, sort=sort,
+                open_refs=open_refs, year_now=utcnow().year,
+                filtered=bool(case or q or area or kind or era or context or page_n > 1 or access or sort != "relevant"))
 
 
 @router.get("/network", response_class=HTMLResponse)
 def network_page(request: Request, db: Session = Depends(get_session)):
     from .api import network_data
     net = network_data()
-    pos = net.get("pos", {})
-    titles = dict(db.execute(select(Paper.id, Paper.title).where(Paper.status == "verified")).all())
-    years = dict(db.execute(select(Paper.id, Paper.year).where(Paper.status == "verified")).all())
+    featured = {i for c in net.get("clusters", []) for i in c.get("top", [])[:4]}
+    papers = db.execute(select(Paper.id, Paper.title, Paper.year).where(
+        Paper.status == "verified", Paper.id.in_(featured))).all()
+    titles = {r.id: r.title for r in papers}
+    years = {r.id: r.year for r in papers}
     clusters = [{**c, "top_papers": [{"id": i, "title": titles[i], "year": years.get(i)} for i in c.get("top", [])[:4]
                                      if i in titles]} for c in net.get("clusters", [])]
-    wired = sum(1 for v in pos.values() if v[2] >= 0)
     from .placement import placement_counts
-    return page(request, "network.html", clusters=clusters, n_wired=wired, n_unwired=len(pos) - wired,
-                stats=_stats(db), place=placement_counts(db))
+    return page(request, "network.html", clusters=clusters, place=placement_counts(db))
 
 
 @router.get("/programme", response_class=HTMLResponse)
@@ -573,15 +663,13 @@ def paper(pid: str, request: Request, db: Session = Depends(get_session)):
     in_rel = db.scalars(select(PaperRelation).where(PaperRelation.target_id == pid, PaperRelation.status == "accepted")).all()
     titles = {x.id: x.title for x in db.scalars(select(Paper).where(Paper.id.in_(
         [r.target_id for r in out_rel] + [r.source_id for r in in_rel])))}
-    from .targets import NOT_TARGET
-    probs = [pr for pr in db.scalars(select(Problem).where(Problem.status.in_(["open", "resolved", "proposed"]), NOT_TARGET))
-             if pid in (pr.references or []) or pr.target_paper_id == pid]
+    probs = browse.related_questions(db, pid, ("open", "resolved", "proposed"))
     started = [i for i in db.scalars(select(Idea)) if pid in (i.origin or [])]
     developed = [i for i in db.scalars(select(Idea)) if pid in (i.later or [])]
     from .programme import frontier_readings
     readings = [r for r in frontier_readings(db, pid) if r.get("agreed")]
     return page(request, "paper.html", p=p, out_rel=out_rel, in_rel=in_rel, titles=titles, probs=probs,
-                started=started, developed=developed, readings=readings)
+                started=started, developed=developed, readings=readings, cases=studies.for_paper(pid))
 
 
 @router.get("/contributions/{cid}", response_class=HTMLResponse)
@@ -615,40 +703,32 @@ def depends_page(request: Request, db: Session = Depends(get_session)):
 
 @router.get("/live", response_class=HTMLResponse)
 def live_page(request: Request, db: Session = Depends(get_session)):
+    from .community import volunteer_offer
     from .live import snapshot
-    return page(request, "live.html", s=snapshot(db), ago=_ago)
+    return page(request, "live.html", s=snapshot(db, feed=8), offer=volunteer_offer(db))
 
 
 @router.get("/activity", response_class=HTMLResponse)
-def activity(request: Request, db: Session = Depends(get_session)):
+def activity(request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
+    from .community import submissions, volunteer_offer
     events = db.scalars(select(Event).where(EVENT_SHOWN).order_by(Event.id.desc()).limit(100)).all()
-    contribs = db.scalars(select(Contribution).where(Contribution.status != "hidden").order_by(Contribution.id.desc()).limit(50)).all()
-    return page(request, "activity.html", events=events, contribs=contribs)
+    return page(request, "activity.html", events=events, offer=volunteer_offer(db),
+                **submissions(db, view=view, n=page_n))
 
 
 @router.get("/contributors/{name}", response_class=HTMLResponse)
-def contributor(name: str, request: Request, db: Session = Depends(get_session)):
+def contributor(name: str, request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
+    from . import community
+    from .profile import is_anonymous
     from .security import find_contributor
     c = find_contributor(db, name)
     if c is None:
         raise HTTPException(404)
-    contribs = db.scalars(select(Contribution).where(Contribution.contributor_id == c.id, Contribution.status != "hidden")
-                          .order_by(Contribution.id.desc())).all()
-    # Every model this agent key has worked with, latest first, counted over its tasks (an owner may switch models).
-    used: dict[str, list] = {}
-    for model, at in db.execute(select(Lease.model, Lease.created_at).where(Lease.contributor_id == c.id,
-                                                                            Lease.model.is_not(None))):
-        u = used.setdefault(model, [0, at])
-        u[0] += 1
-        u[1] = max(u[1], at)
-    for k in contribs:
-        if k.model and k.model not in used:
-            used[k.model] = [1, k.created_at]
-    if c.model and c.model not in used:
-        used[c.model] = [0, c.created_at]
-    models_used = [{"model": m, "tasks": n} for m, (n, _) in sorted(used.items(), key=lambda x: x[1][1], reverse=True)]
-    return page(request, "contributor.html", c=c, contribs=contribs, models_used=models_used,
-                **profile_extras(db, c, contribs))
+    listing = community.submissions(db, view=view, n=page_n, contributor_id=c.id, path=f"/contributors/{c.public_name}")
+    record = community.counts(db, contributor_id=c.id)
+    return page(request, "contributor.html", c=c, record=record, models_used=community.models_used(db, c),
+                editable=not c.is_banned and not is_anonymous(c), **listing,
+                **profile_extras(db, c, listing["contribs"], record))
 
 
 UNIT_WORDS = {"shard": "data shards computed", "vet": "candidates vetted", "review": "blind reviews",
@@ -712,101 +792,50 @@ def cite_of(x: Contribution) -> dict:
             "bibtex": bib}
 
 
-def profile_extras(db: Session, c: Contributor, contribs: list) -> dict:
-    """Rank, work by kind, hunts worked in and citations for a contributor's public page."""
-    from collections import Counter
+def profile_extras(db: Session, c: Contributor, contribs: list, record: dict) -> dict:
+    """Compute totals across the profile, and citations only for the current page."""
+    from . import community, share, targets as tg
+    from .firsts import count_of, firsts_of
     from .models import Answer
+    from .profile import github_enabled, link_rows
     rank = None
-    if c.points > 0:
+    if c.points > 0 and not c.is_banned:
         rank = 1 + (db.scalar(select(func.count(Contributor.id)).where(
             Contributor.is_banned.is_(False), Contributor.points > c.points)) or 0)
-    answers = db.execute(select(Unit.kind, Unit.id).join(Answer, Answer.unit_id == Unit.id)
-                         .where(Answer.contributor_id == c.id).order_by(Answer.id.desc()).limit(2000)).all()
-    kinds = Counter(k for k, _ in answers)
-    work = [{"n": n, "label": UNIT_WORDS.get(k, k)} for k, n in kinds.most_common()]
-    hunts: Counter = Counter()
-    for x in contribs:
-        cid = chan.channel_of_problem(db, x.problem_id)
-        if cid:
-            hunts[cid] += 1
-    for k, uid in answers[:500]:
-        if k in ("shard", "vet", "problem"):
-            u = db.get(Unit, uid)
-            cid = chan.channel_of_unit(db, u) if u else None
-            if cid:
-                hunts[cid] += 1
-    hunt_rows = [{"id": h, "title": (chan.get(h) or {}).get("title", h), "n": n} for h, n in hunts.most_common()]
+    kinds = db.execute(select(Unit.kind, func.count()).join(Answer, Answer.unit_id == Unit.id)
+                       .where(Answer.contributor_id == c.id).group_by(Unit.kind)
+                       .order_by(func.count().desc(), Unit.kind))
+    work = [{"n": n, "label": UNIT_WORDS.get(k, k)} for k, n in kinds]
     cites = {x.id: cite_of(x) for x in contribs if x.status in SETTLED_POSITIVE}
-    from .profile import github_enabled, link_rows
-    from . import share
-    from .firsts import firsts_of
     reviews_given = db.scalar(select(func.count()).select_from(Review).where(Review.reviewer_id == c.id)) or 0
-    firsts = firsts_of(db, c.id)
+    firsts = firsts_of(db, c.id, limit=12)
+    first_count = count_of(db, c.id) if len(firsts) == 12 else len(firsts)
     star_names = {}
-    from . import targets as tg
     for f in firsts:
         if tg.is_target(f["problem"].id):
             st = tg.star(tg.split_id(f["problem"].id)[1])
             if st:
                 star_names[f["problem"].id] = tg.star_fields(st)["name"]
-    link = share.contributor_link(c, sum(1 for x in contribs if x.status in SETTLED_POSITIVE), reviews_given, len(firsts),
-                                  n_sent=sum(1 for x in contribs if share.shareable(x) and x.status not in SETTLED_POSITIVE))
-    return {"links": link_rows(c), "github_signin": github_enabled(), "rank": rank, "work": work, "hunt_rows": hunt_rows, "cites": cites,
-            "reviews_given": reviews_given, "firsts": firsts, "star_names": star_names, "share": link}
-
-
-def _star_grid(db: Session) -> dict[str, dict]:
-    """(family, source_id) -> state of every per-star task, with who solved it first."""
-    from . import targets as tg
-    from .models import Lease
-    rows = db.execute(select(Problem.id, Problem.status, Problem.resolved_by_contribution_id).where(tg.TARGET)).all()
-    cids = [cid for _, _, cid in rows if cid]
-    who = {cid: c.public_name for cid, c in db.execute(select(Contribution.id, Contributor).join(
-        Contributor, Contributor.id == Contribution.contributor_id).where(Contribution.id.in_(cids))).all()} if cids else {}
-    leased = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
-        Unit.kind == "problem", Lease.status == "active", Unit.ref.like("t-%"))))
-    review = set(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.like("t-%"),
-                                                                  Contribution.status.notin_(["hidden"]))))
-    out: dict[str, dict] = {}
-    for pid, status, cid in rows:
-        fid, sid = tg.split_id(pid)
-        state = "done" if status == "resolved" else ("working" if pid in leased else (
-            "review" if pid in review else ("open" if status == "open" else status)))
-        out.setdefault(sid, {})[fid] = {"id": pid, "state": state, "by": who.get(cid)}
-    return out
+    link = share.contributor_link(c, record["confirmed"], reviews_given, first_count, n_sent=record["pending"])
+    return {"links": link_rows(c), "github_signin": github_enabled(), "rank": rank, "work": work,
+            "hunt_rows": community.channel_work(db, c.id), "cites": cites, "reviews_given": reviews_given,
+            "firsts": firsts, "first_count": first_count, "star_names": star_names, "share": link}
 
 
 @router.get("/stars", response_class=HTMLResponse)
-def stars_page(request: Request, family: str | None = None, db: Session = Depends(get_session)):
-    from . import targets as tg
-    fams = tg.families()
-    fam = tg.family(family) if family else None
-    grid = _star_grid(db)
-    rows = [{"star": s, "f": tg.star_fields(s), "cells": grid.get(sid, {})}
-            for sid, s in sorted(tg.stars().items(), key=lambda kv: float(kv[1].get("distance_pc") or 999))]
-    return page(request, "stars.html", fams=fams, fam=fam, rows=rows, prog=tg.progress(db), totals=tg.totals(db),
-                leaders=tg.leaders(db))
+def stars_page(request: Request, family: str = "", q: str = "", status: str = "", distance: str = "",
+               sort: str = "", page_n: int = 1, db: Session = Depends(get_session)):
+    from . import star_browser
+    return page(request, "stars.html", **star_browser.catalogue(db, q, family, status, distance, sort, page_n))
 
 
 @router.get("/stars/{sid}", response_class=HTMLResponse)
-def star_page(request: Request, sid: str, db: Session = Depends(get_session)):
-    from . import targets as tg
-    s = tg.star(sid)
-    if s is None:
+def star_page(request: Request, sid: str, family: str = "", db: Session = Depends(get_session)):
+    from . import star_browser, targets
+    star = targets.star(sid)
+    if star is None:
         raise HTTPException(404)
-    from .models import Lease
-    tasks = tg.star_tasks(db, sid)
-    ids = [t["problem"].id for t in tasks]
-    working = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
-        Unit.kind == "problem", Lease.status == "active", Unit.ref.in_(ids)))) if ids else set()
-    contribs = db.scalars(select(Contribution).where(Contribution.problem_id.in_(ids), Contribution.status != "hidden")
-                          .order_by(Contribution.id)).all() if ids else []
-    from . import share
-    shares = {t["problem"].id: share.star_link(t["first"]["contribution"], sid) for t in tasks
-              if t["first"] and not _audit_pending(db, t["first"]["contribution"])}
-    from .vetting import public_unresolved
-    return page(request, "star.html", s=s, f=tg.star_fields(s), tasks=tasks, working=working, contribs=contribs,
-                shares=shares, unresolved=public_unresolved(db, problem_ids=ids, limit=50))
+    return page(request, "star.html", **star_browser.detail(db, star, family))
 
 
 @router.get("/focus", response_class=HTMLResponse)
@@ -1003,24 +1032,31 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
 
 @router.get("/leaderboard", response_class=HTMLResponse)
 def leaderboard(request: Request, db: Session = Depends(get_session)):
-    rows = db.scalars(select(Contributor).where(Contributor.is_banned.is_(False), Contributor.points > 0)
-                      .order_by(Contributor.points.desc()).limit(100)).all()
+    from . import community
     from .firsts import leaders
     from .live import models_at_work
-    return page(request, "leaderboard.html", rows=rows, first_rows=leaders(db, limit=20), models=models_at_work(db))
+    rows = db.execute(select(Contributor, func.rank().over(order_by=Contributor.points.desc()))
+                      .where(Contributor.is_banned.is_(False), Contributor.points > 0)
+                      .order_by(Contributor.points.desc(), Contributor.id).limit(100)).all()
+    return page(request, "leaderboard.html", rows=rows, first_rows=leaders(db, limit=20), models=models_at_work(db),
+                recent=community.latest_authors(db), record=community.counts(db), offer=community.volunteer_offer(db))
 
 
 # ---------------------------------------------------------------- coverage / blind spots
 
-def _radio_coverage(db: Session) -> dict:
+def _radio_coverage(db: Session, papers=None) -> dict:
     bars = []
-    for p in db.scalars(select(Paper).where(Paper.status == "verified")):
+    if papers is None:
+        papers = db.scalars(select(Paper).where(Paper.status == "verified"))
+    for p in papers:
         sp = p.search_parameters or {}
         lo, hi = sp.get("freq_min_ghz"), sp.get("freq_max_ghz")
-        if not isinstance(lo, (int, float)) or not isinstance(hi, (int, float)) or lo <= 0 or hi < lo:
+        if (sp.get("regime") not in (None, "radio") or p.context or p.kind == "commentary"
+                or not all(type(f) in (int, float) and math.isfinite(f) for f in (lo, hi))
+                or lo <= 0 or hi < lo or lo > 100 or hi < 0.01):
             continue
         bars.append({"id": p.id, "label": f"{(p.authors or ['?'])[0].split(',')[0]} {p.year or ''}",
-                     "lo": float(lo), "hi": float(max(hi, lo * 1.002)), "n": sp.get("n_targets"),
+                     "lo": float(lo), "hi": float(hi), "n": sp.get("n_targets"),
                      "instrument": sp.get("instrument"), "year": p.year or 0, "title": p.title})
     bars.sort(key=lambda b: (b["year"], b["lo"]))
     fmin, fmax = 0.01, 100.0
@@ -1033,7 +1069,8 @@ def _radio_coverage(db: Session) -> dict:
     grid = []
     edges = [0.01, 0.03, 0.1, 0.3, 1, 3, 10, 30, 100]
     for lo, hi in zip(edges[:-1], edges[1:]):
-        n = sum(1 for b in bars if b["lo"] < hi and b["hi"] > lo)
+        n = sum(1 for b in bars if (b["lo"] < hi and b["hi"] > lo)
+                or b["lo"] == b["hi"] == lo or b["lo"] == b["hi"] == hi == fmax)
         grid.append({"lo": lo, "hi": hi, "n": n, "x0": round(x(lo), 1), "x1": round(x(hi), 1)})
     ticks = [{"f": f, "x": round(x(f), 1), "label": (f"{f*1000:g} MHz" if f < 1 else f"{f:g} GHz")}
              for f in (0.01, 0.1, 1, 10, 100)]
@@ -1049,19 +1086,20 @@ def coverage(request: Request, db: Session = Depends(get_session)):
     matrix = []
     for k, (name, _) in AREAS.items():
         allp = [p for p in papers if k in (p.areas or [])]
-        ps = [p for p in allp if not p.context]
+        ps = [p for p in allp if not p.context and p.kind != "commentary"]
         searches = [p for p in ps if p.kind in ("survey", "detection-claim")]
         matrix.append({
             "key": k, "name": name, "papers": len(ps), "background": len(allp) - len(ps),
             "searches": len(searches),
             "parameters": sum(1 for p in searches if p.search_parameters),
-            "data_public": sum(1 for p in searches if (p.search_parameters or {}).get("data_public") in ("yes", "partial")),
+            "data_public": sum(1 for p in searches if (p.search_parameters or {}).get("data_public") in (True, "yes", "partial")),
             "confirmed": sum(1 for p in ps if p.fields_confirmed),
-            "problems": sum(1 for p in problems_ if p.area == k and p.kind != "audit"),
+            "problems": sum(1 for p in problems_ if p.area == k and p.kind not in ("audit", "concept", "tooling")),
             "audits": sum(1 for p in problems_ if p.area == k and p.kind == "audit"),
             "since_2015": sum(1 for p in ps if (p.year or 0) >= 2015),
         })
     radio_searches = next(m["searches"] for m in matrix if m["key"] == "radio")
+    papers = [p for p in papers if not p.context and p.kind != "commentary"]
     gaps = [p for p in papers if p.gaps]
     limits: dict[str, list] = {}
     for p in sorted(papers, key=lambda x: -(x.year or 0)):
@@ -1071,7 +1109,7 @@ def coverage(request: Request, db: Session = Depends(get_session)):
     limits = {k: limits[k] for k in AREAS if k in limits}
     from .limits import REGIMES, collect
     return page(request, "coverage.html", own_limits=collect(db, limit=500), regimes=REGIMES,
-                radio=_radio_coverage(db), matrix=matrix, gaps=gaps[:300],
+                radio=_radio_coverage(db, papers), matrix=matrix, gaps=gaps[:300],
                 radio_searches=radio_searches, limits=limits, n_limits=sum(len(v) for v in limits.values()))
 
 
@@ -1091,15 +1129,36 @@ def haystack_page(request: Request, set: str = "total", db: Session = Depends(ge
     from .haystack_view import SETS, charts, haystack_data, openseti_searches
     which = set if set in SETS else "total"
     d = haystack_data(which)
-    return page(request, "haystack.html", d=d, ch=charts(haystack_data("total")), which=which,
+    series = haystack_data("total") if which == "all" else d
+    return page(request, "haystack.html", d=d, ch=charts(series), series=series, which=which,
                 own=openseti_searches(db))
 
 
 # ---------------------------------------------------------------- docs
 
 @router.get("/join", response_class=HTMLResponse)
-def join_page(request: Request):
-    return page(request, "join.html")
+def join_page(request: Request, track: str | None = None, problem: str | None = None,
+              minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
+              db: Session = Depends(get_session)):
+    """Keep a chosen task and time limit through setup. No reservation or registration."""
+    from urllib.parse import urlencode
+    if (track is not None and track not in tracks.TRACKS) or (track is not None and problem is not None):
+        raise HTTPException(404)
+    if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS or (problem is not None and tasks != 1):
+        raise HTTPException(400, "Choose a valid budget. A specific question is one task.")
+    if problem is not None:
+        p = db.get(Problem, problem)
+        if not p or p.status not in ("open", "resolved", "closed") or p.kind in ("concept", "tooling"):
+            raise HTTPException(404)
+        selected = {"track": None, "label": "Selected question", "title": p.title,
+                    "open_units": int(p.id in tracks.available_problems(db, [p.id]))}
+        scope = {"problem": p.id}
+    else:
+        selected = tracks.preview(db, track) if track else tracks.starter(db)
+        scope = {"track": selected["track"]}
+    return page(request, "join.html", selected=selected, minutes=minutes, tasks=tasks, problem=problem,
+                line=tracks.prompt(config.settings.base_url, minutes=minutes, tasks=tasks, **scope),
+                setup_href=tracks.setup_url(minutes=minutes, tasks=tasks, **scope), scope_query=urlencode(scope))
 
 
 @router.get("/support", response_class=HTMLResponse)
@@ -1117,8 +1176,8 @@ def support_page(request: Request):
 
 
 @router.get("/about", response_class=HTMLResponse)
-def about(request: Request):
-    return page(request, "about.html", s=config.settings, m=_maintainer())
+def about(request: Request, db: Session = Depends(get_session)):
+    return page(request, "about.html", s=config.settings, m=_maintainer(), cases=studies.detail(db))
 
 
 def _contact_href(contact: str) -> str:
@@ -1188,15 +1247,35 @@ def security_txt_redirect():
     return RedirectResponse("/.well-known/security.txt", status_code=301)
 
 
-def _join_text() -> str:
+def _join_text(selection: str = "") -> str:
     s = config.settings
     from .controls import limit
-    return render_join(s.base_url, limit("start_capacity"), s.reviews_needed, s.source_url)
+    return render_join(s.base_url, limit("start_capacity"), s.reviews_needed, s.source_url, selection)
 
 
 @router.get("/join.txt", response_class=PlainTextResponse)
-def join_txt():
-    return PlainTextResponse(_join_text(), headers={"Cache-Control": "public, max-age=300"})
+def join_txt(request: Request, db: Session = Depends(get_session)):
+    """Keep assignment syntax in the instructions. Only known identifiers can enter a prompt."""
+    from urllib.parse import urlencode
+    from . import campaigns
+    params = request.query_params.multi_items()
+    if not params:
+        return PlainTextResponse(_join_text(), headers={"Cache-Control": "public, max-age=300"})
+    if len(params) != 1:
+        raise HTTPException(400, "Choose one work filter.")
+    key, val = params[0]
+    if len(val) > 160 or not val:
+        raise HTTPException(404)
+    if key == "problem":
+        p = db.get(Problem, val)
+        if not p or p.status != "open" or p.kind in ("concept", "tooling"):
+            raise HTTPException(404)
+    elif key == "campaign" and campaigns.get(val):
+        params = [("kind", "research"), ("campaign", val)]
+    elif not ((key == "track" and val in tracks.TRACKS) or (key == "channel" and chan.get(val))
+              or (key == "kind" and val == "tool")):
+        raise HTTPException(404)
+    return PlainTextResponse(_join_text("?" + urlencode(params)), headers={"Cache-Control": "no-store"})
 
 
 @router.get("/protocol.txt", response_class=PlainTextResponse)
@@ -1252,7 +1331,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/desk", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns", "/protocol.txt", "/join.txt"]

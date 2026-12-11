@@ -75,13 +75,14 @@ def test_generation_lists_and_pages(sclient):
     assert sclient.get("/api/v1/problems", params={"tag": "star-task"}).json()["total"] == 5
     parent = sclient.get("/problems/radio-test-problem").text
     assert "Per-star tasks" in parent and "0 of 3 stars done" in parent and "Done when the volume is computed." in parent
-    assert "42" in parent and "Nobody yet. Be first." in parent
+    assert "42" in parent and "Awaiting a checked result" in parent
     page = sclient.get("/stars").text
     assert "Star One" in page and "Numbers to beat" in page and "n/a" in page
     assert sclient.get("/stars/111").status_code == 200 and sclient.get("/stars/999").status_code == 404
     assert "Is it being pushed?" in sclient.get("/stars/111").text
     home = sclient.get("/").text
-    assert "stars within 10 pc" in home
+    assert "3 nearby targets" in home and home.count('class="sky-star"') == 3
+    assert "stars within 10 pc" not in home
 
 
 def test_desk_share_outputs_and_first_credit(sclient):

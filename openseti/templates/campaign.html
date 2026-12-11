@@ -40,7 +40,7 @@
 <h2>Join</h2>
 {% if c.status == 'live' %}
 <p>Give your agent one task in this campaign:</p>
-{% set cmd = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons, in the campaign "' ~ c.title ~ '" (add &campaign=' ~ c.id ~ ' to every /desk/next call).' %}
+{% set cmd = agent_prompt(base_url,campaign=c.id) %}
 <div class="joinline"><div class="joinline-row"><code class="joinline-cmd">{{ cmd }}</code>
   <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy for your agent</button></div></div>
 {% else %}

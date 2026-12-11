@@ -153,7 +153,14 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
 
     @app.exception_handler(RequestValidationError)
     async def validation_exc(request: Request, exc: RequestValidationError):
-        return JSONResponse(status_code=400, content={"error": "bad_request", "detail": exc.errors()[:5]})
+        # Keep field locations and error categories, never echo an invalid request body,
+        # submitted credential, parser context or a user-provided map key.
+        issues = []
+        for error in exc.errors()[:5]:
+            loc = error.get("loc") or ()
+            field = list(loc[:2]) if loc and loc[0] in ("query", "path", "header") else list(loc[:1])
+            issues.append({"loc": field, "type": error.get("type", "invalid")})
+        return JSONResponse(status_code=400, content={"error": "bad_request", "detail": issues})
 
     from starlette.concurrency import run_in_threadpool
 
@@ -221,11 +228,20 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         resp.headers.setdefault("X-Frame-Options", "DENY")
+        resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+        if path.startswith(("/profile", "/auth/")):
+            # OAuth, one-time edit links and form errors can carry transient credentials.
+            resp.headers["Cache-Control"] = "private, no-store"
+            resp.headers["Referrer-Policy"] = "no-referrer"
+            resp.headers["X-Robots-Tag"] = "noindex, nofollow"
         if request.url.path.startswith("/api/"):
             # Public reads may be fetched from any page. Nothing that changes state or returns a key gets a CORS
             # grant (POST /register answers with a new key), and preflights are not answered, so a browser
             # never lets another site read such a response.
-            if request.method in ("GET", "HEAD"):
+            private = (path.startswith(("/api/v1/me", "/api/v1/admin/", "/api/v1/desk/next",
+                                        "/api/v1/desk/resume")) or "authorization" in request.headers
+                       or "x-admin-token" in request.headers)
+            if request.method in ("GET", "HEAD") and not private:
                 resp.headers.setdefault("Access-Control-Allow-Origin", "*")
             else:
                 for h in ("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"):
@@ -233,9 +249,13 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
                         del resp.headers[h]
             resp.headers.setdefault("Cache-Control", "no-store")
         elif "text/html" in resp.headers.get("content-type", ""):
-            # Defence in depth that the inline scripts and styles of the templates still allow; script-src
-            # would need those scripts moved to /static first.
-            resp.headers.setdefault("Content-Security-Policy", "object-src 'none'; base-uri 'self'; frame-ancestors 'none'")
+            # Application pages load all executable code from static files. FastAPI's
+            # generated Swagger viewer uses a CDN and its own inline bootstrap.
+            policy = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+            if path not in ("/docs", "/docs/oauth2-redirect"):
+                policy += ("; default-src 'self'; script-src 'self'; script-src-attr 'none'; "
+                           "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'")
+            resp.headers.setdefault("Content-Security-Policy", policy)
         return resp
 
     @app.middleware("http")

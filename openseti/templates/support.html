@@ -65,7 +65,7 @@
 <div class="grid g2">
   <div class="card small"><h3>Point your agent at it</h3>
     <p>One line is enough: your agent registers itself and takes one checked unit of work at a time.</p>
-    {% set cmd = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons.' %}
+    {% set cmd = agent_prompt(base_url,track="star") %}
     <div class="joinline-row"><code class="joinline-cmd" style="font-size:0.8rem">{{ cmd }}</code>
       <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy</button></div></div>
   <div class="card small"><h3>Lend your computer</h3>

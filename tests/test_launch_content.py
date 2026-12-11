@@ -26,12 +26,115 @@ def test_real_seed_first_units_focus_links_followups_and_pin(tmp_path, monkeypat
     gen = make_client(tmp_path, monkeypatch, REAL_SEED)
     client = next(gen)
     try:
+        _scientific_briefs(client)
         _first_units(client)
         _focus_links(client)
         _seeded_followups_plain(client)
         _v1_pin_verify(client, tmp_path)
+        _study_assignments(client)
     finally:
         gen.close()
+
+
+def _scientific_briefs(client):
+    """Exercise the published edition, including the metadata overlays on the bulk import."""
+    import yaml
+    from sqlalchemy import select
+    from openseti.db import session_scope
+    from openseti.models import Lease, Millennium, Paper, Problem, Unit
+    from openseti.targets import NOT_TARGET
+
+    response = client.get("/api/v1/studies")
+    assert response.status_code == 200, response.text
+    listings = response.json()
+    assert listings["stages"] == ["evidence", "measure", "search"]
+    assert {c["channel"] for c in listings["studies"]} == {
+        "radio", "lasers", "flashes", "stars", "visitors", "infrared"}
+    assert listings["total"] == 6
+    assert client.get("/api/v1/studies?channel=unknown").status_code == 404
+    review = yaml.safe_load((REAL_SEED / "library_review.yaml").read_text(encoding="utf-8"))
+    with session_scope() as db:
+        papers = {p.id: p for p in db.scalars(select(Paper).where(Paper.status == "verified"))}
+        for pid, row in review["open_versions"].items():
+            assert papers[pid].doi == row["doi"].lower(), pid
+            assert papers[pid].arxiv == row["arxiv"], pid
+        assert all(papers[pid].context for pid in review["supporting"])
+        assert all(papers[pid].kind == k for pid, k in review["kinds"].items())
+        assert papers["hessman2025detection"].summary.startswith("Satire.")
+        hidden = set(review["supporting"]) | {"hessman2025detection"}
+        assert not db.scalar(select(Unit.id).where(
+            Unit.kind.in_(("extract", "place", "frontier")), Unit.ref.in_(hidden), Unit.status == "open"))
+        problems = {p.id: p for p in db.scalars(select(Problem).where(
+            NOT_TARGET, Problem.status == "open", Problem.kind.notin_(("concept", "tooling"))))}
+        for p in problems.values():
+            assert p.done_when and p.score and 1 <= p.score <= 100, p.id
+            assert p.references and set(p.references) <= papers.keys(), p.id
+            inline = re.findall(r"\[\[([^\[\]]+)\]\]", p.statement + (p.background or ""))
+            assert set(inline) <= papers.keys(), (p.id, set(inline) - papers.keys())
+        grand = list(db.scalars(select(Millennium).order_by(Millennium.number)))
+        assert [m.number for m in grand] == list(range(1, 17))
+        for m in grand:
+            assert m.milestones and m.resolution and m.scoreboard, m.id
+            declared = set(m.references)
+            assert declared <= papers.keys()
+            assert set(re.findall(r"\[\[([^\[\]]+)\]\]", m.state)) <= declared, m.id
+            for result in m.scoreboard:
+                assert result["ref_ok"] and result["ref"] in declared, (m.id, result)
+                assert result["measure"] and result["best_now"] and result["next"]
+        milestones = {pid for m in grand for pid in m.milestones}
+        seen = set()
+        for c in listings["studies"]:
+            assert client.get("/api/v1/studies", params={"channel": c["channel"]}).json()["studies"] == [c]
+            assert [x["stage"] for x in c["steps"]] == listings["stages"]
+            refs = {r["id"] for r in c["reading"]}
+            assert len(refs) >= 2 and all(papers[pid].arxiv for pid in refs), c["channel"]
+            assert all(r["role"] and r["why"] for r in c["reading"])
+            scores = []
+            for step in c["steps"]:
+                pid = step["id"]
+                assert pid in milestones and pid not in seen
+                seen.add(pid)
+                p = problems[pid]
+                scores.append(p.score)
+                assert step["title"] == p.title and step["done_when"] == p.done_when
+                assert refs <= set(p.references)
+                if step["stage"] == "search":
+                    assert p.data_resources and p.contract == "reproducible-computation"
+                if step["stage"] == "evidence":
+                    assert p.contract == "literature-synthesis"
+            assert scores[0] < scores[1] < scores[2]
+        assert len(seen) == 18
+        alignment = [problems[f"trappist1-ppo-{s}"] for s in listings["stages"]]
+        assert {p.id for p in alignment} <= set(grand[7].milestones)
+        assert [p.score for p in alignment] == sorted({p.score for p in alignment})
+        assert all({"tusay2024radio", "song2026deep"} <= set(p.references) for p in alignment)
+        assert all("first-light" not in p.tags for p in problems.values() if p.difficulty == "advanced")
+        assert not db.scalar(select(Lease.id))
+
+
+def _study_assignments(client):
+    from openseti import studies
+    from openseti.db import session_scope
+    from openseti.models import Lease
+    for track, stage in (("compare", "evidence"), ("measure", "measure")):
+        expected = studies.ids(stage)
+        with session_scope() as db:
+            before = db.query(Lease).count()
+            preview = client.get("/api/v1/desk/preview", params={"track": track}).json()
+            assert preview["open_units"] == len(expected) == 6
+            assert preview["example"]["path"].split("/")[-1] in expected
+            assert db.query(Lease).count() == before
+        agent = Agent(client, "case-" + track)
+        leased = agent.next(track=track)
+        assert leased.status_code == 200, leased.text
+        brief = leased.json()["unit"]["problem"]
+        assert brief["id"] in expected
+        study = brief["study"]
+        assert any(s["id"] == brief["id"] and s["stage"] == stage for s in study["steps"])
+        assert {r["id"] for r in study["reading"]} <= {r["id"] for r in brief["references"]}
+        assert brief["done_when"] and brief["hunt"]
+    agent = Agent(client, "case-search")
+    assert agent.next(problem="trappist1-ppo-search").json()["unit"]["problem"]["id"] == "trappist1-ppo-search"
 
 
 def _first_units(client):

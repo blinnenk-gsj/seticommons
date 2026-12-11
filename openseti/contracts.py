@@ -1,6 +1,8 @@
 """Evaluate a contribution against its problem's verification contract."""
 from __future__ import annotations
 
+import math
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -30,17 +32,28 @@ SETTLED_POSITIVE = {"reviewed", "reproduced", "accepted"}
 SETTLED = SETTLED_POSITIVE | {"rejected", "not-reproduced", "revise"}
 
 
+def finite_number(value) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def outputs_match(declared: list, got: list) -> bool | None:
     if not declared:
         return None
     gm = {str(o.get("name")): o.get("value") for o in got or [] if isinstance(o, dict)}
+    if len(gm) != len(got or []):
+        return False
     for d in declared:
         name, val, tol = str(d.get("name")), d.get("value"), d.get("tolerance") or 0
         if name not in gm:
             return False
         g = gm[name]
         if isinstance(val, (int, float)) and not isinstance(val, bool):
-            if not isinstance(g, (int, float)) or isinstance(g, bool):
+            if not all(finite_number(x) for x in (val, g, tol)) or tol < 0:
                 return False
             if abs(float(g) - float(val)) > float(tol) + 1e-12 * max(1.0, abs(float(val))):
                 return False
@@ -189,6 +202,8 @@ def audit_settled(db: Session, c: Contribution, audit) -> str:
         log_event(db, "contribution", f"Spot audit agreed with the referee of {c.public_id}", f"/contributions/{c.id}")
     elif c.status in ("reviewed", "reproduced") or (c.status == "revise" and not (c.meta or {}).get("revised_by")):
         c.status = "contested"
+        from .targets import revisit_resolution
+        revisit_resolution(db, c)
         log_event(db, "contribution", f"Spot audit disagreed with the referee of {c.public_id}; a maintainer will "
                                       "decide", f"/contributions/{c.id}")
     else:
@@ -236,6 +251,9 @@ def resolve_contested(db: Session, c: Contribution, sound: bool) -> None:
         after_positive(db, c)
     elif not sound:
         reverse_points(db, c)
+    elif c.problem_id and c.problem_id.startswith("t-"):
+        from .targets import resolve_from
+        resolve_from(db, c)
 
 
 def after_positive(db: Session, c: Contribution) -> None:

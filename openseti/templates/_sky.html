@@ -1,0 +1,67 @@
+{# All plotted points are catalogue entries. The reticle selects a source, never a detection. #}
+{% if sky.stars %}
+{% set first = sky.stars[0] %}
+<figure class="sky" data-sky>
+  <svg class="sky-plate" viewBox="0 0 640 528" role="img" aria-label="Positions of {{ sky.stars|length }} nearby targets on a south-polar equal-area projection. Larger dots are nearer.">
+    <defs>
+      <g id="degree-ticks" opacity=".73">
+        <path d="M0 -228v-10 M0 -222v-4" stroke="currentColor" stroke-width="1.2"/>
+        {% for d in range(1,15) %}<path transform="rotate({{ d }})" d="M0 -228v-{{ 7 if d%5 == 0 else 3 }}" stroke="currentColor" opacity="{{ '.85' if d%5 == 0 else '.55' }}"/>{% endfor %}
+      </g>
+    </defs>
+    <g transform="translate(320 264)" fill="none">
+      <circle r="222" stroke="currentColor" opacity=".64"/>
+      <circle r="242" stroke="currentColor" opacity=".22"/>
+      <circle r="257" stroke="currentColor" opacity=".25" stroke-dasharray="1 7"/>
+      <g stroke="currentColor" stroke-width=".85" opacity=".32">
+      {% for r in sky.rings %}<circle r="{{ r }}" {% if not loop.index == 3 %}stroke-dasharray="2 4"{% endif %}/>{% endfor %}
+      {% for i in range(12) %}<path transform="rotate({{ 15*i }})" d="M0 -222V222" {% if i % 3 %}opacity=".46"{% endif %}/>{% endfor %}
+      </g>
+      {% for i in range(24) %}<use href="#degree-ticks" transform="rotate({{ 15*i }})"/>{% endfor %}
+      {% for i in range(0,24,3) %}
+      <text class="ra-label" transform="rotate({{ i*15 }}) translate(0 -252) rotate({{ -i*15 }})" dy="4" text-anchor="middle">{{ '%02d'|format(i) }}h</text>
+      {% endfor %}
+      <path d="M-10 0h20 M0 -10v20" stroke="currentColor"/>
+      <circle r="21" opacity=".5" stroke="currentColor" stroke-dasharray="1 4"/>
+    </g>
+    <g class="sky-points">
+    {% for s in sky.stars|reverse %}
+      <circle class="sky-star" cx="{{ s.x }}" cy="{{ s.y }}" r="{{ s.r }}" data-name="{{ s.name }}" data-id="{{ s.id }}" data-dist="{{ s.ly }}" data-type="{{ s.type }}"/>
+    {% endfor %}
+    </g>
+    {% for s in sky.featured %}
+    <g transform="translate({{ s.x }} {{ s.y }})" class="sky-beacon" data-beacon="{{ s.id }}">
+      <circle r="7.5" fill="none" stroke="currentColor" opacity=".45"/>
+      <circle r="4" fill="currentColor"/>
+      {% if s.order in [1,2,3,5] %}
+      {% set left = s.order == 5 %}
+      {% set up = s.order in [1,3] %}
+      <path transform="scale({{ -1 if left else 1 }} {{ -1 if up else 1 }})" d="M7 7 l20 20 h22" fill="none" stroke="currentColor" opacity=".55"/>
+      <text class="star-id" x="{{ -55 if left else 55 }}" y="{{ -23 if up else 31 }}" text-anchor="{{ 'end' if left else 'start' }}">{{ s.name }}</text>
+      {% endif %}
+    </g>
+    {% endfor %}
+    <g class="sky-target" transform="translate({{ first.x }} {{ first.y }})" pointer-events="none">
+      <circle r="28" fill="currentColor" fill-opacity=".06"/>
+      <g fill="none" stroke="currentColor">
+        <circle r="18" stroke-width="1.3"/>
+        <circle r="28" stroke-dasharray="1.2 4" stroke-opacity=".8"/>
+        <path d="M-33 0h21M12 0h21M0 -33v21M0 12v21"/>
+      </g>
+      <circle r="6" fill="currentColor"/>
+      <path class="star-callout" d="M14 -14l48 -48h32" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <rect class="sky-label" x="98" y="-82" width="162" height="46" rx="2"/>
+      <text x="102" y="-64" class="star-name">{{ first.name }}</text>
+      <text x="102" y="-44" class="star-distance">{{ first.ly }} ly · {{ first.type }}</text>
+    </g>
+  </svg>
+  <figcaption class="sky-caption">
+    <span class="sky-guide" title="South-polar equal-area projection. Larger points are nearer.">Gaia DR4 <span>/</span> {{ sky.stars|length }} targets</span>
+    <div class="sky-controls">
+      <button class="sky-arrow" type="button" data-step="-1" aria-label="Previous target">←</button>
+      <a class="sky-link" href="/stars/{{ first.id }}" aria-live="polite"><span>{{ first.name }}</span> ↗</a>
+      <button class="sky-arrow" type="button" data-step="1" aria-label="Next target">→</button>
+    </div>
+  </figcaption>
+</figure>
+{% endif %}

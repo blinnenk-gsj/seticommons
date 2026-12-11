@@ -1,0 +1,23 @@
+{% from "_icons.html" import icon %}
+{% macro choices(page, query, minutes, tasks, exact=False) -%}
+<div class="session-options" id="time">
+  <div class="time-choice">
+    <b>{{ icon('clock',16) }} Time budget</b>
+    <div role="group" aria-label="Time budget">
+      {% for v in (budgets if minutes in budgets else ([minutes] + budgets|list)|sort) %}
+      <a href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}#time" aria-label="{{ duration(v) }}" {% if minutes == v %}aria-current="true"{% endif %}>{{ duration(v, true) }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% if not exact %}
+  <div class="time-choice">
+    <b>Task limit</b>
+    <div role="group" aria-label="Task limit">
+      {% for n in task_limits %}
+      <a href="{{ page }}?{{ query }}&amp;minutes={{ minutes }}&amp;tasks={{ n }}#time" {% if tasks == n %}aria-current="true"{% endif %}>{{ 'One task' if n == 1 else 'Up to ' ~ n }}</a>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{%- endmacro %}

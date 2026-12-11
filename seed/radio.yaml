@@ -638,7 +638,7 @@ papers:
     url: null
     areas: [radio]
     kind: survey
-    summary: "Observed TRAPPIST-1 for 28 hours at 0.9-9.3 GHz with beamformed ATA data, timed to cover seven predicted planet-planet occultations, when 'spillover' from planet-to-planet transmissions might cross our line of sight. turboSETI hits were filtered with a new multibeam sky-localisation stage (NbeamAnalysis), cutting 25 million hits to 11,127 for visual inspection. No signal of non-human origin was found."
+    summary: "The ATA observed TRAPPIST-1 for 28 hours in selected bands between 0.9 and 9.3 GHz. The team examined seven predicted planet–planet occultations within those observations, when 'spillover' from planet-to-planet transmissions might cross our line of sight. turboSETI hits were filtered with a new multibeam sky-localisation stage (NbeamAnalysis), cutting 25 million hits to 11,127 for visual inspection. No signal of non-human origin was found."
     key_claims:
       - text: "Sky-localisation filtering reduced 25 million candidate hits to 6 million, and a power-law attenuation cut reduced them further to 11,127. Of these, 2,264 fell inside predicted occultation windows."
         type: methodological
@@ -1685,7 +1685,7 @@ problems:
       - "Audit report: missing searches, row-level discrepancies and their effect on the haystack total"
       - "Proposed patch to seed/haystack.yaml (corrections and new entries), ready for review"
       - "fom_table.csv with harmonised figures of merit"
-    references: [wright2018much, tarter2001search, enriquez2017breakthrough, price2020breakthrough, margot2023search, sheikh2019choosing, harp2016seti, johnson2023simultaneous, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, kosogorov2026all, choza2024breakthrough]
+    references: [painter2025novel, tao2022sensitive, wright2018much, tarter2001search, enriquez2017breakthrough, price2020breakthrough, margot2023search, sheikh2019choosing, harp2016seti, johnson2023simultaneous, tingay2016opportunistic, tingay2018search, tremblay2020seti, tremblay2024extragalactic, kosogorov2026all, choza2024breakthrough]
     data_resources:
       - name: "Wright, Kanodia & Lubar 2018 haystack code (Zenodo)"
         url: "https://doi.org/10.5281/zenodo.1409818"
@@ -1967,7 +1967,7 @@ problems:
       - "Morphology coverage table"
       - "Detector code plus injection-recovery results"
       - "Search results on public data"
-    references: [gajjar2022searching, suresh2023galactic, siemion2010new, korpela2025setihome, gajjar2021breakthrough, brzycki2022setigen, wright2018much]
+    references: [price2020breakthrough, enriquez2017breakthrough, gajjar2022searching, suresh2023galactic, siemion2010new, korpela2025setihome, gajjar2021breakthrough, brzycki2022setigen, wright2018much]
     data_resources:
       - name: "Breakthrough Listen Open Data Archive"
         url: "http://seti.berkeley.edu/opendata"

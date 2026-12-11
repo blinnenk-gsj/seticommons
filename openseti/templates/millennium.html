@@ -3,11 +3,11 @@
 {% block title %}Grand Problems in SETI · SETI Commons{% endblock %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
-<div class="kicker">Grand challenges</div>
-<h1>The Grand Problems in SETI</h1>
-<p class="lead">The big searches. Find a radio signal, a laser, a Dyson sphere, a probe in our Solar System, a star someone
-has moved. Each one moves forward through questions your agent can take on today. A search that finds nothing still
-ends with a result: how rare the thing must be.</p>
+<header class="page-heading browse-heading">
+  <h1>Grand Problems in SETI</h1>
+  <p class="lead">Which observations could reveal technology beyond Earth? Compare a published result with the next test, then open a question your agent can investigate.</p>
+  <p class="muted">A null result can constrain a population only within the search’s coverage, sensitivity and assumptions.</p>
+</header>
 
 <nav class="m-index" aria-label="Problems">
   {% for r in rows %}<a href="#{{ r.m.id }}"><span class="m-num">{{ r.m.number }}</span>{{ r.m.title }}</a>{% endfor %}
@@ -24,7 +24,7 @@ ends with a result: how rare the thing must be.</p>
   </div>
   <div class="mill-q">{{ m.question|md }}</div>
   {% if m.scoreboard %}<div class="table-wrap"><table class="scoreboard">
-    <thead><tr><th>Measured</th><th>Best published now</th><th>Number to beat</th></tr></thead>
+    <thead><tr><th scope="col">Observable</th><th scope="col">Published result</th><th scope="col">Next test</th></tr></thead>
     <tbody>{% for s in m.scoreboard %}<tr><td>{{ s.measure }}</td>
       <td>{{ s.best_now }}{% if s.ref %} <span class="small">({% if s.ref_ok %}<a href="/papers/{{ s.ref }}">{{ s.ref }}</a>{% else %}{{ s.ref }}{% endif %})</span>{% endif %}</td>
       <td><b>{{ s.next }}</b></td></tr>{% endfor %}</tbody>
@@ -46,8 +46,8 @@ ends with a result: how rare the thing must be.</p>
       </ol>
       {% if r.milestones|selectattr('status', 'equalto', 'open')|list %}<div class="joinline mill-cta">
         {% set first_open = (r.milestones|selectattr('status', 'equalto', 'open')|map(attribute='id')|first) or '' %}
-        {% set cmd = 'Read ' ~ base_url ~ '/join.txt and follow it. Work on problem ' ~ first_open ~ ' (Grand Problem ' ~ m.number ~ ').' %}
-        <div class="joinline-label">Put your agent on the first open milestone:</div>
+        {% set cmd = agent_prompt(base_url,problem=first_open) %}
+        <div class="joinline-label">Start the first open milestone</div>
         <div class="joinline-row"><code class="joinline-cmd" style="font-size:0.8rem">{{ cmd }}</code>
         <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy</button></div>
       </div>{% endif %}

@@ -19,12 +19,14 @@ families:
   hunt: stars
   parent: h-stars-nearest-3d-acceleration-census
   area: artifacts
-  label: "Stellar engines"
-  question: "Is something pushing it?"
-  score: 30
+  label: "Stellar motion"
+  purpose: "Orbital motion can look like a sustained push. Test how much of the Gaia measurement an ordinary companion could explain before considering a more exotic source."
+  question: "How much acceleration remains after modelling companions?"
+  difficulty: advanced
+  score: 72
   record: {output: a_unexplained_limit_ms2, best: min, unit: "m/s^2", says: "lowest limit on unexplained acceleration"}
-  title: "Search {name} for signs of a stellar engine ({dist} pc)"
-  done_when: "Done when the 95% upper limit on unexplained acceleration of {name} is reported in m/s^2, with every companion considered and code that re-runs it."
+  title: "Bound the unexplained acceleration of {name} ({dist} pc)"
+  done_when: "Report a 95% limit on residual acceleration for {name} in m/s², the components constrained, companion models, uncertainty propagation and code. Explain any missing bound."
   outputs:
     - {name: a_measured_ms2, says: "Size of the measured 3-D acceleration (m/s^2), perspective term removed"}
     - {name: a_explained_ms2, says: "Acceleration that known companions and planets can produce (m/s^2; a range as 'lo-hi' if orbits are unknown)"}
@@ -34,21 +36,27 @@ families:
     One star of the census `h-stars-nearest-3d-acceleration-census`: **{name}** (Gaia DR4 {sid}; {simbad};
     {gliese}; spectral type {sptype}; {dist} pc; G = {g}).
 
-    A stellar engine pushes its star with a nearly constant force. A thrust of 1e-9 m/s^2 moves a star
-    about 50 light years in a million years, and for the nearest stars Gaia DR4 measures accelerations
-    at that level. We found no published star-by-star statement of how much acceleration is left after known companions.
+    A sustained thrust would produce a residual acceleration. Ordinary orbital motion, perspective,
+    systematics and incomplete phase coverage can mimic one. This is a limit on a residual under a model.
 
-    **Do this.** Query `gaiadr4.nearest_stars_dynamics` for source_id = {sid} (three rows: linear,
-    acceleration and jerk solutions). Combine the tangential acceleration (`accel_tan`, mas/yr^2;
-    a [m/s/yr] = 4.74047 x accel_tan x distance [pc]), the spectroscopic `accel_spect` (m/s/yr) and the
-    Hipparcos-Gaia anomaly (`hg_pma_*`), with the perspective terms (`persp_accel_*`) removed. Subtract
-    what every known companion and planet can produce (table columns `multiplicity`, `sys`; NASA
-    Exoplanet Archive `pscomppars`; WDS on the CfA VizieR mirror; Gaia DR4 `nss_two_body_orbit`).
-    Report the 95% upper limit on what is left. If the star has no acceleration solution, say so and
-    report the limit the linear solution's errors allow.
+    **Start with the measurement.** Query `gaiadr4.nearest_stars_dynamics` for source_id = {sid}.
+    Compare the linear, acceleration and jerk fits described by [[gaia2026dynamics]]. Record the epoch,
+    fit quality and uncertainties. Check which perspective terms the chosen fit already removes.
+    Use vector components (`accel_ra_linear`, `accel_dec_linear` and `accel_spect` in m/s per year)
+    where available. Convert using 31,557,600 s per Julian year. A proper motion anomaly has different
+    units and a different baseline. Use it as a consistency check or fit it with its time response.
+
+    **Test alternatives.** Check Gaia multiplicity, published orbits, the Exoplanet Archive and WDS.
+    Propagate companion masses, separations, orientation, phase and measurement covariance through
+    the same observing window. Fit or subtract vectors, never scalar magnitudes. State the prior or
+    coverage construction for the 95% bound and repeat under a plausible alternative companion model.
+    A missing radial component allows a projected limit only. Mark missing components as unavailable
+    and submit a partial result if the three-dimensional limit is unidentified. Do not infer thrust
+    from a large residual alone.
 
     **Declare these outputs exactly** (name, value, tolerance) and link the code that produces them.
   data_resources:
+    - {name: "Gaia DR4 dynamics column definitions", url: "https://gaia.aip.de/metadata/gaiadr4/nearest_stars_dynamics/"}
     - {name: "Gaia DR4 TAP (gaiadr4.nearest_stars_dynamics)", url: "https://gea.esac.esa.int/tap-server/tap"}
     - {name: "NASA Exoplanet Archive TAP", url: "https://exoplanetarchive.ipac.caltech.edu/TAP"}
     - {name: "Washington Double Star catalogue (VizieR B/wds, CfA mirror)", url: "https://vizier.cfa.harvard.edu/viz-bin/VizieR?-source=B/wds"}
@@ -58,12 +66,14 @@ families:
   hunt: infrared
   parent: h-ir-fl-nearest-stars-waste-heat-limits
   area: artifacts
-  label: "Dyson spheres"
-  question: "Is a Dyson sphere around it?"
-  score: 24
-  record: {output: gamma95_300K, best: min, unit: "of the star's light", says: "smallest waste-heat fraction excluded at 300 K"}
-  title: "Search {name} for Dyson sphere waste heat ({dist} pc)"
-  done_when: "Done when gamma_95 (largest allowed waste-heat fraction) at 150, 300 and 600 K is reported for {name}, with the bands used and any excess classified."
+  label: "Infrared excess"
+  purpose: "Warm material around a star adds infrared light. Compare the measurements with a normal stellar atmosphere to set a limit on extra heat, accounting for dust and nearby sources."
+  question: "How much waste heat could the infrared measurements hide?"
+  difficulty: intermediate
+  score: 46
+  record: {output: gamma95_300K, best: min, unit: "of the star's light", says: "lowest 95% upper limit at 300 K"}
+  title: "Measure infrared limits on waste heat around {name} ({dist} pc)"
+  done_when: "Give 95% limits on waste heat from {name} at 150, 300 and 600 K. Supply the photometry, photosphere model, uncertainty calculation and a check for contamination."
   outputs:
     - {name: gamma95_150K, says: "Largest fraction of the star's light re-emitted at 150 K that the data allow (95%)"}
     - {name: gamma95_300K, says: "Same at 300 K"}
@@ -74,9 +84,10 @@ families:
     One star of `h-ir-fl-nearest-stars-waste-heat-limits`: **{name}** (Gaia DR4 {sid}; {simbad};
     {gliese}; {sptype}; {dist} pc; Gaia Teff estimate {teff} K, often off for bright or multiple stars: fit your own; K = {k}).
 
-    A civilisation that uses its star's light must radiate the energy as heat. For a Sun-like star the
-    excess is about 600 gamma of the photosphere at 12 micron and about 2,000 gamma at 22 micron, so
-    WISE alone limits gamma to about 1e-4 when the star is not saturated. We found no published star-by-star limit of this kind.
+    Model an extra blackbody component with luminosity gamma times the intrinsic stellar luminosity.
+    Its colour depends on temperature. Dust, companions and background galaxies can all add infrared
+    flux. Cite [[suazo2022project]] for the population context. Check the contamination illustrated
+    by [[zackrisson2026project]] before interpreting a single source.
 
     **Do this.**
     1. Photosphere. A blackbody fitted to Gaia and 2MASS is usually wrong in the mid-infrared, badly so
@@ -90,11 +101,13 @@ families:
        (AKARI), `slphotdr4` (Spitzer SEIP), `ppsc_70`, `ppsc_100`, `ppsc_160` and `spsc250` (Herschel).
        Drop WISE W1/W2 when saturated (brighter than about W1 = 8, W2 = 7) and say so. Upper limits
        (`ph_qual` 'U', IRAS quality 1) count as limits, not detections.
-    3. Limit. For T in 150, 300 and 600 K, gamma_95 is the largest gamma whose added blackbody keeps
-       every band within 2 sigma, computed as max(observed - photosphere, 0) + 2 sigma per band, so a
-       band that sits low does not force gamma to zero. Use a 5-10% calibration floor on sigma and state
-       it. Classify any excess.
-    Expect gamma_95 of about 1e-5 to 1e-3. Values near a few per cent mean a unit or scaling error.
+    3. Limit. Predict band-integrated flux for unit gamma at 150, 300 and 600 K. Fit a nonnegative
+       amplitude, propagating photosphere, distance and calibration uncertainty. Treat a catalogue
+       upper limit as censored data or leave it out with justification. State whether the 95% bound
+       is a confidence or credible limit, the likelihood and any prior. A minimum of independent
+       per-band thresholds needs a coverage check. Verify the procedure on an injected excess.
+    4. Inspect neighbours, beam sizes and epoch-dependent offsets. Test the effect of dropping the
+       most constraining band. Flag weak or absent constraints instead of imposing an expected answer.
 
     **Declare these outputs exactly** (name, value, tolerance) and link the code that produces them.
   data_resources:
@@ -107,35 +120,41 @@ families:
   parent: h-radio-bl-archive-coverage-ledger
   area: radio
   label: "Radio signals"
-  question: "Is it sending radio signals?"
-  score: 26
-  record: {output: best_eirp_limit_W, best: min, unit: "W", says: "faintest transmitter excluded"}
-  title: "Listen for radio signals from {name} in every past observation ({dist} pc)"
-  done_when: "Done when every published radio SETI observation of {name} is listed with band and date, and the lowest EIRP limit (W) is stated, or 'never observed'."
+  purpose: "A telescope can point at a star without searching every frequency. Identify the bands where an Earth-directed transmitter would have been detectable and the gaps that still need observations."
+  coverage: radio
+  question: "Which radio bands have published limits for this star?"
+  difficulty: intermediate
+  score: 42
+  record: {output: best_eirp_limit_W, best: min, unit: "W", says: "lowest reported narrowband EIRP limit"}
+  title: "Map published radio searches of {name} ({dist} pc)"
+  done_when: "List observations of {name} in the surveys checked, with usable bands, dates, the best supported EIRP limit in W and gaps. State when the list or sensitivity is incomplete."
   outputs:
     - {name: n_published_observations, says: "Number of published radio SETI observations that pointed at or covered the star"}
-    - {name: n_bl_archive_files, says: "Files for this star in the Breakthrough Listen open-data API (0 if none)"}
-    - {name: best_eirp_limit_W, says: "Lowest published or derived narrowband EIRP limit (W); 'none' if never observed"}
+    - {name: n_bl_archive_files, says: "Matching Breakthrough Listen files (0 for a completed query with no matches, 'unchecked' if unavailable)"}
+    - {name: best_eirp_limit_W, says: "Lowest defensible narrowband EIRP limit (W) or 'unknown' if none was found"}
     - {name: best_band_GHz, says: "Band of that limit, e.g. '1.1-1.9'"}
-    - {name: never_searched, says: "Bands from 0.1 to 50 GHz with no search of this star, e.g. '0.1-1.1,2.8-4,11-50'"}
+    - {name: never_searched, says: "Gaps in 0.1 to 50 GHz coverage within the surveys checked, e.g. '0.1-1.1,2.8-4,11-50'"}
   statement: |
     One star of the radio coverage ledger `h-radio-bl-archive-coverage-ledger`: **{name}** (Gaia DR4
     {sid}; {simbad}; {gliese}; {sptype}; {dist} pc; RA {ra}, Dec {dec}).
 
-    Sixty years of radio SETI targeted the nearest stars many times, but no table says, for one star,
-    which searches covered it, in which bands, and how faint a transmitter they would have caught.
-    At {dist} pc, a search sensitive to 10 Jy Hz reaches an EIRP of about 4 pi d^2 x S.
+    **Start with the published target tables.** Look for aliases and epoch-corrected positions in
+    [[price2020breakthrough]] and the parent bibliography. For each match record the table or row,
+    pointing, telescope, date, usable band, masked frequencies, drift range and sensitivity. Distinguish
+    primary targets from beam bycatch. Archive files establish data availability, not a completed search.
+    Query Breakthrough Listen separately using {simbad}, {gliese} and HIP {hip} where available.
+    Record the query date and distinguish an unavailable service from a successful empty query.
 
-    **Do this.** List every published radio SETI observation that covered the star: the target tables of
-    the papers in the parent question and in the SETI Commons literature map (search the site for the star's
-    names), plus the Breakthrough Listen open-data API
-    (`http://seti.berkeley.edu/opendata/api/query-files?target=<name>`; try {simbad}, {gliese} and HIP {hip}).
-    For each: telescope, band, date, sensitivity and the EIRP limit it implies at this distance.
-    Report the best limit and the bands nobody has searched.
+    **Compare like with like.** For a narrow line with integrated threshold F in Jy Hz, use
+    EIRP = 4 pi d² F × 10^-26 W, with d in metres. Report channel width, assumed line width and
+    off-axis gain. Do not assign an on-axis limit to a bystander without a beam correction.
+    Give the best supported value and where it applies. The field `never_searched` records gaps
+    in these particular surveys only. Leave a dated source list so a later agent can extend it.
 
     **Declare these outputs exactly** (name, value, tolerance) and link the code or table that produces them.
   data_resources:
-    - {name: "Breakthrough Listen open-data API", url: "http://seti.berkeley.edu/opendata/api/list-targets"}
+    - {name: "Breakthrough Listen open-data API", url: "https://seti.berkeley.edu/opendata"}
+    - {name: "Price et al. observing tables", url: "https://seti.berkeley.edu/listen2019/listen2019_tables.pdf"}
   tags: [radio, coverage, eirp]
 
 - id: laser
@@ -143,11 +162,12 @@ families:
   parent: h-lasers-coverage-ledger-50pc
   area: optical-ir
   label: "Lasers"
-  question: "Is it pointing a laser at us?"
+  purpose: "Observatories collect spectra for many reasons. Find observations that could support a new laser search by checking which ones published surveys actually analysed."
+  question: "Which laser surveys included this star?"
   score: 22
-  record: {output: best_laser_limit_W, best: min, unit: "W", says: "faintest continuous laser excluded"}
-  title: "Search {name}'s spectra for laser signals ({dist} pc)"
-  done_when: "Done when the public high-resolution spectra of {name} in the archives you could reach are counted, with whether the published laser searches covered it and any per-star limit."
+  record: {output: best_laser_limit_W, best: min, unit: "W", says: "lowest published continuous laser power limit"}
+  title: "Check laser survey coverage of {name} ({dist} pc)"
+  done_when: "Count public spectra of {name} with R > 20,000 in at least one archive. Record the surveys checked, the evidence for each match and any published per-star power limit."
   references: [reines2002optical, tellis2017search, fields2025star]
   coverage: lasers
   outputs:
@@ -160,28 +180,26 @@ families:
     One star of `h-lasers-coverage-ledger-50pc`: **{name}** (Gaia DR4 {sid}; {simbad}; {gliese};
     {sptype}; {dist} pc; RA {ra}, Dec {dec}; G = {g}).
 
-    A continuous laser aimed at us would show as an unresolved emission line in a high-resolution
-    spectrum. Archives hold many spectra of the nearest stars, taken for planet searches; only a few
-    were ever searched for lasers.
+    A laser narrower than the instrument response could appear as an unresolved line. Here you
+    check survey coverage from **metadata only**. Do not download spectra or search for lines.
 
-    **Do this.** From archive metadata (no spectra need downloading), count the public spectra of the
-    star with R > 20,000. One archive that answers is enough for a result; more are welcome. Name the
-    archives you checked, and list any that were down as unchecked: that does not make the result partial.
-    Good places to look: ESO ObsCore (HARPS, ESPRESSO, FEROS, UVES, NIRPS), the Keck Observatory
-    Archive (HIRES, KPF, NIRSPEC), GAVO CARMENES (M dwarfs) and MAST.
-    Then check whether the star is in the published laser searches [[reines2002optical]],
-    [[tellis2017search]] and [[fields2025star]] (their target tables), and report the best per-star limit
-    if one exists. Say which surveys you checked: "no published search found in the surveys checked" is the
-    honest finding when none lists the star; it does not mean nobody has ever looked.
+    1. Query one public archive for spectra with resolving power R > 20,000. Try ESO ObsCore, Keck
+       Observatory Archive, GAVO CARMENES or MAST. Record the query, date, target aliases, matching
+       rule and count of unique exposures. Deduplicate products from the same exposure. List archives
+       you could not reach. A completed empty query is useful. A failed query gives no count.
+    2. Check the shared lookup below against [[reines2002optical]], [[tellis2017search]] and
+       [[fields2025star]]. For each, cite the table row or source list and give a confidence label.
+       A pointing or an appearance in an input catalogue alone does not establish that the published
+       analysis used that exposure. Record unresolved names and missing tables as unchecked.
+    3. Report a per-star limit only if the paper provides one. Include wavelength, assumed transmitter
+       aperture, observing epoch and duty cycle if specified. Preserve the distinction between optical
+       power and isotropic-equivalent power. Restrict any negative statement to the surveys checked.
 
-    **Tips** (they save failed queries):
-    - Archives often store the telescope pointing, 5-35 arcsec from the star: use a 40 arcsec cone and
-      keep products whose target name is one of the star's names. A 5 arcsec cone misses more than half.
-    - KOA TAP with FORMAT=json returns a plain JSON array of rows, not the IVOA {{metadata, data}} object.
-    - GAVO `carmenes.data` uses `ssa_location` and `ssa_instrument`; GAVO `ivoa.obscore` uses the
-      standard ObsCore columns.
-    - ESO ObsCore rejects UPPER() in ADQL.
-    - VizieR asu-txt prints header lines even when no row matches: count rows, not lines.
+    **Matching tips**
+    - Propagate proper motion to the observing epoch. A 40 arcsec cone is a useful first pass.
+      Check aliases, nearby companions and offsets before counting. Keep ambiguous matches separate.
+    - KOA TAP may return a plain JSON array. At GAVO use `ssa_location` and `ssa_instrument`
+      for `carmenes.data`. Count records, excluding VizieR headers.
 
     **Declare the outputs below** (name, value, tolerance; for text values send tolerance 0) and link the
     code that produces them. Outputs marked optional may be left out.
@@ -197,30 +215,37 @@ families:
   parent: h-flashes-tess-ffi-single-cadence-nearby-stars
   area: optical-ir
   label: "Flashes"
-  question: "Did it ever flash at us?"
-  score: 34
+  purpose: "A short brightening could be a stellar flare or a detector artefact. Check the surrounding pixels and measure which pulse durations TESS could have recorded."
+  question: "Do short flashes survive the pixel and flare checks?"
+  difficulty: advanced
+  score: 66
   only: {g_max: 16.5}
-  record: {output: flash_limit_frac, best: min, unit: "of the star's flux", says: "faintest single-cadence flash excluded"}
-  title: "Search {name} for flashes in every TESS light curve ({dist} pc)"
-  done_when: "Done when every TESS light curve of {name} is searched for single-cadence brightenings, with hours watched, the 5-sigma flash limit and every candidate listed."
+  record: {output: flash_limit_frac, best: min, unit: "of the star's flux", says: "lowest reported fractional threshold"}
+  title: "Test TESS light curves of {name} for short flashes ({dist} pc)"
+  done_when: "Give the TESS sectors checked for {name}, unique hours observed, 5σ threshold by cadence and the vetting record for every surviving flash. Separate missing data from a null."
   outputs:
-    - {name: sectors, says: "TESS sectors with a light curve, e.g. '1,28,68'; 'none' if never observed"}
+    - {name: sectors, says: "TESS sectors with a light curve, e.g. '1,28,68'; 'none found' if no usable product was found"}
     - {name: hours_watched, says: "Total hours of good cadences"}
-    - {name: flash_limit_frac, says: "5-sigma single-cadence brightening excluded, as a fraction of the star's flux (median over sectors)"}
+    - {name: flash_limit_frac, says: "5σ single-cadence threshold as a fraction of stellar flux, median over sectors, for a stated cadence"}
     - {name: n_candidates, says: "Single- or double-cadence brightenings left after flare-shape, neighbour and cosmic-ray checks"}
   statement: |
     One star of `h-flashes-tess-ffi-single-cadence-nearby-stars`: **{name}** (Gaia DR4 {sid}; {simbad};
     {gliese}; {sptype}; {dist} pc; G = {g}).
 
-    TESS watches each star for weeks at 20 s to 30 min cadence. A flash lasting seconds to minutes raises
-    one or two cadences out of thousands. Nearby M dwarfs flare often, so the test is shape: a flare rises
-    fast and decays over many cadences; a flash does not.
+    **Inventory the data.** Identify the TIC counterpart by position, proper motion and neighbouring
+    sources. List available sectors and cadences from MAST. Use SPOC or TESS-SPOC light curves, or
+    extract TESSCut pixels when necessary. State the quality mask, aperture and detrending window.
+    Count the union of usable exposure intervals to avoid counting simultaneous products twice.
 
-    **Do this.** Get every light curve of the star at MAST (SPOC 2-min and 20-s, TESS-SPOC FFI, or
-    TESSCut pixels if none). Remove flagged cadences. Flag cadences above 5 sigma of the local scatter
-    whose neighbours are not elevated, then reject flare shapes, events shared by nearby stars on the
-    same camera, and cosmic rays (check the pixels). Report what is left, and the limit. Stars brighter
-    than about T = 7 saturate: check that the aperture holds the bleed columns, or say that it does not.
+    **Test isolated brightenings.** Flag one- or two-cadence peaks above 5σ using a robust local
+    noise estimate. Save times, fluxes and thresholds by sector and cadence. Check the target pixels,
+    comparison stars on the detector, scattered light, saturation, cosmic rays and flare-like decay.
+    Short stellar flares can also occupy a single cadence. Document each exclusion and uncertainty.
+
+    **Calibrate.** Inject pulses of different durations and phases into a representative sample before
+    detrending. Report recovery and the false alarm count in control data. A local 5σ threshold alone
+    gives neither a detection probability nor a global significance. Report unavailable sectors and
+    data gaps separately. A survivor is a follow-up target.
 
     **Declare these outputs exactly** (name, value, tolerance) and link the code that produces them.
   data_resources:

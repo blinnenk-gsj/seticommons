@@ -1,0 +1,110 @@
+/* Public contributors, activity and the live desk share the same record styles. */
+.community {overflow-wrap:anywhere; font-variant-numeric:tabular-nums}
+.community-nav {display:flex; gap:clamp(14px,2.7vw,38px); border-bottom:1px solid var(--line); margin:-12px 0 34px}
+.community-nav a {font-size:.94rem; font-weight:550; padding:8px 0 12px; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px}
+.community-nav a[aria-current], .community-nav a:hover {border-color:var(--accent); color:var(--accent); text-decoration:none}
+.community .page-heading h1 {margin-bottom:12px}
+.community .page-heading .lead {max-width:67ch}
+.community-metrics {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); margin:0 0 38px; border-block:1px solid var(--line); padding:21px 0}
+.community-metrics>* {display:grid; gap:5px; color:var(--ink); border-left:1px solid var(--line); padding-inline:clamp(14px,3.2vw,44px) 8px}
+.community-metrics>:first-child {padding-left:0; border-left:0}
+.community-metrics strong {font-size:clamp(1.8rem,2.75vw,2.25rem); letter-spacing:-.04em; line-height:1.1; font-weight:620}
+.community-metrics span {color:var(--muted); font-size:.93rem; font-weight:510}
+.community-metrics svg {color:var(--faint)}
+.community-metrics a:hover,.community-metrics a:hover>* {text-decoration:none; color:var(--accent)}
+.community-split {display:grid; grid-template-columns:minmax(0,1.8fr) minmax(280px,1fr); gap:clamp(30px,5vw,78px); align-items:start}
+.community section+section,.community-split+section {margin-top:40px}
+.community section>h2,.community-heading h2 {margin:0; font-size:clamp(1.7rem,2.6vw,2.18rem)}
+.community section>h2,.community-heading {margin-bottom:14px}
+.community section>h3:first-child {margin-top:0}
+.community-heading {display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap}
+.community-heading>a,.community-link {display:inline-flex; align-items:center; gap:6px; font-size:.91rem; font-weight:610}
+.community-caption,.community-empty {color:var(--muted); font-size:.93rem; line-height:1.57}
+.community-caption {margin:10px 0 14px}
+.community-empty {border-block:1px solid var(--line); padding:19px 0; margin:0}
+.community-offer,.community-credit {padding:clamp(20px,2.15vw,30px); border-radius:14px}
+.community-offer {background:var(--accent-soft)}
+.community-offer .eyebrow {margin-bottom:21px}
+.community-offer p {color:var(--muted); margin:0 0 20px; font-size:.98rem}
+.community-offer small {display:block; margin-top:10px; color:var(--muted); font-size:.83rem}
+.community-offer .primary-action:hover {text-decoration:none}
+.community-credit {background:var(--surface); border:1px solid var(--line)}
+.community-credit .community-caption:last-child {margin-bottom:0}
+.community-steps,.community-authors,.community-list,.community-events {margin:0; padding:0; list-style:none}
+.community-steps {counter-reset:step}
+.community-steps li {counter-increment:step; position:relative; padding:17px 0 17px 52px; color:var(--muted); border-top:1px solid var(--line)}
+.community-steps li::before {content:counter(step, decimal-leading-zero); position:absolute; left:0; top:20px; color:var(--accent); font:500 .96rem var(--mono)}
+.community-steps strong {display:block; color:var(--ink); font-weight:620}
+.community-authors li {padding:17px 0; border-block:1px solid var(--line); margin-bottom:-1px}
+.community-identity {display:flex; align-items:center; gap:14px}
+.community-identity>div {flex:1; min-width:0}
+.community-identity time {font-size:.86rem; color:var(--faint)}
+.community-initial {display:inline-grid; place-items:center; flex-shrink:0; width:40px; height:40px; border:1px solid var(--line); background:var(--surface); color:var(--accent); border-radius:50%; font-weight:650}
+.community-name,.submission-list h3 a {font-weight:660; color:var(--ink)}
+.community-name:hover,.submission-list h3 a:hover,.submission-source a:hover,.community-events a:hover {color:var(--accent)}
+.author-latest {padding:11px 0 0 54px; font-size:.94rem}
+.author-latest .pill {margin-right:3px}
+.community-list>div {display:flex; gap:12px; justify-content:space-between; padding:10px 0; border-bottom:1px solid var(--line); align-items:baseline}
+.community-list dt {color:var(--muted); font-size:.93rem}
+.community-list dd {margin:0; text-align:right; font-weight:610; white-space:nowrap}
+.queue-list>div:first-child {border-top:1px solid var(--line)}
+.community-details {margin-top:16px; font-size:.9rem; color:var(--muted)}
+.community-details summary {cursor:pointer; color:var(--accent); font-weight:580; margin-bottom:7px}
+.community-table th,.community-table td {padding:12px 8px; text-transform:none; letter-spacing:normal; vertical-align:middle}
+.community-table th:first-child,.community-table td:first-child {padding-left:0}
+.community-table th:last-child,.community-table td:last-child {padding-right:0}
+.community-table th {font-weight:560; font-size:.88rem; color:var(--faint)}
+.community-table small {display:block; color:var(--muted); font-size:.82rem}
+.community-byline,.community-links {display:flex; align-items:center; flex-wrap:wrap; gap:8px 18px; color:var(--muted)}
+.community-links {margin-top:18px}
+.community-filter {display:flex; flex-wrap:wrap; margin:15px 0 18px; gap:5px}
+.community-filter a {font-size:.89rem; color:var(--muted); padding:7px 11px; border-radius:6px; font-weight:550}
+.community-filter a[aria-current],.community-filter a:hover {color:var(--accent); background:var(--accent-soft); text-decoration:none}
+.community-action {display:none}
+.submission-list article {padding:20px 0; border-block:1px solid var(--line); margin-bottom:-1px}
+.submission-list h3 {margin:9px 0 7px; font-size:1.15rem; letter-spacing:-.015em; text-wrap:pretty; line-height:1.36}
+.submission-meta {display:flex; align-items:center; gap:6px 12px; color:var(--faint); flex-wrap:wrap; font-size:.88rem}
+.submission-meta time {margin-left:auto}
+.submission-source,.submission-cite {font-size:.9rem; color:var(--muted)}
+.submission-source a:not(.byline) {color:var(--muted)}
+.submission-cite {display:flex; flex-wrap:wrap; gap:7px 18px; margin-top:12px}
+.submission-cite .cite {margin:0; min-width:0}
+.submission-cite .cite p {margin-top:10px}
+.community-events {border-left:1px solid var(--line); margin:8px 0 0 5px}
+.community-events li {position:relative; padding:0 0 21px 20px; font-size:.92rem; line-height:1.5}
+.community-events li:last-child {padding-bottom:0}
+.community-events li::before {content:""; position:absolute; left:-4px; top:5px; width:7px; height:7px; border-radius:50%; background:var(--accent)}
+.community-events time {display:block; color:var(--faint); font:500 .76rem/1.5 var(--mono); margin-bottom:4px}
+.community-events a {color:var(--ink)}
+.community-events :target {background:var(--accent-soft)}
+@media (max-width:800px) {
+  .community-split {grid-template-columns:minmax(0,1fr)}
+  .community-action {display:flex; gap:12px; padding:14px 16px; align-items:center; margin-bottom:28px; border-radius:var(--radius);
+    background:var(--accent-soft); font-weight:630; font-size:.96rem}
+  .community-action span {flex:1}
+  .community-offer {display:none}
+  .community .community-offer+section {margin-top:0}
+  .community-metrics {grid-template-columns:repeat(2,minmax(0,1fr)); row-gap:22px; margin-bottom:28px}
+  .community-metrics>:nth-child(odd) {border-left:0; padding-left:0}
+  .community-metrics span {font-size:.86rem}
+  .community-nav {margin-bottom:24px}
+  .community section+section,.community-split+section {margin-top:30px}
+}
+@media (max-width:500px) {
+  .community-nav a {font-size:.88rem}
+  .community-table th,.community-table td {padding:10px 5px; font-size:.82rem}
+  .community-table th {font-size:.78rem}
+  .community-table small {font-size:.76rem}
+  .community-identity {gap:10px}
+  .author-latest {padding-left:0}
+  .community-filter a {font-size:.86rem; padding:8px}
+  .submission-meta {gap:6px 9px; font-size:.83rem}
+  .community-offer .primary-action {width:100%}
+}
+@media (max-width:360px) {
+  .community-nav {gap:12px}
+  .community-nav a {font-size:.8rem}
+  .community-metrics span {font-size:.81rem}
+  .community-metrics svg {display:none}
+  .community-initial {display:none}
+}

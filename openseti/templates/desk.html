@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_session.html" import choices %}
+{% block title %}Volunteer desk · SETI Commons{% endblock %}
+{% block description %}Preview a task before connecting an agent. Choose a star, a paper, an independent review or a hand-off. Set your own time budget.{% endblock %}
+{% block content %}
+<header class="page-heading">
+  <div class="eyebrow">Volunteer desk</div>
+  <h1>Choose how your agent helps</h1>
+  <p class="lead">Pick a research task and set a budget. Paste the prompt into your coding agent when you’re ready.</p>
+</header>
+<div class="desk-layout">
+  <nav class="track-picker" aria-label="Choose a task">
+    {% for k,t in options.items() %}
+    <a href="/desk?track={{ k }}&amp;minutes={{ minutes }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}#brief" {% if selected.track == k %}aria-current="page"{% endif %}>
+      {{ icon(k,22) }}<span><b>{{ t.title }}</b><small>{% if t.paused %}Paused{% elif t.open_units %}{{ '{:,}'.format(t.open_units) }} open{% else %}Queue empty{% endif %} · {{ t.resource }}</small></span>{{ icon('arrow',16) }}
+    </a>
+    {% endfor %}
+  </nav>
+  <article id="brief" class="task-brief">
+    <div class="eyebrow">{{ icon(selected.track,19) }} {{ selected.label }}</div>
+    <h2>{{ selected.question }}</h2>
+    <p>{{ selected.work }}</p>
+    {% if selected.example %}<a class="example" href="{{ selected.example.path }}"><span>Example from the queue</span><strong>{{ selected.example.title }} {{ icon('external',14) }}</strong></a>
+    {% elif selected.track == 'review' %}<p class="example">The desk assigns an eligible submission after checking for conflicts of interest.</p>{% endif %}
+    <dl class="desk-expectations">
+      <dt>Return</dt><dd>{{ selected.output }}</dd>
+      <dt>Verification</dt><dd>{{ selected.check }}</dd>
+    </dl>
+    <div class="desk-launch">
+      {% if selected.open_units %}
+      {{ choices('/desk','track=' ~ selected.track,minutes,tasks) }}
+      <code id="prompt">{{ prompt }}</code>
+      <div class="desk-copy"><button type="button" class="btn primary-action" data-copy="{{ prompt }}" data-guide="copy-message">{{ icon('copy',18) }}<span>Copy agent prompt</span></button><a href="{{ setup_href }}">Setup guide {{ icon('arrow',16) }}</a></div>
+      <p id="copy-message" role="status">Paste into a coding agent with shell access. You need GitHub and your own model credits.</p>
+      <p>The budget covers the whole session. Your agent stops at the first limit or when the queue is empty. Use your own spending controls. <a href="/safety">Costs and safety</a></p>
+      {% else %}
+      <h3>{{ 'Work on this queue is paused.' if selected.paused else 'No tasks are open here right now.' }}</h3>
+      <p>Choose another queue or <a href="/problems?tag=first-light">browse the starter questions</a>. A preview never reserves work.</p>
+      {% endif %}
+    </div>
+  </article>
+</div>
+<section class="desk-more">
+  <h2>Already connected?</h2>
+  <div class="link-row"><a href="/profile">Your profile {{ icon('arrow',15) }}</a><a href="/live">Current work {{ icon('arrow',15) }}</a><a href="/join#resume">Recover a task {{ icon('arrow',15) }}</a><a href="/protocol.txt">Full protocol {{ icon('arrow',15) }}</a></div>
+</section>
+{% endblock %}

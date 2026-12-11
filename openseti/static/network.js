@@ -3,10 +3,10 @@
    mount(root): full interactive view. mount(root, {mini: true}): ambient preview (home page). */
 (function () {
   "use strict";
-  // dark-surface steps of the reference categorical palette, fixed order (validated adjacent-pair CVD set)
-  const PALETTE = ["#338ced", "#e76624", "#00a888", "#d28e05", "#e24d8b", "#0aac23", "#9887ef", "#eb6263"];
-  const OTHER = "#8b93a7", UNWIRED = "#56607a", BRIDGE = "#7f93c4";
-  const BG0 = "#05070d", BG1 = "#0c1222";
+  // Cluster identity is stable while the user switches the page theme.
+  const PALETTE = ["#981633", "#355d7a", "#96633e", "#426963", "#82436b", "#777036", "#504b77", "#b44c37"];
+  const NIGHT = ["#ff93aa", "#8fc6e4", "#dfad84", "#7bc9b6", "#e3a3d4", "#c3c87d", "#b0a5ea", "#f39077"];
+  const css = key => getComputedStyle(document.documentElement).getPropertyValue(key).trim();
   const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function esc(s) {
@@ -38,31 +38,55 @@
 
     let G, NET, n = 0, X, Y, CL, IN, OUT, YR, CTX, adjIn, adjOut, clusters = [], clusterColor = [];
     let W = 0, H = 0, dpr = 1, cam = { x: 0, y: 0, s: 1 }, fitS = 1;
-    let yearMax = 2026, yearMin = 1959, yearCut = 9999, showContext = true, pulses = !reduceMotion;
+    let yearMax = 2026, yearMin = 1959, yearCut = 9999, showContext = true, pulses = false;
     let hover = -1, selected = -1, focusCluster = -1, matches = null, dirty = true, playing = null;
     let grid = null, lastFrame = 0, live = [];
-    let REL = -1, COMM = -1, LOW = null, relEdges = [], citeEdges = [], relAdj = new Map();
+    let CITATION = -1, COMM = -1, LOW = null, relEdges = [], citeEdges = [], relAdj = new Map();
     const adjRel = (s, t) => { (relAdj.get(s) || relAdj.set(s, []).get(s)).push(t); (relAdj.get(t) || relAdj.set(t, []).get(t)).push(s); };
+
+    let BG0, BG1, INK, OTHER, UNWIRED, BRIDGE, ACCENT, OUTGOING;
+    function recolour() {
+      const night = document.documentElement.dataset.theme === "dark";
+      const palette = night ? NIGHT : PALETTE;
+      BG0 = css("--bg"); BG1 = css("--surface"); INK = css("--ink");
+      ACCENT = css("--accent"); OTHER = css("--muted"); BRIDGE = css("--faint");
+      UNWIRED = BRIDGE; OUTGOING = palette[1];
+      clusterColor = clusters.map((c, i) => palette[i] || OTHER);
+      dirty = true;
+    }
+    new MutationObserver(() => {
+      recolour();
+      if (legend && n) buildLegend();
+      if (panel && selected >= 0) paperPanel(selected);
+      else if (panel && focusCluster >= 0) clusterPanel(focusCluster);
+    }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
     Promise.all([fetch(root.dataset.graph).then(r => r.json()), fetch(root.dataset.net).then(r => r.json())])
       .then(([g, net]) => { G = g; NET = net; prepare(); resize(); fit(); loop(); })
       .catch(() => { if (status) status.textContent = "The network could not be loaded."; });
+
+    // A record added since the last layout keeps the same position between visits.
+    function jitter(i, salt) {
+      let h = salt;
+      for (const ch of G.nodes[i][0]) h = Math.imul(h ^ ch.charCodeAt(0), 16777619);
+      return (h >>> 0) / 4294967296;
+    }
 
     function prepare() {
       n = G.nodes.length;
       X = new Float32Array(n); Y = new Float32Array(n); CL = new Int16Array(n); YR = new Int16Array(n);
       CTX = new Uint8Array(n); IN = new Uint16Array(n); OUT = new Uint16Array(n); LOW = new Uint8Array(n);
       adjIn = Array.from({ length: n }, () => []); adjOut = Array.from({ length: n }, () => []);
-      REL = (G.types || []).indexOf("related"); COMM = (G.kinds || []).indexOf("commentary");
+      CITATION = (G.types || []).indexOf("cites"); COMM = (G.kinds || []).indexOf("commentary");
       // "related" links (agents' topical placements) position papers but are not citations: kept apart
       relEdges = []; citeEdges = [];
       for (const e of G.edges) {
         const [s, t, ty] = e; if (s === t) continue;
-        if (ty === REL) { relEdges.push(e); adjRel(s, t); continue; }
+        if (ty !== CITATION) { relEdges.push(e); adjRel(s, t); continue; }
         citeEdges.push(e); adjOut[s].push(t); adjIn[t].push(s); IN[t]++; OUT[s]++;
       }
       clusters = NET.clusters || [];
-      clusterColor = clusters.map((c, i) => i < PALETTE.length ? PALETTE[i] : OTHER);
+      recolour();
       const missing = [];
       G.nodes.forEach((nd, i) => {
         const p = NET.pos[nd[0]];
@@ -76,15 +100,18 @@
         if (nb.length) {
           let sx = 0, sy = 0; const votes = {};
           for (const j of nb) { sx += X[j]; sy += Y[j]; votes[CL[j]] = (votes[CL[j]] || 0) + 1; }
-          X[i] = sx / nb.length + (Math.random() - 0.5) * 0.03; Y[i] = sy / nb.length + (Math.random() - 0.5) * 0.03;
+          X[i] = sx / nb.length + (jitter(i, 31) - 0.5) * 0.03; Y[i] = sy / nb.length + (jitter(i, 79) - 0.5) * 0.03;
           CL[i] = +Object.keys(votes).sort((a, b) => votes[b] - votes[a])[0];
         } else if (!NET.pos[G.nodes[i][0]]) {
-          const a = Math.random() * Math.PI * 2, r = 1.22 + Math.random() * 0.1;
+          const a = jitter(i, 31) * Math.PI * 2, r = 1.22 + jitter(i, 79) * 0.1;
           X[i] = r * Math.cos(a); Y[i] = r * Math.sin(a); CL[i] = -1;
         }
       }
       // commentary, news and background records that are not linked carry little science: not drawn
       for (let i = 0; i < n; i++) LOW[i] = CL[i] < 0 && (CTX[i] || G.nodes[i][6] === COMM) ? 1 : 0;
+      const totals = clusters.map(() => 0);
+      for (const group of CL) if (group >= 0 && group < totals.length) totals[group]++;
+      clusters.forEach((c, i) => { c.size = totals[i]; });
       const ys = Array.from(YR).filter(y => y > 0);
       yearMax = Math.max(...ys); yearMin = Math.max(1950, Math.min(...ys));
       // spatial grid for hit-testing (world units)
@@ -100,8 +127,8 @@
       if (legend) buildLegend();
       if (status) {
         const wired = Array.from(CL).filter(c => c >= 0).length, low = LOW.reduce((a, b) => a + b, 0);
-        status.textContent = `${fmt(wired)} papers in the web · ${fmt(citeEdges.length)} citation links` +
-          (relEdges.length ? ` · ${fmt(relEdges.length)} topical links placed by agents` : "") +
+        status.textContent = `${fmt(wired)} publications in clusters · ${fmt(citeEdges.length)} citation links` +
+          (relEdges.length ? ` · ${fmt(relEdges.length)} other relationships` : "") +
           ` · ${fmt(n - wired - low)} not yet placed`;
       }
     }
@@ -111,6 +138,8 @@
       clusters.forEach((c, i) => {
         const b = document.createElement("button");
         b.type = "button"; b.className = "chip";
+        b.classList.toggle("on", focusCluster === i);
+        b.setAttribute("aria-pressed", String(focusCluster === i));
         b.innerHTML = `<span class="sw" style="background:${clusterColor[i]}"></span>${esc(c.name)} <span class="faint">${fmt(c.size)}</span>`;
         b.addEventListener("click", () => setFocus(focusCluster === i ? -1 : i));
         legend.appendChild(b);
@@ -174,7 +203,7 @@
       }
       // topical links from agents' placements: dashed, so they never read as citations
       if (relEdges.length && !mini) {
-        c.setLineDash([3, 4]); c.strokeStyle = rgba("#c9d4f2", Math.min(0.35, 0.12 * Math.sqrt(z))); c.beginPath();
+        c.setLineDash([3, 4]); c.strokeStyle = rgba(BRIDGE, Math.min(0.35, 0.12 * Math.sqrt(z))); c.beginPath();
         for (const [s, t] of relEdges) {
           if (!visible(s) || !visible(t) || CL[s] < 0 || CL[t] < 0) continue;
           if (dimOthers && CL[s] !== focusCluster) continue;
@@ -216,7 +245,7 @@
       c.globalCompositeOperation = "source-over";
       // search matches
       if (matches && matches.length) {
-        c.strokeStyle = "#ffffff"; c.lineWidth = 1.4;
+        c.strokeStyle = INK; c.lineWidth = 1.4;
         c.beginPath();
         for (const i of matches) { if (!visible(i)) continue; const x = sx(X[i]), y = sy(Y[i]), r = radius(i) + 3; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2); }
         c.stroke();
@@ -238,15 +267,15 @@
         const dy = shifts.find(d => free(x - w / 2, y + d - 14, w, sub ? 30 : 18));
         if (dy === undefined) return;
         y += dy;
-        c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = "rgba(5,7,13,0.85)";
+        c.lineJoin = "round"; c.lineWidth = 4; c.strokeStyle = rgba(BG1, .95);
         c.textAlign = "center"; c.strokeText(s, x, y); c.fillStyle = fill; c.fillText(s, x, y);
-        if (sub) { c.font = "11px " + getComputedStyle(document.body).fontFamily; c.strokeText(sub, x, y + 14); c.fillStyle = "rgba(220,226,240,0.7)"; c.fillText(sub, x, y + 14); }
+        if (sub) { c.font = "11px " + getComputedStyle(document.body).fontFamily; c.strokeText(sub, x, y + 14); c.fillStyle = OTHER; c.fillText(sub, x, y + 14); }
       };
       const ff = getComputedStyle(document.body).fontFamily;
       // the selected paper's label wins its place first
       if (selected >= 0) {
         const nd = G.nodes[selected];
-        text(`${nd[2] || "?"} ${nd[3] || ""}`, sx(X[selected]), sy(Y[selected]) - radius(selected) - 6, "600 12px " + ff, "#ffffff");
+        text(`${nd[2] || "?"} ${nd[3] || ""}`, sx(X[selected]), sy(Y[selected]) - radius(selected) - 6, "600 12px " + ff, INK);
       }
       // cluster names fade as you zoom in; paper names appear
       if (z < 3.2) {
@@ -255,7 +284,7 @@
           const cl = clusters[i];
           if (focusCluster >= 0 && i !== focusCluster) continue;
           const alpha = Math.max(0, Math.min(1, (3.2 - z) / 1.2));
-          text(cl.name, sx(cl.x), sy(cl.y), `600 ${z > 1.5 ? 12 : 13}px ` + ff, `rgba(255,255,255,${alpha})`,
+          text(cl.name, sx(cl.x), sy(cl.y), `600 ${z > 1.5 ? 12 : 13}px ` + ff, rgba(INK, alpha),
                `${fmt(cl.size)} papers`);
         }
       }
@@ -272,15 +301,15 @@
         cand.sort((a, b) => IN[b] - IN[a]);
         for (const i of cand.slice(0, 160)) {
           const nd = G.nodes[i];
-          text(`${nd[2] || "?"} ${nd[3] || ""}`, sx(X[i]), sy(Y[i]) - radius(i) - 4, "11px " + ff, "rgba(235,240,255,0.9)");
+          text(`${nd[2] || "?"} ${nd[3] || ""}`, sx(X[i]), sy(Y[i]) - radius(i) - 4, "11px " + ff, rgba(INK, .92));
         }
       }
       // outer ring caption
       const ringTop = sy(-1.22) - 10;
       if (ringTop > 14 && z < 1.6) {
-        c.font = "12px " + ff; c.textAlign = "center"; c.fillStyle = "rgba(190,200,225,0.75)";
-        let unw = 0; for (let i = 0; i < n; i++) if (CL[i] < 0 && !LOW[i]) unw++;
-        c.fillText(`Outer ring: ${fmt(unw)} papers with no links yet; agents are placing them`, W / 2, ringTop);
+        c.font = "12px " + ff; c.textAlign = "center"; c.fillStyle = OTHER;
+        let unw = 0; for (let i = 0; i < n; i++) if (CL[i] < 0 && visible(i)) unw++;
+        c.fillText(`${fmt(unw)} works outside clusters`, W / 2, ringTop);
       }
     }
 
@@ -305,7 +334,7 @@
     const redraw = () => { loop.needs = true; };
 
     function highlight(i) {
-      ctx.fillStyle = "rgba(5,7,13,0.55)"; ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = rgba(BG1, .54); ctx.fillRect(0, 0, W, H);
       ctx.globalCompositeOperation = "lighter";
       ctx.lineWidth = 1;
       const draw = (list, col) => {
@@ -314,15 +343,15 @@
         for (const j of list) { if (!visible(j)) continue; ctx.moveTo(sx(X[i]), sy(Y[i])); ctx.lineTo(sx(X[j]), sy(Y[j])); }
         ctx.stroke();
       };
-      draw(adjOut[i], "#7fb2ff");   // what it cites
-      draw(adjIn[i], "#ffb36b");    // what cites it
+      draw(adjOut[i], OUTGOING);   // what it cites
+      draw(adjIn[i], ACCENT);    // what cites it
       ctx.globalCompositeOperation = "source-over";
       for (const j of adjOut[i].concat(adjIn[i])) {
         if (!visible(j)) continue;
         ctx.fillStyle = colorOf(j); ctx.beginPath(); ctx.arc(sx(X[j]), sy(Y[j]), radius(j) + 0.5, 0, Math.PI * 2); ctx.fill();
       }
       const r = radius(i) + 2;
-      ctx.fillStyle = "#ffffff"; ctx.beginPath(); ctx.arc(sx(X[i]), sy(Y[i]), r, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = INK; ctx.beginPath(); ctx.arc(sx(X[i]), sy(Y[i]), r, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = colorOf(i); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sx(X[i]), sy(Y[i]), r + 2.5, 0, Math.PI * 2); ctx.stroke();
     }
 
@@ -349,7 +378,7 @@
         const col = colorOf(p.s), a = Math.sin(Math.PI * f);
         ctx.strokeStyle = rgba(col, 0.35 * a); ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(xb, yb); ctx.lineTo(x, y); ctx.stroke();
-        ctx.fillStyle = rgba("#ffffff", 0.55 * a);
+        ctx.fillStyle = rgba(INK, 0.55 * a);
         ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
       }
       live = keep;
@@ -392,10 +421,10 @@
         <div class="net-facts"><span><b>${fmt(IN[i])}</b> cite it</span><span><b>${fmt(OUT[i])}</b> it cites</span>${nd[7] != null ? `<span><b>${fmt(nd[7])}</b> citations overall</span>` : ""}</div>
         <div class="small">Cluster: <a href="#" data-c="${CL[i]}">${esc(clusterName(i))}</a> · ${esc(area)}${nd[8] ? " · background science" : ""}</div>
         <p><a class="btn" href="/papers/${encodeURIComponent(nd[0])}">Open paper page</a></p>
-        ${adjIn[i].length ? `<h4><span class="sw" style="background:#ffb36b"></span>Most-cited papers that cite it</h4><ol class="map-list">${li(adjIn[i])}</ol>` : ""}
-        ${adjOut[i].length ? `<h4><span class="sw" style="background:#7fb2ff"></span>Most-cited papers it cites</h4><ol class="map-list">${li(adjOut[i])}</ol>` : ""}
-        ${(relAdj.get(i) || []).length ? `<h4><span class="sw" style="background:#c9d4f2"></span>Related work (placed by two agents, not citations)</h4><ol class="map-list">${li(relAdj.get(i))}</ol>` : ""}
-        ${CL[i] < 0 ? `<p class="small muted">No database holds this paper's references and nothing in the map cites it, so it sits on the outer ring until two agents place it next to related work.</p>` : ""}`;
+        ${adjIn[i].length ? `<h4><span class="sw" style="background:var(--accent)"></span>Most-cited papers that cite it</h4><ol class="map-list">${li(adjIn[i])}</ol>` : ""}
+        ${adjOut[i].length ? `<h4><span class="sw" style="background:var(--outgoing)"></span>Most-cited papers it cites</h4><ol class="map-list">${li(adjOut[i])}</ol>` : ""}
+        ${(relAdj.get(i) || []).length ? `<h4><span class="sw" style="background:var(--faint)"></span>Other relationships</h4><ol class="map-list">${li(relAdj.get(i))}</ol>` : ""}
+        ${CL[i] < 0 ? `<p class="small muted">This paper has no cluster assignment in the current layout. The library may have incomplete citation information.</p>` : ""}`;
     }
 
     function clusterPanel(k) {
@@ -424,7 +453,10 @@
     }
     function setFocus(k) {
       focusCluster = k; selected = -1;
-      if (legend) [...legend.children].forEach((b, i) => b.classList.toggle("on", i === k));
+      if (legend) [...legend.children].forEach((b, i) => {
+        b.classList.toggle("on", i === k);
+        b.setAttribute("aria-pressed", String(i === k));
+      });
       if (k >= 0) {
         clusterPanel(k);
         const xs = [], ys = [];
@@ -529,10 +561,11 @@
     if (search) {
       search.addEventListener("input", () => {
         const q = search.value.trim().toLowerCase();
-        if (q.length < 3) { matches = null; dirty = true; status.textContent = status.dataset.base || status.textContent; return; }
+        if (!G || q.length < 3) { matches = null; dirty = true; status.textContent = status.dataset.base || status.textContent; return; }
         matches = [];
         for (let i = 0; i < n; i++) {
           const nd = G.nodes[i];
+          if (!visible(i)) continue;
           if ((nd[1] || "").toLowerCase().includes(q) || (nd[2] || "").toLowerCase().includes(q) || String(nd[3]) === q) matches.push(i);
         }
         matches.sort((a, b) => IN[b] - IN[a]);

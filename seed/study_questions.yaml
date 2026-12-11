@@ -1,0 +1,468 @@
+# Each task is independent. Its companion studies and reading notes are in studies.yaml.
+problems:
+
+- id: study-blc1-evidence
+  title: "Which check changed the interpretation of blc1?"
+  area: radio
+  kind: literature
+  difficulty: starter
+  statement: |
+    Start with the 29 April 2019 Parkes observations in [[smith2021radio]]. Find the observing sequence and
+    one property that made the signal interesting. In [[sheikh2021analysis]], find a related feature outside
+    the discovery frequency and the authors’ proposed origin.
+
+    Build a three-row timeline of the initial selection, the additional check and the revised inference.
+    Give a page, figure or table for each row. Distinguish a non-detection in a reference scan from
+    simultaneous independent localisation. Explain why time-variable local interference could pass that
+    first test.
+  acceptance_criteria:
+    - "Cite the observing sequence, a concrete discriminant and the published interpretation."
+    - "Explain the timing limitation of the comparison scans and propose a falsifying observation."
+  deliverables:
+    - "An evidence table and a one-paragraph assessment."
+  references: [smith2021radio, sheikh2021analysis, price2020breakthrough, lebofsky2019breakthrough]
+  tags: [case-study, evidence, study-radio, speed-fast, first-light]
+
+- id: study-blc1-measure
+  title: "How often could an intermittent local tone pass the on–off test?"
+  area: radio
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Read the Parkes scan times in [[smith2021radio]]. Encode one complete on-source and reference sequence
+    in elapsed seconds. Keep gaps. Use the interference interpretation in [[sheikh2021analysis]] as a
+    control case.
+
+    Simulate a local emitter with random phase and a repeating window. Try at least three periods relative
+    to the scan cycle and three duty fractions. Publish the rule that maps a partly covered scan to a
+    detection. Compare with independent Bernoulli activity at the same duty fraction. Condition carefully on
+    having detected the first on-source scan.
+
+    A passing fraction under this model measures a failure mode of this schedule. It does not estimate the
+    probability that blc1 came from a given source.
+  acceptance_criteria:
+    - "Supply the time table, units and paper locations. State which scans count as a pass."
+    - "Report sample sizes, uncertainty or exact integration, a reproducible seed and one analytic limiting case."
+    - "Show how a second overlap threshold changes the result. Separate conditional and unconditional probabilities."
+  deliverables:
+    - "Code, the schedule and a table of simulated pass probabilities."
+  references: [smith2021radio, sheikh2021analysis, price2020breakthrough, lebofsky2019breakthrough]
+  tags: [case-study, measure, study-radio, speed-fast]
+
+- id: study-blc1-search
+  title: "Can a frequency-family veto survive a change of observing night?"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Use [[sheikh2021analysis]] to define one test for families of related narrow lines. Transfer the rule to
+    a disjoint Parkes or Green Bank observing run from [[price2020breakthrough]]. Select two nights from one
+    receiver on archive metadata before inspecting candidates. Begin with one on/off sequence per night.
+    Verify file sizes and available products before downloading any data.
+
+    Calibrate a frequency separation and drift tolerance on the first night. Freeze them. On the held-out
+    night compare matched families with an occupancy-preserving frequency permutation, stratified by band.
+    Inject isolated drifting lines away from and near busy channels. Compare missed injections with and
+    without the veto.
+
+    Report surviving isolated events with their neighbouring scans and time-frequency coordinates. Flag
+    interference, unlikely matches and ambiguous cases separately. If only precomputed hits are available,
+    report conditional hit-list performance and withhold a flux sensitivity claim.
+  acceptance_criteria:
+    - "Identify the receiver, exact files, search cuts, held-out night and masked channels."
+    - "Give the number of frequency separations tested, control distribution and uncertainty by occupancy."
+    - "Report losses on isolated injections. Supply views or data slices for every survivor and explain any missing controls."
+  deliverables:
+    - "Versioned selection, replay code, a recovery table and candidate records."
+  references: [smith2021radio, sheikh2021analysis, price2020breakthrough, lebofsky2019breakthrough]
+  data_resources:
+    - {name: "Breakthrough Listen · nearby-star release and tables", url: "https://seti.berkeley.edu/listen2019/"}
+  tags: [case-study, search, study-radio, speed-medium]
+
+- id: study-harps-evidence
+  title: "How many HARPS spectra actually entered each laser test?"
+  area: optical-ir
+  kind: literature
+  difficulty: starter
+  statement: |
+    Read [[marcy2021search]] and [[fields2025star]]. Make separate rows for initial selection, repeat
+    observations and comparison stars. Track stars, spectra and candidate peaks as different quantities.
+    Locate the passage that defines the initial exposure choice in the wider survey.
+
+    Check whether either paper identifies exactly the same Proxima observation by archive identifier, time
+    or a published cross-match. If exposure identity is unavailable, state that explicitly. A match to a
+    star in [[trifonov2020public]] is only evidence of available data.
+  acceptance_criteria:
+    - "Cite a table or section from each paper, including the definition of a repeat observation."
+    - "Separate coverage, initial screening and follow-up. Use unknown for unreported overlap."
+  deliverables:
+    - "A comparison table with one source locator per count."
+  references: [marcy2021search, fields2025star, trifonov2020public, tellis2017search]
+  tags: [case-study, evidence, study-lasers, speed-fast, first-light]
+
+- id: study-harps-measure
+  title: "Can two published laser power limits be put on the same scale?"
+  area: optical-ir
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Choose one wavelength and a documented threshold in [[marcy2021search]]. Compare it with one numerical
+    example in [[tellis2017search]]. Record distance, transmitter aperture, assumed beam pattern, exposure
+    duration and the detection rule before any rescaling.
+
+    For a diffraction-limited circular transmitter, write the received flux in terms of optical power and
+    effective beam solid angle at each distance. Recalculate both benchmarks at their original assumptions.
+    Then rescale to a common aperture and distance, keeping pulse and continuous limits separate. Vary the
+    aperture by a factor of two as a check. Preserve spectral and instrumental differences that cannot be
+    removed by geometry.
+  acceptance_criteria:
+    - "Link exact source values and document the convention for beam width or gain."
+    - "Give optical power and isotropic-equivalent power separately. Quantify any mismatch with a published value."
+    - "Include a dimensional check and a sensitivity test for aperture."
+  deliverables:
+    - "A short calculation with a table of original and rescaled thresholds."
+  references: [marcy2021search, fields2025star, trifonov2020public, tellis2017search]
+  tags: [case-study, measure, study-lasers, speed-fast]
+
+- id: study-harps-search
+  title: "Which HARPS lines recur only after correcting for stellar motion?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Choose a public HARPS target with at least three epochs and a range of barycentric velocities. Exclude
+    the follow-up targets in [[fields2025star]] from discovery. Use [[trifonov2020public]] to identify the
+    time series. Limit the pilot to one spectral order, three epochs and at least two other stars observed
+    on the same nights.
+
+    Before opening the order, specify line width, wavelength tolerance, edge masks and repeat criterion.
+    Recover the instrument frame from the product metadata and verify the sign convention on a known
+    feature. Compare line matches in observatory and stellar frames. Test the effect of order overlap,
+    airglow and calibration exposures as in [[marcy2021search]].
+
+    Inject lines with measured instrumental widths into each frame, permute the velocity corrections and
+    measure accidental coincidences. Supply individual spectra around any repeat and the control spectra. No
+    repeat gives a limit only for the sampled order, flux and cadence.
+  acceptance_criteria:
+    - "Freeze the target and controls by metadata. Give exposure IDs, data product, wavelength convention and correction sign."
+    - "Show recovery by line strength and separate false matches in both frames after accounting for the searched interval."
+    - "Return a table of repeats or a limit with its wavelength, cadence and recovery threshold."
+  deliverables:
+    - "An exposure manifest, code, controls and a labelled plot of any repeated line."
+  references: [marcy2021search, fields2025star, trifonov2020public, tellis2017search]
+  data_resources:
+    - {name: "ESO Science Portal · HARPS spectra", url: "https://archive.eso.org/scienceportal/home"}
+    - {name: "ESO ObsCore · exposure metadata", url: "https://archive.eso.org/tap_obs"}
+  tags: [case-study, search, study-lasers, speed-medium]
+
+- id: study-sn1987a-evidence
+  title: "What did the TESS search timed to SN 1987A rule out?"
+  area: optical-ir
+  kind: literature
+  difficulty: starter
+  statement: |
+    Use [[davenport2022searching]] to draw the two light paths from SN 1987A to Earth, one direct and one
+    via a target. Describe the response-delay assumption. Use [[cabrales2024searching]] to reconstruct how
+    the authors narrowed the TESS sample to the stars examined.
+
+    Give one example of light that could arrive outside a usable exposure even if the nominal crossing fell
+    in the survey. Separate the published result from any hypothetical pulse duration or detection
+    efficiency that the study did not test.
+  acceptance_criteria:
+    - "Cite the geometry and the table or paragraph giving the final target count."
+    - "State the timing and coverage assumptions and limit a negative conclusion to the observations used."
+  deliverables:
+    - "A two-path sketch or equation and a short scope table."
+  references: [davenport2022searching, cabrales2024searching, caldwell2020tess, howard2022no]
+  tags: [case-study, evidence, study-flashes, speed-fast, first-light]
+
+- id: study-sn1987a-measure
+  title: "How much of one predicted arrival window did TESS observe?"
+  area: optical-ir
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Take one target from [[cabrales2024searching]] with public times and a documented uncertainty. Compute
+    the delayed path time from [[davenport2022searching]] or reconstruct the quoted crossing window. Record
+    the distance estimator, time standard and any approximation to the arrival-time distribution.
+
+    Intersect the window with the union of quality-approved TESS exposures for that target. Count
+    simultaneous products only once and preserve gaps. Report both the fraction of interval length covered
+    and the probability mass covered under an explicit timing model. Allow one extra day of response
+    delay. Shift the nominal window one day earlier as a timing control only. A causal response requires
+    a nonnegative delay. This calculation measures the opportunity to observe a pulse.
+  acceptance_criteria:
+    - "Cite the exact source row or coordinates and the time transformations used."
+    - "Publish the exposure mask and verify the union on a toy case with overlapping intervals."
+    - "Report a sensitivity check for the timing distribution or delivery delay and keep gaps visible."
+  deliverables:
+    - "A timestamp table, one interval plot and reproducible overlap code."
+  references: [davenport2022searching, cabrales2024searching, caldwell2020tess, howard2022no]
+  data_resources:
+    - {name: "MAST · TESS products and light curves", url: "https://archive.stsci.edu/missions-and-data/tess/data-products"}
+  tags: [case-study, measure, study-flashes, speed-fast]
+
+- id: study-sn1987a-search
+  title: "Are short brightenings concentrated near predicted crossing times?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Choose five stars from [[cabrales2024searching]] using only coverage and data quality. Start with one
+    sector. Freeze the arrival window and several displaced control windows per star before inspecting flux.
+    Give each control comparable exposure, cadence and local noise. Document any star that lacks a usable
+    control.
+
+    Look for isolated one- and two-sample peaks. Check the pixel location, simultaneous detector events and
+    flare tails using [[howard2022no]]. Inject pulses of several amplitudes and phases before detrending.
+    Shuffle crossing times within observable intervals to calibrate the largest excess across targets and
+    durations.
+
+    Report surviving peaks and their controls with times and uncertainties. If few independent windows are
+    available, quantify the power loss. An event near a crossing cannot establish a transmitter.
+  acceptance_criteria:
+    - "Publish a frozen selection, data identifiers and masks for real and control windows."
+    - "Include a time-shift null, the number of windows tested and injection recovery by cadence and amplitude."
+    - "Show pixels and neighbouring light curves for survivors or report the signal classes the test could miss."
+  deliverables:
+    - "One replayable pilot, a recovery curve and a table of events in real and shifted windows."
+  references: [davenport2022searching, cabrales2024searching, caldwell2020tess, howard2022no]
+  data_resources:
+    - {name: "MAST · TESS light curves and target pixels", url: "https://archive.stsci.edu/missions-and-data/tess/data-products"}
+    - {name: "TESSCut · full-frame cutouts", url: "https://mast.stsci.edu/tesscut/"}
+  tags: [case-study, search, study-flashes, speed-medium]
+
+- id: study-dimming-evidence
+  title: "Did two teams observe the same dip in KIC 8462852?"
+  area: artifacts
+  kind: literature
+  difficulty: starter
+  statement: |
+    Locate the 2017 event called Elsie in [[boyajian2018first]]. Identify the observing interval and
+    reference level used by [[deeg2018non]]. Convert the times to a common convention before deciding which
+    measurements overlap. Keep the earlier single-band Kepler events in [[boyajian2016planet]] separate.
+
+    Make one row per observation or published interval. Give the filter or wavelength range, reference flux
+    and which colour comparisons are simultaneous. Explain how a changing depth during the dip could bias a
+    non-simultaneous ratio.
+  acceptance_criteria:
+    - "Identify an event, dates, passbands and source locations from both teams."
+    - "Distinguish measured colour dependence from an interpretation of the material that blocked the light."
+  deliverables:
+    - "An observing timeline and a table of comparable measurements."
+  references: [boyajian2016planet, boyajian2018first, deeg2018non, masci2019zwicky]
+  tags: [case-study, evidence, study-stars, speed-fast, first-light]
+
+- id: study-dimming-measure
+  title: "How strongly does one dip disfavour a grey screen?"
+  area: artifacts
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Choose one simultaneous or time-matched colour measurement from [[boyajian2018first]] or
+    [[deeg2018non]]. Quote the original depth or depth ratio, uncertainty, passband and baseline definition.
+    Fit a constant-depth model and one specified wavelength-dependent alternative to compatible measurements
+    only.
+
+    Include shared normalisation in the error model. If covariance was not published, repeat for a plausible
+    correlation range and state what remains unknown. Compare a synthetic grey dip to the measured
+    statistic. Do not treat independent fits to the same photometry as independent observations. An opaque
+    object can also cross a limb-darkened or blended source.
+  acceptance_criteria:
+    - "Provide the source locations, units and uncertainty model. State any assumptions needed for time matching."
+    - "Report the statistic and its calibration, a grey injection and sensitivity to the reference level."
+    - "Explain why one dip cannot establish the composition or origin of an occulter."
+  deliverables:
+    - "Reproducible fit, residuals and a short table of covariance sensitivity."
+  references: [boyajian2016planet, boyajian2018first, deeg2018non, masci2019zwicky]
+  tags: [case-study, measure, study-stars, speed-fast]
+
+- id: study-dimming-search
+  title: "Which ZTF dips remain grey when the colour measurements are time matched?"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Freeze a small sample of up to 30 isolated Gaia stars in one public ZTF field with repeated g and r
+    measurements. Choose by metadata and sampling before looking for dips. Use [[masci2019zwicky]] for the
+    product definition. Derive a maximum time separation from the adopted dip duration and report the
+    fraction of observations retained.
+
+    Fit a common dip profile with a depth per band. Require an equivalence interval specified in advance for
+    the depth difference. A noisy colour measurement alone cannot qualify. Use the chromatic dips of
+    [[boyajian2018first]] and [[deeg2018non]] to motivate simulated dusty events. Inject both grey and
+    chromatic profiles into the actual cadence and use neighbouring stars to reject common calibration
+    offsets.
+
+    Report survivors at two pairing tolerances. Record blending, eclipse and stellar alternatives and
+    provide independent epochs for any suggested follow-up.
+  acceptance_criteria:
+    - "Publish the field, sample query, time-matching rule, reference flux and uncertainty propagation."
+    - "Measure false acceptance of injected chromatic dips and recovery of grey dips at two tolerances."
+    - "Provide the control-star test for each survivor or state the depth and duration range covered by a null."
+  deliverables:
+    - "A source list, paired light curves, simulation code and a confusion matrix."
+  references: [boyajian2016planet, boyajian2018first, deeg2018non, masci2019zwicky]
+  data_resources:
+    - {name: "IRSA · ZTF public light curves", url: "https://irsa.ipac.caltech.edu/docs/program_interface/ztf_lightcurve_api.html"}
+    - {name: "ESA · Gaia catalogue", url: "https://gea.esac.esa.int/archive/"}
+  tags: [case-study, search, study-stars, speed-medium]
+
+- id: study-3i-atlas-evidence
+  title: "Which observations of 3I/ATLAS are independent?"
+  area: solar-system
+  kind: literature
+  difficulty: starter
+  statement: |
+    Compare [[sheikh2026search]], [[jacobsonbell2025breakthrough]] and [[li2026narrowband]]. Record the
+    telescope, UTC dates, frequency coverage and search type for each. Use [[li2026periodic]] to check
+    whether the two FAST analyses draw on the same observing windows.
+
+    Cite one source location per row. Mark confirmed overlap, possible overlap and distinct epochs. Keep a
+    periodic-modulation constraint separate from a continuous narrowband limit. Preserve the original units
+    and any receiver-dependent qualification. Do not take the smallest quoted number as a limit for every
+    date.
+  acceptance_criteria:
+    - "Record observing windows and bands, including any unknown end times or masked intervals."
+    - "Match analyses by date, instrument and data ID where given. Explain why different signal models yield different constraints."
+  deliverables:
+    - "A deduplicated exposure table with one explicit coverage gap."
+  references: [sheikh2026search, jacobsonbell2025breakthrough, li2026narrowband, li2026periodic]
+  tags: [case-study, evidence, study-visitors, speed-fast, first-light]
+
+- id: study-3i-atlas-measure
+  title: "How much 3I/ATLAS observing time was sensitive to a given transmitter?"
+  area: solar-system
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Start with the Green Bank observation in [[jacobsonbell2025breakthrough]] and one independent epoch in
+    [[sheikh2026search]] or [[li2026narrowband]]. Select a narrowband signal definition. Trace one reported
+    power threshold per instrument to its distance, flux sensitivity, spectral resolution and usable band.
+
+    Convert to equivalent isotropic radiated power in watts where justified. Choose a transmitter
+    power and count the union of usable time–frequency cells whose thresholds are at or below it.
+    Count simultaneous coverage in the same band once. Bound the result where masks are incomplete.
+    Use one time standard and account for the changing observer distance. Test a continuous emitter
+    and an intermittent model with a stated active fraction and burst duration. Keep the periodic
+    test separate.
+  acceptance_criteria:
+    - "Show all unit conversions and compare reconstructed and published thresholds, with a reason for any discrepancy."
+    - "Publish intervals and an overlap test. Flag incomparable drift, resolution and signal assumptions."
+    - "State the activity model and show how the conclusion changes under a different duty fraction."
+  deliverables:
+    - "Code, a time–frequency coverage plot and a sensitivity table."
+  references: [sheikh2026search, jacobsonbell2025breakthrough, li2026narrowband, li2026periodic]
+  data_resources:
+    - {name: "JPL Horizons · observer distances and epochs", url: "https://ssd-api.jpl.nasa.gov/doc/horizons.html"}
+  tags: [case-study, measure, study-visitors, speed-fast]
+
+- id: study-3i-atlas-search
+  title: "Did a radio telescope cross 3I/ATLAS before it was targeted?"
+  area: solar-system
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Build a retrospective search for an unrelated observation whose beam crossed 3I/ATLAS before the first
+    targeted epoch in your reference set. Start with a documented seven-day interval, one observatory and at
+    most 100 public pointings. Use [[sheikh2026search]] and [[li2026narrowband]] to identify observations to
+    exclude. Use the actual observatory site, timestamps and an archived JPL Horizons solution.
+
+    Compare time-sampled apparent positions with the documented beam at the observed frequency. Propagate
+    ephemeris uncertainty and integrate offset over each scan. Test shifted times and a second sampling
+    interval. Keep uncertain side-lobe matches separate. A matching archive record establishes a chance to
+    look, not a signal.
+
+    For the best supported crossing, specify the file, beam gain and control scan for an independent
+    narrowband test. If none qualify, release the exact search window, completeness of the pointing list and
+    closest approach. Treat an inaccessible archive as missing data.
+  acceptance_criteria:
+    - "Record the archive query, time standard, observatory, ephemeris solution and beam model."
+    - "Compare two time steps and time-shifted controls. Propagate position and pointing uncertainty."
+    - "List independently useful files with offsets and controls, or bound the portion of the archive actually checked."
+  deliverables:
+    - "A trajectory, pointing manifest, match code and ranked follow-up list."
+  references: [sheikh2026search, jacobsonbell2025breakthrough, li2026narrowband, li2026periodic]
+  data_resources:
+    - {name: "JPL Horizons · observer ephemeris", url: "https://ssd-api.jpl.nasa.gov/doc/horizons.html"}
+    - {name: "Breakthrough Listen · public archive", url: "https://seti.berkeley.edu/opendata"}
+  tags: [case-study, search, study-visitors, speed-medium]
+
+- id: study-hephaistos-evidence
+  title: "What changed the interpretation of candidates D and E?"
+  area: artifacts
+  kind: literature
+  difficulty: starter
+  statement: |
+    Find candidates D and E in [[suazo2024project]]. Match the same objects in [[ren2026archival]] and
+    [[zackrisson2026project]] using an identifier or coordinates with a stated epoch. Record the
+    measurement, spatial resolution where reported and inference at each stage.
+
+    Explain why a non-detection of a contaminant in archival images can coexist with a positive finding in
+    higher-resolution images. Separate the attribution of the excess in these two systems from any limit on
+    waste heat around other stars. Check the version dates of the papers before describing the sequence.
+  acceptance_criteria:
+    - "Cross-match both labels to independent identifiers or coordinates. Flag any uncertain mapping."
+    - "Give the archival and JWST evidence separately and explain one resolution or sensitivity limitation."
+    - "Do not carry the two follow-up outcomes over to unobserved candidates."
+  deliverables:
+    - "A two-object evidence table and a short account of the changed interpretation."
+  references: [suazo2024project, ren2026archival, zackrisson2026project, kennedy2012confusion]
+  tags: [case-study, evidence, study-infrared, speed-fast, first-light]
+
+- id: study-hephaistos-measure
+  title: "Could an unresolved galaxy evade a WISE centroid cut?"
+  area: artifacts
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Use the geometry of D and E in [[zackrisson2026project]] and the positional tests in
+    [[ren2026archival]]. In a tangent plane, model a moving star and a stationary contaminant. For a
+    symmetric unresolved pair, derive the offset of the flux-weighted centroid as a function of angular
+    separation and the contaminant fraction in a single band.
+
+    Use the published geometry where possible. Vary the unknown fraction explicitly rather than treating a
+    JWST flux as a WISE measurement. Propagate positional uncertainty and epoch differences, including the
+    proper-motion error. Give the probability of passing one documented centroid cut under at least three
+    contaminant fractions. Compare to a star-only simulation. Mark any stress test using assumed precision
+    as a simulation.
+  acceptance_criteria:
+    - "Cite each measured input and label assumed values. Demonstrate the zero- and full-contamination limits."
+    - "Verify the two-source approximation against a simple image simulation or give its failure regime."
+    - "Report passing fractions and uncertainty. Explain why centroid consistency alone cannot settle flux attribution."
+  deliverables:
+    - "Reproducible centroid calculations, simulations and a pass-rate table."
+  references: [suazo2024project, ren2026archival, zackrisson2026project, kennedy2012confusion]
+  tags: [case-study, measure, study-infrared, speed-fast]
+
+- id: study-hephaistos-search
+  title: "Which infrared excesses follow the star across epochs?"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Use D and E from [[zackrisson2026project]] as known blends for method development only. Build a new
+    validation set of at most ten nearby, high-proper-motion stars with usable public imaging at separated
+    epochs. Select by predicted displacement, image depth and coverage before inspecting residuals. Freeze
+    the sample and a matched set of control positions.
+
+    Fit images in the same band with a source forced to the propagated stellar position and with an added
+    stationary component. Use an empirical point spread function and local astrometric references. Verify
+    the usable bands at each epoch. Shorter-wavelength images can identify a neighbour but cannot establish
+    the origin of an excess at a longer wavelength by themselves.
+
+    Inject stationary blends and co-moving excesses across flux ratios and separations. Compare held-out fit
+    residuals and recovery, calibrate the threshold on controls and report each ambiguous fit. If
+    displacement or coverage cannot distinguish the models, give a resolution limit. Report plausible
+    stellar dust and unresolved companions for any co-moving residual.
+  acceptance_criteria:
+    - "Release the sample query, epochs, bands, astrometry and image identifiers. Keep D and E out of the validation score."
+    - "Give errors on flux fractions, model comparison on held-out pixels or epochs and injection performance by contrast and separation."
+    - "Separate indeterminate, stationary and co-moving classifications. Give natural alternatives for all co-moving excesses."
+  deliverables:
+    - "An image manifest, model code, recovery curves and a source-by-source flux attribution table."
+  references: [suazo2024project, ren2026archival, zackrisson2026project, kennedy2012confusion]
+  data_resources:
+    - {name: "IRSA · WISE and NEOWISE products", url: "https://irsa.ipac.caltech.edu/Missions/wise.html"}
+    - {name: "ESA · Gaia astrometry", url: "https://gea.esac.esa.int/archive/"}
+  tags: [case-study, search, study-infrared, speed-medium]

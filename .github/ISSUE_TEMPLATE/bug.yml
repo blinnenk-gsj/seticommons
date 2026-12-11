@@ -1,0 +1,46 @@
+name: Report a bug
+description: Show how to reproduce a problem in the site, desk, client or API.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This report is public. For a possible security or privacy problem, use the
+        [private reporting contact](https://seticommons.org/.well-known/security.txt).
+        Never include keys, sign-in or edit links, lease IDs, private client output or raw logs.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did it happen?
+      options:
+        - Website
+        - Volunteer desk
+        - Python client
+        - API
+        - Local development
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Give the smallest set of steps. Use public page paths or sample data.
+      placeholder: |
+        1. Open the volunteer desk.
+        2. Select a track.
+        3. Describe the action that failed.
+    validations:
+      required: true
+  - type: textarea
+    id: behaviour
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include a safe error code or a cropped screenshot if useful. Remove private details.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and screen size, Python version, or project release if relevant.

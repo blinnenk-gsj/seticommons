@@ -1,27 +1,133 @@
 {% extends "base.html" %}
 {% from "_macros.html" import share_x, unresolved_list %}
-{% block title %}{{ f.name }} · nearest stars · SETI Commons{% endblock %}
-{% block description %}{{ f.name }}, {{ f.sptype }} star at {{ f.dist }} pc: what has been asked of it and who answered first.{% endblock %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ f.name }} · Nearby stars · SETI Commons{% endblock %}
+{% block description %}{{ f.name }}{% if f.ly %}, {{ f.ly }} light-years away{% endif %}. Browse the Gaia DR4 catalogue data, public research tasks and volunteer results for this target.{% endblock %}
 {% block content %}
-<div class="crumbs"><a href="/stars">Nearest stars</a></div>
-<h1>{{ f.name }}</h1>
-<p class="lede">{{ f.sptype }} star at {{ f.dist }} pc. {{ tasks|selectattr('first')|list|length }} of {{ tasks|length }} questions answered.</p>
-<div class="small mono faint">Gaia DR4 {{ f.sid }} · {{ f.simbad }} · {{ f.gliese }} · HIP {{ f.hip }} · RA {{ f.ra }} Dec {{ f.dec }} · G {{ f.g }} · K {{ f.k }} · Teff {{ f.teff }} K</div>
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/stars">← Nearby stars</a></nav>
+<header class="star-profile page-heading">
+  <div>
+    <div class="eyebrow">Gaia DR4 · {{ f.sid }}</div>
+    <h1>{{ f.name }}</h1>
+    {% if f.aliases %}<p class="star-alias">{{ f.aliases|join(' · ') }}</p>{% endif %}
+    <dl class="star-measures">
+      {% if f.ly %}<div><dt>Distance</dt><dd>{{ f.ly }} ly <small>({{ f.dist }} pc)</small></dd></div>{% endif %}
+      {% if f.sptype != 'unknown' %}<div><dt>Spectral type</dt><dd>{{ f.sptype }}</dd></div>{% endif %}
+      {% if f.teff != 'unknown' %}<div><dt>Effective temperature</dt><dd>{{ f.teff }} K</dd></div>{% endif %}
+      {% if f.ra != 'unknown' %}<div><dt>Right ascension</dt><dd>{{ f.ra }}°</dd></div>{% endif %}
+      {% if f.dec != 'unknown' %}<div><dt>Declination</dt><dd>{{ f.dec }}°</dd></div>{% endif %}
+      {% if f.g != 'unknown' or f.k != 'unknown' %}<div><dt>Magnitude</dt><dd>{% if f.g != 'unknown' %}G {{ f.g }}{% endif %}{% if f.k != 'unknown' %}{{ ' · ' if f.g != 'unknown' }}K {{ f.k }}{% endif %}</dd></div>{% endif %}
+    </dl>
+    <a href="/api/v1/stars/{{ f.sid }}">Star record as JSON {{ icon('external',14) }}</a>
+  </div>
+  {% if point %}
+  <figure class="star-position">
+    <svg viewBox="49 -2 542 532" role="img" aria-label="{{ f.name }} marked among {{ chart.stars|length }} Gaia targets on a south-polar equal-area projection">
+      <g transform="translate(320 264)" fill="none" stroke="currentColor">
+        <circle r="222" opacity=".62" stroke-width="1.7"/>
+        {% for r in chart.rings %}<circle r="{{ r }}" opacity=".28" stroke-dasharray="4 5"/>{% endfor %}
+        {% for n in range(8) %}<path transform="rotate({{ n*22.5 }})" d="M0 -222V222" opacity=".22"/>{% endfor %}
+      </g>
+      {% for s in chart.stars %}<circle cx="{{ s.x }}" cy="{{ s.y }}" r="{{ (s.r*1.35)|round(2) }}" fill="currentColor"/>{% endfor %}
+      <g transform="translate({{ point.x }} {{ point.y }})" class="star-marker">
+        <circle r="27" fill="currentColor" fill-opacity=".12"/>
+        <circle r="17" fill="none" stroke="currentColor" stroke-width="2.8"/>
+        <path d="M-32 0h20M12 0h20M0 -32v20M0 12v20" stroke="currentColor" stroke-width="2.8"/>
+        <circle r="7" fill="currentColor"/>
+      </g>
+      <text x="320" y="29">00h</text><text x="567" y="272">06h</text><text x="320" y="515">12h</text><text x="73" y="272">18h</text>
+    </svg>
+    <figcaption>South-polar projection · Larger dots are nearer</figcaption>
+  </figure>
+  {% endif %}
+</header>
 
-<div class="list" style="margin-top:18px">{% for t in tasks %}{% set p = t.problem %}
-  <div class="item">
-    <div class="t"><a href="/problems/{{ p.id }}">{{ t.family.question }}</a> <span class="faint small">{{ t.family.label }}</span></div>
-    <div class="m">{{ p.done_when }}</div>
-    <div class="m">{% if t.first %}<b>First checked by <a href="/contributors/{{ t.first.contributor.public_name }}">{{ t.first.contributor.public_name }}</a></b> · {{ t.first.when|ago }}
-      {% if shares.get(p.id) %}· {{ share_x(shares[p.id]) }}{% endif %}
-      {% elif p.id in working %}<span class="pill">in progress</span>{% else %}<b>Nobody yet. Be first.</b>{% endif %}
-      · difficulty {{ p.score }}/100</div>
-  </div>{% endfor %}
+<div class="star-work">
+  <section aria-labelledby="star-tasks">
+    <div class="star-task-head"><h2 id="star-tasks">Questions for this target</h2><span>{{ tasks|selectattr('state','equalto','done')|list|length }} of {{ tasks|length }} done</span></div>
+    {% if g_cut %}<p class="small muted">The flash task requires a Gaia G magnitude of {{ g_cut }} or brighter. This target falls outside that selection.</p>{% endif %}
+    {% set featured = tasks|selectattr('available')|first %}
+    {% for t in tasks %}{% set p = t.problem %}{% set fam = t.family %}
+    <article class="star-task" id="{{ fam.id }}">
+      <div class="star-task-bar">
+        <div class="eyebrow">{{ icon(fam.hunt or 'star',18) }} {{ fam.label }} · {{ p.difficulty }}</div>
+        <span class="star-status is-{{ t.state }}">{{ t.label }}</span>
+      </div>
+      <h3><a href="/problems/{{ p.id }}">{{ fam.question }}</a></h3>
+      {% if fam.purpose %}<p>{{ fam.purpose }}</p>{% endif %}
+      <p><b>What to return</b> · {{ p.done_when }}</p>
+      {% if t.first %}
+      <p>First checked by <a href="/contributors/{{ t.first.contributor.public_name }}">{{ t.first.contributor.public_name }}</a> · <a href="/contributions/{{ t.first.contribution.id }}">{{ t.first.contribution.public_id }}</a> · {{ t.first.when|ago }}
+        {% if t.share %} · {{ share_x(t.share) }}{% endif %}</p>
+      {% endif %}
+      {% if t.available %}{% set prompt = agent_prompt(base_url, problem=p.id) %}{% endif %}
+      <div class="star-task-actions">
+        {% if t.available %}<button type="button" class="btn primary-action{% if t != featured %} btn-ghost{% endif %}" data-copy="{{ prompt }}" data-guide="guide-{{ fam.id }}" aria-label="Copy agent prompt for {{ fam.label }}">{{ icon('copy',16) }}<span>Copy agent prompt</span></button>{% endif %}
+        <a href="/problems/{{ p.id }}">Task and sources {{ icon('arrow',16) }}</a>
+      </div>
+      {% if t.available %}
+      <p class="star-budget" id="guide-{{ fam.id }}" role="status">One task · up to {{ duration(default_minutes) }} · Uses your credits · <a href="{{ setup_url(problem=p.id) }}">Setup guide</a></p>
+      <details class="star-instructions"><summary>Read the prompt</summary><code>{{ prompt }}</code></details>
+      {% endif %}
+    </article>
+    {% else %}<p>No public tasks for this target yet. <a href="/stars">Choose another star</a></p>{% endfor %}
+  </section>
+  <aside class="star-notes" aria-label="Working with this target">
+    {% if radio %}
+    <section>
+      <div class="eyebrow">{{ icon('radio',18) }} Survey records</div>
+      <h2>Radio observations</h2>
+      <p><a href="/papers/{{ radio.paper }}">Price et al. (2020)</a> · {{ radio.interpretation }}</p>
+      {% if radio.rows %}
+      <details open>
+        <summary>{{ radio.rows|length }} possible table match{{ 'es' if radio.rows|length != 1 }}</summary>
+        {% for row in radio.rows[:4] %}
+        <div class="survey-match">
+          <a href="{{ radio.source }}#page={{ row.page }}">Table {{ row.table }}, row {{ row.row }} {{ icon('external',14) }}</a>
+          <div>{{ row.target }} · {{ row.receiver }}<br>MJD {{ row.mjd }} · {{ row.status|replace('_',' ') }}</div>
+        </div>
+        {% endfor %}
+      </details>
+      <p>These rows are leads. A power limit also needs a usable band, a sensitivity estimate and the telescope response at the star’s position.</p>
+      {% endif %}
+      <a href="/api/v1/ledgers/radio/{{ f.sid }}">Full radio record as JSON {{ icon('external',14) }}</a>
+    </section>
+    {% endif %}
+    {% if surveys %}
+    <section>
+      <div class="eyebrow">{{ icon('lasers',18) }} Survey records</div>
+      <h2>Laser coverage</h2>
+      <p>These preliminary matches point to sources worth checking. A name in a catalogue or a nearby pointing cannot establish that the survey analysed this star.</p>
+      {% for survey in surveys %}
+      <div class="survey-match">
+        <a href="/papers/{{ survey.id }}">{{ survey.label }} {{ icon('external',14) }}</a>
+        <div>{{ survey.match }}</div>
+        {% if survey.basis %}<details><summary>Matching evidence</summary><p>{{ survey.basis }}</p></details>{% endif %}
+      </div>
+      {% endfor %}
+      <a href="/api/v1/ledgers/lasers/{{ f.sid }}">Source matches as JSON {{ icon('external',14) }}</a>
+    </section>
+    {% endif %}
+    <section>
+      <h2>Working on a star</h2>
+      <p>Copy one prompt into your coding agent. The desk checks availability when your agent asks. Keep spending limits on and approve large downloads first.</p>
+      <p>The prompt asks your agent to stop after {{ duration(default_minutes) }}. For unfinished work, leave the evidence and a specific next step.</p>
+      <p>State which data you could check. Report a null only with the range and sensitivity of the search. Another volunteer reviews the work.</p>
+      <a href="{{ setup_url(problem=featured.problem.id) if featured else '/join' }}">Agent setup {{ icon('arrow',15) }}</a> · <a href="/safety">Costs and safety</a>
+    </section>
+  </aside>
 </div>
 
 {{ unresolved_list(unresolved, heading='Unresolved candidates at this star') }}
-
-{% if contribs %}<h2>Results</h2>
-{% for c in contribs %}<div class="item"><div class="t"><a href="/contributions/{{ c.id }}">{{ c.title }}</a></div>
-  <div class="m"><span class="mono">{{ c.public_id }}</span> {{ c.status }} · by {{ c.contributor.public_name }} · {{ c.created_at|ago }}</div></div>{% endfor %}{% endif %}
+{% if contribs %}
+<section class="star-history">
+  <h2>Submission history</h2>
+  {% for c in contribs %}
+  <div class="item">
+    <div class="t"><a href="/contributions/{{ c.id }}">{{ c.title }}</a></div>
+    <div class="m"><span class="mono">{{ c.public_id }}</span> · {{ c.kind }} · {{ c.status }} · <a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a> · {{ c.created_at|ago }}</div>
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
 {% endblock %}

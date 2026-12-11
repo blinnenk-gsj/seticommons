@@ -1,0 +1,246 @@
+# Checked against the source records. Context papers support the method or data.
+papers:
+- id: gaia2026dynamics
+  title: "Gaia Data Release 4: High-accuracy dynamics of the nearest stars"
+  authors: [Gaia Collaboration, P. Kervella, P. Panuzzo, F. Arenou, L. Lindegren, et al.]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.03619"
+  url: https://arxiv.org/abs/2612.03619
+  verified: arXiv
+  areas: [artifacts, methods]
+  kind: dataset
+  context: true
+  summary: "The Gaia DR4 nearby-star analysis compares linear motion, constant acceleration and jerk models. It provides a reference for selecting an astrometric solution and checking orbital explanations."
+- id: gavras2026variability
+  title: "Gaia Data Release 4: General variability detection"
+  authors: ["Panagiotis Gavras","Lorenzo Rimoldini","Nicholas Chornay","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.05842"
+  url: https://arxiv.org/abs/2612.05842
+  verified: arXiv
+  areas: [methods]
+  kind: method
+  context: true
+  summary: "How Gaia selects variable sources. Use the detection criteria to define the comparison sample for a search for unusual light curves."
+- id: arenou2026binary
+  title: "Gaia DR4: Astrometric Binary Processing"
+  authors: ["F. Arenou","P. Panuzzo","N. Leclerc","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.04623"
+  url: https://arxiv.org/abs/2612.04623
+  verified: arXiv
+  areas: [artifacts, methods]
+  kind: method
+  context: true
+  summary: "The astrometric binary models provide an orbital alternative to an anomalous photocentre displacement. Check the solution family before interpreting a residual."
+- id: hernandez2026astrometry
+  title: "Gaia Data Release 4: The astrometric solution"
+  authors: ["J. Hernández","L. Lindegren","S. Klioner","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.03167"
+  url: https://arxiv.org/abs/2612.03167
+  verified: arXiv
+  areas: [methods]
+  kind: method
+  context: true
+  summary: "The astrometric solution provides a reference for position propagation, calibration and uncertainty estimates in cross-matches."
+- id: gaia2026properties
+  title: "Gaia Data Release 4. Content and Properties"
+  authors: ["Gaia Collaboration","A. G. A. Brown","A. Vallenari","J. Sahlmann","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.06191"
+  url: https://arxiv.org/abs/2612.06191
+  verified: arXiv
+  areas: [methods]
+  kind: dataset
+  context: true
+  summary: "An inventory of Gaia DR4 products and their scope. Use it to choose the data release and trace which sources enter a sample."
+- id: debruijne2026archive
+  title: "Gaia Data Release 4: The Gaia ESA archive"
+  authors: ["J. H. J. de Bruijne","S. Massalkhi","H. Cánovas","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.02808"
+  url: https://arxiv.org/abs/2612.02808
+  verified: arXiv
+  areas: [methods]
+  kind: dataset
+  context: true
+  summary: "The archive paper describes access to Gaia DR4. Use it to choose between bulk files and catalogue queries and to document the precise data product."
+- id: cellino2026small
+  title: "Gaia Data Release 4: Physical properties of small Solar System bodies from G, BP, and RP photometry"
+  authors: ["A. Cellino","L. Galluccio","K. Muinonen","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2612.05482"
+  url: https://arxiv.org/abs/2612.05482
+  verified: arXiv
+  areas: [solar-system, methods]
+  kind: dataset
+  context: true
+  summary: "A reference for small-body photometry when checking whether a transient coincides with a known Solar System object."
+- id: chime2026second
+  title: "The Second CHIME/FRB Catalog of Fast Radio Bursts"
+  authors: ["CHIME/FRB Collaboration","Thomas Abbott","Bridget C. Andersen","Shion Andrew","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2601.09399"
+  url: https://arxiv.org/abs/2601.09399
+  verified: arXiv
+  areas: [radio]
+  kind: dataset
+  context: true
+  summary: "The second CHIME/FRB catalogue supplies burst times and source groupings. A timing analysis must preserve the observing windows and account for multiple trials."
+- id: deruiter2026vast
+  title: "The ASKAP Variables and Slow Transients (VAST) Extragalactic Survey - Data Release 1"
+  authors: ["Iris de Ruiter","Dougal Dobie","Tara Murphy","et al."]
+  year: 2026
+  venue: arXiv
+  arxiv: "2602.22739"
+  url: https://arxiv.org/abs/2602.22739
+  verified: arXiv
+  areas: [radio]
+  kind: dataset
+  context: true
+  summary: "The first VAST extragalactic release defines a radio time-domain sample. Compare detections, limits and cadence before interpreting apparent on and off states."
+- id: patterson2019ztf
+  title: "The Zwicky Transient Facility Alert Distribution System"
+  authors: ["Maria T. Patterson","Eric C. Bellm","Ben Rusholme","et al."]
+  year: 2019
+  venue: PASP
+  doi: "10.1088/1538-3873/aae904"
+  arxiv: "1902.02227"
+  url: https://arxiv.org/abs/1902.02227
+  verified: arXiv
+  areas: [optical-ir, methods]
+  kind: instrument
+  context: true
+  summary: "The ZTF alert system describes what enters an alert packet. A replay also needs an exposure history to measure sky coverage."
+- id: goedhart2024smgps
+  title: "The SARAO MeerKAT 1.3 GHz Galactic Plane Survey"
+  authors: ["S. Goedhart","W. D. Cotton","F. Camilo","et al."]
+  year: 2024
+  venue: MNRAS
+  doi: "10.1093/mnras/stae1166"
+  arxiv: "2312.07275"
+  url: https://arxiv.org/abs/2312.07275
+  verified: arXiv
+  areas: [radio]
+  kind: dataset
+  context: true
+  summary: "Survey reference for MeerKAT imaging of the Galactic plane. The wide image sub-bands constrain spectral structure only at the resolution of the data."
+- id: kimball2026vlass
+  title: "The Karl G. Jansky Very Large Array Sky Survey (VLASS). Data Products"
+  authors: ["Amy Kimball","Mark Lacy","Juergen Ott","et al."]
+  year: 2026
+  venue: SPIE
+  doi: "10.1117/12.3105474"
+  arxiv: "2606.27414"
+  url: https://arxiv.org/abs/2606.27414
+  verified: arXiv
+  areas: [radio]
+  kind: dataset
+  context: true
+  summary: "Reference for the VLA Sky Survey data products. Check the product release, noise plane and field quality flags before assigning a flux limit."
+- id: ocker2026ne2025
+  title: "NE2025: An Updated Electron Density Model for the Galactic Interstellar Medium"
+  authors: ["S.K. Ocker","J.M. Cordes"]
+  year: 2026
+  venue: ApJ
+  doi: "10.3847/1538-4357/ae5825"
+  arxiv: "2602.11838"
+  url: https://arxiv.org/abs/2602.11838
+  verified: arXiv
+  areas: [radio, methods]
+  kind: method
+  context: true
+  summary: "An updated electron density model for interpreting dispersion along Galactic sightlines. Use the difference from other models as a sensitivity check."
+- id: yao2017ymw16
+  title: "A New Electron Density Model for Estimation of Pulsar and FRB Distances"
+  authors: ["J. M. Yao","R. N. Manchester","N. Wang"]
+  year: 2017
+  venue: ApJ
+  doi: "10.3847/1538-4357/835/1/29"
+  arxiv: "1610.09448"
+  url: https://arxiv.org/abs/1610.09448
+  verified: arXiv
+  areas: [radio, methods]
+  kind: method
+  context: true
+  summary: "The YMW16 electron density model relates distance and Galactic dispersion. Varying the model tests how a sightline cut affects a pulse search."
+- id: onken2024skymapper
+  title: "SkyMapper Southern Survey: Data Release 4"
+  authors: ["Christopher A. Onken","Christian Wolf","Michael S. Bessell","Seo-Won Chang","et al."]
+  year: 2024
+  venue: arXiv
+  arxiv: "2402.02015"
+  url: https://arxiv.org/abs/2402.02015
+  verified: arXiv
+  areas: [optical-ir, solar-system]
+  kind: dataset
+  context: true
+  summary: "The fourth SkyMapper Southern Survey release documents the single-epoch measurements needed to check the recovery of moving sources."
+- id: luger2017planet
+  title: "Planet–Planet Occultations in TRAPPIST-1 and Other Exoplanet Systems"
+  authors: ["Rodrigo Luger", "Jacob Lustig-Yaeger", "Eric Agol"]
+  year: 2017
+  venue: "The Astrophysical Journal 851, 94"
+  doi: "10.3847/1538-4357/aa9c43"
+  arxiv: "1711.05739"
+  url: https://arxiv.org/abs/1711.05739
+  verified: arXiv
+  areas: [methods, radio]
+  kind: method
+  context: true
+  summary: "A planet can cross another planet’s apparent disc from Earth. The projected separation and radii determine the interval of this overlap. A planet transiting the star is a different event."
+  relations:
+    - {type: complements, target: tusay2024radio}
+- id: agol2024forecast
+  title: "Updated Forecast for TRAPPIST-1 Times of Transit for All Seven Exoplanets Incorporating JWST Data"
+  authors: ["Eric Agol", "Natalie H. Allen", "Björn Benneke", "Laetitia Delrez", "et al."]
+  year: 2024
+  venue: "Research Notes of the AAS 8, 274"
+  doi: "10.3847/2515-5172/ad8b46"
+  arxiv: "2409.11620"
+  url: https://arxiv.org/abs/2409.11620
+  verified: arXiv
+  areas: [methods, optical-ir]
+  kind: dataset
+  context: true
+  summary: "An updated transit forecast uses 23 timing measurements from JWST. It offers a check on orbital phase. Predicting planet–planet occultations also requires the relative orientation of the orbital planes."
+  relations:
+    - {type: extends, target: agol2021refining}
+- id: gregg2022lunar
+  title: "A dedicated Lunar Trojan Asteroid Survey with small ground-based telescopes"
+  authors: ["Cole R. Gregg", "Paul A. Wiegert"]
+  year: 2022
+  venue: "Monthly Notices of the Royal Astronomical Society 511, 5396–5404"
+  doi: "10.1093/mnras/stac165"
+  arxiv: "2110.14743"
+  url: https://arxiv.org/abs/2110.14743
+  verified: arXiv
+  areas: [solar-system, methods]
+  kind: survey
+  context: true
+  summary: "A survey near the Moon’s orbit constrained the number of lunar Trojans under a specific orbital and brightness model. The search offers a reference for testing the recovery of trails and fast-moving objects."
+  relations:
+    - {type: complements, target: valdes1983search}
+- id: santanaros2022orbital
+  title: "Orbital stability analysis and photometric characterization of the second Earth Trojan asteroid 2020 XL5"
+  authors: ["T. Santana-Ros", "M. Micheli", "L. Faggioli", "R. Cennamo", "et al."]
+  year: 2022
+  venue: "Nature Communications 13, 447"
+  doi: "10.1038/s41467-022-27988-4"
+  url: https://doi.org/10.1038/s41467-022-27988-4
+  verified: DOI
+  areas: [solar-system]
+  kind: survey
+  context: true
+  summary: "The object 2020 XL5 shares Earth’s heliocentric orbit as a Trojan. It is distinct from a hypothetical lunar Trojan in the Earth–Moon system."
+  relations:
+    - {type: complements, target: connors2011earth}

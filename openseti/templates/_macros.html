@@ -23,7 +23,7 @@
 {%- endmacro %}
 
 {% macro join_line(base_url, label='Paste this into Claude Code, Codex, Cursor, Gemini CLI or any agent with a shell', big=False, facts=False, title=None, id=None) -%}
-{%- set line = 'Read ' ~ base_url ~ '/join.txt and follow it to contribute to SETI Commons.' -%}
+{%- set line = agent_prompt(base_url, track='star') -%}
 <div class="joinline{{ ' big' if big }}"{% if id %} id="{{ id }}"{% endif %}>
   {% if title %}<div class="joinline-title">{{ title }}</div>{% endif %}
   <div class="joinline-label">{{ label }}</div>
@@ -41,7 +41,7 @@
   'research': [('/problems', 'All questions'), ('/grand-problems', 'Grand problems'), ('/audits', 'Audits'),
                ('/concepts', 'New concepts'), ('/data', 'Data'), ('/dead-ends', 'Dead ends'), ('/coverage', 'Blind spots'),
                ('/workshop', 'More tools')],
-  'literature': [('/papers', 'Timeline map'), ('/network', 'Citation network'), ('/ideas', 'Named ideas')],
+  'literature': [('/papers', 'Library'), ('/network', 'Citation network'), ('/ideas', 'Named ideas')],
 }[section] -%}
 <nav class="tabs" aria-label="Section">
   {%- for href, label in tabs %}<a href="{{ href }}" class="{{ 'on' if path == href or (href != '/' and path.startswith(href ~ '/')) }}">{{ label }}</a>{% endfor -%}

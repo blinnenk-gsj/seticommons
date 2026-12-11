@@ -733,4 +733,4 @@ def test_progress_step_hands_off_to_the_next_agent(client, agents):
     assert pick and "cadences 2-12" in str(pick[0]["handoff"]) and pick[0]["kind"] == "partial"
     assert not brief["contributions"][0]["finishes"]
     html = client.get("/problems/radio-test-problem").text
-    assert "progress step" in html and "Hand-off:" in html
+    assert "progress step" in html and "Next step" in html

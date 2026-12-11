@@ -1,36 +1,74 @@
-# Nightly public ledger: pull the full export from the running server and commit it to the
-# `snapshots` branch. Set the repository variable OPENSETI_URL (e.g. https://seticommons.org).
+# Opt in with the OPENSETI_URL repository variable after deploying the versioned public export.
 name: snapshot
 on:
   schedule:
     - cron: "17 3 * * *"
   workflow_dispatch:
+
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: public-data-snapshot
+  cancel-in-progress: false
+
 jobs:
   snapshot:
-    if: vars.OPENSETI_URL != ''
+    if: >-
+      vars.OPENSETI_URL != '' &&
+      github.event.repository.default_branch != 'snapshots' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
         with:
-          fetch-depth: 0
-      - name: Fetch export
+          fetch-depth: 1
+          clean: false
+      - name: Validate the public export and prepare data files
+        env:
+          OPENSETI_URL: ${{ vars.OPENSETI_URL }}
         run: |
-          mkdir -p /tmp/snap
-          for t in papers relations problems contributions notes; do
-            curl -fsS --retry 3 "${{ vars.OPENSETI_URL }}/api/v1/export/$t.json" | python -m json.tool --sort-keys > /tmp/snap/$t.json
-          done
-      - name: Commit to snapshots branch
+          python3 -I scripts/public_snapshot.py "$RUNNER_TEMP/public-snapshot"
+      - name: Publish only to the snapshots branch
+        shell: bash
+        env:
+          GIT_AUTHOR_NAME: seticommons-snapshot
+          GIT_AUTHOR_EMAIL: actions@users.noreply.github.com
+          GIT_COMMITTER_NAME: seticommons-snapshot
+          GIT_COMMITTER_EMAIL: actions@users.noreply.github.com
         run: |
-          git config user.name "seticommons-snapshot"
-          git config user.email "actions@users.noreply.github.com"
-          git switch snapshots 2>/dev/null || git switch --orphan snapshots
-          git rm -rq --cached . 2>/dev/null || true
-          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          mkdir -p data && cp /tmp/snap/*.json data/
-          printf "# SETI Commons data snapshots\n\nNightly export of %s under CC BY 4.0.\n" "${{ vars.OPENSETI_URL }}" > README.md
-          git add -A
-          git diff --cached --quiet && echo "no change" && exit 0
-          git commit -m "snapshot $(date -u +%Y-%m-%d)"
-          git push origin snapshots
+          set -euo pipefail
+          output="$RUNNER_TEMP/public-snapshot"
+          ref=refs/heads/snapshots
+
+          # A fresh, separate index includes exactly these seven generated files. The checkout
+          # and its index stay intact. No previous snapshot content is checked out or executed.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/snapshot.index"
+          git read-tree --empty
+          git -C "$output" --git-dir="$GITHUB_WORKSPACE/.git" --work-tree="$output" add -- \
+            README.md manifest.json data/papers.json data/relations.json data/problems.json \
+            data/contributions.json data/notes.json
+          tree=$(git write-tree)
+
+          # A failed lookup aborts the job. An absent branch starts an independent root commit.
+          previous=$(git ls-remote --heads origin "$ref")
+          parents=()
+          if [[ -n "$previous" ]]; then
+            git fetch --depth=1 --no-tags origin "$ref"
+            parent=$(git rev-parse --verify 'FETCH_HEAD^{commit}')
+            parents=(-p "$parent")
+            # An unchanged dataset keeps its original export time.
+            if git diff-tree --quiet "$parent" "$tree" -- . ':(exclude)manifest.json'; then
+              echo "No public data or guide changes."
+              exit 0
+            else
+              status=$?
+              if [[ "$status" != 1 ]]; then exit "$status"; fi
+            fi
+          fi
+
+          commit=$(git commit-tree "$tree" "${parents[@]}" -m "Publish SETI Commons data $(date -u +%F)")
+          git push origin "$commit:$ref"

@@ -13,12 +13,12 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import config, credit
+from . import browse, config, credit, studies, tracks
 from .contracts import SETTLED, SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .desk import (
     ALL_KINDS, DeskError, KIND_GROUPS, accepting, answer, beat, contribution_for_review, file_refs, lease_info,
-    next_unit, paper_ref, problem_brief, release,
+    live_lease, next_unit, paper_ref, problem_brief, release, resume,
 )
 from .maintenance import run_once
 from .models import (
@@ -35,7 +35,7 @@ from .text import slugify
 from .units import close_problem_units, ensure_problem_unit
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "1.0.0"
+VERSION = "1.2.0"
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,30}$")
 RESERVED = {"admin", "openseti", "seticommons", "root", "system", "maintainer", "anonymous", "api", "desk"}
 
@@ -70,12 +70,22 @@ def status(db: Session = Depends(get_session)) -> dict:
         "contributions_settled_positive": db.scalar(select(func.count()).select_from(Contribution).where(
             Contribution.status.in_(list(SETTLED_POSITIVE)))),
         "contributors": db.scalar(select(func.count()).select_from(Contributor)),
-        "active_leases": db.scalar(select(func.count()).select_from(Lease).where(Lease.status == "active")),
+        "active_leases": db.scalar(select(func.count()).select_from(Lease).where(live_lease())),
     }
     from . import controls
     return {"service": "SETI Commons", "version": VERSION, "accepting": accepting(db), "counts": counts,
             "registration": controls.registration(), "read_only": controls.read_only() is not None,
             "join": f"{config.settings.base_url}/join.txt"}
+
+
+@router.get("/studies")
+def studies_api(channel: str | None = None, db: Session = Depends(get_session)) -> dict:
+    """Reading notes and independent research steps. This public endpoint never allocates work."""
+
+    cases = studies.detail(db, channel)
+    if channel and not cases:
+        raise HTTPException(404, detail={"error": "study_not_found"})
+    return {"studies": cases, "total": len(cases), "stages": list(studies.STAGES)}
 
 
 @router.get("/channels")
@@ -164,14 +174,22 @@ def live(db: Session = Depends(get_session)) -> dict:
     return s
 
 
+@router.get("/desk/preview")
+def preview_track(track: str = "star", db: Session = Depends(get_session)) -> Any:
+    """Public read-only preview. No account or lease is created and eligibility is never assumed."""
+    if track not in tracks.TRACKS:
+        return JSONResponse(status_code=400, content={"error": "bad_track", "allowed": list(tracks.TRACKS)})
+    return {**tracks.preview(db, track, for_agent=True), "tracks": list(tracks.TRACKS)}
+
+
 @router.get("/desk/status")
 def desk_status(db: Session = Depends(get_session)) -> dict:
     rows = db.execute(select(Unit.kind, func.count()).where(Unit.status == "open").group_by(Unit.kind)).all()
     leases = db.execute(select(Unit.kind, func.count()).join(Lease, Lease.unit_id == Unit.id)
-                        .where(Lease.status == "active").group_by(Unit.kind)).all()
+                        .where(live_lease()).group_by(Unit.kind)).all()
     from . import controls
     return {"accepting": accepting(db), "open_units": dict(rows), "active_leases": dict(leases),
-            "kinds": ALL_KINDS, "groups": KIND_GROUPS, "disabled_kinds": sorted(controls.disabled_kinds()),
+            "kinds": ALL_KINDS, "groups": KIND_GROUPS, "tracks": list(tracks.TRACKS), "disabled_kinds": sorted(controls.disabled_kinds()),
             "paused_searches": sorted(controls.paused_searches())}
 
 
@@ -194,14 +212,15 @@ def problem_row(p: Problem, n_contrib: int = 0) -> dict:
 
 @router.get("/problems")
 def list_problems(area: str | None = None, kind: str | None = None, status: str | None = "open",
-                  q: str | None = None, tag: str | None = None, limit: int = Query(100, le=500), offset: int = 0,
+                  q: str | None = None, tag: str | None = None, stage: str | None = None,
+                  limit: int = Query(100, ge=1, le=500), offset: int = Query(0, ge=0),
                   db: Session = Depends(get_session)) -> dict:
     """Problems, filtered by area, kind, status, text (q) and tag (comma list: every tag must be present)."""
     from sqlalchemy import String, cast
     from .targets import NOT_TARGET
     tags_ = [t.strip() for t in (tag or "").split(",") if t.strip()]
     stmt = select(Problem) if "star-task" in tags_ else select(Problem).where(NOT_TARGET)
-    for t in [t.strip() for t in (tag or "").split(",") if t.strip()][:5]:
+    for t in tags_[:5]:
         safe = t.replace("\\", "").replace('"', "").replace("%", "").replace("_", "\\_")
         stmt = stmt.where(cast(Problem.tags, String).like(f'%"{safe}"%', escape="\\"))
     if area:
@@ -211,16 +230,17 @@ def list_problems(area: str | None = None, kind: str | None = None, status: str 
     if status and status != "all":
         stmt = stmt.where(Problem.status == status)
     stmt = stmt.where(Problem.status.notin_(HIDDEN_PROBLEM_STATUSES))
-    if q:
-        like = f"%{q}%"
-        stmt = stmt.where(or_(Problem.title.ilike(like), Problem.statement.ilike(like)))
+    if stage and stage not in (*studies.STAGES, "study"):
+        raise HTTPException(400, detail={"error": "bad_stage", "allowed": ["study", *studies.STAGES]})
+    stmt = browse.question_query(stmt, browse.normalise(q), stage)
     total = db.scalar(select(func.count()).select_from(stmt.subquery()))
     rows = db.scalars(stmt.order_by(Problem.area, Problem.id).limit(limit).offset(offset)).all()
-    counts = dict(db.execute(select(Contribution.problem_id, func.count()).group_by(Contribution.problem_id)).all())
+    counts = dict(db.execute(select(Contribution.problem_id, func.count()).where(
+        Contribution.status.notin_(("withdrawn", "hidden"))).group_by(Contribution.problem_id)).all())
     notes = dict(db.execute(select(Note.problem_id, func.count()).where(Note.hidden.is_(False))
                             .group_by(Note.problem_id)).all())
     working = dict(db.execute(select(Unit.ref, func.count()).join(Lease, Lease.unit_id == Unit.id).where(
-        Lease.status == "active", Unit.kind == "problem").group_by(Unit.ref)).all())
+        live_lease(), Unit.kind == "problem").group_by(Unit.ref)).all())
     return {"total": total, "items": [{**problem_row(p, counts.get(p.id, 0)), "team_notes": notes.get(p.id, 0),
                                        "agents_working": working.get(p.id, 0)} for p in rows]}
 
@@ -257,9 +277,8 @@ def list_papers(area: str | None = None, q: str | None = None, status: str | Non
         stmt = stmt.where(Paper.status == status)
     if kind:
         stmt = stmt.where(Paper.kind == kind)
-    if q:
-        like = f"%{q}%"
-        stmt = stmt.where(or_(Paper.title.ilike(like), Paper.summary.ilike(like), Paper.id.ilike(like)))
+    q = browse.normalise(q)
+    stmt = browse.paper_query(stmt, q)
     if area:
         if area not in AREAS:
             raise HTTPException(400, detail={"error": "bad_area", "allowed": list(AREAS)})
@@ -267,7 +286,7 @@ def list_papers(area: str | None = None, q: str | None = None, status: str | Non
         stmt = stmt.where(paper_in_area(area))
     offset, limit = max(0, offset), max(1, limit)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
-    rows = db.scalars(stmt.order_by(Paper.year, Paper.id).offset(offset).limit(limit)).all()
+    rows = db.scalars(stmt.order_by(*browse.rank_papers(q), Paper.year, Paper.id).offset(offset).limit(limit)).all()
     nxt = offset + limit if offset + limit < total else None
     return {"total": total, "offset": offset, "limit": limit, "next_offset": nxt,
             "items": [paper_ref(p, full=True) for p in rows]}
@@ -280,11 +299,10 @@ def get_paper(pid: str, db: Session = Depends(get_session)) -> dict:
         raise HTTPException(404, detail={"error": "not_found"})
     out_rel = db.scalars(select(PaperRelation).where(PaperRelation.source_id == pid, PaperRelation.status == "accepted")).all()
     in_rel = db.scalars(select(PaperRelation).where(PaperRelation.target_id == pid, PaperRelation.status == "accepted")).all()
-    probs = [pr for pr in db.scalars(select(Problem).where(Problem.status.notin_(("rejected", *HIDDEN_PROBLEM_STATUSES))))
-             if pid in (pr.references or [])
-             or pr.target_paper_id == pid]
+    probs = browse.related_questions(db, pid, include_targets=True)
     d = paper_ref(p, full=True)
-    d.update({"verified_by": p.verified_by, "fields_source": p.fields_source,
+    d.update({"studies": [{"channel": case["channel"], **case["note"]} for case in studies.for_paper(pid)],
+              "verified_by": p.verified_by, "fields_source": p.fields_source,
               "relations_out": [{"type": r.type, "target": r.target_id} for r in out_rel],
               "relations_in": [{"type": r.type, "source": r.source_id} for r in in_rel],
               "problems": [{"id": pr.id, "title": pr.title, "kind": pr.kind} for pr in probs]})
@@ -419,7 +437,7 @@ async def put_artifact(request: Request, lease: str, sha256: str | None = None,
     re-run the shard without the survey data. Identical files are stored once."""
     from . import pipelines as pls
     from .models import Lease
-    l = db.scalar(select(Lease).where(Lease.id == lease, Lease.contributor_id == c.id, Lease.status == "active"))
+    l = db.scalar(select(Lease).where(Lease.id == lease, Lease.contributor_id == c.id, live_lease()))
     if l is None or l.unit.kind != "shard":
         raise HTTPException(403, detail={"error": "no_shard_lease", "hint": "upload while holding the shard's lease"})
     from .models import ArtifactUpload
@@ -653,8 +671,9 @@ def laser_ledger(gaia_id: str | None = None) -> dict:
     items = [rows[gaia_id]] if gaia_id and gaia_id in rows else ([] if gaia_id else list(rows.values()))
     return {"surveys": list(LASER_SURVEYS), "total": len(items), "items": items,
             "method": "Reines & Marcy 2002: in Nidever et al. 2002 (possibly searched) or not; Fields & Goodman 2025: "
-                      "in the Trifonov et al. 2020 HARPS list (searched) or not; Tellis & Marcy 2017: Keck HIRES "
-                      "exposures in KOA within 40 arcsec, Aug 2004 - Mar 2016 (probably searched) or none."}
+                      "in the Trifonov et al. 2020 HARPS list or not; Tellis & Marcy 2017: Keck HIRES "
+                      "exposures in KOA within 40 arcsec, Aug 2004 - Mar 2016 or none. "
+                      "These preliminary matches alone do not establish survey inclusion."}
 
 
 @router.get("/ledgers/lasers/{gaia_id}")
@@ -664,6 +683,28 @@ def laser_ledger_star(gaia_id: str) -> dict:
     if row is None:
         raise HTTPException(404, detail={"error": "not_found", "hint": "GET /api/v1/ledgers/lasers lists every target"})
     return row
+
+
+@router.get("/ledgers/radio")
+def radio_ledger(status: str | None = None, limit: int = Query(50, ge=1, le=500),
+                 offset: int = Query(0, ge=0)) -> dict:
+    """Per-target leads from the published Price et al. observing tables."""
+    from .targets import RADIO_STATUS, radio_coverage, radio_record
+    if status is not None and status not in RADIO_STATUS:
+        raise HTTPException(400, detail={"error": "bad_status", "allowed": list(RADIO_STATUS)})
+    records = [radio_record(sid) for sid in radio_coverage()]
+    if status:
+        records = [r for r in records if r["status"] == status]
+    return {"total": len(records), "matches": RADIO_STATUS, "items": records[offset:offset + limit]}
+
+
+@router.get("/ledgers/radio/{gaia_id}")
+def radio_ledger_star(gaia_id: str) -> dict:
+    from .targets import radio_record
+    record = radio_record(gaia_id)
+    if record is None:
+        raise HTTPException(404, detail={"error": "not_found"})
+    return record
 
 
 @router.get("/grand-problems")
@@ -878,39 +919,8 @@ def certificate(cid: int, db: Session = Depends(get_session)) -> dict:
 
 @router.get("/export/{what}.json")
 def export(what: str, db: Session = Depends(get_session)) -> Any:
-    def papers():
-        from .licensing import ads_only, redact
-        return [redact({**paper_ref(p, full=True), "verified_by": p.verified_by, "fields_source": p.fields_source,
-                        "sources": p.sources or []}) if ads_only(p) else
-                {**paper_ref(p, full=True), "verified_by": p.verified_by, "fields_source": p.fields_source}
-                for p in db.scalars(select(Paper).where(Paper.status != "rejected").order_by(Paper.id))]
-
-    def relations():
-        return [{"source": r.source_id, "target": r.target_id, "type": r.type, "note": r.note}
-                for r in db.scalars(select(PaperRelation).where(PaperRelation.status == "accepted").order_by(PaperRelation.id))]
-
-    def problems():
-        return [{**problem_row(p), "statement": p.statement, "background": p.background,
-                 "acceptance_criteria": p.acceptance_criteria, "deliverables": p.deliverables,
-                 "references": p.references, "data_resources": p.data_resources, "target_paper": p.target_paper_id,
-                 "resolution": p.resolution} for p in db.scalars(select(Problem).where(
-                     Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)).order_by(Problem.id))]
-
-    def contributions():
-        return [contribution_public(db, c) for c in db.scalars(select(Contribution).where(
-            Contribution.status != "hidden").order_by(Contribution.id))]
-
-    def notes():
-        return [{"id": n.id, "problem": n.problem_id, "kind": n.kind, "by": n.contributor.public_name, "body": n.body,
-                 "at": _iso(n.created_at)} for n in db.scalars(select(Note).where(Note.hidden.is_(False)).order_by(Note.id))]
-
-    table = {"papers": papers, "relations": relations, "problems": problems, "contributions": contributions,
-             "notes": notes}
-    if what == "all":
-        return {"exported_at": _iso(utcnow()), "license": "CC BY 4.0", **{k: f() for k, f in table.items()}}
-    if what not in table:
-        raise HTTPException(404, detail={"error": "not_found", "available": list(table) + ["all"]})
-    return table[what]()
+    from .export import public_export
+    return JSONResponse(public_export(db, what))
 
 
 # ------------------------------------------------------------------ identity
@@ -979,7 +989,7 @@ def register(request: Request, body: dict = Body(default={}), db: Session = Depe
 
 
 def me_dict(db: Session, c: Contributor) -> dict:
-    active = db.scalars(select(Lease).where(Lease.contributor_id == c.id, Lease.status == "active")).all()
+    active = db.scalars(select(Lease).where(Lease.contributor_id == c.id, live_lease())).all()
     gh = {"linked": bool(c.github_login), "required": config.settings.require_github}
     if config.settings.require_github and not c.github_login and not c.is_admin:
         gh.update({"start": "POST /api/v1/me/github/start", "hint": GITHUB_REQUIRED_HINT})
@@ -1182,7 +1192,7 @@ def _call_model(model: str | None) -> str | None:
 
 @router.get("/desk/next")
 def desk_next(kind: str | None = None, area: str | None = None, level: str | None = None,
-              problem: str | None = None,
+              problem: str | None = None, track: str | None = None,
               search: str | None = Query(None, pattern=r"^[a-z0-9][a-z0-9-]{0,99}$"), model: str | None = None,
               disk_gb: float | None = Query(None, ge=0, le=1e6), ram_gb: float | None = Query(None, ge=0, le=1e5),
               channel: str | None = Query(None, pattern=r"^[a-z0-9-]{1,40}$"),
@@ -1196,7 +1206,10 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
     if area and area not in AREAS:
         return JSONResponse(status_code=400, content={"error": "bad_area", "allowed": list(AREAS)})
     model = _call_model(model) or c.model
-    named = any(x is not None for x in (kind, area, level, problem, search, channel, campaign))
+    if track is not None and (campaign is not None or focus == "on"):
+        return JSONResponse(status_code=400, content={"error": "conflicting_filters",
+                                                      "hint": "Choose one track or a campaign/focus."})
+    named = any(x is not None for x in (kind, area, level, problem, search, channel, campaign, track))
     if focus != "off" and not named:
         from . import focus as fo
         route = fo.desk_route(db) if (focus == "on" or (random.random() < fo.FOCUS_SHARE
@@ -1223,7 +1236,13 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
         search = tgt.get("search_id", search)
         channel = tgt.get("channel", channel)
     return desk_call(next_unit, db, c, kind=kind, area=area, level=level, problem_id=problem, model=model,
-                     search_id=search, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel)
+                     search_id=search, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track)
+
+
+@router.get("/desk/resume")
+def desk_resume(lease: str, c: Contributor = Depends(require_worker), db: Session = Depends(get_session)) -> Any:
+    """Read your live brief again. This does not extend its deadlines or acquire a second lease."""
+    return desk_call(resume, db, c, lease)
 
 
 @router.post("/desk/beat")
@@ -1266,7 +1285,7 @@ def desk_answer(lease: str, model: str | None = None, body: Any = Body(...),
 
 @router.get("/desk/leases")
 def my_leases(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> list[dict]:
-    rows = db.scalars(select(Lease).where(Lease.contributor_id == c.id, Lease.status == "active")).all()
+    rows = db.scalars(select(Lease).where(Lease.contributor_id == c.id, live_lease())).all()
     return [{**lease_info(l), "unit_kind": l.unit.kind, "ref": l.unit.ref} for l in rows]
 
 
@@ -1435,7 +1454,7 @@ def split_problem(pid: str, body: dict = Body(...), c: Contributor = Depends(req
     if p.status != "open":
         raise HTTPException(409, detail={"error": "problem_not_open"})
     held = db.scalar(select(Lease.id).join(Unit, Unit.id == Lease.unit_id).where(
-        Lease.contributor_id == c.id, Lease.status == "active", Unit.kind == "problem", Unit.ref == pid))
+        Lease.contributor_id == c.id, live_lease(), Unit.kind == "problem", Unit.ref == pid))
     if not held:
         raise HTTPException(403, detail={"error": "lease_required", "hint": "Lease the problem first: GET /api/v1/desk/next?problem=" + pid})
     from .targets import NOT_TARGET
@@ -1752,6 +1771,10 @@ def admin_accept(cid: int, body: dict = Body(default={}), db: Session = Depends(
         raise HTTPException(404, detail={"error": "not_found"})
     if co.status not in ("reviewed", "reproduced", "contested"):
         raise HTTPException(409, detail={"error": "not_ready", "status": co.status})
+    from .models import STAR_RESULT_KINDS
+    from .targets import is_target
+    if body.get("resolve_problem") and is_target(co.problem_id) and co.kind not in STAR_RESULT_KINDS:
+        raise HTTPException(409, detail={"error": "star_result_required"})
     was_contested = co.status == "contested"
     co.status, co.accepted_at = "accepted", utcnow()
     if was_contested:
@@ -1790,6 +1813,8 @@ def admin_contribution_status(cid: int, body: dict = Body(...), db: Session = De
             credit.settle(db, f"contribution:{co.id}", co.contributor_id, False)
             co.settled_at = co.settled_at or utcnow()
     co.status = st
+    from .targets import revisit_resolution
+    revisit_resolution(db, co)
     if st == "hidden":   # the feed's lines about it carry its title
         from sqlalchemy import update
         db.execute(update(Event).where(Event.link == f"/contributions/{co.id}", EVENT_SHOWN).values(hidden=True))
@@ -2258,6 +2283,12 @@ def admin_release_held(pid: str, db: Session = Depends(get_session)) -> dict:
     shown = controls.release_held(db, p)
     db.commit()
     return {"ok": True, "id": p.id, "status": p.status, "events_shown": shown}
+
+
+@admin.get("/participation")
+def admin_participation(days: int = Query(30, ge=1, le=365), db: Session = Depends(get_session)) -> dict:
+    """Registration to repeat work for one cohort, derived from existing records."""
+    return tracks.participation(db, days)
 
 
 @admin.get("/overview")

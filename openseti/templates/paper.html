@@ -3,14 +3,15 @@
 {% block title %}{{ p.title }} · SETI Commons{% endblock %}
 {% block description %}{{ (p.summary or p.title or '')|plaintext|truncate(200, true, '…') }}{% endblock %}
 {% block content %}
-<div class="crumbs"><a href="/papers">Literature map</a></div>
-<h1>{{ p.title }}</h1>
-<div class="muted">{{ (p.authors or [])|join('; ') }}{% if p.year %} · {{ p.year }}{% endif %}{% if p.venue %} · {{ p.venue }}{% endif %}</div>
+<div class="crumbs"><a href="/papers">Research library</a></div>
+<h1 class="task-title">{{ p.title }}</h1>
+<div class="muted publication-authors">{% if (p.authors or [])|length > 8 %}{{ p.authors[:3]|join(' · ') }} et al.
+<details class="small"><summary>All {{ p.authors|length }} authors</summary>{{ p.authors|join(' · ') }}</details>{% else %}{{ (p.authors or [])|join(' · ') }}{% endif %}{% if p.year %} · {{ p.year }}{% endif %}{% if p.venue %} · {{ p.venue }}{% endif %}</div>
 <div class="item" style="border:0;padding:6px 0;background:none"><div class="m">
-  {{ status_pill(p.status) }} {% for a in p.areas or [] %}{{ area_pill(a) }} {% endfor %}
+  {% if p.status == 'verified' %}<span class="pill">Identifier verified</span>{% else %}{{ status_pill(p.status) }}{% endif %} {% for a in p.areas or [] %}{{ area_pill(a) }} {% endfor %}
   {% if p.kind %}<span class="pill">{{ p.kind }}</span>{% endif %}
   {% if p.doi %}<a href="https://doi.org/{{ p.doi }}" rel="noopener">doi:{{ p.doi }}</a>{% endif %}
-  {% if p.arxiv %}<a href="https://arxiv.org/abs/{{ p.arxiv }}" rel="noopener">arXiv:{{ p.arxiv }}</a>{% endif %}
+  {% if p.arxiv %}<a href="https://arxiv.org/abs/{{ p.arxiv|urlencode }}" rel="noopener">arXiv:{{ p.arxiv }}</a>{% endif %}
   {% if p.bibcode %}<a href="https://scixplorer.org/abs/{{ p.bibcode }}" rel="noopener">ADS {{ p.bibcode }}</a>{% endif %}
   {% if p.openalex %}<a href="https://openalex.org/{{ p.openalex }}" rel="noopener">OpenAlex</a>{% endif %}
   {% if p.url and not p.doi and not p.arxiv and not p.bibcode %}<a href="{{ p.url|safe_url }}" rel="nofollow noopener">link</a>{% endif %}
@@ -18,11 +19,19 @@
   <span class="mono faint">{{ p.id }}</span>
 </div></div>
 
+{% for c in cases %}
+<section class="reading-intro">
+  <div class="eyebrow">{{ c.name }} · {{ c.note.role }}</div>
+  <h2>{{ c.headline }}</h2><p>{{ c.note.why }}</p>
+  <nav class="library-links"><a href="/channels/{{ c.channel }}">See the research tasks →</a>
+  <a href="/papers?case={{ c.channel }}#list">Read the related studies</a></nav>
+</section>
+{% endfor %}
 {% if started or developed %}<p class="small" style="margin:8px 0 0">
   {% if started %}Started {% for i in started %}<a href="/ideas#{{ i.id }}"><b>{{ i.name }}</b></a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
   {% if developed %}Developed {% for i in developed %}<a href="/ideas#{{ i.id }}">{{ i.name }}</a>{{ ', ' if not loop.last }}{% endfor %}.{% endif %}
 </p>{% endif %}
-<div class="two" style="margin-top:14px">
+<div class="two question-brief">
 <div class="prose">
   {% if p.summary %}<h2 style="margin-top:0">Summary</h2><p>{{ p.summary }}</p>{% endif %}
   {% if p.key_claims %}<h2>Key claims</h2>
@@ -77,7 +86,7 @@
       <dt>identifier</dt><dd>{{ p.verified_by or 'not yet verified' }}</dd>
       {% if p.cited_by is not none %}<dt>citations</dt><dd>{{ '{:,}'.format(p.cited_by) }} (OpenAlex)</dd>{% endif %}
       {% if p.sources %}<dt>found via</dt><dd>{{ p.sources|join(', ') }}</dd>{% endif %}
-      <dt>fields</dt><dd>{% if p.fields_confirmed %}confirmed by independent readers{% else %}{{ p.fields_source }}; awaiting independent extraction{% endif %}</dd>
+      <dt>fields</dt><dd>{% if p.fields_confirmed %}confirmed by independent readers{% else %}{{ p.fields_source }} · independent reading pending{% endif %}</dd>
       {% if p.added_by %}<dt>added by</dt><dd><a href="/contributors/{{ p.added_by.public_name }}">{{ p.added_by.public_name }}</a></dd>{% endif %}
     </dl></div>
 </aside>

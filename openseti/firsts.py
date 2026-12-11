@@ -2,8 +2,7 @@
 
 The first of a question or per-star task is the contribution whose result settled positively earliest (status in
 contracts.SETTLED_POSITIVE: reviewed, reproduced or accepted), ordered by when it settled, then by id. Only
-kinds that report work on the question count: critiques, prior-work pointers and the programme's own kinds
-(concepts, search plans, pipeline patches) do not. Work by banned contributors and on hidden problems is left
+results, negative results and audit reports qualify. Reviewed steps still earn their own credit. Work by banned contributors and on hidden problems is left
 out. Because the record is recomputed, a result that is later contested or rejected stops being the first and
 the next settled result takes its place.
 """
@@ -13,9 +12,7 @@ from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from .contracts import SETTLED_POSITIVE
-from .models import HIDDEN_PROBLEM_STATUSES, Contribution, Contributor, Problem
-
-NOT_FIRST_KINDS = ("critique", "prior-work", "concept", "search-plan", "pipeline-patch")
+from .models import FIRST_KINDS, HIDDEN_PROBLEM_STATUSES, Contribution, Contributor, Problem
 
 
 def _ranked(problem_ids: list[str] | None = None, contributor_id: int | None = None, targets: bool | None = None):
@@ -26,7 +23,7 @@ def _ranked(problem_ids: list[str] | None = None, contributor_id: int | None = N
                 Contribution.contributor_id.label("contributor_id"), at.label("at"), rn.label("rn"))
          .join(Contributor, Contributor.id == Contribution.contributor_id)
          .join(Problem, Problem.id == Contribution.problem_id)
-         .where(Contribution.status.in_(sorted(SETTLED_POSITIVE)), Contribution.kind.notin_(NOT_FIRST_KINDS),
+         .where(Contribution.status.in_(sorted(SETTLED_POSITIVE)), Contribution.kind.in_(FIRST_KINDS),
                 Contributor.is_banned.is_(False), Problem.status.notin_(HIDDEN_PROBLEM_STATUSES)))
     if problem_ids is not None:
         q = q.where(Contribution.problem_id.in_(problem_ids))

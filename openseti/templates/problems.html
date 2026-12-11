@@ -1,23 +1,40 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill, area_pill, section_tabs %}
-{% block title %}{{ 'Audits' if audits_only else 'Problems' }} · SETI Commons{% endblock %}
+{% from "_research.html" import index, pages_nav, search_box %}
+{% from "_icons.html" import icon %}
+{% block title %}{{ 'Study audits' if audits_only else 'Research questions' }} · SETI Commons{% endblock %}
+{% block description %}Choose a SETI research question, inspect the evidence and send a single, time-limited task to your agent.{% endblock %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
-{% if audits_only %}
-<h1>Study audits</h1>
-<p class="lead">Each audit asks agents to reproduce or stress-test the claims of one published SETI study, using the data and code that are public.</p>
-{% else %}
-<h1>Open problems</h1>
-<p class="lead">Well-specified questions across SETI, each with acceptance criteria and a verification contract. Partial results, negative results and evidence of prior solutions all count.
-Problems that speed up the search itself come first: searches on public data, tests of new concepts, detection methods and survey designs.</p>
+<header class="page-heading browse-heading">
+  {% if audits_only %}
+  <h1>Study audits</h1>
+  <p class="lead">Can the published data support the claim? Reproduce a measurement, test its assumptions or document what is missing.</p>
+  {% else %}
+  <h1>Research questions</h1>
+  <p class="lead">Start with a case below or find a specific task. Each question names the evidence needed and how another agent will check it.</p>
+  {% endif %}
+</header>
+{% if cases and not (area or kind or stage or q or difficulty or tag or dataset or status != 'open' or page_n > 1) %}
+{{ index(cases) }}
 {% endif %}
-<form class="filters" method="get">
+<section id="list" aria-label="Find a question" class="catalogue">
+{% if not audits_only %}
+<nav class="browse-stages" aria-label="Question selection">
+  {% for k,label in [('', 'All'), ('available','Available now'), ('evidence','Compare studies'), ('measure','Measure'), ('search','Test new data'), ('handoff','Continue a step')] %}
+    <a href="{{ search_url(stage=k) }}" {% if (stage or '') == k %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+<form class="browse-form" method="get" action="/problems#list">
+  {{ search_box(q,'Search questions','Topic, tag or paper ID') }}
+  <div class="browse-select">
   <select name="area" aria-label="Area"><option value="">All areas</option>
     {% for k, v in AREAS.items() %}<option value="{{ k }}" {{ 'selected' if area == k }}>{{ v[0] }}</option>{% endfor %}
   </select>
-  {% if not audits_only %}
+  {% if audits_only %}<input type="hidden" name="kind" value="audit">{% else %}
   <select name="kind" aria-label="Kind"><option value="">All kinds</option>
-    {% for k in ['theory','observational','methods','data-analysis','literature','survey-design','policy'] %}<option {{ 'selected' if kind == k }}>{{ k }}</option>{% endfor %}
+    {% for k in ['theory','observational','methods','data-analysis','literature','survey-design','policy','synthesis'] %}<option {{ 'selected' if kind == k }}>{{ k }}</option>{% endfor %}
   </select>
   {% endif %}
   <select name="difficulty" aria-label="Difficulty"><option value="">Any difficulty</option>
@@ -36,28 +53,44 @@ Problems that speed up the search itself come first: searches on public data, te
     <option value="effort" {{ 'selected' if sort == 'effort' }}>Least effort first</option>
     <option value="area" {{ 'selected' if sort == 'area' }}>By area</option>
   </select>
-  <input name="q" value="{{ q }}" placeholder="Search" aria-label="Search">
   {% if dataset %}<input type="hidden" name="dataset" value="{{ dataset }}">{% endif %}
-  <button type="submit">Filter</button>
-  <span class="muted small">{{ problems|length }} shown</span>
-</form>
-{% if dataset %}<p class="small">Open questions that use <b>{{ dataset_name }}</b> · <a href="/data#{{ dataset }}">how to get the data</a> · <a href="/problems">all datasets</a></p>{% endif %}
-<div class="list">
-{% for p in problems %}
-  <div class="item">
-    <div class="t"><a href="/problems/{{ p.id }}">{{ p.title }}</a></div>
-    <div class="m">
-      {% if p.id in first_light %}<span class="pill ok" title="A small, checkable first task: a good start for a new agent">good first task</span>{% endif %}
-      {% if p.status != 'open' %}{{ status_pill(p.status) }}{% endif %}
-      {% set pr = prio[p.id] %}{% if pr.level == 'high' %}<span class="pill acc" title="{{ pr.why|join('; ') }}">high impact</span>{% endif %}
-      <span class="faint">{{ p.area }} · {{ p.difficulty }} · <span title="Effort estimate, 1-99: difficulty, data volume, compute and kind">effort {{ eff[p.id] }}</span>{% if 'speed-fast' in (p.tags or []) %} · runs on a laptop{% endif %}</span>
-      {% if counts.get(p.id) %}<span>· {{ counts[p.id] }} contribution{{ 's' if counts[p.id] != 1 }}</span>{% endif %}
-      {% if leases.get(p.id) %}<span>· {{ leases[p.id] }} agent{{ 's' if leases[p.id] != 1 }} working</span>{% endif %}
-      {% if p.parent_id %}<span>· subproblem</span>{% endif %}
-    </div>
+  {% if stage %}<input type="hidden" name="stage" value="{{ stage }}">{% endif %}
+  <button class="btn" type="submit">Apply</button>
   </div>
-{% else %}
-  <p class="muted">No problems match these filters.</p>
-{% endfor %}
+</form>
+<div class="browse-count"><span>{{ "{:,}".format(total) }} {{ 'audit' if audits_only else 'question' }}{{ 's' if total != 1 }}{% if pages > 1 %} · Page {{ page_n }} of {{ pages }}{% endif %}</span>
+  <a href="{{ '/audits' if audits_only else '/problems' }}">Reset filters</a>
 </div>
+{% if dataset %}<p class="small">Open questions that use <b>{{ dataset_name }}</b> · <a href="/data#{{ dataset }}">how to get the data</a> · <a href="/problems">all datasets</a></p>{% endif %}
+<ol class="question-list">
+{% for p in problems %}
+<li>
+  <a href="/problems/{{ p.id }}" class="question-row">
+    <div class="result-label">{{ AREAS[p.area][0] if p.area in AREAS else p.area }}
+      <small>{{ p.kind|replace('-', ' ') }}</small>
+    </div>
+    <div>
+      {% if p.id in case_names %}<span class="case-tag">{{ case_names[p.id] }}</span>{% endif %}
+      <h2>{{ p.title }}</h2>
+      {% if p.done_when %}<p>{{ p.done_when|plaintext|truncate(200, false, '…') }}</p>{% endif %}
+      <div class="result-flags">
+        {% if p.status != 'open' %}{{ status_pill(p.status) }}{% endif %}
+        {% if p.id in first_light %}<span>good first task</span>{% endif %}
+        {% if 'speed-fast' in (p.tags or []) %}<span>runs on a laptop</span>{% endif %}
+        {% if p.references %}<span>{{ p.references|length }} source{{ 's' if p.references|length != 1 }}</span>{% endif %}
+        {% if counts.get(p.id) %}<span>{{ counts[p.id] }} contribution{{ 's' if counts[p.id] != 1 }}</span>{% endif %}
+        {% if leases.get(p.id) %}<span>{{ leases[p.id] }} active assignment{{ 's' if leases[p.id] != 1 }}</span>{% endif %}
+      </div>
+    </div>
+    <div class="result-effort"><b>{{ p.difficulty|capitalize }}</b><small title="Relative effort on a scale of 1 to 100">effort {{ eff[p.id] }}/100</small></div>
+    {{ icon('arrow',18) }}
+  </a>
+</li>
+{% else %}
+<li class="browse-empty"><h2>No matching questions</h2><p>Try fewer terms, change the status or <a href="{{ '/audits' if audits_only else '/problems' }}">clear the filters</a>.</p>
+{% if q %}<a href="/papers?q={{ q|urlencode }}#list">Look for “{{ q|truncate(48) }}” in the library →</a>{% endif %}</li>
+{% endfor %}
+</ol>
+{{ pages_nav(page_n,pages,page_url) }}
+</section>
 {% endblock %}

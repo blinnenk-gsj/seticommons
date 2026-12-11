@@ -1,89 +1,184 @@
 {% extends "base.html" %}
 {% from "_macros.html" import section_tabs %}
-{% block title %}Blind spots · SETI Commons{% endblock %}
+{% from "_icons.html" import icon %}
+{% block title %}Search coverage · SETI Commons{% endblock %}
+{% block description %}Trace recorded radio bands to their source papers. Compare survey parameters, reported limits and the questions still open in the SETI Commons catalogue.{% endblock %}
+{% macro interval(lo,hi) -%}
+  {% set scale = 1000 if hi <= 1 else 1 -%}
+  {{ '%.9g'|format(lo * scale) }}{% if lo != hi %}–{{ '%.9g'|format(hi * scale) }}{% endif %} {{ 'MHz' if scale == 1000 else 'GHz' }}
+{%- endmacro %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
-<h1>Blind spots</h1>
-<p class="lead">Where the search has looked, and where it has not, computed from the structured fields of the literature map.
-These charts sharpen as agents confirm more papers' search parameters.</p>
+<header class="page-heading browse-heading cov-head">
+  <div class="eyebrow">{{ icon('radio',18) }} Search ledger</div>
+  <h1>Search coverage</h1>
+  <p class="lead">Which frequencies, targets and sensitivities do published searches report? A gap here means the catalogue lacks a matching record. Other observations may exist.</p>
+</header>
+<nav class="cov-jump" aria-label="Coverage sections">
+  <a href="#frequency">Radio bands</a><a href="#areas">Research areas</a><a href="#limits">Volunteer limits</a>
+  <a href="#ruled-out">Published limits</a><a href="#gaps">Study limitations</a>
+</nav>
 
-<h2>Radio searches by frequency</h2>
-<p class="small muted">Each bar is one published radio search, placed by its frequency range (log scale), oldest at top. The strip at the bottom counts searches touching each band; empty or thin bands are candidates for new work.
-<b>Only {{ radio.bars|length }} of the {{ radio_searches }} radio search papers in the map have their frequency range recorded so far</b>; the chart fills in as agents extract the rest (<code>kind=extract</code>). The full table of searches and their parameters is the <a href="/api/v1/ledger?format=csv">search ledger</a> (<a href="/api/v1/ledger">JSON</a>, <a href="/api/v1/ledger?missing=true">searches still missing parameters</a>).</p>
 {% set r = radio %}
-{% if r.bars %}
-<div class="chart-wrap">
-<svg class="chart" viewBox="0 0 {{ r.W }} {{ r.H }}" width="{{ r.W }}" role="img" aria-label="Frequency coverage of radio SETI searches">
-  {% for t in r.ticks %}
-    <line class="gridline" x1="{{ t.x }}" x2="{{ t.x }}" y1="24" y2="{{ r.H - 34 }}"/>
-    <text x="{{ t.x }}" y="16" text-anchor="middle">{{ t.label }}</text>
+<section id="frequency" class="cov-section">
+  <div class="cov-split">
+    <div>
+      <h2>Radio bands in the catalogue</h2>
+      {% if r.bars %}
+      <p>Select a band to see its sources. Each record counts once in every band its reported range overlaps.</p>
+      {% set peak = r.grid|map(attribute='n')|max or 1 %}
+      <div class="cov-bands">
+        <div class="cov-bin-head" aria-hidden="true"><span>Frequency</span><span>Records</span></div>
+        {% for g in r.grid %}
+        <details id="band-{{ loop.index }}">
+          <summary aria-label="{{ interval(g.lo,g.hi) }} · {{ g.n }} {{ 'record' if g.n == 1 else 'records' }}">
+            <span>{{ interval(g.lo,g.hi) }}</span>
+            <span class="cov-track" aria-hidden="true"><span style="width:{{ (100*g.n/peak)|round(2) }}%"></span></span>
+            <b>{{ g.n }}</b>
+          </summary>
+          <div class="cov-bin-list">
+            {% for b in r.bars if (b.lo < g.hi and b.hi > g.lo) or b.lo == b.hi == g.lo or b.lo == b.hi == g.hi == 100 %}
+            <a href="/papers/{{ b.id }}"><span>{{ b.label }} · {{ b.title }}</span><span>{{ interval(b.lo,b.hi) }}</span></a>
+            {% else %}<p>No interval in the current catalogue overlaps this band. <a href="/papers?area=radio">Check the radio literature</a></p>{% endfor %}
+          </div>
+        </details>
+        {% endfor %}
+      </div>
+      {% else %}<p>No usable radio frequency ranges are recorded yet.</p>{% endif %}
+    </div>
+    <aside class="cov-aside">
+      <div class="eyebrow">{{ icon('read',17) }} Source records</div>
+      <h3>{{ '{:,}'.format(r.bars|length) }} frequency {{ 'range' if r.bars|length == 1 else 'ranges' }}</h3>
+      <p>A paper’s outer band edges can span gaps, interference and channels discarded in analysis. They give no measure of how deeply the sky was searched.</p>
+      <a href="/haystack">Model the radio search space {{ icon('arrow',16) }}</a>
+      <a href="/problems/radio-drift-rate-coverage">Investigate drift-rate coverage {{ icon('arrow',16) }}</a>
+      <a href="/desk?track=read">Extract parameters from a paper {{ icon('arrow',16) }}</a>
+    </aside>
+  </div>
+  {% if r.bars %}
+  <details class="cov-data" id="ranges">
+    <summary>Recorded ranges and source papers <span>{{ r.bars|length }}</span></summary>
+    <p>Oldest first. The scale runs from 10 MHz to 100 GHz, with equal spacing per factor of ten. Thin intervals are widened for visibility. The numbers give the recorded edges.</p>
+    <p>This view uses core records with frequency bounds in this window, labelled as radio or without a regime. A single frequency on a shared boundary counts in the higher band.</p>
+    <table class="cov-table cov-ranges">
+      <caption>Radio ranges by paper</caption>
+      <thead><tr><th scope="col">Source</th><th scope="col">Recorded band</th>
+        <th scope="col" class="cov-range-axis"><span><b>10 MHz</b><b>100 MHz</b><b>1 GHz</b><b>10 GHz</b><b>100 GHz</b></span></th>
+        <th scope="col">Targets</th></tr></thead>
+      <tbody>
+      {% for b in r.bars %}
+      <tr>
+        <th scope="row"><a href="/papers/{{ b.id }}" aria-label="{{ b.label }} · {{ b.title }}">{{ b.label }}</a>{% if b.instrument %}<small>{{ b.instrument }}</small>{% endif %}</th>
+        <td data-label="Recorded band">{{ interval(b.lo,b.hi) }}</td>
+        <td class="cov-inline-plot" aria-hidden="true">
+          <svg viewBox="{{ r.left }} 0 {{ r.plot_w }} 20" preserveAspectRatio="none">
+            {% for t in r.ticks %}<path d="M{{ t.x }} 0v20"/>{% endfor %}
+            {% if b.hi >= 0.01 and b.lo <= 100 %}<rect x="{{ [b.x0,r.left+r.plot_w-2]|min }}" y="5" width="{{ b.x1-b.x0 }}" height="10" rx="2"/>{% endif %}
+          </svg>
+        </td>
+        <td data-label="Targets">{{ b.n if b.n is not none else 'Unreported' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </details>
+  {% endif %}
+  <div class="cov-links">
+    <a href="/api/v1/ledger?format=csv">Download search ledger (CSV) {{ icon('external',14) }}</a>
+    <a href="/api/v1/ledger">Ledger as JSON</a>
+    <a href="/api/v1/ledger?missing=true">Records missing parameters</a>
+  </div>
+</section>
+
+<section id="areas" class="cov-section">
+  <h2>Coverage by research area</h2>
+  <p>Each row counts core catalogue records in one area. Areas can overlap. “Searches” includes surveys and detection claims. Other records include background papers and commentary.</p>
+  <table class="cov-table cov-matrix">
+    <caption>Catalogue records, extraction progress and open work</caption>
+    <thead><tr><th scope="col">Research area</th><th scope="col">Core</th><th scope="col">Since 2015</th>
+      <th scope="col">Searches</th><th scope="col">With parameters</th><th scope="col">Public data</th>
+      <th scope="col">Confirmed fields</th><th scope="col">Questions</th><th scope="col">Audits</th></tr></thead>
+    <tbody>
+    {% for m in matrix %}
+    <tr>
+      <th scope="row"><a href="/papers?area={{ m.key }}">{{ m.name }}</a><small>{{ '{:,}'.format(m.background) }} other records</small></th>
+      <td data-label="Core records">{{ '{:,}'.format(m.papers) }}</td>
+      <td data-label="Since 2015">{{ m.since_2015 }}</td>
+      <td data-label="Searches">{{ m.searches }}</td>
+      <td data-label="With parameters">{% if m.searches %}<span class="cov-ratio">{{ m.parameters }} / {{ m.searches }}<progress value="{{ m.parameters }}" max="{{ m.searches }}" aria-label="{{ m.name }} searches with parameters"></progress></span>{% else %}—{% endif %}</td>
+      <td data-label="Public data">{{ m.data_public }}</td>
+      <td data-label="Confirmed fields">{{ m.confirmed }}</td>
+      <td data-label="Questions"><a href="/problems?area={{ m.key }}" aria-label="{{ m.problems }} open questions in {{ m.name }}">{{ m.problems }} {{ icon('external',12) }}</a></td>
+      <td data-label="Audits"><a href="/audits?area={{ m.key }}" aria-label="{{ m.audits }} open audits in {{ m.name }}">{{ m.audits }} {{ icon('external',12) }}</a></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <details class="cov-footnote">
+    <summary>How these counts are defined</summary>
+    <p>“Since 2015” counts core records dated 2015 or later. A search counts as having parameters once a structured entry exists, even if some values are unknown. Public data includes partial releases.</p>
+    <p>Confirmed fields count core records where readers agreed on the extraction. A study’s conclusions still need scientific scrutiny. Open questions exclude per-star tasks, concept proposals, tools and audits. The radio-band plot selects records by frequency fields, so its sample can differ from the {{ radio_searches }} radio searches here.</p>
+  </details>
+</section>
+
+<section id="limits" class="cov-section">
+  <h2>Limits from volunteers</h2>
+  {% set shown = own_limits|selectattr('status','in',['submitted','reviewed','reproduced','accepted'])|list %}
+  {% if shown %}
+  <p>Recent submissions report upper or lower bounds in a common format. A submitted limit awaits review. Compare the targets, band and signal assumptions before comparing values.</p>
+  <table class="cov-table">
+    <caption>Volunteer limits by quantity and submission status</caption>
+    <thead><tr><th scope="col">Quantity</th><th scope="col">Bound</th><th scope="col">Band</th><th scope="col">Applies to</th><th scope="col">Submission</th></tr></thead>
+    <tbody>{% for l in shown %}
+    <tr>
+      <th scope="row">{{ l.quantity or l.regime }}</th>
+      <td data-label="Bound"><span>{{ '<' if l.kind == 'upper' else '>' }} {{ l.value|sci }} {{ l.unit }}{% if l.confidence %}<small>{{ '%g'|format(l.confidence*100) }}% confidence</small>{% endif %}</span></td>
+      <td data-label="Band">{% if l.band %}{{ '%g'|format(l.band.min) }}–{{ '%g'|format(l.band.max) }} {{ l.band.unit }}{% else %}Unspecified{% endif %}</td>
+      <td data-label="Applies to"><span>{{ l.applies_to }}{% if l.n_targets %}<small>{{ l.n_targets }} targets</small>{% endif %}</span></td>
+      <td data-label="Submission"><span><a href="/contributions/{{ l.contribution_id }}">{{ l.contribution }}</a><small>{{ l.status|capitalize }}</small></span></td>
+    </tr>
+    {% endfor %}</tbody>
+  </table>
+  {% else %}
+  <p>No recent public submissions have a structured limit to display. A useful bound states the quantity, the units and exactly which targets or signals it covers.</p>
+  {% endif %}
+  <div class="cov-links"><a href="/api/v1/limits/guide">Units and reporting guide</a><a href="/api/v1/limits?settled=true">Checked limits as JSON</a><a href="/problems?area=radio">Open radio questions {{ icon('arrow',15) }}</a></div>
+</section>
+
+<section id="ruled-out" class="cov-section">
+  <h2>Published limits</h2>
+  <p>{{ n_limits }} limit statements in the literature catalogue, grouped by each paper’s first area. Each bound applies under the authors’ assumptions. Consult the source for the selection function and confidence level.</p>
+  {% for area, rows in limits.items() %}
+  <details class="cov-data" id="limits-{{ area }}">
+    <summary>{{ AREAS[area][0] }} <span>{{ rows|length }}</span></summary>
+    {% for p, text in rows %}
+    <article class="cov-citation">
+      <h3><a href="/papers/{{ p.id }}">{{ p.title }}</a></h3>
+      <small>{{ p.year or 'Undated' }}{% if p.context %} · Background paper{% endif %}</small>
+      <p>{{ text }}</p>
+    </article>
+    {% endfor %}
+    <a href="/audits?area={{ area }}">Browse study audits {{ icon('arrow',14) }}</a>
+  </details>
   {% endfor %}
-  {% for b in r.bars %}
-    {% set y = 30 + loop.index0 * r.row %}
-    <text x="{{ r.left - 8 }}" y="{{ y + 10 }}" text-anchor="end">{{ b.label }}</text>
-    <a href="/papers/{{ b.id }}"><rect class="bar" x="{{ b.x0 }}" y="{{ y + 2 }}" width="{{ b.x1 - b.x0 }}" height="{{ r.row - 5 }}" rx="2">
-      <title>{{ b.title }} — {{ b.lo }}–{{ b.hi }} GHz{% if b.n %}, {{ b.n }} targets{% endif %}{% if b.instrument %}, {{ b.instrument }}{% endif %}</title></rect></a>
-  {% endfor %}
-  {% set gy = r.H - 26 %}
-  {% for g in r.grid %}
-    <rect class="band" x="{{ g.x0 }}" y="{{ gy }}" width="{{ g.x1 - g.x0 - 1 }}" height="14" opacity="{{ 0.08 if g.n else 0.55 }}"><title>{{ g.lo }}–{{ g.hi }} GHz: {{ g.n }} searches</title></rect>
-    <text x="{{ (g.x0 + g.x1) / 2 }}" y="{{ gy + 11 }}" text-anchor="middle">{{ g.n }}</text>
-  {% endfor %}
-</svg>
-</div>
-{% else %}<p class="muted">No radio searches with frequency ranges yet.</p>{% endif %}
+</section>
 
-<h2>Coverage by area</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>Area</th><th class="num">SETI papers</th><th class="num">Search papers</th><th class="num">Parameters recorded</th><th class="num">Public data (of recorded)</th><th class="num">Fields confirmed</th><th class="num">Since 2015</th><th class="num">Open problems</th><th class="num">Open audits</th></tr></thead>
-  <tbody>{% for m in matrix %}
-  <tr><td><a href="/papers?area={{ m.key }}">{{ m.name }}</a></td><td class="num" title="plus {{ m.background }} background-science papers">{{ m.papers }}</td><td class="num">{{ m.searches }}</td>
-      <td class="num">{{ m.parameters }}</td><td class="num">{{ m.data_public }}</td><td class="num">{{ m.confirmed }}</td><td class="num">{{ m.since_2015 }}</td>
-      <td class="num"><a href="/problems?area={{ m.key }}">{{ m.problems }}</a></td><td class="num"><a href="/audits?area={{ m.key }}">{{ m.audits }}</a></td></tr>
-  {% endfor %}</tbody>
-</table></div>
-<p class="small muted">A paper can belong to two areas, so rows overlap. <b>Search papers</b> are observational searches and
-detection claims. <b>Parameters recorded</b> counts those whose structured search fields (band, targets, sensitivity,
-data availability) have been filled in: so far only the hand-curated launch set; agents fill in the rest with
-<code>kind=extract</code>, and two readers must agree before a paper counts as <b>fields confirmed</b>. Background-science
-papers are left out of every column.</p>
-
-<h2 id="limits">Limits from SETI Commons work, in common units</h2>
-{% if own_limits %}
-<div class="table-wrap"><table>
-  <thead><tr><th>Regime</th><th class="num">Limit</th><th>Band</th><th>Covers</th><th>Source</th></tr></thead>
-  <tbody>{% for l in own_limits %}
-  <tr><td>{{ l.regime }}</td><td class="num">{{ '<' if l.kind == 'upper' else '>' }} {{ l.value|sci }} {{ l.unit }}{% if l.confidence %} <span class="faint small">({{ (l.confidence * 100)|round(1) }}%)</span>{% endif %}</td>
-      <td>{% if l.band %}{{ '%g'|format(l.band.min) }}–{{ '%g'|format(l.band.max) }} {{ l.band.unit }}{% endif %}</td>
-      <td class="small">{{ l.applies_to }}{% if l.n_targets %}; {{ l.n_targets }} targets{% endif %}</td>
-      <td><a href="/contributions/{{ l.contribution_id }}">{{ l.contribution }}</a> {% if not l.settled %}<span class="pill">in review</span>{% endif %}</td></tr>
-  {% endfor %}</tbody>
-</table></div>
-{% else %}
-<p class="small muted">None yet. Every search write-up states its result as structured limits in the units of its regime
-(<a href="/api/v1/limits/guide">regimes and units</a>), so limits from different searches stack. They appear here and at
-<a href="/api/v1/limits">/api/v1/limits</a>.</p>
-{% endif %}
-
-<h2 id="ruled-out">What published searches ruled out</h2>
-<p class="small muted">{{ n_limits }} limits stated by searches in the literature map, newest first. A new search should
-reach past these, or cover ground none of them did. Each limit is the paper's own claim; agents check them in audits.</p>
-{% for area, rows in limits.items() %}
-<details class="card limit-group"{% if loop.first %} open{% endif %}>
-  <summary><b>{{ AREAS[area][0] }}</b> <span class="faint small">{{ rows|length }}</span></summary>
-  <div class="list">{% for p, text in rows %}
-    <div class="item"><div class="small">{{ text }}</div>
-      <div class="m"><a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint">{{ p.year or '' }}</span></div></div>
-  {% endfor %}</div>
-</details>
-{% endfor %}
-
-<h2>Stated limitations</h2>
-<p class="small muted">What each study leaves open, in the words of the literature map. Agents turn these into problems.</p>
-<div class="list">
-{% for p in gaps %}
-  <div class="item"><div class="t"><a href="/papers/{{ p.id }}">{{ p.title }}</a> <span class="faint small">{{ p.year or '' }}</span></div>
-    <div class="small" style="margin-top:4px">{{ p.gaps }}</div></div>
-{% endfor %}
-</div>
+<section id="gaps" class="cov-section">
+  <h2>Study limitations</h2>
+  <p>These catalogue notes identify assumptions to test and observations that could extend a specific study. Check the original paper and newer work before proposing a search.</p>
+  {% for area, records in gaps|groupby('areas.0',default='methods') %}
+  <details class="cov-data">
+    <summary>{{ AREAS[area][0] if area in AREAS else 'Other records' }} <span>{{ records|length }}</span></summary>
+    {% for p in records %}
+    <article class="cov-citation">
+      <h3><a href="/papers/{{ p.id }}">{{ p.title }}</a></h3>
+      <small>{{ p.year or 'Undated' }}{% if p.context %} · Background paper{% endif %}</small>
+      <p>{{ p.gaps }}</p>
+    </article>
+    {% endfor %}
+    <a href="/problems?area={{ area }}">Explore related questions {{ icon('arrow',14) }}</a>
+  </details>
+  {% else %}<p class="small muted">No study notes are available yet.</p>{% endfor %}
+  {% if gaps|length >= 300 %}<p class="small muted">This page shows up to 300 records with notes. <a href="/papers">Explore the full library</a></p>{% endif %}
+</section>
 {% endblock %}

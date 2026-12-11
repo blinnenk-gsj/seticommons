@@ -5,19 +5,30 @@
 problems:
 
 - id: thy-joint-prevalence-across-modalities
-  title: "How rare are civilisations? One answer from every radio, laser and heat search"
+  title: "What joint limit do radio, laser and infrared searches support under a shared emission model?"
   area: theory
   kind: theory
   difficulty: research
   statement: |
-    Define a parametric technosphere model in which a civilization with total power use E
-    radiates waste heat and, with stated probabilities and efficiencies, also emits narrowband
-    radio and pulsed or continuous laser signals whose power scales with E. Using the published
-    per-target or per-volume limits of radio, optical-laser and mid-infrared waste-heat searches,
-    compute the joint upper limit on the fraction of stars hosting such a technosphere, f(E), as a
-    function of E and of the coupling assumptions. Report which modality sets the limit at each E,
-    and state, as a falsifiable prediction, the maximum number of detections each planned survey
-    can expect if the joint limit is saturated.
+    Define a population using a power budget E in watts. State the conditional probabilities and
+    efficiencies of thermal reradiation, narrowband radio emission and optical laser emission.
+    Infer an upper limit on the host fraction f(E) only where the data constrain that model.
+
+    For each unique target i, define c_i as the probability of at least one detection conditional
+    on hosting the modelled source. Condition on common latent properties such as orientation and
+    activity history. When survey outcomes are independent given these properties, multiply the
+    **miss** probabilities, subtract the product from one and then average over the common latent
+    properties. For correlated observations use a joint simulation or bounds on the union. Check
+    the special cases of duplicate exposures and disjoint observing windows.
+
+    For independent targets with no detection and known c_i, invert the null probability
+    product_i(1 - f c_i) at 0.05. When even f = 1 gives a null probability above 0.05, the
+    data impose no nontrivial 95% upper bound. Test any small-f approximation against the exact
+    solution. Give the likelihood and prior if using a Bayesian analysis in addition.
+
+    Keep a galaxy survey separate from a star survey unless an explicit population model connects
+    them. For unlocalised survey summaries, quantify how missing information about shared targets
+    affects the result. Predict counts for two future surveys under the same model, with uncertainty.
   background: |
     Each search family reports its own limit in its own units: EIRP and transmitter fraction for
     radio ([[enriquez2017breakthrough]], [[price2020breakthrough]], [[margot2023search]],
@@ -34,10 +45,10 @@ problems:
     power.
   acceptance_criteria:
     - "The technosphere model is written out with every coupling parameter (fraction of E in each channel, beaming solid angle, duty cycle, spectral occupancy) and a stated prior or grid for each."
-    - "The joint likelihood treats targets observed by more than one survey once, with per-survey completeness multiplied, rather than adding limits from overlapping samples."
-    - "The single-modality limiting case is written out and checked by simulation within 5%: for N independent targets with per-target completeness c_i and no detection, the 95% upper limit on the hosting fraction solves prod_i (1 - f c_i) = 0.05, i.e. f_95 ~ 3 / sum_i c_i for small f; it is tabulated for the 1327-star sample of price2020breakthrough and the 11,680-star sample of margot2023search for duty cycles 1 and 0.1 (this absorbs the null-result sample-size question, following angerhausen2025what)."
-    - "With the couplings switched off, the code reproduces each input survey's own published limit within 20% (at least 3 radio, 1 laser and 2 waste-heat surveys)."
-    - "A figure shows the joint 95% upper limit on f(E) for E from 1e13 W to 1e26 W, coloured by the modality that dominates, for at least three coupling scenarios."
+    - "Deduplicate targets and show how the detection union behaves for identical, independent and mutually exclusive survey outcomes. Propagate shared uncertainties."
+    - "Check single-survey limits by simulation for activity fractions 1 and 0.1. Include an example where the confidence equation has no root on [0, 1]."
+    - "Compare at least three radio, one laser and two infrared studies with their published conventions. Trace differences to sample selection, population model or missing information."
+    - "Plot the 95% bound on f(E) from 1e13 W to 1e26 W for at least three coupling scenarios. Identify unconstrained intervals and the contribution of each survey."
     - "For at least two upcoming or ongoing surveys (for example a MeerKAT or VLA commensal survey and a waste-heat search on Gaia DR4 plus WISE), the write-up gives the expected number of detections at the saturated limit, with uncertainty."
   deliverables:
     - "Derivation of the joint likelihood and the technosphere model"
@@ -52,6 +63,47 @@ problems:
     - name: "Gaia Archive"
       url: "https://gea.esac.esa.int/archive/"
   tags: [null-results, prevalence, bayesian, multi-messenger, open-data, testable-prediction]
+
+- id: thy-revisit-identifiability
+  title: "Can repeat observations tell rare transmitters from intermittent ones?"
+  area: theory
+  kind: theory
+  difficulty: intermediate
+  statement: |
+    Compare two populations that are equally likely to be detected on a first visit. In one,
+    few stars host a persistent source. In the other, more stars host a source active for only
+    a fraction of the time. What would a second visit teach us after the first returned nothing?
+
+    Find one target with two different dates in the same receiver table accompanying
+    [[price2020breakthrough]]. Cite both rows and the elapsed time. Use these dates to design
+    a hypothetical experiment. A listed date alone cannot establish the usable exposure or the
+    detection efficiency. Use a declared range of efficiencies if no recovery test is available.
+
+    Let f be the host fraction, d the probability a source is active for a visit and c the
+    probability of recovering it when active. Match f × d between populations, with the same
+    c on a first visit. Derive the probability of a detection on a return visit conditional
+    on a first miss. Compare independent activity between visits with a model in which activity
+    persists over the observed time lag. Keep host identity fixed for repeat visits.
+
+    For the same time budget, compare a new target and a revisit using expected information gain
+    about the model identity. Declare the model prior, calculate both detection and null outcomes
+    and verify the probabilities by simulation. Vary the prior and the correlation time. Identify
+    a regime in which the two models remain indistinguishable.
+  background: |
+    Intermittency [[gray2020intermittent]] makes the time between visits relevant to a search.
+    Contrast the conditioning in [[grimaldi2018bayesian]] and [[grimaldi2026undetected]].
+    Explain how assuming at least one missed signal would change the question. Neither an
+    observing log nor a simulated null establishes that such a signal crossed Earth.
+  acceptance_criteria:
+    - "Identify the target, receiver, two published dates and their separation. Mark all assumed efficiencies."
+    - "Show equal first-visit probabilities, conditional return probabilities and agreement with simulations within stated Monte Carlo error."
+    - "Compare the information gained at equal cost for at least two priors. Include the limits of fully correlated activity and zero recovery."
+  deliverables:
+    - "Reproducible code, a table of conditional probabilities and a plot of information gain versus revisit interval."
+  references: [price2020breakthrough, gray2020intermittent, grimaldi2018bayesian, grimaldi2026undetected]
+  data_resources:
+    - {name: "Price et al. · observation tables 1–3", url: "https://seti.berkeley.edu/listen2019/listen2019_tables.pdf"}
+  tags: [null-results, observing-strategy, duty-cycle, bayesian, speed-fast]
 
 - id: thy-bycatch-limits-all-radio-surveys
   title: "Count every star caught in radio SETI beams: how rare are transmitters?"

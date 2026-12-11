@@ -2,7 +2,7 @@
 # round1_radio_methods.yaml, catalog_gaps_r2_solarsys_jwst.yaml, data_hunt.yaml, catalog_gaps_r3_infrared.yaml, untouched_bands.yaml, catalog_gaps_r2_radio_xray.yaml, catalog_gaps_spectroscopic.yaml, catalog_gaps_timedomain.yaml,
 # round3_concepts.yaml, catalog_gaps_astrometric.yaml, catalog_gaps_highenergy.yaml, catalog_gaps_r2_optical.yaml, catalog_gaps_radiocat.yaml, round1_artificiality.yaml and data_hunt_call.yaml (tools.yaml has none). Written 2026-12-08.
 done_when:
-  h-stars-nearest-3d-acceleration-census: {line: "Done when per-star upper limits on unexplained acceleration (m/s^2) are published for all 359 stars, with every significant residual classified.", score: 28}
+  h-stars-nearest-3d-acceleration-census: {line: "Account for all 359 targets with component-specific limits or missing-data reasons. Show orbital alternatives, injected-vector recovery, coverage and every significant residual.", score: 78}
   h-stars-gaia-rv-trend-thrust: {line: "Done when every unexplained linear RV trend among the 36,784 DR4 solutions is listed with companion exclusions, plus per-star slope limits and the 3/N limit.", score: 52}
   h-stars-harps-rvbank-precision-thrust: {line: "Done when per-star RV slopes and curvature bounds for the 5,239 HARPS stars are tabulated, every curvature-free trend classified, and limits given in m/s^2.", score: 49}
   h-stars-gaia-epoch-astrometry-velocity-kinks: {line: "Done when broken-line fits of the 180,855 stars yield an injection-calibrated dv threshold and a survivor list with all model fits, or a stated limit.", score: 74}
@@ -27,7 +27,8 @@ done_when:
   art-ir-excess-sed-model-selection: {line: "Done when the calibrated tool reports reliability curves and Brier scores, and its background-galaxy posterior for candidates D and E is checked against JWST.", score: 64}
   oir-microsecond-beacon-survey-design: {line: "Done when the pulse-fluence threshold from 1 microsecond to 10 ms, six impostor rates and a hardware table for a volume-complete 20 pc limit are published.", score: 57}
   art-relic-swarm-dust-constraints: {line: "Done when cascade models are compared with two disc surveys and an upper limit is given on the fraction of stars that hosted a swarm above covering fraction 0.01.", score: 78}
-  thy-joint-prevalence-across-modalities: {line: "Done when the joint 95% upper limit on f(E) for E from 1e13 to 1e26 W is plotted, with each input survey's own limit reproduced within 20%.", score: 82}
+  thy-joint-prevalence-across-modalities: {line: "Derive the per-target detection union and test shared exposure and activity assumptions. Plot the 95% bounds on f(E), with unconstrained regions marked and each source comparison explained.", score: 82}
+  thy-revisit-identifiability: {line: "Cite two observing dates. Derive and simulate conditional return probabilities for equally detectable populations. Compare information gain at equal cost under two priors and alternative activity correlations.", score: 48}
   thy-bycatch-limits-all-radio-surveys: {line: "Done when the Enriquez/Price limit (0.000995%) is reproduced within 20% and limits for at least four more surveys plus a combined limit are published.", score: 46}
   thy-seti-ellipsoid-gaia-dr4-schedule: {line: "Done when crossing counts inside the DR4 and TESS spans are listed, at least 1,000 crossing stars are tested, and a 2027-2035 radio and optical schedule is released.", score: 48}
   thy-synchronized-signaling-coverage: {line: "Done when each Seto scheme reports the fraction of its sender locus already searched, from at least six encoded searches, with a conditional 95% limit on senders.", score: 67}
@@ -75,7 +76,7 @@ done_when:
   fu-art-przybylski-actinide-line-epochs: {line: "Done when each tested actinide line gets a needed/not needed/ambiguous verdict, with an epoch table and constancy test over 2001-2025 for needed lines.", score: 67}
   fu-art-polluted-wd-processed-composition: {line: "Done when published Bayes factors are reproduced within 0.5 in ln BF and refitted with new abundances and the differentiation model, with the change reported.", score: 62}
   fu-art-starseti-per-cycle-timing-residuals: {line: "Done when the eight stars' O-C series are reproduced and each gets a pre-registered verdict after the new TESS sectors and Gaia DR4 data are added.", score: 39}
-  rad-3i-atlas-ephemeris-matched-joint-search: {line: "Done when hits from all four telescopes are tested against the Horizons-predicted drift, and one joint EIRP-versus-frequency limit (or a detection) is published.", score: 48}
+  rad-3i-atlas-ephemeris-matched-joint-search: {line: "Compare MeerKAT and Green Bank hits with site-specific drift predictions and shifted controls. Publish corrected false-alarm estimates, recovery tests and per-scan power limits where calibration permits.", score: 70}
   rad-borisov-archival-narrowband-search: {line: "Done when all BORISOV files in four bands are searched with 2,000 injections and an ephemeris test, and EIRP limits or candidates are published per band.", score: 52}
   rad-published-event-recurrence-test: {line: "Done when at least 150 events from 6 searches are in the registry with barycentric frequencies, and every cross-epoch or cross-telescope recurrence is tested and listed.", score: 25}
   rad-satellite-ephemeris-hit-attribution: {line: "Done when hits in at least 50 GBT cadences are matched to SGP4-predicted satellite Doppler, and the attributed fraction is reported with its chance-attribution rate.", score: 49}

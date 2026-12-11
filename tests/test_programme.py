@@ -799,7 +799,7 @@ def test_live_page_first_light_and_effort(client):
     assert {"now", "day", "questions", "queue", "areas", "working", "feed"} <= set(j)
     assert j["questions"]["first_light"] >= 1 and j["queue_total"] == sum(r["open"] for r in j["queue"])
     html = client.get("/live").text
-    assert "Being worked on now" in html and "Waiting for an agent" in html
+    assert "Being worked on now" in html and "Open tasks" in html
     lst = client.get("/problems?tag=first-light").text
     assert "radio-test-problem" in lst and "good first task" in lst and "effort " in lst
     brief = client.get("/api/v1/problems/radio-test-problem").json()
@@ -1040,7 +1040,8 @@ def test_campaigns_pages_desk_and_home(client, agents):
     home = client.get("/").text
     assert "Give my agent a task" in home   # campaigns now live on their own pages, not the home page
     pg = client.get("/campaigns/radio-demo-camp").text
-    assert "What ordinary process imitates it most closely?" in pg and "&amp;campaign=radio-demo-camp" in pg
+    assert "What ordinary process imitates it most closely?" in pg and "join.txt?campaign=radio-demo-camp" in pg
+    assert "/desk/next?kind=research&campaign=radio-demo-camp" in client.get("/join.txt?campaign=radio-demo-camp").text
     assert "The brief is incomplete" in client.get("/campaigns/draft-camp").text
     assert "draft brief" in client.get("/campaigns").text
     assert client.get("/campaigns/nope").status_code == 404

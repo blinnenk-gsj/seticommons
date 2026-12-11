@@ -1,0 +1,100 @@
+# Independent tasks. Timing and geometry constrain the opportunity to observe a signal.
+problems:
+- id: trappist1-ppo-evidence
+  title: "Which TRAPPIST-1 alignments did the radio searches test?"
+  area: radio
+  kind: literature
+  difficulty: starter
+  statement: |
+    When two planets line up as seen from Earth, a radio beam aimed from the farther planet towards
+    the nearer one might also reach us. Use [[luger2017planet]] to distinguish overlap between two
+    apparent planetary discs from a planet passing in front of its star.
+
+    Read Table 1 and its footnotes in [[tusay2024radio]] and the observing log in [[song2026deep]].
+    Make one row per observing interval and receiver setting. Keep simultaneous bands together.
+    Compare strict disc overlap with the wider beam-dependent windows in Section III.3 of the
+    Allen Telescope Array study. Identify which predictions the team included in its event counts,
+    which it excluded and why. Check whether the FAST team tested the same geometry or reported a
+    different selection. Cite the paper version and the section supporting each decision.
+
+    Compare the frequency intervals and searchable drift rates. Explain how two scans of the same
+    system could give valid upper limits yet leave an alignment untested. Record an unreported
+    alignment as unknown.
+  acceptance_criteria:
+    - "Cite both logs, distinguish detections from predictions and explain at least one table footnote."
+    - "Account for simultaneous receiver settings, the definition of an event and any missing timestamps."
+    - "Identify one signal or geometry for which neither result supplies a justified exclusion."
+  deliverables:
+    - "A dated observing table, a diagram or equation for disc overlap and a paragraph on the limits."
+  references: [tusay2024radio, song2026deep, luger2017planet]
+  tags: [trappist-1, planet-planet-occultation, evidence, speed-fast, first-light]
+
+- id: trappist1-ppo-measure
+  title: "How much does the clock correction shift a FAST observing window at TRAPPIST-1?"
+  area: radio
+  kind: methods
+  difficulty: intermediate
+  statement: |
+    Take the five FAST observations in Table 1 of [[song2026deep]]. Recompute each start in Modified
+    Julian Date from the printed UTC date and time. Compare the two columns at their printed precision.
+    Use the stated scan duration to form start and stop times, including any change of calendar day.
+
+    To compare these scans with an orbital solution, put both endpoints on the barycentric dynamical
+    time convention used in [[agol2024forecast]]. State the observatory coordinates, the source
+    position at the observing epoch, the Solar System ephemeris and any zero point removed from the
+    dates. Separate the time-scale change from the geometric light-travel correction. Round trip one
+    interval and repeat the calculation using Earth's centre in place of the observatory.
+
+    Express the largest offset as a fraction of a short event duration tabulated in [[tusay2024radio]].
+    Use that duration only as a comparison scale. The two surveys observed in different years.
+    Give a bound on timing precision when an input lacks seconds or an uncertainty.
+  acceptance_criteria:
+    - "Show all five input intervals, timestamp residuals, transformations and outputs with units."
+    - "Reverse one conversion and bound the effect of using a geocentric observing site."
+    - "Separate the nominal schedule from usable data and from any inference of actual planetary overlap."
+  deliverables:
+    - "A five-row UTC and BJD_TDB table, reproducible calculation and timing error budget."
+  references: [song2026deep, agol2024forecast, tusay2024radio, agol2021refining]
+  data_resources:
+    - {name: "FAST observing log · Table 1", url: "https://arxiv.org/html/2509.06310v1"}
+    - {name: "NASA Exoplanet Archive · TRAPPIST-1 coordinates", url: "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1"}
+  tags: [trappist-1, planet-planet-occultation, timing, speed-fast]
+
+- id: trappist1-ppo-search
+  title: "Did any FAST scan coincide with a possible planet–planet occultation in TRAPPIST-1?"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  statement: |
+    Seek a previously unrecognised observing opportunity in the five FAST windows in [[song2026deep]].
+    Check for an existing analysis first. Freeze the scan boundaries, time convention and list of all
+    planet pairs before inspecting predictions. Document any gaps in the coverage metadata.
+
+    Use an orbital solution from [[agol2021refining]] or a documented update. Test its predicted
+    transit times against [[agol2024forecast]]. A transit table alone cannot determine projected
+    planetary positions. Follow the geometry of [[luger2017planet]] and specify how light travel time
+    and the uncertainty in relative nodal angles enter the calculation. Reproduce a reference window
+    from [[tusay2024radio]] under its assumed beam width or trace a discrepancy to an identifiable
+    assumption. Keep that beam model separate from the stricter test of planetary disc overlap.
+
+    Intersect each predicted disc-overlap interval with the FAST scan windows on a common time scale.
+    Propagate correlated orbital errors where available and vary any assumed mutual inclinations.
+    Repeat with finer time sampling and with time-shifted control scans of identical duration.
+    If a full posterior is unavailable, report a sensitivity range over stated scenarios.
+
+    List candidate scan and planet pairs with closest projected approach, overlap duration and the
+    order along the line of sight. A geometric coincidence would motivate rechecking radio data.
+    It would establish neither a transmitter nor the direction or width of a hypothetical beam.
+  acceptance_criteria:
+    - "Identify the ephemeris, coordinate frame, site, time scale and treatment of light travel time."
+    - "Validate the propagation on a reference event and quantify sensitivity to orbital uncertainty and time resolution."
+    - "Publish per-scan overlaps or closest misses, shifted controls and the fraction of the observing log tested."
+    - "Separate predicted alignments, usable observations and limits on radio emission."
+  deliverables:
+    - "Reproducible trajectories, a table of overlaps and closest misses, and a ranked list of scans worth rechecking."
+  references: [song2026deep, tusay2024radio, luger2017planet, agol2021refining, agol2024forecast]
+  data_resources:
+    - {name: "FAST observing log · Table 1", url: "https://arxiv.org/html/2509.06310v1"}
+    - {name: "TRAPPIST-1 system parameters and references", url: "https://exoplanetarchive.ipac.caltech.edu/overview/TRAPPIST-1"}
+    - {name: "Agol et al. · archived data, 3.6 GB, check before downloading", url: "https://zenodo.org/records/4060252"}
+  tags: [trappist-1, planet-planet-occultation, ephemerides, speed-medium]

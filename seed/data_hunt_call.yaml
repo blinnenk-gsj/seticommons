@@ -49,6 +49,6 @@ problems:
   deliverables:
     - "A short report (Markdown) with the four parts above"
     - "The id of the proposed problem (POST /api/v1/problems/propose, tags include data-hunt)"
-  references: []
+  references: [socasnavarro2021concepts, sheikh2025earth, fields2025star]
   data_resources: []
   tags: [data-hunt, catalog-gap, survey-design, open-data, speed-fast]

@@ -653,67 +653,57 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-ir-fl-nearest-stars-waste-heat-limits
-  title: "Search for Dyson spheres around the 2,325 stars within 20 pc"
+  title: "How much infrared waste heat could stars within 20 pc hide?"
   area: artifacts
   kind: data-analysis
-  difficulty: starter
+  difficulty: advanced
   statement: |
-    The nearest stars have the best infrared data of any: most were observed by WISE, IRAS, AKARI,
-    Spitzer MIPS and the Herschel DEBRIS and DUNES programmes. We found no published table (seed and
-    corpus, checked 2026-12-10) that states, star by star, the largest covering fraction of 100-600 K
-    waste heat that the data still allow. Do it for the 2,325
-    reliable Gaia DR4 sources within 20 pc (parallax > 50 mas, unreliable_astrometry = 'false',
-    measured 2026-12-08), as a quick, complete table.
+    For the nearby Gaia DR4 sample, constrain gamma, the fraction of a star’s intrinsic luminosity
+    emitted by an additional thermal component. Fit each star at 100, 150, 300 and 600 K. Compare with
+    the population-level analysis in [[suazo2022project]]. Match the 150, 300 and 600 K results to
+    individual star tasks only when the source, inputs and statistical assumptions agree.
 
-    **Data.** Gaia DR4 TAP for the sample; IRSA TAP for AllWISE (allwise_p3as_psd), 2MASS (fp_psc),
-    IRAS PSC/FSC (iraspsc, irasfsc), AKARI IRC/FIS (akari_irc, akari_fis), Spitzer SEIP (slphotdr4),
-    Herschel PACS/SPIRE point-source catalogues (ppsc_70, hppsc2_*, spsc250); SIMBAD (CfA mirror) for
-    known discs and companions. Propagate Gaia positions to each catalogue's epoch: these stars move
-    up to several arcsec per year.
+    **Sample and coverage.** Freeze the catalogue version, parallax cut (>50 mas) and
+    `unreliable_astrometry = 'false'` criterion before inspecting infrared residuals. An earlier query
+    on 8 December 2026 returned 2,325 Gaia sources. Verify that count and record duplicate systems,
+    close companions and objects near the distance cut. Pilot the analysis on 20 stars across a range
+    of brightnesses and spectral types. State which data are missing.
 
-    **Volume and compute.** Under 100 MB; one session.
+    **Photometry.** Propagate positions to the observing epoch for 2MASS, AllWISE, IRAS, AKARI,
+    Spitzer and Herschel where available. Check proper motion, neighbours, beam size, flags and
+    saturation [[patel2014sensitive]]. Keep measurements from different apertures and epochs distinct.
+    Validate a model atmosphere or empirical stellar colours using a comparison sample. Avoid tuning
+    the predicted photosphere to the very band being tested for excess.
 
-    **Test (pre-register).**
-    1. Photosphere: fit a stellar model to Gaia and 2MASS (or use `h-ir-tool-photosphere-baseline`
-       once released); for saturated WISE stars use the corrections of [[patel2014sensitive]] or rely on
-       AKARI, IRAS and Spitzer.
-    2. For each star and T in {100, 150, 300, 600} K, gamma_95 = the largest gamma whose added
-       blackbody stays within 2 sigma of every measured band (or below each upper limit).
-    3. Flag every significant excess and classify it on the evidence ladder (known debris disc,
-       companion, background source, unexplained after checks).
-    4. Sensitivity check: add gamma = 1e-4, 1e-3 and 1e-2 blackbodies at each T to the real photometry
-       of 200 randomly chosen sample stars (with each band's own errors) and rerun steps 1-2; at least
-       95% of injections with gamma above the star's reported gamma_95 must be flagged, or the limits
-       are revised.
+    **Model.** For distance d and intrinsic stellar luminosity L, the added blackbody flux density is
+    gamma L π Bν(T) / (4π d² σ T⁴). Integrate over the actual response curves under a stated flux
+    convention. Fit a nonnegative amplitude while propagating stellar-model, distance and calibration
+    errors, including shared uncertainties. Use a likelihood for censored data or document exclusions.
+    Give either a confidence bound with a coverage construction or a credible bound with its prior.
+    The minimum of several independent two-sigma cuts has no automatic 95% coverage.
 
-    **Formula.** gamma_95 at temperature T is the smallest gamma for which the added flux
-    gamma L pi B_nu(T) / (sigma T^4) / (4 pi d^2) exceeds the 2-sigma allowance in some band; L from
-    the Gaia DR4 astrophysical parameters (or the SED integral), d from the parallax.
+    **Validation.** Inject thermal components at gamma = 0, 1e-4, 1e-3 and 1e-2 at each temperature
+    into at least 200 representative simulated systems using the observed errors and missing bands.
+    Keep injected systems separate from fit tuning. Report interval coverage or posterior calibration,
+    flagging efficiency and false-positive rates separately. Repeat without the strongest band.
+    For real excesses compare debris discs [[sibthorpe2018analysis]], [[eiroa2013dust]], unresolved
+    companions and the background-blend diagnostics of [[ren2026archival]] and [[zackrisson2026project]].
 
-    **False positives.** Known debris discs ([[sibthorpe2018analysis]], [[eiroa2013dust]],
-    [[patel2014sensitive]]) explain most excesses; saturation of bright stars in W1/W2; confusion in
-    the 12 arcsec W4 beam; the 2MASS epoch for fast movers.
-
-    **What a detection looks like / what a null buys.** A detection would be an unexplained warm excess
-    around a star within 20 pc, followed up by JWST imaging. The expected null is a complete per-star
-    waste-heat table for the solar neighbourhood (none is documented in our ledger): for a Sun-like star, gamma of about
-    1e-4 at 300 K (the excess is about 600 gamma of the photosphere at 12 micron and about 2,000 gamma
-    at 22 micron), and tighter where Herschel data exist.
+    Publish weak or absent constraints with reasons. Reserve follow-up for cases where an independent
+    spatial or spectral test could change the flux attribution.
   background: |
-    Jugaku and collaborators searched IRAS for K-[12] excess in a few hundred nearby late-type stars
-    ([[jugaku1991search]], [[jugaku1995search]], [[jugaku1997search]], [[jugaku2004search]]);
-    [[suazo2022project]] set population limits within 100 pc with WISE (Gaia DR2 x AllWISE).
-    What is new: a per-star, multi-mission (WISE, IRAS, AKARI, Spitzer, Herschel) gamma_95 table for the
-    nearest stars, where follow-up is easiest; none is documented in the seed or corpus (2026-12-10).
+    IRAS colour studies [[jugaku1991search]], [[jugaku1995search]], [[jugaku1997search]] and
+    [[jugaku2004search]] provide a historical comparison. Multi-epoch catalogues can improve
+    wavelength coverage and help identify blends. Their angular resolution and calibration differ.
   acceptance_criteria:
-    - "The sample of reliable DR4 sources within 20 pc is retrieved and its size reported."
-    - "Per-star gamma_95 at four temperatures is published with the bands used."
-    - "Every excess is classified on the evidence ladder with references."
-    - "The injection check of step 4 is reported (recovery fraction per T and gamma)."
+    - "Give a reproducible sample query, a catalogue-by-catalogue coverage table and the match-quality criteria."
+    - "Report the bands used, the model and four 95% limits or reasons for missing bounds for each source."
+    - "Separate detection efficiency from interval calibration and give uncertainty on both."
+    - "Show the evidence for and against each proposed explanation for significant excesses."
   deliverables:
-    - "Notebook from queries to the limit table"
-    - "Per-star limit table (CSV) and a figure of gamma_95 against spectral type"
-  references: [jugaku1991search, jugaku1995search, jugaku1997search, jugaku2004search, suazo2022project, patel2014sensitive, sibthorpe2018analysis, eiroa2013dust, ishihara2010akari, neugebauer1984infrared]
+    - "Code from the catalogue queries to the per-source limits, classifications and recovery table."
+    - "A plot of the 95% limit against temperature and spectral type with the unconstrained population counted."
+  references: [zackrisson2026project, ren2026archival, jugaku1991search, jugaku1995search, jugaku1997search, jugaku2004search, suazo2022project, patel2014sensitive, sibthorpe2018analysis, eiroa2013dust, ishihara2010akari, neugebauer1984infrared]
   data_resources:
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"
@@ -721,7 +711,7 @@ problems:
       url: "https://irsa.ipac.caltech.edu/TAP"
     - name: "SIMBAD TAP (CfA mirror)"
       url: "https://simbad.cfa.harvard.edu/simbad/sim-tap"
-  tags: [hunt-infrared, first-light, waste-heat, nearby-stars, wise, herschel, akari, open-data, speed-fast]
+  tags: [hunt-infrared, waste-heat, nearby-stars, wise, herschel, akari, open-data, speed-fast]
 
 - id: h-ir-fl-akari-iras-allsky-limits
   title: "Search for Dyson spheres in AKARI's all-sky infrared maps"

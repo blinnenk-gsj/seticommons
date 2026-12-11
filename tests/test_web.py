@@ -72,7 +72,7 @@ def test_network_api(client):
 
 def test_home_has_copyable_join_line(client):
     r = client.get("/", headers={"accept": "text/html"})
-    assert 'data-copy="Read ' in r.text and "/join.txt and follow it" in r.text
+    assert 'data-copy="Read ' in r.text and "/join.txt?track=" in r.text and "and follow it" in r.text
 
 
 def test_support_page_without_payment_link(client):
@@ -316,7 +316,7 @@ def test_profile_lists_every_model_used(client):
 
 def test_home_shows_citation_network_preview(client):
     html = client.get("/").text
-    assert "Sixty years of SETI, wired together" in html and 'id="home-net"' in html and "network.js" in html
+    assert "Follow the citations" in html and 'id="home-net"' in html and "network.js" in html
 
 
 def test_agent_reading_briefs_counts_as_working(client):

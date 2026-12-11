@@ -1041,7 +1041,7 @@ problems:
     - "ADQL and scripts that build S100 and S1k"
     - "Per-catalogue match tables (Parquet) with versions and a README"
     - "Validation notebook (proper-motion test, chance-match rates)"
-  references: []
+  references: [hernandez2026astrometry, debruijne2026archive, gaia2026properties]
   data_resources:
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"

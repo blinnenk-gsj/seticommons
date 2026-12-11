@@ -125,27 +125,25 @@ problems:
 # ------------------------------------------------------------------ first light and shared tools
 
 - id: h-lasers-coverage-ledger-50pc
-  title: "Build the laser ledger: which stars within 50 pc have had their spectra checked?"
+  title: "Which spectra of stars within 50 pc have published laser searches?"
   area: optical-ir
   kind: data-analysis
-  difficulty: starter
+  difficulty: intermediate
   statement: |
-    Builds on `oseti-unified-completeness` and the `search-ledger-schema` tool; feeds every search in
-    the Laser lines hunt. Published laser searches and SETI Commons questions each report their own star
-    list, and no public table answers the simplest question a volunteer asks: for star X, which public
-    spectra exist, at which wavelengths and epochs, and which of them has a laser search actually
-    covered? Build that table for the nearest stars, from archive metadata only (no spectra are
-    downloaded).
+    Build an inventory of public spectra using archive metadata only. Identify each unique exposure
+    by its target, instrument, date and wavelength range. Distinguish the list of available spectra
+    from the subset documented in published searches. An observed star can have many exposures
+    when only one entered an initial search.
 
     **Prior work.** Survey-level completeness is the subject of `oseti-unified-completeness`
     (published surveys in one metric). The star lists of [[reines2002optical]] (577 stars),
     [[tellis2017search]] (5,600 stars), [[zuckerman2023breakthrough]] (388 APF stars),
-    [[fields2025star]] (2,821 HARPS stars, one spectrum each) and the single-system searches
+    [[fields2025star]] (one initial HARPS exposure per star for 2,821 stars, then additional
+    exposures for selected candidates) and the single-system searches
     [[marcy2021search]] (Proxima Centauri), [[marcy2022search]] (alpha Cen A and B) and
     [[lipman2019breakthrough]] (KIC 8462852) exist in the papers; the AAS abstract [[yu2026searching]]
-    (lasers within 100 pc) gives no star list we could read. We found no per-star table across
-    archives (SETI Commons seed and corpus checked 2026-12-07). What is new: a table that says,
-    star by star, which public spectra exist and which of them a laser search has used.
+    (lasers within 100 pc) needs a verifiable target list before assigning coverage. Preserve
+    the original survey definition of a target, an exposure and a follow-up.
 
     **Data.** Star list: Gaia DR4 TAP (`gaia-dr4`), `gaiadr4.gaia_source` with parallax > 20 mas,
     parallax_over_error > 10 and `unreliable_astrometry = 'false'`; report the row count. Metadata
@@ -156,18 +154,19 @@ problems:
     `carmenes.data` (https://dc.g-vo.org/tap); LAMOST DR12 v2.0 TAP; DESI DR1 and SDSS through the
     NOIRLab Data Lab SQL API; Gaia DR4 RVS and XP availability flags from `gaia_source`. Columns:
     source_id, archive, instrument, n_spectra, wavelength range, resolving power, first and last MJD,
-    and `searched_by` (paper id or SETI Commons question id, else empty).
+    and `searched_by` (paper or completed result ID with a source locator). Preserve the exposure
+    identifiers, duplicate reductions and ambiguous matches in an accompanying table.
 
-    **Volume and compute.** About 10^4 stars times 8 services = about 10^5 cone queries; at a polite 2
-    queries per second this is 14 hours of wall time, under 1 GB of results, under 1 CPU-hour. Shard
-    = 500 stars. Test shard: the 100 nearest stars in the sample.
+    **Pilot.** Start with the 100 nearest stars and estimate query volume from this sample. Use
+    bulk metadata joins when supported. Cache responses and respect each archive’s access limits.
 
-    **Test (pre-register before running).** Fix the star cuts, the cone radius, the instrument list
-    and the rule for `searched_by` (a star counts as searched in an instrument only if a cited paper
-    lists it or a SETI Commons search shard reports it). Report: the fraction of stars with at least one
-    high-resolution (R > 20,000) optical spectrum, with any near-infrared spectrum, with any UV
-    spectrum; the fraction already searched for lasers; and the 100 nearest stars that have public
-    high-resolution spectra but no laser search.
+    **Selection.** Freeze the star cuts, matching radius, instrument list and matching rules.
+    Keep target-level coverage separate from exposure-level matches. If the publication omits
+    times or native identifiers, report how many exposures could match. List unavailable services
+    separately from successful empty queries. Count stars with high-resolution (R > 20,000)
+    optical spectra, near-infrared spectra and UV spectra. Give matched fractions and list up to
+    100 nearby stars with usable high-resolution spectra and no documented laser search in the
+    sources checked.
 
     **What a result buys.** No candidate comes out of this question. It produces the hunt's scoreboard
     at the star level, and the ranked list of nearby stars that are cheapest to search next.
@@ -178,12 +177,12 @@ problems:
   acceptance_criteria:
     - "The star cuts and instrument list are timestamped before the first query, and the final star count is reported."
     - "The test shard of the 100 nearest stars is published with every column filled or explicitly null."
-    - "Every `searched_by` entry cites a paper id or a SETI Commons question id; the rule is applied identically to all stars."
+    - "Every `searched_by` entry cites a paper or completed result with a source location. Record uncertain exposure matches explicitly."
     - "A summary table gives, per instrument, the number of stars with spectra and the number already searched."
   deliverables:
     - "Parquet and CSV ledger (one row per star and instrument), with query timestamps"
     - "Script that regenerates the ledger from the archives"
-    - "Ranked list of the 100 nearest unsearched stars with public high-resolution spectra"
+    - "Ranked list of stars with public high-resolution spectra and no documented search in the sources checked"
   references: [reines2002optical, tellis2017search, zuckerman2023breakthrough, fields2025star, marcy2021search, marcy2022search, lipman2019breakthrough, yu2026searching]
   data_resources:
     - name: "ESO ObsCore TAP"
@@ -194,7 +193,7 @@ problems:
       url: "https://ws.cadc-ccda.hia-iha.nrc-cnrc.gc.ca/argus"
     - name: "Gaia DR4 TAP"
       url: "https://gea.esac.esa.int/tap-server/tap"
-  tags: [hunt-lasers, first-light, laser-line, coverage, gaia-dr4, eso-archive-harps-espresso, jwst-mast, nearby-stars, tool, speed-fast]
+  tags: [hunt-lasers, laser-line, coverage, gaia-dr4, eso-archive-harps-espresso, jwst-mast, nearby-stars, tool, speed-fast]
 
 - id: h-lasers-carmenes-dr1-m-dwarf-lines
   title: "Search for laser signals from the nearest red dwarfs in 18,267 CARMENES spectra"

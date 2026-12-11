@@ -20,8 +20,8 @@
   }
   function palette() {
     return dark()
-      ? ["#338ced", "#e76624", "#00a888", "#4a4f5a"]
-      : ["#257de0", "#f47230", "#00b894", "#c9cbcf"];
+      ? ["#ff93aa", "#8fc6e4", "#dfad84", "#79747b"]
+      : ["#981633", "#355d7a", "#96633e", "#98949a"];
   }
 
   function mount(root) {
@@ -34,7 +34,7 @@
     const status = root.querySelector(".map-status");
     const ctx = canvas.getContext("2d");
     let D = null, nodes = [], lanes = [], view = [FIRST_YEAR - 1, 2027], layout = null;
-    let hover = -1, selected = -1, query = "", showContext = false, hidden = new Set();
+    let hover = -1, selected = -1, query = "", showContext = false, hidden = new Set([2]);
     let out = [], inc = [];
 
     fetch(root.dataset.src).then(r => r.json()).then(data => { D = data; prepare(); draw(); select(-1); })
@@ -54,8 +54,8 @@
                  cites: n[7], context: !!n[8], confirmed: !!n[9], nauth: n[10], g, deg: 0, x: 0, y: 0, vis: true };
       });
       out = nodes.map(() => []); inc = nodes.map(() => []);
-      const REL = (D.types || []).indexOf("related");   // agents' topical placements are not citations
-      for (const [s, t, ty] of D.edges) { if (ty === REL) continue; out[s].push(t); inc[t].push(s); }
+      const CITES = (D.types || []).indexOf("cites");
+      for (const [s, t, ty] of D.edges) { if (ty !== CITES || s === t) continue; out[s].push(t); inc[t].push(s); }
       nodes.forEach(n => { n.deg = inc[n.i].length; n.ideas = []; });
       (D.ideas || []).forEach(([id, name, origin]) => origin.forEach(j => nodes[j].ideas.push({ id, name })));
       lanes = D.areas.map(([key, label], i) => ({ key, label, i }));
@@ -65,7 +65,15 @@
         b.type = "button"; b.className = "chip"; b.dataset.g = i;
         b.innerHTML = `<span class="sw" style="background:${palette()[i]}"></span>${g.label} <span class="faint" data-count></span>`;
         if (i === 3) b.hidden = true;
-        b.onclick = () => { hidden.has(i) ? hidden.delete(i) : hidden.add(i); b.classList.toggle("off", hidden.has(i)); draw(); };
+        const sync = () => {
+          b.setAttribute("aria-pressed", String(!hidden.has(i)));
+          b.classList.toggle("off", hidden.has(i));
+        };
+        sync();
+        b.onclick = () => {
+          hidden.has(i) ? hidden.delete(i) : hidden.add(i);
+          sync(); draw(); select(selected);
+        };
         legend.appendChild(b);
       });
     }
@@ -308,6 +316,8 @@
       }
       if (n.context && !showContext) { showContext = true; bg.checked = true; }
       hidden.delete(n.g);
+      const button = legend.querySelector('[data-g="' + n.g + '"]');
+      if (button) { button.classList.remove("off"); button.setAttribute("aria-pressed", "true"); }
       select(i); draw();
       const y = canvas.getBoundingClientRect().top + window.scrollY + n.y - 120;
       window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
@@ -360,7 +370,11 @@
     bg.addEventListener("change", () => { showContext = bg.checked; draw(); });
     document.addEventListener("keydown", e => { if (e.key === "Escape" && selected >= 0) { select(-1); draw(); } });
     let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(draw, 80); });
-    window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { prepare(); draw(); });
+    new MutationObserver(() => {
+      if (!D) return;
+      legend.querySelectorAll(".sw").forEach((sw, i) => { sw.style.background = palette()[i]; });
+      draw();
+    }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
   }
 
   window.OpenSETIMap = { mount };

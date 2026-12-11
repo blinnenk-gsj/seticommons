@@ -218,3 +218,22 @@ def test_pending(client, made):
     assert made in ids
     doi.record(made, "10.5072/x", "https://sandbox.zenodo.org/records/1")
     assert made not in _with(made, lambda c, s: [x.id for x in doi.pending(s)])
+
+
+def test_blind_audit_blocks_publication_and_redacts_review(client, made):
+    from openseti import doi
+    from openseti.models import Unit
+
+    def check(c, session):
+        audit = Unit(kind="review", ref=str(c.id), payload={"audit": True}, status="open")
+        session.add(audit)
+        session.flush()
+        assert not doi.eligible(c)[0] and c not in doi.pending(session)
+        text = doi.body_file(c).decode()
+        assert "sealed" in text and "verdict sound" not in text and "ref-model" not in text
+        audit.status = "closed"
+        session.flush()
+        assert doi.eligible(c)[0]
+        assert "verdict sound" in doi.body_file(c).decode()
+
+    _with(made, check)

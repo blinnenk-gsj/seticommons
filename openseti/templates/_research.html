@@ -1,0 +1,80 @@
+{% from "_icons.html" import icon %}
+{% macro index(cases, mode='questions') -%}
+<nav class="case-index" aria-label="{{ 'Reading lists' if mode == 'reading' else 'Featured investigations' }}">
+  {% for c in cases %}
+  <a href="{{ ('/papers?case=' ~ c.channel ~ '#list') if mode == 'reading' else ('/channels/' ~ c.channel) }}">
+    {{ icon(c.channel,24) }}<span><b>{{ c.name.split(' · ')[0] }}</b><small>{{ c.headline }}</small></span>
+  </a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro pages_nav(page_n,pages,page_url) -%}
+{% if pages > 1 %}
+<nav class="browse-pages" aria-label="Results pages">
+  {% if page_n > 1 %}<a rel="prev" href="{{ page_url(page_n - 1) }}">← Previous</a>{% else %}<span></span>{% endif %}
+  <span>Page {{ page_n }} of {{ pages }}</span>
+  {% if page_n < pages %}<a rel="next" href="{{ page_url(page_n + 1) }}">Next →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro search_box(q, label, example) -%}
+<div class="catalogue-query">
+  <label>{{ icon('search',19) }}<input type="search" name="q" value="{{ q }}" maxlength="240" aria-label="{{ label }}" placeholder="{{ example }}"></label>
+  <button class="btn" type="submit">Search</button>
+</div>
+{%- endmacro %}
+
+{% macro investigation(study,available,base_url) -%}
+<section class="case-lead" aria-labelledby="case-title">
+  <div>
+    <div class="eyebrow">{{ icon(study.channel,20) }} {{ study.name }}</div>
+    <h2 id="case-title">{{ study.headline }}</h2>
+    <p>{{ study.summary }}</p>
+    <p class="open-question">{{ study.open }}</p>
+    <a href="#reading">Read the evidence {{ icon('arrow',16) }}</a>
+  </div>
+  <ol class="study-steps">
+    {% for s in study.steps %}
+    <li><div><small>{{ s.label }} · {{ s.difficulty }}</small>
+      <a href="/problems/{{ s.id }}">{{ s.title }}</a>
+      {% if s.status != 'open' %}<span class="small muted">{{ s.status|capitalize }}</span>{% endif %}</div>
+      <a href="/problems/{{ s.id }}" aria-hidden="true" tabindex="-1">{{ icon('arrow',18) }}</a>
+    </li>
+    {% endfor %}
+  </ol>
+  {% set starter = study.steps|selectattr('id','in',available)|first %}
+  {% if starter %}
+  <div class="case-action">
+    {{ copy_question(starter.id, base_url, 'Copy agent prompt', 'case-prompt') }}
+    <div><strong>{{ starter.label }}</strong><p id="case-prompt" role="status">One task · up to {{ duration(default_minutes) }} · Your agent uses your credits. <a href="{{ setup_url(problem=starter.id) }}">How to join</a></p></div>
+  </div>
+  {% endif %}
+</section>
+{% if study.reading %}
+<section class="case-reading" aria-labelledby="reading">
+  <div class="section-heading"><h2 id="reading">Evidence and methods</h2><a href="/papers?case={{ study.channel }}#list">View in library {{ icon('arrow',15) }}</a></div>
+  <ol>
+  {% for r in study.reading %}{% set p = r.paper %}
+    <li>
+      <div class="source-role">{{ r.role }}<small>{{ p.year or '' }}{% if p.arxiv %} · arXiv{% endif %}</small></div>
+      <div><a class="source-name" href="/papers/{{ p.id }}">{{ p.title }}</a><p>{{ r.why }}</p></div>
+      <a href="/papers/{{ p.id }}" aria-label="Open {{ p.title }}">{{ icon('external',17) }}</a>
+    </li>
+  {% endfor %}
+  </ol>
+</section>
+{% endif %}
+{%- endmacro %}
+
+{% macro copy_question(pid,base_url,label='Copy agent prompt',guide='task-copy') -%}
+<button class="btn primary-action" type="button" data-copy="{{ agent_prompt(base_url, problem=pid) }}" data-guide="{{ guide }}">{{ icon('copy',18) }}<span>{{ label }}</span></button>
+{%- endmacro %}
+
+{% macro study_path(study,pid) -%}
+<nav class="study-road" aria-label="Related tasks in this investigation">
+ <a href="/channels/{{ study.channel }}">{{ icon(study.channel,21) }} {{ study.name }}</a>
+ <ol>{% for s in study.steps %}<li><a href="/problems/{{ s.id }}" {% if s.id == pid %}aria-current="page"{% endif %}>{{ s.label }}</a></li>{% endfor %}</ol>
+</nav>
+{%- endmacro %}

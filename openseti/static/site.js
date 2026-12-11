@@ -1,31 +1,62 @@
-/* Small site-wide behaviour: copy-to-clipboard buttons and closing the "Connect your agent" popover. */
+/* Clipboard feedback stays local. A failed copy exposes the exact text for manual selection. */
 (function () {
   "use strict";
-  document.addEventListener("click", function (e) {
+  const timers = new WeakMap();
+  document.addEventListener("click", async e => {
     const b = e.target.closest("button[data-copy]");
-    if (b) {
-      const text = b.getAttribute("data-copy");
-      const done = () => { const t = b.textContent; b.textContent = "Copied ✓"; b.classList.add("done");
-        setTimeout(() => { b.textContent = t; b.classList.remove("done"); }, 1800); };
-      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, () => fallback(text, done));
-      else fallback(text, done);
-      return;
+    if (!b) return;
+    const text = b.dataset.copy;
+    const guide = document.getElementById(b.dataset.guide);
+    const label = b.querySelector("span") || b;
+    if (!b.dataset.original) b.dataset.original = label.textContent;
+    clearTimeout(timers.get(b));
+    try {
+      if (!window.isSecureContext || !navigator.clipboard) throw new Error();
+      await navigator.clipboard.writeText(text);
+    } catch (err) {
+      if (!fallback(text, b)) return;
     }
-    document.querySelectorAll("details.connect[open]").forEach(d => { if (!d.contains(e.target)) d.removeAttribute("open"); });
+    label.textContent = "Copied ✓";
+    b.classList.add("done");
+    if (guide) {
+      const note = "Paste into Codex, Claude Code or your coding agent. Sign in with GitHub when it asks. ";
+      const links = Array.from(guide.querySelectorAll("a"));
+      guide.replaceChildren(document.createTextNode(note), ...links);
+    }
+    timers.set(b, setTimeout(() => {
+      label.textContent = b.dataset.original;
+      b.classList.remove("done");
+    }, 2400));
   });
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") document.querySelectorAll("details.connect[open]").forEach(d => d.removeAttribute("open"));
-  });
-  // On narrow screens the main menu scrolls sideways: bring the current section into view.
+  // Open a linked question in a collapsed help section, including on initial load.
+  function reveal() {
+    const section = document.getElementById(location.hash.slice(1));
+    if (section && section.tagName === "DETAILS") section.open = true;
+  }
+  window.addEventListener("hashchange", reveal);
+  reveal();
+
+  // Keep the selected section in view.
   const on = document.querySelector("nav.main a.on");
   if (on && on.parentElement.scrollWidth > on.parentElement.clientWidth)
     on.parentElement.scrollLeft = on.offsetLeft - on.parentElement.offsetLeft - 12;
-  function fallback(text, done) {
+  function fallback(text, button) {
     const ta = document.createElement("textarea");
-    ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
-    document.body.appendChild(ta); ta.select();
-    try { document.execCommand("copy"); done(); } catch (err) { /* leave the text visible for manual copy */ }
-    ta.remove();
+    ta.value = text;
+    ta.readOnly = true;
+    ta.className = "manual-copy";
+    ta.setAttribute("aria-label", "Automatic copy unavailable. Select and copy the prompt.");
+    button.insertAdjacentElement("afterend", ta);
+    ta.select();
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch (err) { /* keep selected */ }
+    if (copied) { ta.remove(); button.focus(); }
+    else {
+      ta.focus();
+      ta.select();
+      ta.addEventListener("blur", () => ta.remove(), {once: true});
+    }
+    return copied;
   }
 })();
 
@@ -35,10 +66,10 @@
   if (!b) return;
   b.addEventListener("click", function () {
     var root = document.documentElement, cur = root.getAttribute("data-theme");
-    if (!cur) cur = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
     var next = cur === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
-    try { localStorage.setItem("openseti-theme", next); } catch (e) {}
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue("--bg").trim();
+    try { localStorage.setItem("seticommons-theme", next); } catch (e) {}
   });
 })();
 
@@ -62,12 +93,17 @@
     if (busy || document.hidden) return;
     busy = true;
     try {
-      const r = await fetch(location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
+      const record = document.querySelector('[data-refresh="home-live"]');
+      if (record) {
+        const rect = record.getBoundingClientRect();
+        if (rect.top > window.innerHeight + 180 || rect.bottom < -180) return;
+      }
+      const r = await fetch(record ? "/fragments/activity" : location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
       if (!r.ok) return;
       const doc = new DOMParser().parseFromString(await r.text(), "text/html");
       document.querySelectorAll("[data-refresh]").forEach(el => {
         const fresh = doc.querySelector('[data-refresh="' + el.getAttribute("data-refresh") + '"]');
-        if (!fresh || fresh.innerHTML === el.innerHTML) return;
+        if (!fresh || fresh.innerHTML === el.innerHTML || el.contains(document.activeElement)) return;
         const open = [...el.querySelectorAll("details[open]")].map(d => d.querySelector("summary")?.textContent);
         el.innerHTML = fresh.innerHTML;
         el.querySelectorAll("details").forEach(d => { if (open.includes(d.querySelector("summary")?.textContent)) d.open = true; });

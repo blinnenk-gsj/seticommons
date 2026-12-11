@@ -121,7 +121,7 @@ problems:
     - "Notebook or script from chimefrbcat2.csv to the per-source periodogram and surrogate p-values"
     - "Table: source, N bursts, N same-transit pairs, best period, Z_max, global p, ladder class"
     - "Upper-limit curve: the duty cycle f excluded at 95% as a function of period for the five most active repeaters"
-  references: []
+  references: [chime2026second]
   data_resources:
     - name: "CHIME/FRB Catalog 2 page (release 20251231)"
       url: "https://chime-frb.ca/catalogs/catalog2"
@@ -559,7 +559,7 @@ problems:
     - "Per-tile pipeline (download, source finding, priorised plane fluxes, spike statistics)"
     - "Candidate and control tables; per-plane flux-limit maps (W m^-2)"
     - "Short note on the OH maser recovery as a completeness calibration"
-  references: []
+  references: [goedhart2024smgps]
   data_resources:
     - name: "MGPS-1.3 data release landing page (DOI 10.48479/3wfd-e270)"
       url: "https://archive-gw-1.kat.ac.za/public/repository/10.48479/3wfd-e270/index.html"

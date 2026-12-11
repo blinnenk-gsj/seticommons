@@ -917,72 +917,56 @@ problems:
   tags: [hunt-flashes, neowise, wise, near-infrared, single-frame, flashes, gaia-dr4, open-data, speed-medium]
 
 - id: h-flashes-tess-ffi-single-cadence-nearby-stars
-  title: "Search for one-frame flashes from every star within 100 pc in TESS"
+  title: "Which short flashes could TESS have seen around nearby stars?"
   area: optical-ir
   kind: data-analysis
-  difficulty: intermediate
+  difficulty: advanced
   statement: |
-    Since sector 56, TESS full-frame images are taken every 200 s, and the TESS-SPOC light curves
-    include every star within 100 pc on silicon ([[caldwell2020tess]]). A star is watched for about 27
-    days per sector without gaps longer than the data downlink, so a flash lasting seconds to minutes
-    raises one or two cadences out of about 10,000. Search the TESS-SPOC FFI light curves of all
-    reliable Gaia DR4 stars within 100 pc for single- or double-cadence brightenings that are not
-    flare-shaped, not shared by neighbours on the same camera, and not cosmic rays. Flashes shorter
-    than one 2-s frame are deleted onboard: use the survival table of
-    `h-flashes-fl-tess-onboard-crm-clipping` to state the limit. Builds on the shards of
-    `cg-tess-ffi-occulter-trains` (same files, sectors 56-86), whose download can be shared.
+    Search TESS-SPOC light curves from 200 s full-frame images in sectors 56–86 for one- or
+    two-cadence brightenings. Restrict the search to quality-selected Gaia DR4 stars within 100 pc.
+    The TESS Input Catalog selection and the number of targets processed per detector affect
+    availability [[caldwell2020tess]]. Count the stars with usable data before quoting a limit.
 
-    **Data.** HLSP TESS-SPOC, files hlsp_tess-spoc_tess_phot_<TIC>-s<NNNN>_tess_v1_lc.fits from the
-    per-sector scripts https://archive.stsci.edu/hlsps/tess-spoc/download_scripts/hlsp_tess-spoc_tess_phot_s<NNNN>_tess_v1_dl-lc.sh
-    (sector 70: 159,883 files; one file 1.13 MB, both measured 2026-12-07). Select files by TIC
-    cross-match to the Gaia DR4 100 pc sample (TIC v8.2 carries Gaia DR2 ids; map with
-    gaiadr4.dr3_neighbourhood and DR2-DR3 neighbourhood tables). Pixels for candidates: TESSCut.
+    **Select a pilot.** Start with sector 70, camera 1. Cross-match the sector target list to Gaia
+    at the observing epoch, retaining ambiguous matches separately. Inspect actual time stamps, data
+    quality flags, exposure lengths, gaps and the fraction of each aperture’s light due to neighbours.
+    Estimate volume from the pilot before extending to other sectors. The full sample may require
+    hundreds of GB. Reuse existing data where file identifiers and checksums match.
 
-    **Volume and compute.** Stars within 100 pc are a few percent of TESS-SPOC targets: an estimated
-    5,000-10,000 light curves per sector, 31 sectors, about 200,000-300,000 files, 0.25-0.35 TB.
-    Shard = one sector and camera. Detector per file under 0.1 s; total under 20 CPU-h; download
-    dominates. Test shard: sector 70, camera 1.
+    **Freeze a detector.** Start with simple aperture photometry, a robust local baseline over 15
+    cadences and one- and two-cadence filters. Mask poor-quality data and document the chosen buffer
+    around momentum dumps and scattered light. Estimate the noise locally, including correlated
+    errors. Calibrate the maximum test statistic on independent control stars and time windows,
+    accounting for the number of trials. Negative excursions are a useful diagnostic, but dips and
+    brightenings have different astrophysical and instrumental backgrounds.
 
-    **Test (pre-register).**
-    1. SAP flux, running median of 15 cadences (50 min), z = excess / (1.4826 x MAD); QUALITY = 0,
-       not within 3 cadences of momentum dumps or scattered-light flags.
-    2. Event: 1- or 2-cadence matched filter z >= 7, threshold raised until the negative-side
-       (dip) search gives < 1 expected event over the whole search.
-    3. Flare-shape test as in cg-tess-20s-subminute-flashes; flare-like events catalogued, not candidates.
-    4. Common-mode: reject if >= 3 other TESS-SPOC stars on the same camera and cadence have z >= 4.
-    5. Candidates: TESSCut pixels, PSF centroid on target, no moving source across neighbouring pixels
-       in adjacent cadences (asteroids, satellites), no bright neighbour within 2 pixels.
-    6. Limits: per star, fluence limit F versus duration (2 s-400 s) after the onboard-clipping
-       correction, and the observed time; E_iso = 4 pi d^2 F and the beamed E_tx = F Omega d^2
-       (10 m aperture at 800 nm). For scale, a 0.1% excess of a T = 10 star (TESS-band flux about
-       5e-13 W m^-2) held for 200 s is F ~ 1e-13 J m^-2; at 50 pc that is E_iso ~ 3e24 J.
+    **Test recovery.** Inject 2–400 s flashes at random phases and a range of fluences. Model the
+    short integrations, onboard cosmic-ray mitigation and downlink cadence for each product before
+    detrending. Use the results of `h-flashes-fl-tess-onboard-crm-clipping` if validated. An injection
+    into a released light curve alone measures only downstream efficiency. Report that restriction
+    explicitly if the onboard selection cannot be modelled.
 
-    **False positives.** Residual cosmic rays (clipping leaves rare double hits), spacecraft
-    pointing jitter and momentum dumps (common-mode), Earth and Moon scattered light, asteroids
-    (slow: hours per pixel, but bright ones crossing a 21 arcsec pixel take about an hour; check
-    sb_ident), flares of the target or neighbours, eclipsing binaries' egress (shape), and glints
-    from Earth-orbiting objects: TESS sees the geosynchronous belt and higher orbits from outside, so
-    candidates go through `h-flashes-tool-optical-glint-vetter` in spacecraft mode
-    ([[corbett2020orbital]], [[tanaka2025second]]).
+    **Vet the events.** Check neighbouring stars on the detector, cutouts, centroid motion, saturation,
+    moving objects and glints [[corbett2020orbital]], [[tanaka2025second]]. Compare flare morphology
+    with [[howard2022no]]. Preserve ambiguous cases where the available pixels cannot decide.
 
-    **Detection and null.** Unexplained events are reported with pixel data; a null sets per-star
-    flash limits for every star within 100 pc observed by TESS since 2022, probably the largest
-    nearby-star exposure of any archive in the ledger (estimate: 200,000-300,000 star-sectors, about
-    15,000-22,000 star-years).
+    **Limits.** Give the live time per star and threshold fluence F as a function of pulse duration
+    and recovery fraction. If converting to E_iso = 4πd²F, give the energy in joules, the distance
+    in metres and the spectral assumption used for the TESS response. Separate unobserved stars,
+    unusable sectors and non-detections. Report an occurrence limit only for a stated arrival model.
   background: |
-    The 20-s light curves cover about 1,000-3,000 stars per sector (cg-tess-20s-subminute-flashes);
-    FFI light curves cover all nearby stars at a coarser sampling. Prior TESS technosignature work
-    used FFIs for Ellipsoid windows ([[cabrales2024searching]]) and a GRB ring ([[seto2026tess]]).
-    **What is new:** a blind single-cadence flash search of every 100 pc star in the 200 s FFIs, with
-    per-star energy limits corrected for onboard clipping.
+    [[cabrales2024searching]] and [[seto2026tess]] selected windows using an external timing event.
+    A blind search of the available cadence data tests a different signal population and incurs a
+    larger trials factor. Each limit depends on the actual coverage and on losses before the data
+    reached the ground.
   acceptance_criteria:
-    - "The star list, thresholds and the common-mode rule are pre-registered; the test shard runs first."
-    - "The negative-side null and injection completeness (2-400 s flashes, after the clipping correction) are published."
-    - "Every candidate is listed with pixel-level vetting and evidence-ladder class."
-    - "Per-star limits and observed time are delivered for every star processed."
+    - "Publish the pilot, sample query, selection, thresholds, control population and full search manifest."
+    - "Report usable star-hours, phase-dependent recovery for 2–400 s injections and uncertainty in the false-alarm rate."
+    - "Document pixel, flare and common-mode checks for each surviving event."
+    - "Release per-star sensitivity or a missing-coverage reason, with no limit applied outside the sampled data."
   deliverables:
-    - "Sharded code (shared download with cg-tess-ffi-occulter-trains where possible)"
-    - "Event, null, injection and per-star limit tables"
+    - "Reproducible selection and search code with a list of processed sectors, files and quality masks."
+    - "Event, control, injection and per-star sensitivity tables."
   references: [caldwell2020tess, ricker2014transiting, cabrales2024searching, seto2026tess, howard2022no, corbett2020orbital, tanaka2025second]
   data_resources:
     - name: "TESS-SPOC HLSP"

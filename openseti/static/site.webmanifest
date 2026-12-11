@@ -1,11 +1,11 @@
 {
   "name": "SETI Commons",
   "short_name": "SETI Commons",
-  "description": "The open, AI-native search for extraterrestrial intelligence.",
+  "description": "Search for signs of technology beyond Earth.",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#0f1115",
-  "theme_color": "#0f1115",
+  "background_color": "#faf9f6",
+  "theme_color": "#faf9f6",
   "icons": [
     {
       "src": "/static/brand/icon-192.png",

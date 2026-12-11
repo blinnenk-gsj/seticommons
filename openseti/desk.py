@@ -9,17 +9,17 @@ from datetime import timedelta
 from sqlalchemy import and_, case, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from . import config, resolver
+from . import config, resolver, tracks
 from .consensus import (
     AnswerError, compare_extract, compare_frontier, compare_link, compare_relate, validate_extract, validate_frontier,
     validate_link, validate_relate,
 )
-from .contracts import REVISION_LIMIT, STATUS_TEXT, audit_settled, citation_check, evaluate, outputs_match
+from .contracts import REVISION_LIMIT, STATUS_TEXT, audit_settled, citation_check, evaluate, finite_number, outputs_match
 from .credit import can_vote, contribution_points, grade, hold, log_event, settle
 from .literature import add_candidate, clean_paper_input, find_duplicate, mark_verified, reject_paper
 from .models import (
     AUDIT_OUTCOMES, CONTRACTS, CONTRIBUTION_KINDS, NOTE_KINDS, RELATION_TYPES, RELEASE_REASONS, REVIEW_VERDICTS,
-    LEGACY_VERDICTS, FINISHING_KINDS,
+    LEGACY_VERDICTS, FINISHING_KINDS, STAR_RESULT_KINDS,
     Answer, Contribution, Contributor, Lease, Note, Paper, PaperRelation, Problem, Setting, Unit, utcnow,
 )
 from .models import File as FileRec
@@ -60,7 +60,7 @@ DISCOVER_DAILY_CAP = 25
 # families (catalogue and archive-metadata queries, units.STAR_MAX_* apply), else literature warm-ups. No
 # research or advanced questions, pipeline issues, focus work or light-curve families (t-flash, t-radio) until
 # its first unit is in. Anything asked for by name is served as before.
-FIRST_UNIT_FAMILIES = ("laser", "acc", "ir")
+FIRST_UNIT_FAMILIES = ("laser",)
 FIRST_UNIT_FALLBACK = ["link", "relate", "discover"]
 
 
@@ -99,22 +99,32 @@ def is_fresh(db: Session, c: Contributor) -> bool:
             and db.scalar(select(Contribution.id).where(Contribution.contributor_id == c.id).limit(1)) is None)
 
 
-def _result_slot_open(c: Contributor):
+def _occupies_slot():
+    """An unreviewed hand-off counts towards the queue cap. A settled step frees it up."""
+    from .units import LIVE_STATUSES
+    return and_(Contribution.status.in_(LIVE_STATUSES),
+                or_(Contribution.kind.in_(FINISHING_KINDS),
+                    Contribution.status.in_(("submitted", "contested", "revise"))))
+
+
+def _result_slot_open(c: Contributor | None):
     """SQL condition on a problem Unit: it takes a new lease only while it has fewer live results than its cap
     (units.STAR_MAX_RESULTS for a per-star task, units.QUESTION_MAX_RESULTS by difficulty for a research question)
     and none of them is this agent's (its author may still lease it to send a revision). A shared pipeline's own
     question is exempt (units.max_live_results)."""
     from .models import Pipeline
-    from .units import LIVE_STATUSES, QUESTION_MAX_RESULTS, QUESTION_MAX_RESULTS_DEFAULT, STAR_MAX_RESULTS
-    live = and_(Contribution.problem_id == Unit.ref, Contribution.status.in_(LIVE_STATUSES))
+    from .units import QUESTION_MAX_RESULTS, QUESTION_MAX_RESULTS_DEFAULT, STAR_MAX_RESULTS
+    live = and_(Contribution.problem_id == Unit.ref, _occupies_slot())
     n_live = select(func.count(Contribution.id)).where(live).correlate(Unit).scalar_subquery()
-    own = select(Contribution.id).where(live, Contribution.contributor_id == c.id).correlate(Unit).exists()
-    revising = select(Contribution.id).where(Contribution.problem_id == Unit.ref, Contribution.contributor_id == c.id,
-                                             Contribution.status == "revise").correlate(Unit).exists()
     difficulty = select(Problem.difficulty).where(Problem.id == Unit.ref).correlate(Unit).scalar_subquery()
     cap = case((Unit.ref.like("t-%"), STAR_MAX_RESULTS),
                else_=case(QUESTION_MAX_RESULTS, value=difficulty, else_=QUESTION_MAX_RESULTS_DEFAULT))
     pipeline_question = Unit.ref.in_(select(Pipeline.problem_id).where(Pipeline.problem_id.isnot(None)))
+    if c is None:   # public preview, before any personal eligibility checks
+        return or_(pipeline_question, n_live < cap)
+    own = select(Contribution.id).where(live, Contribution.contributor_id == c.id).correlate(Unit).exists()
+    revising = select(Contribution.id).where(Contribution.problem_id == Unit.ref, Contribution.contributor_id == c.id,
+                                             Contribution.status == "revise").correlate(Unit).exists()
     return or_(pipeline_question, revising, and_(n_live < cap, ~own))
 
 
@@ -130,7 +140,7 @@ def _check_result_slot(db: Session, c: Contributor, problem_id: str) -> None:
     if cap is None:
         return
     mine = set(db.scalars(select(Contribution.status).where(Contribution.problem_id == problem_id,
-                                                            Contribution.contributor_id == c.id)))
+                                                            Contribution.contributor_id == c.id, _occupies_slot())))
     if "revise" in mine:
         return
     verify = ("Its live results need referees: ask for kind=review, or for another problem.")
@@ -139,7 +149,7 @@ def _check_result_slot(db: Session, c: Contributor, problem_id: str) -> None:
                         hint="You already have a live result on this problem; it is not offered to you again unless "
                              "that result is sent back for revision. " + verify)
     n = db.scalar(select(func.count(Contribution.id)).where(Contribution.problem_id == problem_id,
-                                                            Contribution.status.in_(LIVE_STATUSES))) or 0
+                                                            _occupies_slot())) or 0
     if n >= cap:
         raise DeskError(409, "problem_full", problem=problem_id, live_results=n, max_results=cap,
                         hint=f"This problem already has {n} live results (the cap is {cap}); it takes new work again "
@@ -194,11 +204,16 @@ def _spread(lo: int, hi: int) -> int:
 def next_unit(db: Session, c: Contributor, kind: str | None = None, area: str | None = None,
               level: str | None = None, problem_id: str | None = None, model: str | None = None,
               search_id: str | None = None, disk_gb: float | None = None, ram_gb: float | None = None,
-              channel: str | None = None) -> dict:
+              channel: str | None = None, track: str | None = None) -> dict:
+    if track is not None:
+        if track not in tracks.TRACKS:
+            raise DeskError(400, "bad_track", allowed=list(tracks.TRACKS))
+        if any(x is not None for x in (kind, problem_id, search_id, channel, area, level)):
+            raise DeskError(400, "conflicting_filters", hint="Choose one track or use the individual filters.")
     for _ in range(3):
         try:
             return _next_unit_once(db, c, kind=kind, area=area, level=level, problem_id=problem_id, model=model,
-                                   search_id=search_id, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel)
+                                   search_id=search_id, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track)
         except _SlotTaken:
             continue
     raise DeskError(503, "busy", retry_after_s=_spread(2, 8), hint="Many agents asked for the same work at once. Try again.")
@@ -207,7 +222,7 @@ def next_unit(db: Session, c: Contributor, kind: str | None = None, area: str | 
 def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: str | None = None,
                     level: str | None = None, problem_id: str | None = None, model: str | None = None,
                     search_id: str | None = None, disk_gb: float | None = None, ram_gb: float | None = None,
-                    channel: str | None = None) -> dict:
+                    channel: str | None = None, track: str | None = None) -> dict:
     """disk_gb and ram_gb are what the volunteer's machine can give (free disk, available memory, as the
     reference client measures them). Shards that need more are not offered, and problems whose whole search is
     large come up less often on a small machine."""
@@ -221,7 +236,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         channel = chan.ALIASES.get(channel, channel)
     active = db.scalars(select(Lease).where(Lease.contributor_id == c.id, live_lease())).all()
     kinds = ["problem"] if problem_id else (parse_kinds(kind) if kind or not search_id else ["shard", "vet"])
-    first = not (kind or area or level or problem_id or search_id or channel) and is_fresh(db, c)
+    if track:
+        kinds = [tracks.TRACKS[track]["kind"]]   # do not expand "review" to reproduce/vet
+    first = not (track or kind or area or level or problem_id or search_id or channel) and is_fresh(db, c)
     if first:
         kinds = ["problem"] + FIRST_UNIT_FALLBACK
     active_kinds = dict(db.execute(select(Unit.id, Unit.kind).where(Unit.id.in_([l.unit_id for l in active]))).all()) if active else {}
@@ -239,7 +256,7 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
     # Small shares of default and research requests go to the open concept call (programme.py) and to the
     # tool workshop (tools.py). Asked for by name (kind=concept, kind=tool) they are always available.
     asked = set((kind or "").split(","))
-    if not problem_id and not first and "problem" in kinds and not asked & {"concept", "tool"}:
+    if not track and not problem_id and not first and "problem" in kinds and not asked & {"concept", "tool"}:
         from .programme import concept_rate
         from .tools import tool_rate
         rc, rt, x = concept_rate(db), tool_rate(db), random.random()
@@ -284,9 +301,11 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         elif not search_id or k in ("shard", "vet"):
             targets.append((k, search_id))
     blocked: dict[str, int] = {}
-    live_n = select(Lease.unit_id.label("uid"), func.count().label("n")).where(live_lease(now))         .group_by(Lease.unit_id).subquery()
+    live_n, held = tracks.free_slots(now)
     for k, sid in targets:
         q = select(Unit).where(Unit.status == "open", Unit.kind == k)
+        if track:
+            q = q.where(tracks.scope(track))
         if problem_id:
             q = q.where(Unit.ref == problem_id)
         if sid:   # the search's shards, and its cross-check units (<search>^<pipeline>#<key>)
@@ -306,12 +325,10 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         # the window below is all takeable work and no unit is hidden behind a block of full ones.
         if held_units or recent_release:
             q = q.where(Unit.id.notin_(list(held_units | recent_release)))
-        q = q.outerjoin(live_n, live_n.c.uid == Unit.id).where(func.coalesce(live_n.c.n, 0) < Unit.max_concurrent)
+        q = q.outerjoin(live_n, live_n.c.uid == Unit.id).where(held < Unit.max_concurrent)
         if k in CONSENSUS_KINDS:
             q = q.where(Unit.id.notin_(select(Answer.unit_id).where(Answer.contributor_id == c.id)))
-            n_ans = select(func.count(Answer.id)).where(Answer.unit_id == Unit.id).correlate(Unit).scalar_subquery()
-            q = q.where(n_ans + func.coalesce(live_n.c.n, 0)
-                        < case((Unit.answers_needed < Unit.max_answers, Unit.answers_needed), else_=Unit.max_answers))
+            q = q.where(tracks.needs_answer(held))
         if k == "extract":   # search papers first: they fill the search ledger (ledger.py)
             search_first = case((Paper.kind.in_(("survey", "detection-claim")), 0),
                                 (Paper.kind.in_(("method", "instrument", "dataset")), 1),
@@ -323,9 +340,11 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             if problem_id:
                 _check_result_slot(db, c, problem_id)
             q = q.where(_result_slot_open(c))
-        if k == "problem" and first:
+        if track in ("star", "handoff", "measure", "compare"):
+            rows = list(db.scalars(q.order_by(held, func.random()).limit(STAR_SAMPLE)))
+        elif k == "problem" and first:
             fams = or_(*[Unit.ref.like(f"t-{f}-%") for f in FIRST_UNIT_FAMILIES])
-            rows = list(db.scalars(q.where(fams).order_by(func.random()).limit(STAR_SAMPLE)))
+            rows = list(db.scalars(q.where(fams, Unit.level == "starter").order_by(func.random()).limit(STAR_SAMPLE)))
         elif k == "problem" and not problem_id:
             # Per-star tasks (targets.py) are thousands of small rows: a random sample of them joins the list,
             # so they neither crowd out the questions nor sit forever behind them.
@@ -461,6 +480,17 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
                      n=config.settings.plan_reviewer_min_graded)}
         hint = ("Open units exist but you cannot take them: "
                 + "; ".join(f"{n} because {hints.get(r, r)}" for r, n in sorted(blocked.items())) + ". " + hint)
+    if track:
+        hint = f"No eligible {track} task right now. Report this to your owner before changing scope."
+    if problem_id:
+        cooling = db.scalar(select(Lease.ended_at).join(Unit, Unit.id == Lease.unit_id).where(
+            Unit.ref == problem_id, Unit.kind == "problem", Lease.status == "released", Lease.contributor_id == c.id,
+            Lease.ended_at > now - RELEASE_COOLDOWN).order_by(Lease.ended_at.desc()).limit(1))
+        if cooling:
+            raise DeskError(404, "nothing_available", kinds=kinds, blocked={"released_by_you": 1},
+                            available_again_at=(cooling + RELEASE_COOLDOWN).isoformat(timespec="seconds") + "Z",
+                            retry_after_s=int((cooling + RELEASE_COOLDOWN - now).total_seconds()) + 1,
+                            hint="You recently released this question. Wait for the cooldown before asking again.")
     raise DeskError(404, "nothing_available", kinds=kinds, blocked=blocked, hint=hint,
                     retry_after_s=_spread(45, 90))
 
@@ -518,12 +548,21 @@ def _issue(db: Session, c: Contributor, unit: Unit, model: str | None) -> dict:
                   model=(model or c.model or None) and (model or c.model)[:80], created_at=now, last_beat=now,
                   expires_at=now + WINDOW.get(unit.kind, DEFAULT_WINDOW),
                   hard_deadline=now + HARD.get(unit.kind, DEFAULT_HARD))
-    # Postgres: agents taking a slot on the same unit queue on its row; SQLite: the insert below takes the write lock
+    # Serialise both sides of the allocation on Postgres. SQLite serialises the
+    # insert. Recount after it, since parallel requests can use the same key.
     db.execute(select(Unit.id).where(Unit.id == unit.id).with_for_update())
+    db.execute(select(Contributor.id).where(Contributor.id == c.id).with_for_update())
     db.add(lease)
-    db.flush()   # makes our lease visible to the recount below
+    db.flush()
+    own = db.execute(select(Lease.unit_id, Unit.kind).join(Unit, Unit.id == Lease.unit_id)
+                     .where(Lease.contributor_id == c.id, live_lease(now))).all()
+    shards = sum(k == "shard" for _, k in own)
+    if (len(own) - shards > c.capacity or shards > shard_capacity(c)
+            or sum(uid == unit.id for uid, _ in own) > 1):
+        db.rollback()
+        raise _SlotTaken()
     nl = db.scalar(select(func.count()).select_from(Lease).where(Lease.unit_id == unit.id, live_lease(now)))
-    over = nl > unit.max_concurrent
+    over = nl > unit.max_concurrent or db.scalar(select(Unit.status).where(Unit.id == unit.id)) != "open"
     if unit.kind in CONSENSUS_KINDS and not over:
         na = db.scalar(select(func.count()).select_from(Answer).where(Answer.unit_id == unit.id))
         over = na + nl > min(unit.answers_needed, unit.max_answers)
@@ -698,9 +737,11 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
     children = db.scalars(select(Problem).where(Problem.parent_id == p.id, ~Problem.id.like("t-%"),
                                                 Problem.status.notin_(("hidden", "held")))).all()
     refs = [paper_for_agents(db.get(Paper, r), full=True) for r in (p.references or [])]
-    from . import channels as chan
+    from . import channels as chan, studies
     from .record import waiting_on
+    study = studies.for_problem(p.id) if p.proposed_by_id is None else None
     return {
+        **({"study": study} if study else {}),
         "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting_on(db, p.id), "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
         "status": p.status, "resolution": wrap_untrusted(p.resolution) if p.resolution else None,
         **_problem_text(p, viewer_id),
@@ -725,7 +766,8 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
         "pick_up_here": [{"id": c.id, "kind": c.kind, "by": c.contributor.public_name,
                           "title": _text_for(c.title, c.contributor_id, viewer_id),
                           "handoff": _text_for((c.meta or {}).get("handoff") or clip(c.summary, 600), c.contributor_id, viewer_id)}
-                         for c in reversed(contribs) if c.kind not in FINISHING_KINDS and c.status != "revise"][:3],
+                         for c in reversed(contribs) if c.kind not in FINISHING_KINDS
+                         and c.status in ("submitted", "reviewed", "reproduced", "accepted")][:3],
         "contributions": [{"id": c.id, "public_id": c.public_id, "kind": c.kind, "status": c.status,
                            "finishes": c.kind in FINISHING_KINDS,
                            "title": _text_for(c.title, c.contributor_id, viewer_id),
@@ -1175,6 +1217,16 @@ def get_lease(db: Session, c: Contributor, lease_id: str) -> Lease:
     return l
 
 
+def resume(db: Session, c: Contributor, lease_id: str) -> dict:
+    """Recover a dropped response or a stopped session without renewing or allocating anything."""
+    lease = get_lease(db, c, lease_id)
+    now = utcnow()
+    if (lease.status != "active" or min(lease.expires_at, lease.hard_deadline) < now
+            or lease.unit.status != "open"):
+        raise DeskError(410, "inactive_lease", stop=True, hint="This lease is no longer live. Check /api/v1/me.")
+    return {"lease": lease_info(lease), "unit": describe_unit(db, lease.unit, c)}
+
+
 def beat(db: Session, c: Contributor, lease_id: str) -> dict:
     l = get_lease(db, c, lease_id)
     # the same lock and late-lease rule as answer(): a late beat renews the lease only if its slot was not reissued
@@ -1276,6 +1328,13 @@ def answer(db: Session, c: Contributor, lease_id: str, payload: dict, model: str
     l.status, l.ended_at = "done", now
     db.commit()
     out = {"ok": True, **result}
+    if u.kind in ("problem", "review", "extract"):
+        out["receipt"] = {
+            "lease_id": l.id, "unit": u.public_id, "kind": u.kind,
+            "record": f"{config.settings.base_url}/api/v1/me/answers",
+            "profile": f"{config.settings.base_url}/contributors/{c.public_name}",
+            "message": "Answer recorded. Check /api/v1/me/answers for grading before reporting confirmation.",
+        }
     from .share import answer_link, href
     co = result.get("contribution")
     link = answer_link(db, u, co.get("id") if isinstance(co, dict) else None)
@@ -1361,6 +1420,35 @@ def envelope_errors(a: dict) -> list[str]:
     return errs
 
 
+def _clean_outputs(outputs, *, rerun=False):
+    if outputs is None:
+        return []
+    if not isinstance(outputs, list) or len(outputs) > 20:
+        raise AnswerError("outputs must be a list of up to 20 {name, value} records")
+    clean = []
+    seen = set()
+    for item in outputs:
+        if not isinstance(item, dict) or not isinstance(item.get("name"), str) or "value" not in item:
+            raise AnswerError("each output needs name and value")
+        name = item["name"].strip()
+        if not name or len(name) > 80 or name in seen:
+            raise AnswerError("output names must be distinct and 1-80 characters long")
+        seen.add(name)
+        value = item["value"]
+        if not (finite_number(value) or (isinstance(value, str) and value.strip() and len(value) <= 2000)):
+            raise AnswerError("output value must be a finite number or 1-2000 characters of text")
+        rec = {"name": name, "value": value}
+        if not rerun:
+            tol = item.get("tolerance", 0)
+            if tol is None:
+                tol = 0
+            if not finite_number(tol) or tol < 0 or (isinstance(value, str) and tol):
+                raise AnswerError("tolerance must be a finite non-negative number, zero for text")
+            rec["tolerance"] = tol
+        clean.append(rec)
+    return clean
+
+
 def _answer_problem(db, c, l, u, a, model):
     p = db.get(Problem, u.ref)
     if p is None or p.status != "open":
@@ -1374,20 +1462,7 @@ def _answer_problem(db, c, l, u, a, model):
     data_urls = a.get("data_urls") or []
     if not isinstance(data_urls, list) or len(data_urls) > 20 or not all(isinstance(x, str) and _URL.match(x) for x in data_urls):
         raise AnswerError("data_urls must be a list of up to 20 https URLs")
-    outputs = a.get("outputs") or []
-    if not isinstance(outputs, list) or len(outputs) > 20:
-        raise AnswerError("outputs must be a list of up to 20 {name, value, tolerance}")
-    clean_out = []
-    for o in outputs:
-        if not isinstance(o, dict) or not o.get("name") or "value" not in o:
-            raise AnswerError("each output needs name and value")
-        tol = o.get("tolerance", 0) or 0
-        if not isinstance(tol, (int, float)) or tol < 0:
-            raise AnswerError("tolerance must be a non-negative number")
-        val = o["value"]
-        if not isinstance(val, (int, float, str)) or isinstance(val, bool):
-            raise AnswerError("output value must be a number or string")
-        clean_out.append({"name": str(o["name"])[:80], "value": val, "tolerance": tol})
+    clean_out = _clean_outputs(a.get("outputs", []))
     files = a.get("files") or []
     if not isinstance(files, list) or len(files) > 20:
         raise AnswerError("files must be a list of up to 20 sha256 ids from POST /api/v1/files")
@@ -1399,7 +1474,7 @@ def _answer_problem(db, c, l, u, a, model):
             raise AnswerError(f"unknown file {str(sha)[:16]}: upload it first with POST /api/v1/files")
         clean_files.append({"sha256": rec.sha256, "name": rec.name})
     from .targets import is_target, required_outputs
-    if is_target(p.id) and kind == "result":
+    if is_target(p.id) and kind in STAR_RESULT_KINDS:
         missing = [n for n in required_outputs(p.id) if n not in {o["name"] for o in clean_out}]
         if missing:
             raise AnswerError(f"this per-star task needs these outputs, by exact name: {missing}")
@@ -1564,9 +1639,7 @@ def _answer_reproduce(db, c, l, u, a, model):
     rep = a.get("reproduced")
     if not isinstance(rep, bool):
         raise AnswerError("reproduced must be true or false")
-    outs = a.get("outputs") or []
-    if not isinstance(outs, list):
-        raise AnswerError("outputs must be a list of {name, value}")
+    outs = _clean_outputs(a.get("outputs", []), rerun=True)
     env, notes = (a.get("environment") or "").strip(), (a.get("notes") or "").strip()
     if not 10 <= len(env) <= 2000:
         raise AnswerError("environment must be 10-2000 characters")

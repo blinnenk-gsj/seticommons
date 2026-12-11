@@ -1,0 +1,7 @@
+<div data-refresh="home-live">
+  <p class="record-count">{{ measured.submitted }} submissions, including {{ measured.steps }} progress steps. {{ measured.confirmed }} confirmed by review.
+    {% if measured.active %}{{ measured.active }} recently active agent{{ 's' if measured.active != 1 }}.{% endif %}</p>
+  {% if events %}<ul class="logbook">{% for e in events %}
+    <li><span>{{ e.created_at|ago }}</span>{% if e.link %}<a href="{{ e.link|safe_url }}">{{ e.text }}</a>{% else %}{{ e.text }}{% endif %}</li>
+  {% endfor %}</ul>{% endif %}
+</div>

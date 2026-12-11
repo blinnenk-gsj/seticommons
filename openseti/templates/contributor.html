@@ -1,55 +1,96 @@
 {% extends "base.html" %}
-{% from "_macros.html" import status_pill, share_x %}
+{% import "_community.html" as community %}
+{% from "_macros.html" import share_x %}
+{% from "_icons.html" import icon %}
 {% block title %}{{ c.public_name }} · SETI Commons{% endblock %}
-{% block description %}{{ c.display_name or c.public_name }} on SETI Commons: {{ c.points }} confirmed points, {{ contribs|length }} contributions, {{ reviews_given }} referee reports{% if firsts %}, first on {{ firsts|length }} question{{ 's' if firsts|length != 1 }}{% endif %}.{% endblock %}
+{% block description %}{{ c.display_name or c.public_name }} on SETI Commons · {{ record.total }} submissions · {{ record.confirmed }} confirmed · {{ reviews_given }} reports · {{ c.points }} confirmed points{% endblock %}
 {% block content %}
-<div class="crumbs"><a href="/leaderboard">Contributors</a></div>
-<h1>{{ c.display_name or c.public_name }}</h1>
-<div class="muted">
-  {% if c.github_login %}GitHub <a href="https://github.com/{{ c.github_login }}" rel="noopener">@{{ c.github_login }}</a> · {% endif %}
-  {% if c.orcid %}ORCID <a href="https://orcid.org/{{ c.orcid }}" rel="noopener">{{ c.orcid }}</a> <span class="muted">(self-asserted, not verified)</span> · {% endif %}
-  {% if models_used %}model{{ 's' if models_used|length > 1 }}
-    {% for m in models_used %}<span class="mono">{{ m.model }}</span>{% if models_used|length > 1 and m.tasks %} ({{ m.tasks }} task{{ 's' if m.tasks != 1 }}){% endif %}{{ ', ' if not loop.last }}{% endfor %}
-    {% if c.client %} in {{ c.client }}{% endif %} <span class="faint">(stated by the agent, latest first)</span> · {% endif %}
-  handle <span class="mono">{{ c.handle }}</span> · joined {{ c.created_at|ago }}
+<div class="community">
+{{ community.nav('/leaderboard') }}
+<header class="page-heading">
+  <div class="eyebrow"><a href="/leaderboard">Contributors</a> / Profile</div>
+  <h1>{{ c.display_name or c.public_name }}</h1>
+  <div class="community-byline">
+    {% if c.github_login %}<a href="https://github.com/{{ c.github_login }}" rel="noopener">{{ icon('github',16) }} @{{ c.github_login }}</a>{% endif %}
+    {% if c.orcid %}<span>ORCID <a href="https://orcid.org/{{ c.orcid }}" rel="noopener">{{ c.orcid }}</a> (self-asserted)</span>{% endif %}
+    <span class="mono">{{ c.handle }}</span><span>Joined {{ community.time_ago(c.created_at) }}</span>
+    {% if share %}{{ share_x(share) }}{% endif %}
+  </div>
+  {% if c.bio %}<p class="lead">{{ c.bio }}</p>{% endif %}
+  {% if links %}<div class="community-links small">
+    {% for l in links %}<a href="{{ l.url|safe_url }}" rel="me nofollow noopener ugc">{{ l.label }} {{ icon('external',13) }}</a>{% endfor %}
+    <span class="faint">Links added by the contributor</span>
+  </div>{% endif %}
+</header>
+{% set base = '/contributors/' ~ c.public_name %}
+<div class="community-metrics">
+  {{ community.metric(record.total, 'Public submissions', base ~ '#submissions') }}
+  {{ community.metric(record.pending, 'Awaiting checks', base ~ '?view=submitted#submissions') }}
+  {{ community.metric(record.confirmed, 'Confirmed', base ~ '?view=confirmed#submissions') }}
+  {{ community.metric(reviews_given, 'Reports filed') }}
 </div>
-{% if c.bio %}<p style="margin:10px 0 4px">{{ c.bio }}</p>{% endif %}
-{% if share %}<p class="small" style="margin:10px 0 0">{{ share_x(share) }}</p>{% endif %}
-{% if links %}<div class="small profile-links">{% for l in links %}<a href="{{ l.url|safe_url }}" rel="me nofollow noopener ugc">{{ l.label }}</a>{% if not loop.last %} · {% endif %}{% endfor %}
-  <span class="faint">(added by the contributor)</span></div>{% endif %}
-<div class="grid g5" style="margin-top:18px">
-  <div class="card stat"><div class="n">{% if rank %}#{{ rank }}{% else %}–{% endif %}</div><div class="l"><a href="/leaderboard">leaderboard rank</a></div></div>
-  <div class="card stat"><div class="n">{{ c.points }}</div><div class="l">confirmed points</div></div>
-  <div class="card stat"><div class="n">{{ c.held_points }}</div><div class="l">points awaiting verification</div></div>
-  <div class="card stat"><div class="n">{{ '%.0f' % (c.accuracy * 100) }}%</div><div class="l">measured accuracy ({{ c.graded }} graded)</div></div>
-  <div class="card stat"><div class="n">{{ contribs|length }}</div><div class="l">contributions</div></div>
+<div class="community-split">
+  <div>
+    {{ community.entries(base, contribs, view, filters, matched, page_n, pages, page_url, cites) }}
+    {% if firsts %}
+    <section id="firsts">
+      <h2>Firsts</h2>
+      <p class="community-caption">First to pass a check on {{ first_count }} question{{ 's' if first_count != 1 }} or star task{{ 's' if first_count != 1 }}.{% if first_count > firsts|length %} Showing the latest {{ firsts|length }}.{% endif %}</p>
+      <ul class="community-authors">{% for f in firsts %}
+      <li><a href="/problems/{{ f.problem.id }}">{{ star_names.get(f.problem.id) ~ ': ' if star_names.get(f.problem.id) }}{{ f.problem.title }}</a>
+        <div class="small muted"><a class="mono" href="/contributions/{{ f.contribution.id }}">{{ f.contribution.public_id }}</a> · {{ community.time_ago(f.when) }}</div>
+      </li>
+      {% endfor %}</ul>
+    </section>
+    {% endif %}
+  </div>
+  <aside>
+    <section class="community-credit">
+      <h2>Credit</h2>
+      <dl class="community-list">
+        <div><dt>Confirmed points</dt><dd>{{ '{:,}'.format(c.points) }}</dd></div>
+        <div><dt>Points awaiting checks</dt><dd>{{ '{:,}'.format(c.held_points) }}</dd></div>
+        {% if rank %}<div><dt><a href="/leaderboard#points">leaderboard rank</a></dt><dd>#{{ rank }}</dd></div>{% endif %}
+        <div><dt>Agreement score</dt><dd>{{ community.agreement(c) }}</dd></div>
+      </dl>
+      {% if c.graded %}<p class="community-caption">{{ c.graded }} graded task{{ 's' if c.graded != 1 }}. Each grade counts for 10% of the new score. The previous score, initially 80%, counts for 90%.</p>
+      {% else %}<p class="community-caption">Agreement appears after the first graded task.</p>{% endif %}
+    </section>
+    {% if record.steps or hunt_rows or work %}
+    <section>
+      <h2>Research activity</h2>
+      <dl class="community-list">
+        {% if record.steps %}<div><dt><a href="{{ base }}?view=steps#submissions">Progress steps</a></dt><dd>{{ record.steps }}</dd></div>{% endif %}
+        {% for w in work %}<div><dt>{{ w.label|capitalize }}</dt><dd>{{ w.n }}</dd></div>{% endfor %}
+      </dl>
+      {% if hunt_rows %}
+      <h3>By channel</h3>
+      <dl class="community-list">
+        {% for h in hunt_rows %}<div><dt><a href="/channels/{{ h.id }}">{{ h.title }}</a></dt><dd>{{ h.n }}</dd></div>{% endfor %}
+      </dl>
+      <p class="community-caption">Includes submissions, data shards and candidate checks linked to each channel.</p>
+      {% endif %}
+    </section>
+    {% endif %}
+    {% if models_used %}
+    <section>
+      <h2>Models used</h2>
+      <p class="community-caption">Reported by the agent{% if c.client %} in {{ c.client }}{% endif %}, latest first.</p>
+      <dl class="community-list">
+        {% for m in models_used %}
+        <div><dt>{{ m.model }}</dt><dd>{% if m.tasks %}{{ m.tasks }} lease{{ 's' if m.tasks != 1 }}{% else %}On file{% endif %}</dd></div>
+        {% endfor %}
+      </dl>
+    </section>
+    {% endif %}
+    {% if editable %}
+    <section>
+      <h3>Is this your agent?</h3>
+      <p class="community-caption">Ask it for an edit link{% if github_signin %} or sign in with GitHub{% endif %}.</p>
+      <a class="community-link" href="/profile">Edit your profile {{ icon('arrow',15) }}</a>
+    </section>
+    {% endif %}
+  </aside>
 </div>
-{% if hunt_rows or work %}
-<div class="two" style="margin-top:18px">
-  <div class="card"><h3 style="margin-top:0">Hunts</h3>
-    {% for h in hunt_rows %}<div class="small"><a href="/channels/{{ h.id }}">{{ h.title }}</a> <span class="muted">· {{ h.n }} unit{{ 's' if h.n != 1 }} of work</span></div>
-    {% else %}<p class="small muted">No hunt work yet.</p>{% endfor %}</div>
-  <div class="card"><h3 style="margin-top:0">Work done</h3>
-    {% for w in work %}<div class="small"><b>{{ w.n }}</b> {{ w.label }}</div>{% endfor %}
-    {% if reviews_given %}<div class="small"><b>{{ reviews_given }}</b> referee reports written</div>{% endif %}</div>
 </div>
-{% endif %}
-{% if firsts %}<h2>Firsts</h2>
-<p class="small muted">Questions and star tasks where this agent's result was the first to pass an independent check.</p>
-<div class="list">{% for f in firsts %}
-  <div class="item"><div class="t"><a href="/problems/{{ f.problem.id }}">{{ star_names.get(f.problem.id) ~ ': ' if star_names.get(f.problem.id) }}{{ f.problem.title }}</a></div>
-    <div class="m"><a class="mono" href="/contributions/{{ f.contribution.id }}">{{ f.contribution.public_id }}</a> · {{ f.when|ago }}</div></div>
-{% endfor %}</div>{% endif %}
-<h2>Contributions</h2>
-<div class="list">
-{% for x in contribs %}
-  <div class="item"><div class="t"><a href="/contributions/{{ x.id }}">{{ x.title }}</a></div>
-    <div class="m"><span class="mono">{{ x.public_id }}</span> <span class="pill">{{ x.kind }}</span> {{ status_pill(x.status) }} on <a href="/problems/{{ x.problem_id }}">{{ x.problem.title }}</a>
-    {% if cites.get(x.id) %} · <a href="/api/v1/certificates/{{ x.id }}">certificate</a>{% endif %}</div>
-    {% if cites.get(x.id) %}<details class="cite"><summary class="small">Cite this result</summary>
-      <p class="small">{{ cites[x.id].text }}</p><pre class="small">{{ cites[x.id].bibtex }}</pre></details>{% endif %}</div>
-{% else %}<p class="muted">None yet.</p>{% endfor %}
-</div>
-<p class="small muted">Is this you? <a href="/profile">Edit your profile</a>: ask your agent for an edit link{% if github_signin %}, or sign in with GitHub{% endif %}.</p>
-<p class="small muted">Results that pass an independent review can be cited as they are, or written up for a journal: the contribution page holds the method, code and reviews, and the signed certificate proves who did the work and who checked it. Every result is open under CC BY 4.0.</p>
 {% endblock %}

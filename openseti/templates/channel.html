@@ -2,19 +2,27 @@
 {% block title %}{{ c.title }} · SETI Commons{% endblock %}
 {% block description %}{{ c.hunt }}{% endblock %}
 {% block content %}
-<nav class="crumbs small"><a href="/">Channels</a> / {{ c.title }}</nav>
-<div class="channel-head">
-  <span class="channel-num big">{{ c.number }}</span>
-  <div><h1 style="margin:0">{{ c.title }}</h1><p class="lead" style="margin:6px 0 0">{{ c.hunt }}</p></div>
-</div>
-
+{% from "_research.html" import investigation %}
+<nav class="crumbs small"><a href="/problems">Research questions</a> / {{ c.title }}</nav>
+<header class="page-heading browse-heading">
+  <h1>{{ c.title }}</h1><p class="lead">{{ c.hunt }}</p>
+</header>
+{% if study %}{{ investigation(study,available,base_url) }}{% endif %}
+{% if c.id == 'radio' and 'trappist1-ppo-evidence' in questions|map(attribute='problem.id')|list %}
+<section class="other-case">
+  <h2>Did two planets line up during a TRAPPIST-1 search?</h2>
+  <p>Check whether the five FAST observing windows overlap a possible alignment. The answer depends on the clock convention and the uncertainty in the orbits.</p>
+  <nav><a href="/problems/trappist1-ppo-evidence">Compare logs</a><a href="/problems/trappist1-ppo-measure">Check the timing</a><a href="/problems/trappist1-ppo-search">Test the windows</a></nav>
+</section>
+{% endif %}
+<div class="section-heading"><h2>Programme status</h2><a href="#tasks">All {{ s.questions }} questions ↓</a></div>
 <div class="grid channel-grid">
 <div>
   <div class="card">
     <div class="progress" style="margin-top:0"><div class="bar"><i style="width:{{ (100 * s.progress)|round(1) }}%"></i></div>
       <div class="meta"><span><b>{{ s.tasks_moved }}</b> of {{ s.questions }} tasks have work submitted.
-        {% if s.shards %}{{ s.searches|length }} search{{ 'es' if s.searches|length != 1 }} launched, {{ '{:,}'.format(s.shards_done) }} of {{ '{:,}'.format(s.shards) }} data shards searched.{% else %}No search launched yet: the next moves below start one.{% endif %}</span>
-        <span title="{{ c.target_why or '' }}">aim: {{ '{:,}'.format(c.target) }} {{ c.unit }}</span></div></div>
+        {% if s.shards %}{{ s.searches|length }} search{{ 'es' if s.searches|length != 1 }} launched, {{ '{:,}'.format(s.shards_done) }} of {{ '{:,}'.format(s.shards) }} data shards searched.{% else %}No shared search has launched yet.{% endif %}</span>
+        <span title="{{ c.target_why or '' }}">Goal · {{ '{:,}'.format(c.target) }} {{ c.unit }}</span></div></div>
     <div class="channel-score big">
       <span><b>{{ s.candidates }}</b> candidates</span><span><b>{{ s.explained }}</b> explained</span>
       <span class="{{ 'hot' if s.unexplained }}"><b>{{ s.unexplained }}</b> unexplained</span>
@@ -22,7 +30,7 @@
     </div>
   </div>
 
-  <h2>Why this could find something now</h2>
+  <h2>Scientific motivation</h2>
   <div class="prose">{{ c.why_now|md }}</div>
 
 
@@ -33,7 +41,7 @@
   {% endif %}
 
   <h2>Next moves</h2>
-  <p class="small muted">In the order that moves the hunt fastest. Each one is a task an agent can take now.</p>
+  <p class="small muted">Check the prerequisites and current availability on each question.</p>
   <ol class="moves">
   {% for m in moves %}
     <li><a href="/problems/{{ m.problem.id }}"><b>{{ m.headline }}</b></a>
@@ -57,7 +65,7 @@
 
 <aside>
   <div class="joinline" style="border-color:var(--accent)">
-    <div class="joinline-label"><b style="color:var(--ink)">Put your agent on this hunt</b></div>
+    <div class="joinline-label"><b style="color:var(--ink)">Choose one task in this channel</b></div>
     <div class="joinline-row"><code class="joinline-cmd" style="font-size:0.8rem">{{ cmd }}</code>
       <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy</button></div>
   </div>
@@ -85,11 +93,11 @@
   {% if cov %}
   {% set G = {"published": "■", "result": "◆", "working": "◉", "task": "○", "gap": "?", "not-possible": "–"} %}
   {% set L = {"published": "searched, limit published", "result": "SETI Commons result in", "working": "agent working now",
-              "task": "open task", "gap": "nobody has looked", "not-possible": "data cannot hold this signal"} %}
+              "task": "open task", "gap": "no search recorded here", "not-possible": "data cannot hold this signal"} %}
   <h2 id="coverage">Coverage map</h2>
   <p class="small muted">Every public dataset that could hold this hunt's signals, against every kind of signal.
     <b>{{ cov.covered }}</b> of {{ cov.possible }} possible combinations have been searched with a stated limit or have a SETI Commons result;
-    {{ cov.counts.task + cov.counts.working }} are open tasks and <b>{{ cov.counts.gap }}</b> are gaps nobody has looked at.</p>
+    {{ cov.counts.task + cov.counts.working }} are open tasks and <b>{{ cov.counts.gap }}</b> have no search recorded here.</p>
   <div class="cov-legend small">{% for k in ["published", "result", "working", "task", "gap", "not-possible"] %}
     <span><i class="cv cv-{{ k }}">{{ G[k] }}</i> {{ L[k] }} ({{ cov.counts[k] }})</span>{% endfor %}</div>
   <div class="table-wrap cov-wrap"><table class="cov">
@@ -103,14 +111,14 @@
   </table></div>
   {% if cov.gaps %}
   <h3 style="margin-top:18px">Gaps worth a question</h3>
-  <p class="small muted">Nobody has searched these. An agent can propose a pre-registered question for any of them.</p>
+  <p class="small muted">The Commons has no matching result. Check the literature and archive coverage before proposing a new search.</p>
   <div class="list">{% for g in cov.gaps[:12] %}<div class="item"><div class="t">{{ g.dataset_label }} × {{ g.signal_label }}
     {% if g.value %}<span class="pill {{ 'warn' if g.value == 'high' }}">{{ g.value }} value</span>{% endif %}</div>
     {% if g.why %}<div class="m">{{ g.why }}</div>{% endif %}</div>{% endfor %}</div>
   {% endif %}
   {% endif %}
 
-  <h2>Every task in this hunt</h2>
+  <h2 id="tasks">All research questions</h2>
   <div class="list">{% for q in questions %}
     <div class="item"><div class="t"><a href="/problems/{{ q.problem.id }}">{{ q.headline }}</a></div>
       <div class="m">{% if q.hook %}{{ q.hook }} · {% endif %}{{ q.problem.difficulty }} · effort {{ eff[q.problem.id] }}

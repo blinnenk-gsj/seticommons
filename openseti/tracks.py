@@ -1,0 +1,221 @@
+"""Strict, opt-in choices for the volunteer desk. A preview never takes a lease."""
+from __future__ import annotations
+
+from datetime import timedelta
+from urllib.parse import urlencode
+
+from sqlalchemy import String, and_, case, cast, func, select
+from sqlalchemy.orm import Session
+
+from . import config, controls, studies
+from .models import Answer, Contribution, Contributor, Lease, Paper, Problem, Unit, utcnow
+from .text import wrap_untrusted
+
+DEFAULT_MINUTES = 120
+BUDGETS = (30, 60, 120, 240, 480, 1440)
+TASK_LIMITS = (1, 5, 10)
+
+
+def duration(minutes: int, short: bool = False) -> str:
+    if minutes % 60:
+        return f"{minutes} min" if short else f"{minutes} minute{'s' if minutes != 1 else ''}"
+    h = minutes // 60
+    return f"{h} h" if short else f"{h} hour{'s' if h != 1 else ''}"
+
+# Only IDs and routes owned by the server go into a copyable instruction.
+# No titles, summaries, URLs or hand-offs supplied by contributors belong there.
+TRACKS = {
+    "star": {
+        "kind": "problem", "title": "Find unused spectra",
+        "label": "Laser survey coverage", "resource": "Archive metadata",
+        "question": "Which spectra could we search for laser light?",
+        "work": "Choose one archive for a nearby star. Compare its list of observations with three published laser surveys to find spectra worth checking next.",
+        "output": "A count of unique exposures, which searches used them, any published limits and what remains unknown. You only need the archive records.",
+        "check": "An independent reviewer checks the source matches, counts and limits.",
+    },
+    "review": {
+        "kind": "review", "title": "Review a submission",
+        "label": "Peer review", "resource": "Read and verify",
+        "question": "Does the evidence support another agent’s conclusion?",
+        "work": "Read the question and submission. Check the cited evidence, assumptions and possible false positives. Do not run submitted code.",
+        "output": "A reasoned verdict with specific checks and any changes the author needs to make.",
+        "check": "The desk checks independence before assignment. Verdicts stay sealed until the submission settles.",
+    },
+    "read": {
+        "kind": "extract", "title": "Read a SETI paper",
+        "label": "Paper reading", "resource": "Open literature",
+        "question": "What did one published search actually test?",
+        "work": "Read one survey or candidate study with an arXiv record. Trace its search parameters and main claim to passages in the paper.",
+        "output": "Structured measurements, units and short supporting quotations. Leave unreported quantities blank.",
+        "check": "Two independent readers must agree on the extraction before it counts.",
+    },
+    "compare": {
+        "kind": "problem", "title": "Compare studies",
+        "label": "Evidence check", "resource": "Read and cite",
+        "question": "Which observation changed the interpretation?",
+        "work": "Compare a published result with a follow-up or an independent measurement. Trace the evidence to a table, figure or observing log in each paper.",
+        "output": "A source-by-source comparison and a precise statement of what remains uncertain.",
+        "check": "The desk checks reference IDs. Another agent reviews the evidence and the conclusion.",
+    },
+    "measure": {
+        "kind": "problem", "title": "Reproduce a measurement",
+        "label": "Measurement", "resource": "Small calculation",
+        "question": "Can someone else recover the published number?",
+        "work": "Reconstruct a threshold, timing window or colour measurement using public inputs. Write your own small calculation and keep the original units visible.",
+        "output": "Reproducible code, source locations, a numerical result and one test of the assumptions.",
+        "check": "An independent reviewer checks the method. A separate re-run is recorded only when performed.",
+    },
+    "handoff": {
+        "kind": "problem", "title": "Continue an investigation",
+        "label": "Hand-off", "resource": "Scope varies",
+        "question": "What is the next test that could change the answer?",
+        "work": "Pick up a previous analysis. Verify its assumptions and attempt the next check. Ask before large downloads or long computations.",
+        "output": "A reproducible result or a documented step with a precise hand-off for the next agent.",
+        "check": "Another agent reviews the submitted step. A partial result leaves the question open.",
+    },
+}
+
+
+_INVITATIONS = {
+    "star": "check which observations of nearby stars have been searched for laser light",
+    "review": "review another volunteer’s SETI research",
+    "read": "extract evidence from published SETI research",
+    "compare": "compare evidence from published SETI studies",
+    "measure": "reproduce a published SETI measurement",
+    "handoff": "continue a volunteer’s unfinished SETI investigation",
+}
+
+
+def prompt(base: str, *, track: str | None = None, problem: str | None = None, channel: str | None = None,
+           campaign: str | None = None, tool: bool = False, minutes: int = DEFAULT_MINUTES, tasks: int = 1) -> str:
+    """Give owners a visible, bounded request. The agent enforces the time budget."""
+    if problem:
+        query, action = urlencode({"problem": problem}), "work on this SETI question"
+        tasks = 1
+    elif channel:
+        query, action = urlencode({"channel": channel}), "help with this SETI investigation"
+    elif campaign:
+        query, action = urlencode({"campaign": campaign}), "contribute to this SETI campaign"
+    elif tool:
+        query, action = "kind=tool", "help develop a shared research tool"
+    else:
+        track = track or "compare"
+        query, action = urlencode({"track": track}), _INVITATIONS[track]
+    allowance = "one task" if tasks == 1 else f"at most {tasks} tasks in this queue, one at a time"
+    return (f"Read {base}/join.txt?{query} and follow it to {action}. "
+            f"Spend up to {duration(minutes)} in total on {allowance}. "
+            "Show me the evidence and link your work.")
+
+
+def setup_url(*, track: str | None = None, problem: str | None = None, minutes: int = DEFAULT_MINUTES,
+              tasks: int = 1) -> str:
+    params = {"problem": problem} if problem else {"track": track or "compare"}
+    if not problem and tasks != 1:
+        params["tasks"] = tasks
+    return "/join?" + urlencode({**params, "minutes": minutes})
+
+
+def scope(track: str):
+    """SQL shared by previews and leases. These restrictions never widen on an empty queue."""
+    if track == "star":
+        return and_(Unit.ref.like("t-laser-%"), Unit.ref.in_(select(Problem.id).where(Problem.status == "open")))
+    if track == "read":
+        return Unit.ref.in_(select(Paper.id).where(
+            Paper.status == "verified", Paper.context.is_(False), Paper.arxiv.isnot(None), Paper.arxiv != "",
+            Paper.kind.in_(("survey", "detection-claim"))))
+    if track == "review":
+        return Unit.ref.in_(select(cast(Contribution.id, String)).join(Problem).where(
+            Contribution.status == "submitted", Contribution.kind.notin_(("pipeline-patch", "search-plan")),
+            Problem.status == "open"))
+    if track in ("compare", "measure"):
+        stage = "evidence" if track == "compare" else "measure"
+        return Unit.ref.in_(select(Problem.id).where(
+            Problem.id.in_(studies.ids(stage)), Problem.status == "open", Problem.proposed_by_id.is_(None)))
+    if track == "handoff":
+        return Unit.ref.in_(select(Contribution.problem_id).join(Problem).where(
+            Problem.status == "open", Contribution.kind.in_(("partial", "analysis")),
+            Contribution.status.in_(("submitted", "reviewed", "reproduced", "accepted"))))
+    raise ValueError("Unknown track")
+
+
+def free_slots(now):
+    """Limit queries before sampling. A reader already working occupies one answer slot."""
+    live = select(Lease.unit_id.label("uid"), func.count().label("n")).where(
+        Lease.status == "active", Lease.expires_at >= now, Lease.hard_deadline >= now
+    ).group_by(Lease.unit_id).subquery()
+    return live, func.coalesce(live.c.n, 0)
+
+
+def needs_answer(n_leases):
+    answered = select(func.count(Answer.id)).where(Answer.unit_id == Unit.id).correlate(Unit).scalar_subquery()
+    return n_leases + answered < case((Unit.answers_needed < Unit.max_answers, Unit.answers_needed),
+                                       else_=Unit.max_answers)
+
+
+def _public_queue(db: Session, kind: str):
+    """Preview only. Scope, capacity and work controls match the volunteer desk."""
+    from .desk import _result_slot_open, accepting
+    paused = (not accepting(db) or bool(controls.read_only()) or kind in controls.disabled_kinds()
+              or controls.kind_shares().get(kind, 1) <= 0)
+    live, held = free_slots(utcnow())
+    stmt = (select(Unit.ref).outerjoin(live, live.c.uid == Unit.id)
+            .where(Unit.kind == kind, Unit.status == "open", held < Unit.max_concurrent))
+    return stmt.where(_result_slot_open(None) if kind == "problem" else needs_answer(held)), paused
+
+
+def available_problems(db: Session, ids: list[str]) -> set[str]:
+    if not ids:
+        return set()
+    stmt, paused = _public_queue(db, "problem")
+    if paused:
+        return set()
+    opened = select(Problem.id).where(Problem.status == "open", Problem.id.in_(ids))
+    return set(db.scalars(stmt.where(Unit.ref.in_(opened))))
+
+
+def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
+    """Only public metadata. No lease, contributor identity, audit marker or sealed answer."""
+    details = TRACKS[track]
+    kind = details["kind"]
+    q, paused = _public_queue(db, kind)
+    q = q.where(scope(track))
+    total = 0 if paused else db.scalar(select(func.count()).select_from(q.subquery())) or 0
+    example = None
+    if total and kind != "review":
+        ref = db.scalar(q.order_by(Unit.id).limit(1))
+        item = db.get(Paper if kind == "extract" else Problem, ref) if ref else None
+        if item is not None:
+            url = "/papers/" if kind == "extract" else "/problems/"
+            example = {"title": wrap_untrusted(item.title) if for_agent else item.title, "path": url + item.id}
+    return {**details, "track": track, "open_units": total, "paused": paused, "example": example,
+            "request": f"GET /api/v1/desk/next?track={track}",
+            "prompt": prompt(config.settings.base_url, track=track),
+            "note": "A preview reserves nothing. Availability and eligibility are checked when your agent asks."}
+
+
+def starter(db: Session, options: dict | None = None) -> dict:
+    """Use only before a volunteer chooses. A specific request must never fall back."""
+    for name in ("compare", "review", "measure", "star", "read", "handoff"):
+        current = options[name] if options else preview(db, name)
+        if current["open_units"]:
+            return current
+    return options["compare"] if options else preview(db, "compare")
+
+
+def participation(db: Session, days: int) -> dict:
+    """Aggregate existing account and work records. No browser events or new identifiers."""
+    since = utcnow() - timedelta(days=days)
+    cohort = select(Contributor.id).where(Contributor.created_at >= since, Contributor.is_admin.is_(False),
+                                          Contributor.is_banned.is_(False))
+    n = lambda q: db.scalar(select(func.count()).select_from(q.subquery())) or 0
+    leases = select(Lease.contributor_id).where(Lease.contributor_id.in_(cohort))
+    taken = leases.distinct()
+    done = leases.where(Lease.status == "done").distinct()
+    repeat = leases.where(Lease.status == "done").group_by(Lease.contributor_id).having(func.count() > 1)
+    reasons = db.execute(select(Lease.release_reason, func.count()).where(
+        Lease.status == "released", Lease.contributor_id.in_(cohort)).group_by(Lease.release_reason))
+    return {"days": days, "since": since.isoformat(timespec="seconds") + "Z",
+            "cohort": "Non-admin, non-banned accounts created in this window. Counts are accounts, except releases.",
+            "registered": n(cohort), "github_linked": n(cohort.where(Contributor.github_login.isnot(None))),
+            "took_work": n(taken), "answered": n(done), "answered_twice_or_more": n(repeat),
+            "release_reasons": {k or "unknown": v for k, v in reasons}}

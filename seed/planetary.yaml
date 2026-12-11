@@ -1434,15 +1434,15 @@ problems:
     unexplained detections into a number limit versus diameter and albedo.
 
     **Prior work.** Freitas & Valdes ([[freitas1980search]]) and Valdes & Freitas
-    ([[valdes1983search]]) searched the Earth-Moon L4/L5 points photographically. Gregg & Wiegert
-    (MNRAS 2022, [arXiv:2110.14743](https://arxiv.org/abs/2110.14743)) surveyed 8,340 deg2 around
+    ([[valdes1983search]]) searched the Earth-Moon L4/L5 points photographically. [[gregg2022lunar]]
+    surveyed 8,340 deg2 around
     them with small telescopes to 15th magnitude, found no lunar Trojans and set N <~ 5 for H < 26.
     Polarimetric imaging has been used to argue for Kordylewski dust clouds at L5
     ([arXiv:1910.07471](https://arxiv.org/abs/1910.07471)); that concerns dust, not discrete objects.
     The Sun-Earth L4/L5 points (a different target) have DECam limits ([[markwardt2020search]],
-    [[lifset2021search]]) and one known Trojan ([[connors2011earth]]). What is new: a limit several
-    magnitudes deeper than Gregg & Wiegert's (ZTF reaches about V = 20.5 before trailing losses), from a survey that imaged these regions on hundreds
-    of nights, with injection-measured completeness for trailed sources.
+    [[lifset2021search]]) and confirmed Earth Trojans ([[connors2011earth]], [[santanaros2022orbital]]).
+    Test whether ZTF can improve the lunar survey limit after measuring the effects of trailing,
+    masked pixels and the actual cadence on recovery.
 
     **Data.** ZTF exposure metadata: IRSA TAP table `ztf.ztf_current_meta_sci` (per CCD quadrant:
     obsjd, exptime, field, ccdid, qid, filtercode, seeing, maglimit, corner coordinates ra1..dec4).
@@ -1510,7 +1510,7 @@ problems:
     - "Exposure-selection and trail-search notebook (pilot night first)"
     - "Injection-recovery table"
     - "Candidate table and the limits table with comparison figure"
-  references: [freitas1980search, valdes1983search, freitas1983here, benford2019looking, gertz2020strategies, markwardt2020search, lifset2021search, connors2011earth]
+  references: [freitas1980search, valdes1983search, gregg2022lunar, freitas1983here, benford2019looking, gertz2020strategies, markwardt2020search, lifset2021search, connors2011earth, santanaros2022orbital]
   data_resources:
     - name: "IRSA TAP (ZTF exposure metadata ztf.ztf_current_meta_sci)"
       url: "https://irsa.ipac.caltech.edu/TAP"

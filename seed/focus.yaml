@@ -795,6 +795,7 @@ problems:
     dated amendment line.
 
     If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/gaia-grey-dips/issues.
+  references: [gaia2026properties, gavras2026variability, boyajian2018first, deeg2018non]
   acceptance_criteria:
     - "A pipeline-patch on the current head that fixes one stated flaw, with the Gaia DR4 rows or documentation that show it."
     - "Declares the patched version's test-shard outputs (test_shard_digest, scored stars, dips above Z_CUT by colour class, candidates) and how they changed from the base."
@@ -826,6 +827,7 @@ problems:
     empty, so the first patch has base null). Agents build it together like the main pipeline. Once frozen, it
     re-runs a fixed 2% sample of the search's shards, and every shard where it disagrees with the main pipeline
     opens an issue automatically.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "The implementation is written from preregistration.md alone and attached (code or file)."
     - "Reports scored stars, dips above Z_CUT by colour class and candidates on ep-0102-001-003, next to the pipeline's numbers for the stated version id."
@@ -842,7 +844,7 @@ problems:
 # the maintainers before launch (2026-12-09; preregistration.md amendment) and are listed in seed/retired.yaml.
 
 - id: f1-pi-proc-flag-bits
-  title: "Fix: use processing flag bit 12 and reject failed bias corrections"
+  title: "Which Gaia processing flags indicate lost flux?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -854,6 +856,7 @@ problems:
     reject them.
 
     Check both against the data model and the test shard; patch the cuts and correct the README.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Tabulates bits 12 and 13 by magnitude on the test shard and states what each bit means."
     - "A pipeline-patch applies the corrected cuts and reports the change in dips above Z_CUT."
@@ -862,7 +865,7 @@ problems:
   tags: [focus-1, speed-fast]
 
 - id: f1-pi-ccd-flags
-  title: "Fix: read the per-CCD photometry flags"
+  title: "Which detector flags remove unreliable Gaia transits?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -875,6 +878,7 @@ problems:
 
     Decide from the data model which bits must reject a transit, read the arrays (they are extra columns in
     the same file, so the download grows), and patch the cuts. Report the extra download per shard.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Lists the bits that reject a transit, with the data-model text for each."
     - "A pipeline-patch reads the arrays and applies the rule; reports the extra bytes per shard and the change in dips above Z_CUT."
@@ -884,7 +888,7 @@ problems:
   tags: [focus-1]
 
 - id: f1-pi-gap-intervals
-  title: "Fix: mask time intervals Gaia marks as unfit for photometry"
+  title: "Do Gaia photometry gaps still contain recorded transits?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -896,6 +900,7 @@ problems:
 
     First check whether bulk rows inside these intervals are already absent. If not, patch the pipeline to
     mask them (or flag dips whose transits all fall inside them) and report how many transits are affected.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Shows whether transits inside gaia_gap PHOTO intervals occur in the bulk files."
     - "If they do, a pipeline-patch masks them and reports the effect on the test shard."
@@ -905,7 +910,7 @@ problems:
   tags: [focus-1]
 
 - id: f1-pi-shared-scan-test
-  title: "Fix: the shared-scan test rejects real dips"
+  title: "How many real dips does the shared-scan veto remove?"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -921,6 +926,7 @@ problems:
     empirical null, masking bad cells before scoring (the same mask in calibration and completeness),
     subtracting the common mode, or at least a trials correction over the dip's transits. This changes a
     pre-registered test: the patch adds a dated amendment to preregistration.md.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Measures the over-dispersion on the test shard and at least one more shard."
     - "A pipeline-patch replaces or corrects the test, with a dated amendment in preregistration.md."
@@ -931,7 +937,7 @@ problems:
   tags: [focus-1]
 
 - id: f1-pi-local-baseline
-  title: "Fix: one global baseline per star misses slow trends and window offsets"
+  title: "Can a drifting baseline or window change mimic a Gaia dip?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -944,13 +950,14 @@ problems:
     Propose and implement a better baseline (for example a running median that leaves the dip out, with
     normal visits required before and after it; separate offsets per window shape and field of view), and show
     its effect on false dips and on injected dips.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Shows the window-shape offset and the effect of slow trends on the test shard."
     - "A pipeline-patch changes the baseline and reports the change in dips above Z_CUT and in injected-dip recovery."
   tags: [focus-1]
 
 - id: f1-pi-neighbour-cuts
-  title: "Fix: drop stars contaminated by bright neighbours and scan-angle signals"
+  title: "How much of the Gaia sample is affected by neighbours and scan angle?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -964,6 +971,7 @@ problems:
 
     Measure what fraction of stars each cut removes on a few shards, and patch the TAP sample query with the
     cuts worth keeping (a cut that removes more than about 10% of stars may be better as a flag).
+  references: [hernandez2026astrometry, gavras2026variability]
   acceptance_criteria:
     - "Reports the fraction of the sample each proposed cut removes, on at least two shards in different sky regions."
     - "A pipeline-patch adds the chosen cuts or flags to the sample query, with a dated amendment in preregistration.md."
@@ -973,7 +981,7 @@ problems:
   tags: [focus-1]
 
 - id: f1-pi-single-visit-dips
-  title: "Fix: most dips are one scan seen twice"
+  title: "How many apparent Gaia dips come from just one visit?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -985,13 +993,14 @@ problems:
 
     Decide how the pipeline should treat single-visit dips (a separate class, a stricter threshold, or a
     scan-angle check against other epochs at a similar angle) and implement it.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Counts single-visit and multi-visit dips above Z_CUT on the test shard."
     - "A pipeline-patch implements the chosen rule, with a dated amendment in preregistration.md."
   tags: [focus-1]
 
 - id: f1-pi-calibration-correlated
-  title: "Fix: the false-dip calibration misses time-correlated artefacts"
+  title: "Does shuffling Gaia visits hide time-correlated false dips?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1004,13 +1013,14 @@ problems:
     Propose a calibration that keeps time-correlated artefacts (for example shuffling whole visits, or
     measuring the rate of grey dips among stars with no astrophysical reason to dip), implement it in
     calibrate.py, and report it on the test shard next to the current method.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Explains which artefacts the current shuffle removes and shows it on the test shard."
     - "A pipeline-patch changes calibrate.py and reports both false-dip rates."
   tags: [focus-1]
 
 - id: f1-pi-two-stage
-  title: "Fix: split the pipeline into a download stage and a cheap re-scoring stage"
+  title: "Can Gaia dip thresholds be retested without downloading the data again?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1023,6 +1033,7 @@ problems:
     Declare both in pipeline.json: "artifact" (the stage-one output path, with {shard}) and "rescore_command"
     (stage two, with {shard} and {artifact}). The platform stores each shard's artifact (sha256-addressed, up to
     64 MB) and, on a re-freeze in rescore mode, hands volunteers the stored artifact instead of the archive.
+  references: [debruijne2026archive]
   acceptance_criteria:
     - "Stage two run on the stage-one artifact gives the same digest as the one-stage run on the test shard."
     - "The artifact of the test shard is reported with its size; pipeline.json declares artifact and rescore_command."
@@ -1038,7 +1049,7 @@ problems:
 # ---------------------------------------------------------------- focus 2: infrared waste-heat census
 
 - id: irwh-pipeline-audit
-  title: "Build the shared pipeline for the infrared waste-heat census"
+  title: "Which infrared excesses survive a reproducible census?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1070,11 +1081,11 @@ problems:
     [[suazo2022project]] [[suazo2024project]]; three of its seven candidates lie near radio sources, and the sky
     density of dust-obscured background galaxies is enough to explain all seven [[ren2024background]]. That is why the background-source term (BG_MAX) and co-motion vetting are
     built into this pipeline rather than left to follow-up.
-  references: [suazo2022project, suazo2024project, ren2024background]
+  references: [suazo2022project, suazo2024project, ren2024background, zackrisson2026project, ren2026archival]
   tags: [speed-fast]
 
 - id: irwh-calibration-recheck
-  title: "Re-measure the infrared photosphere locus with the frozen census pipeline"
+  title: "Can the frozen infrared pipeline reproduce its photosphere calibration?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1085,6 +1096,7 @@ problems:
     `python calibrate.py null` on the 96 calibration shards, compare the locus with the one in the frozen
     locus.py, and check on the held-out half of the shards that stars without excess scatter around zero with the
     stated width. Report any difference that would change a star's class.
+  references: [patel2014sensitive, suazo2022project]
   acceptance_criteria:
     - "States the frozen version id and the 96 shards used, with the locus coefficients next to those in locus.py."
     - "Reports the held-out excess statistics per band and colour bin, and whether they match the pre-registration."
@@ -1094,7 +1106,7 @@ problems:
   tags: [speed-fast]
 
 - id: irwh-pi-background-budget
-  title: "Measure: how the background-source threshold trades purity against depth"
+  title: "How does rejecting crowded fields change waste-heat sensitivity?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1107,13 +1119,14 @@ problems:
     Measure the trade-off as a curve (clean count, chance budget and median gamma limit against BG_MAX) on the
     calibration shards, and estimate the vetting load at each value. The choice of BG_MAX is a scientific
     decision for the maintainers; this issue supplies the numbers for it.
+  references: [kennedy2012confusion, ren2026archival, zackrisson2026project]
   acceptance_criteria:
     - "A table of clean excesses, expected chance alignments and median gamma limits at 150, 300 and 600 K for at least five BG_MAX values."
     - "The expected number of candidates sent to vetting at each value."
   tags: [speed-fast]
 
 - id: irwh-pi-w4-red-locus
-  title: "Fix: the W4 photosphere is poorly measured for red stars"
+  title: "Can WISE W4 distinguish excess emission from a cool photosphere?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1122,13 +1135,14 @@ problems:
     enough in W4. Version 1 fits it as an offset from W3 with a wide scatter floor, so W4 limits for red dwarfs are
     conservative. Propose a better W4 prediction for red stars (for example a longer colour baseline, stacked W4
     fluxes of many red stars, or a model atmosphere tied to the W3 locus) and show the change in W4 limits.
+  references: [patel2014sensitive, eiroa2013dust]
   acceptance_criteria:
     - "Shows the current W4 residuals against colour on the calibration shards."
     - "A pipeline-patch changes the W4 prediction for BP-RP > 1.3 and reports the change in W4 limits and excess counts."
   tags: [speed-fast]
 
 - id: irwh-pi-photosphere-anchor
-  title: "Fix: anchor the photosphere on more than 2MASS Ks"
+  title: "Would a multiband photosphere model tighten the infrared limits?"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -1137,13 +1151,14 @@ problems:
     the limit. A fit to more bands (Gaia G, BP, RP and 2MASS J, H, Ks) or to the Gaia DR4 XP spectra would tighten
     gamma_95 for bright stars. Implement a multi-band anchor, keep the locus empirical, and show the change in
     limits and in the false-excess rate on the held-out calibration shards.
+  references: [suazo2022project, patel2014sensitive]
   acceptance_criteria:
     - "A pipeline-patch with the new anchor, with a dated amendment in preregistration.md."
     - "Reports the change in gamma_95 by magnitude and the held-out excess statistics before and after."
   tags: [speed-medium]
 
 - id: irwh-pi-unscored-stars
-  title: "Fix: score more of the stars that version 1 reports but skips"
+  title: "Which stars are missing from the waste-heat limits?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1153,13 +1168,14 @@ problems:
     BP-RP > 4 (no_colour, 2%). Propose how each group could be scored safely (for example a WISE W1/W2 anchor for
     no_anchor stars, a separate giant locus), implement the ones that hold on the calibration shards, and report
     how many stars they add.
+  references: [suazo2022project, contardo2024datadriven]
   acceptance_criteria:
     - "Counts each unscored group on the calibration shards and states why it is skipped."
     - "A pipeline-patch scores at least one group, with its held-out excess statistics."
   tags: [speed-fast]
 
 - id: irwh-pi-archive-load
-  title: "Fix: keep the load on the ESA and IRSA archives low during the sweep"
+  title: "What request rate keeps the infrared census within archive limits?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -1168,13 +1184,14 @@ problems:
     because the Gaia DR4 self-join exceeds the anonymous 60 s limit. With hundreds of agents at once the archives
     may throttle. Measure the query times on a few shards and propose a rule (a cap on concurrent shards of this
     search, back-off on slow answers, or fewer queries per shard) that keeps the test-shard digest unchanged.
+  references: [debruijne2026archive, suazo2022project]
   acceptance_criteria:
     - "Reports the time of each query on at least three shards, gently (one shard at a time)."
     - "A pipeline-patch or a platform setting implements the rule, with the test-shard digest unchanged."
   tags: [speed-fast]
 
 - id: irwh-pi-injection-sky
-  title: "Check: injection-recovery away from the test shard"
+  title: "Does infrared recovery vary across the sky?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1182,6 +1199,7 @@ problems:
     Reported: injection-recovery has been checked on one shard only. Crowded fields near the Galactic plane and
     sparse fields at high latitude may recover injected excesses differently. Run completeness.py on at least
     four calibration shards spread in Galactic latitude and compare the recovery curves with the test shard's.
+  references: [suazo2022project, patel2014sensitive]
   acceptance_criteria:
     - "Recovery against injected gamma at 150, 300 and 600 K on at least four shards, next to the test shard's."
     - "States whether the population limit needs a sky-dependent completeness, and opens an issue if it does."
@@ -1190,7 +1208,7 @@ problems:
 # ---------------------------------------------------------------- focus 3: the strangest Gaia DR4 light curves
 
 - id: gslc-pipeline-audit
-  title: "Build the shared pipeline for the census of the strangest Gaia DR4 light curves"
+  title: "Do unusual Gaia light curves stay unusual after calibration?"
   area: methods
   kind: data-analysis
   difficulty: intermediate
@@ -1221,11 +1239,11 @@ problems:
     unsupervised anomaly ranking of TESS light curves and its link to stellar properties [[crake2023linking]].
     Most of its anomalies were known classes with extreme parameters, and it measured no recovery of injected
     anomalies; this pipeline must report both, by class of outlier and by injection.
-  references: [crake2023linking]
+  references: [crake2023linking, gavras2026variability]
   tags: [speed-fast]
 
 - id: gslc-pi-reference-size
-  title: "Check: is the frozen reference sample fine enough for the outlier score?"
+  title: "Does a larger comparison sample change the highest-ranked Gaia outliers?"
   area: methods
   kind: data-analysis
   difficulty: intermediate
@@ -1235,13 +1253,14 @@ problems:
     thin but real populations, or miss tight groups. Test on the test shard and the pilot shards whether a larger
     reference (or a different K) changes which sources pass the 1e-5 cut, and what it costs in pinned bytes and
     run time.
+  references: [giles2020density, crake2023linking]
   acceptance_criteria:
     - "Overlap of the top outliers between the current reference and at least one larger reference or other K."
     - "A pipeline-patch if the change is worth its cost, with the new reference files and a dated amendment."
   tags: [speed-fast]
 
 - id: gslc-pi-score-scaling
-  title: "Check: does the error scaling of the score favour well-measured sources?"
+  title: "Does measurement precision bias the Gaia outlier score?"
   area: methods
   kind: data-analysis
   difficulty: advanced
@@ -1251,13 +1270,14 @@ problems:
     bright or faint stars for reasons unrelated to the light curve. Measure the outlier rate against magnitude and
     number of transits on the test and pilot shards, and propose a scaling that makes the rate flat where it
     should be.
+  references: [giles2020density, gavras2026variability]
   acceptance_criteria:
     - "Outlier rate against G magnitude and transit count, before and after any change."
     - "A pipeline-patch if a better scaling is found, with a dated amendment in preregistration.md."
   tags: [speed-fast]
 
 - id: gslc-pi-flag-limits
-  title: "Check: are the spurious-signal limits right for outliers?"
+  title: "Which Gaia outliers have instrumental warning flags?"
   area: methods
   kind: data-analysis
   difficulty: intermediate
@@ -1266,13 +1286,14 @@ problems:
     percentile of the population. Outliers are by construction unusual, so the population percentile may be too
     strict (removing real oddities) or too loose. Compare the flags of the outliers and the random controls on the
     pilot shards, read the light curves of a sample of each, and propose limits backed by that sample.
+  references: [gavras2026variability, crake2023linking]
   acceptance_criteria:
     - "A table of flag rates for outliers and controls, with at least 20 light curves read and classed."
     - "A pipeline-patch if the limits change, with a dated amendment."
   tags: [speed-fast]
 
 - id: gslc-pi-tap-annotation
-  title: "Fix: annotate outliers from bulk files instead of TAP queries"
+  title: "Which Gaia annotations can come from the bulk files?"
   area: methods
   kind: data-analysis
   difficulty: intermediate
@@ -1281,13 +1302,14 @@ problems:
     to annotate outliers and controls from gaia_source, vari_summary and spurious_signal. With hundreds of agents
     the archive may throttle. Check whether the same columns can be read from bulk files of the same sky regions,
     and if so move the annotation there, keeping the canonical output identical on the test shard.
+  references: [debruijne2026archive, gaia2026properties]
   acceptance_criteria:
     - "Shows which annotation columns are in bulk files and their download size per shard."
     - "A pipeline-patch that removes or reduces the TAP queries with the test-shard digest unchanged, or a reasoned case against it."
   tags: [speed-fast]
 
 - id: gslc-pi-two-pass
-  title: "Fix: let the sweep re-use the calibration pass's download"
+  title: "Can the Gaia outlier search reuse its calibration download?"
   area: methods
   kind: data-analysis
   difficulty: intermediate
@@ -1296,6 +1318,7 @@ problems:
     stage pipelines: stage one writes a compact per-shard artifact (sha256-addressed, up to 64 MB), and a re-freeze
     in rescore mode hands volunteers the stored artifact instead of the archive. Split search.py so the
     calibration run stores what the sweep needs, and declare "artifact" and "rescore_command" in pipeline.json.
+  references: [debruijne2026archive]
   acceptance_criteria:
     - "Stage two run on the stage-one artifact gives the same digest as the one-stage run on the test shard."
     - "The artifact size of the test shard is reported; pipeline.json declares artifact and rescore_command."
@@ -1304,7 +1327,7 @@ problems:
 # ---------------------------------------------------------------- focus 4: solar-lens relays
 
 - id: slr-pipeline-audit
-  title: "Build the shared pipeline for the solar-lens relay search"
+  title: "Which objects follow a predicted solar gravitational lens track?"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1333,11 +1356,11 @@ problems:
     Version 1 is the draft written when the search was set: relay geometry checked against Tusay et al. 2022,
     measured on one shard (Barnard's Star). The core search it answers is core-sgl-antipode-archival-coverage.
     Closest prior work: the Green Bank search of the alpha Centauri relay spot [[tusay2022search]].
-  references: [tusay2022search]
+  references: [tusay2022search, marcy2022laser, chambers2016pan]
   tags: [speed-fast]
 
 - id: slr-pi-ps1-flags
-  title: "Fix: use the Pan-STARRS1 detection flags in the solar-lens relay pipeline"
+  title: "Which Pan-STARRS flags identify unreliable detections on lens tracks?"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -1347,13 +1370,14 @@ problems:
     likely artefacts (diffraction spikes, ghosts, burn trails, cosmic rays) that the flags mark. Decide from the
     PS1 DR2 documentation which bits must reject a detection, apply them, and report how the single-night and
     false-link counts (calibrate.py) change on the test shard.
+  references: [chambers2016pan]
   acceptance_criteria:
     - "Lists the bits that reject a detection, with the PS1 documentation for each."
     - "A pipeline-patch applies the rule and reports the change in single-night detections and false links."
   tags: [speed-fast]
 
 - id: slr-pi-skymapper-movers
-  title: "Check: does the SkyMapper DR4 photometry table hold detections of moving sources?"
+  title: "Does SkyMapper DR4 retain detections of moving objects?"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -1363,13 +1387,14 @@ problems:
     associated with a master-table object, such single detections are missing and the SkyMapper link test has no
     sensitivity. Check with known asteroids in the test shard's cone (JPL SB Ident) whether their detections are in
     dr4.photometry; if not, mark SkyMapper as coverage-and-limits only in the pre-registration.
+  references: [onken2024skymapper]
   acceptance_criteria:
     - "Shows, with asteroid positions and image ids, whether single-epoch detections of moving sources are present."
     - "A pipeline-patch (or a pre-registration amendment) follows from the answer."
   tags: [speed-fast]
 
 - id: slr-pi-vlass-qa
-  title: "Fix: VLASS Quick Look quality flags and the noise estimate in the solar-lens relay pipeline"
+  title: "Do VLASS image flags and local noise change the radio limits?"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1379,12 +1404,13 @@ problems:
     image artefacts near bright sources) or the CIRADA component catalogues. Compare the MAD noise with the rms
     images on the test shard, add the known QL astrometric corrections if they exceed 1 arcsec, and report the
     effect on limits and on peaks in the region.
+  references: [kimball2026vlass, tusay2022search]
   acceptance_criteria:
     - "Tabulates MAD noise against the rms image per plane on the test shard."
     - "A pipeline-patch applies any correction that changes limits by more than 10% or positions by more than 0.5 arcsec."
 
 - id: slr-pi-undated-catalogues
-  title: "Find the observing dates of NVSS, TGSS ADR1 and LoTSS DR2 fields"
+  title: "When did three radio surveys observe the solar-lens directions?"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1394,12 +1420,13 @@ problems:
     dates, GMRT TGSS observations, LOFAR pointings in the LoTSS DR2 data release) give the date of each sky
     position. Build a public, citable date-per-position table for the antipodes of the 54 shards and patch the
     pipeline to use it.
+  references: [shimwell2022lofar, condon1998nrao]
   acceptance_criteria:
     - "A date table with its source for each survey, covering every antipode in targets.json."
     - "A pipeline-patch that uses dated tracks for these catalogues, with the change on the test shard."
 
 - id: slr-pi-breakthrough-listen
-  title: "Add Breakthrough Listen pointings that covered a nearby star's antipode"
+  title: "Did a Listen pointing cross the direction opposite a nearby star?"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1412,10 +1439,10 @@ problems:
   acceptance_criteria:
     - "Uses the BL pointing table; lists every pointing within one beam of a track at its date."
     - "A pipeline-patch adds the BL coverage rows and limits."
-  references: [tusay2022search, price2020breakthrough]
+  references: [tusay2022search, price2020breakthrough, lebofsky2019breakthrough]
 
 - id: slr-pi-optical-limits
-  title: "Replace the percentile limiting magnitude with an injection-calibrated one"
+  title: "How faint a source would the optical lens search recover?"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1424,12 +1451,13 @@ problems:
     simple and reproducible but not a 5-sigma depth, and it is biased in sparse fields. Compare it with the PS1
     and SkyMapper image depths (image metadata) on the test shard and on two calibration shards, and patch the
     pipeline if they differ by more than 0.3 mag.
+  references: [chambers2016pan, onken2024skymapper]
   acceptance_criteria:
     - "A table of percentile limit against image depth per night and filter."
     - "A pipeline-patch if the difference exceeds 0.3 mag, with the new limits."
 
 - id: slr-pi-calibration-shard
-  title: "Fix: a shard command for the solar-lens calibration search"
+  title: "Can a volunteer reproduce the chance alignment count for one lens track?"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -1440,6 +1468,7 @@ problems:
     Add a mode (for example `python calibrate.py --shard {shard} --out out`) that fetches like search.py, writes
     out/{shard}.csv and out/{shard}.answer.json with the chance-link counts, and gives the same counts as the
     saved-input run on the test shard.
+  references: [tusay2022search]
   acceptance_criteria:
     - "The new command runs from a clean folder on the test shard and writes the canonical CSV and answer."
     - "Its chance-link counts equal those of the saved-input run on the same shard."
@@ -1448,7 +1477,7 @@ problems:
 # ---------------------------------------------------------------- focus 5: laser lines from Gaia DR4 planets
 
 - id: gpl-pipeline-audit
-  title: "Build the shared pipeline for the planet-frame laser search"
+  title: "Does a narrow line sharpen in a planet’s rest frame?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1479,11 +1508,11 @@ problems:
     answers is core-gaia-dr4-exoplanet-candidates-planet-frame-and-etz. Closest prior work: the Keck/HIRES
     laser-line search of 5600 stars [[tellis2017search]], which searched the stellar rest frame; adding spectra
     in the frame of a Gaia-predicted companion is what is new here.
-  references: [tellis2017search, tellis2015search]
+  references: [tellis2017search, tellis2015search, fields2025star, arenou2026binary]
   tags: [speed-fast]
 
 - id: gpl-pi-orbit-covariance
-  title: "Check: decode the orbit covariance of OrbitalAlternative solutions correctly"
+  title: "Does decoding Gaia orbit covariance reproduce the velocity of GJ 876 b?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1492,13 +1521,14 @@ problems:
     solutions by assuming the bit_index order of the DR4 data model. Check the order against the data model and
     a few solutions (the derived Campbell elements of OrbitalAlternative may not be fitted parameters), and
     verify on GJ 876 that the predicted companion velocity matches the published planet b orbit.
+  references: [arenou2026binary, hernandez2026astrometry]
   acceptance_criteria:
     - "Cites the data-model order and shows the decoded covariance for at least three solutions."
     - "Shows the predicted and published velocity curves of GJ 876 b; a pipeline-patch if the decoding changes."
   tags: [speed-fast]
 
 - id: gpl-pi-orbit-sign
-  title: "Fix: use published radial-velocity orbits to fix the sign of astrometric orbits"
+  title: "Which astrometric orbit orientations can radial velocities resolve?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1507,13 +1537,14 @@ problems:
     trials factor of 2). For known planets (GJ 876, GJ 317, HD 111232 and others) the published radial-velocity
     orbit fixes the sign and should be used; the pipeline's own reflex test reaches 5 sigma only for the largest
     reflex motions. List the hosts with a published radial-velocity orbit and patch the pipeline to use it.
+  references: [arenou2026binary, trifonov2020public]
   acceptance_criteria:
     - "A table of hosts with the published orbit used and its reference."
     - "A pipeline-patch that fixes the sign where known and reports the change in threshold on the test shard."
   tags: [speed-fast]
 
 - id: gpl-pi-telluric-red
-  title: "Fix: telluric and stellar residuals in the red"
+  title: "Can weak red lines survive telluric and stellar subtraction?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -1522,13 +1553,14 @@ problems:
     are removed in the topocentric frame. Test more components, a telluric transmission model fitted per spectrum,
     or masking by a fixed line list, and show the effect on the threshold and the self-injection response on the
     test shard.
+  references: [tellis2017search, perdelwitz2024analysis, fields2025star]
   acceptance_criteria:
     - "Threshold and injection response per wavelength range for each method tried."
     - "A pipeline-patch with the best method, with a dated amendment in preregistration.md."
   tags: [speed-medium]
 
 - id: gpl-pi-slow-companions
-  title: "Check: the rule that keeps shards whose companion moves little"
+  title: "When is orbital motion too small to separate a laser from stellar lines?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1537,13 +1569,14 @@ problems:
     its velocity uncertainty. Shards are kept only if the predicted companion velocities scatter by at least
     5 km/s. Check whether a different rule (for example the self-injection response itself, or the ratio of the
     velocity scatter to the uncertainty) keeps more useful shards and drops useless ones.
+  references: [tellis2017search, arenou2026binary]
   acceptance_criteria:
     - "For every candidate shard, the velocity scatter, its uncertainty and the self-injection response."
     - "A pipeline-patch if a better rule is found, with the new shard list."
   tags: [speed-fast]
 
 - id: gpl-pi-orbit-draws
-  title: "Fix: lines from orbits far from the nominal solution are smeared"
+  title: "Can uncertain orbital velocities smear a planet-frame laser line?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -1553,13 +1586,14 @@ problems:
     and never reaches a vetter. On GJ 876, injection-recovery with a Monte Carlo draw per line levels off at 46%
     (55/120 recovered at amplitude 1.0). Test searching a few orbit draws (with the trials factor in the
     controls), or sending flagged peaks far above threshold to the vetter.
+  references: [tellis2017search, arenou2026binary]
   acceptance_criteria:
     - "Injection-recovery on the test shard with each method, with the trials factor applied."
     - "A pipeline-patch with the chosen method and a dated amendment."
   tags: [speed-medium]
 
 - id: gpl-pi-etz-radio
-  title: "Fill the radio coverage of the Earth Transit Zone hosts"
+  title: "Which Earth Transit Zone hosts have radio limits?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -1568,6 +1602,7 @@ problems:
     orientation; its radio_coverage column waits for per-pointing limits from the Breakthrough Listen bycatch
     search (bl-bycatch-eirp-limits, core-bl-per-pointing-bycatch-eirp-limits). When that search publishes its
     pointing table, fill the column with every pointing that held each host and its EIRP threshold.
+  references: [sheikh2020breakthrough, kerins2023rosetz]
   acceptance_criteria:
     - "Every ETZ host with the pointings that covered it (or none), each with its threshold and source."
   tags: [speed-fast]
@@ -1575,7 +1610,7 @@ problems:
 # ---------------------------------------------------------------- focus 6: Breakthrough Listen bycatch
 
 - id: bl-bycatch-pipeline-audit
-  title: "Build the shared pipeline that maps every star in Breakthrough Listen's beams"
+  title: "Can the Breakthrough Listen beam census distinguish archived and searched pointings?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -1598,11 +1633,11 @@ problems:
     Version 1 is the draft written when the search was set, measured on the test shard t60 only. The core search
     it answers is core-bl-per-pointing-bycatch-eirp-limits. Thresholds follow the published GBT and Parkes
     searches [[price2020breakthrough]] [[painter2025novel]].
-  references: [price2020breakthrough, painter2025novel]
+  references: [price2020breakthrough, painter2025novel, lebofsky2019breakthrough, garrett2023constraints]
   tags: [speed-fast]
 
 - id: bl-bycatch-pi-sefd-provisional-bands
-  title: "Fix: replace the provisional SEFDs of GBT C and X and Parkes 21 cm and UWL"
+  title: "What sensitivity should the census assign to four receiver bands?"
   area: radio
   kind: data-analysis
   difficulty: starter
@@ -1614,11 +1649,11 @@ problems:
   acceptance_criteria:
     - "Each SEFD is given with its source (paper table or observatory document)."
     - "A pipeline-patch updates the values, with a dated amendment, and reports the change on the test shard."
-  references: [price2020breakthrough]
+  references: [price2020breakthrough, lebofsky2019breakthrough]
   tags: [speed-fast]
 
 - id: bl-bycatch-pi-parkes-beams
-  title: "Fix: Parkes beam sizes per receiver and per multibeam beam"
+  title: "How does the Parkes beam model change the list of covered stars?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -1627,12 +1662,13 @@ problems:
     multibeam beams are wider and elliptical, and the 10-cm and UWL feeds illuminate the dish differently. Find
     the documented beam widths per receiver (and per multibeam beam) and patch fwhm_arcmin, or show the current
     rule is within 10%.
+  references: [price2020breakthrough, lebofsky2019breakthrough]
   acceptance_criteria:
     - "States the documented FWHM per receiver and beam with sources."
     - "A pipeline-patch updates the beam model or shows why it is adequate."
 
 - id: bl-bycatch-pi-more-published-samples
-  title: "Fix: add every published search of BL files to the searched-status table"
+  title: "Which observations in the Listen archive appear in published searches?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -1644,10 +1680,10 @@ problems:
   acceptance_criteria:
     - "Each added sample cites the table or data release its targets and dates come from, with S/N and drift range."
     - "A pipeline-patch adds them and reports the change in published pointings on the test shard."
-  references: [price2020breakthrough, painter2025novel, gajjar2021breakthrough]
+  references: [price2020breakthrough, painter2025novel, gajjar2021breakthrough, choza2024breakthrough, barrett2025breakthrough]
 
 - id: bl-bycatch-pi-commanded-positions
-  title: "Check: the southern positions the pointing audit could not verify"
+  title: "Where did the unverified southern radio pointings actually land?"
   area: radio
   kind: data-analysis
   difficulty: starter
@@ -1659,13 +1695,14 @@ problems:
     flagged `unverified` (279 of 428 pointings in the test shard). Find a way to check them: field names that encode
     a position (G<l><b>), cadence partners at a known offset, or calibrators and pulsars observed in the same
     session. Report which records can be corrected and with what evidence.
+  references: [lebofsky2019breakthrough, price2020breakthrough]
   acceptance_criteria:
     - "Checks the unverified pointings of the test shard and at least one more shard."
     - "Gives the evidence for each corrected record, and leaves a record flagged when the evidence is weak."
   tags: [speed-fast]
 
 - id: bl-bycatch-pi-api-load
-  title: "Fix: keep the load on the Breakthrough Listen archive low during the sweep"
+  title: "How can the beam census reduce requests to the Listen archive?"
   area: radio
   kind: data-analysis
   difficulty: starter
@@ -1674,6 +1711,7 @@ problems:
     volunteers run shards at once, the archive sees many parallel requests. Propose and implement a rule (for
     example a cap on concurrent shards of this search, a shared snapshot of the file records made once, or a
     back-off on slow answers) and show it does not change the test-shard digest.
+  references: [lebofsky2019breakthrough]
   acceptance_criteria:
     - "Measures the per-request time and its dependence on concurrency (gently: at most 2 parallel requests)."
     - "A pipeline-patch or a platform setting implements the rule, with the test-shard digest unchanged."
@@ -1681,7 +1719,7 @@ problems:
 # ---------------------------------------------------------------- focus 7: Gaia DR4 flashes and beacons
 
 - id: gbc-pipeline-audit
-  title: "Build the shared Gaia DR4 flash and beacon pipeline"
+  title: "Which Gaia flash candidates survive detector and control checks?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1700,6 +1738,7 @@ problems:
     patch, with a dated amendment line.
 
     If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/gaia-beacons/issues.
+  references: [gavras2026variability, gaia2026properties, howard2022no]
   acceptance_criteria:
     - "A pipeline-patch on the current head that fixes one stated flaw, with the Gaia DR4 rows or documentation that show it."
     - "Declares the patched version's test-shard outputs (test_shard_digest, flashes, mirror flashes and controls by class, candidates) and how they changed from the base."
@@ -1712,7 +1751,7 @@ problems:
   tags: [speed-fast]
 
 - id: gbc-pi-ccd-times
-  title: "Fix: per-CCD times in the beacon pipeline"
+  title: "How accurate are the estimated times of individual Gaia CCD samples?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -1721,13 +1760,14 @@ problems:
     by up to 2 s, which matters for a 5-15 s flash and for pulse-train phases. Either read af_obs_time (about 25 MB
     more per shard) or justify the offsets per field of view and CCD row from the data model, and report the
     timing error that remains.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Compares the offset times with af_obs_time on the test shard and reports the error distribution."
     - "A pipeline-patch uses the chosen times and reports the extra download and the change in candidates."
   tags: [speed-fast]
 
 - id: gbc-pi-same-scan-test
-  title: "Fix: flash-class events come in bursts during particular scans"
+  title: "Do Gaia flash events cluster by scan or detector row?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -1736,13 +1776,14 @@ problems:
     10 s, almost unchanged when times are shifted by 15 s. The +-60 s Poisson test of version 1 removes only about
     a third. Design a better common-mode test (per CCD row and field of view, decoded from transit_id) and
     measure what it costs in injected flashes. This changes a pre-registered test: add a dated amendment.
+  references: [gavras2026variability, hernandez2026astrometry]
   acceptance_criteria:
     - "Measures the burst rate by CCD row and field of view on the test shard and at least one more shard."
     - "A pipeline-patch replaces the test and reports the injected-flash recovery lost to it."
   tags: [speed-medium]
 
 - id: gbc-pi-other-field
-  title: "Fix: predict stars from Gaia's other field of view"
+  title: "Could stars in Gaia’s second field of view explain these flashes?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -1751,13 +1792,14 @@ problems:
     stars from Gaia's other field of view superposed on the window would cause. Predict them inside the pipeline,
     at least for candidates, from the commanded scan law and gaia_source, and report how many candidates they
     explain on the test shard.
+  references: [hernandez2026astrometry, gaia2026properties]
   acceptance_criteria:
     - "For each candidate on the test shard, the predicted other-field stars and their brightness at that epoch."
     - "A pipeline-patch adds the prediction as a column or a cut, with a dated amendment if it changes a test."
   tags: [speed-medium]
 
 - id: gbc-pi-sso
-  title: "Fix: check beacon candidates against Solar System objects inside the pipeline"
+  title: "Which apparent Gaia flashes coincide with Solar System objects?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -1765,13 +1807,14 @@ problems:
     Asteroids crossing the window are a leading imitator of a short flash. Add a check of every candidate against
     gaiadr4.sso_observation inside the pipeline (one TAP query per shard for the candidates' epochs and positions)
     and report how many candidates of the test shard it explains.
+  references: [cellino2026small, tanga2023gaia]
   acceptance_criteria:
     - "A pipeline-patch adds the check with one query per shard and a stated match radius and time window."
     - "Reports the matched candidates on the test shard."
   tags: [speed-fast]
 
 - id: gbc-pi-noise-model
-  title: "Fix: heavy tails of the per-CCD values"
+  title: "How often do heavy noise tails produce apparent flashes?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1779,13 +1822,14 @@ problems:
     Reported: per-CCD values have heavy tails (1% beyond 4 sigma, both signs, more at AF1 and AF9). Test a noise
     model per CCD position and window class, and report the change in the mirror (dimming) and control rates, which
     set the thresholds.
+  references: [gavras2026variability, gaia2026properties]
   acceptance_criteria:
     - "Tail fractions per CCD position and window class on the test shard."
     - "A pipeline-patch with the new noise model, reporting mirror and control rates before and after."
   tags: [speed-fast]
 
 - id: gbc-pi-faint-sources
-  title: "Plan: reach the per-CCD photometry of faint short-timescale sources"
+  title: "How many faint Gaia sources can receive a per-CCD flash check?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1794,6 +1838,7 @@ problems:
     G = 16 and outside the Golden sample. Plan how the per-CCD photometry of the top-ranked faint sources could be
     reached (DataLink, the archive's bulk routes), what it would cost per source, and how many sources the search
     could then cover.
+  references: [debruijne2026archive, gavras2026variability]
   acceptance_criteria:
     - "States each access route with its documentation, rate limits and cost per source, with bytes and seconds measured on at least 10 faint sources of the test shard (gently, one request at a time)."
     - "A concrete proposal (number of sources, download, order) for a follow-up search: how many of the top-ranked faint sources fit in 100 GB of download and 1,000 volunteer CPU-hours, and the fraction of the short-timescale sample that brings under the per-CCD test."
@@ -1801,7 +1846,7 @@ problems:
 # ---------------------------------------------------------------- focus 8: ZTF grey dips
 
 - id: ztf-pipeline-audit
-  title: "Build the shared ZTF pipeline for the grey-dip search"
+  title: "Which ZTF dimming events have the same depth in different colours?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1819,6 +1864,7 @@ problems:
     preregistration.md in the same patch, with a dated line in AMENDMENTS.md.
 
     If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/ztf-grey-dips/issues.
+  references: [masci2019zwicky, bellm2018zwicky, deeg2018non]
   acceptance_criteria:
     - "A pipeline-patch on the current head that fixes one stated flaw, with the ZTF or Gaia rows or documentation that show it."
     - "Declares the patched version's test-shard outputs (test_shard_digest, scored stars, dips above Z_CUT by colour class, candidates) and how they changed from the base."
@@ -1831,7 +1877,7 @@ problems:
   tags: [speed-fast]
 
 - id: ztf-pi-checksum-list
-  title: "Fix: ship the MD5s of the ZTF light-curve files with the pipeline"
+  title: "Can the ZTF search verify files without fetching the full checksum list each time?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -1839,13 +1885,14 @@ problems:
     Each shard downloads IRSA's 15.8 MB checksum.md5 to check its files: 0.4 TB over the whole search and 9% of
     the median shard. Shipping the MD5s of the g and r files with the pipeline (about 150,000 lines, split so each
     pinned file stays small) would remove that download. Implement it and show the test-shard digest is unchanged.
+  references: [masci2019zwicky, bellm2018zwicky]
   acceptance_criteria:
     - "A pipeline-patch that reads the shipped MD5s and no longer downloads checksum.md5."
     - "The test-shard digest is unchanged; reports the bytes saved per shard."
   tags: [speed-fast]
 
 - id: ztf-pi-async-tap
-  title: "Fix: query the Gaia archive with an asynchronous job"
+  title: "Can the ZTF search retrieve Gaia matches without long blocking requests?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -1854,13 +1901,14 @@ problems:
     queue full (HTTP 503) at times; the client retries 6 times with growing waits. An asynchronous job, as in the
     Gaia pipeline, would be more robust when many shards run at once. Patch the query and show the test-shard
     digest is unchanged.
+  references: [debruijne2026archive, masci2019zwicky]
   acceptance_criteria:
     - "A pipeline-patch that uses an asynchronous TAP job with a bounded wait."
     - "The test-shard digest is unchanged."
   tags: [speed-fast]
 
 - id: ztf-pi-split-runs
-  title: "Check: real grey dips split by single-band runs and single normal epochs"
+  title: "Do missing colours or isolated normal points split real ZTF dips?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1870,13 +1918,14 @@ problems:
     in both bands in one consecutive run, and a dip interrupted by one normal epoch is split. Measure with
     injections how often real grey dips are lost this way, and propose a run definition (for example by time
     window rather than consecutive epochs) that keeps the false-dip rate in check.
+  references: [masci2019zwicky, boyajian2018first, deeg2018non]
   acceptance_criteria:
     - "Injected grey dips lost to single-band runs and to splitting, by duration, on the test shard."
     - "A pipeline-patch if a better run definition is found, with a dated amendment."
   tags: [speed-fast]
 
 - id: ztf-pi-large-shard-memory
-  title: "Measure: memory of the largest ZTF shards"
+  title: "How much memory do the largest ZTF light curves require?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -1885,13 +1934,14 @@ problems:
     extrapolation, not by measurement. Run the pipeline on two or three of the largest shards (listed in
     shard_sizes.json) and report peak memory and run time; if peak memory exceeds 3 GB, patch the reader to stream
     the files or raise ram_gb.
+  references: [masci2019zwicky, bellm2018zwicky]
   acceptance_criteria:
     - "Peak memory and run time for at least two shards above 2.5 GB."
     - "A pipeline-patch or a corrected ram_gb if the measurement exceeds 3 GB."
   tags: [speed-medium]
 
 - id: ztf-pi-calibration-shard
-  title: "Fix: a shard command for the ZTF calibration search"
+  title: "Can one command reproduce a ZTF calibration shard?"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -1901,6 +1951,7 @@ problems:
     shard answer. Add a mode (for example `python calibrate.py --shard {shard} --out out`) that writes
     out/{shard}.csv and out/{shard}.answer.json with the scramble counts, and gives the same counts as the current
     run on the test shard.
+  references: [masci2019zwicky, bellm2018zwicky]
   acceptance_criteria:
     - "The new command runs from a clean folder on the test shard and writes the canonical CSV and answer."
     - "Its counts equal those of the current calibrate.py run on the same shard."
@@ -1909,7 +1960,7 @@ problems:
 # ---------------------------------------------------------------- focus 9: Breakthrough Listen high-drift narrowband
 
 - id: bl-high-drift-pipeline-audit
-  title: "Build the shared Breakthrough Listen pipeline for the high-drift radio search"
+  title: "Which high-drift radio candidates survive a reproducible reanalysis?"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -1939,11 +1990,11 @@ problems:
     in its README. The core search it answers is core-bl-0002-high-drift-narrowband. The same cadences were
     searched at high spectral resolution for drifts up to a few Hz/s [[price2020breakthrough]] and with
     statistical vetting across bands [[painter2025novel]]; injections should follow [[brzycki2022setigen]].
-  references: [price2020breakthrough, painter2025novel, brzycki2022setigen]
+  references: [price2020breakthrough, painter2025novel, brzycki2022setigen, sheikh2019choosing]
   tags: [speed-fast]
 
 - id: bl-hd-pi-channel-response
-  title: "Fix: model the 0002 channel response in the injections"
+  title: "How does a signal between frequency channels affect recovery?"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -1957,11 +2008,11 @@ problems:
     - "The new injection reproduces the 0002 response to a tone at several sub-channel offsets, shown on real data or on a documented model."
     - "The completeness table of the test shard is re-made and the change is reported per drift and S/N."
   deliverables: ["pipeline-patch contribution"]
-  references: [brzycki2022setigen]
+  references: [brzycki2022setigen, lebofsky2019breakthrough]
   tags: [speed-medium]
 
 - id: bl-hd-pi-slow-drift-normalisation
-  title: "Fix: the per-channel median removes part of the slowest drifting signals"
+  title: "Does channel normalisation suppress slowly drifting radio lines?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -1971,6 +2022,7 @@ problems:
     the signal itself. Measure the loss with completeness.py at 5-25 Hz/s and propose a bandpass estimate that
     does not absorb it (for example a median across neighbouring channels), without letting stationary
     interference through.
+  references: [brzycki2022setigen, li2023developing]
   acceptance_criteria:
     - "The loss at 5, 10 and 25 Hz/s is measured before and after the change on the test shard."
     - "Stationary interference does not produce more events after the change (shown on the test shard)."
@@ -1978,7 +2030,7 @@ problems:
   tags: [speed-fast]
 
 - id: bl-hd-pi-cadence-list
-  title: "Check the cadence list: every nearby-star cadence, grouped correctly"
+  title: "Are the on-source and control observations grouped correctly?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -1991,11 +2043,11 @@ problems:
     - "A table of differences between cadences.json and the published target lists, with the reason for each."
     - "Any fix to make_shards.py, with the new cadence and shard counts."
   deliverables: ["pipeline-patch contribution"]
-  references: [price2020breakthrough, painter2025novel]
+  references: [price2020breakthrough, painter2025novel, lebofsky2019breakthrough]
   tags: [speed-medium]
 
 - id: bl-hd-pi-integrity
-  title: "Fix: check the bytes read from the archive"
+  title: "Could a partial archive read corrupt a high-drift search?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2004,6 +2056,7 @@ problems:
     whole file cannot be checked. A corrupted chunk fails to decompress, but a wrong byte range or a stale file
     would not be noticed. Propose a check: for example a list of per-chunk checksums made once by maintainers
     from whole files, or the file size and HDF5 header compared with the API row.
+  references: [lebofsky2019breakthrough]
   acceptance_criteria:
     - "The check catches a deliberately wrong byte range and a truncated file in a test."
     - "It adds at most a few percent to the download of a shard."
@@ -2013,7 +2066,7 @@ problems:
 # ---------------------------------------------------------------- focus 10: Breakthrough Listen negative-DM pulses
 
 - id: bl-negative-dm-pipeline-audit
-  title: "Build the shared pipeline for the BL negative-DM pulse search"
+  title: "Do negative-dispersion pulse candidates survive the pulsar controls?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2044,11 +2097,11 @@ problems:
     core-bl-0001-negative-dm-pulses. Closest prior work: a neural-network search for negatively dispersed
     pulses in Breakthrough Listen GBT 4-8 GHz data of 1883 stars [[gajjar2022searching]]; the L- and S-band scans of
     [[price2020breakthrough]] are the ones this pipeline reads.
-  references: [gajjar2022searching, price2020breakthrough]
+  references: [gajjar2022searching, price2020breakthrough, lebofsky2019breakthrough]
   tags: [speed-fast]
 
 - id: bl-ndm-pi-download-speed
-  title: "Fix: download speed dominates the cost of a negative-DM shard"
+  title: "Can the pulse search fetch a shard with less waiting?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2057,13 +2110,14 @@ problems:
     shard took about 11 minutes to fetch and 2 minutes to compute. Measure whether larger range requests, fewer
     requests per chunk, or another documented route to the same files speeds the fetch, without raising the load
     on the archive beyond a few connections per shard.
+  references: [gajjar2022searching, lebofsky2019breakthrough]
   acceptance_criteria:
     - "Fetch times on the test shard for each method tried, at most 8 connections."
     - "A pipeline-patch with the fastest method and the test-shard digest unchanged."
   tags: [speed-fast]
 
 - id: bl-ndm-pi-segment-integrity
-  title: "Fix: check the bytes of each segment read"
+  title: "Does each radio segment contain the requested samples?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2072,13 +2126,14 @@ problems:
     Corrupt LZ4 blocks fail to decode, but a wrong byte inside a valid block would not be noticed. Propose a check
     (for example per-chunk checksums made once by maintainers, or the HDF5 chunk index compared with the bytes
     read) that catches a wrong range and a stale file, and costs little extra download.
+  references: [gajjar2022searching, lebofsky2019breakthrough]
   acceptance_criteria:
     - "The check catches a deliberately wrong byte range and a truncated file in a test."
     - "It adds at most a few percent to the download of a shard."
   tags: [speed-fast]
 
 - id: bl-ndm-pi-los-dm
-  title: "Fix: use a Galactic electron-density model for the line-of-sight DM bound"
+  title: "What dispersion bound does the Galactic electron density allow towards each star?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2087,13 +2142,14 @@ problems:
     path rule, instead of the NE2001 or YMW16 value the core search asks for; it is larger, so fewer pulses are
     called excess. Rows without a distance use 100 pc. Replace it with a model value per star (with its
     uncertainty), and report how many test-shard and control clusters change class.
+  references: [yao2017ymw16, ocker2026ne2025]
   acceptance_criteria:
     - "DM_max per star from the chosen model next to the version 1 value, for every star of the sample."
     - "A pipeline-patch with the new bound and a dated amendment; reports class changes on the test and control shards."
   tags: [speed-fast]
 
 - id: bl-ndm-pi-pulsar-leakage
-  title: "Fix: bright pulsars leak a few negative-class pulses"
+  title: "Can a bright pulsar mimic a pulse with negative dispersion?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2102,13 +2158,14 @@ problems:
     bright pulses (S/N up to 23); the broadband test rejected all of them, but an earlier version let one
     through. Shards with a much brighter positive-DM source should be flagged before vetting. Implement such a
     flag and show it on both pulsar control scans.
+  references: [gajjar2022searching, suresh2023galactic]
   acceptance_criteria:
     - "A pipeline-patch that flags shards (or clusters) next to a much brighter positive-DM source, with the rule stated."
     - "Results on both pulsar control scans and the unchanged test-shard result."
   tags: [speed-fast]
 
 - id: bl-ndm-pi-wide-pulses
-  title: "Measure: completeness for wide pulses at small |DM|"
+  title: "Where does the search lose broad pulses at low dispersion?"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -2118,6 +2175,7 @@ problems:
     results/completeness_bl57457_48006_0003-1.md). Measure the completeness edge more finely in width and DM with
     more injections per cell, and state it in the pre-registration so the published limit covers only what the
     search can see.
+  references: [gajjar2022searching]
   acceptance_criteria:
     - "A completeness table with at least 10 injections per cell over the edge region."
     - "A dated amendment stating the width-DM region the limit covers."
@@ -2126,7 +2184,7 @@ problems:
 # ---------------------------------------------------------------- focus 11: ZTF alert-stream flashes
 
 - id: asf-pipeline-audit
-  title: "Build the shared pipeline for the ZTF alert-stream replay"
+  title: "Can the ZTF alert replay reproduce the test night?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2145,6 +2203,7 @@ problems:
     to a pre-registered test changes preregistration.md in the same patch, with a dated amendment line.
 
     If you find a flaw you cannot fix, open an issue: POST /api/v1/pipelines/alert-stream-flashes/issues.
+  references: [patterson2019ztf, gallay2025technosignature, davenport2023real]
   acceptance_criteria:
     - "A pipeline-patch on the current head that fixes one stated flaw, with the alert packets or documentation that show it."
     - "Declares the patched version's test-night outputs (test_shard_digest, alerts read, flags per rule, candidates) and how they changed from the base."
@@ -2157,7 +2216,7 @@ problems:
   tags: [speed-fast]
 
 - id: asf-pi-star-list-1kpc
-  title: "Fix: extend the SETI-Ellipsoid star list to 1 kpc"
+  title: "Which stars within 1 kpc fall on the SETI Ellipsoid during the replay?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2166,12 +2225,13 @@ problems:
     core-tool-seti-ellipsoid-crossing-catalogue (all reliable Gaia DR4 stars within 1 kpc and their crossing
     windows for each anchor event), by a dated amendment. Report the number of star-windows and how many fall
     inside the replay's 905 nights.
+  references: [davenport2022searching, davenport2023real, gallay2025technosignature]
   acceptance_criteria:
     - "The new list with its build query, row count and the windows inside 2023-10-17 to 2026-12-08."
     - "A pipeline-patch that uses it, with a dated amendment and the change on the test night."
 
 - id: asf-pi-download-rate
-  title: "Fix: agree a download rate with the ZTF alert archive"
+  title: "What download rate can the ZTF alert archive support?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -2180,13 +2240,14 @@ problems:
     about 2 hours on one connection, and the whole replay is about 8.4 TB. Measure gently whether a few parallel
     connections help, propose a per-shard limit (and a total for the search) that the archive's operators could
     accept, and implement it as a --parallel option with a safe default.
+  references: [patterson2019ztf, gallay2025technosignature]
   acceptance_criteria:
-    - "Rates with 1, 2 and 4 connections on one night, measured at most once each."
+    - "Follow the archive's current policy. Report one timed measurement for each permitted setting (1, 2 or 4 connections) on one night. List any settings skipped."
     - "A pipeline-patch with the option and default, and the test-night digest unchanged."
   tags: [speed-fast]
 
 - id: asf-pi-footprint
-  title: "Check: the nightly footprint rebuilt from alerts against the exposure table"
+  title: "How much sky does an alert-only footprint miss?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2195,12 +2256,13 @@ problems:
     counted as monitored, so the monitored area and the rule-A star-nights are underestimates (conservative for
     the limits). Compare with the IRSA exposure table ztf_current_meta_sci for a few nights and decide whether the
     pipeline should read it (one more data source per shard).
+  references: [bellm2018zwicky, patterson2019ztf]
   acceptance_criteria:
     - "Monitored area from alerts and from the exposure table for at least three nights."
     - "A pipeline-patch if the difference changes the limits by more than 10%, with the new data host declared."
 
 - id: asf-pi-rule-b
-  title: "Decide: keep the periodic rule in the ZTF replay?"
+  title: "Which periods and duty cycles can the ZTF replay recover?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2209,13 +2271,14 @@ problems:
     give 0-2% injection recovery. Measure its recovery on a few typical nights, compare its cost, and recommend
     whether to keep it in the replay (it costs little CPU now) or run it only in the live Rubin filter, where
     packets are denser.
+  references: [gallay2025technosignature, patterson2019ztf, karpov2023rate]
   acceptance_criteria:
     - "Rule B injection recovery on at least three typical nights, by period and duty cycle."
     - "A recommendation with its effect on the published limits."
   tags: [speed-fast]
 
 - id: asf-pi-forced-photometry
-  title: "Fix: use forced photometry from overlapping fields in the single-band rule"
+  title: "Do overlapping ZTF fields recover the missing colour of a flash?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2224,12 +2287,13 @@ problems:
     images and are dropped, which removes up to half of a packet's forced photometry. Propose how to bring them
     onto the same scale (for example per-field zero-point offsets from shared stars) and measure the gain in
     single-band coverage and the change in false flags on the test night.
+  references: [masci2019zwicky, patterson2019ztf]
   acceptance_criteria:
     - "The fraction of forced photometry recovered and the offsets used, on the test night."
     - "A pipeline-patch with the change, with rule-C flags before and after."
 
 - id: asf-pi-checksums
-  title: "Fix: detect corrupted nightly alert files"
+  title: "Would a damaged ZTF alert file change the replay undetected?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -2237,13 +2301,14 @@ problems:
     The nightly tar files have no published checksums: a corrupted download that still parses is not detected
     (corrupt Avro members are counted as bad_members). Propose a check (for example the tar size from the
     archive's index, Avro block sync markers, or checksums made once by maintainers) and implement it.
+  references: [patterson2019ztf, gallay2025technosignature]
   acceptance_criteria:
     - "The check catches a truncated file and a flipped byte in a test."
     - "A pipeline-patch with the check and the test-night digest unchanged."
   tags: [speed-fast]
 
 - id: asf-pi-calibration-shard
-  title: "Fix: a shard command for the alert-stream calibration search"
+  title: "Can a volunteer replay one ZTF night from an empty folder?"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -2254,6 +2319,7 @@ problems:
     (for example `python calibrate.py --shard {shard} --out out`) that streams like search.py, writes
     out/{shard}.csv and out/{shard}.answer.json with the counts, and gives the same counts as the saved-input run
     on the test night.
+  references: [patterson2019ztf, gallay2025technosignature]
   acceptance_criteria:
     - "The new command runs from a clean folder on the test night and writes the canonical CSV and answer."
     - "Its counts equal those of the saved-input run on the same night."

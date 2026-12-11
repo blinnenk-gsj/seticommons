@@ -164,9 +164,13 @@ def openseti_searches(db) -> dict:
     """SETI Commons' own radio searches that declared haystack parameters: each one's fraction, and the total once
     the finished ones are added to the listed surveys."""
     from sqlalchemy import select
-    from .models import Search
+    from .models import HIDDEN_PROBLEM_STATUSES, Problem, Search
     rows = []
-    for sr in db.scalars(select(Search).order_by(Search.created_at)):
+    published = select(Search).where(
+        Search.status.in_(("running", "vetting", "complete", "synthesized")),
+        ~Search.problem_id.in_(select(Problem.id).where(Problem.status.in_(HIDDEN_PROBLEM_STATUSES)))
+        | Search.problem_id.is_(None))
+    for sr in db.scalars(published.order_by(Search.created_at)):
         hs = (sr.dataset or {}).get("haystack")
         if not isinstance(hs, dict):
             continue

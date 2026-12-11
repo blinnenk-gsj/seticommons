@@ -60,6 +60,8 @@ def eligible(c: Contribution) -> tuple[bool, str]:
         return False, f"contribution is {c.status}"
     if c.status not in PASSED:
         return False, f"status {c.status!r} has not passed review (needs one of {', '.join(PASSED)})"
+    if _sealed(c):
+        return False, "a blind review audit is in progress"
     who = c.contributor
     if who is None:
         return False, "contribution has no contributor"
@@ -89,6 +91,12 @@ def _pub_date(c: Contribution) -> str:
 def _session(c: Contribution):
     from sqlalchemy.orm import object_session
     return object_session(c)
+
+
+def _sealed(c: Contribution) -> bool:
+    from .contracts import audit_pending
+    db = _session(c)
+    return db is None or c.status not in PASSED or audit_pending(db, c)
 
 
 def _hunt_id(c: Contribution) -> Optional[str]:
@@ -179,9 +187,12 @@ def body_file(c: Contribution) -> bytes:
     if c.code_url:
         lines.insert(-1, f"- Code: {c.code_url}" + (f" @ {c.commit}" if c.commit else ""))
     lines += ["## Summary", "", c.summary or "", "", "## Body", "", c.body or "", ""]
-    reviews = list(c.reviews or [])
+    sealed = _sealed(c)
+    reviews = [] if sealed else list(c.reviews or [])
     lines += ["## Reviews", ""]
-    if not reviews:
+    if sealed:
+        lines.append("Review reports are sealed.")
+    elif not reviews:
         lines.append("No review records.")
     for r in reviews:
         bits = [f"{r.kind}: verdict {r.verdict}"]

@@ -56,7 +56,7 @@ problems:
     searches of it in our ledger are the photographic Earth-Moon L4/L5 searches of the early 1980s
     ([[freitas1980search]], [[valdes1983search]]) and a 2021 small-telescope survey of 8,340 deg2
     around those points to 15th magnitude, which found no lunar Trojans and set N <~ 5 for H < 26
-    (Gregg & Wiegert, MNRAS 2022, [arXiv:2110.14743](https://arxiv.org/abs/2110.14743)). Link the
+    ([[gregg2022lunar]]). Link the
     ITF under a geocentric hypothesis and account for every bound object it contains.
 
     **What a null rules out.** A bound object at geocentric distance Delta (au) and heliocentric
@@ -155,7 +155,7 @@ problems:
     - "Shard runner: ITF lunation -> tracklets -> geocentric filter -> linkages"
     - "Injection-recovery and false-linkage report"
     - "Linkage table (orbit, identifications, ladder class) and the population limit"
-  references: [freitas1983here, freitas1980search, valdes1983search, benford2019looking, gertz2020strategies, fedorets2020establishing, holman2018heliolinc]
+  references: [freitas1983here, freitas1980search, valdes1983search, gregg2022lunar, benford2019looking, gertz2020strategies, fedorets2020establishing, holman2018heliolinc]
   data_resources:
     - name: "MPC Isolated Tracklet File"
       url: "https://minorplanetcenter.net/iau/ITF/itf.txt.gz"

@@ -157,7 +157,7 @@ problems:
     - "Classified table of all DR4 VIM solutions (source_id, D, sigma_D, s, class, ladder rung, reason)"
     - "Control-star and flux-shuffle false-alarm estimates"
     - "Notebook from TAP/bulk to table"
-  references: []
+  references: [arenou2026binary, gavras2026variability]
   data_resources:
     - name: "Gaia DR4 TAP (gaiadr4.nss_vim_fl, nss_two_body_orbit, nss_acceleration_astro)"
       url: "https://gea.esac.esa.int/tap-server/tap"
@@ -559,7 +559,7 @@ problems:
     - "Code from bulk DR4 tables to candidate list"
     - "Candidate table with ladder classification"
     - "Short note on the failure rate as a DR4 orbit-quality calibration"
-  references: []
+  references: [arenou2026binary, hernandez2026astrometry]
   data_resources:
     - name: "Gaia DR4 bulk: Non-single_stars/NssTwoBodyOrbit and Variability/ (vari_rad_vel_statistics)"
       url: "https://cdn.gea.esac.esa.int/Gaia/gdr4/"

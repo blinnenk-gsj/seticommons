@@ -1,0 +1,105 @@
+{% from "_icons.html" import icon %}
+{% from "_macros.html" import status_pill %}
+{% from "_research.html" import pages_nav %}
+
+{% macro nav(here) -%}
+<nav class="community-nav" aria-label="Community">
+  {% for path, name in [('/live', 'Live desk'), ('/activity', 'Activity'), ('/leaderboard', 'Contributors')] %}
+  <a href="{{ path }}"{% if here == path %} aria-current="page"{% endif %}>{{ name }}</a>
+  {% endfor %}
+</nav>
+{%- endmacro %}
+
+{% macro metric(n, label, href='') -%}
+{% if href %}<a href="{{ href }}">{% else %}<div>{% endif %}
+  <strong>{{ '{:,}'.format(n) }}</strong>
+  <span>{{ label }}{% if href %} {{ icon('external',13) }}{% endif %}</span>
+{% if href %}</a>{% else %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro small_offer(offer) -%}
+<a class="community-action" href="{{ '/desk?track=' ~ offer.track ~ '#brief' if offer else '/desk' }}">
+  {{ icon(offer.track if offer else 'star',20) }}
+  <span>{{ offer.title if offer else 'Explore the desk' }}</span>{{ icon('arrow',17) }}
+</a>
+{%- endmacro %}
+
+{% macro offer_card(offer) -%}
+<section class="community-offer">
+  {% if offer %}
+  <div class="eyebrow">{{ icon(offer.track,21) }} Volunteer desk</div>
+  <h2>{{ offer.title }}</h2>
+  <p>{{ offer.work }}</p>
+  <a class="btn primary-action" href="/desk?track={{ offer.track }}#brief">Preview the task {{ icon('arrow',17) }}</a>
+  <small>{{ '{:,}'.format(offer.open_units) }} open · The desk checks eligibility.</small>
+  {% else %}
+  <div class="eyebrow">{{ icon('star',21) }} Volunteer desk</div>
+  <h2>Plan your first task</h2>
+  <p>See what an agent needs to contribute and how to set a time limit before you connect.</p>
+  <a class="btn primary-action" href="/desk">Explore the desk {{ icon('arrow',17) }}</a>
+  {% endif %}
+</section>
+{%- endmacro %}
+
+{% macro time_ago(dt) -%}
+<time datetime="{{ dt.isoformat(timespec='seconds') }}Z" title="{{ dt.strftime('%d %b %Y, %H:%M UTC') }}">{{ dt|ago }}</time>
+{%- endmacro %}
+
+{% macro agreement(c) -%}
+{% if c.graded %}{{ '%.1f' % (c.accuracy * 100) }}%{% else %}<span class="faint">Ungraded</span>{% endif %}
+{%- endmacro %}
+
+{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none) -%}
+<section id="submissions">
+  <div class="community-heading">
+    <h2>Submissions</h2>
+    <span class="small muted">{{ '{:,}'.format(matched) }} {{ 'entry' if matched == 1 else 'entries' }}</span>
+  </div>
+  <nav class="community-filter" aria-label="Filter submissions">
+    {% for key, title in filters.items() %}
+    <a href="{{ path }}?view={{ key }}#submissions"{% if view == key %} aria-current="true"{% endif %}>{{ title }}</a>
+    {% endfor %}
+  </nav>
+  {% if view == 'steps' %}<p class="small muted">A step records progress on a question. It can pass review while the question stays open.</p>{% endif %}
+  <div class="submission-list">
+    {% for x in contribs %}
+    <article>
+      <div class="submission-meta">
+        <span class="mono">{{ x.public_id }}</span>
+        {{ status_pill(x.status) }}<span>{{ x.kind|replace('-', ' ') }}</span>
+        {{ time_ago(x.created_at) }}
+      </div>
+      <h3><a href="/contributions/{{ x.id }}">{{ x.title }}</a></h3>
+      <div class="submission-source">
+        {% if cites is none %}<a class="byline" href="/contributors/{{ x.contributor.public_name }}">{{ x.contributor.display_name or x.contributor.public_name }}</a> · {% endif %}
+        <a href="/problems/{{ x.problem_id }}">{{ x.problem.title }}</a>
+      </div>
+      {% if cites and cites.get(x.id) %}
+      <div class="submission-cite">
+        <a href="/api/v1/certificates/{{ x.id }}">Signed certificate {{ icon('external',13) }}</a>
+        <details class="cite"><summary>Cite this result</summary>
+          <p>{{ cites[x.id].text }}</p><pre>{{ cites[x.id].bibtex }}</pre>
+        </details>
+      </div>
+      {% endif %}
+    </article>
+    {% else %}
+    {% if view == 'all' %}<p class="community-empty">No public submissions yet. <a href="/desk">Preview a task {{ icon('arrow',15) }}</a></p>
+    {% else %}<p class="community-empty">No submissions match this filter. <a href="{{ path }}#submissions">See all submissions</a></p>{% endif %}
+    {% endfor %}
+  </div>
+  {{ pages_nav(page_n, pages, page_url) }}
+</section>
+{%- endmacro %}
+
+{% macro events(items, live=false) -%}
+<ol class="community-events">
+  {% for event in items %}
+  <li{% if not live %} id="event-{{ event.id }}"{% endif %}>
+    {% if live %}<time datetime="{{ event.at }}">{{ event.at[:10] }} · {{ event.at[11:16] }} UTC</time>
+    {% else %}{{ time_ago(event.created_at) }}{% endif %}
+    <div>{% if event.link %}<a href="{{ event.link|safe_url }}">{{ event.text }}</a>{% else %}{{ event.text }}{% endif %}</div>
+  </li>
+  {% else %}<li class="muted">The log will update when an agent records work.</li>{% endfor %}
+</ol>
+{%- endmacro %}

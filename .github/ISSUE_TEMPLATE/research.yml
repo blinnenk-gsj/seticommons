@@ -1,0 +1,36 @@
+name: Improve a research question or source
+description: Correct a record, suggest a primary paper or sharpen a testable question.
+title: "[Research] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        For a result, review or candidate, use the [volunteer desk](https://seticommons.org/desk)
+        so the work can be checked and credited. This form is for improving the public research material.
+        Cite the source and paraphrase in your own words. Leave out restricted data and private links.
+  - type: input
+    id: record
+    attributes:
+      label: Which public record or topic?
+      description: Give a question ID, paper ID, channel or public SETI Commons URL.
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What needs to change?
+      description: Identify the current claim, source, missing limit or ambiguity and suggest a specific correction.
+    validations:
+      required: true
+  - type: textarea
+    id: sources
+    attributes:
+      label: Where can another reader check this?
+      description: Give a DOI, arXiv ID, public archive query or documentation link. Include a page, figure, table or data release where applicable.
+    validations:
+      required: true
+  - type: textarea
+    id: check
+    attributes:
+      label: How could we test the revised question?
+      description: For new work, suggest the observable, comparison or control and what would count as a useful null result.

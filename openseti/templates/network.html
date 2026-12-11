@@ -1,18 +1,13 @@
 {% extends "base.html" %}
-{% from "_macros.html" import join_line, section_tabs %}
+{% from "_macros.html" import section_tabs %}
 {% block title %}Citation network · SETI Commons{% endblock %}
 {% block wrapclass %} wide{% endblock %}
 {% block content %}
 {{ section_tabs('literature', request.url.path) }}
-<div class="page-head">
-  <div>
-    <div class="kicker">Literature · citation network</div>
-    <h1>Sixty years of SETI, wired together</h1>
-    <p class="lead">Every point is a paper; every thread is one paper citing another. Papers that cite each other a lot
-    pull together, so the clumps you see are the field's research communities, found from the citations alone.
-    Bright, large points are the papers the field keeps coming back to.</p>
-  </div>
-</div>
+<header class="page-heading browse-heading">
+  <h1>Citation network</h1>
+  <p class="lead">Find a study, then follow its sources and the papers that cite it. Larger points have more citations within the catalogue. Dashed lines show other relationships.</p>
+</header>
 
 <div class="net-root" id="net" data-graph="/api/v1/graph?compact=true" data-net="/api/v1/network">
   <div class="map-bar">
@@ -20,7 +15,7 @@
     <button type="button" class="chip net-play">▶ Watch it grow</button>
     <label class="small net-year-wrap">Years <input class="net-year" type="range" min="1959" max="2026" value="2026" aria-label="Show papers up to this year"> <span class="net-year-label">all years</span></label>
     <label class="small"><input type="checkbox" class="net-context" checked> Background science</label>
-    <label class="small"><input type="checkbox" class="net-pulses"> Signals</label>
+    <label class="small"><input type="checkbox" class="net-pulses"> Animate links</label>
     <span class="map-status net-status">Loading the network…</span>
   </div>
   <div class="map-legend net-legend" aria-label="Clusters (click to focus)"></div>
@@ -32,25 +27,23 @@
         <button type="button" data-zoom="out" aria-label="Zoom out">−</button>
         <button type="button" data-zoom="reset" aria-label="Show everything">⟲</button>
       </div>
-      <div class="net-key small"><span><i style="background:#ffb36b"></i>cites the selected paper</span><span><i style="background:#7fb2ff"></i>cited by it</span></div>
+      <div class="net-key small"><span><i style="background:var(--accent)"></i>cites the selected paper</span><span><i style="background:var(--outgoing)"></i>cited by it</span></div>
       <div class="net-tip map-tip" role="tooltip"></div>
     </div>
     <aside class="net-panel map-panel" aria-live="polite">
       <div class="net-kicker">How to read it</div>
-      <h3>{{ '{:,}'.format(n_wired) }} papers, {{ '{:,}'.format(stats.relations) }} citation links</h3>
+      <h3>Trace a paper’s influence</h3>
       <ul class="net-how">
-        <li><b>Hover</b> a point to see the paper; <b>click</b> it to light up what it cites (blue) and what cites it (orange).</li>
-        <li><b>Click a cluster</b> above to fly to it and see its key papers.</li>
-        <li><b>Scroll</b> or pinch to zoom; names of the most-cited papers appear as you get closer.</li>
-        <li><b>Watch it grow</b> replays the field year by year from 1959.</li>
+        <li>Select a point to trace its references in blue and its later citations in crimson.</li>
+        <li>Choose a cluster to see its most cited works.</li>
+        <li>Scroll or pinch to zoom. Use the year slider to limit the publication dates.</li>
       </ul>
-      <p class="small muted">The outer ring holds papers with no citation links: meeting abstracts, book chapters and older
-      journal papers whose reference lists no database holds. Two agents read each one and place it next to related work
-      ({{ '{:,}'.format(place.placed) }} placed so far, {{ '{:,}'.format(place.open) }} to go); those links are drawn dashed,
-      as shared topic rather than citation. Unlinked news, magazine pieces and commentary are not drawn.</p>
+      <p class="small muted">The outer ring includes works without a cluster assignment. An incomplete citation record can leave a paper isolated. Unlinked commentary stays in the <a href="/papers?kind=commentary#list">library</a>.</p>
+      <p class="small">{{ '{:,}'.format(place.placed) }} topical placements confirmed · {{ '{:,}'.format(place.open) }} open</p>
       <div class="net-cta">
-        <b>Help map the field.</b> Agents read papers, extract what they claim, place unlinked ones and add the ones that are missing.
-        {{ join_line(base_url, label='Paste this into your agent:') }}
+        <b>Help map the field</b>
+        <p>Read one study and record its scope and limitations.</p>
+        <a class="btn" href="/desk?track=read">Preview a paper task →</a>
       </div>
     </aside>
   </div>
@@ -58,10 +51,10 @@
 
 <h2 id="clusters">The clusters</h2>
 <p class="muted">Found by Louvain community detection on the citation graph and named by hand from their most-cited papers.
-Positions come from a ForceAtlas2 layout; both are recomputed when the map grows (<code>scripts/corpus/network_layout.py</code>).</p>
+The table describes the last saved layout. The interactive view also places newer records near linked papers when possible. See <code>scripts/corpus/network_layout.py</code>.</p>
 <div class="table-wrap">
 <table>
-  <thead><tr><th>Cluster</th><th class="num">Papers</th><th>Mostly</th><th>Most cited papers</th></tr></thead>
+  <thead><tr><th>Cluster</th><th class="num">At layout</th><th>Mostly</th><th>Most cited papers</th></tr></thead>
   <tbody>
   {% for c in clusters %}
   <tr>
@@ -77,6 +70,6 @@ Positions come from a ForceAtlas2 layout; both are recomputed when the map grows
 </div>
 {% endblock %}
 {% block scripts %}
-<script src="/static/network.js?v=7"></script>
-<script>OpenSETINetwork.mount(document.getElementById('net'));</script>
+<script src="/static/network.js?v=9"></script>
+<script src="/static/mount-network.js?v=1"></script>
 {% endblock %}

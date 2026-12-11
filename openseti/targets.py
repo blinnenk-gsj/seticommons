@@ -19,7 +19,7 @@ import yaml
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from .models import Contribution, Contributor, Paper, Problem
+from .models import DIFFICULTIES, STAR_RESULT_KINDS, Contribution, Contributor, Paper, Problem
 
 log = logging.getLogger("openseti.targets")
 
@@ -43,6 +43,10 @@ def set_seed_dir(seed_dir: Path) -> None:
     global _SEED_DIR
     _SEED_DIR = Path(seed_dir)
     _load.cache_clear()
+    laser_coverage.cache_clear()
+    radio_coverage.cache_clear()
+    from .sky import chart
+    chart.cache_clear()
 
 
 def _seed_dir() -> Path:
@@ -81,6 +85,7 @@ LASER_SURVEYS = {"reines2002optical": "reines2002_basis", "fields2025star": "fie
                  "tellis2017search": "tellis2017_basis"}
 
 
+@functools.lru_cache(maxsize=1)
 def laser_coverage() -> dict[str, dict]:
     """source_id -> what the source lists of the three published laser searches say (scripts/build_laser_ledger.py)."""
     path = _seed_dir() / LASER_COVERAGE
@@ -90,13 +95,59 @@ def laser_coverage() -> dict[str, dict]:
         return {r["source_id"]: r for r in csv.DictReader(fh)}
 
 
+RADIO_SUPPLEMENT = "https://seti.berkeley.edu/listen2019/listen2019_tables.pdf"
+RADIO_STATUS = {
+    "exact_id": "A catalogue identifier matches. Check the pointing and observing epoch.",
+    "system_only": "The identifier belongs to a system. Check which component was observed.",
+    "check_position": "A positional match needs an epoch and proper-motion check.",
+    "no_match": "No match in these tables. Check aliases and other surveys before inferring a gap.",
+}
+
+
+@functools.lru_cache(maxsize=1)
+def radio_coverage() -> dict[str, list[dict]]:
+    """Matches in a printed supplement, with no inference about sensitivity or scan count."""
+    path = _seed_dir() / "ledgers" / "radio_coverage.csv"
+    by_target: dict[str, list[dict]] = {}
+    if path.is_file():
+        with path.open(encoding="utf-8", newline="") as fh:
+            for row in csv.DictReader(fh):
+                if row.get("status") in RADIO_STATUS:
+                    by_target.setdefault(row["source_id"], []).append(row)
+    return by_target
+
+
+def radio_record(sid: str) -> dict | None:
+    rows = radio_coverage().get(sid)
+    if not rows:
+        return None
+    status = next(key for key in RADIO_STATUS if any(r["status"] == key for r in rows))
+    matches = [r for r in rows if r["status"] != "no_match"]
+    return {"source_id": sid, "paper": "price2020breakthrough", "source": RADIO_SUPPLEMENT,
+            "status": status, "interpretation": RADIO_STATUS[status], "rows": matches,
+            "scope": "Printed observing-table entries only. Verify the target, usable band and beam gain before quoting a limit."}
+
+
+def radio_text(sid: str) -> str:
+    info = radio_record(sid)
+    if not info:
+        return ""
+    rows = info["rows"]
+    lines = [f"**Starting evidence from [[price2020breakthrough]]**. {info['interpretation']}"]
+    for r in rows[:3]:
+        lines.append(f"- {r['target']} · {r['receiver']} · MJD {r['mjd']} · table {r['table']}, "
+                     f"data row {r['row']}, PDF page {r['page']} ({r['status']}).")
+    lines.append(f"{info['scope']} See all {len(rows)} matching rows at `GET /api/v1/ledgers/radio/{sid}`.")
+    return "\n".join(lines) + "\n"
+
+
 def coverage_text(row: dict | None) -> str:
     if not row:
         return ""
     lines = [f"- [[{paper}]]: {row.get(paper) or 'unknown'}" + (f" ({row[basis]})" if row.get(basis) else "")
              for paper, basis in LASER_SURVEYS.items()]
-    return ("**Shared lookup** (built from each survey's source list; confirm or correct it, and say so if it is "
-            f"wrong). Also at `GET /api/v1/ledgers/lasers/{row['source_id']}`:\n" + "\n".join(lines) + "\n")
+    return ("**Shared lookup** (provisional source-list and pointing matches. Verify actual survey inclusion and correct any "
+            f"errors). Also at `GET /api/v1/ledgers/lasers/{row['source_id']}`:\n" + "\n".join(lines) + "\n")
 
 
 def family(fid: str) -> dict | None:
@@ -165,48 +216,57 @@ def required_outputs(pid: str) -> list[str]:
 
 def _build(fam: dict, s: dict, parent_ok: bool, parent_refs: list | None = None) -> dict:
     v = star_fields(s)
+    level = fam.get("difficulty", "starter")
+    if level not in DIFFICULTIES:
+        raise ValueError(f"Unknown level for target family {fam['id']}")
     outs = "\n".join(f"- `{o['name']}`{' (optional)' if o.get('optional') else ''}: {o['says']}"
                      for o in fam.get("outputs") or [])
     cov = coverage_text(laser_coverage().get(str(s["source_id"]))) if fam.get("coverage") == "lasers" else ""
+    if fam.get("coverage") == "radio":
+        cov = radio_text(str(s["source_id"]))
     statement = fam["statement"].format(**v).rstrip() + "\n\n" + (cov + "\n" if cov else "") + outs + "\n"
     return dict(
         title=fam["title"].format(**v)[:300], area=fam.get("area", "artifacts"), kind="data-analysis",
-        difficulty="starter", contract="reproducible-computation", statement=statement,
+        difficulty=level, contract="reproducible-computation", statement=statement,
         background=None,
         acceptance_criteria=[fam["done_when"].format(**v),
                              "Every required output is declared with its exact name and a value (tolerance 0 for text).",
                              "Sources that cannot be reached are named as unchecked; that alone does not make it partial.",
                              "Code (code_url and commit, or uploaded files) re-runs the outputs from public data.",
-                             "A null or 'never observed' is a full result when stated with its limit."],
+                             "Bound a null to the search actually performed. Keep missing data separate from a null."],
         deliverables=["The declared outputs", "The code or notebook that produces them"],
         data_resources=[dict(x) for x in fam.get("data_resources") or []],
-        tags=["star-task", f"family:{fam['id']}", f"star:{s['source_id']}", "first-light", "speed-fast"]
+        tags=["star-task", f"family:{fam['id']}", f"star:{s['source_id']}"]
+             + (["first-light", "speed-fast"] if level == "starter" else [])
              + list(fam.get("tags") or []),
         parent_id=fam.get("parent") if parent_ok else None,
         references=list(fam.get("references") or parent_refs or []),
         done_when=fam["done_when"].format(**v)[:400], score=int(fam.get("score") or 25))
 
 
-def seed_targets(db: Session, seed_dir: Path, stats: dict) -> None:
+def seed_targets(db: Session, seed_dir: Path, stats: dict, *, protected: set[str] | None = None) -> None:
     """Create or refresh every per-star task. Idempotent; text follows the family templates."""
     set_seed_dir(seed_dir)
     fams, st = _load()
     if not fams or not st:
         return
     existing = {p.id: p for p in db.scalars(select(Problem).where(TARGET))}
+    # Resolve the family's shared references once, rather than again for every star.
+    paper_ids = set(db.scalars(select(Paper.id)))
     made = refreshed = 0
     for fam in fams:
         parent = db.get(Problem, fam["parent"]) if fam.get("parent") else None
         parent_ok = parent is not None
         parent_refs = list(parent.references or []) if parent is not None else []
+        references = [r for r in (fam.get("references") or parent_refs) if r in paper_ids]
         for sid, s in st.items():
             if not applies(fam, s):
                 continue
             pid = task_id(fam["id"], sid)
             d = _build(fam, s, parent_ok, parent_refs)
-            d["references"] = [r for r in d["references"] if db.get(Paper, r) is not None]
+            d["references"] = references
             p = existing.get(pid)
-            if p is not None and p.status != "open":
+            if p is not None and (p.status != "open" or p.proposed_by_id is not None or (protected and pid in protected)):
                 continue
             if p is None:
                 db.add(Problem(id=pid, status="open", **d))
@@ -234,12 +294,33 @@ def first_by(db: Session, p: Problem) -> dict | None:
 
 def resolve_from(db: Session, co: Contribution) -> None:
     """A positively settled result to a per-star task resolves it (first result wins) and closes its units."""
+    from .contracts import SETTLED_POSITIVE
+    if co.kind not in STAR_RESULT_KINDS or co.status not in SETTLED_POSITIVE:
+        return
     p = co.problem
     if p is None or not is_target(p.id) or p.status != "open":
         return
     p.status, p.resolution, p.resolved_by_contribution_id = "resolved", co.summary, co.id
     from .units import close_problem_units
     close_problem_units(db, p.id)
+
+
+def revisit_resolution(db: Session, co: Contribution) -> None:
+    """When a star result is challenged, credit the next sound result or reopen the task."""
+    if not is_target(co.problem_id):
+        return
+    p = co.problem
+    if not p or p.status != "resolved" or p.resolved_by_contribution_id != co.id:
+        return
+    from .units import ensure_problem_unit
+    db.flush()
+    prior = first_by(db, p)
+    if prior:
+        alt = prior["contribution"]
+        p.resolution, p.resolved_by_contribution_id = alt.summary, alt.id
+    else:
+        p.status, p.resolution, p.resolved_by_contribution_id = "open", None, None
+        ensure_problem_unit(db, p)
 
 
 def output_value(co: Contribution, name: str):
@@ -259,9 +340,10 @@ def _float(x):
 def progress(db: Session) -> dict:
     """Per family: total, resolved, working (leased now) and the record."""
     from .models import Lease, Unit
+    from .desk import live_lease
     rows = db.execute(select(Problem.id, Problem.status, Problem.resolved_by_contribution_id).where(TARGET)).all()
     leased = set(db.scalars(select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
-        Unit.kind == "problem", Lease.status == "active", Unit.ref.like(PREFIX + "%"))))
+        Unit.kind == "problem", live_lease(), Unit.ref.like(PREFIX + "%"))))
     out: dict[str, dict] = {f["id"]: {"family": f, "total": 0, "done": 0, "working": 0, "record": None}
                             for f in families()}
     winners: dict[str, list[int]] = {}

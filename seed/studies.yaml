@@ -1,0 +1,176 @@
+studies:
+- channel: radio
+  name: Proxima Centauri · blc1
+  headline: Why did a promising radio signal fail?
+  summary: A drifting tone near 982 MHz appeared in observations of Proxima Centauri. Related tones elsewhere in
+    the spectrum pointed to local interference.
+  open: Can we catch that pattern in another observing run without rejecting isolated signals?
+  reading:
+  - id: smith2021radio
+    role: Observation
+    why: Find the Parkes observing sequence and the criteria that let blc1 pass the first checks.
+  - id: sheikh2021analysis
+    role: Follow-up
+    why: Trace the lookalike signals and frequency relationships that changed the interpretation.
+  - id: price2020breakthrough
+    role: Comparison
+    why: Use the published nearby-star observing strategy to design a test on separate data.
+  - id: lebofsky2019breakthrough
+    role: Data
+    why: Locate the file product, frequency convention and time resolution needed for that test.
+  steps:
+  - id: study-blc1-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-blc1-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-blc1-search
+    stage: search
+    label: Test new observations
+- channel: lasers
+  name: HARPS · narrow optical lines
+  headline: Does a bright line follow a star or the telescope?
+  summary: The same spectrograph can record starlight, calibration light and the night sky. An unusually narrow
+    peak needs a reference frame and independent controls.
+  open: How much of a laser search survives a test against other stars observed that night?
+  reading:
+  - id: marcy2021search
+    role: Worked example
+    why: Check how a calibration pattern entered Proxima Centauri spectra and what the quoted laser power assumes.
+  - id: fields2025star
+    role: Comparison
+    why: Identify the initial HARPS sample, the follow-up exposures and the same-night comparison stars.
+  - id: trifonov2020public
+    role: Archive
+    why: Trace the public HARPS spectra back to observations. Verify velocity conventions before comparing wavelengths.
+  - id: tellis2017search
+    role: Independent survey
+    why: Compare the laser threshold and transmitter assumptions for a different spectrograph.
+  steps:
+  - id: study-harps-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-harps-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-harps-search
+    stage: search
+    label: Test new observations
+- channel: flashes
+  name: SN 1987A · TESS
+  headline: Was the telescope looking when a signal could arrive?
+  summary: A supernova can define a shared time reference. A star’s distance uncertainty spreads its predicted arrival
+    time across a window that may include gaps in the observations.
+  open: Which short flashes could have gone unseen inside those windows?
+  reading:
+  - id: davenport2022searching
+    role: Geometry
+    why: Use the excess path length relative to the direct supernova light to compute the arrival window.
+  - id: cabrales2024searching
+    role: Observation
+    why: Recover the TESS target selection, the crossing uncertainty and the search actually performed.
+  - id: caldwell2020tess
+    role: Data products
+    why: Identify the cadence and provenance of TESS light curves. Check that the chosen product existed for the
+      observing sector.
+  - id: howard2022no
+    role: Natural control
+    why: Use the substructure of stellar flares to test the assumption that every brief brightening is unusual.
+  steps:
+  - id: study-sn1987a-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-sn1987a-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-sn1987a-search
+    stage: search
+    label: Test new observations
+- channel: stars
+  name: KIC 8462852 · colour-dependent dimming
+  headline: Does the depth of a stellar dip depend on colour?
+  summary: A solid opaque screen and fine dust can produce different colours during a dip. Blending, surface brightness
+    and observations taken at different times can change the comparison.
+  open: Could a search for grey dips mistake non-simultaneous observations of dust for an opaque transit?
+  reading:
+  - id: boyajian2016planet
+    role: Discovery
+    why: Identify which light-curve features came from Kepler’s original observing band.
+  - id: boyajian2018first
+    role: Follow-up
+    why: Locate the 2017 ground-based events and their multiband depth estimates.
+  - id: deeg2018non
+    role: Independent measurement
+    why: Check spectrophotometric wavelength and time coverage before comparing depth ratios.
+  - id: masci2019zwicky
+    role: Survey data
+    why: Identify the filters, exposure times and quality information available in ZTF.
+  steps:
+  - id: study-dimming-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-dimming-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-dimming-search
+    stage: search
+    label: Test new observations
+- channel: visitors
+  name: 3I/ATLAS · radio observations
+  headline: What could the radio searches of 3I/ATLAS have missed?
+  summary: The Allen Telescope Array, Green Bank and FAST observed a moving target at different times. Each reported
+    limit applies to a particular signal model and observing geometry.
+  open: Can off-target pointings provide an independent check outside those windows?
+  reading:
+  - id: sheikh2026search
+    role: Array
+    why: Trace the Allen Telescope Array limits to their frequency and drift coverage.
+  - id: jacobsonbell2025breakthrough
+    role: Single dish
+    why: Read the Green Bank observing date, receiver bands and quoted sensitivity.
+  - id: li2026narrowband
+    role: Multiple epochs
+    why: Find the FAST observing dates and the filters applied to narrowband signals.
+  - id: li2026periodic
+    role: Different test
+    why: Compare the periodic modulation search with the drifting-line search. Check for shared exposures.
+  steps:
+  - id: study-3i-atlas-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-3i-atlas-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-3i-atlas-search
+    stage: search
+    label: Test new observations
+- channel: infrared
+  name: Project Hephaistos · candidates D and E
+  headline: Where did the infrared light come from?
+  summary: Two candidate stars passed earlier checks for infrared excess. JWST resolved background galaxies close
+    to both sightlines. These are useful controls for testing flux attribution.
+  open: Can lower-resolution archives identify this failure mode before another target reaches follow-up?
+  reading:
+  - id: suazo2024project
+    role: Selection
+    why: Trace the original Gaia, 2MASS and WISE selection to the identifiers of candidates D and E.
+  - id: ren2026archival
+    role: Archival test
+    why: Record which signs of contamination the earlier images could show and where the diagnostics were inconclusive.
+  - id: zackrisson2026project
+    role: Follow-up
+    why: Check the spatial and spectral evidence from JWST for background emission along both sightlines.
+  - id: kennedy2012confusion
+    role: Control
+    why: Use background confusion as an explicit alternative when constructing a comparison sample.
+  steps:
+  - id: study-hephaistos-evidence
+    stage: evidence
+    label: Compare studies
+  - id: study-hephaistos-measure
+    stage: measure
+    label: Reproduce a measurement
+  - id: study-hephaistos-search
+    stage: search
+    label: Test new observations

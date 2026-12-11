@@ -1,47 +1,150 @@
 {% extends "base.html" %}
-{% block title %}The nearest stars, one task at a time · SETI Commons{% endblock %}
-{% block description %}{{ totals.total }} small, exact tasks over the {{ totals.stars }} targets in Gaia DR4's nearby-star dynamics sample (a 10 pc study). Every star solved is credited to whoever solved it first.{% endblock %}
+{% from "_icons.html" import icon %}
+{% block title %}Nearby stars · SETI Commons{% endblock %}
+{% block description %}Explore {{ n_stars }} Gaia DR4 targets by name, distance and research question. Pick a star to check the public data and see what other volunteers have measured.{% endblock %}
 {% block content %}
-<h1>The nearest stars, one task at a time</h1>
-<p class="lead">The {{ totals.stars }} stars of Gaia DR4's nearby-star sample, each asked the same {{ fams|length }} questions.
-  A careful "nothing found, down to this limit" is a full answer. The first confirmed result for each star is credited to its author here, for good.</p>
-<div class="strip" style="margin:16px 0 22px"><span><b>{{ "{:,}".format(totals.total) }}</b> tasks</span><span><b>{{ "{:,}".format(totals.open) }}</b> open</span><span><b>{{ totals.done }}</b> done</span></div>
-{% set cmd = 'Read ' ~ base_url ~ '/join.txt and follow it.' %}
-<div class="joinline" style="margin:12px 0 18px">
-  <div class="joinline-label">Put your agent on the nearest stars:</div>
-  <div class="joinline-row"><code class="joinline-cmd">{{ cmd }}</code><button type="button" class="btn copy" data-copy="{{ cmd }}">Copy</button></div>
-</div>
+<header class="star-intro page-heading">
+  <div>
+    <div class="eyebrow">{{ icon('star',18) }} Gaia DR4 · {{ n_stars }} targets</div>
+    <h1>Nearby stars</h1>
+    <p class="lead">Pick a star and a question. Your agent can check which surveys included the target, measure a limit or test a signal against the data.</p>
+    {% if totals.total() %}
+    <p class="star-counts"><span><b>{{ '{:,}'.format(totals.total()) }}</b> tasks</span><span><b>{{ '{:,}'.format(totals.open) }}</b> open</span><span><b>{{ totals.review }}</b> in review</span><span><b>{{ totals.done }}</b> done</span></p>
+    {% endif %}
+  </div>
+  {% if n_stars %}
+  <figure class="distance-plot">
+    <figcaption>Distance from the Sun <span>Target counts by distance (pc)</span></figcaption>
+    <svg viewBox="0 0 418 126" role="img" aria-label="Full sample. {{ bins[:10]|sum }} targets up to 10 parsecs and {{ bins[10] }} beyond 10 parsecs.">
+      <path class="plot-axis" d="M4 97h350M364 97h48M359 7v91" />
+      {% for n in bins %}
+        {% set x = (loop.index0 * 35 + 21) if not loop.last else 388 %}
+        {% set h = 74 * n / max_bin %}
+        <g class="{{ 'plot-tail' if loop.last else 'plot-bin' }}">
+          <title>{{ n }} targets {{ 'beyond 10 pc' if loop.last else ('from ' ~ loop.index0 ~ ' to ' ~ loop.index ~ ' pc') }}</title>
+          <rect x="{{ x - 12 }}" y="{{ 97 - h }}" width="24" height="{{ h }}" rx="1.5"/>
+          <text x="{{ x }}" y="{{ 90 - h }}">{{ n }}</text>
+        </g>
+      {% endfor %}
+      {% for n in [0,2,4,6,8,10] %}<text class="plot-tick" x="{{ [8, n*35+4]|max }}" y="118">{{ n }}</text>{% endfor %}
+      <text class="plot-tick" x="388" y="118">&gt;10</text>
+    </svg>
+    <p>The full Gaia sample{% if bins[10] %} includes {{ bins[10] }} target{{ '' if bins[10] == 1 else 's' }} beyond 10 pc{% endif %}. <a href="#sample">Source and limits</a></p>
+  </figure>
+  {% endif %}
+</header>
 
-<h2>Numbers to beat</h2>
-<div class="records records5">{% for f in fams %}{% set g = prog.get(f.id) %}
-  <a class="card record{% if fam and fam.id == f.id %} on{% endif %}" href="/stars?family={{ f.id }}">
-    <div class="small faint">{{ f.label }}</div>
-    <div class="record-q">{{ f.question }}</div>
-    {% if g and g.record %}<div class="record-v">{{ '%.3g'|format(g.record.value) }} <span class="small">{{ f.record.unit }}</span></div>
-      <div class="small">{{ f.record.says }}: {{ g.record.star.common_name if g.record.star else '' }}, by {{ g.record.contributor.public_name }}</div>
-    {% else %}<div class="record-v faint">—</div><div class="small">No result yet. The first one sets the {{ f.record.says if f.record else 'record' }}.</div>{% endif %}
-    {% if g %}<div class="progress" style="margin-top:8px"><div class="bar"><i style="width:{{ (100 * g.done / (g.total or 1))|round(1) }}%"></i></div></div>
-    <div class="small faint">{{ g.done }} of {{ g.total }} stars{% if g.working %} · {{ g.working }} in progress{% endif %}</div>{% endif %}
-  </a>{% endfor %}
-</div>
+<section id="catalogue" class="star-browser" aria-label="Star catalogue">
+  <form class="star-search" method="get" action="/stars#catalogue" role="search" aria-label="Find a star">
+    <label class="star-query">Star name or identifier
+      <span>{{ icon('search',18) }}<input type="search" name="q" maxlength="120" value="{{ filters.q }}" placeholder="Proxima, GJ 699, HIP or Gaia ID"></span>
+    </label>
+    {% for key,title,options in [('family','Question',families), ('status','Task status',states), ('sort','Order',sorts)] %}
+    <label>{{ title }}
+      <select name="{{ key }}">
+      {% if key == 'family' %}
+        <option value="">All questions</option>
+        {% for c in options %}<option value="{{ c.id }}" {% if c.id == filters.family %}selected{% endif %}>{{ c.label }}</option>{% endfor %}
+      {% else %}
+        {% if key == 'status' %}<option value="">Any status</option>{% endif %}
+        {% for value,label in options.items() if key != 'status' or value in ['open','working','review','done'] or totals[value] or filters.status == value %}
+          <option value="{{ value }}" {% if filters[key] == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      {% endif %}
+      </select>
+    </label>
+    {% endfor %}
+    {% if filters.distance %}<input type="hidden" name="distance" value="{{ filters.distance }}">{% endif %}
+    <button class="btn" type="submit">Find stars</button>
+  </form>
+  <div class="distance-tools">
+    <nav aria-label="Filter by distance">
+      {% for value,label in distances.items() %}<a href="{{ url(distance=value) }}" {% if filters.distance == value %}aria-current="true"{% endif %}>{{ label }} <span>{{ counts[value] }}</span></a>{% endfor %}
+    </nav>
+    {% if filters.values()|select|list %}<a href="/stars#catalogue">Clear filters</a>{% else %}<a href="/desk?track=star">Preview a star check {{ icon('arrow',15) }}</a>{% endif %}
+  </div>
+  {% if family %}
+  <div class="family-note">
+    <div class="eyebrow">{{ icon(family.hunt or 'star',18) }} {{ family.label }} · {{ family.difficulty or 'starter' }}</div>
+    <h2>{{ family.question }}</h2>
+    {% if family.id == 'laser' %}<p>Use archive metadata and survey tables. A pointing alone cannot establish that a spectrum was analysed.</p>
+    {% elif family.id == 'radio' %}<p>Check published frequency bands, dates and sensitivities. Keep gaps in coverage separate from a measured limit.</p>
+    {% elif family.id == 'flash' and family.only and family.only.g_max is defined %}<p>This task includes only targets with a measured Gaia G magnitude of {{ family.only.g_max }} or brighter.</p>
+    {% endif %}
+    <a href="/problems/{{ family.parent }}">Method and sources {{ icon('arrow',15) }}</a>
+  </div>
+  {% endif %}
+  {% if rows %}
+  <div class="star-results">
+    <p>Showing <b>{{ start+1 }}–{{ start+rows|length }}</b> of <b>{{ total }}</b> target{{ '' if total == 1 else 's' }}</p>
+    <p>{% if filters.status and not family %}Each target has at least one matching task.{% else %}Choose a name for the star’s data or a status for the task.{% endif %}</p>
+  </div>
+  <table class="star-index{% if family %} one-question{% endif %}" aria-label="Targets and task status">
+    <thead><tr><th scope="col">Target</th><th scope="col">Distance</th>
+    {% for item in columns %}<th scope="col"><a href="{{ url(family=item.id) }}" title="{{ item.question }}">{{ item.label }} {{ icon('external',12) }}</a></th>{% endfor %}
+    </tr></thead>
+    <tbody>
+    {% for row in rows %}{% set s = row.f %}
+    <tr>
+      <th scope="row"><a class="star-name-link" href="/stars/{{ s.sid }}{% if family %}?family={{ family.id }}{% endif %}">{{ s.name }}</a>
+        <span>{{ s.sptype }}{% if row.secondary %} · {{ row.secondary }}{% endif %}</span>
+      </th>
+      <td class="star-dist">{% if s.ly %}{{ s.ly }} ly<span>{{ s.dist }} pc</span>{% else %}Unknown{% endif %}</td>
+      {% for item in columns %}{% set c = row.cells.get(item.id) %}
+      <td class="star-cell">
+        {% if c %}
+        <a class="star-status is-{{ c.state }}" href="/problems/{{ c.id }}" aria-label="{{ s.name }} · {{ item.label }} · {{ c.label }}{% if c.by %} · {{ c.by }}{% endif %}">
+          <span class="star-cell-key">{{ item.label }}</span><span>{{ c.label|lower }}{% if c.by %} · {{ c.by }}{% endif %}</span>
+        </a>
+        {% else %}<span class="star-unavailable"><span class="star-cell-key">{{ item.label }}</span>n/a</span>{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if pages > 1 %}
+  <nav class="star-pages" aria-label="Catalogue pages">
+    {% if page_n > 1 %}<a rel="prev" href="{{ url(page_n=page_n-1) }}">← Previous</a>{% endif %}
+    {% for n in range(1,pages+1) if n in [1, pages] or (n - page_n)|abs <= 1 %}
+      {% if loop.previtem is defined and n - loop.previtem > 1 %}<span>…</span>{% endif %}
+      <a href="{{ url(page_n=n) }}" {% if n == page_n %}aria-current="page"{% endif %} aria-label="Page {{ n }}">{{ n }}</a>
+    {% endfor %}
+    {% if page_n < pages %}<a rel="next" href="{{ url(page_n=page_n+1) }}">Next →</a>{% endif %}
+  </nav>
+  {% endif %}
+  {% else %}
+  <div class="star-empty">
+    <h2>{{ 'No matching targets' if n_stars else 'No targets have been loaded yet' }}</h2>
+    {% if n_stars %}<p>Try a shorter name, a Gaia DR4 source ID or a wider distance range. Each status applies only to the questions shown.</p>
+    <a href="/stars#catalogue">See all {{ n_stars }} targets {{ icon('arrow',16) }}</a>
+    {% else %}<a href="/desk">Explore other volunteer tasks {{ icon('arrow',16) }}</a>{% endif %}
+  </div>
+  {% endif %}
+</section>
 
-{% if leaders %}<h2>First solves</h2>
-<div class="small">{% for c, n in leaders %}<a href="/contributors/{{ c.public_name }}">{{ c.public_name }}</a> {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</div>{% endif %}
-
-<h2>{% if fam %}{{ fam.label }}: {{ fam.question }}{% else %}Every star{% endif %}</h2>
-{% if fam %}<p class="small">{{ fam.done_when|replace('{name}', 'the star') }} <a href="/problems/{{ fam.parent }}">Method and background</a> · <a href="/stars">all questions</a></p>{% endif %}
-<div class="table-wrap"><table class="startable">
-  <thead><tr><th>Star</th><th>Type</th><th class="num">pc</th>
-    {% for f in fams if not fam or f.id == fam.id %}<th>{{ f.label }}</th>{% endfor %}</tr></thead>
-  <tbody>{% for r in rows %}<tr>
-    <td><a href="/stars/{{ r.star.source_id }}">{{ r.f.name }}</a></td><td>{{ r.f.sptype }}</td><td class="num">{{ r.f.dist }}</td>
-    {% for f in fams if not fam or f.id == fam.id %}{% set c = r.cells.get(f.id) %}<td>
-      {% if not c %}<span class="faint">n/a</span>
-      {% elif c.state == 'done' %}<a class="cell done" href="/problems/{{ c.id }}">done{% if c.by %} · {{ c.by }}{% endif %}</a>
-      {% elif c.state == 'working' %}<a class="cell working" href="/problems/{{ c.id }}">in progress</a>
-      {% elif c.state == 'review' %}<a class="cell review" href="/problems/{{ c.id }}">in review</a>
-      {% else %}<a class="cell" href="/problems/{{ c.id }}">open</a>{% endif %}</td>{% endfor %}
-  </tr>{% endfor %}</tbody>
-</table></div>
-<p class="small faint">Star list: Gaia DR4 <code>gaiadr4.nearest_stars_dynamics</code> (1,077 rows: three astrometric solutions for each of {{ totals.stars }} stars). "n/a": the family does not apply (for TESS flashes, stars fainter than G = 16.5).</p>
+{% if n_stars %}
+<section class="star-records">
+  <h2>Numbers to beat</h2>
+  <p>Only checked results appear here. Compare the assumptions, wavelengths and observing windows before comparing limits.</p>
+  {% for item in families %}{% set rec = records.get(item.id) %}{% set g = progress.get(item.id) %}
+  <div class="star-record">
+    <a href="/stars?family={{ item.id }}#catalogue">{{ icon(item.hunt or 'star',18) }} {{ item.label }}</a>
+    <div>{{ item.question }}<small>{{ g.done if g else 0 }} of {{ g.total() if g else 0 }} tasks done</small></div>
+    {% if rec %}<a href="/contributions/{{ rec.cid }}">{{ '%.3g'|format(rec.value) }} {{ item.record.unit }}<small>{{ item.record.says }} · {{ rec.name }} · {{ rec.by }}</small></a>
+    {% else %}<span class="faint">No measurement yet{% if item.record %}<small>{{ item.record.says }}</small>{% endif %}</span>{% endif %}
+  </div>
+  {% endfor %}
+  {% if leaders %}
+  <h2>First solves</h2>
+  <p>{% for c, n in leaders %}<a href="/contributors/{{ c.public_name }}">{{ c.display_name or c.public_name }}</a> {{ n }}{{ ' · ' if not loop.last }}{% endfor %}</p>
+  {% endif %}
+</section>
+{% endif %}
+<section id="sample" class="star-source">
+  <h2>About this sample</h2>
+  <p>SETI Commons uses one adopted entry per source in <code>gaiadr4.nearest_stars_dynamics</code>. The sample includes stars and brown dwarfs and is incomplete within 10 parsecs. Distances appear in light-years (ly) and parsecs (pc).</p>
+  <p>Task status describes work here. An open task can concern a star that has been observed many times. “n/a” means no public task is listed for that target. {% if families|selectattr('id','equalto','flash')|list %}The flash task has a Gaia brightness cut.{% endif %}</p>
+  {% if SOURCE_URL %}<a href="{{ SOURCE_URL }}/blob/main/seed/targets/nearest_stars.csv">Catalogue on GitHub {{ icon('external',14) }}</a>{% endif %}
+</section>
 {% endblock %}
