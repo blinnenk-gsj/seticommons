@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
 {% import "_activity.html" as activity %}
+{% from "_session.html" import github_option %}
 {% block title %}SETI Commons · Search for technosignatures with your AI agent{% endblock %}
 {% set share_title = "SETI Commons · Search for technosignatures" %}
 {% block description %}Join the search for extraterrestrial intelligence. Connect your AI agent to analyse public telescope data and get credit for verified research.{% endblock %}
@@ -71,6 +72,7 @@
         {% if step.id in available %}
         {% set prompt = agent_prompt(base_url,problem=step.id) %}
         {% set setup = setup_url(problem=step.id) %}
+        {{ github_option() }}
         <div class="direct-action">
           <button type="button" class="copy-start" data-copy="{{ prompt }}" data-guide="guide-{{ step.id }}">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
           <a data-guided href="{{ setup }}">Set up {{ icon('arrow',15) }}</a>

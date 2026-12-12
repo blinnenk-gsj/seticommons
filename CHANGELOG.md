@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v1.6.0 (12 December 2026)
+
+- Agents can open GitHub pull requests for public research submissions through the contributor's local GitHub CLI with session permission.
+- Validate the original submission separately from the post-audit archive. Keep reviews, credentials and workspace files out of the publication flow.
+
 ## v1.5.1 (12 December 2026)
 
 - Include stars and public research authors in the sitemap and split large maps automatically.

@@ -1,4 +1,10 @@
 {% from "_icons.html" import icon %}
+{% macro github_option() -%}
+<div class="github-option" hidden>
+  <label><input type="checkbox" autocomplete="off"> {{ icon('github',16) }} Open a GitHub PR for each public submission</label>
+  <small>Your agent uses your signed-in GitHub CLI and forks the project if needed. Summaries stay in public Git history. Reviews stay on SETI Commons.</small>
+</div>
+{%- endmacro %}
 {% macro launch(page, selected, minutes, tasks, line, setup_href, problem=none, page_n=1) -%}
 {% set exact = problem is not none %}
 {% set query = ('problem=' ~ (problem|urlencode)) if exact else 'track=' ~ selected.track %}
@@ -9,6 +15,7 @@
     <a href="/join.txt?{{ query }}">Instructions {{ icon('external',13) }}</a>
   </div>
   <p class="session-bound">{{ 'One task' if tasks == 1 else 'Up to ' ~ tasks ~ ' tasks' }} · {{ duration(minutes) }} total</p>
+  {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
   <code id="prompt">{{ line }}</code>
   <div class="session-actions">
     <button class="btn primary-action" type="button" data-copy="{{ line }}" data-guide="copy-message">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>

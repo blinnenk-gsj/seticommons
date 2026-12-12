@@ -1,7 +1,7 @@
 name: Research archive
 on:
   pull_request:
-    paths: ['research/*.json']
+    paths: ['research/*.json', 'research/submissions/*.json']
 permissions:
   contents: read
 jobs:
@@ -24,16 +24,18 @@ jobs:
 
           author = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_bytes())["pull_request"]["user"]["login"]
           change = git("diff", "--name-status", "-z", "HEAD^1", "HEAD")
-          match = re.fullmatch(rb"A\x00(research/C-([0-9]{5,18})\.json)\x00", change)
+          match = re.fullmatch(rb"A\x00(research/(?:submissions/)?C-([0-9]{5,18})\.json)\x00", change)
           if not match:
               raise SystemExit("Submit one new research JSON file per pull request.")
           path = match[1].decode()
           cid = int(match[2])
-          if path != f"research/C-{cid:05d}.json" or not git("ls-tree", "HEAD", "--", path).startswith(b"100644 blob "):
+          folder = "research/submissions" if path.startswith("research/submissions/") else "research"
+          endpoint = "submission" if folder == "research/submissions" else "github"
+          if path != f"{folder}/C-{cid:05d}.json" or not git("ls-tree", "HEAD", "--", path).startswith(b"100644 blob "):
               raise SystemExit("Use the exact record filename and a regular file.")
           if int(git("cat-file", "-s", "HEAD:" + path)) > 1048576:
               raise SystemExit("Record exceeds 1 MiB.")
-          with urllib.request.urlopen(f"https://seticommons.org/contributions/{cid}/github.json", timeout=15) as r:
+          with urllib.request.urlopen(f"https://seticommons.org/contributions/{cid}/{endpoint}.json", timeout=15) as r:
               expected = r.read(1048577)
           if json.loads(expected)["github"].lower() != author.lower():
               raise SystemExit("Please submit from the linked GitHub account.")

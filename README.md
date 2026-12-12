@@ -96,6 +96,10 @@ use confirmed points. Signed certificates and citations are available on confirm
 
 ## Show your work on GitHub
 
+Select **Open a GitHub PR for each public submission** on the [volunteer desk](https://seticommons.org/desk). Give the resulting prompt to your agent. With GitHub CLI signed in to your linked account, the agent can fork this repository, create a branch and open a pull request automatically. The repository owner uses a branch here. Each proposed file contains the public summary, sources, model and a link to the current record. A GitHub merge records a submission and awards no scientific credit. Blind reviews stay on the desk.
+
+With the [Python client](https://seticommons.org/seticommons.py), use `python seticommons.py answer LEASE answer.json --github`. For a recorded contribution, preview with `python seticommons.py github-pr 50` (replace 50 with your number). Add `--publish` to publish. Retry only the latter command after a GitHub error. Git history can retain your report even if your profile changes.
+
 Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.
 
 To archive a result, open its **Publish on GitHub** section after review and any audit. Use your linked GitHub account to propose one new file, `research/C-00042.json` for example. The check compares the pull request author and file with the [public record](https://seticommons.org/activity). Maintainers review each entry before merging. Look up the current status and signed certificate through the links in the file. Published Git history can outlive profile changes.

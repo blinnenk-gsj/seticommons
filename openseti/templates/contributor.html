@@ -65,7 +65,7 @@
       <p><img loading="lazy" style="max-width:100%;height:auto" src="{{ image }}" alt="SETI Commons {{ style }} for {{ c.github_login }}"></p>
       <button type="button" class="btn copy" data-copy="[![SETI Commons · {{ c.github_login }}]({{ base_url }}{{ image }})]({{ base_url }}{{ base }})">Copy {{ style }} Markdown</button>
       {% endfor %}
-      <p class="community-caption">{% if record.confirmed %}<a href="{{ base }}?view=confirmed#submissions">Open a confirmed result</a>. After any blind audit, choose <strong>Publish on GitHub</strong> to propose an archive entry under your own account.{% else %}Once your first result passes review, you can publish it through a GitHub pull request.{% endif %}</p>
+      <p class="community-caption"><a href="https://github.com/torlakciksahin/seticommons/pulls?q=is%3Apr+author%3A{{ c.github_login }}" rel="noopener">See pull requests by {{ c.github_login }}</a>. To publish new work automatically, enable GitHub PRs in the <a href="/join#time">agent prompt</a>.</p>
     </section>
     {% endif %}
     {% if record.steps or hunt_rows or work %}

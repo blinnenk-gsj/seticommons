@@ -17,6 +17,14 @@
 {% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
   <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
 
+{% if SOURCE_URL and c.contributor.github_login and not c.contributor.is_banned and c.status in ('submitted','reviewed','reproduced','accepted') %}
+<details class="cite" id="submission-pr">
+  <summary>GitHub submission</summary>
+  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Find this submission on GitHub</a>. Opening a PR records the original report. Review status and points are tracked here.</p>
+  <p>As @{{ c.contributor.github_login }}, use the <a href="/seticommons.py">current client</a> with GitHub CLI to publish this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can retain it permanently.</p>
+  <code>python seticommons.py github-pr {{ c.id }} --publish</code>
+</details>
+{% endif %}
 {% if archive and SOURCE_URL %}
 <details class="cite" id="github">
   <summary>Publish on GitHub</summary>

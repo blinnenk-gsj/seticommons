@@ -142,3 +142,25 @@
   setInterval(tick, 15000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) tick(); });
 })();
+
+// Consent lives in the copied prompt for this session. No browser credentials or writes.
+(function () {
+  "use strict";
+  if (location.origin !== "https://seticommons.org") return;
+  const suffix = " For this session I authorize my local GitHub CLI to fork torlakciksahin/seticommons if needed and open one public pull request per new research submission. Follow the GitHub PR steps in join.txt and link each PR.";
+  for (const panel of document.querySelectorAll(".github-option")) {
+    const parent = panel.parentElement;
+    const checkbox = panel.querySelector("input");
+    const button = parent.querySelector("button[data-copy]");
+    const prompt = parent.querySelector("#prompt, .direct-action code");
+    if (!button || !prompt) continue;
+    const original = button.dataset.copy;
+    const update = () => {
+      prompt.textContent = button.dataset.copy = original + (checkbox.checked ? suffix : "");
+    };
+    checkbox.addEventListener("change", update);
+    window.addEventListener("pageshow", update);
+    update();
+    panel.hidden = false;
+  }
+})();

@@ -664,3 +664,8 @@ input[type="checkbox"], input[type="radio"], input[type="range"] { accent-color:
 .records5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 1000px) { .records5 { grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } }
 .strip span { color: var(--muted); }
+
+.github-option {margin:12px 0;font-size:.88rem;line-height:1.45}
+.github-option label {display:flex;align-items:center;gap:7px;font-weight:600;cursor:pointer}
+.github-option input[type=checkbox] {width:16px;height:16px;flex:none;margin:0;accent-color:var(--accent)}
+.github-option small {display:block;color:var(--muted);margin:4px 0 0 23px;font-size:.8rem}

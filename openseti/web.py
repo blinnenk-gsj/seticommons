@@ -844,6 +844,11 @@ def github_image(name: str, style: str, request: Request, db: Session = Depends(
     return github_credit.image(db, name, style, request)
 
 
+@router.get("/contributions/{cid}/submission.json")
+def github_submission(cid: int, db: Session = Depends(get_session)):
+    return github_credit.submission(db, cid)
+
+
 @router.get("/contributions/{cid}/github.json")
 def github_record(cid: int, db: Session = Depends(get_session)):
     return github_credit.record(db, cid)
