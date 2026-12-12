@@ -107,7 +107,7 @@
 (function () {
   "use strict";
   if (!document.querySelector("[data-refresh]") || !window.fetch || !window.DOMParser) return;
-  let busy = false;
+  let busy = false, validator = null;
   async function tick() {
     if (busy || document.hidden) return;
     busy = true;
@@ -117,20 +117,25 @@
         const r = el.getBoundingClientRect();
         return r.width > 0 && r.height > 0 && r.top <= window.innerHeight + 180 && r.bottom >= -180;
       })) return;
-      const r = await fetch(record ? "/fragments/activity" : location.href, { headers: { "Accept": "text/html" }, cache: "no-store" });
+      const headers = { "Accept": "text/html" };
+      if (validator) headers["If-None-Match"] = validator;
+      const r = await fetch(record ? "/fragments/activity" : location.href, { headers, cache: "no-store" });
       if (!r.ok) return;
       const doc = new DOMParser().parseFromString(await r.text(), "text/html");
+      let deferred = false;
       document.querySelectorAll("[data-refresh]").forEach(el => {
         const fresh = doc.querySelector('[data-refresh="' + el.getAttribute("data-refresh") + '"]');
         if (!fresh && el.classList.contains("step-report") && doc.querySelector('[data-refresh="home-live"]')) {
           el.replaceChildren();
           return;
         }
-        if (!fresh || fresh.innerHTML === el.innerHTML || el.contains(document.activeElement)) return;
+        if (!fresh || fresh.innerHTML === el.innerHTML) return;
+        if (el.contains(document.activeElement)) { deferred = true; return; }
         const open = [...el.querySelectorAll("details[open]")].map(d => d.querySelector("summary")?.textContent);
         el.innerHTML = fresh.innerHTML;
         el.querySelectorAll("details").forEach(d => { if (open.includes(d.querySelector("summary")?.textContent)) d.open = true; });
       });
+      validator = deferred ? null : r.headers.get("ETag");
     } catch (e) { /* offline or server restarting: try again next tick */ }
     finally { busy = false; }
   }

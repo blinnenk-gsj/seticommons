@@ -1,0 +1,4 @@
+{# Render only public marker attributes. Zero matching entries need no count in the radio layer. #}
+{%- for x, y, radius, sid, name, ly, match, entries, reports, latest in points -%}
+<circle class="sky-star" cx="{{ x }}" cy="{{ y }}" r="{{ (1.6 + radius * 0.65)|round(2) }}" data-id="{{ sid }}" data-name="{{ name }}" data-dist="{{ ly }}" data-match="{{ match }}"{% if entries %} data-entries="{{ entries }}"{% endif %} data-reports="{{ reports }}"{% if latest %} data-latest="{{ latest }}"{% endif %}/>
+{%- endfor -%}

@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from collections import Counter, defaultdict
+from functools import lru_cache
 import math
 import re
 import unicodedata
 from urllib.parse import urlencode
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, contains_eager, load_only
 
 from . import controls, desk, firsts, sky, targets as tg, tracks
 from .contracts import SETTLED_POSITIVE
@@ -41,6 +42,13 @@ def _normal(text: str) -> str:
 
 
 def _fields(star: dict) -> dict:
+    # Only static CSV fields are shared. A reseed that changes a value gets a different key.
+    return _catalogue_fields(tuple(star.items()))
+
+
+@lru_cache(maxsize=1024)
+def _catalogue_fields(fields: tuple) -> dict:
+    star = dict(fields)
     f = tg.star_fields(star)
     name = sky.NAMES.get(star.get("common_name"), f["name"])
     names = [f["name"], star.get("simbad"), star.get("gliese"), "HIP " + star["hip"] if star.get("hip") else None]
@@ -51,7 +59,9 @@ def _fields(star: dict) -> dict:
             pc = None
     except (ValueError, TypeError):
         pc = None
+    searchable = [name, *aliases, star.get("common_name"), star.get("simbad")]
     return {**f, "name": name, "aliases": [n for n in aliases if n != name],
+            "names": tuple(map(_normal, filter(None, searchable))),
             "pc": pc, "ly": f"{pc * 3.26156:.2f}" if pc else None}
 
 
@@ -65,7 +75,6 @@ def _matches(star: dict, f: dict, q: str) -> bool:
         return key in {f["sid"], "gaia" + f["sid"], "gaiadr4" + f["sid"]}
     if key.startswith("hip"):
         return bool(star.get("hip")) and key == _normal("hip" + star["hip"])
-    names = [f["name"], *f["aliases"], star.get("common_name"), star.get("simbad")]
     if star.get("gliese"):
         # Match the same catalogue number, including components, with or without spacing.
         key = re.sub(r"^(?:gliese|gl)(?=\d)", "gj", key)
@@ -73,7 +82,7 @@ def _matches(star: dict, f: dict, q: str) -> bool:
             return re.match(re.escape(key) + r"(?![\d.])", _normal(star["gliese"])) is not None
     bayer = re.sub(r"centauri(?=[abc]?$)", "cen", key)
     bayer = re.sub(r"indi(?=(?:a|ba|bb)?$)", "ind", bayer)
-    return any(key in name or bayer in name for name in map(_normal, filter(None, names)))
+    return any(key in name or bayer in name for name in f["names"])
 
 
 def _state(status: str, leased: bool, activity: set[str], ready: bool) -> str:
@@ -91,16 +100,18 @@ def _state(status: str, leased: bool, activity: set[str], ready: bool) -> str:
     return "open" if ready else "paused"
 
 
-def _grid(db: Session, sid: str | None = None) -> dict:
+def _grid(db: Session, *, problems=None, history=None) -> dict:
     """Public tasks keyed by source then family. Do not count expired leases or withdrawn work."""
-    ids = [tg.task_id(f["id"], sid) for f in tg.families()] if sid else []
+    ids = [p.id for p in problems] if problems is not None else None
+    if ids == []:
+        return {}
     live, held = tracks.free_slots(utcnow())
     paused = (not desk.accepting(db) or controls.read_only() or "problem" in controls.disabled_kinds()
               or controls.kind_shares().get("problem", 1) <= 0)
     units = (select(Unit.ref, held, Unit.max_concurrent, desk._result_slot_open(None))
              .outerjoin(live, live.c.uid == Unit.id)
              .where(Unit.kind == "problem", Unit.status == "open",
-                    Unit.ref.in_(ids) if sid else Unit.ref.like("t-%")))
+                    Unit.ref.in_(ids) if ids is not None else Unit.ref.like("t-%")))
     busy, ready = set(), set()
     for ref, n, capacity, slot in db.execute(units):
         if n:
@@ -108,17 +119,24 @@ def _grid(db: Session, sid: str | None = None) -> dict:
         if not paused and n < capacity and slot:
             ready.add(ref)
     activity = defaultdict(set)
-    statuses = (select(Contribution.problem_id, Contribution.status)
-                .join(Contributor, Contributor.id == Contribution.contributor_id)
-                .where(public(db).contribution, Contribution.status.in_(LIVE_STATUSES), Contributor.is_banned.is_(False),
-                       Contribution.problem_id.in_(ids) if sid else Contribution.problem_id.like("t-%")))
-    for ref, status in db.execute(statuses):
-        activity[ref].add(status)
-    problems = select(Problem.id, Problem.status).where(public(db).problem,
-        Problem.id.in_(ids) if sid else tg.TARGET, Problem.proposed_by_id.is_(None),
-        Problem.status.in_(("open", "resolved", "closed")))
+    if problems is None:
+        statuses = (select(Contribution.problem_id, Contribution.status)
+                    .join(Contributor, Contributor.id == Contribution.contributor_id)
+                    .where(public(db).contribution, Contribution.status.in_(LIVE_STATUSES),
+                           Contributor.is_banned.is_(False), Contribution.problem_id.like("t-%")))
+        for ref, status in db.execute(statuses):
+            activity[ref].add(status)
+        rows = db.execute(select(Problem.id, Problem.status).where(
+            public(db).problem, tg.TARGET, Problem.proposed_by_id.is_(None),
+            Problem.status.in_(("open", "resolved", "closed"))))
+    else:
+        # The single-star view already fetched the public tasks and their submission history.
+        for c in history:
+            if c.status in LIVE_STATUSES:
+                activity[c.problem_id].add(c.status)
+        rows = ((p.id, p.status) for p in problems)
     grid = defaultdict(dict)
-    for pid, status in db.execute(problems):
+    for pid, status in rows:
         fid, star_id = tg.split_id(pid)
         state = _state(status, pid in busy, activity[pid], pid in ready)
         grid[star_id][fid] = {"id": pid, "state": state, "label": STATES[state],
@@ -126,14 +144,17 @@ def _grid(db: Session, sid: str | None = None) -> dict:
     return grid
 
 
-def _add_credit(db: Session, grid: dict) -> dict:
+def _add_credit(db: Session, grid: dict) -> tuple[dict, list]:
     """Use the same public firsts as the leaderboard. One query, even when every task has a result."""
     ranks = firsts._ranked(db, targets=True).subquery()
     query = (select(Contribution.problem_id, Contribution.id, Contribution.outputs, Contributor)
              .join(ranks, ranks.c.contribution_id == Contribution.id)
-             .join(Contributor, Contributor.id == Contribution.contributor_id))
+             .join(Contributor, Contributor.id == Contribution.contributor_id)
+             .options(load_only(Contributor.handle, Contributor.github_login, Contributor.display_name)))
     records = {}
+    counts = Counter()
     for pid, cid, outputs, contributor in db.execute(query):
+        counts[contributor] += 1
         by = contributor.public_name
         fid, sid = tg.split_id(pid)
         cell = grid.get(sid, {}).get(fid)
@@ -153,7 +174,8 @@ def _add_credit(db: Session, grid: dict) -> dict:
         prev = records.get(fid)
         if not prev or (value > prev["value"] if mark.get("best") == "max" else value < prev["value"]):
             records[fid] = {"value": value, "by": by, "cid": cid, "name": _fields(tg.star(sid))["name"]}
-    return records
+    leaders = sorted(counts.items(), key=lambda item: (-item[1], item[0].id))[:10]
+    return records, leaders
 
 
 def _within(pc: float | None, distance: str) -> bool:
@@ -171,7 +193,7 @@ def catalogue(db: Session, q: str, family: str, status: str, distance: str, sort
     sort = sort if sort in SORTS else ""
     columns = [fam] if fam else families
     grid = _grid(db)
-    records = _add_credit(db, grid)
+    records, leaders = _add_credit(db, grid)
     totals, progress, counts = Counter(), defaultdict(Counter), Counter()
     bins = [0] * 11
     rows = []
@@ -219,7 +241,7 @@ def catalogue(db: Session, q: str, family: str, status: str, distance: str, sort
 
     return dict(filters=args, families=families, family=fam, columns=columns, totals=totals, records=records,
                 states=STATES, distances=DISTANCES, sorts=SORTS, progress=progress, counts=counts,
-                n_stars=len(tg.stars()), bins=bins, max_bin=max(bins) or 1, url=url, leaders=tg.leaders(db),
+                n_stars=len(tg.stars()), bins=bins, max_bin=max(bins) or 1, url=url, leaders=leaders,
                 rows=rows[start:start + PAGE_SIZE], start=start, total=len(rows), page_n=page_n, pages=pages)
 
 
@@ -248,12 +270,22 @@ def detail(db: Session, star: dict, family: str) -> dict:
     from . import share
     from .contracts import audit_pending
     from .vetting import public_unresolved
-    from sqlalchemy.orm import joinedload
-
     sid = star["source_id"]
-    states = _grid(db, sid).get(sid, {})
+    rows = [r for r in tg.star_tasks(db, sid) if r["problem"].proposed_by_id is None
+            and r["problem"].status in ("open", "resolved", "closed")]
+    problems = [r["problem"] for r in rows]
+    ids = [p.id for p in problems]
+    contribs = db.scalars(select(Contribution)
+                          .join(Contributor, Contributor.id == Contribution.contributor_id)
+                          .options(load_only(Contribution.problem_id, Contribution.title, Contribution.status,
+                                             Contribution.kind, Contribution.created_at),
+                                   contains_eager(Contribution.contributor).load_only(
+                                       Contributor.handle, Contributor.github_login))
+                          .where(Contribution.problem_id.in_(ids), public(db).contribution,
+                                 Contributor.is_banned.is_(False)).order_by(Contribution.id.desc())).all() if ids else []
+    states = _grid(db, problems=problems, history=contribs).get(sid, {})
     tasks = []
-    for row in tg.star_tasks(db, sid):
+    for row in rows:
         fid, p = row["family"]["id"], row["problem"]
         if fid not in states:
             continue
@@ -262,11 +294,6 @@ def detail(db: Session, star: dict, family: str) -> dict:
             link = share.star_link(row["first"]["contribution"], sid)
         tasks.append({**row, **states[fid], "share": link})
     tasks.sort(key=lambda t: (t["family"]["id"] != family, t["problem"].score or 25))
-    ids = [t["problem"].id for t in tasks]
-    contribs = db.scalars(select(Contribution).options(joinedload(Contribution.contributor))
-                          .join(Contributor, Contributor.id == Contribution.contributor_id)
-                          .where(Contribution.problem_id.in_(ids), public(db).contribution,
-                                 Contributor.is_banned.is_(False)).order_by(Contribution.id.desc())).all() if ids else []
     chart = sky.chart()
     point = next((s for s in chart["stars"] if s["id"] == sid), None)
     flash = tg.family("flash")

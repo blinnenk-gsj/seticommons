@@ -34,7 +34,7 @@ x-app: &app
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=4)"]
+      # Inherit the probe from the image so rollback tags retain their own command.
       interval: 10s
       timeout: 5s
       retries: 3

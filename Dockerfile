@@ -5,16 +5,20 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
 
 WORKDIR /app
 COPY pyproject.toml README.md ./
+# Cache dependencies across application changes. Use a single editable package tree.
+RUN python -c 'import tomllib; print(*tomllib.load(open("pyproject.toml","rb"))["project"]["dependencies"], sep="\n")' > /tmp/requirements.txt \
+    && pip install --no-cache-dir -r /tmp/requirements.txt
 COPY openseti ./openseti
-RUN pip install --no-cache-dir . && useradd --create-home --uid 10001 openseti && mkdir -p /data && chown openseti /data
+RUN pip install --no-cache-dir --no-deps -e . && useradd --create-home --uid 10001 openseti && mkdir -p /data && chown openseti /data
 COPY seed ./seed
 # pinned pipelines (searches/*/MANIFEST.json) are served from here: /api/v1/pipelines
 COPY searches ./searches
 
 USER openseti
 VOLUME ["/data"]
+COPY deploy/healthcheck.sh /usr/local/bin/openseti-healthcheck
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD python -c "import urllib.request;urllib.request.urlopen('http://127.0.0.1:8000/healthz',timeout=4)"
+HEALTHCHECK --interval=30s --timeout=5s --start-period=20s CMD ["bash", "/usr/local/bin/openseti-healthcheck"]
 # OPENSETI_WORKERS processes share the database: one runs each maintenance pass (runlock.py) and each enforces its
 # share of the rate limits. With SQLite keep 1; with Postgres use about one per CPU core.
 ENV OPENSETI_WORKERS=1

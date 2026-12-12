@@ -26,6 +26,9 @@ def init_engine(url: str) -> Engine:
         kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30}
     if ":memory:" not in url and url != "sqlite://":
         from . import config
+        # Reuse the hot SQLite connection (statement cache and connection-local data_version).
+        if url.startswith("sqlite"):
+            kwargs["pool_use_lifo"] = True
         kwargs.update(pool_size=max(1, config.settings.db_pool), max_overflow=10,
                       pool_timeout=max(1, config.settings.db_pool_timeout_s))
     _engine = create_engine(url, **kwargs)
@@ -84,7 +87,7 @@ def add_missing_columns() -> list[str]:
 
 
 # indexes added to the models after their tables existed; create_all builds indexes only with a new table
-LATE_INDEXES = ("uq_seats_one_held",)
+LATE_INDEXES = ("uq_seats_one_held", "ix_problems_updated_id")
 
 
 def add_missing_indexes() -> list[str]:

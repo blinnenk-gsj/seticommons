@@ -230,6 +230,11 @@ def seed(db: Session, seed_dir: Path) -> dict:
     stats["place_units"] = ensure_place_units(db)
     seed_millennium(db, seed_dir, stats)
     db.commit()
+    # On a fresh PostgreSQL catalogue the first queue queries can spend seconds
+    # on a plan for empty tables until autovacuum collects statistics.
+    if stats.get("corpus_papers", 0) >= 1000 and db.get_bind().dialect.name == "postgresql":
+        db.connection().exec_driver_sql("ANALYZE problems, papers, paper_relations, units, ideas")
+        db.commit()
     log.info("seed loaded: %s", stats)
     return stats
 

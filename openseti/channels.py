@@ -160,8 +160,10 @@ def next_moves(db: Session, cid: str) -> list[dict]:
     if c is None:
         return []
     out = []
-    for pid in c.get("next_moves") or []:
-        p = db.get(Problem, pid)
+    ids = c.get("next_moves") or []
+    rows = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.in_(ids), public(db).problem))} if ids else {}
+    for pid in ids:
+        p = rows.get(pid)
         if p is None or p.status != "open":
             continue
         h = c["_hooks"].get(pid, {})
@@ -174,8 +176,10 @@ def channel_questions(db: Session, cid: str) -> list[dict]:
     if c is None:
         return []
     out = []
+    ids = [q["id"] for q in c["questions"]]
+    rows = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.in_(ids), public(db).problem))} if ids else {}
     for q in c["questions"]:
-        p = db.get(Problem, q["id"])
+        p = rows.get(q["id"])
         if p is not None and p.status in ("open", "resolved"):
             out.append({"problem": p, "headline": q.get("headline") or p.title, "hook": q.get("hook") or ""})
     return out

@@ -21,12 +21,7 @@
       <text x="13" y="178">0h</text><text x="667" y="178">0h</text>
       <text x="340" y="11">N</text><text x="340" y="348">S</text>
     </g>
-    <g>
-    {% for s in sky.stars|reverse %}
-      <circle class="sky-star" cx="{{ s.hx }}" cy="{{ s.hy }}" r="{{ (1.6 + s.r * 0.65)|round(2) }}"
-        data-id="{{ s.id }}" data-name="{{ s.name }}" data-dist="{{ s.ly }}" data-match="{{ s.match }}" data-entries="{{ s.entries }}" data-reports="{{ s.reports }}"{% if s.latest %} data-latest="{{ s.latest }}"{% endif %}/>
-    {% endfor %}
-    </g>
+    <g>{{ sky.markers }}</g>
     <g class="star-mark" transform="translate({{ first.hx }} {{ first.hy }})" pointer-events="none">
       <g stroke="currentColor" fill="none">
         <circle r="12" stroke-width="1.4"/>

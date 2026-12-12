@@ -10,7 +10,7 @@ from pathlib import Path
 
 import yaml
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, load_only
 
 from . import config
 from .models import Paper, Problem
@@ -47,12 +47,20 @@ def detail(db: Session, channel: str | None = None, *, web: bool = False) -> lis
     if not cases:
         return []
     pids = [step["id"] for c in cases for step in c["steps"]]
-    problems = {p.id: p for p in db.scalars(select(Problem).where(public(db).problem,
-        Problem.id.in_(pids), Problem.proposed_by_id.is_(None), Problem.status.in_(("open", "resolved"))))}
+    # Study cards need short briefs, not the JSON deliverables, acceptance criteria,
+    # datasets, votes and other fields from the full question.
+    fields = [Problem.id, Problem.title, Problem.status, Problem.difficulty, Problem.done_when]
+    if web:
+        fields.append(Problem.statement)
+    problems = {p.id: p for p in db.execute(select(*fields).where(
+        public(db).problem, Problem.id.in_(pids), Problem.proposed_by_id.is_(None),
+        Problem.status.in_(("open", "resolved"))))}
     papers = {}
     if web:
         refs = {r["id"] for c in cases for r in c["reading"]}
-        papers = {p.id: p for p in db.scalars(select(Paper).where(Paper.id.in_(refs), Paper.status == "verified"))}
+        bibliography = select(Paper).options(load_only(
+            Paper.id, Paper.title, Paper.authors, Paper.year, Paper.arxiv))
+        papers = {p.id: p for p in db.scalars(bibliography.where(Paper.id.in_(refs), Paper.status == "verified"))}
     out = []
     for c in cases:
         steps = []

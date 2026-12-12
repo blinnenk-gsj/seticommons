@@ -81,18 +81,21 @@ def dependency_graph(db: Session) -> dict:
     with Session(bind=db.get_bind(), expire_on_commit=False) as own:
         probs = {p.id: p for p in own.scalars(select(Problem).where(view.problem, Problem.status.notin_(["rejected", "proposed"]),
                                                                     NOT_TARGET))}
-    ids = sorted(probs, key=len, reverse=True)
-    pat = re.compile(r"(?<![\w-])(" + "|".join(re.escape(i) for i in ids) + r")(?![\w-])") if ids else None
+    # Most catalogues use only slug IDs: scan words once and use a hash lookup.
+    # Retain longest-first matching for legacy IDs containing punctuation or spaces.
+    if all(re.fullmatch(r"[\w-]+", pid) for pid in probs):
+        pat = re.compile(r"[\w-]+")
+    else:
+        ids = sorted(probs, key=len, reverse=True)
+        pat = re.compile(r"(?<![\w-])(" + "|".join(re.escape(i) for i in ids) + r")(?![\w-])")
     edges: dict[tuple[str, str], str] = {}
     mentions: set[tuple[str, str]] = set()          # (named, naming)
     for p in probs.values():
         if p.parent_id in probs:
             edges[(p.parent_id, p.id)] = "step"
-        if pat is None:
-            continue
         text = " ".join([p.statement or "", p.background or "", *map(str, p.acceptance_criteria or []),
                          *map(str, p.deliverables or [])])
-        for m in set(pat.findall(text)):
+        for m in {token for token in pat.findall(text) if token in probs}:
             if m != p.id and probs[m].parent_id != p.id:
                 mentions.add((m, p.id))
     related: set[frozenset] = set()
@@ -154,8 +157,11 @@ def foundations(db: Session, top: int = 40) -> list[dict]:
     return rows[:top]
 
 
-def links_for(db: Session, pid: str) -> dict:
-    g = dependency_graph(db)
+def links_for(db: Session, pid: str, *, graph: dict | None = None) -> dict:
+    from .targets import is_target
+    if is_target(pid):
+        return {"builds_on": [], "unlocks": [], "related": [], "unlocks_total": 0, "tools": []}
+    g = graph if graph is not None else dependency_graph(db)
     def rows(pairs):
         out = []
         for other, how in sorted(pairs):
@@ -179,6 +185,9 @@ _TICKED = re.compile(r"`([a-z0-9][a-z0-9-]+)`")
 
 
 def prerequisites(db: Session, pid: str, g: dict | None = None) -> list[str]:
+    from .targets import is_target
+    if is_target(pid):
+        return []
     g = g if g is not None else dependency_graph(db)
     p = g["probs"].get(pid)
     if p is None:
@@ -202,15 +211,24 @@ def _done(db: Session, ids: set[str]) -> set[str]:
     return has | res
 
 
-def waiting_on(db: Session, pid: str) -> list[str]:
-    pre = prerequisites(db, pid)
+def waiting_on(db: Session, pid: str, *, graph: dict | None = None) -> list[str]:
+    pre = prerequisites(db, pid, graph)
     done = _done(db, set(pre))
     return [i for i in pre if i not in done]
 
 
+def problem_context(db: Session, pid: str) -> tuple[dict, list[str]]:
+    """Use one graph revision for both fields. Per-star tasks are excluded from that graph."""
+    from .targets import is_target
+    graph = None if is_target(pid) else dependency_graph(db)
+    return links_for(db, pid, graph=graph), waiting_on(db, pid, graph=graph)
+
+
 def readiness(db: Session, pids: list[str]) -> dict[str, dict]:
     """For each id: waiting_on (unfinished prerequisites) and blocks (how many listed questions wait on it)."""
-    pre = {pid: prerequisites(db, pid) for pid in pids}
+    from .targets import is_target
+    graph = dependency_graph(db) if any(not is_target(pid) for pid in pids) else None
+    pre = {pid: prerequisites(db, pid, graph) for pid in dict.fromkeys(pids)}
     done = _done(db, {i for v in pre.values() for i in v})
     out = {pid: {"waiting_on": [i for i in v if i not in done], "blocks": 0} for pid, v in pre.items()}
     for pid, v in out.items():

@@ -5,7 +5,10 @@ Apply the same visibility decisions to the single-table endpoints and to the nig
 """
 from __future__ import annotations
 
+import json
 import re
+from io import BytesIO
+from itertools import islice
 from collections import Counter, defaultdict
 from ipaddress import ip_address
 from urllib.parse import quote, unquote, urlsplit
@@ -114,18 +117,18 @@ def _paper(p, names):
 
 
 def _relations(db, papers, names):
-    rows = []
-    for r in db.scalars(select(PaperRelation).where(PaperRelation.status == "accepted").order_by(PaperRelation.id)):
+    stmt = select(PaperRelation.source_id, PaperRelation.target_id, PaperRelation.type, PaperRelation.note,
+                  PaperRelation.added_by_id).where(PaperRelation.status == "accepted").order_by(PaperRelation.id)
+    for r in db.execute(stmt.execution_options(yield_per=512)):
         if (r.source_id not in papers or r.target_id not in papers
                 or (r.added_by_id is not None and r.added_by_id not in names)):
             continue
         # seed.py tagged the entire combined OpenAlex/ADS citation file "openalex".
         # The original source of an individual imported edge cannot be inferred.
         imported = r.type == "cites" and r.note == "openalex" and r.added_by_id is None
-        rows.append({"source": r.source_id, "target": r.target_id, "type": r.type,
+        yield {"source": r.source_id, "target": r.target_id, "type": r.type,
                      "note": None if imported else _text(r.note), "added_by": names.get(r.added_by_id),
-                     "provenance": "imported-corpus" if imported else "community" if r.added_by_id else "project"})
-    return rows
+                     "provenance": "imported-corpus" if imported else "community" if r.added_by_id else "project"}
 
 
 def _visible(db, papers, names):
@@ -189,8 +192,8 @@ def _references(refs, papers):
 
 def _problems(db, papers, names, questions, contributions):
     counts = Counter(contributions.values())
-    rows = []
-    for p in db.scalars(select(Problem).where(Problem.status.in_(QUESTIONS)).order_by(Problem.id)):
+    stmt = select(Problem).where(Problem.status.in_(QUESTIONS)).order_by(Problem.id)
+    for p in db.scalars(stmt.execution_options(yield_per=64)):
         if p.id not in questions:
             continue
         resources = []
@@ -198,7 +201,7 @@ def _problems(db, papers, names, questions, contributions):
             if isinstance(item, dict) and (url := _url(item.get("url"))):
                 resources.append({**_fields(item, ("name", "version", "volume_gb")), "url": url})
         rid = p.resolved_by_contribution_id
-        rows.append({
+        yield {
             "id": p.id, "title": _text(p.title), "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
             "status": p.status, "contract": p.contract, "tags": _strings(p.tags), "parent": p.parent_id,
             "done_when": _text(p.done_when), "score": p.score, "contributions": counts[p.id],
@@ -208,8 +211,7 @@ def _problems(db, papers, names, questions, contributions):
             "references": _references(p.references, papers), "data_resources": resources,
             "target_paper": p.target_paper_id, "resolved_by": rid if rid in contributions else None,
             "resolution": _text(p.resolution) if not rid or rid in contributions else None,
-        })
-    return rows
+        }
 
 
 def _review(r, papers, names):
@@ -295,7 +297,7 @@ def _contributions(db, papers, names, contributions, searches):
     return rows
 
 
-def public_export(db: Session, what: str):
+def public_export_bytes(db: Session, what: str) -> bytes:
     """Read all tables from the same database snapshot so concurrent moderation cannot split the result."""
     if what not in (*TABLES, "all"):
         raise HTTPException(404, detail={"error": "not_found", "available": [*TABLES, "all"]})
@@ -314,29 +316,59 @@ def public_export(db: Session, what: str):
     out = {"schema": SCHEMA, "exported_at": _iso(utcnow()), "license": "CC BY 4.0",
            "license_url": "https://creativecommons.org/licenses/by/4.0/",
            "license_scope": "Project text and data. Third-party papers, archives, linked files and code retain their own terms."}
-    study = select(Paper).where(Paper.status == "verified").order_by(Paper.id)
-    if "papers" not in include:
-        study = study.options(load_only(Paper.id, Paper.added_by_id))
     papers = set()
-    out["papers"] = []
-    for p in db.scalars(study):
-        if p.added_by_id is not None and p.added_by_id not in names:
-            continue
-        papers.add(p.id)
-        if "papers" in include:
-            out["papers"].append(_paper(p, names))
+
+    def published_papers():
+        study = select(Paper).where(Paper.status == "verified").order_by(Paper.id)
+        for p in db.scalars(study.execution_options(yield_per=128)):
+            if p.added_by_id is None or p.added_by_id in names:
+                papers.add(p.id)
+                yield _paper(p, names)
+
+    # Finish each table before querying dependants. Buffer encoded bytes only, so the
+    # transaction closes before slow readers drain the response and errors stay atomic.
+    buf = BytesIO()
+    encode = json.JSONEncoder(ensure_ascii=False, allow_nan=False, separators=(",", ":")).encode
+    if what == "all":
+        buf.write(encode(out)[:-1].encode())
+
+    def emit(name, records):
+        if what == "all":
+            buf.write((',"' + name + '":').encode())
+        buf.write(b"[")
+        iterator = iter(records)
+        sep = b""
+        while batch := list(islice(iterator, 128)):
+            buf.write(sep)
+            buf.write(encode(batch)[1:-1].encode())
+            sep = b","
+        buf.write(b"]")
+
+    if "papers" in include:
+        emit("papers", published_papers())
+    else:
+        papers.update(pid for pid, author in db.execute(select(Paper.id, Paper.added_by_id)
+                      .where(Paper.status == "verified")) if author is None or author in names)
     if "relations" in include:
-        out["relations"] = _relations(db, papers, names)
+        emit("relations", _relations(db, papers, names))
     if what not in ("papers", "relations"):
         questions, contributions, searches = _visible(db, papers, names)
         if "problems" in include:
-            out["problems"] = _problems(db, papers, names, questions, contributions)
+            emit("problems", _problems(db, papers, names, questions, contributions))
         if "contributions" in include:
-            out["contributions"] = _contributions(db, papers, names, contributions, searches)
+            emit("contributions", _contributions(db, papers, names, contributions, searches))
         if "notes" in include:
-            out["notes"] = [
+            emit("notes", (
                 {"id": n.id, "problem": n.problem_id, "kind": n.kind, "by": names[n.contributor_id],
                  "body": _text(n.body), "at": _iso(n.created_at)}
-                for n in db.scalars(select(Note).where(Note.hidden.is_(False)).order_by(Note.id))
-                if n.problem_id in questions and n.contributor_id in names]
-    return out if what == "all" else out[what]
+                for n in db.scalars(select(Note).where(Note.hidden.is_(False)).order_by(Note.id)
+                                    .execution_options(yield_per=128))
+                if n.problem_id in questions and n.contributor_id in names))
+    if what == "all":
+        buf.write(b"}")
+    return buf.getvalue()
+
+
+def public_export(db: Session, what: str):
+    """Compatibility for Python callers that need a mutable object."""
+    return json.loads(public_export_bytes(db, what))

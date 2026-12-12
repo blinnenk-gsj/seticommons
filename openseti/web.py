@@ -4,6 +4,7 @@ from __future__ import annotations
 import math
 import re
 from datetime import datetime
+from functools import lru_cache
 from pathlib import Path
 
 from markupsafe import Markup
@@ -136,36 +137,44 @@ def _home_activity(db: Session) -> dict:
 
 @router.get("/fragments/activity", response_class=HTMLResponse)
 def activity_fragment(request: Request, db: Session = Depends(get_session)):
-    return page(request, "_activity.html", **_home_activity(db))
+    from .readcache import conditional
+    ctx = _home_activity(db)
+    # The visible UTC clock has minute precision. Keep the validator stable within that minute.
+    ctx["checked_at"] = ctx["checked_at"].replace(second=0, microsecond=0)
+    return conditional(request, page(request, "_activity.html", **ctx))
+
+
+@lru_cache(maxsize=2)
+def _home_markers(template, points: tuple) -> Markup:
+    """Reuse only identical SVG markers. The key includes every public value and the compiled template."""
+    return Markup(template.render(points=points))
 
 
 @_public_page("/")
 def home(request: Request, db: Session = Depends(get_session)):
     from . import focus as fo, sky, targets as tg
     from .channels import channels
-    def count(model, *conditions):
-        return db.scalar(select(func.count()).select_from(model).where(*conditions)) or 0
-
+    if request.method == "HEAD":
+        return _html_head()
     chans = channels()
-    ids = {pid for ch in chans for pid in ch["_ids"]}
-    visible = set(db.scalars(select(Problem.id).where(Problem.id.in_(ids), Problem.status == "open",
-                                                      public(db).problem)))
-    channel_totals = {ch["id"]: len(visible.intersection(ch["_ids"])) for ch in chans}
+    # The front page needs only the research-paper total and accepted citation count.
+    # Keep the same treatment of uncategorised works as browse.source_counts.
+    papers = select(func.count()).select_from(Paper).where(
+        Paper.status == "verified", Paper.context.is_not(True), Paper.kind.is_distinct_from("commentary"))
+    citations = select(func.count()).select_from(PaperRelation).where(
+        PaperRelation.status == "accepted", PaperRelation.type == "cites")
+    totals = db.execute(select(
+        papers.scalar_subquery(), citations.scalar_subquery(),
+        func.count().filter(tg.NOT_TARGET, Problem.kind.notin_(("audit", "concept", "tooling"))),
+        *(func.count().filter(Problem.id.in_(ch["_ids"])) for ch in chans),
+    ).select_from(Problem).where(public(db).problem, Problem.status == "open")).one()
+    channel_totals = {ch["id"]: count for ch, count in zip(chans, totals[3:])}
     followups = db.execute(select(Problem.id, Problem.title).where(
         public(db).problem, Problem.id.like("followup-%"), Problem.status == "open")
         .order_by(Problem.id).limit(5)).all()
     activity = _home_activity(db)
-    questions = count(Problem, public(db).problem, Problem.status == "open", tg.NOT_TARGET,
-                      Problem.kind.notin_(("audit", "concept", "tooling")))
-    measured = {
-        **activity["measured"],
-        "questions": questions, "stars": len(tg.stars()),
-        "papers": browse.source_counts(db)["research"],
-        "citations": count(PaperRelation, PaperRelation.status == "accepted", PaperRelation.type == "cites"),
-    }
+    measured = {**activity["measured"], "papers": totals[0], "citations": totals[1], "questions": totals[2]}
     book = activity["book"]
-    options = {k: book["review"] if k == "review" else tracks.preview(db, k) for k in tracks.TRACKS}
-    starter = tracks.starter(db, options)
     cases = studies.detail(db, web=True)
     available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
     # Only show a copy action for a public, assignable question. Reading a
@@ -173,11 +182,25 @@ def home(request: Request, db: Session = Depends(get_session)):
     for case in cases:
         case["entry"] = next((s for s in case["steps"] if s["id"] in available), case["steps"][0])
     featured = next((c for c in cases if c["entry"]["id"] in available), cases[0] if cases else None)
-    setup = (tracks.setup_url(problem=featured["entry"]["id"])
-             if featured and featured["entry"]["id"] in available else tracks.setup_url(track=starter["track"]))
-    return page(request, "home.html", sky=sky.survey_map(db), measured=measured, channels=chans,
+    # A featured question needs labels, not six full previews with example papers and tasks.
+    # Retain the queue picker on installations without curated studies.
+    if featured and featured["entry"]["id"] in available:
+        options, starter = tracks.TRACKS, None
+        setup = tracks.setup_url(problem=featured["entry"]["id"])
+    else:
+        options = tracks.menu(db)
+        starter = tracks.starter(db, options)
+        setup = tracks.setup_url(track=starter["track"])
+    chart = sky.survey_map(db)
+    if chart["stars"]:
+        # Recompute visibility and reports on every request. A new, withdrawn or
+        # moderated report changes the marker key without waiting for a timer.
+        points = tuple((s["hx"], s["hy"], s["r"], s["id"], s["name"], s["ly"], s["match"],
+                        s["entries"], s["reports"], s["latest"]) for s in reversed(chart["stars"]))
+        chart["markers"] = _home_markers(templates.get_template("_sky_points.html"), points)
+    return page(request, "home.html", sky=chart, measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
-                followups=followups, focus=fo.view(db), options=options, starter=starter,
+                followups=followups, focus=fo.current(), options=options, starter=starter,
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
 
 
@@ -214,7 +237,9 @@ def volunteer_desk(request: Request, track: str | None = None, minutes: int = tr
         raise HTTPException(404)
     if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS:
         raise HTTPException(400, "Choose 1 to 1440 minutes and a session of 1, 5 or 10 tasks.")
-    options = {k: tracks.preview(db, k) for k in tracks.TRACKS}
+    if request.method == "HEAD":
+        return _html_head()
+    options = tracks.menu(db)
     requested = track
     track = track or tracks.starter(db, options)["track"]
     return page(request, "desk.html", selected=options[track], options=options, minutes=minutes, tasks=tasks,
@@ -421,25 +446,42 @@ def _effort_of(p: Problem) -> int:
 
 @_public_page("/problems/{pid}")
 def problem(pid: str, request: Request, db: Session = Depends(get_session)):
+    from sqlalchemy.orm import joinedload, load_only
+    from .record import problem_context
+    from . import targets as tg
+
     p = db.get(Problem, pid)
     if p is None or p.id in public(db).problems:
         raise HTTPException(404)
-    notes = db.scalars(select(Note).where(Note.problem_id == pid, Note.hidden.is_(False)).order_by(Note.id)).all()
-    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == pid, public(db).contribution)
+    view = public(db)
+    notes = db.scalars(select(Note).options(joinedload(Note.contributor).load_only(
+        Contributor.handle, Contributor.github_login)).where(
+            Note.problem_id == pid, Note.hidden.is_(False)).order_by(Note.id)).all()
+    contribs = db.scalars(select(Contribution).options(
+        load_only(Contribution.id, Contribution.kind, Contribution.status, Contribution.title, Contribution.meta,
+                  Contribution.contributor_id, Contribution.created_at),
+        joinedload(Contribution.contributor).load_only(Contributor.handle, Contributor.github_login))
+                          .where(Contribution.problem_id == pid, view.contribution)
                           .order_by(Contribution.id)).all()
-    from . import targets as tg
-    children = db.scalars(select(Problem).where(Problem.parent_id == pid, tg.NOT_TARGET,
-                                                public(db).problem)).all()
-    parent = db.get(Problem, p.parent_id) if p.parent_id else None
+    children = db.scalars(select(Problem).options(load_only(Problem.id, Problem.title, Problem.status))
+                          .where(Problem.parent_id == pid, tg.NOT_TARGET, view.problem)).all()
+    parent = db.get(Problem, p.parent_id, options=[
+        load_only(Problem.id, Problem.title, Problem.status)]) if p.parent_id else None
+    first = tg.first_by(db, p) if contribs else None
     star_fams = [f for f in tg.families() if f.get("parent") == pid]
-    star_prog = tg.progress(db) if star_fams else {}
+    star_prog = tg.family_counts(db, star_fams) if star_fams else {}
     star_task = None
     if tg.is_target(pid):
         fid, sid = tg.split_id(pid)
-        star_task = {"family": tg.family(fid), "star": tg.star(sid), "sid": sid, "first": tg.first_by(db, p),
+        star_task = {"family": tg.family(fid), "star": tg.star(sid), "sid": sid, "first": first,
                      "fields": tg.star_fields(tg.star(sid)) if tg.star(sid) else None}
     keys = p.references or []
-    by_id = {ref.id: ref for ref in db.scalars(select(Paper).where(Paper.id.in_(keys)))}
+    # Keep the audited study in the same identity map as its bibliography. The template
+    # accesses the relationship even if the study isn't one of the listed references.
+    paper_ids = [*keys, p.target_paper_id] if p.target_paper_id else keys
+    by_id = {ref.id: ref for ref in db.scalars(select(Paper).options(
+        load_only(Paper.id, Paper.title, Paper.authors, Paper.year, Paper.arxiv))
+        .where(Paper.id.in_(paper_ids)))} if paper_ids else {}
     refs = [by_id[key] for key in keys if key in by_id]
     if parent and parent.status in HIDDEN_PROBLEM_STATUSES:
         parent = None
@@ -448,18 +490,20 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     working = db.scalar(select(func.count()).select_from(Lease).join(Unit, Unit.id == Lease.unit_id).where(
         live_lease(), Unit.kind == "problem", Unit.ref == pid)) or 0
     from .models import Millennium
-    mills = [m for m in db.scalars(select(Millennium).order_by(Millennium.number)).all() if p.id in (m.milestones or [])]
+    mills = [m for m in db.scalars(select(Millennium).options(load_only(
+        Millennium.id, Millennium.number, Millennium.title, Millennium.milestones))
+        .order_by(Millennium.number)) if p.id in (m.milestones or [])]
     from .tools import tools_for_problem
-    from .record import links_for, waiting_on
+    links, waiting = problem_context(db, pid)
     from .vetting import public_unresolved
     return page(request, "problem.html", finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
-                resolution_visible=p.resolved_by_contribution_id not in public(db).contributions,
+                resolution_visible=p.resolved_by_contribution_id not in view.contributions,
                 refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
-                available=p.id in tracks.available_problems(db, [p.id]), working=working, links=links_for(db, p.id),
+                available=p.status == "open" and p.id in tracks.available_problems(db, [p.id]), working=working, links=links,
                 setup_href=tracks.setup_url(problem=p.id) if p.status == "open" and p.kind not in ("concept", "tooling") else "/join",
                 hunt=chan.hook_for(p.id),
-                waiting=waiting_on(db, p.id), star_fams=[star_prog.get(f["id"]) for f in star_fams if star_prog.get(f["id"])],
-                star_task=star_task, effort=_effort_of(p), first=tg.first_by(db, p),
+                waiting=waiting, star_fams=[star_prog[f["id"]] for f in star_fams],
+                star_task=star_task, effort=_effort_of(p), first=first,
                 points=contribution_points(p.difficulty, "result"))
 
 
@@ -468,14 +512,32 @@ ERAS = {"before 1960": (0, 1959), "1960s": (1960, 1969), "1970s": (1970, 1979), 
 PER_PAGE = 50
 
 
+def _paper_head(db: Session, pid: str | None = None):
+    """Link checks need only existence. The length of the unrendered HTML is unknown."""
+    from .paper_pages import visible_paper
+    if pid is not None and db.scalar(select(Paper.id).where(visible_paper(pid))) is None:
+        raise HTTPException(404)
+    return _html_head()
+
+
+def _html_head():
+    response = HTMLResponse()
+    del response.headers["content-length"]
+    return response
+
+
 @_public_page("/papers")
 def papers(request: Request, area: str | None = None, q: str | None = None, kind: str | None = None,
            era: str | None = None, context: int = 0, page_n: int = 1, case: str | None = None,
            access: str | None = None, sort: str = "relevant", db: Session = Depends(get_session)):
     from urllib.parse import urlencode
     from sqlalchemy import case as sql_case
+    from sqlalchemy.orm import load_only
     from .models import paper_in_area
+    from .paper_pages import open_references
 
+    if request.method == "HEAD":
+        return _paper_head(db)
     q = browse.normalise(q)
     stmt = browse.paper_query(select(Paper).where(Paper.status == "verified"), q)
     cases = studies.detail(db)
@@ -509,10 +571,10 @@ def papers(request: Request, area: str | None = None, q: str | None = None, kind
         stmt = stmt.where(Paper.doi.isnot(None), Paper.doi != "")
     else:
         access = None
-    total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
+    total = db.scalar(stmt.with_only_columns(func.count(Paper.id))) or 0
     pages = max(1, math.ceil(total / PER_PAGE))
     page_n = min(max(1, page_n), pages)
-    open_refs = browse.open_references(db)
+    open_refs = open_references(db)
     order = browse.rank_papers(q)
     if reading:
         order.append(sql_case({key: i for i, key in enumerate(roles)}, value=Paper.id, else_=len(roles)))
@@ -526,7 +588,10 @@ def papers(request: Request, area: str | None = None, q: str | None = None, kind
         sort = "relevant"
         order.extend(browse.research_priority(open_refs))
     by_year = Paper.year.asc() if sort == "oldest" else Paper.year.desc()
-    shown = db.scalars(stmt.order_by(*order, by_year.nulls_last(), Paper.id)
+    columns = load_only(Paper.id, Paper.title, Paper.authors, Paper.year, Paper.context, Paper.kind,
+                        Paper.venue, Paper.summary, Paper.doi, Paper.arxiv, Paper.fields_confirmed)
+    shown = db.scalars(stmt.options(columns)
+                       .order_by(*order, by_year.nulls_last(), Paper.id)
                        .offset((page_n - 1) * PER_PAGE).limit(PER_PAGE)).all()
     indeg = browse.citation_counts(db, [p.id for p in shown])
     params = {"area": area, "q": q, "kind": kind, "era": era, "context": int(bool(context)),
@@ -708,20 +773,13 @@ def ideas_page(request: Request, db: Session = Depends(get_session)):
 
 @_public_page("/papers/{pid}")
 def paper(pid: str, request: Request, db: Session = Depends(get_session)):
-    p = db.get(Paper, pid)
-    if p is None:
+    from .paper_pages import detail
+    if request.method == "HEAD":
+        return _paper_head(db, pid)
+    context = detail(db, pid)
+    if context is None:
         raise HTTPException(404)
-    out_rel = db.scalars(select(PaperRelation).where(PaperRelation.source_id == pid, PaperRelation.status == "accepted")).all()
-    in_rel = db.scalars(select(PaperRelation).where(PaperRelation.target_id == pid, PaperRelation.status == "accepted")).all()
-    titles = {x.id: x.title for x in db.scalars(select(Paper).where(Paper.id.in_(
-        [r.target_id for r in out_rel] + [r.source_id for r in in_rel])))}
-    probs = browse.related_questions(db, pid, ("open", "resolved", "proposed"))
-    started = [i for i in db.scalars(select(Idea)) if pid in (i.origin or [])]
-    developed = [i for i in db.scalars(select(Idea)) if pid in (i.later or [])]
-    from .programme import frontier_readings
-    readings = [r for r in frontier_readings(db, pid) if r.get("agreed")]
-    return page(request, "paper.html", p=p, out_rel=out_rel, in_rel=in_rel, titles=titles, probs=probs,
-                started=started, developed=developed, readings=readings, cases=studies.for_paper(pid))
+    return page(request, "paper.html", cases=studies.for_paper(pid), **context)
 
 
 @_public_page("/contributions/{cid}")
@@ -1205,15 +1263,20 @@ def join_page(request: Request, track: str | None = None, problem: str | None = 
     if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS or (problem is not None and tasks != 1):
         raise HTTPException(400, "Choose a valid budget. A specific question is one task.")
     if problem is not None:
-        p = db.get(Problem, problem)
+        p = db.execute(select(Problem.id, Problem.status, Problem.kind, Problem.title)
+                       .where(Problem.id == problem)).one_or_none()
         if (not p or p.id in public(db).problems or p.status not in ("open", "resolved", "closed")
                 or p.kind in ("concept", "tooling")):
             raise HTTPException(404)
+        if request.method == "HEAD":
+            return _html_head()
         selected = {"track": None, "label": "Selected question", "title": p.title,
                     "open_units": int(p.id in tracks.available_problems(db, [p.id]))}
         scope = {"problem": p.id}
     else:
-        selected = tracks.preview(db, track) if track else tracks.starter(db)
+        if request.method == "HEAD":
+            return _html_head()
+        selected = tracks.setup_choice(db, track)
         scope = {"track": selected["track"]}
     return page(request, "join.html", selected=selected, minutes=minutes, tasks=tasks, problem=problem,
                 **_invitation_card(track, problem, selected, minutes, tasks),
@@ -1455,19 +1518,24 @@ def feed(db: Session = Depends(get_session)):
 
 
 @router.get("/healthz")
-def healthz(db: Session = Depends(get_session)):
+def healthz():
     """Cheap: one indexed read of the units table (the desk can query work) and the age of the last
     maintenance pass. 503 if the desk cannot read units. maintenance_stale is reported, not failed on: a
     restart does not fix a stuck maintenance loop, a maintainer does."""
     import time
     from fastapi.responses import JSONResponse
+    from .db import engine
     from .models import Setting
     try:
-        db.execute(select(Unit.id).limit(1)).first()
-        last = db.get(Setting, "maintenance_last")
+        # One round trip, even before the first pass or on a desk with zero units.
+        with engine().connect() as conn:
+            _, last = conn.execute(select(
+                select(Unit.id).limit(1).scalar_subquery(),
+                select(Setting.value).where(Setting.key == "maintenance_last").scalar_subquery(),
+            )).one()
     except Exception as e:   # noqa: BLE001 - report, never raise, from a health check
         return JSONResponse(status_code=503, content={"ok": False, "desk": False, "error": type(e).__name__})
-    age = round(time.time() - float(last.value), 1) if last is not None and last.value is not None else None
+    age = round(time.time() - float(last), 1) if last is not None else None
     every = config.settings.maintenance_interval_s
     return {"ok": True, "desk": True, "maintenance_age_s": age,
             "maintenance_stale": age is not None and age > max(300, 5 * every)}

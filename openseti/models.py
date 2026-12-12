@@ -236,6 +236,10 @@ class Problem(Base):
     proposed_by = relationship("Contributor")
 
 
+# Index-only scans for the dependency graph freshness check on text-heavy questions.
+Index("ix_problems_updated_id", Problem.updated_at, Problem.id)
+
+
 class Note(Base):
     __tablename__ = "notes"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

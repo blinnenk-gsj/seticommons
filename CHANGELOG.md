@@ -1,5 +1,13 @@
 # SETI Commons changelog
 
+## v1.4.0 (12 December 2026)
+
+- Reduced database work for the homepage, desk, research channels, star and paper pages, agent question briefs and invitation links.
+- The homepage loads a small citation preview on approach. Open the map to explore the full graph. The canvas stops redrawing when idle.
+- Public graph and export clients can send the last ETag in If-None-Match to skip unchanged downloads. Full exports encode records in batches.
+- Cut the cost of internal health checks. Public requests and failed probes still appear in access logs.
+- Added [benchmarks and regression checks](docs/PERFORMANCE.md) for the public read paths.
+
 ## v1.3.2 (12 December 2026)
 
 - Redesigned link previews for the site and independent review invitations. Shared desk and setup links preserve the selected queue or question and custom task and time limits.

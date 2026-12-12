@@ -147,12 +147,11 @@
   </div>
   <div>
     <div class="front-subheading"><h2>Follow the citations</h2><a href="/papers">Library {{ icon('arrow',15) }}</a></div>
-    <a class="hero-net" id="home-net" href="/network" data-graph="/api/v1/graph?compact=true" data-net="/api/v1/network" data-href="/network" aria-label="Open the citation network of SETI papers"><canvas aria-hidden="true"></canvas></a>
+    <a class="hero-net" id="home-net" href="/network" data-preview="/static/network-preview.bin?v=1" title="Preview of published clusters and sampled citations" aria-label="Open the citation network of SETI papers"><canvas aria-hidden="true"></canvas></a>
     <p class="net-links"><a href="/papers">{{ "{:,}".format(measured.papers) }} SETI papers</a><a href="/network">{{ "{:,}".format(measured.citations) }} citations {{ icon('arrow',15) }}</a></p>
   </div>
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="/static/network.js?v=9"></script>
-<script src="/static/home.js?v=5"></script>
+<script src="/static/home.js?v=6"></script>
 {% endblock %}

@@ -36,7 +36,7 @@ from .text import slugify
 from .units import close_problem_units, ensure_problem_unit
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "1.3.2"
+VERSION = "1.4.0"
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,30}$")
 RESERVED = {"admin", "openseti", "seticommons", "root", "system", "maintainer", "anonymous", "api", "desk"}
 
@@ -253,7 +253,9 @@ def get_problem(pid: str, viewer: Contributor | None = Depends(optional_contribu
     if p is None or p.id in public(db).problems:
         raise HTTPException(404, detail={"error": "not_found"})
     from .firsts import as_json, first_of
-    return {**problem_brief(db, p, viewer.id if viewer else None), "first_by": as_json(first_of(db, p.id))}
+    brief = problem_brief(db, p, viewer.id if viewer else None)
+    brief["first_by"] = as_json(first_of(db, p.id)) if brief["contributions"] else None
+    return brief
 
 
 @router.get("/stars/{sid}")
@@ -295,18 +297,19 @@ def list_papers(area: str | None = None, q: str | None = None, status: str | Non
 
 @router.get("/papers/{pid}")
 def get_paper(pid: str, db: Session = Depends(get_session)) -> dict:
-    p = db.get(Paper, pid)
+    from .paper_pages import links, visible_paper
+    p = db.scalar(select(Paper).where(visible_paper(pid)))
     if p is None:
         raise HTTPException(404, detail={"error": "not_found"})
-    out_rel = db.scalars(select(PaperRelation).where(PaperRelation.source_id == pid, PaperRelation.status == "accepted")).all()
-    in_rel = db.scalars(select(PaperRelation).where(PaperRelation.target_id == pid, PaperRelation.status == "accepted")).all()
+    out_rel, in_rel, _ = links(db, pid)
     probs = browse.related_questions(db, pid, include_targets=True)
+    blocked = public(db).problems if probs else set()
     d = paper_ref(p, full=True)
     d.update({"studies": [{"channel": case["channel"], **case["note"]} for case in studies.for_paper(pid)],
               "verified_by": p.verified_by, "fields_source": p.fields_source,
               "relations_out": [{"type": r.type, "target": r.target_id} for r in out_rel],
               "relations_in": [{"type": r.type, "source": r.source_id} for r in in_rel],
-              "problems": [{"id": pr.id, "title": pr.title, "kind": pr.kind} for pr in probs]})
+              "problems": [{"id": pr.id, "title": pr.title, "kind": pr.kind} for pr in probs if pr.id not in blocked]})
     return d
 
 
@@ -333,11 +336,12 @@ def network_data() -> dict:
 
 
 @router.get("/network")
-def network() -> dict:
+def network(request: Request) -> dict:
     """The citation network view: clusters [{id, name, desc, hub, size, areas, years [p10, median, p90],
     x, y, top}] and pos {paper id: [x, y, cluster or -1 for papers outside the main web]}.
     Join with /graph?compact=true by paper id; papers added after the layout have no position."""
-    return network_data()
+    from .readcache import conditional
+    return conditional(request, JSONResponse(network_data()))
 
 
 @router.get("/programme")
@@ -737,11 +741,16 @@ def list_concepts(db: Session = Depends(get_session)) -> list[dict]:
 
 
 @router.get("/graph")
-def graph(area: str | None = None, compact: bool = False, db: Session = Depends(get_session)) -> dict:
+def graph(request: Request, area: str | None = None, compact: bool = False, db: Session = Depends(get_session)) -> dict:
     """The literature map. compact=true returns arrays (what the web map uses):
     nodes [id, title, first author surname, year, area index, second area index or -1, kind index,
     citations (OpenAlex, or null), context 0/1, fields confirmed 0/1, n authors, second author surname];
     edges [source index, target index, type index]."""
+    return request.app.state.graph_cache.serve(request, db, area, compact,
+                                               lambda: _graph_data(db, area, compact))
+
+
+def _graph_data(db, area, compact):
     rows = db.execute(select(Paper.id, Paper.title, Paper.authors, Paper.year, Paper.areas, Paper.kind,
                              Paper.cited_by, Paper.context, Paper.fields_confirmed)
                       .where(Paper.status == "verified")).all()
@@ -927,9 +936,8 @@ def certificate(cid: int, db: Session = Depends(get_session)) -> dict:
 
 
 @router.get("/export/{what}.json")
-def export(what: str, db: Session = Depends(get_session)) -> Any:
-    from .export import public_export
-    return JSONResponse(public_export(db, what))
+def export(request: Request, what: str, db: Session = Depends(get_session)) -> Any:
+    return request.app.state.export_validators.serve(request, db, what)
 
 
 # ------------------------------------------------------------------ identity

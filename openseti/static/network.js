@@ -52,7 +52,7 @@
       ACCENT = css("--accent"); OTHER = css("--muted"); BRIDGE = css("--faint");
       UNWIRED = BRIDGE; OUTGOING = palette[1];
       clusterColor = clusters.map((c, i) => palette[i] || OTHER);
-      dirty = true;
+      invalidate();
     }
     new MutationObserver(() => {
       recolour();
@@ -62,7 +62,7 @@
     }).observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme"]});
 
     Promise.all([fetch(root.dataset.graph).then(r => r.json()), fetch(root.dataset.net).then(r => r.json())])
-      .then(([g, net]) => { G = g; NET = net; prepare(); resize(); fit(); loop(); })
+      .then(([g, net]) => { G = g; NET = net; prepare(); resize(); fit(); })
       .catch(() => { if (status) status.textContent = "The network could not be loaded."; });
 
     // A record added since the last layout keeps the same position between visits.
@@ -163,12 +163,12 @@
       H = mini ? canvas.parentElement.clientHeight || 360 : Math.max(460, Math.min(window.innerHeight - 150, 900));
       for (const c of [canvas, base]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
       canvas.style.height = H + "px";
-      dirty = true;
+      invalidate();
     }
     function fit() {
       fitS = Math.min(W, H) / 2 / (mini ? 1.02 : 1.36);
       cam = { x: mini ? 0 : 0, y: 0, s: fitS };
-      dirty = true;
+      invalidate();
     }
 
     // ---------------------------------------------------------------- static layer
@@ -314,12 +314,27 @@
     }
 
     // ---------------------------------------------------------------- frame: base + highlight + pulses
+    let pending = false, onScreen = true;
+    function schedule() {
+      if (!pending && G && !document.hidden && onScreen) {
+        pending = true;
+        requestAnimationFrame(loop);
+      }
+    }
+    function invalidate() { dirty = true; schedule(); }
+    function redraw() { loop.needs = true; schedule(); }
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+        if (onScreen) redraw();
+      }).observe(canvas);
+    }
+    document.addEventListener("visibilitychange", redraw);
     function loop(t) {
-      requestAnimationFrame(loop);
-      if (!G) return;
-      if (document.hidden) return;
+      pending = false;
+      if (!G || document.hidden || !onScreen) return;
       const animating = pulses && !playing;
-      if (!dirty && !animating && !loop.needs) return;
+      if (animating) schedule();
       if (animating && t - lastFrame < 33 && !dirty && !loop.needs) return;
       lastFrame = t || 0;
       if (dirty) render();
@@ -331,7 +346,7 @@
       if (focus >= 0) highlight(focus);
       if (animating) drawPulses(t || 0);
     }
-    const redraw = () => { loop.needs = true; };
+
 
     function highlight(i) {
       ctx.fillStyle = rgba(BG1, .54); ctx.fillRect(0, 0, W, H);
@@ -449,7 +464,7 @@
       selected = i;
       if (i >= 0) { paperPanel(i); if (fly) flyTo(X[i], Y[i], Math.max(cam.s, fitS * 3.5)); }
       else if (focusCluster >= 0) clusterPanel(focusCluster); else defaultPanel();
-      dirty = true;
+      invalidate();
     }
     function setFocus(k) {
       focusCluster = k; selected = -1;
@@ -466,17 +481,17 @@
         const x0 = q(xs, 0.05), x1 = q(xs, 0.95), y0 = q(ys, 0.05), y1 = q(ys, 0.95);
         flyTo((x0 + x1) / 2, (y0 + y1) / 2, Math.min(W / (x1 - x0), H / (y1 - y0)) * 0.8);
       } else { defaultPanel(); flyTo(0, 0, fitS); }
-      dirty = true;
+      invalidate();
     }
 
     function flyTo(x, y, s) {
       const from = { ...cam }, to = { x, y, s: Math.max(fitS * 0.8, Math.min(s, fitS * 40)) };
-      if (reduceMotion) { cam = to; dirty = true; return; }
+      if (reduceMotion) { cam = to; invalidate(); return; }
       const t0 = performance.now(), d = 550;
       const step = now => {
         const f = Math.min(1, (now - t0) / d), e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
         cam = { x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e, s: from.s * Math.pow(to.s / from.s, e) };
-        dirty = true;
+        invalidate();
         if (f < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
@@ -486,7 +501,7 @@
       const wx = (mx - W / 2) / cam.s + cam.x, wy = (my - H / 2) / cam.s + cam.y;
       const s = Math.max(fitS * 0.8, Math.min(cam.s * f, fitS * 40));
       cam = { s, x: wx - (mx - W / 2) / s, y: wy - (my - H / 2) / s };
-      dirty = true;
+      invalidate();
     }
 
     window.addEventListener("resize", () => { const z = cam.s / fitS; resize(); fitS = Math.min(W, H) / 2 / (mini ? 1.02 : 1.36); cam.s = fitS * z; });
@@ -514,7 +529,7 @@
       if (drag) {
         const dx = e.offsetX - drag.x, dy = e.offsetY - drag.y;
         if (Math.abs(dx) + Math.abs(dy) > 3) moved = true;
-        if (moved) { cam.x = drag.cx - dx / cam.s; cam.y = drag.cy - dy / cam.s; dirty = true; canvas.style.cursor = "grabbing"; tip.style.display = "none"; }
+        if (moved) { cam.x = drag.cx - dx / cam.s; cam.y = drag.cy - dy / cam.s; invalidate(); canvas.style.cursor = "grabbing"; tip.style.display = "none"; }
         return;
       }
       const i = pick(e.offsetX, e.offsetY);
@@ -561,7 +576,7 @@
     if (search) {
       search.addEventListener("input", () => {
         const q = search.value.trim().toLowerCase();
-        if (!G || q.length < 3) { matches = null; dirty = true; status.textContent = status.dataset.base || status.textContent; return; }
+        if (!G || q.length < 3) { matches = null; invalidate(); status.textContent = status.dataset.base || status.textContent; return; }
         matches = [];
         for (let i = 0; i < n; i++) {
           const nd = G.nodes[i];
@@ -571,7 +586,7 @@
         matches.sort((a, b) => IN[b] - IN[a]);
         status.dataset.base = status.dataset.base || status.textContent;
         status.textContent = `${fmt(matches.length)} matching papers ringed${matches.length ? " · Enter to jump to the most cited" : ""}`;
-        dirty = true;
+        invalidate();
       });
       search.addEventListener("keydown", e => { if (e.key === "Enter" && matches && matches.length) select(matches[0], true); });
     }
@@ -579,11 +594,11 @@
       const setYear = y => {
         yearCut = y >= yearMax ? 9999 : y; yearInput.value = y;
         yearLabel.textContent = y >= yearMax ? "all years" : `up to ${y}`;
-        live = []; dirty = true;
+        live = []; invalidate();
       };
       yearInput.addEventListener("input", () => setYear(+yearInput.value));
       playBtn.addEventListener("click", () => {
-        if (playing) { clearInterval(playing); playing = null; playBtn.textContent = "▶ Watch it grow"; return; }
+        if (playing) { clearInterval(playing); playing = null; redraw(); playBtn.textContent = "▶ Watch it grow"; return; }
         let y = 1959; setYear(y); playBtn.textContent = "❚❚ Pause";
         playing = setInterval(() => {
           y += 1; setYear(y);
@@ -591,10 +606,10 @@
         }, 160);
       });
     }
-    if (bgToggle) bgToggle.addEventListener("change", () => { showContext = bgToggle.checked; live = []; dirty = true; });
+    if (bgToggle) bgToggle.addEventListener("change", () => { showContext = bgToggle.checked; live = []; invalidate(); });
     if (pulseToggle) {
       pulseToggle.checked = pulses;
-      pulseToggle.addEventListener("change", () => { pulses = pulseToggle.checked; live = []; dirty = true; });
+      pulseToggle.addEventListener("change", () => { pulses = pulseToggle.checked; live = []; invalidate(); });
     }
   }
 

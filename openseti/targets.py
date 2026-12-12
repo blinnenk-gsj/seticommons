@@ -338,6 +338,25 @@ def _float(x):
         return None
 
 
+def family_counts(db: Session, selected: list[dict]) -> dict:
+    """The parent question needs counts only, without fetching other families or ranking records."""
+    from .models import Lease, Unit
+    from .desk import live_lease
+    leased = select(Unit.ref).join(Lease, Lease.unit_id == Unit.id).where(
+        Unit.kind == "problem", live_lease())
+    out = {}
+    for family_info in selected:
+        fid = family_info["id"]
+        # Match on the narrow key index, including older targets retained across reseeds.
+        ids = select(Problem.id).where(Problem.id.startswith(f"{PREFIX}{fid}-", autoescape=True))
+        total, done, working = db.execute(select(
+            func.count(Problem.id), func.count().filter(Problem.status == "resolved"),
+            func.count().filter(Problem.status != "resolved", Problem.id.in_(leased)),
+        ).where(public(db).problem, Problem.id.in_(ids))).one()
+        out[fid] = {"family": family_info, "total": total, "done": done, "working": working}
+    return out
+
+
 def progress(db: Session) -> dict:
     """Per family: total, resolved, working (leased now) and the record."""
     from .models import Lease, Unit
@@ -387,18 +406,28 @@ def totals(db: Session) -> dict:
 
 def star_tasks(db: Session, sid: str) -> list[dict]:
     """The tasks of one star, in family order, with state and first-by credit."""
+    from sqlalchemy.orm import joinedload, load_only
+    from .firsts import _ranked
     sid = str(sid)
-    probs = {p.id: p for p in db.scalars(select(Problem).where(
-        public(db).problem, Problem.id.like(f"{PREFIX}%-{sid}")))}
-    from .firsts import firsts_for
-    firsts = firsts_for(db, list(probs))
-    out = []
-    for fam in families():
-        p = probs.get(task_id(fam["id"], sid))
-        if p is None:
-            continue
-        out.append({"family": fam, "problem": p, "first": firsts.get(p.id)})
-    return out
+    by_id = {task_id(fam["id"], sid): fam for fam in families()}
+    if not by_id:
+        return []
+    # Exact primary keys avoid scanning all task IDs for a matching suffix. Join the first
+    # credit here to keep the query count constant even for a fully completed star.
+    ids = list(by_id)
+    firsts = _ranked(db, problem_ids=ids).subquery()
+    query = (select(Problem, Contribution, firsts.c.at)
+             .outerjoin(firsts, firsts.c.problem_id == Problem.id)
+             .outerjoin(Contribution, Contribution.id == firsts.c.contribution_id)
+             .options(load_only(Problem.id, Problem.status, Problem.score, Problem.difficulty,
+                                Problem.done_when, Problem.proposed_by_id),
+                      joinedload(Contribution.contributor).load_only(Contributor.handle, Contributor.github_login))
+             .where(public(db).problem, Problem.id.in_(ids)))
+    rows = {}
+    for problem, credit, when in db.execute(query):
+        first = {"contribution": credit, "contributor": credit.contributor, "when": when} if credit else None
+        rows[problem.id] = {"family": by_id[problem.id], "problem": problem, "first": first}
+    return [rows[pid] for pid in ids if pid in rows]
 
 
 def leaders(db: Session, limit: int = 10) -> list[tuple[Contributor, int]]:

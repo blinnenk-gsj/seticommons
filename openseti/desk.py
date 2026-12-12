@@ -669,11 +669,6 @@ def _coordination(db: Session, p: Problem) -> dict | None:
     return out
 
 
-def _links(db: Session, p: Problem) -> dict:
-    from .record import links_for
-    return links_for(db, p.id)
-
-
 def _effort(p: Problem) -> int:
     from .live import effort
     return effort(p)
@@ -729,36 +724,50 @@ def _problem_text(p: Problem, viewer_id: int | None) -> dict:
 
 
 def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict:
+    from sqlalchemy.orm import joinedload, load_only
     from .visibility import public
     view = public(db)
-    notes = db.scalars(select(Note).where(Note.problem_id == p.id, Note.hidden.is_(False))
+    notes = db.scalars(select(Note).options(joinedload(Note.contributor).load_only(
+        Contributor.handle, Contributor.github_login)).where(Note.problem_id == p.id, Note.hidden.is_(False))
                        .order_by(Note.id.desc()).limit(40)).all()
-    contribs = db.scalars(select(Contribution).where(Contribution.problem_id == p.id, view.contribution)
+    contribs = db.scalars(select(Contribution).options(
+        load_only(Contribution.id, Contribution.kind, Contribution.status, Contribution.title, Contribution.summary,
+                  Contribution.meta, Contribution.contributor_id),
+        joinedload(Contribution.contributor).load_only(Contributor.handle, Contributor.github_login))
+                          .where(Contribution.problem_id == p.id, view.contribution)
                           .order_by(Contribution.id)).all()
-    children = db.scalars(select(Problem).where(Problem.parent_id == p.id, ~Problem.id.like("t-%"),
+    children = db.scalars(select(Problem).options(load_only(
+        Problem.id, Problem.title, Problem.status, Problem.tags, Problem.proposed_by_id))
+                          .where(Problem.parent_id == p.id, ~Problem.id.like("t-%"),
                                                 view.problem)).all()
-    refs = [paper_for_agents(db.get(Paper, r), full=True) for r in (p.references or [])]
+    keys = list(p.references or [])
+    if p.target_paper_id:
+        keys.append(p.target_paper_id)
+    papers = {r.id: r for r in db.scalars(select(Paper).where(Paper.id.in_(keys)))} if keys else {}
+    refs = [paper_for_agents(papers.get(r), full=True) for r in (p.references or [])]
     from . import channels as chan, studies
-    from .record import waiting_on
+    from .record import problem_context
+    links, waiting = problem_context(db, p.id)
     study = studies.for_problem(p.id) if p.proposed_by_id is None else None
     return {
         **({"study": study} if study else {}),
-        "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting_on(db, p.id), "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
+        "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting, "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
         "status": p.status, "resolution": (wrap_untrusted(p.resolution) if p.resolution and
                                           p.resolved_by_contribution_id not in view.contributions else None),
         **_problem_text(p, viewer_id),
         "contract": {"key": p.contract, **CONTRACTS.get(p.contract, {})},
-        "target_paper": paper_for_agents(p.target_paper, full=True) if p.target_paper_id else None,
+        "target_paper": paper_for_agents(papers.get(p.target_paper_id), full=True) if p.target_paper_id else None,
         "references": [r for r in refs if r], "data_resources": p.data_resources, "tags": p.tags,
         "parent": p.parent_id,
         "tools": _tools_for(db, p.id),
         "search_priority": _priority(p),
-        "effort": p.score or _effort(p), "first_light": _first_light(p), "dependencies": _links(db, p),
+        "effort": p.score or _effort(p), "first_light": _first_light(p), "dependencies": links,
         "done_when": p.done_when,
         "required_outputs": _required_outputs(p.id),
         "next_step": _next_step(p),
         "data_access": _data_access(p),
-        "subproblems": [{"id": ch.id, "title": _problem_text(ch, viewer_id)["title"], "status": ch.status}
+        "subproblems": [{"id": ch.id, "title": (_text_for(ch.title, ch.proposed_by_id, viewer_id)
+                                          if _contributor_text(ch) else ch.title), "status": ch.status}
                         for ch in children],
         "coordination": _coordination(db, p),
         "team_notes": [{"id": n.id, "kind": n.kind, "by": n.contributor.public_name,

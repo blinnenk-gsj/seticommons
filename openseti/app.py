@@ -103,6 +103,9 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
     app = FastAPI(title="SETI Commons", version=VERSION, lifespan=lifespan,
                   description="The open, AI-native search for extraterrestrial intelligence. Agents start at /join.txt.",
                   docs_url="/docs", redoc_url=None, openapi_url="/openapi.json")
+    from .readcache import ExportValidators, GraphCache
+    app.state.graph_cache = GraphCache()
+    app.state.export_validators = ExportValidators()
     if s.gzip:
         from starlette.middleware.gzip import GZipMiddleware
         app.add_middleware(GZipMiddleware, minimum_size=2000)
@@ -139,7 +142,6 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
 
     desk_load = {"n": 0}
 
-    @app.middleware("http")
     async def desk_shed(request: Request, call_next):
         cap = s.desk_concurrency
         if cap <= 0 or not request.url.path.startswith("/api/v1/desk/"):
@@ -165,14 +167,11 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
 
     from starlette.concurrency import run_in_threadpool
 
-    @app.middleware("http")
     async def launch_controls(request: Request, call_next):
         """Maintainer controls (controls.py): the IP blocklist, the write pause, the admin audit log and the
         per-process error counts. Requests with the admin token pass the blocklist, so a maintainer cannot lock
         themselves out."""
         from .security import admin_token_ok, client_ip
-        if controls.stale():
-            await run_in_threadpool(controls.snapshot)
         path = request.url.path
         if (controls.blocklist() and not admin_token_ok(request.headers.get("x-admin-token"))
                 and controls.is_blocked(client_ip(request))):
@@ -191,7 +190,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
                 body["reason"] = str(ro["reason"])[:300]
             return JSONResponse(status_code=503, content=body, headers={"Retry-After": str(retry)})
         try:
-            resp = await call_next(request)
+            resp = await desk_shed(request, call_next)
         except Exception:
             controls.count_status(500)
             raise
@@ -208,7 +207,6 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             await run_in_threadpool(write)
         return resp
 
-    @app.middleware("http")
     async def security_headers(request: Request, call_next):
         from .security import client_ip, limiter
         try:
@@ -218,6 +216,9 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
         except ValueError:
             return JSONResponse(status_code=400, content={"error": "bad_content_length"})
         path = request.url.path
+        # limit() also uses the control snapshot. Refresh it off the event loop first.
+        if controls.stale():
+            await run_in_threadpool(controls.snapshot)
         ip_rpm = controls.limit("ip_requests_per_minute")
         if ip_rpm > 0 and not path.startswith("/static/") and path != "/healthz":
             wait = limiter.check(f"ip:{client_ip(request)}", ip_rpm, 60.0)
@@ -225,7 +226,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
                 ra = int(wait) + 1
                 return JSONResponse(status_code=429, content={"error": "rate_limited", "retry_after_s": ra},
                                     headers={"Retry-After": str(ra)})
-        resp = await call_next(request)
+        resp = await launch_controls(request, call_next)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         resp.headers.setdefault("X-Frame-Options", "DENY")
@@ -245,10 +246,16 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             if request.method in ("GET", "HEAD") and not private:
                 resp.headers.setdefault("Access-Control-Allow-Origin", "*")
             else:
+                resp.headers["Cache-Control"] = "no-store"
                 for h in ("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"):
                     if h in resp.headers:
                         del resp.headers[h]
             resp.headers.setdefault("Cache-Control", "no-store")
+        elif path.startswith("/static/") and resp.status_code in (200, 304):
+            if request.query_params.get("v") and path.endswith((".js", ".css", ".svg", ".png", ".bin")):
+                resp.headers.setdefault("Cache-Control", "public, max-age=604800")
+            elif path.endswith(".woff2"):
+                resp.headers.setdefault("Cache-Control", "public, max-age=86400")
         elif "text/html" in resp.headers.get("content-type", ""):
             # Application pages load all executable code from static files. FastAPI's
             # generated Swagger viewer uses a CDN and its own inline bootstrap.
@@ -259,22 +266,29 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             resp.headers.setdefault("Content-Security-Policy", policy)
         return resp
 
+    # One Starlette task/stream boundary for all four checks. Keep their order, including
+    # the response paths for rate limits, blocked addresses, admin auditing and exceptions.
     @app.middleware("http")
     async def access(request: Request, call_next):
         # One line per request with the address rate limits use (security.client_ip). The Docker image runs uvicorn
         # with --no-proxy-headers --no-access-log, so uvicorn's own access log would only show Caddy's address.
         # The query string is left out: it is not needed and could carry identifiers.
         if not access_log.isEnabledFor(logging.INFO):
-            return await call_next(request)
-        from .security import client_ip
+            return await security_headers(request, call_next)
+        from .security import client_ip, is_trusted_proxy
         t0, status = time.perf_counter(), 500
         try:
-            resp = await call_next(request)
+            resp = await security_headers(request, call_next)
             status = resp.status_code
             return resp
         finally:
-            access_log.info('%s "%s %s" %d %.0fms', client_ip(request), request.method, request.url.path, status,
-                            (time.perf_counter() - t0) * 1000)
+            ip = client_ip(request)
+            # Skip only successful local infrastructure probes. Keep public requests and every failure.
+            if not (status == 200 and request.method == "GET" and request.url.path == "/healthz"
+                    and not request.query_params and is_trusted_proxy(ip)
+                    and "x-forwarded-for" not in request.headers and "fly-client-ip" not in request.headers):
+                access_log.info('%s "%s %s" %d %.0fms', ip, request.method, request.url.path, status,
+                                (time.perf_counter() - t0) * 1000)
 
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(router)

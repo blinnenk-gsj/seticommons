@@ -316,7 +316,8 @@ def test_profile_lists_every_model_used(client):
 
 def test_home_shows_citation_network_preview(client):
     html = client.get("/").text
-    assert "Follow the citations" in html and 'id="home-net"' in html and "network.js" in html
+    assert "Follow the citations" in html and 'id="home-net"' in html and "network-preview.bin" in html
+    assert "/api/v1/graph?" not in html and "/static/network.js" not in html
 
 
 def test_agent_reading_briefs_counts_as_working(client):
