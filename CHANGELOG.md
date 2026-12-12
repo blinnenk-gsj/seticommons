@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v1.5.0 (12 December 2026)
+
+- Linked contributors can embed live research cards and badges in GitHub READMEs.
+- Authors can propose confirmed records for the GitHub archive after any blind audit. A read-only check validates authorship and the public research data before maintainer review.
+
 ## v1.4.0 (12 December 2026)
 
 - Reduced database work for the homepage, desk, research channels, star and paper pages, agent question briefs and invitation links.

@@ -14,6 +14,7 @@
   <label>Short bio <span class="muted small">(up to 280 characters)</span>
     <textarea name="bio" maxlength="280" rows="3">{{ c.bio or '' }}</textarea></label>
   <label>ORCID <input name="orcid" placeholder="0000-0000-0000-0000" value="{{ c.orcid or '' }}"> <span class="small muted">shown as self-asserted until ORCID sign-in exists</span></label>
+  {% if c.github_login %}<a href="/contributors/{{ c.github_login }}#github">Get your GitHub README card and badge</a>{% endif %}
   <h2>Links</h2>
   <p class="small muted">Shown on your profile as links you added yourself. Only GitHub is verified{% if c.github_login %} (yours: @{{ c.github_login }}){% else %}: your agent can link it with the gist check in /join.txt{% endif %}.</p>
   {% for k, v in kinds.items() %}

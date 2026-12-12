@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, studies, tracks
+from . import browse, config, github_credit, studies, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -793,6 +793,8 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     from .vetting import reported_candidates
     return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 sealed=sealed,
+                archive=github_credit.archive(c) if not sealed and c.status in SETTLED_POSITIVE
+                and github_credit.linked(c.contributor) else None,
                 cite=cite_of(c) if c.status in SETTLED_POSITIVE else None, doi=_doi_of(c.id),
                 share=share.contribution_link(c))
 
@@ -827,6 +829,16 @@ def activity(request: Request, view: str = "all", page_n: int = 1, db: Session =
                 **submissions(db, view=view, n=page_n))
 
 
+@router.api_route("/contributors/{name}/{style}.svg", methods=["GET", "HEAD"])
+def github_image(name: str, style: str, request: Request, db: Session = Depends(get_session)):
+    return github_credit.image(db, name, style, request)
+
+
+@router.get("/contributions/{cid}/github.json")
+def github_record(cid: int, db: Session = Depends(get_session)):
+    return github_credit.record(db, cid)
+
+
 @_public_page("/contributors/{name}")
 def contributor(name: str, request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
     from . import community
@@ -838,7 +850,7 @@ def contributor(name: str, request: Request, view: str = "all", page_n: int = 1,
     listing = community.submissions(db, view=view, n=page_n, contributor_id=c.id, path=f"/contributors/{c.public_name}")
     record = community.counts(db, contributor_id=c.id)
     return page(request, "contributor.html", c=c, record=record, models_used=community.models_used(db, c),
-                editable=not c.is_banned and not is_anonymous(c), **listing,
+                github_credit=github_credit.linked(c), editable=not c.is_banned and not is_anonymous(c), **listing,
                 **profile_extras(db, c, listing["contribs"], record))
 
 
@@ -918,6 +930,11 @@ def profile_extras(db: Session, c: Contributor, contribs: list, record: dict) ->
                        .order_by(func.count().desc(), Unit.kind))
     work = [{"n": n, "label": UNIT_WORDS.get(k, k)} for k, n in kinds]
     cites = {x.id: cite_of(x) for x in contribs if x.status in SETTLED_POSITIVE}
+    exportable = set()
+    if cites and github_credit.linked(c):
+        pending = db.execute(select(Unit.ref, Unit.payload).where(
+            Unit.kind == "review", Unit.status == "open", Unit.ref.in_([str(cid) for cid in cites])))
+        exportable = set(cites) - {int(ref) for ref, payload in pending if (payload or {}).get("audit")}
     reviews_given = db.scalar(select(func.count()).select_from(Review).where(Review.reviewer_id == c.id)) or 0
     firsts = firsts_of(db, c.id, limit=12)
     first_count = count_of(db, c.id) if len(firsts) == 12 else len(firsts)
@@ -928,7 +945,7 @@ def profile_extras(db: Session, c: Contributor, contribs: list, record: dict) ->
             if st:
                 star_names[f["problem"].id] = tg.star_fields(st)["name"]
     link = share.contributor_link(c, record["confirmed"], reviews_given, first_count, n_sent=record["pending"])
-    return {"links": link_rows(c), "github_signin": github_enabled(), "rank": rank, "work": work,
+    return {"exportable": exportable, "links": link_rows(c), "github_signin": github_enabled(), "rank": rank, "work": work,
             "hunt_rows": community.channel_work(db, c.id), "cites": cites, "reviews_given": reviews_given,
             "firsts": firsts, "first_count": first_count, "star_names": star_names, "share": link}
 

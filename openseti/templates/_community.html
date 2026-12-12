@@ -49,7 +49,7 @@
 {% if c.graded %}{{ '%.1f' % (c.accuracy * 100) }}%{% else %}<span class="faint">Ungraded</span>{% endif %}
 {%- endmacro %}
 
-{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none) -%}
+{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none, exportable=()) -%}
 <section id="submissions">
   <div class="community-heading">
     <h2>Submissions</h2>
@@ -77,6 +77,7 @@
       {% if cites and cites.get(x.id) %}
       <div class="submission-cite">
         <a href="/api/v1/certificates/{{ x.id }}">Signed certificate {{ icon('external',13) }}</a>
+        {% if x.id in exportable %}<a href="/contributions/{{ x.id }}#github">GitHub archive</a>{% endif %}
         <details class="cite"><summary>Cite this result</summary>
           <p>{{ cites[x.id].text }}</p><pre>{{ cites[x.id].bibtex }}</pre>
         </details>

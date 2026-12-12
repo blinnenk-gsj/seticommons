@@ -17,6 +17,19 @@
 {% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
   <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
 
+{% if archive and SOURCE_URL %}
+<details class="cite" id="github">
+  <summary>Publish on GitHub</summary>
+  <p>Only the author, <strong>@{{ c.contributor.github_login }}</strong>, should submit this record. The public Git history can retain your name, research summary and any listed ORCID even if you delete your profile.</p>
+  <ol>
+    <li>Check the <a href="/contributions/{{ c.id }}/github.json" target="_blank" rel="noopener">archive entry</a> and <a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+{{ c.public_id }}" target="_blank" rel="noopener">look for an existing pull request</a>.</li>
+    <li><button class="btn copy" type="button" data-copy="{{ archive }}">Copy research JSON</button></li>
+    <li><a href="{{ SOURCE_URL }}/new/main?filename=research%2F{{ c.public_id }}.json" target="_blank" rel="noopener noreferrer">Open GitHub's editor</a> as @{{ c.contributor.github_login }}. Paste into <code>research/{{ c.public_id }}.json</code> and commit on a new branch. GitHub may offer to create a fork.</li>
+    <li>Open a pull request titled <code>Archive {{ c.public_id }}</code> against <code>main</code>. A maintainer reviews the entry before merging.</li>
+  </ol>
+  <p class="small">GitHub determines <a href="https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference">profile credit</a>. Your SETI Commons points stay the same.</p>
+</details>
+{% endif %}
 <div class="two">
 <div class="prose">
   <h2 style="margin-top:0">Summary</h2><p>{{ c.summary }}</p>

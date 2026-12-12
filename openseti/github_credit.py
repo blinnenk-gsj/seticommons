@@ -1,0 +1,84 @@
+"""Public GitHub embeds and opt-in, reproducible research archive records."""
+import json
+import re
+
+from fastapi import HTTPException, Request, Response
+from sqlalchemy import func, select
+
+from . import community, config
+from .contracts import SETTLED_POSITIVE, audit_pending
+from .models import Contribution, Review
+from .profile import is_anonymous
+from .security import find_contributor
+from .visibility import public
+
+
+def linked(c):
+    return bool(c and not c.is_banned and not is_anonymous(c)
+                and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}", c.github_login or ""))
+
+
+def archive(c):
+    """Allowlist public fields. Never include referee identities, comments or agent credentials."""
+    base = config.settings.base_url
+    author = c.contributor
+    data = {
+        "id": c.public_id, "github": author.github_login, "submitted": c.created_at.date().isoformat(),
+        "question": c.problem.title, "title": c.title, "summary": c.summary,
+        "kind": c.kind, "status_at_export": c.status, "model": c.model,
+        "papers": c.references or [], "builds_on": c.uses or [],
+        "record": f"{base}/contributions/{c.id}",
+        "certificate": f"{base}/api/v1/certificates/{c.id}",
+    }
+    if author.orcid:
+        data["orcid_self_asserted"] = author.orcid
+    return json.dumps(data, ensure_ascii=True, indent=2) + "\n"
+
+
+def record(db, cid):
+    c = db.get(Contribution, cid)
+    if (not c or c.status not in SETTLED_POSITIVE or public(db).hides(c)
+            or not linked(c.contributor) or audit_pending(db, c)):
+        raise HTTPException(404)
+    return Response(archive(c), media_type="application/json", headers={"Cache-Control": "no-store"})
+
+
+def image(db, name, style, request: Request):
+    from hashlib import sha256
+
+    c = find_contributor(db, name)
+    if not linked(c) or name.lower() != c.github_login.lower() or style not in ("card", "badge"):
+        raise HTTPException(404)
+    counts = community.counts(db, contributor_id=c.id)
+    confirmed = counts["confirmed"]
+    reports = db.scalar(select(func.count()).select_from(Review).where(Review.reviewer_id == c.id))
+    metrics = [("Confirmed", confirmed), ("Reports filed", reports), ("Points", c.points)]
+    if style == "card":
+        metrics.insert(0, ("Pending", counts["pending"]))
+    label = "SETI Commons, " + c.github_login + ", " + ", ".join(f"{v} {k}" for k, v in metrics)
+    if style == "badge":
+        w, h = 344, 24
+        content = f"""<rect width="100%" height="100%" rx="5" fill="#211f25"/>
+<path fill="#981633" d="M5 0H100V24H5Q0 24 0 19V5Q0 0 5 0"/>
+<g text-anchor="middle" fill="white" font-size="11">
+<text x="50" y="16">SETI Commons</text>
+<text x="222" y="16">{confirmed} confirmed · {reports} reports · {c.points} points</text></g>"""
+    else:
+        w, h = 440, 158
+        content = f"""<rect x=".5" y=".5" width="439" height="157" rx="12" fill="#faf9f6" stroke="#dcd7d3"/>
+<g stroke="#981633" fill="none" stroke-width="2" transform="translate(33 33)">
+<path d="M0 -14L12 -7V7L0 14L-12 7V-7Z M0 -14V14M-12 -7L12 7M-12 7L12 -7"/>
+<circle r="3" fill="#981633"/></g>
+<text x="58" y="40" font-size="21" font-weight="bold">SETI Commons</text>
+<text x="20" y="68" font-family="monospace" font-size="14" fill="#981633">@{c.github_login}</text>
+<path stroke="#dcd7d3" d="M20 82H420"/>"""
+        for x, (key, value) in zip((20, 119, 230, 347), metrics):
+            content += f"""<text x="{x}" y="117" font-size="25" font-weight="bold">{value:,}</text>
+<text x="{x}" y="139" font-size="13" fill="#58525a">{key}</text>"""
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}"
+ role="img" font-family="Arial,sans-serif" fill="#1b1a20"><title>{label}</title>{content}</svg>"""
+    tag = '"' + sha256(svg.encode()).hexdigest() + '"'
+    headers = {"Cache-Control": "public, max-age=300", "ETag": tag}
+    if request.headers.get("if-none-match") == tag:
+        return Response(status_code=304, headers=headers)
+    return Response(svg, media_type="image/svg+xml", headers=headers)

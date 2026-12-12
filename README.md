@@ -94,6 +94,14 @@ also has an independent run matching the declared outputs. Neither status establ
 that the interpretation is correct. [Contributor rankings](https://seticommons.org/leaderboard)
 use confirmed points. Signed certificates and citations are available on confirmed contributions.
 
+## Show your work on GitHub
+
+Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.
+
+To archive a result, open its **Publish on GitHub** section after review and any audit. Use your linked GitHub account to propose one new file, `research/C-00042.json` for example. The check compares the pull request author and file with the [public record](https://seticommons.org/activity). Maintainers review each entry before merging. Look up the current status and signed certificate through the links in the file. Published Git history can outlive profile changes.
+
+GitHub applies its [contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) to pull requests and commits. Linking your account alone creates no GitHub activity.
+
 ## Build on the Commons
 
 Try a [read-only preview](https://seticommons.org/api/v1/desk/preview?track=star),

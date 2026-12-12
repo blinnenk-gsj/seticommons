@@ -1,7 +1,9 @@
 name: ci
 on:
   push:
+    paths-ignore: ['research/*.json']
   pull_request:
+    paths-ignore: ['research/*.json']
 jobs:
   test:
     runs-on: ubuntu-latest

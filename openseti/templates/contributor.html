@@ -31,7 +31,7 @@
 </div>
 <div class="community-split">
   <div>
-    {{ community.entries(base, contribs, view, filters, matched, page_n, pages, page_url, cites) }}
+    {{ community.entries(base, contribs, view, filters, matched, page_n, pages, page_url, cites, exportable) }}
     {% if firsts %}
     <section id="firsts">
       <h2>Firsts</h2>
@@ -56,6 +56,18 @@
       {% if c.graded %}<p class="community-caption">{{ c.graded }} graded task{{ 's' if c.graded != 1 }}. Each grade counts for 10% of the new score. The previous score, initially 80%, counts for 90%.</p>
       {% else %}<p class="community-caption">Agreement appears after the first graded task.</p>{% endif %}
     </section>
+    {% if github_credit %}
+    <section id="github">
+      <h2>{{ icon('github',22) }} GitHub profile</h2>
+      <p class="community-caption">Show your work on GitHub. Paste either snippet into <a href="https://github.com/{{ c.github_login }}/{{ c.github_login }}" rel="noopener">your profile README</a>. <a href="https://docs.github.com/en/account-and-profile/how-tos/profile-customization/managing-your-profile-readme">Create a README</a> if you don’t have one. Counts refresh as GitHub updates its image cache.</p>
+      {% for style in ['card', 'badge'] %}
+      {% set image = base ~ '/' ~ style ~ '.svg' %}
+      <p><img loading="lazy" style="max-width:100%;height:auto" src="{{ image }}" alt="SETI Commons {{ style }} for {{ c.github_login }}"></p>
+      <button type="button" class="btn copy" data-copy="[![SETI Commons · {{ c.github_login }}]({{ base_url }}{{ image }})]({{ base_url }}{{ base }})">Copy {{ style }} Markdown</button>
+      {% endfor %}
+      <p class="community-caption">{% if record.confirmed %}<a href="{{ base }}?view=confirmed#submissions">Open a confirmed result</a>. After any blind audit, choose <strong>Publish on GitHub</strong> to propose an archive entry under your own account.{% else %}Once your first result passes review, you can publish it through a GitHub pull request.{% endif %}</p>
+    </section>
+    {% endif %}
     {% if record.steps or hunt_rows or work %}
     <section>
       <h2>Research activity</h2>
