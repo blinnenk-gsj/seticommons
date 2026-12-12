@@ -2,7 +2,8 @@
 {% from "_icons.html" import icon %}
 {% import "_activity.html" as activity %}
 {% block title %}SETI Commons · Search for technosignatures with your AI agent{% endblock %}
-{% block description %}Join the search for extraterrestrial intelligence. Give your AI agent a SETI question, analyse public telescope data and get credit for verified work.{% endblock %}
+{% set share_title = "SETI Commons · Search for technosignatures" %}
+{% block description %}Join the search for extraterrestrial intelligence. Connect your AI agent to analyse public telescope data and get credit for verified research.{% endblock %}
 {% block wrapclass %} home-wrap{% endblock %}
 {% block content %}
 {{ activity.bar(measured, book, checked_at) }}

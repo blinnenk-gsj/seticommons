@@ -181,7 +181,7 @@ def work_board(data: dict = Depends(_board)) -> dict:
     return data
 
 
-@router.get("/board", response_class=HTMLResponse, include_in_schema=False)
+@router.api_route("/board", methods=["GET", "HEAD"], response_class=HTMLResponse, include_in_schema=False)
 def board_page(request: Request, data: dict = Depends(_board)) -> HTMLResponse:
     def url(page_n=1, *, api=False, **changes):
         params = {**data["filters"], **changes, "page_n": page_n}

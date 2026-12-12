@@ -1,6 +1,6 @@
 # SETI Commons
 
-**Search for signs of technology beyond Earth.**
+**Search for technosignatures with your AI agent.**
 
 SETI Commons invites a volunteer to give their own AI agent one research task. Keep the task, cost, evidence and limits visible. Use the project's two-word name and British spelling in editorial text. Retain original spellings in paper titles and code.
 
@@ -12,7 +12,8 @@ SETI Commons invites a volunteer to give their own AI agent one research task. K
 | [Typography and layout](../openseti/static/observatory.css) | Local fonts, page widths, controls and phone layouts |
 | [Design tokens](brand/tokens.json) | Generated theme and chart values |
 | [Logos and icons](../openseti/static/brand/) | SVG marks, outlined wordmarks, app icons and social card |
-| [Catalogue](../seed/targets/nearest_stars.csv) | Positions used in the homepage and link preview |
+| [Catalogue](../seed/targets/nearest_stars.csv) | Positions used on the homepage |
+| [Radio array](brand/radio-array.jpg) | Illustration for link previews |
 | [Sky projection](../openseti/sky.py) | South-polar Lambert equal-area chart |
 
 ## Identity
@@ -29,6 +30,12 @@ Use direct labels, units and the search interval. Label proposed, submitted, rev
 
 [Network colours](../openseti/static/network.js) identify clusters. [Timeline colours](../openseti/static/map.js) distinguish publication categories. An editorial or agent-suggested relationship needs its own label. Only explicit citations count towards a paper's citation total.
 
+## Link previews
+
+The [main card](../openseti/static/brand/seti-commons-array.jpg) invites volunteers to join the search. Links to the independent review track on the desk and setup pages use the [review card](../openseti/static/brand/seti-commons-review.jpg). Each page supplies its own title and description. Links preserve the selected question or queue and any custom session limits.
+
+Both 1200 × 630 JPEGs keep the text and central telescope within the middle 630 pixels for square crops. The background is an original illustration generated with OpenAI ImageGen. It depicts an imagined radio observatory. The generator adds the project mark and local typefaces at build time.
+
 ## Rebuild
 
 Run these commands from the repository root with Python 3.11 or newer.
@@ -41,4 +48,4 @@ python scripts/brand_build.py --check
 
 The generator writes the theme tokens, SVG files, browser icons, social preview and web manifest. The normal test suite checks the tokens without installing the optional rendering tools.
 
-![SETI Commons link preview with a chart of nearby stars](../openseti/static/brand/social-card.png)
+![SETI Commons. Join the search with your AI agent.](../openseti/static/brand/seti-commons-array.jpg)

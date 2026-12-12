@@ -4,6 +4,7 @@ Single sources of truth:
   openseti/static/style.css   colour, type and radius tokens (light and dark)
   openseti/static/network.js  cluster palette of the citation network
   openseti/static/graph.js    subfield (area) colours
+  docs/brand/radio-array.jpg  original radio observatory illustration for link previews
   MARK below                  the logo geometry (a hexagonal network: six nodes around a centre node)
 
 Outputs: SVG logos, PNG icons and the social card go to openseti/static/brand/ (public: favicons and link
@@ -122,7 +123,7 @@ def inline_mark(size: int = 22) -> str:
 
 NAME = "SETI Commons"
 TAGLINE = "Search for signs of technology beyond Earth."
-SLOGAN = "Give your AI agent one research task."
+SLOGAN = "Join the search with your AI agent."
 
 
 @lru_cache(maxsize=5)
@@ -160,65 +161,45 @@ def wordmark_svg(mark: str, ink: str, bg: str | None = None) -> str:
             f'<title>{NAME}</title>{rect}{mark_group(mark, 8, 8, 2.0)}<path d="{d}" fill="{ink}"/></svg>\n')
 
 
-def _chart_paths(ink: str, accent: str, bg: str, muted: str) -> str:
-    """Use the same projection and grid as the landing page, with self-contained labels."""
-    import xml.etree.ElementTree as ET
-    from jinja2 import Environment, FileSystemLoader
-    sys.path.insert(0, str(ROOT))
-    from openseti import sky, targets
+def social_svg(*, reviewer: bool = False) -> str:
+    """Set the two invitations over one fixed illustration. Keep type inside a centred square."""
+    from base64 import b64encode
 
-    targets.set_seed_dir(ROOT / "seed")
-    env = Environment(loader=FileSystemLoader(ROOT / "openseti" / "templates"), autoescape=True)
-    rendered = env.get_template("_sky.html").render(sky=sky.chart())
-    chart = ET.fromstring(rendered[rendered.index("<svg "):rendered.index("</svg>") + 6])
-    chart.attrib.clear()
-    chart.tag = "g"
-    chart.set("transform", "translate(558 35) scale(1.06)")
-    chart.set("color", ink)
-    labels = {"ra-label": (11, muted), "star-id": (15, muted),
-              "star-name": (19, accent), "star-distance": (14, ink)}
-    for el in chart.iter():
-        key = el.get("class")
-        if key == "sky-label":
-            el.attrib.update(fill=bg, width="174")
-        if key == "sky-star":
-            el.attrib.update(fill=ink)
-        if key == "sky-target":
-            el.set("color", accent)
-        if el.tag == "text":
-            size, colour = labels[key]
-            x, y = float(el.get("x", 0)), float(el.get("y", el.get("dy", 0)))
-            d, w = text_path(el.text.replace("τ", "Tau"), size, 0, y, bold=key == "star-name")
-            x -= {"middle": w/2, "end": w}.get(el.get("text-anchor"), 0)
-            transform = el.get("transform", "") + f" translate({x:.2f} 0)"
-            el.clear()
-            el.tag = "path"
-            el.attrib.update(d=d, transform=transform.strip(), fill=colour, stroke=bg,
-                             **{"stroke-width": "3", "paint-order": "stroke", "stroke-linejoin": "round"})
-        for attr in list(el.attrib):
-            if attr.startswith("data-") or attr == "class":
-                del el.attrib[attr]
-    return re.sub(r">\s+<", ">\n<", ET.tostring(chart, encoding="unicode"))
+    art = b64encode((TOKENS.parent / "radio-array.jpg").read_bytes()).decode("ascii")
+    invitation = "Check the evidence with your AI agent." if reviewer else SLOGAN
+
+    def line(text: str, size: float, y: int, face: str, tracking: float, colour: str) -> str:
+        d, advance = text_path(text, size, 0, y, tracking=tracking, face=face, bold=False)
+        width = advance - tracking * size   # no letter spacing after the final glyph
+        if width > 590:
+            raise ValueError(f"Text outside the square preview margin: {text}")
+        return f'<path transform="translate({600 - width/2:.2f} 0)" d="{d}" fill="{colour}"/>'
+
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+        'width="1200" height="630" viewBox="0 0 1200 630">\n'
+        f'<title>{NAME}. {invitation}</title>\n'
+        f'<image width="1200" height="630" preserveAspectRatio="xMidYMid slice" '
+        f'xlink:href="data:image/jpeg;base64,{art}"/>\n'
+        + mark_group("#fff5e6", 560.4, 46.4, 3.3)
+        + line(NAME, 85, 212, "newsreader", -.018, "#fff9ef")
+        + line(invitation, 30 if reviewer else 34, 274, "dm-sans", -.012, "#f6e9df")
+        + '</svg>\n'
+    )
 
 
-def social_svg(t: dict) -> str:
-    light = t["color"]["light"]
-    ink, accent, muted, bg = (light[k]["$value"] for k in ("ink", "accent", "muted", "bg"))
-    lines = [(NAME, 32, 128, 108, ink, True, "dm-sans"),
-             ("Search for signs", 76, 69, 240, ink, True, "newsreader"),
-             ("of technology", 76, 69, 316, ink, True, "newsreader"),
-             ("beyond Earth.", 76, 69, 392, accent, True, "newsreader-italic"),
-             (SLOGAN, 25, 72, 461, muted, False, "dm-sans"),
-             ("seticommons.org", 21, 72, 567, accent, True, "dm-sans")]
-    paths = ""
-    for text, size, x, y, col, bold, face in lines:
-        d, w = text_path(text, size, x, y, tracking=-.034 if bold else -.008, bold=bold, face=face)
-        assert x + w <= 620, f"Label collides with the chart: {text}"
-        paths += f'<path d="{d}" fill="{col}"/>'
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
-            f'<title>{NAME}. {TAGLINE} {SLOGAN}</title>'
-            f'<rect width="1200" height="630" fill="{bg}"/>{mark_group(accent, 68, 69, 2.15)}'
-            f'{paths}{_chart_paths(ink, accent, bg, muted)}</svg>\n')
+def export_cards(main_svg: str) -> None:
+    """Keep the legacy PNG URL and encode lightweight JPEGs for link previews."""
+    from io import BytesIO
+    from PIL import Image
+    from resvg_py import svg_to_bytes
+
+    for name, svg in (("array", main_svg), ("review", social_svg(reviewer=True))):
+        png = svg_to_bytes(svg_string=svg, width=1200, skip_system_fonts=True)
+        if name == "array":
+            (OUT / "social-card.png").write_bytes(png)
+        with Image.open(BytesIO(png)) as image:
+            image.convert("RGB").save(OUT / f"seti-commons-{name}.jpg", quality=91, subsampling=0, optimize=True)
 
 
 def raster(path: Path, svg: str, width: int) -> None:
@@ -245,7 +226,7 @@ def build() -> None:
                          f'{mark_group("#ffffff", 72, 72, 15.3333)}</svg>\n'),
         "wordmark.svg": wordmark_svg(acc_l, L["ink"]["$value"]),
         "wordmark-on-dark.svg": wordmark_svg(acc_d, D["ink"]["$value"]),
-        "social-card.svg": social_svg(t),
+        "social-card.svg": social_svg(),
     }
     for name, svg in files.items():
         (OUT / name).write_text(svg, encoding="utf-8", newline="\n")
@@ -254,7 +235,7 @@ def build() -> None:
         if px <= 48:
             svg = svg.replace(_mark_body("#ffffff"), _mark_body("#ffffff", MARK_SMALL))
         raster(OUT / f"icon-{px}.png", svg, px)
-    raster(OUT / "social-card.png", files["social-card.svg"], 1200)
+    export_cards(files["social-card.svg"])
     (STATIC / "favicon.svg").write_text(favicon_svg(acc_l, acc_d), encoding="utf-8", newline="\n")
     _update_header_mark()
     manifest = {"name": NAME, "short_name": NAME, "description": TAGLINE, "start_url": "/", "display": "browser",
@@ -262,7 +243,7 @@ def build() -> None:
                 "icons": [{"src": f"/static/brand/icon-{p}.png", "sizes": f"{p}x{p}", "type": "image/png"}
                           for p in (192, 512)]}
     (STATIC / "site.webmanifest").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"brand kit written to {OUT.relative_to(ROOT)}: {len(files)} SVG, 6 PNG, favicon.svg, tokens.json")
+    print(f"brand kit written to {OUT.relative_to(ROOT)}: {len(files)} SVG, 6 PNG, 2 JPEG, favicon.svg, tokens.json")
 
 
 def _update_header_mark() -> None:

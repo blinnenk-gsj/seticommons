@@ -32,6 +32,11 @@ templates = Jinja2Templates(directory=str(HERE / "templates"))
 router = APIRouter(include_in_schema=False)
 
 
+def _public_page(path: str):
+    """Link readers may check HEAD before fetching HTML. Keep private and stateful routes separate."""
+    return router.api_route(path, methods=["GET", "HEAD"], response_class=HTMLResponse)
+
+
 def _ago(dt: datetime | None) -> str:
     if not dt:
         return ""
@@ -134,7 +139,7 @@ def activity_fragment(request: Request, db: Session = Depends(get_session)):
     return page(request, "_activity.html", **_home_activity(db))
 
 
-@router.get("/", response_class=HTMLResponse)
+@_public_page("/")
 def home(request: Request, db: Session = Depends(get_session)):
     from . import focus as fo, sky, targets as tg
     from .channels import channels
@@ -176,7 +181,33 @@ def home(request: Request, db: Session = Depends(get_session)):
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
 
 
-@router.get("/desk", response_class=HTMLResponse)
+def _invitation_card(track: str | None, problem: str | None, selected: dict, minutes: int, tasks: int) -> dict:
+    """Identify a shared invitation using only validated selections. Ignore tracking and private parameters."""
+    from urllib.parse import urlencode
+
+    params = {}
+    if problem:
+        params["problem"] = problem
+    elif track:
+        params["track"] = track
+    if tasks != 1:
+        params["tasks"] = tasks
+    if minutes != tracks.DEFAULT_MINUTES:
+        params["minutes"] = minutes
+    card = {"share_query": "?" + urlencode(params) if params else ""}
+    if track == "review":
+        card.update(review_card=True, share_title="Review a SETI submission · SETI Commons",
+                    share_description="Use your AI agent to check another volunteer’s evidence, trace the sources "
+                                      "and explain whether the result holds up.")
+    elif track:
+        card.update(share_title=f"{selected['title']} · SETI Commons", share_description=selected["work"])
+    elif problem:
+        card.update(share_title=f"{_plaintext(selected['title'])[:120]} · SETI Commons",
+                    share_description="Give your AI agent this research question and get credit for verified work.")
+    return card
+
+
+@_public_page("/desk")
 def volunteer_desk(request: Request, track: str | None = None, minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
                    page_n: int = 1, db: Session = Depends(get_session)):
     if track is not None and track not in tracks.TRACKS:
@@ -184,14 +215,16 @@ def volunteer_desk(request: Request, track: str | None = None, minutes: int = tr
     if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS:
         raise HTTPException(400, "Choose 1 to 1440 minutes and a session of 1, 5 or 10 tasks.")
     options = {k: tracks.preview(db, k) for k in tracks.TRACKS}
+    requested = track
     track = track or tracks.starter(db, options)["track"]
     return page(request, "desk.html", selected=options[track], options=options, minutes=minutes, tasks=tasks,
+                **_invitation_card(requested, None, options[track], minutes, tasks),
                 queue=tracks.browse(db, track, page_n),
                 setup_href=tracks.setup_url(track=track, minutes=minutes, tasks=tasks),
                 prompt=tracks.prompt(config.settings.base_url, track=track, minutes=minutes, tasks=tasks))
 
 
-@router.get("/channels/{cid}", response_class=HTMLResponse)
+@_public_page("/channels/{cid}")
 def channel_page(cid: str, request: Request, db: Session = Depends(get_session)):
     from .channels import channel_questions, channels, coverage, get, next_moves, scoreboard
     from .datasets import datasets
@@ -215,7 +248,7 @@ def channel_page(cid: str, request: Request, db: Session = Depends(get_session))
                 ready=readiness(db, [p.id for p in probs]))
 
 
-@router.get("/candidates", response_class=HTMLResponse)
+@_public_page("/candidates")
 def candidates_page(request: Request, db: Session = Depends(get_session)):
     from .channels import channels, scoreboard
     chans = channels()
@@ -227,13 +260,13 @@ def candidates_page(request: Request, db: Session = Depends(get_session)):
                 unresolved=public_unresolved(db, limit=50))
 
 
-@router.get("/unresolved", response_class=HTMLResponse)
+@_public_page("/unresolved")
 def unresolved_page(request: Request, db: Session = Depends(get_session)):
     from .vetting import public_unresolved
     return page(request, "unresolved.html", rows=public_unresolved(db))
 
 
-@router.get("/workshop", response_class=HTMLResponse)
+@_public_page("/workshop")
 def workshop_page(request: Request, db: Session = Depends(get_session)):
     from .channels import background_ids
     from .live import is_first_light
@@ -269,7 +302,7 @@ def workshop_page(request: Request, db: Session = Depends(get_session)):
     return page(request, "workshop.html", groups=groups)
 
 
-@router.get("/background", response_class=HTMLResponse)
+@_public_page("/background")
 def background_page(request: Request, db: Session = Depends(get_session)):
     from .channels import load
     d = load()
@@ -290,7 +323,7 @@ PROBLEM_TAG_FILTERS = {
 }
 
 
-@router.get("/problems", response_class=HTMLResponse)
+@_public_page("/problems")
 def problems(request: Request, area: str | None = None, kind: str | None = None, status: str = "open",
              difficulty: str | None = None, q: str | None = None, sort: str = "priority",
              tag: str | None = None, dataset: str | None = None, stage: str | None = None,
@@ -370,7 +403,7 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
                 tag=tag, tag_filters=PROBLEM_TAG_FILTERS, dataset=dataset, dataset_name=ds_names.get(dataset))
 
 
-@router.get("/audits", response_class=HTMLResponse)
+@_public_page("/audits")
 def audits(request: Request, area: str | None = None, status: str = "open", q: str | None = None,
            difficulty: str | None = None, sort: str = "priority", page_n: int = 1, db: Session = Depends(get_session)):
     return problems(request, area=area, kind="audit", status=status, q=q, difficulty=difficulty, sort=sort,
@@ -386,7 +419,7 @@ def _effort_of(p: Problem) -> int:
     return p.score or effort(p)
 
 
-@router.get("/problems/{pid}", response_class=HTMLResponse)
+@_public_page("/problems/{pid}")
 def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     p = db.get(Problem, pid)
     if p is None or p.id in public(db).problems:
@@ -435,7 +468,7 @@ ERAS = {"before 1960": (0, 1959), "1960s": (1960, 1969), "1970s": (1970, 1979), 
 PER_PAGE = 50
 
 
-@router.get("/papers", response_class=HTMLResponse)
+@_public_page("/papers")
 def papers(request: Request, area: str | None = None, q: str | None = None, kind: str | None = None,
            era: str | None = None, context: int = 0, page_n: int = 1, case: str | None = None,
            access: str | None = None, sort: str = "relevant", db: Session = Depends(get_session)):
@@ -510,7 +543,7 @@ def papers(request: Request, area: str | None = None, q: str | None = None, kind
                 filtered=bool(case or q or area or kind or era or context or page_n > 1 or access or sort != "relevant"))
 
 
-@router.get("/network", response_class=HTMLResponse)
+@_public_page("/network")
 def network_page(request: Request, db: Session = Depends(get_session)):
     from .api import network_data
     net = network_data()
@@ -525,7 +558,7 @@ def network_page(request: Request, db: Session = Depends(get_session)):
     return page(request, "network.html", clusters=clusters, place=placement_counts(db))
 
 
-@router.get("/programme", response_class=HTMLResponse)
+@_public_page("/programme")
 def programme_page(request: Request, db: Session = Depends(get_session)):
     from .calibration import calibration_stats
     from .candidates import repeats, stats
@@ -543,7 +576,7 @@ def _kit_files() -> list[Path]:
                   and p.suffix != ".pyc" and p.name not in ("plan_answer.json",) and "out" not in p.relative_to(KIT_DIR).parts)
 
 
-@router.get("/kit", response_class=HTMLResponse)
+@_public_page("/kit")
 def kit_page(request: Request):
     readme = (KIT_DIR / "README.md").read_text(encoding="utf-8")
     files = [str(p.relative_to(KIT_DIR)).replace("\\", "/") for p in _kit_files()]
@@ -564,7 +597,7 @@ def kit_zip():
                     headers={"Content-Disposition": 'attachment; filename="opensetikit.zip"'})
 
 
-@router.get("/searches/{sid}", response_class=HTMLResponse)
+@_public_page("/searches/{sid}")
 def search_page(sid: str, request: Request, db: Session = Depends(get_session)):
     from .candidates import row
     from .models import Candidate, Search, Unit
@@ -594,7 +627,7 @@ def search_page(sid: str, request: Request, db: Session = Depends(get_session)):
                 release=(s.dataset or {}).get("release"), share=share_link(s))
 
 
-@router.get("/data", response_class=HTMLResponse)
+@_public_page("/data")
 def data_page(request: Request, db: Session = Depends(get_session)):
     from .datasets import datasets, questions_by_dataset
     from .priority import search_priority
@@ -617,7 +650,7 @@ def millennium_redirect():
     return RedirectResponse("/grand-problems", status_code=301)
 
 
-@router.get("/grand-problems", response_class=HTMLResponse)
+@_public_page("/grand-problems")
 def millennium_page(request: Request, db: Session = Depends(get_session)):
     from .models import Millennium
     rows = []
@@ -630,7 +663,7 @@ def millennium_page(request: Request, db: Session = Depends(get_session)):
     return page(request, "millennium.html", rows=rows)
 
 
-@router.get("/concepts", response_class=HTMLResponse)
+@_public_page("/concepts")
 def concepts_page(request: Request, db: Session = Depends(get_session)):
     from .programme import CONCEPT_CRITERIA, CONCEPT_PREFERENCES, concept_rate, get_state
     rows = db.scalars(select(Contribution).where(Contribution.kind == "concept", public(db).contribution)
@@ -641,7 +674,7 @@ def concepts_page(request: Request, db: Session = Depends(get_session)):
                 rate=concept_rate(db), state=get_state(db))
 
 
-@router.get("/tools", response_class=HTMLResponse)
+@_public_page("/tools")
 def tools_page(request: Request, db: Session = Depends(get_session)):
     from .tools import WORKSHOP_ID, tool_rate, tools_brief
     brief = tools_brief(db)
@@ -654,7 +687,7 @@ def tools_page(request: Request, db: Session = Depends(get_session)):
                 n=len(brief["wanted"]))
 
 
-@router.get("/ideas", response_class=HTMLResponse)
+@_public_page("/ideas")
 def ideas_page(request: Request, db: Session = Depends(get_session)):
     rows = db.scalars(select(Idea).order_by(Idea.year, Idea.name)).all()
     ids = {p for i in rows for p in (i.origin or []) + (i.later or [])}
@@ -673,7 +706,7 @@ def ideas_page(request: Request, db: Session = Depends(get_session)):
     return page(request, "ideas.html", decades=decades, n=len(items))
 
 
-@router.get("/papers/{pid}", response_class=HTMLResponse)
+@_public_page("/papers/{pid}")
 def paper(pid: str, request: Request, db: Session = Depends(get_session)):
     p = db.get(Paper, pid)
     if p is None:
@@ -691,7 +724,7 @@ def paper(pid: str, request: Request, db: Session = Depends(get_session)):
                 started=started, developed=developed, readings=readings, cases=studies.for_paper(pid))
 
 
-@router.get("/contributions/{cid}", response_class=HTMLResponse)
+@_public_page("/contributions/{cid}")
 def contribution(cid: int, request: Request, db: Session = Depends(get_session)):
     c = db.get(Contribution, cid)
     if c is None or public(db).hides(c):
@@ -706,13 +739,13 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
                 share=share.contribution_link(c))
 
 
-@router.get("/dead-ends", response_class=HTMLResponse)
+@_public_page("/dead-ends")
 def dead_ends_page(request: Request, db: Session = Depends(get_session)):
     from .record import dead_ends
     return page(request, "dead_ends.html", d=dead_ends(db))
 
 
-@router.get("/depends", response_class=HTMLResponse)
+@_public_page("/depends")
 def depends_page(request: Request, db: Session = Depends(get_session)):
     from .record import dependency_graph, foundations
     g = dependency_graph(db)
@@ -720,7 +753,7 @@ def depends_page(request: Request, db: Session = Depends(get_session)):
                 n_edges=len(g["edges"]))
 
 
-@router.get("/live", response_class=HTMLResponse)
+@_public_page("/live")
 def live_page(request: Request, db: Session = Depends(get_session)):
     from .community import volunteer_offer
     from .live import snapshot
@@ -728,7 +761,7 @@ def live_page(request: Request, db: Session = Depends(get_session)):
                 offer=volunteer_offer(db))
 
 
-@router.get("/activity", response_class=HTMLResponse)
+@_public_page("/activity")
 def activity(request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
     from .community import submissions, volunteer_offer
     events = db.scalars(select(Event).where(public(db).feed).order_by(Event.id.desc()).limit(100)).all()
@@ -736,7 +769,7 @@ def activity(request: Request, view: str = "all", page_n: int = 1, db: Session =
                 **submissions(db, view=view, n=page_n))
 
 
-@router.get("/contributors/{name}", response_class=HTMLResponse)
+@_public_page("/contributors/{name}")
 def contributor(name: str, request: Request, view: str = "all", page_n: int = 1, db: Session = Depends(get_session)):
     from . import community
     from .profile import is_anonymous
@@ -842,14 +875,14 @@ def profile_extras(db: Session, c: Contributor, contribs: list, record: dict) ->
             "firsts": firsts, "first_count": first_count, "star_names": star_names, "share": link}
 
 
-@router.get("/stars", response_class=HTMLResponse)
+@_public_page("/stars")
 def stars_page(request: Request, family: str = "", q: str = "", status: str = "", distance: str = "",
                sort: str = "", page_n: int = 1, db: Session = Depends(get_session)):
     from . import star_browser
     return page(request, "stars.html", **star_browser.catalogue(db, q, family, status, distance, sort, page_n))
 
 
-@router.get("/stars/{sid}", response_class=HTMLResponse)
+@_public_page("/stars/{sid}")
 def star_page(request: Request, sid: str, family: str = "", db: Session = Depends(get_session)):
     from . import star_browser, targets
     star = targets.star(sid)
@@ -858,7 +891,7 @@ def star_page(request: Request, sid: str, family: str = "", db: Session = Depend
     return page(request, "star.html", **star_browser.detail(db, star, family))
 
 
-@router.get("/focus", response_class=HTMLResponse)
+@_public_page("/focus")
 def focus_page(request: Request, db: Session = Depends(get_session)):
     from . import focus as fo
     d = fo.data()
@@ -871,7 +904,7 @@ def focus_page(request: Request, db: Session = Depends(get_session)):
                 starter=first, setup_href=tracks.setup_url(problem=first) if first else "/join")
 
 
-@router.get("/pipelines/{slug}", response_class=HTMLResponse)
+@_public_page("/pipelines/{slug}")
 def pipeline_page(slug: str, request: Request, db: Session = Depends(get_session)):
     from . import pipelines as pls
     pl = pls.get_pipeline(db, slug)
@@ -882,14 +915,14 @@ def pipeline_page(slug: str, request: Request, db: Session = Depends(get_session
                 changes={v.id: pls.changed_paths(db, v.parent, v.id) for v in vs})
 
 
-@router.get("/campaigns", response_class=HTMLResponse)
+@_public_page("/campaigns")
 def campaigns_page(request: Request, db: Session = Depends(get_session)):
     from . import campaigns as camp
     return page(request, "campaigns.html", items=[{**c, "rows": camp.brief_rows(c), "hunt_title": (chan.get(c["hunt"]) or {}).get("title")}
                                                   for c in camp.campaigns()])
 
 
-@router.get("/campaigns/{cid}", response_class=HTMLResponse)
+@_public_page("/campaigns/{cid}")
 def campaign_page(cid: str, request: Request, db: Session = Depends(get_session)):
     from . import campaigns as camp
     c = camp.get(cid)
@@ -903,7 +936,7 @@ def campaign_page(cid: str, request: Request, db: Session = Depends(get_session)
                 problems=[p for p in (db.get(Problem, pid) for pid in c.get("problems") or []) if p])
 
 
-@router.get("/cases/{sid}/{idx}", response_class=HTMLResponse)
+@_public_page("/cases/{sid}/{idx}")
 def case_page(sid: str, idx: int, request: Request, db: Session = Depends(get_session)):
     from .cases import case_record
     rec = case_record(db, sid, idx)
@@ -1055,7 +1088,7 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
     return r
 
 
-@router.get("/leaderboard", response_class=HTMLResponse)
+@_public_page("/leaderboard")
 def leaderboard(request: Request, db: Session = Depends(get_session)):
     from . import community
     from .firsts import leaders
@@ -1103,7 +1136,7 @@ def _radio_coverage(db: Session, papers=None) -> dict:
             "row": row, "left": left, "plot_w": plot_w}
 
 
-@router.get("/coverage", response_class=HTMLResponse)
+@_public_page("/coverage")
 def coverage(request: Request, db: Session = Depends(get_session)):
     papers = db.scalars(select(Paper).where(Paper.status == "verified")).all()
     from .targets import NOT_TARGET
@@ -1143,13 +1176,13 @@ def _audit_pending(db, c) -> bool:
     return audit_pending(db, c)
 
 
-@router.get("/coordination", response_class=HTMLResponse)
+@_public_page("/coordination")
 def coordination_page(request: Request, db: Session = Depends(get_session)):
     from .seats import public_view
     return page(request, "coordination.html", v=public_view(db, wrap=False))
 
 
-@router.get("/haystack", response_class=HTMLResponse)
+@_public_page("/haystack")
 def haystack_page(request: Request, set: str = "total", db: Session = Depends(get_session)):
     from .haystack_view import SETS, charts, haystack_data, openseti_searches
     which = set if set in SETS else "total"
@@ -1161,7 +1194,7 @@ def haystack_page(request: Request, set: str = "total", db: Session = Depends(ge
 
 # ---------------------------------------------------------------- docs
 
-@router.get("/join", response_class=HTMLResponse)
+@_public_page("/join")
 def join_page(request: Request, track: str | None = None, problem: str | None = None,
               minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
               db: Session = Depends(get_session)):
@@ -1183,11 +1216,12 @@ def join_page(request: Request, track: str | None = None, problem: str | None = 
         selected = tracks.preview(db, track) if track else tracks.starter(db)
         scope = {"track": selected["track"]}
     return page(request, "join.html", selected=selected, minutes=minutes, tasks=tasks, problem=problem,
+                **_invitation_card(track, problem, selected, minutes, tasks),
                 line=tracks.prompt(config.settings.base_url, minutes=minutes, tasks=tasks, **scope),
                 setup_href=tracks.setup_url(minutes=minutes, tasks=tasks, **scope), scope_query=urlencode(scope))
 
 
-@router.get("/support", response_class=HTMLResponse)
+@_public_page("/support")
 def support_page(request: Request):
     import yaml
     f = config.settings.seed_dir / "supporters.yaml"
@@ -1201,7 +1235,7 @@ def support_page(request: Request):
                 donate_label=s.donate_label, sponsor_url=s.sponsor_url or s.donate_url)
 
 
-@router.get("/about", response_class=HTMLResponse)
+@_public_page("/about")
 def about(request: Request, db: Session = Depends(get_session)):
     return page(request, "about.html", s=config.settings, m=_maintainer(), cases=studies.detail(db))
 
@@ -1230,17 +1264,17 @@ def _legal_page(request: Request, name: str) -> HTMLResponse:
                 github=bool(s.github_client_id and s.github_client_secret))
 
 
-@router.get("/safety", response_class=HTMLResponse)
+@_public_page("/safety")
 def safety_page(request: Request):
     return _legal_page(request, "safety.html")
 
 
-@router.get("/terms", response_class=HTMLResponse)
+@_public_page("/terms")
 def terms_page(request: Request):
     return _legal_page(request, "terms.html")
 
 
-@router.get("/privacy", response_class=HTMLResponse)
+@_public_page("/privacy")
 def privacy_page(request: Request):
     return _legal_page(request, "privacy.html")
 

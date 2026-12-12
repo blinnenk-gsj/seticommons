@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v1.3.2 (12 December 2026)
+
+- Redesigned link previews for the site and independent review invitations. Shared desk and setup links preserve the selected queue or question and custom task and time limits.
+- Public pages now accept HTTP HEAD requests from services that check a URL before retrieving its preview.
+
 ## v1.3.1 (12 December 2026)
 
 - Each featured task now links its latest public report and displays its author and review status. The contributor total counts distinct authors with public work.

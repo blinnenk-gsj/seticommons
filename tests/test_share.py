@@ -216,6 +216,63 @@ def test_open_graph_tags(sclient):  # noqa: F811
         assert desc and "The open, AI-native search for extraterrestrial" not in desc, path   # a description of its own
 
 
+def _card(client, path):
+    response = client.get(path, headers={"user-agent": "Twitterbot/1.0", "accept": "text/html"})
+    assert response.status_code == 200
+    head = response.text.split("</head>", 1)[0]
+    tags = re.findall(r'<meta (?:property|name)="((?:twitter|og):[^"]+)" content="([^"]*)"', head)
+    card = {name: unescape(value) for name, value in tags}
+    assert len(tags) == len(card)
+    for field in ("title", "description", "image", "image:alt"):
+        assert card[f"og:{field}"] and card[f"og:{field}"] == card[f"twitter:{field}"]
+    assert card["twitter:card"] == "summary_large_image"
+    return card
+
+
+def test_preview_images_are_public_and_match_metadata(sclient):  # noqa: F811
+    for path, name, invite in (("/", "array", "Join the search"), ("/desk?track=review", "review", "Check the evidence")):
+        tags = _card(sclient, path)
+        assert tags["og:image"] == f"http://testserver/static/brand/seti-commons-{name}.jpg"
+        assert invite in tags["og:image:alt"]
+        assert tags["og:url"] == "http://testserver" + path
+        image = sclient.get(tags["og:image"])
+        assert image.status_code == 200
+        assert image.headers["content-type"] == tags["og:image:type"] == "image/jpeg"
+        data = image.content
+        assert data.startswith(b"\xff\xd8") and data.endswith(b"\xff\xd9") and len(data) < 300_000
+        # Height and width in the JPEG baseline frame, without requiring the optional brand tools.
+        frame = data.index(b"\xff\xc0")
+        assert int.from_bytes(data[frame + 5:frame + 7], "big") == int(tags["og:image:height"]) == 630
+        assert int.from_bytes(data[frame + 7:frame + 9], "big") == int(tags["og:image:width"]) == 1200
+
+
+def test_shared_invites_use_public_session_settings_only(sclient):  # noqa: F811
+    home = _card(sclient, "/?track=review")
+    assert home["og:title"] == "SETI Commons · Search for technosignatures"
+    assert home["og:url"] == "http://testserver/"
+    invite = _card(sclient, "/join?minutes=240&track=review&tasks=5&utm_id=skip&private=omit")
+    assert invite["og:url"] == "http://testserver/join?track=review&tasks=5&minutes=240"
+    assert invite["og:image"] == _card(sclient, "/desk?track=review")["og:image"]
+    assert invite["og:title"].startswith("Review a SETI submission")
+    assert _card(sclient, "/join")["og:image"] == home["og:image"]
+    star = _card(sclient, "/join?track=star")
+    assert star["og:title"].startswith("Check spectral coverage") and star["og:image"] == home["og:image"]
+    direct = _card(sclient, "/join?problem=t-acc-111&minutes=120&source=skip")
+    assert direct["og:url"] == "http://testserver/join?problem=t-acc-111"
+    assert "Star One" in direct["og:title"]
+
+
+def test_link_preview_head_requests_are_read_only(sclient):  # noqa: F811
+    for path in ("/", "/join?track=review", "/desk?track=review", "/board", "/problems/radio-test-problem"):
+        preview = sclient.head(path)
+        assert preview.status_code == 200 and not preview.content
+        assert preview.headers["content-type"].startswith("text/html")
+    assert sclient.head("/problems/missing").status_code == 404
+    assert sclient.head("/api/v1/desk/next").status_code == 405
+    assert sclient.head("/auth/github/start").status_code == 405
+    assert not sclient.get("/api/v1/desk/status").json()["active_leases"]
+
+
 def test_unchecked_texts_avoid_banned_words_and_profiles_share_sent_work(sclient):  # noqa: F811
     from openseti.db import session_scope
     from openseti.models import Problem
