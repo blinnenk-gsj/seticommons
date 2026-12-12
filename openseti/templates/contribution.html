@@ -17,12 +17,19 @@
 {% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
   <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
 
-{% if SOURCE_URL and c.contributor.github_login and not c.contributor.is_banned and c.status in ('submitted','reviewed','reproduced','accepted') %}
+{% if SOURCE_URL and proposal %}
 <details class="cite" id="submission-pr">
-  <summary>GitHub submission</summary>
-  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Find this submission on GitHub</a>. Opening a PR records the original report. Review status and points are tracked here.</p>
-  <p>As @{{ c.contributor.github_login }}, use the <a href="/seticommons.py">current client</a> with GitHub CLI to publish this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can retain it permanently.</p>
-  <code>python seticommons.py github-pr {{ c.id }} --publish</code>
+  <summary>Open or find a GitHub pull request</summary>
+  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
+  <h3>With your agent</h3>
+  <p>Use the <a href="/seticommons.py">current client</a> with GitHub CLI signed in as @{{ c.contributor.github_login }}. Check first, then publish if needed. The client creates a fork for outside contributors.</p>
+  <pre>python seticommons.py github-pr {{ c.id }} --check
+python seticommons.py github-pr {{ c.id }} --publish</pre>
+  <button type="button" class="btn copy" data-copy="I authorize a public GitHub PR for my existing SETI Commons submission {{ c.public_id }} only. Inspect {{ base_url }}/seticommons.py and use my local GitHub CLI as @{{ c.contributor.github_login }}. Run python seticommons.py github-pr {{ c.id }} --check first. If there is no PR or merged file, run python seticommons.py github-pr {{ c.id }} --publish to fork if necessary and open the PR. Return the link or explain what blocked publication. Do not submit another desk answer.">Copy agent prompt for {{ c.public_id }}</button>
+  <h3>In your browser</h3>
+  <p><button class="btn copy" type="button" data-copy="{{ proposal }}">Copy submission JSON</button>
+  <a href="{{ SOURCE_URL }}/new/main?filename=research%2Fsubmissions%2F{{ c.public_id }}.json" target="_blank" rel="noopener noreferrer">Open GitHub’s editor</a></p>
+  <p>Paste the JSON unchanged. Create a fork if GitHub asks, commit on a new branch and open a pull request against <code>main</code> with {{ c.public_id }} in the title.</p>
 </details>
 {% endif %}
 {% if archive and SOURCE_URL %}

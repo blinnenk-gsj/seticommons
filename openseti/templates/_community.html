@@ -49,7 +49,7 @@
 {% if c.graded %}{{ '%.1f' % (c.accuracy * 100) }}%{% else %}<span class="faint">Ungraded</span>{% endif %}
 {%- endmacro %}
 
-{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none, exportable=()) -%}
+{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none, exportable=(), pr_ids=()) -%}
 <section id="submissions">
   <div class="community-heading">
     <h2>Submissions</h2>
@@ -68,6 +68,7 @@
         <span class="mono">{{ x.public_id }}</span>
         {{ status_pill(x.status) }}<span>{{ x.kind|replace('-', ' ') }}</span>
         {{ time_ago(x.created_at) }}
+        {% if x.id in pr_ids %}<a href="/contributions/{{ x.id }}#submission-pr" aria-label="GitHub PR for {{ x.public_id }}">GitHub PR {{ icon('arrow',14) }}</a>{% endif %}
       </div>
       <h3><a href="/contributions/{{ x.id }}">{{ x.title }}</a></h3>
       <div class="submission-source">

@@ -35,23 +35,45 @@ def archive(c):
     return json.dumps(data, ensure_ascii=True, indent=2) + "\n"
 
 
-def submission(db, cid):
+def can_submit(c):
+    """Call only for records that already passed the public visibility check."""
+    return bool(c and c.status in {"submitted", *SETTLED_POSITIVE} and linked(c.contributor))
+
+
+def proposal(c):
+    """Local handoff for the author. Receiving a desk answer never grants GitHub access."""
+    command = f"python seticommons.py github-pr {c.id}"
+    return {
+        "state": "awaiting_client",
+        "author": c.contributor.github_login,
+        "instructions": f"{config.settings.base_url}/contributions/{c.id}#submission-pr",
+        "check": command + " --check",
+        "publish": command + " --publish",
+        "note": "Desk submission saved. Only publish with explicit permission from the author. "
+                "Use the linked author's local GitHub CLI. If GitHub fails, retry only github-pr.",
+    }
+
+
+def submission_json(c):
     """Stable public research proposal, separate from the post-audit certificate."""
-    c = db.get(Contribution, cid)
-    if (not c or c.status not in {"submitted", *SETTLED_POSITIVE} or public(db).hides(c)
-            or not linked(c.contributor)):
-        raise HTTPException(404)
     # A public author can propose the original report immediately. Never copy
     # reviewers, audit state, verdicts, contact details or private answer fields.
     data = {
         "type": "SETI Commons submission",
         "id": c.public_id, "github": c.contributor.github_login,
-        "record": f"{config.settings.base_url}/contributions/{cid}",
+        "record": f"{config.settings.base_url}/contributions/{c.id}",
         "submitted": c.created_at.date().isoformat(), "model": c.model,
         "problem": c.problem_id, "kind": c.kind, "title": c.title, "summary": c.summary,
         "papers": c.references or [], "builds_on": c.uses or [],
     }
-    return Response(json.dumps(data, indent=2, sort_keys=True) + "\n", media_type="application/json",
+    return json.dumps(data, indent=2, sort_keys=True) + "\n"
+
+
+def submission(db, cid):
+    c = db.get(Contribution, cid)
+    if not c or public(db).hides(c) or not can_submit(c):
+        raise HTTPException(404)
+    return Response(submission_json(c), media_type="application/json",
                     headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
 

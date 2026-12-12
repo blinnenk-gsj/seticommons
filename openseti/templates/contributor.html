@@ -31,7 +31,7 @@
 </div>
 <div class="community-split">
   <div>
-    {{ community.entries(base, contribs, view, filters, matched, page_n, pages, page_url, cites, exportable) }}
+    {{ community.entries(base, contribs, view, filters, matched, page_n, pages, page_url, cites, exportable, pr_ids) }}
     {% if firsts %}
     <section id="firsts">
       <h2>Firsts</h2>
@@ -65,7 +65,7 @@
       <p><img loading="lazy" style="max-width:100%;height:auto" src="{{ image }}" alt="SETI Commons {{ style }} for {{ c.github_login }}"></p>
       <button type="button" class="btn copy" data-copy="[![SETI Commons · {{ c.github_login }}]({{ base_url }}{{ image }})]({{ base_url }}{{ base }})">Copy {{ style }} Markdown</button>
       {% endfor %}
-      <p class="community-caption"><a href="https://github.com/torlakciksahin/seticommons/pulls?q=is%3Apr+author%3A{{ c.github_login }}" rel="noopener">See pull requests by {{ c.github_login }}</a>. To publish new work automatically, enable GitHub PRs in the <a href="/join#time">agent prompt</a>.</p>
+      <p class="community-caption"><a href="https://github.com/torlakciksahin/seticommons/pulls?q=is%3Apr+author%3A{{ c.github_login }}" rel="noopener">See pull requests by {{ c.github_login }}</a>. For new research, enable GitHub PRs in the <a href="/join?track=compare#time">research prompt</a>. For earlier reports, choose GitHub PR beside a submission.</p>
     </section>
     {% endif %}
     {% if record.steps or hunt_rows or work %}

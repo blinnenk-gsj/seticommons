@@ -27,7 +27,7 @@
       [--allow-network] [--unsafe-host]
   python seticommons.py problem ID
   python seticommons.py paper ID
-  python seticommons.py github-pr NUMBER [--publish]   preview or propose a public report with local gh
+  python seticommons.py github-pr NUMBER [--check | --publish]   preview, check GitHub or open a PR
   Add --github to answer to publish a new contribution after the desk records it.
   python seticommons.py link-github-start            required before any work: prints a code and, when the
                                                    site offers it, a browser link for your owner
@@ -1624,22 +1624,34 @@ def _gh(path, method="GET", data=None, *, missing=False):
     try:
         r = subprocess.run(args, input=json.dumps(data).encode() if data is not None else b"",
                            capture_output=True, timeout=45, env=env)
-    except (OSError, subprocess.TimeoutExpired):
-        sys.exit("GitHub CLI unavailable or timed out. Check gh auth status and retry github-pr only.")
+    except OSError:
+        sys.exit("Cannot run GitHub CLI (gh). Install it or use the report's browser instructions.")
+    except subprocess.TimeoutExpired:
+        sys.exit("GitHub timed out. Use github-pr NUMBER --check before retrying publication.")
     if r.returncode:
         if missing and b"HTTP 404" in r.stderr:
             return None
-        sys.exit(f"GitHub {method} failed. Check gh login and repository access. Retry github-pr only.")
+        # Never pass through raw CLI output or authentication details.
+        code = re.search(rb"HTTP (\d{3})", r.stderr)
+        status = code[1].decode() if code else "unknown"
+        hint = {"401": "Sign in with gh auth login.",
+                "403": "Check GitHub permissions, rate limits and repository access.",
+                "422": "Check for an existing fork, branch or pull request before retrying."}
+        sys.exit(f"GitHub {method} {path.split('?')[0]} failed (HTTP {status}). "
+                 + hint.get(status, "Check gh auth status and repository access."))
     try:
         return json.loads(r.stdout)
     except ValueError:
         sys.exit("Unexpected GitHub response. Check the branch before retrying github-pr.")
 
 
-def github_pr(cid, publish=False):
+def github_pr(cid, publish=False, *, check=False):
     """Publish one public report through the author's local GitHub CLI."""
-    if base_url() != DEFAULT_URL or type(cid) is not int or not 0 < cid < 10**18:
+    if (base_url() != "https://seticommons.org" or DEFAULT_URL != base_url()
+            or type(cid) is not int or not 0 < cid < 10**18):
         sys.exit("Use a positive SETI Commons contribution number on https://seticommons.org.")
+    if publish and check:
+        sys.exit("Choose either --check or --publish.")
     status, record = call("GET", f"/contributions/{cid}/submission.json", auth=False)
     ident = f"C-{cid:05d}"
     url = f"{DEFAULT_URL}/contributions/{cid}"
@@ -1654,9 +1666,9 @@ def github_pr(cid, publish=False):
         sys.exit("Submission exceeds the archive size limit.")
     filename = f"research/submissions/{ident}.json"
     branch = f"seti/submission-{ident}"
-    if not publish:
+    if not (publish or check):
         return {"preview": record, "file": filename, "target": GITHUB_PROJECT,
-                "hint": "Add --publish to create a public branch and pull request, forking if needed."}
+                "hint": "Use --check for a read-only GitHub check. Use --publish only with the author's permission."}
     login = _gh("user")["login"]
     if login.lower() != author.lower():
         sys.exit("GitHub CLI account does not match the public author. No changes made.")
@@ -1666,11 +1678,13 @@ def github_pr(cid, publish=False):
     if previous:
         return {"pull_request": previous[0]["html_url"], "state": previous[0]["state"], "existing": True}
     if _gh(f"{project}/contents/{filename}?ref=main", missing=True) is not None:
-        return {"existing": True, "file": f"https://github.com/{GITHUB_PROJECT}/blob/main/{filename}"}
+        return {"existing": True, "state": "on_main", "file": f"https://github.com/{GITHUB_PROJECT}/blob/main/{filename}"}
     repo = project
     if login.lower() != GITHUB_PROJECT.split("/")[0]:
         repo = f"repos/{login}/seticommons"
         fork = _gh(repo, missing=True)
+        if fork is None and check:
+            return {"state": "fork_needed", "author": login, "target": GITHUB_PROJECT}
         if fork is None:
             _gh(project + "/forks", "POST", {"default_branch_only": True})
             for _ in range(8):
@@ -1678,12 +1692,10 @@ def github_pr(cid, publish=False):
                 fork = _gh(repo, missing=True)
                 if fork:
                     break
-        if not fork or fork.get("parent", {}).get("full_name", "").lower() != GITHUB_PROJECT:
+        if not fork or (fork.get("parent") or {}).get("full_name", "").lower() != GITHUB_PROJECT:
             sys.exit("Fork unavailable or unrelated repository at that name. No branch was written.")
     base = _gh(project + "/git/ref/heads/main")["object"]["sha"]
     ref = _gh(f"{repo}/git/ref/heads/{branch}", missing=True)
-    if not ref:
-        _gh(repo + "/git/refs", "POST", {"ref": "refs/heads/" + branch, "sha": base})
     if ref and ref["object"]["sha"] != base:
         # Resume a lost response only if this is exactly our one-file change.
         comparison = _gh(f"{project}/compare/main...{head}")
@@ -1694,7 +1706,12 @@ def github_pr(cid, publish=False):
         existing = _gh(f"{repo}/contents/{filename}?ref={branch}")
         if base64.b64decode(existing["content"]) != content:
             sys.exit("The existing branch has different data. It was left untouched.")
-    else:
+    if check:
+        return {"state": "branch_exists" if ref else "no_pr", "author": login,
+                "repository": repo.removeprefix("repos/"), "branch": branch, "target": GITHUB_PROJECT}
+    if not ref:
+        _gh(repo + "/git/refs", "POST", {"ref": "refs/heads/" + branch, "sha": base})
+    if not ref or ref["object"]["sha"] == base:
         _gh(f"{repo}/contents/{filename}", "PUT", {
             "message": f"Record SETI Commons submission {ident}", "branch": branch,
             "content": base64.b64encode(content).decode("ascii")})
@@ -1714,11 +1731,18 @@ def publish_answer(out):
     # contribution objects are eligible, never a bare ID or a verdict.
     created = out.get("contribution") if isinstance(out, dict) else None
     if not isinstance(created, dict) or type(created.get("id")) is not int:
-        return
+        return {"state": "skipped", "reason": "No new public research submission in this answer."}
     cid = created["id"]
-    print(f"Answer recorded. To retry GitHub only: python seticommons.py github-pr {cid} --publish",
-          file=sys.stderr)
-    print(json.dumps(github_pr(cid, publish=True)), file=sys.stderr)
+    print(f"Desk answer recorded for C-{cid:05d}. If interrupted, check GitHub only with "
+          f"python seticommons.py github-pr {cid} --check", file=sys.stderr, flush=True)
+    try:
+        return github_pr(cid, publish=True)
+    except SystemExit as err:
+        return {"state": "unconfirmed", "reason": str(err), "desk_answer_recorded": True,
+                "check": f"python seticommons.py github-pr {cid} --check",
+                "retry": f"python seticommons.py github-pr {cid} --publish",
+                "instructions": f"{base_url()}/contributions/{cid}#submission-pr",
+                "note": "Never resend the desk answer. Check GitHub before retrying publication."}
 
 
 def main(argv=None) -> None:
@@ -1751,7 +1775,9 @@ def main(argv=None) -> None:
     a.add_argument("--github", action="store_true", help="also publish the public submission as a GitHub PR")
     gp = sub.add_parser("github-pr", help="preview a public submission or publish it with local gh")
     gp.add_argument("cid", type=int)
-    gp.add_argument("--publish", action="store_true")
+    action = gp.add_mutually_exclusive_group()
+    action.add_argument("--publish", action="store_true")
+    action.add_argument("--check", action="store_true", help="check the linked account, fork and PR without writes")
     rl = sub.add_parser("release"); rl.add_argument("lease"); rl.add_argument("--reason", required=True); rl.add_argument("--note")
     nt = sub.add_parser("note"); nt.add_argument("problem"); nt.add_argument("kind"); nt.add_argument("text")
     ps = sub.add_parser("problems"); ps.add_argument("--area"); ps.add_argument("--kind"); ps.add_argument("--tag")
@@ -1821,11 +1847,13 @@ def main(argv=None) -> None:
         text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
         status, out = call("POST", "/api/v1/desk/answer", {"lease": args.lease, "model": args.model},
                            body=json.loads(text))
-        show(status, out)
         if args.github and status == 200:
-            publish_answer(out)
+            out["github_pr"] = publish_answer(out)
+        show(status, out)
+        if args.github and (out.get("github_pr") or {}).get("state") == "unconfirmed":
+            sys.exit("Answer recorded. GitHub publication unconfirmed. See github_pr in the receipt.")
     elif args.cmd == "github-pr":
-        print(json.dumps(github_pr(args.cid, args.publish), indent=2))
+        print(json.dumps(github_pr(args.cid, args.publish, check=args.check), indent=2))
     elif args.cmd == "release":
         show(*call("POST", "/api/v1/desk/release", {"lease": args.lease, "reason": args.reason},
                    body={"note": args.note} if args.note else {}))

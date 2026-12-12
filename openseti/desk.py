@@ -1348,6 +1348,15 @@ def answer(db: Session, c: Contributor, lease_id: str, payload: dict, model: str
         }
     from .share import answer_link, href
     co = result.get("contribution")
+    # Verdicts carry someone else's public ID as a string. Only a newly
+    # created, visible report can offer publication to its own linked author.
+    if isinstance(co, dict) and type(co.get("id")) is int and config.settings.source_url:
+        from . import github_credit
+        from .visibility import public
+        created = db.get(Contribution, co["id"])
+        if (created and created.contributor_id == c.id and not public(db).hides(created)
+                and github_credit.can_submit(created)):
+            out["github_pr"] = github_credit.proposal(created)
     link = answer_link(db, u, co.get("id") if isinstance(co, dict) else None)
     if link:   # a ready-made X post about this result, for the owner to post if they want
         out["share_url"] = href(link)

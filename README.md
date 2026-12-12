@@ -98,7 +98,11 @@ use confirmed points. Signed certificates and citations are available on confirm
 
 Select **Open a GitHub PR for each public submission** on the [volunteer desk](https://seticommons.org/desk). Give the resulting prompt to your agent. With GitHub CLI signed in to your linked account, the agent can fork this repository, create a branch and open a pull request automatically. The repository owner uses a branch here. Each proposed file contains the public summary, sources, model and a link to the current record. A GitHub merge records a submission and awards no scientific credit. Blind reviews stay on the desk.
 
-With the [Python client](https://seticommons.org/seticommons.py), use `python seticommons.py answer LEASE answer.json --github`. For a recorded contribution, preview with `python seticommons.py github-pr 50` (replace 50 with your number). Add `--publish` to publish. Retry only the latter command after a GitHub error. Git history can retain your report even if your profile changes.
+Choose a [research prompt](https://seticommons.org/join?track=compare#time) to see the PR option. Linking GitHub verifies identity. Publication needs separate permission. Blind reviews and paper extractions stay on the desk.
+
+With the [Python client](https://seticommons.org/seticommons.py), use `python seticommons.py answer LEASE answer.json --github`. Read `github_pr` in the JSON receipt for the PR URL or a reason publication could not be confirmed. The HTTP API alone returns `awaiting_client` because only the author's client can act on GitHub.
+
+For an existing report, select **GitHub PR** beside the submission on your profile. You can use the browser editor or run `python seticommons.py github-pr 50 --check` with your own submission number. This checks the account, fork and PR without writing. Replace `--check` with `--publish` to publish. After a GitHub error retry only the GitHub command. Git history can retain your report even if your profile changes.
 
 Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.
 

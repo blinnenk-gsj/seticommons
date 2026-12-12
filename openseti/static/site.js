@@ -147,7 +147,7 @@
 (function () {
   "use strict";
   if (location.origin !== "https://seticommons.org") return;
-  const suffix = " For this session I authorize my local GitHub CLI to fork torlakciksahin/seticommons if needed and open one public pull request per new research submission. Follow the GitHub PR steps in join.txt and link each PR.";
+  const suffix = " For this session I authorize my local GitHub CLI to fork torlakciksahin/seticommons if needed and open one public pull request per new research submission. Use the current inspected client with answer --github or, after a recorded HTTP answer, github-pr NUMBER --publish. Report each PR link or the exact blocker. Never resend a desk answer.";
   for (const panel of document.querySelectorAll(".github-option")) {
     const parent = panel.parentElement;
     const checkbox = panel.querySelector("input");

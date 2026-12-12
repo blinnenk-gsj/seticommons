@@ -2,7 +2,7 @@
 {% macro github_option() -%}
 <div class="github-option" hidden>
   <label><input type="checkbox" autocomplete="off"> {{ icon('github',16) }} Open a GitHub PR for each public submission</label>
-  <small>Your agent uses your signed-in GitHub CLI and forks the project if needed. Summaries stay in public Git history. Reviews stay on SETI Commons.</small>
+  <small>Linking your account alone creates no PR. Check this before copying. Your agent uses your signed-in GitHub CLI and forks if needed. Summaries stay in public Git history.</small>
 </div>
 {%- endmacro %}
 {% macro launch(page, selected, minutes, tasks, line, setup_href, problem=none, page_n=1) -%}

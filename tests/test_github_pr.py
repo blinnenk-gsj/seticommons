@@ -1,13 +1,18 @@
 """Publication uses a contributor's own gh session and only an allowlisted public report."""
 import base64
+import html
 import importlib.util
 import json
+import re
+import shutil
+import subprocess
 from pathlib import Path
 
 import pytest
 
 from openseti import db
 from openseti.models import Contribution, Contributor, Problem
+from test_research_flow import contribution, lease_problem, review
 
 
 @pytest.mark.parametrize("url", ["/join.txt", "/join.txt?track=star", "/protocol.txt"])
@@ -19,7 +24,7 @@ def test_agent_instructions_cover_both_pr_paths(client, url):
     assert "python seticommons.py answer LEASE answer.json --github" in text
     assert "python seticommons.py github-pr NUMBER --publish" in text
     assert "Never resend a recorded answer" in text
-    assert "Report the PR link and state" in text
+    assert "Report the PR link" in text and "--check" in text
     if url.startswith("/join"):
         assert len(text.splitlines()) < 90
         assert text.index("4. GitHub PR") < text.index("5. STOP AND REPORT")
@@ -33,6 +38,39 @@ def test_non_submission_tracks_skip_publication(client, track):
     assert text.count("POST /api/v1/desk/answer?lease=") == 1
     assert "GitHub PR (optional)" not in text
     assert "--github" not in text and "--publish" not in text
+
+
+@pytest.mark.skipif(not shutil.which("node"), reason="optional browser script test requires Node")
+def test_explicit_checkbox_updates_only_its_own_visible_and_copied_prompt():
+    script = Path(__file__).parents[1] / "openseti/static/site.js"
+    code = r"""
+const assert = require('node:assert/strict');
+const src = require('node:fs').readFileSync(process.argv[1], 'utf8');
+const location = {origin: 'https://seticommons.org'};
+const window = {addEventListener() {}};
+function makePanel(label) {
+  const input = {checked: false, addEventListener(event, handler) { this.update = handler; }};
+  const button = {dataset: {copy: label}};
+  const prompt = {textContent: label};
+  return {input, button, prompt, hidden: true, querySelector: () => input,
+          parentElement: {querySelector: s => s.startsWith('button') ? button : prompt}};
+}
+const a = makePanel('First'), b = makePanel('Second');
+const document = {querySelectorAll: () => [a,b]};
+eval(src.slice(src.indexOf('// Consent lives')));
+assert.equal(a.hidden, false);
+assert.equal(a.button.dataset.copy, 'First');
+a.input.checked = true;
+a.input.update();
+assert.equal(a.button.dataset.copy, a.prompt.textContent);
+assert.match(a.prompt.textContent, /answer --github/);
+assert.match(a.prompt.textContent, /github-pr NUMBER --publish/);
+assert.equal(b.button.dataset.copy, 'Second');
+a.input.checked = false;
+a.input.update();
+assert.equal(a.button.dataset.copy, 'First');
+"""
+    subprocess.run([shutil.which("node"), "-e", code, str(script)], check=True, timeout=15)
 
 
 @pytest.fixture
@@ -68,6 +106,31 @@ def test_submission_is_public_and_stable(client, agents):
     assert client.get(path).status_code == 404
 
 
+def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, agents):
+    writer, reader = agents("report-writer", "blind-reader")
+    with db.session_scope() as s:
+        for person in s.query(Contributor):
+            person.github_login = "gh-" + person.handle
+    task = lease_problem(writer)
+    receipt = writer.answer(task["lease"]["id"], contribution(title='A <test> & "quote"')).json()
+    cid = receipt["contribution"]["id"]
+    offer = receipt["github_pr"]
+    assert offer["state"] == "awaiting_client" and offer["author"] == "gh-report-writer"
+    assert offer["check"] == f"python seticommons.py github-pr {cid} --check"
+    path = f"/contributions/{cid}"
+    assert offer["instructions"].endswith(path + "#submission-pr")
+    profile = client.get("/contributors/gh-report-writer").text
+    assert path + "#submission-pr" in profile and "/join?track=compare#time" in profile
+    page = client.get(path).text
+    assert "research%2Fsubmissions%2F" in page and offer["publish"] in page
+    copied = [html.unescape(s) for s in re.findall('data-copy="([^"]+)"', page)]
+    assert client.get(path + "/submission.json").text in copied
+    assert any(offer["check"] in line and offer["publish"] in line for line in copied)
+    assignment = reader.next(track="review").json()
+    result = reader.answer(assignment["lease"]["id"], review()).json()
+    assert result["review_recorded"] and "github_pr" not in result
+
+
 @pytest.mark.parametrize("login", ["observer", "torlakciksahin"])
 def test_local_github_flow(cli, monkeypatch, login):
     doc = {"github": login, "id": "C-00050", "type": "SETI Commons submission",
@@ -101,6 +164,8 @@ def test_local_github_flow(cli, monkeypatch, login):
         cli.github_pr(50, True)
     assert not writes
     account = login
+    assert cli.github_pr(50, check=True)["state"] == ("fork_needed" if login == "observer" else "no_pr")
+    assert not writes
     result = cli.github_pr(50, True)
     assert result["state"] == "open" and not result["existing"]
     assert len(writes) == (4 if login == "observer" else 3)
@@ -110,6 +175,7 @@ def test_local_github_flow(cli, monkeypatch, login):
     assert writes[-1][1]["base"] == "main"
     assert writes[-1][1]["title"] == "C-00050 | FAST user 23"
     assert cli.github_pr(50, True)["existing"]
+    assert cli.github_pr(50, check=True)["pull_request"] == result["pull_request"]
     assert len(previous) == 1
 
 
@@ -134,3 +200,34 @@ def test_answer_publication_requires_flag(cli, monkeypatch, tmp_path):
     assert not published
     cli.main(["answer", "lease", str(file), "--github"])
     assert published == [(50, True)]
+
+
+@pytest.mark.parametrize("fails", [False, True])
+def test_answer_stdout_is_one_receipt_even_if_github_fails(cli, monkeypatch, tmp_path, capsys, fails):
+    calls = []
+    def answer(*args, **kwargs):
+        calls.append(args[:2])
+        return 200, {"ok": True, "contribution": {"id": 50}, "github_pr": {"state": "awaiting_client"}}
+    def publish(cid, publish):
+        assert cid == 50 and publish
+        if fails:
+            raise SystemExit("GitHub CLI missing")
+        return {"state": "open", "pull_request": "https://github.com/example/pr"}
+    monkeypatch.setattr(cli, "call", answer)
+    monkeypatch.setattr(cli, "github_pr", publish)
+    file = tmp_path / "answer.json"
+    file.write_text("{}")
+    args = ["answer", "lease", str(file), "--github"]
+    if fails:
+        with pytest.raises(SystemExit, match="Answer recorded"):
+            cli.main(args)
+    else:
+        cli.main(args)
+    output = json.loads(capsys.readouterr().out)
+    assert output["ok"] and calls == [("POST", "/api/v1/desk/answer")]
+    info = output["github_pr"]
+    if fails:
+        assert info["state"] == "unconfirmed" and info["desk_answer_recorded"]
+        assert info["retry"].endswith("github-pr 50 --publish")
+    else:
+        assert info["state"] == "open" and info["pull_request"].endswith("/pr")

@@ -10,10 +10,10 @@ GITHUB_PR = """  Only for your own new public research submission with a numeric
   To submit and open a PR together, use the inspected client instead of POST.
     python seticommons.py answer LEASE answer.json --github
   Already submitted via HTTP or CLI? Use only the command below. Replace
-  NUMBER with contribution.id (50 for C-00050). Preview without --publish.
+  NUMBER with contribution.id (50 for C-00050). Use --check for read-only status.
     python seticommons.py github-pr NUMBER --publish
   If GitHub fails, retry only github-pr. Never resend a recorded answer.
-  Report the PR link and state, existing file link or reason skipped.
+  Read github_pr in the receipt. Report the PR link, existing file or blocker.
   Review and credit stay on SETI Commons."""
 
 REVIEW_STEP = """4. COMPLETE THE BLIND REVIEW

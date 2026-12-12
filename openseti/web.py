@@ -803,6 +803,7 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     from .vetting import reported_candidates
     return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 sealed=sealed,
+                proposal=github_credit.submission_json(c) if github_credit.can_submit(c) else None,
                 archive=github_credit.archive(c) if not sealed and c.status in SETTLED_POSITIVE
                 and github_credit.linked(c.contributor) else None,
                 cite=cite_of(c) if c.status in SETTLED_POSITIVE else None, doi=_doi_of(c.id),
@@ -865,6 +866,7 @@ def contributor(name: str, request: Request, view: str = "all", page_n: int = 1,
     listing = community.submissions(db, view=view, n=page_n, contributor_id=c.id, path=f"/contributors/{c.public_name}")
     record = community.counts(db, contributor_id=c.id)
     return page(request, "contributor.html", c=c, record=record, models_used=community.models_used(db, c),
+                pr_ids={x.id for x in listing["contribs"] if config.settings.source_url and github_credit.can_submit(x)},
                 github_credit=github_credit.linked(c), editable=not c.is_banned and not is_anonymous(c), **listing,
                 **profile_extras(db, c, listing["contribs"], record))
 
