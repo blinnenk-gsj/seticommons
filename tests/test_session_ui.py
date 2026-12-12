@@ -14,7 +14,7 @@ from openseti import controls, tracks
 from openseti.db import session_scope
 from openseti.models import Contributor, Lease, Problem
 from openseti.units import ensure_problem_unit
-from test_research_flow import contribution, lease_problem
+from test_research_flow import contribution, lease_problem, review
 
 
 def _stars(n):
@@ -101,6 +101,37 @@ def test_papers_are_inspectable_but_desk_assigned_and_commands_are_scoped(client
     assert "check-in --track read" in chosen and "next --track read" in chosen
     assert _prompt(page) == _prompt(chosen)
     assert "62 minutes" in _prompt(chosen) and "10 tasks" in _prompt(chosen)
+
+
+def test_review_invitation_leads_to_recorded_independent_verdict(client, agents):
+    author, reader = agents("desk-writer", "desk-reader")
+    lease = lease_problem(author)["lease"]["id"]
+    assert author.answer(lease, contribution()).status_code == 200
+    for page in ("/desk", "/join"):
+        prompt = _prompt(client.get(page).text)
+        assert "join.txt?track=review" in prompt and "Submit each blind verdict" in prompt
+        assert "track=read" in _prompt(client.get(page + "?track=read").text)
+    assert "Review another volunteer" in client.get("/").text
+    instructions = client.get("/join.txt?track=review").text
+    assert "GET /api/v1/desk/next?track=review " in instructions and "review_recorded" in instructions
+    assert author.next(track="review").status_code == 404
+    task = reader.next(track="review").json()
+    assert task["unit"]["kind"] == "review"
+    assert "Review another volunteer" not in client.get("/").text
+    result = reader.answer(task["lease"]["id"], review()).json()
+    assert result["review_recorded"] and result["contribution_status"] == "reviewed"
+    assert "join.txt?track=review" not in _prompt(client.get("/join").text)
+
+
+def test_review_batch_keeps_the_original_total_budget(client, agents):
+    for author in agents("writer-a", "writer-b"):
+        lease = lease_problem(author)["lease"]["id"]
+        assert author.answer(lease, contribution(title=author.handle)).status_code == 200
+    desk = client.get("/desk?minutes=77").text
+    assert "/desk?track=review&amp;minutes=77&amp;tasks=5#time" in desk
+    batch = _prompt(client.get("/desk?track=review&minutes=77&tasks=5").text)
+    assert "77 minutes in total" in batch and "at most 5 tasks" in batch
+    assert "track=review" in batch
 
 
 def test_review_is_blind_and_held_handoff_stays_private(client, agents):

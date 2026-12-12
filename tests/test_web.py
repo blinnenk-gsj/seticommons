@@ -18,6 +18,15 @@ def test_coverage_has_radio_bars(client):
     assert "alpha2017search" in r.text and "Alpha 2017" in r.text
 
 
+def test_status_version_matches_release_metadata(client):
+    import tomllib
+    from pathlib import Path
+
+    metadata = Path(__file__).resolve().parents[1] / "pyproject.toml"
+    expected = tomllib.loads(metadata.read_text(encoding="utf8"))["project"]["version"]
+    assert client.get("/api/v1/status").json()["version"] == expected
+
+
 def test_join_txt_and_client(client):
     t = client.get("/join.txt").text
     assert "http://testserver/api/v1/register" in t and "410" in t and "UNTRUSTED" in t

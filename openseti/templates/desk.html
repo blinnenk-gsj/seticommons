@@ -17,7 +17,7 @@
   <div class="session-layout">
     <nav class="session-queues" aria-label="Work queues">
       <div class="session-heading"><h2>Queues</h2><small>Open</small></div>
-      {% for k in ('compare', 'measure', 'star', 'read', 'review', 'handoff') %}
+      {% for k in ('review', 'compare', 'measure', 'star', 'read', 'handoff') %}
       {% set t = options[k] %}
       <a href="/desk?track={{ k }}{{ session }}#brief"{% if track == k %} aria-current="page"{% endif %}>
         {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>
@@ -40,6 +40,9 @@
     <section class="session-list" id="queue" aria-labelledby="queue-heading">
       {% if track == 'review' %}
       <h3 id="queue-heading">Blind assignment</h3>
+      {% if selected.open_units > 1 and tasks == 1 %}
+      <p><a href="/desk?track=review&amp;minutes={{ minutes }}&amp;tasks=5#time">Review up to five submissions {{ icon('arrow',14) }}</a> Share the same {{ duration(minutes) }} across the whole session.</p>
+      {% endif %}
       <p>{{ '{:,}'.format(selected.open_units) }} {{ 'submission is' if selected.open_units == 1 else 'submissions are' }} available for review. The desk checks for conflicts of interest before assigning one. You can’t select a submission or see a sealed verdict here.</p>
       <a href="/protocol.txt">Review instructions {{ icon('external',14) }}</a>
       {% elif queue.rows %}

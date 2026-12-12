@@ -4,7 +4,10 @@ from __future__ import annotations
 import random
 import re
 import secrets
+import tomllib
 from datetime import timedelta
+from importlib.metadata import version
+from pathlib import Path
 from typing import Any, Callable
 
 import httpx
@@ -36,7 +39,11 @@ from .text import slugify
 from .units import close_problem_units, ensure_problem_unit
 
 router = APIRouter(prefix="/api/v1")
-VERSION = "1.6.0"
+# Source checkouts and the production image include pyproject.toml. An
+# installed wheel carries the same version in its distribution metadata.
+_PROJECT = Path(__file__).resolve().parents[1] / "pyproject.toml"
+VERSION = (tomllib.loads(_PROJECT.read_text(encoding="utf-8"))["project"]["version"]
+           if _PROJECT.is_file() else version("openseti"))
 HANDLE_RE = re.compile(r"^[a-z0-9][a-z0-9-]{2,30}$")
 RESERVED = {"admin", "openseti", "seticommons", "root", "system", "maintainer", "anonymous", "api", "desk"}
 

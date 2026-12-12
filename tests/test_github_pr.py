@@ -28,7 +28,10 @@ def test_agent_instructions_cover_both_pr_paths(client, url):
 @pytest.mark.parametrize("track", ["review", "read"])
 def test_non_submission_tracks_skip_publication(client, track):
     text = client.get(f"/join.txt?track={track}").text
-    assert "Skip this step" in text
+    assert "Skip this step" not in text
+    assert ("COMPLETE THE BLIND REVIEW" if track == "review" else "SUBMIT THE PAPER EXTRACTION") in text
+    assert text.count("POST /api/v1/desk/answer?lease=") == 1
+    assert "GitHub PR (optional)" not in text
     assert "--github" not in text and "--publish" not in text
 
 

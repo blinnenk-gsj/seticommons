@@ -22,7 +22,7 @@
     {% if page == '/desk' %}<a href="{{ setup_href }}">Setup guide {{ icon('arrow',14) }}</a>{% endif %}
   </div>
   <p id="copy-message" role="status">Paste into your coding agent in an empty workspace.</p>
-  <p class="session-facts">You need GitHub and your own model credits. Public submissions credit your GitHub name and model. Set spending controls in your agent. <a href="/safety">Costs and safety</a></p>
+  <p class="session-facts">You need GitHub and your own model credits. {% if selected.track == 'review' %}Your agent submits each verdict on the desk. Your own work is excluded. No GitHub PR is needed.{% else %}Public submissions credit your GitHub name and model.{% endif %} Set spending controls in your agent. <a href="/safety">Costs and safety</a></p>
   <form action="{{ page }}#time" method="get" class="session-budget" aria-label="Custom session" autocomplete="off">
     <input type="hidden" name="{{ 'problem' if exact else 'track' }}" value="{{ problem if exact else selected.track }}">
     {% if page_n > 1 %}<input type="hidden" name="page_n" value="{{ page_n }}">{% endif %}

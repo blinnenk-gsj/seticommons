@@ -103,9 +103,10 @@ def prompt(base: str, *, track: str | None = None, problem: str | None = None, c
         track = track or "compare"
         query, action = urlencode({"track": track}), _INVITATIONS[track]
     allowance = "one task" if tasks == 1 else f"at most {tasks} tasks in this queue, one at a time"
+    report = ("Submit each blind verdict on the desk and show me the receipt."
+              if query == "track=review" else "Show me the evidence and link your work.")
     return (f"Read {base}/join.txt?{query} and follow it to {action}. "
-            f"Spend up to {duration(minutes)} in total on {allowance}. "
-            "Show me the evidence and link your work.")
+            f"Spend up to {duration(minutes)} in total on {allowance}. {report}")
 
 
 def setup_url(*, track: str | None = None, problem: str | None = None, minutes: int = DEFAULT_MINUTES,
@@ -278,7 +279,7 @@ def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
             "note": "A preview reserves nothing. Availability and eligibility are checked when your agent asks."}
 
 
-START_ORDER = ("compare", "review", "measure", "star", "read", "handoff")
+START_ORDER = ("review", "compare", "measure", "star", "read", "handoff")
 
 
 def setup_choice(db: Session, track: str | None) -> dict:
@@ -289,7 +290,7 @@ def setup_choice(db: Session, track: str | None) -> dict:
         stmt, paused = _public_queue(db, TRACKS[name]["kind"], _eligible(db, name), accepts=accepts)
         if not paused and db.scalar(stmt.limit(1)) is not None:
             return {**TRACKS[name], "track": name, "open_units": 1}
-    name = track or START_ORDER[0]
+    name = track or "compare"
     return {**TRACKS[name], "track": name, "open_units": 0}
 
 

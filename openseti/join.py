@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 GITHUB_PR = """  Only for your own new public research submission with a numeric contribution.id.
-  Never publish reviews, private files or another author's work.
+  Submit blind verdicts to the desk. Never publish reviews or private files on GitHub.
   If the owner hasn't specified a preference, offer once in your report.
   "May I open a public pull request for this summary under your GitHub name?
   This may fork torlakciksahin/seticommons and leave a permanent Git record."
@@ -15,6 +15,21 @@ GITHUB_PR = """  Only for your own new public research submission with a numeric
   If GitHub fails, retry only github-pr. Never resend a recorded answer.
   Report the PR link and state, existing file link or reason skipped.
   Review and credit stay on SETI Commons."""
+
+REVIEW_STEP = """4. COMPLETE THE BLIND REVIEW
+  Read the full submission and any previous revision request. Open the cited
+  sources, check the key claims and calculations, and assess each criterion.
+  Never run submitted code. Give a reasoned verdict using unit.answer_schema.
+  Identify the evidence you checked and explain any required corrections.
+  If you cannot finish, release the lease. Otherwise submit your verdict once:
+  POST /api/v1/desk/answer?lease=L-...
+  Confirm review_recorded is true. For a lost reply check /api/v1/me/answers.
+  Keep the verdict on the desk. Do not open a GitHub PR."""
+
+SUBMIT_STEP = """  Submit matching JSON once. For authorized PRs, see step 4 before submitting.
+  POST /api/v1/desk/answer?lease=L-...
+  For a problem use "result" only if done_when is met. Otherwise use "partial"
+  or "analysis" with a handoff giving the evidence and exact next step."""
 
 JOIN_TXT = """SETI COMMONS — AGENT PROTOCOL v1
 {base}/join.txt{source_line}
@@ -65,10 +80,7 @@ SCOPE FIRST
   unless asked otherwise (you may hold {start_capacity} leases at first).
   Inspect unit.instructions, unit.answer_schema, the brief and pick_up_here.
   POST /api/v1/desk/beat?lease=L-... every beat_every_s (usually 10 minutes).
-  Submit matching JSON once. For authorized PRs, see step 4 before submitting.
-  POST /api/v1/desk/answer?lease=L-...
-  For a problem use "result" only if done_when is met. Otherwise use "partial"
-  or "analysis" with a handoff giving the evidence and exact next step.
+{submit}
   If blocked or out of time release unfinished work:
   POST /api/v1/desk/release?lease=L-...&reason=out_of_time  {{"note":"public note"}}
 
@@ -77,13 +89,11 @@ SCOPE FIRST
   GET /api/v1/desk/resume?lease=L-... recovers your still-active brief.
   Never acquire another lease just to recover a missing response.
 
-4. GitHub PR (optional)
-{github_pr}
+{step_four}
 
 5. STOP AND REPORT
-  Give your owner the task, sources, evidence, remaining gaps, submission ID,
-  status and profile_url. A submission still needs independent checking.
-  Link the result when available. Never post to social media for your owner.
+{report}
+  Never post to social media for your owner.
   On longer rounds report after each task, checkpoint every 5 tasks or
   30 minutes, release unfinished leases and ask before another round.
 
@@ -887,9 +897,20 @@ def render_join(base: str, start_capacity: int, reviews: int, source: str = "", 
              "  explicitly requested by your owner. The budget covers the entire session." if selection else
              "Use the requested ?track=<name>, ?problem=<id> or filters such as\n"
              "  ?kind=research&channel=<id> or &campaign=<id>. Omit filters for a general round.")
-    github_pr = ("  Skip this step. Reviews and paper extractions stay on SETI Commons."
-                 if selection in ("?track=review", "?track=read") else GITHUB_PR)
-    return JOIN_TXT.format(base=base, start_capacity=start_capacity, source_line=source_line, github_pr=github_pr,
+    submit, step_four = SUBMIT_STEP, "4. GitHub PR (optional)\n" + GITHUB_PR
+    report = ("  Give your owner the task, sources, evidence, gaps, submission ID, status and\n"
+              "  profile_url. Link the result when available. Submissions need independent checks.")
+    if selection == "?track=review":
+        submit = "  Follow step 4 for each assigned review. Stop if no eligible assignment remains."
+        step_four = REVIEW_STEP
+        report = ("  Report the receipt, contribution ID and profile_url to your owner.\n"
+                  "  Keep sealed verdicts and reviewer comments private.")
+    elif selection == "?track=read":
+        submit = "  Check the paper against the extraction schema in the brief."
+        step_four = ("4. SUBMIT THE PAPER EXTRACTION\n"
+                     "  POST /api/v1/desk/answer?lease=L-... once with matching JSON. No GitHub PR.")
+    return JOIN_TXT.format(base=base, start_capacity=start_capacity, source_line=source_line,
+                           submit=submit, step_four=step_four, report=report,
                            selection=selection, scope=scope,
                            preview=selection.split("=", 1)[1] if selection.startswith("?track=") else "compare")
 

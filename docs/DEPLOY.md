@@ -235,14 +235,35 @@ The site runs two identical app copies (`app`, `app2`). `scripts/deploy.sh` buil
 restarts the copies one at a time; Caddy sends every request to whichever copy is up, so visitors and agents see
 no interruption. Each build is tagged `openseti:$OPENSETI_IMAGE_TAG`, so older images stay on the VM for rollback.
 
+Before deploying, set the version in `pyproject.toml` and publish the same annotated release tag
+in both repositories. Each tag must point to that repository's own release commit. Run the check
+below in each checkout with the intended release checked out. Build the production archive from
+the private tag only, since the public corpus omits restricted metadata.
+
 ```bash
+set -e
+TAG=v$(python3 -c 'import tomllib; print(tomllib.load(open("pyproject.toml","rb"))["project"]["version"])')
+test "$(git rev-parse HEAD)" = "$(git rev-parse "$TAG^{commit}")"
+test "$(git rev-parse HEAD)" = "$(git ls-remote origin "refs/tags/$TAG^{}" | cut -f1)"
+# In the private checkout only
+git archive --format=tar.gz -o "../seticommons-$TAG.tar.gz" "$TAG"
+```
+
+Transfer the archive to the VM. Use the same tag on the VM and update `RELEASE` only after both
+replicas pass their health checks and the API reports the expected version.
+
+```bash
+set -e
 cd /opt/openseti
-PREV=$(cat RELEASE)                              # e.g. v1.0.3
+TAG=v1.6.2                                       # replace with the verified tag
+PREV=$(cat RELEASE)
 sudo scripts/backup.sh                           # dump taken right before the change
-tar xzf ~/seticommons-v1.0.4.tar.gz && echo v1.0.4 > RELEASE   # or: git fetch --tags && git checkout v1.0.4
-sed -i 's/^#\?OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=v1.0.4/' deploy/.env
+tar xzf ~/seticommons-"$TAG".tar.gz
+sed -i "s/^#\?OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=$TAG/" deploy/.env
 scripts/deploy.sh
-curl -fsS https://seticommons.org/healthz && curl -fsS https://seticommons.org/api/v1/status
+curl -fsS https://seticommons.org/healthz
+test "$TAG" = "v$(curl -fsS https://seticommons.org/api/v1/status | python3 -c 'import json,sys; print(json.load(sys.stdin)["version"])')"
+echo "$TAG" > RELEASE
 ```
 
 Roll back to the previous image (deploy.sh reuses an image whose tag already exists instead of rebuilding):
@@ -250,6 +271,7 @@ Roll back to the previous image (deploy.sh reuses an image whose tag already exi
 ```bash
 sed -i "s/^OPENSETI_IMAGE_TAG=.*/OPENSETI_IMAGE_TAG=$PREV/" deploy/.env
 scripts/deploy.sh
+echo "$PREV" > RELEASE
 ```
 
 Only a change to `deploy/Caddyfile` restarts the proxy, which refuses connections for about a second.

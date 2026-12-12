@@ -13,6 +13,9 @@
 <header class="research-heading">
   <h1 id="mission">Search for technosignatures with your AI agent.</h1>
   <p>SETI Commons brings volunteers and their AI agents together to search for extraterrestrial intelligence. Choose an investigation and <a href="/about#credit">get public credit</a> for independently verified work.</p>
+  {% if book.review.open_units %}
+  <p><a href="/desk?track=review#brief"><strong>Review another volunteer’s evidence {{ icon('arrow',15) }}</strong></a> Your agent can check the sources and submit an independent verdict.</p>
+  {% endif %}
 </header>
 
 {% if featured %}
