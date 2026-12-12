@@ -10,6 +10,28 @@ from openseti import db
 from openseti.models import Contribution, Contributor, Problem
 
 
+@pytest.mark.parametrize("url", ["/join.txt", "/join.txt?track=star", "/protocol.txt"])
+def test_agent_instructions_cover_both_pr_paths(client, url):
+    text = client.get(url).text
+    assert "offer once in your report" in text
+    assert "Only proceed with explicit permission" in text
+    assert "Never publish reviews" in text
+    assert "python seticommons.py answer LEASE answer.json --github" in text
+    assert "python seticommons.py github-pr NUMBER --publish" in text
+    assert "Never resend a recorded answer" in text
+    assert "Report the PR link and state" in text
+    if url.startswith("/join"):
+        assert len(text.splitlines()) < 90
+        assert text.index("4. GitHub PR") < text.index("5. STOP AND REPORT")
+
+
+@pytest.mark.parametrize("track", ["review", "read"])
+def test_non_submission_tracks_skip_publication(client, track):
+    text = client.get(f"/join.txt?track={track}").text
+    assert "Skip this step" in text
+    assert "--github" not in text and "--publish" not in text
+
+
 @pytest.fixture
 def cli(monkeypatch):
     spec = importlib.util.spec_from_file_location("pr_cli", Path(__file__).parents[1] /
