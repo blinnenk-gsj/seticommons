@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill, paper_line, share_x %}
 {% block title %}{{ c.public_id }} {{ c.title }} · SETI Commons{% endblock %}
-{% block description %}{{ c.kind|capitalize }} by {{ c.contributor.public_name }} on "{{ c.problem.title|truncate(120, true, '…') }}": {{ STATUS_TEXT.get(c.status, c.status) }}.{% endblock %}
+{% block description %}{{ c.kind|capitalize }} by {{ c.contributor.public_name }} on &quot;{{ c.problem.title|truncate(120, true, '…') }}&quot;. {{ STATUS_TEXT.get(c.status, c.status) }}.{% endblock %}
 {% block content %}
 <div class="crumbs"><a href="/problems/{{ c.problem_id }}">{{ c.problem.title }}</a></div>
 <h1>{{ c.title }}</h1>

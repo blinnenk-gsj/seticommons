@@ -1,5 +1,11 @@
 # SETI Commons changelog
 
+## v1.5.1 (12 December 2026)
+
+- Include stars and public research authors in the sitemap and split large maps automatically.
+- Give catalogue pages distinct canonical URLs. Add structured site, publication and breadcrumb data and support Google site verification.
+- Repair truncated result descriptions and distinguish paper records that lack a summary.
+
 ## v1.5.0 (12 December 2026)
 
 - Linked contributors can embed live research cards and badges in GitHub READMEs.

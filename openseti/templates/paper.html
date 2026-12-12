@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import status_pill, area_pill %}
 {% block title %}{{ p.title }} · SETI Commons{% endblock %}
-{% block description %}{{ (p.summary or p.title or '')|plaintext|truncate(200, true, '…') }}{% endblock %}
+{% block description %}{% if p.summary %}{{ p.summary|plaintext|truncate(180, true, '…') }}{% else %}{{ p.title|plaintext|truncate(100, true, '…') }}{% if p.year %} ({{ p.year }}){% endif %}. Explore the publication record{% if probs %}, related SETI questions{% endif %}{% if in_rel or out_rel %} and connected papers{% endif %} in the SETI Commons library.{% endif %}{% endblock %}
 {% block content %}
 <div class="crumbs"><a href="/papers">Research library</a></div>
 <h1 class="task-title">{{ p.title }}</h1>

@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, studies, tracks
+from . import browse, config, github_credit, seo, studies, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -98,6 +98,7 @@ def page(request: Request, name: str, **ctx) -> HTMLResponse:
     ctx.setdefault("SOURCE_URL", _safe_url(config.settings.source_url) if config.settings.source_url else "")
     from .share import handle
     ctx.setdefault("x_handle", handle())
+    ctx.update(seo.metadata(request, name, ctx))
     return templates.TemplateResponse(request, name, ctx)
 
 
@@ -419,12 +420,18 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
         values = {**params, **changes}
         return "/problems?" + urlencode({k: v for k, v in values.items() if v}) + "#list"
 
+    def page_url(n):
+        if area or difficulty or q or stage or tag or dataset or status != "open" or sort != "priority" or (kind and not audits_only):
+            return search_url(page_n=n)
+        path = "/audits" if audits_only else "/problems"
+        return path + (f"?page_n={n}" if n > 1 else "") + "#list"
+
     cases = [] if audits_only else studies.detail(db)
     return page(request, "problems.html", problems=rows, counts=counts, leases=leases, area=area, kind=kind,
                 status=status, difficulty=difficulty, q=q, audits_only=audits_only, prio=prio, sort=sort, eff=eff,
                 first_light={p.id for p in rows if is_first_light(p)}, cases=cases, stage=stage, search_url=search_url,
                 case_names={s["id"]: c["name"] for c in cases for s in c["steps"]},
-                pages=pages, total=total, page_n=page_n, page_url=lambda n: search_url(page_n=n),
+                pages=pages, total=total, page_n=page_n, page_url=page_url,
                 tag=tag, tag_filters=PROBLEM_TAG_FILTERS, dataset=dataset, dataset_name=ds_names.get(dataset))
 
 
@@ -598,7 +605,10 @@ def papers(request: Request, area: str | None = None, q: str | None = None, kind
               "case": case, "access": access, "sort": sort}
 
     def page_url(n: int) -> str:
-        return "/papers?" + urlencode({k: v for k, v in {**params, "page_n": n}.items() if v}) + "#list"
+        values = {**params, "page_n": n}
+        query = urlencode({k: v for k, v in values.items()
+                           if v and (k, v) not in (("sort", "relevant"), ("page_n", 1))})
+        return "/papers" + ("?" + query if query else "") + "#list"
 
     totals = browse.source_counts(db)
     return page(request, "papers.html", papers=shown, area=area, q=q, kind=kind, era=era, show_context=bool(context),
@@ -1465,7 +1475,7 @@ def get_file(sha: str, name: str, db: Session = Depends(get_session)):
         "Content-Disposition": f'inline; filename="{rec.name}"'})
 
 
-@router.get("/robots.txt", response_class=PlainTextResponse)
+@router.api_route("/robots.txt", methods=["GET", "HEAD"], response_class=PlainTextResponse)
 def robots():
     return PlainTextResponse("User-agent: *\nAllow: /\nDisallow: /api/v1/desk/\n"
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
@@ -1474,16 +1484,19 @@ def robots():
 STATIC_PAGES = ["/", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
-                "/focus", "/stars", "/campaigns", "/protocol.txt", "/join.txt"]
+                "/focus", "/stars", "/campaigns"]
 
 
-@router.get("/sitemap.xml")
-def sitemap(db: Session = Depends(get_session)):
+def _sitemap_urls(db: Session):
+    from urllib.parse import quote
+    from . import targets
     b = config.settings.base_url
     urls = [f"{b}{u}" for u in STATIC_PAGES]
+    urls += [f"{b}/stars/{sid}" for sid in sorted(targets.stars())]
     urls += [f"{b}/problems/{pid}" for pid in db.scalars(select(Problem.id).where(
         public(db).problem).order_by(Problem.id))]
-    urls += [f"{b}/papers/{pid}" for pid in db.scalars(select(Paper.id).order_by(Paper.id))]
+    urls += [f"{b}/papers/{pid}" for pid in db.scalars(select(Paper.id).where(
+        Paper.status == "verified").order_by(Paper.id))]
     from .models import Search
     urls += [f"{b}/searches/{sid}" for sid in db.scalars(
         select(Search.id).where(public(db).search).order_by(Search.id))]
@@ -1493,8 +1506,36 @@ def sitemap(db: Session = Depends(get_session)):
     urls += [f"{b}/channels/{c['id']}" for c in chan.channels() if c.get("id")]
     urls += [f"{b}/contributions/{cid}" for cid in db.scalars(
         select(Contribution.id).where(public(db).contribution).order_by(Contribution.id))]
-    body = ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-            + "".join(f"<url><loc>{xml_escape(u)}</loc></url>\n" for u in urls[:50000]) + "</urlset>\n")
+    authors = select(Contribution.contributor_id).where(public(db).contribution)
+    logins = db.scalars(select(Contributor.github_login).where(
+        Contributor.github_login.is_not(None), Contributor.is_banned.is_(False),
+        Contributor.id.in_(authors)).order_by(Contributor.github_login))
+    urls += [f"{b}/contributors/{login}" for login in logins if login]
+    paths = [b + quote(u[len(b):], safe="/-._~") for u in urls]
+    paths.extend(f"{b}/papers?case={quote(case['channel'], safe='')}" for case in studies.detail(db))
+    return list(dict.fromkeys(paths))
+
+
+SITEMAP_LIMIT = 50000
+
+
+@router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
+@router.api_route("/sitemap-{part:int}.xml", methods=["GET", "HEAD"])
+def sitemap(request: Request, db: Session = Depends(get_session)):
+    urls = _sitemap_urls(db)
+    part = request.path_params.get("part")
+    pages = math.ceil(len(urls) / SITEMAP_LIMIT)
+    root, item = "urlset", "url"
+    if part is not None:
+        if pages <= 1 or not 1 <= part <= pages:
+            raise HTTPException(404)
+        urls = urls[(part - 1) * SITEMAP_LIMIT:part * SITEMAP_LIMIT]
+    elif pages > 1:
+        root, item = "sitemapindex", "sitemap"
+        urls = [f"{config.settings.base_url}/sitemap-{i}.xml" for i in range(1, pages + 1)]
+    body = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<{root} xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            + "".join(f"<{item}><loc>{xml_escape(u)}</loc></{item}>\n" for u in urls) + f"</{root}>\n")
     return Response(body, media_type="application/xml")
 
 

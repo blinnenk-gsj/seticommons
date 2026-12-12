@@ -2,8 +2,8 @@
 {% from "_macros.html" import section_tabs %}
 {% from "_icons.html" import icon %}
 {% from "_research.html" import pages_nav, search_box, index %}
-{% block title %}SETI research library · SETI Commons{% endblock %}
-{% block description %}Find SETI publications by topic, author, DOI or arXiv number. Follow the citations and see which research questions each study informs.{% endblock %}
+{% block title %}{% if reading %}{{ reading.name }} reading list{% else %}SETI research library{% endif %} · SETI Commons{% endblock %}
+{% block description %}{% if reading %}{{ reading.headline }} {{ reading.summary|plaintext|truncate(125) }}{% else %}Find SETI publications by topic, author, DOI or arXiv number. Follow the citations and see which research questions each study informs.{% endif %}{% endblock %}
 {% block content %}
 {{ section_tabs('literature', request.url.path) }}
 <header class="page-heading browse-heading">

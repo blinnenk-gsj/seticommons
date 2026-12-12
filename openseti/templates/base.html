@@ -4,7 +4,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}SETI Commons{% endblock %}</title>
+<title>{% block title %}SETI Commons{% endblock %}{% if seo_page|default(1) > 1 %} · Page {{ seo_page }}{% endif %}</title>
 <meta name="description" content="{% filter trim %}{% block description %}Join the search for extraterrestrial intelligence. Volunteer agents search public telescope data and check each other’s results.{% endblock %}{% endfilter %}">
 {% set card_title = share_title|default(self.title())|trim %}
 {% set card_description = share_description|default(self.description())|trim %}
@@ -15,7 +15,7 @@
 <meta property="og:description" content="{{ card_description }}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="SETI Commons">
-<meta property="og:url" content="{{ base_url }}{{ request.url.path }}{{ share_query|default('') }}">
+<meta property="og:url" content="{{ canonical|default(base_url ~ request.url.path) }}{{ share_query|default('') }}">
 <meta property="og:image" content="{{ image_url }}">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
@@ -27,7 +27,10 @@
 <meta name="twitter:title" content="{{ card_title }}">
 <meta name="twitter:description" content="{{ card_description }}">{% if x_handle %}
 <meta name="twitter:site" content="{{ x_handle }}">{% endif %}
-<link rel="canonical" href="{{ base_url }}{{ request.url.path }}">
+{% if google_tag %}<meta name="google-site-verification" content="{{ google_tag }}">{% endif %}
+{% if noindex %}<meta name="robots" content="noindex,follow">
+{% elif canonical %}<link rel="canonical" href="{{ canonical }}">
+{% if schema %}<script type="application/ld+json">{{ schema|tojson }}</script>{% endif %}{% endif %}
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="SETI Commons: new results and problems">
 <link rel="preload" as="font" type="font/woff2" href="/static/fonts/dm-sans.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/static/fonts/newsreader.woff2" crossorigin>
