@@ -25,7 +25,9 @@ from .visibility import public
 log = logging.getLogger("openseti.targets")
 
 PREFIX = "t-"
-NOT_TARGET = ~Problem.id.like(PREFIX + "%")
+# Both individual targets and survey batches have their own catalogues. Keep open-ended
+# research questions discoverable regardless of how many batches a survey adds.
+NOT_TARGET = ~Problem.id.like(PREFIX + "%") & ~Problem.id.like("atlas-%")
 TARGET = Problem.id.like(PREFIX + "%")
 _SEED_DIR: Path | None = None
 

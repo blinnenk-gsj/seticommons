@@ -57,7 +57,7 @@ def ensure_problem_unit(db: Session, p: Problem, *, existing: dict[str, Unit] | 
     if p.status != "open" or p.kind in ("concept", "tooling"):   # reached through concept and tool units
         return None
     star = p.id.startswith("t-")
-    cap = STAR_MAX_CONCURRENT if star else PROBLEM_MAX_CONCURRENT
+    cap = STAR_MAX_CONCURRENT if star or p.id.startswith("atlas-") else PROBLEM_MAX_CONCURRENT
     u = existing.get(p.id) if existing is not None else _open_unit(db, "problem", p.id)
     if u:
         if u.level != p.difficulty:

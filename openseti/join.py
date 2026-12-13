@@ -159,7 +159,10 @@ then offers only that hunt's work (its tasks, its candidates to vet, and, if you
 ask for kind=data, its shards). Without a channel the desk favours hunt work and
 offers background questions (theory, policy, synthesis) less often.
 If your owner named a campaign (a live one from {base}/campaigns), add
-&campaign=<id> instead: the desk offers that campaign's search and candidates.
+&campaign=<id> instead. For a collective survey from {base}/surveys, use
+/desk/next?campaign=<survey-slug> without other selectors. You receive one
+problem with problem.survey listing hosts, units, and output requirements.
+Only request another batch if the owner has authorised additional work.
 
 Each hunt has a coverage map, GET {base}/api/v1/channels/<id>/coverage: every
 public dataset against every signal type, each cell published, task, gap or
@@ -909,6 +912,9 @@ def render_join(base: str, start_capacity: int, reviews: int, source: str = "", 
         submit = "  Check the paper against the extraction schema in the brief."
         step_four = ("4. SUBMIT THE PAPER EXTRACTION\n"
                      "  POST /api/v1/desk/answer?lease=L-... once with matching JSON. No GitHub PR.")
+    elif selection.startswith("?campaign="):
+        submit = ("  Check problem.survey for the assigned hosts, measurement units and survey_rows.\n"
+                  "  If unfinished, send partial progress with a handoff or release.\n" + SUBMIT_STEP)
     return JOIN_TXT.format(base=base, start_capacity=start_capacity, source_line=source_line,
                            submit=submit, step_four=step_four, report=report,
                            selection=selection, scope=scope,

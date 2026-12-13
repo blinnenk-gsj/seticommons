@@ -207,6 +207,8 @@ def seed(db: Session, seed_dir: Path) -> dict:
 
     from .targets import seed_targets
     seed_targets(db, seed_dir, stats, protected=protected)
+    from .surveys import seed_projects
+    stats["survey_batches"] = seed_projects(db, seed_dir)
     seed_done_when(db, seed_dir, stats, protected=protected)
     from .pipelines import seed_pipelines
     seed_pipelines(db, seed_dir, stats)

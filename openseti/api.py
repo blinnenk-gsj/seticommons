@@ -230,7 +230,7 @@ def list_problems(area: str | None = None, kind: str | None = None, status: str 
     from sqlalchemy import String, cast
     from .targets import NOT_TARGET
     tags_ = [t.strip() for t in (tag or "").split(",") if t.strip()]
-    stmt = select(Problem) if "star-task" in tags_ else select(Problem).where(NOT_TARGET)
+    stmt = select(Problem) if {"star-task", "survey"}.intersection(tags_) else select(Problem).where(NOT_TARGET)
     for t in tags_[:5]:
         safe = t.replace("\\", "").replace('"', "").replace("%", "").replace("_", "\\_")
         stmt = stmt.where(cast(Problem.tags, String).like(f'%"{safe}"%', escape="\\"))
@@ -1058,7 +1058,7 @@ def prompt_copy(request: Request, body: dict, db: Session = Depends(get_session)
     if controls.read_only():
         return
     track = body.get("track")
-    if set(body) != {"track"} or not isinstance(track, str) or track not in (*tracks.TRACKS, "problem"):
+    if set(body) != {"track"} or not isinstance(track, str) or track not in (*tracks.TRACKS, "problem", "survey"):
         raise HTTPException(400, detail="Expected a track only")
     if (request.headers.get("sec-fetch-site") != "same-origin" or
             any(k in request.headers.get("user-agent", "").lower() for k in ("bot", "spider", "crawler", "headless"))):
@@ -1284,6 +1284,12 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
                     headers = {"Retry-After": str(e.body["retry_after_s"])} if "retry_after_s" in e.body else None
                     return JSONResponse(status_code=e.status, content=e.body, headers=headers)
     if campaign:
+        from . import surveys
+        if campaign in surveys.SURVEYS:
+            if kind not in (None, "research", "problem") or any(
+                    x is not None for x in (area, level, problem, search, channel, track)) or focus == "on":
+                return JSONResponse(status_code=400, content={"error": "conflicting_filters"})
+            return desk_call(surveys.assign, db, c, campaign, model)
         from .campaigns import desk_target
         tgt = desk_target(db, campaign)
         if tgt is None:
@@ -1293,6 +1299,20 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
         channel = tgt.get("channel", channel)
     return desk_call(next_unit, db, c, kind=kind, area=area, level=level, problem_id=problem, model=model,
                      search_id=search, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track)
+
+
+@router.get("/surveys")
+def survey_list():
+    from . import surveys
+    return {"source": surveys.PROVENANCE, "snapshot_sha256": surveys.DIGEST, "surveys": surveys.index()}
+
+
+@router.get("/surveys/{slug}/results")
+def survey_results(slug: str, db: Session = Depends(get_session)):
+    from . import surveys
+    if slug not in surveys.SURVEYS or not surveys.batches():
+        raise HTTPException(404)
+    return surveys.results(db, slug)
 
 
 @router.get("/desk/resume")

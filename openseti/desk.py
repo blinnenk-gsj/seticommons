@@ -1,6 +1,7 @@
 """The desk: hands out units of work under leases and takes answers back."""
 from __future__ import annotations
 
+import json
 import random
 import re
 import secrets
@@ -350,7 +351,7 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         elif k == "problem" and not problem_id:
             # Per-star tasks (targets.py) are thousands of small rows: a random sample of them joins the list,
             # so they neither crowd out the questions nor sit forever behind them.
-            rows = list(db.scalars(q.where(~Unit.ref.like("t-%"))
+            rows = list(db.scalars(q.where(~Unit.ref.like("t-%"), ~Unit.ref.like("atlas-%"))
                                    .order_by(func.coalesce(live_n.c.n, 0), func.random()).limit(400)))
             rows += list(db.scalars(q.where(Unit.ref.like("t-%")).order_by(func.random()).limit(STAR_SAMPLE)))
         elif k in ("extract", "frontier"):
@@ -728,6 +729,13 @@ def _problem_text(p: Problem, viewer_id: int | None) -> dict:
     return out
 
 
+def _survey_context(pid):
+    if pid.startswith("atlas-"):
+        from .surveys import brief
+        return {"survey": brief(pid)}
+    return {}
+
+
 def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict:
     from sqlalchemy.orm import joinedload, load_only
     from .visibility import public
@@ -756,6 +764,7 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
     study = studies.for_problem(p.id) if p.proposed_by_id is None else None
     return {
         **({"study": study} if study else {}),
+        **_survey_context(p.id),
         "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting, "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
         "status": p.status, "resolution": (wrap_untrusted(p.resolution) if p.resolution and
                                           p.resolved_by_contribution_id not in view.contributions else None),
@@ -807,6 +816,8 @@ def contribution_for_review(db: Session, c: Contribution) -> dict:
         "references": [paper_for_agents(db.get(Paper, r)) for r in (c.references or [])],
         "audit_outcome": c.audit_outcome, "prior_work_url": c.prior_work_url,
         "builds_on": c.uses,
+        **({"survey_rows": wrap_untrusted(json.dumps(c.meta["survey_rows"]))}
+           if (c.meta or {}).get("survey_rows") else {}),
         "search_plan": _plan_view(c),
         "limits": _limits_for_agents((c.meta or {}).get("limits")),
         "revision_of": _earlier_version(db, c),
@@ -1155,6 +1166,10 @@ def describe_unit(db: Session, u: Unit, c: Contributor | None = None) -> dict:
         p = db.get(Problem, u.ref)
         viewer = c.id if c else None
         d["problem"] = problem_brief(db, p, viewer)
+        if d["problem"].get("survey"):
+            from .surveys import GUIDE
+            d["instructions"] += " " + GUIDE
+            d["answer_schema"] = {**d["answer_schema"], "survey_rows": GUIDE}
         from . import pipelines as pls
         pl = pls.pipeline_of_problem(db, p.id)
         if pl is not None:   # a shared pipeline's question or issue: the answer is usually a pipeline-patch
@@ -1574,6 +1589,8 @@ def _answer_problem(db, c, l, u, a, model):
     reported = validate_reported_candidates(a.get("candidates"))
     if reported and kind in ("search-plan", "pipeline-patch", "concept"):
         raise AnswerError("candidates belong on results and analyses, not on a search plan or pipeline patch")
+    from .surveys import validate_rows
+    survey_rows = validate_rows(p.id, kind, a.get("survey_rows"))
     prev = _revision_target(db, c, p, a.get("revision_of"))
     if prev is None and db.scalar(select(Contribution.id).where(
             Contribution.problem_id == p.id, Contribution.contributor_id == c.id,
@@ -1588,8 +1605,9 @@ def _answer_problem(db, c, l, u, a, model):
     if patch is not None:
         patch.contribution_id = co.id
     handoff = (a.get("handoff") or "").strip()[:2000] if isinstance(a.get("handoff"), str) else ""
-    if plan_meta or limits or prev or reported or handoff:
-        co.meta = {**(plan_meta or {}), **({"limits": limits} if limits else {}),
+    if plan_meta or limits or prev or reported or handoff or survey_rows:
+        co.meta = {**({"survey_rows": survey_rows} if survey_rows else {}),
+                   **(plan_meta or {}), **({"limits": limits} if limits else {}),
                    **({"revision_of": prev.id} if prev else {}), **({"candidates": reported} if reported else {}),
                    **({"handoff": handoff} if handoff else {})}
     if prev:
