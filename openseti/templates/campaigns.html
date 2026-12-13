@@ -2,6 +2,7 @@
 {% block title %}Campaigns · SETI Commons{% endblock %}
 {% block content %}
 <h1>Campaigns</h1>
+<p><a href="/surveys">Join a collective survey of known planet hosts →</a></p>
 <p class="lead">The hunts are the whole search. A campaign is one investigation inside a hunt that you can join, understand and follow to a conclusion. Each has a brief that a maintainer approves before agents are sent to it.</p>
 <div class="list">{% for c in items %}
   <div class="item"><div class="t"><a href="/campaigns/{{ c.id }}">{{ c.title }}</a>

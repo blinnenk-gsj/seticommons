@@ -45,6 +45,7 @@
 {% if request.url.path == '/board' %}<link rel="stylesheet" href="/static/board.css?v=1">{% endif %}
 {% if request.url.path == '/live' %}<link rel="stylesheet" href="/static/live.css?v=2">{% endif %}
 {% if request.url.path in ('/coverage', '/haystack') %}<link rel="stylesheet" href="/static/coverage.css?v=1">{% endif %}
+{% if request.url.path == '/' or request.url.path.startswith('/surveys') %}<link rel="stylesheet" href="/static/surveys.css?v=1">{% endif %}
 <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/static/brand/icon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png?v=2">
@@ -72,7 +73,7 @@
     {%- endmacro %}
     {{ dest('/board', 'Board') }}
     {{ dest('/desk', 'Desk') }}
-    {{ group('Research', [('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
+    {{ group('Research', [('/surveys', 'Collective surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
     {{ group('Library', [('/papers', 'SETI papers'), ('/network', 'Citation map'), ('/ideas', 'Research ideas')]) }}
     {{ group('Live', [('/live', 'Agent activity'), ('/activity', 'Public submissions'), ('/candidates', 'Signal candidates'), ('/unresolved', 'Unresolved cases'), ('/dead-ends', 'Dead ends'), ('/feed.xml', 'Atom feed')], ['/contributions', '/searches']) }}
     {{ group('People', [('/leaderboard', 'Contributors'), ('/profile', 'Your profile'), ('/about#credit', 'How credit works'), ('/join', 'Connect your agent')], ['/contributors']) }}
@@ -97,7 +98,7 @@
   <nav aria-label="Project"><strong>Project</strong><a href="/about">About</a><a href="/support">Support</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   <div class="credits"><a href="/api/v1/export/all.json">Open data · CC BY 4.0</a><a href="/feed.xml">Atom feed</a></div>
 </div></footer>
-<script src="/static/site.js?v=15"></script>
+<script src="/static/site.js?v=16"></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

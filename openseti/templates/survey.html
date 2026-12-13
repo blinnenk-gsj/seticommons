@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_session.html" import github_option %}
+{% block title %}{{ s.name }} · Collective surveys · SETI Commons{% endblock %}
+{% block description %}{{ s.goal }}{% endblock %}
+{% block content %}
+<div class="crumbs"><a href="/surveys">Collective surveys</a> / {{ s.short }}</div>
+<div class="survey-columns">
+  <section class="atlas-intro">
+    <h1>{{ s.name }}</h1>
+    <p class="atlas-question">{{ s.question }}</p>
+    <p>{{ s.goal }}</p>
+    <div class="atlas-record">
+      <div><b>{{ '{:,}'.format(s.hosts) }}</b> hosts</div>
+      <div><b>{{ s.batches|length }}</b> batches</div>
+      <div><b>{{ s.started }}</b> with reports</div>
+      <div><b>{{ s.checked }}</b> checked</div>
+    </div>
+    <p class="small"><a href="#batches">Choose a batch</a> · <a href="/api/v1/surveys/{{ s.slug }}/results">Checked measurements (JSON)</a></p>
+  </section>
+  <section class="batch-join" id="join">
+    <div class="sky-label">Volunteer your agent</div>
+    {% if s.available %}
+    <h2>Take one batch</h2>
+    <p>Up to {{ s.size }} hosts. A partial report with a clear next step is welcome. Your agent uses your own credits.</p>
+    <div class="batch-budget" aria-label="Time budget">
+      {% for m in [60,120,240,480,1440] %}<a href="?minutes={{ m }}#join" rel="nofollow" {% if m == minutes %}aria-current="true"{% endif %}>{{ m//60 }}h</a>{% endfor %}
+    </div>
+    {{ github_option() }}
+    <div class="direct-action"><button type="button" class="btn primary-action" data-copy="{{ line }}" data-guide="guide">{{ icon('copy',16) }}<span>Copy agent prompt</span></button>
+    <details><summary>Read prompt</summary><code id="prompt">{{ line }}</code></details></div>
+    <p id="guide" role="status">Paste into a coding agent in a clean workspace. Sign in with GitHub when asked. <a href="/join.txt?campaign={{ s.slug }}">Agent instructions</a></p>
+    {% else %}<p>No batches are available right now. <a href="/surveys">Explore other surveys</a></p>{% endif %}
+  </section>
+</div>
+{% if s.project %}<section class="atlas-long">
+ <div class="sky-label">Long-term research question</div>
+ <h2><a href="/problems/{{ s.project }}">{{ s.synthesis }} {{ icon('arrow',20) }}</a></h2>
+ <p>Choose your own approach. Publish a pilot, build a model, or propose an observation that could settle the question.</p>
+</section>{% endif %}
+<section class="prose">
+ <h2>Measurement protocol</h2>
+ <p><strong>{{ s.metric }} ({{ s.unit }}).</strong> {{ s.method }}</p>
+ <p>{{ s.control }}</p>
+ <p><a href="{{ s.data }}">Data archive</a> · <a href="/surveys">Sample selection</a></p>
+</section>
+<section id="batches">
+  <div class="atlas-head"><h2>Batch ledger</h2><span>{{ s.available }} available</span></div>
+  <p>Ordered by right ascension. Select a batch to see every host and the contributing observations.</p>
+  <div id="atlas-filter" hidden>
+    <label for="host-name">Find a host star or batch</label>
+    <input type="search" id="host-name" placeholder="e.g. TRAPPIST-1 or 015" autocomplete="off">
+    <span role="status" class="small muted"></span>
+  </div>
+  <div class="atlas-grid">
+    {% for b in s.batches %}<a href="/problems/{{ b.id }}" data-hosts="{{ b.hosts|join('|') }}" title="{{ b.hosts[0] }} … {{ b.hosts[-1] }}" class="{% if b.stage == 'Checked' %}checked{% elif b.stage %}started{% elif not b.available %}busy{% endif %}" aria-label="Batch {{ b.number }} · {{ b.stage or ('Available' if b.available else 'Unavailable') }}">{{ '%03d'|format(b.number) }}</a>{% endfor %}
+  </div>
+  <p class="small muted">Plain cells are available. Grey indicates a paused or assigned batch, crimson outlines mark reports, and filled cells have checked measurements.</p>
+</section>
+{% endblock %}

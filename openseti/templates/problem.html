@@ -12,6 +12,13 @@
 </nav>
 {% if study %}{{ study_path(study,p.id) }}{% endif %}
 <h1 class="task-title">{{ p.title }}</h1>
+{% if batch %}
+<p><a href="/surveys/{{ batch.survey }}">Survey progress</a> · <a href="/api/v1/problems/{{ p.id }}">Batch JSON</a> · <a href="{{ batch.results }}">Checked measurements</a></p>
+<details class="cite"><summary>View the {{ batch.planets|length }} transiting planets in this batch</summary>
+<p>{{ batch.source }}. Confirm catalogue positions and ephemerides against the original observations.</p>
+<div class="table-wrap"><table><thead><tr><th>Planet</th><th>TIC</th><th>RA (deg)</th><th>Dec (deg)</th></tr></thead><tbody>
+{% for star in batch.planets %}<tr><td>{{ star.pl_name }}</td><td>{{ star.tic_id or 'Unlisted' }}</td><td>{{ star.ra }}</td><td>{{ star.dec }}</td></tr>{% endfor %}
+</tbody></table></div></details>{% endif %}
 {% if star_task and star_task.family and star_task.family.purpose %}<p class="lead">{{ star_task.family.purpose }}</p>{% endif %}
 {% if hunt and hunt.hook and not study and not star_task %}<p class="lead">{{ hunt.hook }}</p>{% endif %}
 <div class="task-meta">

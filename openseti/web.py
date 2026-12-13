@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from markupsafe import Markup
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from xml.sax.saxutils import escape as xml_escape
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response
@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, seo, studies, tracks
+from . import browse, config, github_credit, seo, studies, surveys, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -216,7 +216,7 @@ def home(request: Request, db: Session = Depends(get_session)):
         points = tuple((s["hx"], s["hy"], s["r"], s["id"], s["name"], s["ly"], s["match"],
                         s["entries"], s["reports"], s["latest"]) for s in reversed(chart["stars"]))
         chart["markers"] = _home_markers(templates.get_template("_sky_points.html"), points)
-    return page(request, "home.html", sky=chart, tess_result=totals[2], measured=measured, channels=chans,
+    return page(request, "home.html", survey_list=surveys.index(), sky=chart, tess_result=totals[2], measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
                 followups=followups, focus=fo.current(), options=options, starter=starter,
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
@@ -358,6 +358,7 @@ def background_page(request: Request, db: Session = Depends(get_session)):
 
 
 PROBLEM_TAG_FILTERS = {
+    "moonshot": "Long-term survey questions",
     "first-light": "First light: small first tasks",
     "speed-fast": "Fast on one laptop",
     "catalog-gap": "Overlooked catalogue searches",
@@ -520,7 +521,8 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     from .tools import tools_for_problem
     links, waiting = problem_context(db, pid)
     from .vetting import public_unresolved
-    return page(request, "problem.html", finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
+    return page(request, "problem.html", batch=surveys.brief(p.id) if p.id.startswith("atlas-") else None,
+                finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
                 resolution_visible=p.resolved_by_contribution_id not in view.contributions,
                 refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
                 available=p.status == "open" and p.id in tracks.available_problems(db, [p.id]), working=working, links=links,
@@ -1029,6 +1031,23 @@ def pipeline_page(slug: str, request: Request, db: Session = Depends(get_session
                 changes={v.id: pls.changed_paths(db, v.parent, v.id) for v in vs})
 
 
+@_public_page("/surveys")
+def survey_index(request: Request):
+    return page(request, "surveys.html", survey_list=surveys.index())
+
+
+@_public_page("/surveys/{slug}")
+def survey_detail(slug: str, request: Request, minutes: int = Query(120, ge=1, le=1440),
+                  db: Session = Depends(get_session)):
+    if slug not in surveys.SURVEYS or not surveys.batches():
+        raise HTTPException(404)
+    info = surveys.overview(db, slug)
+    if not info["batches"]:
+        raise HTTPException(404)
+    return page(request, "survey.html", s=info, minutes=minutes,
+                line=tracks.prompt(config.settings.base_url, campaign=slug, minutes=minutes))
+
+
 @_public_page("/campaigns")
 def campaigns_page(request: Request, db: Session = Depends(get_session)):
     from . import campaigns as camp
@@ -1452,6 +1471,8 @@ def join_txt(request: Request, db: Session = Depends(get_session)):
         p = db.get(Problem, val)
         if not p or p.id in public(db).problems or p.status != "open" or p.kind in ("concept", "tooling"):
             raise HTTPException(404)
+    elif key == "campaign" and val in surveys.SURVEYS and surveys.batches():
+        params = [("campaign", val)]
     elif key == "campaign" and campaigns.get(val):
         params = [("kind", "research"), ("campaign", val)]
     elif not ((key == "track" and val in tracks.TRACKS) or (key == "channel" and chan.get(val))
@@ -1524,6 +1545,8 @@ def _sitemap_urls(db: Session):
     from . import targets
     b = config.settings.base_url
     urls = [f"{b}{u}" for u in STATIC_PAGES]
+    if surveys.batches():
+        urls += [f"{b}/surveys"] + [f"{b}/surveys/{slug}" for slug in surveys.SURVEYS]
     if db.scalar(select(_coverage_record(db).exists())):
         urls.append(f"{b}/results/tess-coverage")
     urls += [f"{b}/stars/{sid}" for sid in sorted(targets.stars())]

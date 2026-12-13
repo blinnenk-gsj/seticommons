@@ -1,3 +1,27 @@
+/* Search the survey ledger locally so looking up targets requires no new request. */
+(() => {
+  const filter = document.querySelector("#atlas-filter");
+  if (!filter) return;
+  const input = filter.querySelector("input");
+  const fold = s => s.toLowerCase().replace(/[\s-]/g, "");
+  const cells = Array.from(document.querySelectorAll(".atlas-grid a[data-hosts]"),
+    cell => [cell, fold(cell.textContent + "|" + cell.dataset.hosts)]);
+  const update = () => {
+    const q = fold(input.value);
+    let count = 0;
+    for (const [cell, key] of cells) {
+      cell.hidden = !key.includes(q);
+      if (!cell.hidden) count++;
+    }
+    filter.querySelector("[role=status]").textContent = !q ? "" :
+      count ? count + (count === 1 ? " matching batch" : " matching batches") : "No matching batch";
+  };
+  filter.hidden = false;
+  input.addEventListener("input", update);
+  window.addEventListener("pageshow", update);
+  update();
+})();
+
 /* Only the track of a successful prompt copy enters the daily total. A failed copy exposes the exact text for manual selection. */
 (function () {
   "use strict";
@@ -18,9 +42,9 @@
     }
     label.textContent = "Copied ✓";
     b.classList.add("done");
-    const match = /^Read https?:\/\/[^\s/]+\/join\.txt\?(track|problem)=([a-z]+)/.exec(text);
+    const match = /^Read https?:\/\/[^\s/]+\/join\.txt\?(track|problem|campaign)=([a-z]+)/.exec(text);
     if (match && !navigator.webdriver && navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
-      const track = match[1] === "problem" ? "problem" : match[2];
+      const track = match[1] === "campaign" ? "survey" : match[1] === "problem" ? "problem" : match[2];
       fetch("/api/v1/participation/copy", {method: "POST", credentials: "omit",
         referrerPolicy: "no-referrer", keepalive: true, headers: {"Content-Type": "application/json"},
         body: JSON.stringify({track})}).catch(() => {});

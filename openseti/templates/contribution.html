@@ -54,6 +54,11 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
   <h2 style="margin-top:0">Summary</h2><p>{{ c.summary }}</p>
   {% if c.audit_outcome %}<p><b>Audit outcome:</b> <span class="pill {{ 'ok' if c.audit_outcome == 'reproduced' else 'warn' }}">{{ c.audit_outcome }}</span></p>{% endif %}
   {% if c.prior_work_url %}<p><b>Prior work:</b> <a href="{{ c.prior_work_url|safe_url }}" rel="nofollow noopener">{{ c.prior_work_url }}</a></p>{% endif %}
+  {% if c.meta and c.meta.survey_rows %}<h2>Survey measurements</h2>
+  <p>See the <a href="/problems/{{ c.problem_id }}">batch definition and units</a>. A missing measurement cannot be treated as zero.</p>
+  <div class="table-wrap"><table><thead><tr><th>Host</th><th>Outcome</th><th>Value</th><th>Source and notes</th></tr></thead><tbody>
+  {% for row in c.meta.survey_rows %}<tr><td>{{ row.host }}</td><td>{{ row.outcome }}</td><td>{{ row.value if row.value != none else '—' }}</td><td><a href="{{ row.source|safe_url }}" rel="nofollow noopener">Source</a> · {{ row.note }}</td></tr>{% endfor %}
+  </tbody></table></div>{% endif %}
   <h2>Contribution</h2>
   {{ c.body|md }}
 
