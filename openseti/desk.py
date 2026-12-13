@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 
 from . import config, resolver, tracks
 from .consensus import (
-    AnswerError, compare_extract, compare_frontier, compare_link, compare_relate, validate_extract, validate_frontier,
+    AnswerError, agreed_claims, extract_checks, compare_extract, compare_frontier, compare_link, compare_relate, validate_extract, validate_frontier,
     validate_link, validate_relate,
 )
 from .contracts import REVISION_LIMIT, STATUS_TEXT, audit_settled, citation_check, evaluate, finite_number, outputs_match
@@ -333,7 +333,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             search_first = case((Paper.kind.in_(("survey", "detection-claim")), 0),
                                 (Paper.kind.in_(("method", "instrument", "dataset")), 1),
                                 (Paper.kind.in_(("history", "policy")), 3), else_=2)
-            q = q.join(Paper, Paper.id == Unit.ref).order_by(search_first, Paper.arxiv.is_(None), Unit.id).limit(400)
+            q = q.join(Paper, Paper.id == Unit.ref).order_by(
+                Unit.answers_needed.desc(), select(Answer.id).where(Answer.unit_id == Unit.id).exists().desc(),
+                search_first, Paper.arxiv.is_(None), Unit.id).limit(400)
         elif k == "frontier":   # newest papers first: that is where the next steps are
             q = q.join(Paper, Paper.id == Unit.ref).order_by(Paper.year.desc(), Paper.arxiv.is_(None), Unit.id).limit(400)
         if k == "problem":
@@ -358,6 +360,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         elif k in ("review", "reproduce"):   # search plans first (each unlocks a whole search), then oldest
             from sqlalchemy import String, cast
             plan_refs = select(cast(Contribution.id, String)).where(Contribution.kind == "search-plan")
+            # Give outstanding audits a regular turn without starving first reviews.
+            if track == "review" and random.random() < 1/3:
+                q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
             rows = list(db.scalars(q.order_by(case((Unit.ref.in_(plan_refs), 0), else_=1), Unit.id).limit(400)))
         else:
             rows = list(db.scalars(q.order_by(Unit.id).limit(400)))
@@ -966,6 +971,7 @@ ANSWER_SCHEMAS = {
         "verdict": f"one of {REVIEW_VERDICTS}",
         "comments": "200-20000 chars: specific, checkable reasoning; for revise, each change needed and where",
         "checks": {"read_fully": "bool", "references_checked": "bool: you opened the cited papers",
+                   "references_na": "reason if no sources apply and references_checked is false",
                    "references_read": "optional list of {id: paper id, depth: full|abstract|none}",
                    "criteria_met": "list of bools, one per acceptance criterion"},
     },
@@ -979,8 +985,9 @@ ANSWER_SCHEMAS = {
     "extract": {
         "source_read": "'full-text' or 'abstract-only'",
         "kind": "paper kind: survey|theory|method|review|instrument|dataset|policy|detection-claim",
-        "search_parameters": "null unless the paper reports an observational search; else {regime: radio|optical|infrared|multi|other, freq_min_ghz, freq_max_ghz (radio), wavelength_min_nm, wavelength_max_nm (optical/IR), n_targets (int, null for sky surveys), target_type, signal_type, sensitivity, instrument, data_public: yes|no|partial|unknown}",
-        "key_claims": "1-5 of {text: claim in your words, type: limit|detection-claim|theoretical|methodological|empirical, quote: verbatim 40-600 chars from the paper}",
+        "search_parameters": "null unless the paper reports an observational search; else {regime: radio|optical|infrared|multi|other, freq_min_ghz, freq_max_ghz (radio), wavelength_min_nm, wavelength_max_nm (optical/IR), n_targets (unique targets, null for sky surveys), n_spectra and n_visits (optional counts), target_type, signal_type, sensitivity, instrument, data_public: yes|no|partial|unknown}",
+        "source_locations": "optional map from field name to locator, e.g. n_targets: Table 2 or key_claims: Section 3.2",
+        "key_claims": "1-5 of {text: precise claim including qualifiers (prefer the paper's wording), type: limit|detection-claim|theoretical|methodological|empirical, quote: verbatim 40-600 chars from the paper}",
     },
     "link": {
         "found": "bool", "doi": "DOI if it has one", "arxiv": "arXiv id if it has one",
@@ -1171,11 +1178,30 @@ def describe_unit(db: Session, u: Unit, c: Contributor | None = None) -> dict:
         if (u.payload or {}).get("audit"):
             d["instructions"] = AUDIT_INSTRUCTIONS
             d["audit"] = True
+            for key in ("contributions", "team_notes", "pick_up_here", "coordination"):
+                d["problem"].pop(key, None)
+        if u.kind == "review":
+            d["criteria_count"] = _criteria_count(co)
+            d["instructions"] += (
+                f" For sound, read the entire submission, check cited sources and supply exactly "
+                f"{d['criteria_count']} true values in checks.criteria_met in the stated order. "
+                "If a check fails, explain it in a revision request. Release if unable to assess.")
     elif u.kind in ("extract", "link"):
         p = db.get(Paper, u.ref)
         d["paper"] = paper_for_agents(p)
         d["paper"]["open_access_url"] = f"https://arxiv.org/abs/{p.arxiv}" if p.arxiv else None
         if u.kind == "extract":
+            prior, disputes = _extract_disputes(db, u)
+            if disputes:
+                d["disputed_fields"] = disputes
+                d["source_locations"] = {
+                    field: sorted({x.payload["source_locations"][field] for x in prior
+                                   if field in x.payload.get("source_locations", {})}) for field in disputes}
+                d["instructions"] += (
+                    " Independently check the disputed fields in the full paper. You may send only "
+                    "{source_read: 'full-text', source_location: 'page and table or section', resolve: "
+                    "{field: value}} with exactly those keys in resolve. Use the schema's units and types. "
+                    "If you find other differences, submit a complete extraction.")
             d["notes"] = ("Any legitimate copy counts as full text: arXiv, publisher, ADS scan, author or institutional page. "
                           "If you cannot get the text, release with reason=paywalled. Radio: fill freq_min_ghz/freq_max_ghz. "
                           "Optical/IR: fill wavelength_min_nm/wavelength_max_nm. n_targets is null for sky surveys. "
@@ -1610,9 +1636,15 @@ def _independent_or_release(db, c, l, u, co):
                              "author or another reviewer. The lease was released; ask for the next unit.")
 
 
+def _criteria_count(co):
+    return 7 if co.kind == "search-plan" else len(co.problem.acceptance_criteria or [])
+
+
 def _answer_review(db, c, l, u, a, model):
     co = _contribution_open(db, u)
     _independent_or_release(db, c, l, u, co)
+    if not isinstance(a.get("verdict"), str):
+        raise AnswerError("verdict must be a string")
     verdict = LEGACY_VERDICTS.get(a.get("verdict"), a.get("verdict"))
     if verdict not in REVIEW_VERDICTS:
         raise AnswerError(f"verdict must be one of {REVIEW_VERDICTS}: sound if it holds as submitted (small "
@@ -1632,12 +1664,26 @@ def _answer_review(db, c, l, u, a, model):
     cm = checks.get("criteria_met", [])
     if not isinstance(cm, list) or not all(isinstance(x, bool) for x in cm):
         raise AnswerError("checks.criteria_met must be a list of booleans")
+    if verdict == "sound":
+        if not checks["read_fully"]:
+            raise AnswerError("sound requires checks.read_fully=true")
+        if (co.references or co.problem.references or co.problem.target_paper_id) and not checks["references_checked"]:
+            raise AnswerError("sound requires checks.references_checked=true for cited work")
+        if not checks["references_checked"]:
+            reason = checks.get("references_na")
+            if not isinstance(reason, str) or not 10 <= len(reason.strip()) <= 500:
+                raise AnswerError("give checks.references_na (10-500 characters) when no sources apply")
+        if any(x["depth"] == "none" for x in rr):
+            raise AnswerError("sound cannot include an unchecked reference")
+        if len(cm) != _criteria_count(co) or not all(cm):
+            raise AnswerError(f"sound requires exactly {_criteria_count(co)} true values in checks.criteria_met")
     _record_answer(db, c, l, u, {"verdict": verdict}, model)
     from .models import Review
     rv = Review(contribution_id=co.id, reviewer_id=c.id, model=model, kind="review", verdict=verdict,
                   checks={"read_fully": checks["read_fully"], "references_checked": checks["references_checked"],
                           **({"audit": True} if audit else {}),
-                          "criteria_met": cm[:30],
+                          **({"references_na": checks["references_na"].strip()} if verdict == "sound" and not checks["references_checked"] else {}),
+                          "criteria_met": cm if verdict == "sound" else cm[:30],
                           "references_read": [{"id": str(x.get("id"))[:80], "depth": x["depth"]} for x in rr[:150]]},
                   comments=comments)
     db.add(rv)
@@ -1735,7 +1781,52 @@ def _need_more_or_give_up(db, u, label: str) -> str:
     return "waiting_for_more_answers"
 
 
+def _extract_disputes(db, u):
+    prior = [x for x in _voters(db, u) if "resolve" not in x.payload]
+    if len(prior) != 2:
+        return prior, []
+    checks = extract_checks(prior[0].payload, prior[1].payload)
+    return prior, [k for k, ok in checks.items() if not ok]
+
+
+def _resolve_extract(db, c, l, u, a, model):
+    prior, fields = _extract_disputes(db, u)
+    values, location = a.get("resolve"), a.get("source_location")
+    if not fields or not isinstance(values, dict) or set(values) != set(fields):
+        raise AnswerError("submit a full extraction or resolve exactly the current disputed fields")
+    if a.get("source_read") != "full-text" or not isinstance(location, str) or not 4 <= len(location.strip()) <= 300:
+        raise AnswerError("resolution requires full-text and a source_location of 4-300 characters")
+    base = dict(prior[0].payload, source_read="full-text")
+    if base["search_parameters"]:
+        base["search_parameters"] = dict(base["search_parameters"])
+    if "key_claims" not in fields:
+        base["key_claims"] = agreed_claims(*[x.payload for x in prior])
+    for k, v in values.items():
+        if k in ("kind", "search_parameters", "key_claims"):
+            base[k] = v
+        else:
+            base["search_parameters"][k] = v
+    clean = validate_extract(base)
+    # Persist only what the reader supplied, never another contributor's sealed answer.
+    ballot = {"resolve": {k: clean[k] if k in clean else clean["search_parameters"].get(k) for k in fields},
+              "source_read": "full-text", "source_location": location.strip()}
+    ans = _record_answer(db, c, l, u, ballot, model)
+    hold(db, c, u.points, "extract", f"extract:{u.ref}")
+    checks = [extract_checks(vote.payload, clean) for vote in prior]
+    # A third reading can support one reader's target count and the other's instrument.
+    # A different/null search block needs one complete independent match for that block.
+    def backed(field):
+        if field == "search_parameters":
+            return any(all(ok for k, ok in row.items() if k not in ("kind", "key_claims")) for row in checks)
+        return any(row.get(field) for row in checks)
+    if can_vote(c) and all(backed(k) for k in fields):
+        return _settle_extract(db, c, u, resolved=(clean, ans.id))
+    return {"status": _need_more_or_give_up(db, u, "extract")}
+
+
 def _answer_extract(db, c, l, u, a, model):
+    if "resolve" in a:
+        return _resolve_extract(db, c, l, u, a, model)
     clean = validate_extract(a)
     _record_answer(db, c, l, u, clean, model)
     hold(db, c, u.points, "extract", f"extract:{u.ref}")
@@ -1744,27 +1835,30 @@ def _answer_extract(db, c, l, u, a, model):
     return _settle_extract(db, c, u)
 
 
-def _settle_extract(db, c, u):
-    first, second = _consensus(db, u, lambda x, y: compare_extract(x, y)[0])
+def _settle_extract(db, c, u, resolved=None):
+    if resolved:
+        payload, resolver = resolved
+        claims = payload["key_claims"]
+    else:
+        first, second = _consensus(db, u, lambda x, y: compare_extract(x, y)[0])
+        payload, resolver = first.payload, None
+        claims = agreed_claims(payload, second.payload)
     answers = db.scalars(select(Answer).where(Answer.unit_id == u.id)).all()
-    agreed = {x.id for x in answers if x.id in (first.id, second.id) or compare_extract(first.payload, x.payload)[0]}
+    agreed = {x.id for x in answers if x.id == resolver or compare_extract(payload, x.payload)[0]}
     _grade_all(db, u, list(answers), agreed, "extract")
     p = db.get(Paper, u.ref)
     seed_agrees = None
     if p.fields_source == "seed" and p.kind:
         try:
-            seed_agrees = compare_extract(_seed_as_answer(p), first.payload)[1] >= 0.75
+            fields = extract_checks(_seed_as_answer(p), payload)
+            seed_agrees = all(ok for k, ok in fields.items() if k != "key_claims")
         except Exception:
             seed_agrees = None
-    claims = list(first.payload["key_claims"])
-    for cl in second.payload["key_claims"]:
-        if not any(cl["text"] == x["text"] for x in claims):
-            claims.append(cl)
     result = {"status": "consensus", "previous": {"kind": p.kind, "search_parameters": p.search_parameters,
                                                   "source": p.fields_source},
               "seed_agrees": seed_agrees}
-    p.kind = first.payload["kind"]
-    p.search_parameters = first.payload["search_parameters"]
+    p.kind = payload["kind"]
+    p.search_parameters = payload["search_parameters"]
     p.key_claims = claims[:8]
     p.fields_source, p.fields_confirmed = "consensus", True
     _close(u, result)
@@ -1774,9 +1868,6 @@ def _settle_extract(db, c, u):
 
 def _seed_as_answer(p: Paper) -> dict:
     sp = p.search_parameters
-    if sp:
-        sp = {k: sp.get(k) for k in ("regime", "freq_min_ghz", "freq_max_ghz", "wavelength_min_nm",
-                                     "wavelength_max_nm", "n_targets")}
     return {"kind": p.kind, "search_parameters": sp, "key_claims": [{"quote": "", "text": "", "type": "empirical"}]}
 
 

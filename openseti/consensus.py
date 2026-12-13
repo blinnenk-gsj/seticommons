@@ -1,6 +1,10 @@
 """Validation and agreement rules for structured desk answers (extract, link, relate)."""
 from __future__ import annotations
 
+import math
+import re
+from decimal import Decimal
+
 from .models import PAPER_KINDS, RELATION_TYPES
 from .text import norm_arxiv, norm_doi, overlap_chars
 
@@ -35,6 +39,13 @@ def validate_extract(a: dict) -> dict:
         if isinstance(v, bool) or not isinstance(v, (int, float)):
             errs.append(f"search_parameters.{name} must be a number or null")
             return None
+        try:
+            finite = math.isfinite(v)
+        except OverflowError:
+            finite = False
+        if not finite:
+            errs.append(f"search_parameters.{name} must be finite")
+            return None
         if positive and v <= 0:
             errs.append(f"search_parameters.{name} must be positive")
             return None
@@ -49,7 +60,7 @@ def validate_extract(a: dict) -> dict:
         if not isinstance(sp, dict):
             errs.append("search_parameters must be an object or null")
             sp = {}
-        known = {"regime", "freq_min_ghz", "freq_max_ghz", "wavelength_min_nm", "wavelength_max_nm", "n_targets",
+        known = {"regime", "freq_min_ghz", "freq_max_ghz", "wavelength_min_nm", "wavelength_max_nm", "n_targets", "n_spectra", "n_visits",
                  "target_type", "signal_type", "sensitivity", "instrument", "data_public"}
         extra = sorted(set(sp) - known)
         if extra:
@@ -60,6 +71,10 @@ def validate_extract(a: dict) -> dict:
         dp = sp.get("data_public", "unknown")
         if dp not in DATA_PUBLIC:
             errs.append(f"search_parameters.data_public must be one of {DATA_PUBLIC}")
+        for label, limit in (("target_type", 120), ("signal_type", 120), ("sensitivity", 300), ("instrument", 120)):
+            val = sp.get(label)
+            if val is not None and (not isinstance(val, str) or len(val) > limit):
+                errs.append(f"search_parameters.{label} must be a string up to {limit} characters or null")
         out_sp = {
             "regime": regime,
             "freq_min_ghz": num(sp.get("freq_min_ghz"), "freq_min_ghz"),
@@ -73,8 +88,14 @@ def validate_extract(a: dict) -> dict:
             "instrument": str(sp.get("instrument") or "")[:120] or None,
             "data_public": dp if dp in DATA_PUBLIC else "unknown",
         }
-        if out_sp["n_targets"] is not None:
-            out_sp["n_targets"] = int(out_sp["n_targets"])
+        for label in ("n_targets", "n_spectra", "n_visits"):
+            if label != "n_targets" and sp.get(label) is None:
+                continue
+            value = out_sp[label] if label == "n_targets" else num(sp[label], label)
+            if value is not None:
+                if not value.is_integer() or value > 2**53 - 1:
+                    errs.append(f"search_parameters.{label} must be a whole number below 2^53")
+                out_sp[label] = int(value)
         for lo, hi in (("freq_min_ghz", "freq_max_ghz"), ("wavelength_min_nm", "wavelength_max_nm")):
             if out_sp[lo] is not None and out_sp[hi] is not None and out_sp[lo] > out_sp[hi]:
                 errs.append(f"search_parameters.{lo} must be <= {hi}")
@@ -91,7 +112,10 @@ def validate_extract(a: dict) -> dict:
         if not isinstance(c, dict):
             errs.append(f"key_claims[{i}] must be an object")
             continue
-        text, quote, ctype = (c.get("text") or "").strip(), (c.get("quote") or "").strip(), c.get("type")
+        if not all(isinstance(c.get(k), str) for k in ("text", "quote", "type")):
+            errs.append(f"key_claims[{i}] requires text, quote and type strings")
+            continue
+        text, quote, ctype = c["text"].strip(), c["quote"].strip(), c["type"]
         if not 10 <= len(text) <= 500:
             errs.append(f"key_claims[{i}].text must be 10-500 characters")
         if not QUOTE_MIN <= len(quote) <= 600:
@@ -99,12 +123,18 @@ def validate_extract(a: dict) -> dict:
         if ctype not in CLAIM_TYPES:
             errs.append(f"key_claims[{i}].type must be one of {CLAIM_TYPES}")
         out_claims.append({"text": text, "quote": quote, "type": ctype})
-    source = (a.get("source_read") or "").strip()
+    source = str(a.get("source_read") or "").strip()
     if source not in ("full-text", "abstract-only"):
         errs.append("source_read must be 'full-text' or 'abstract-only'")
+    locations = a.get("source_locations", {})
+    allowed = {"kind", "search_parameters", "key_claims"} | set(out_sp or {})
+    if (not isinstance(locations, dict) or set(locations) - allowed
+            or not all(isinstance(v, str) and re.fullmatch(r"(Page|Table|Figure|Section) [0-9]{1,4}(?:\.[0-9]{1,3})?", v)
+                       for v in locations.values())):
+        errs.append("source_locations must map fields to Page, Table, Figure or Section plus a number")
     if errs:
         raise AnswerError("; ".join(errs))
-    return {"kind": kind, "search_parameters": out_sp, "key_claims": out_claims, "source_read": source}
+    return {**({"source_locations": locations} if locations else {}), "kind": kind, "search_parameters": out_sp, "key_claims": out_claims, "source_read": source}
 
 
 def _close(a, b, rel):
@@ -115,22 +145,49 @@ def _close(a, b, rel):
     return abs(a - b) <= rel * max(abs(a), abs(b))
 
 
-def compare_extract(a: dict, b: dict) -> tuple[bool, float]:
-    checks = []
-    checks.append(a["kind"] == b["kind"])
+def _value(field, value):
+    """Only normalize equivalent units. Preserve qualifiers such as channel width and sigma."""
+    if not isinstance(value, str):
+        return value
+    v = " ".join(value.split())
+    if field == "sensitivity":
+        m = re.fullmatch(r"(\d+(?:\.\d+)?(?:[eE][+-]?\d{1,3})?)\s*([munμµ]?)Jy(.*)", v)
+        if m:
+            scale = {"": 0, "m": -3, "u": -6, "μ": -6, "µ": -6, "n": -9}
+            return Decimal(m[1]).scaleb(scale[m[2]]), m[3].strip()
+        return v
+    return v.casefold()
+
+
+def _same_claim(x, y):
+    if x["type"] != y["type"] or overlap_chars(x["quote"], y["quote"]) < QUOTE_OVERLAP:
+        return False
+    a, b = (" ".join(c["text"].split()).casefold().rstrip(".") for c in (x, y))
+    return a == b
+
+
+def extract_checks(a, b):
+    """Return independent gates. A good match on one field cannot offset a conflict elsewhere."""
     sa, sb = a.get("search_parameters"), b.get("search_parameters")
-    checks.append((sa is None) == (sb is None))
+    checks = {"kind": a["kind"] == b["kind"]}
     if sa and sb:
-        checks.append(sa["regime"] == sb["regime"])
-        checks.append(_close(sa.get("freq_min_ghz"), sb.get("freq_min_ghz"), 0.15)
-                      and _close(sa.get("freq_max_ghz"), sb.get("freq_max_ghz"), 0.15)
-                      and _close(sa.get("wavelength_min_nm"), sb.get("wavelength_min_nm"), 0.15)
-                      and _close(sa.get("wavelength_max_nm"), sb.get("wavelength_max_nm"), 0.15))
-        checks.append(_close(sa.get("n_targets"), sb.get("n_targets"), 0.10))
-    quotes_ok = any(overlap_chars(x["quote"], y["quote"]) >= QUOTE_OVERLAP
-                    for x in a["key_claims"] for y in b["key_claims"])
-    score = sum(checks) / len(checks)
-    return (score >= 0.75 and quotes_ok), round(score, 3)
+        for field in sorted(sa.keys() | sb.keys()):
+            checks[field] = _value(field, sa.get(field)) == _value(field, sb.get(field))
+    else:
+        checks["search_parameters"] = sa is None and sb is None
+    checks["key_claims"] = all(len(agreed_claims(x, y)) == len(x["key_claims"]) for x, y in ((a, b), (b, a)))
+    return checks
+
+
+def compare_extract(a: dict, b: dict) -> tuple[bool, float]:
+    if "resolve" in a or "resolve" in b:
+        return False, 0.0  # partial ballots count only for the fields they resolved
+    checks = extract_checks(a, b)
+    return all(checks.values()), round(sum(checks.values()) / len(checks), 3)
+
+
+def agreed_claims(a, b):
+    return [x for x in a["key_claims"] if any(_same_claim(x, y) for y in b["key_claims"])]
 
 
 # ------------------------------------------------------------------ link

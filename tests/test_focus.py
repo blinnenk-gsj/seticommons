@@ -69,9 +69,9 @@ ISSUE = ("The demo pipeline counts blank lines as data rows, which inflates n_in
 BODY = "## Change\n\n" + "Skip blank lines before counting rows, and say so in the pre-registration. " * 4
 
 
-def review(verdict="sound"):
+def review(verdict="sound", n=1):
     return {"verdict": verdict, "comments": "I read every changed line against the issue and the base. " * 6,
-            "checks": {"read_fully": True, "references_checked": True, "criteria_met": [True]}}
+            "checks": {"read_fully": True, "references_checked": True, "criteria_met": [True] * n}}
 
 
 def test_pin_build_verify_and_tamper(tmp_path):
@@ -133,10 +133,10 @@ def settle(client, contribution_id, version):
         assert u.status_code == 200, u.text
         if (u.json()["unit"].get("patch") or {}).get("version") == version:
             break
-        r = rv.answer(u.json()["lease"]["id"], review())   # a spot audit of an earlier review: agree with it
+        r = rv.answer(u.json()["lease"]["id"], review(n=len(u.json()["unit"]["problem"]["acceptance_criteria"])))   # a spot audit of an earlier review: agree with it
         assert r.status_code == 200, r.text
     assert u.json()["unit"]["patch"]["version"] == version and u.json()["unit"]["patch"]["files"]
-    assert rv.answer(u.json()["lease"]["id"], review()).status_code == 200
+    assert rv.answer(u.json()["lease"]["id"], review(n=len(u.json()["unit"]["problem"]["acceptance_criteria"]))).status_code == 200
     u = rp.next(kind="reproduce")
     assert u.status_code == 200, u.text
     assert u.json()["unit"]["patch"]["download"].endswith(f"/api/v1/pipelines/v/{version}.zip")

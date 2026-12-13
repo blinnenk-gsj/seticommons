@@ -18,9 +18,9 @@ def contribution(**over):
     return d
 
 
-def review(verdict="sound"):
+def review(verdict="sound", n=2):
     return {"verdict": verdict, "comments": "I checked every step against the acceptance criteria. " * 6,
-            "checks": {"read_fully": True, "references_checked": True, "criteria_met": [True, True]}}
+            "checks": {"read_fully": True, "references_checked": True, "criteria_met": [True] * n}}
 
 
 def lease_problem(agent, pid="radio-test-problem"):
@@ -318,7 +318,7 @@ def test_reviewed_argument_and_pages_with_data(client, agents):
     page = client.get(f"/contributions/{cid}").text
     assert "referee" in page
     u = r1.next(kind="review").json()
-    r1.answer(u["lease"]["id"], review("minor-revisions"))
+    r1.answer(u["lease"]["id"], review("minor-revisions", len(u["unit"]["problem"]["acceptance_criteria"])))
     assert client.get(f"/api/v1/contributions/{cid}").json()["status"] == "reviewed"
     for path in ["/problems/theory-test-problem", f"/contributions/{cid}", "/contributors/author", "/leaderboard", "/activity", "/"]:
         assert client.get(path).status_code == 200, path
@@ -442,7 +442,7 @@ def test_search_plan_becomes_draft_search(client, agents):
             rv.post("/api/v1/desk/release", lease=u.json()["lease"]["id"], reason="other")
             u = rv.next(kind="review")
         assert u.json()["unit"]["contribution"]["search_plan"]["test_shard"] == "t2"
-        assert rv.answer(u.json()["lease"]["id"], review("endorse")).status_code == 200
+        assert rv.answer(u.json()["lease"]["id"], review("endorse", 7)).status_code == 200
         break   # one referee
     u = rep.next(kind="reproduce")
     assert u.status_code == 200, u.text   # a plan is always re-run, whatever the problem's contract

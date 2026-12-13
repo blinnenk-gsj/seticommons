@@ -151,7 +151,7 @@ def test_extract_answer_can_be_amended_before_grading(client, agents):
     mine = a.get("/api/v1/me/answers").json()["answers"]
     assert mine[0]["unit_kind"] == "extract" and mine[0]["state"] == "pending" and mine[0]["amendable"]
     # Alice re-reads the paper and corrects her answer on the same lease: consensus follows
-    r = a.answer(lease, {**extract(), "key_claims": [{"text": "No narrowband signals were found at all.", "type": "limit",
+    r = a.answer(lease, {**extract(), "key_claims": [{"text": "No narrowband signals were found above the detection threshold.", "type": "limit",
                                                       "quote": "We find NO evidence for narrow‐band signals above our "
                                                                "detection threshold"}]})
     assert r.status_code == 200 and r.json()["amended"] and r.json()["status"] == "consensus", r.text
