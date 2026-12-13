@@ -4,12 +4,13 @@
 {% block title %}{{ s.name }} · Collective surveys · SETI Commons{% endblock %}
 {% block description %}{{ s.goal }}{% endblock %}
 {% block content %}
-<div class="crumbs"><a href="/surveys">Collective surveys</a> / {{ s.short }}</div>
+<div class="crumbs"><a href="/surveys">Exoplanet surveys</a> / {{ s.short }}</div>
 <div class="survey-columns">
   <section class="atlas-intro">
     <h1>{{ s.name }}</h1>
     <p class="atlas-question">{{ s.question }}</p>
     <p>{{ s.goal }}</p>
+    <p class="survey-cite"><a href="/papers/{{ s.refs[0] }}">{{ s.citation }} ↗</a> · {{ s.precedent }}</p>
     <div class="atlas-record">
       <div><b>{{ '{:,}'.format(s.hosts) }}</b> hosts</div>
       <div><b>{{ s.batches|length }}</b> batches</div>

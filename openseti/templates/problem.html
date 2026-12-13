@@ -11,7 +11,11 @@
   {% if star_task and star_task.fields %} / <a href="/stars/{{ star_task.sid }}">{{ star_task.fields.name }}</a>{% endif %}
 </nav>
 {% if study %}{{ study_path(study,p.id) }}{% endif %}
+{% if project %}
+<a href="/projects#{{ project.slug }}" class="stage-index">{{ project.name }} / {{ project.stage }} ↗</a>
+{% endif %}
 <h1 class="task-title">{{ p.title }}</h1>
+{% if project %}<p class="lead"><b>Programme objective</b> · {{ project.output }}</p>{% endif %}
 {% if batch %}
 <p><a href="/surveys/{{ batch.survey }}">Survey progress</a> · <a href="/api/v1/problems/{{ p.id }}">Batch JSON</a> · <a href="{{ batch.results }}">Checked measurements</a></p>
 <details class="cite"><summary>View the {{ batch.planets|length }} transiting planets in this batch</summary>

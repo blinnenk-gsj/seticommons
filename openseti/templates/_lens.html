@@ -1,0 +1,38 @@
+<figure class="lens-plot" aria-labelledby="lens-caption">
+  <div class="plot-head"><span>JVAS B0218+357</span><span>Radio lens · Schematic</span></div>
+  <svg viewBox="0 0 560 268" role="img" aria-labelledby="ray-title ray-desc">
+    <title id="ray-title">Two paths through a gravitational lens</title>
+    <desc id="ray-desc">A foreground galaxy bends light from a distant blazar. The radio variation arrives along path A first, then path B, with a measured delay of 11.3 days.</desc>
+    <defs>
+      <pattern id="figure-grid" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="currentColor" opacity=".26"/></pattern>
+      <pattern id="lens-shade" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><path d="M0 0V4" stroke="currentColor" stroke-width="1.5"/></pattern>
+    </defs>
+    <path d="M0 9H560V252H0Z" fill="url(#figure-grid)"/>
+    <g stroke="currentColor" fill="none">
+      <path opacity=".38" d="M38 112L520 149 M38 174L520 149 M286 31V222" stroke-dasharray="3 5"/>
+      <g transform="translate(286 151) rotate(-27)">
+        {% for i in range(1,17) %}<ellipse rx="{{ 6+i*3.2 }}" ry="{{ 4+i*1.7 }}" transform="rotate({{ i*1.6 }})" stroke-width=".75" opacity="{{ 1-i*0.047 }}"/>{% endfor %}
+        <ellipse rx="65" ry="10" stroke-width=".7" transform="rotate(-6)" opacity=".7"/>
+        <ellipse rx="7" ry="4.5" fill="currentColor"/>
+      </g>
+      <path d="M38 112L286 55L520 149" stroke="var(--accent)" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M38 112L286 210L520 149" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M168 76l10 4-7 8M395 92l7 10-12 2" stroke="var(--accent)" stroke-width="2"/>
+      <path d="M163 154l7 10-11 2M395 175l10 4-7 8" stroke-width="1.7"/>
+      <circle cx="38" cy="112" r="14" stroke-dasharray="2 3"/>
+      <circle cx="38" cy="112" r="6" fill="var(--accent)" stroke="none"/>
+      <g transform="translate(520 149)"><circle r="12" fill="var(--bg)"/><path d="M0 -12A12 12 0 0 0 0 12Z" fill="url(#lens-shade)"/><ellipse rx="5" ry="12"/><path d="M-12 0H12"/></g>
+      <path d="M288 151H358L366 143" opacity=".65"/>
+    </g>
+    <g fill="currentColor" font-size="14">
+      <text x="18" y="78">Blazar</text><text x="494" y="119">Earth</text>
+      <text x="286" y="36" text-anchor="middle" fill="var(--accent)">A · First arrival</text>
+      <text x="286" y="238" text-anchor="middle">B · +11.3 ± 0.2 d</text>
+      <text x="370" y="144">Lens galaxy</text>
+    </g>
+  </svg>
+  <figcaption id="lens-caption">
+    <a href="/projects#lens">Could a lens give us a second chance to detect a radio pulse? ↗</a>
+    <span>Measured delay in blazar variability · <a href="/papers/biggs2018delay">Biggs &amp; Browne (2018)</a></span>
+  </figcaption>
+</figure>

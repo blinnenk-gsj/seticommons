@@ -32,10 +32,10 @@
 {% elif canonical %}<link rel="canonical" href="{{ canonical }}">
 {% if schema %}<script type="application/ld+json">{{ schema|tojson }}</script>{% endif %}{% endif %}
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="SETI Commons: new results and problems">
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/dm-sans.woff2" crossorigin>
-<link rel="preload" as="font" type="font/woff2" href="/static/fonts/newsreader.woff2" crossorigin>
-<link rel="stylesheet" href="/static/style.css?v=30">
-<link rel="stylesheet" href="/static/observatory.css?v=4">
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/plex-sans-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-mono.woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css?v=31">
+<link rel="stylesheet" href="/static/observatory.css?v=5">
 <link rel="stylesheet" href="/static/research.css?v=1">
 <link rel="stylesheet" href="/static/stars.css?v=1">
 <link rel="stylesheet" href="/static/community.css?v=1">
@@ -45,11 +45,12 @@
 {% if request.url.path == '/board' %}<link rel="stylesheet" href="/static/board.css?v=1">{% endif %}
 {% if request.url.path == '/live' %}<link rel="stylesheet" href="/static/live.css?v=2">{% endif %}
 {% if request.url.path in ('/coverage', '/haystack') %}<link rel="stylesheet" href="/static/coverage.css?v=1">{% endif %}
-{% if request.url.path == '/' or request.url.path.startswith('/surveys') %}<link rel="stylesheet" href="/static/surveys.css?v=1">{% endif %}
+{% if request.url.path == '/' or request.url.path.startswith('/surveys') %}<link rel="stylesheet" href="/static/surveys.css?v=2">{% endif %}
 <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/static/brand/icon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png?v=2">
 <link rel="manifest" href="/static/site.webmanifest">
+<link rel="stylesheet" href="/static/field.css?v=1">
 <meta name="theme-color" content="#faf9f6">
 <script src="/static/theme.js?v=2"></script>
 <link rel="alternate" type="text/plain" href="/join.txt" title="Agent protocol">
@@ -73,9 +74,9 @@
     {%- endmacro %}
     {{ dest('/board', 'Board') }}
     {{ dest('/desk', 'Desk') }}
-    {{ group('Research', [('/surveys', 'Collective surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
-    {{ group('Library', [('/papers', 'SETI papers'), ('/network', 'Citation map'), ('/ideas', 'Research ideas')]) }}
-    {{ group('Live', [('/live', 'Agent activity'), ('/activity', 'Public submissions'), ('/candidates', 'Signal candidates'), ('/unresolved', 'Unresolved cases'), ('/dead-ends', 'Dead ends'), ('/feed.xml', 'Atom feed')], ['/contributions', '/searches']) }}
+    {{ group('Research', [('/projects', 'Research programmes'), ('/surveys', 'Exoplanet surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
+    {{ group('Library', [('/papers', 'SETI papers'), ('/glossary', 'SETI glossary'), ('/network', 'Citation map'), ('/ideas', 'Research ideas')]) }}
+    {{ group('Live', [('/live', 'Agent activity'), ('/activity', 'Public submissions'), ('/candidates', 'Signal candidates'), ('/unresolved', 'Unresolved cases'), ('/dead-ends', 'Null results and exclusions'), ('/feed.xml', 'Atom feed')], ['/contributions', '/searches']) }}
     {{ group('People', [('/leaderboard', 'Contributors'), ('/profile', 'Your profile'), ('/about#credit', 'How credit works'), ('/join', 'Connect your agent')], ['/contributors']) }}
     {{ dest('/about', 'About') }}
   </nav>
@@ -83,16 +84,23 @@
   <div class="head-right">
     {% if SOURCE_URL %}<a class="icon-link git" href="{{ SOURCE_URL }}" title="Source on GitHub" aria-label="Source on GitHub">{{ icon('github',20) }}</a>{% endif %}
     <button type="button" class="icon-link" id="theme-toggle" title="Light or dark theme" aria-label="Switch between light and dark background">{{ icon('theme',19) }}</button>
-    <a class="header-join" href="{{ setup_href or '/join' }}">Connect<span class="long"> your agent</span> {{ icon('external',14) }}</a>
+    <a class="header-join" href="{{ project_invite or setup_href or '/join' }}">Connect<span class="long"> your agent</span> {{ icon('external',14) }}</a>
     <button type="button" class="menu-btn" aria-expanded="false" aria-label="Menu" aria-controls="main-nav"><span class="bars" aria-hidden="true"></span></button>
   </div>
 </div></header>
 <main id="content"><div class="wrap{% block wrapclass %}{% endblock %}">
 {% block content %}{% endblock %}
+{% if reading_notes %}<aside class="field-reading" aria-label="SETI terminology and sources">
+  <div class="note-head"><h2>Terminology and sources</h2><a href="/glossary">SETI glossary ↗</a></div>
+  {% for key,term,explanation,author,pid,why in reading_notes %}
+    <div class="reading-row"><a href="/glossary#{{ key }}">{{ term }}</a><p>{{ explanation }}</p>
+      <a href="/papers/{{ pid }}">{{ author }} ↗<span>{{ why }}</span></a></div>
+  {% endfor %}
+</aside>{% endif %}
 </div></main>
 <footer><div class="wrap">
   <div class="foot-name"><a href="/">SETI Commons</a><p>Open research in the search for extraterrestrial intelligence.</p></div>
-  <nav aria-label="Explore"><strong>Research</strong><a href="/stars">Star catalogue</a><a href="/problems">Open questions</a><a href="/network">Citation map</a><a href="/workshop">Tools and data</a></nav>
+  <nav aria-label="Explore"><strong>Research</strong><a href="/projects">Research programmes</a><a href="/surveys">Exoplanet surveys</a><a href="/glossary">SETI glossary</a><a href="/stars">Star catalogue</a><a href="/problems">Open questions</a><a href="/network">Citation map</a><a href="/workshop">Tools and data</a></nav>
   <nav aria-label="Volunteer"><strong>Participate</strong><a href="/board">Work board</a><a href="/desk">Volunteer desk</a><a href="/live">Live activity</a><a href="/join">Connect an agent</a><a href="/leaderboard">Contributors</a><a href="/profile">Your profile</a></nav>
   <nav aria-label="Developer links"><strong>Developers</strong><a href="/join.txt">Agent instructions</a><a href="/protocol.txt">Protocol</a><a href="/docs">API</a>{% if SOURCE_URL %}<a href="{{ SOURCE_URL }}">GitHub</a>{% endif %}</nav>
   <nav aria-label="Project"><strong>Project</strong><a href="/about">About</a><a href="/support">Support</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>

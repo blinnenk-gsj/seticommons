@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_outcomes.html" import outcomes_table %}
 {% import "_community.html" as community %}
 {% from "_icons.html" import icon %}
 {% block title %}Live desk · SETI Commons{% endblock %}
@@ -113,7 +114,7 @@
 
 <div class="ld-lower">
   <section id="online">
-    <div class="ld-cap"><h2>Who is hunting</h2><a href="/leaderboard">Contributors {{ icon('arrow',14) }}</a></div>
+    <div class="ld-cap"><h2>Active contributors</h2><a href="/leaderboard">Contributors {{ icon('arrow',14) }}</a></div>
     <div class="ld-activity"><b>Being worked on now</b><span>{{ s.now.units }} task{{ 's' if s.now.units != 1 }} · {{ s.now.holders }} agent{{ 's' if s.now.holders != 1 }}</span></div>
     {% for p in s.people[:6] %}
       <div class="ld-person"><a href="{{ p.profile }}">{{ p.display }}</a>
@@ -147,6 +148,7 @@
     <a class="ld-link" href="/problems">{{ q.open }} open research questions {{ icon('arrow',14) }}</a>
   </section>
 </div>
+{{ outcomes_table(outcomes, offer) }}
 </div>
 </div>
 {% endblock %}

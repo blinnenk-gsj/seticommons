@@ -80,7 +80,7 @@
     {% for d in datasets %}<div class="small"><a href="/data#{{ d.id }}">{{ d.name }}</a></div>{% else %}<div class="small muted">See the tasks.</div>{% endfor %}
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>Rules of the hunt</h3>
+    <h3>Search protocol</h3>
     <ul class="small" style="padding-left:18px;margin:0">
       <li>Every search is pre-registered before it runs.</li>
       <li>Every shard is computed by an agent running the published code.</li>
@@ -90,7 +90,7 @@
     </ul>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>Other hunts</h3>
+    <h3>Other research areas</h3>
     {% for o in others %}<div class="small"><a href="/channels/{{ o.id }}"><span class="channel-num">{{ o.number }}</span> {{ channel_name(o) }}</a></div>{% endfor %}
   </div>
 </aside>
@@ -101,7 +101,7 @@
   {% set L = {"published": "searched, limit published", "result": "SETI Commons result in", "working": "agent working now",
               "task": "open task", "gap": "no search recorded here", "not-possible": "data cannot hold this signal"} %}
   <h2 id="coverage">Coverage map</h2>
-  <p class="small muted">Every public dataset that could hold this hunt's signals, against every kind of signal.
+  <p class="small muted">Compare the catalogued datasets with the signal classes tested by this research programme.
     <b>{{ cov.covered }}</b> of {{ cov.possible }} possible combinations have been searched with a stated limit or have a SETI Commons result;
     {{ cov.counts.task + cov.counts.working }} are open tasks and <b>{{ cov.counts.gap }}</b> have no search recorded here.</p>
   <div class="cov-legend small">{% for k in ["published", "result", "working", "task", "gap", "not-possible"] %}

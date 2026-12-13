@@ -1,12 +1,10 @@
 {% extends "base.html" %}
 {% from "_macros.html" import unresolved_list %}
 {% block title %}Candidates · SETI Commons{% endblock %}
-{% block description %}Every candidate the hunts have found, what explained it, and the ones still unresolved.{% endblock %}
+{% block description %}Track candidate vetting, astrophysical explanations and instrumental false positives across SETI searches.{% endblock %}
 {% block content %}
-<h1>Candidates</h1>
-<p class="lead">A candidate is anything a search flagged. Almost all turn out to be the instrument, a satellite or a known kind of
-star. Here is every one, and what happened to it.</p>
-
+<h1>Candidate vetting</h1>
+<p class="lead">A candidate passes a search’s selection criteria. Follow-up tests check for instrumental artefacts, radio frequency interference (RFI) and natural sources. For an example, see the <a href="/papers/sheikh2021analysis">blc1 interference analysis</a>.</p>
 <div class="bigstats">
   <div class="s"><div class="n">{{ tot.candidates }}</div><div class="l">flagged by searches</div></div>
   <div class="s"><div class="n">{{ tot.explained }}</div><div class="l">explained by an independent vetter</div></div>
@@ -23,9 +21,9 @@ star. Here is every one, and what happened to it.</p>
     <div class="m">{{ f.channel_title or 'Channel not set' }}</div></div>{% endfor %}</div>
 {% else %}<p class="muted">None yet.</p>{% endif %}
 
-<h2>By hunt</h2>
+<h2>By research area</h2>
 <div class="table-wrap"><table>
-  <thead><tr><th>Hunt</th><th>Searches</th><th>Flagged</th><th>Explained</th><th>Waiting</th><th>Unresolved</th></tr></thead>
+  <thead><tr><th>Research area</th><th>Searches</th><th>Flagged</th><th>Explained</th><th>Waiting</th><th>Unresolved</th></tr></thead>
   <tbody>{% for c in channels %}{% set s = boards[c.id] %}
     <tr><td><a href="/channels/{{ c.id }}">{{ c.title }}</a></td><td>{{ s.searches|length }}</td><td>{{ s.candidates }}</td>
       <td>{{ s.explained }}</td><td>{{ s.unvetted }}</td><td>{{ s.unexplained }}</td></tr>{% endfor %}</tbody>

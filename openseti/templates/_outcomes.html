@@ -1,0 +1,12 @@
+{% macro outcomes_table(n, offer=none) %}
+<section class="review-record" id="outcomes" aria-label="Community review outcomes">
+<div><h2>Independent review</h2>
+<p>{% if n.decided %}<strong>{{ n.positive }} of {{ n.decided }}</strong> submissions with a final decision passed review ({{ '%g'|format(n.positive_percent) }}%).{% else %}No final review decisions yet.{% endif %} {{ n.pending }} submission{{ '' if n.pending == 1 else 's' }} awaiting review.</p>
+<details><summary>Which submissions count?</summary>
+<p>The rate includes public submissions with a final outcome, including partial results. Reviewed, reproduced and accepted submissions count as positive. Rejections and failed reproductions also enter the total. We exclude pending spot audits, revisions, disputes, withdrawals and banned authors. This measures review outcomes. It cannot estimate the probability of a technosignature detection.</p>
+</details></div>
+{% if offer and offer.track == 'review' and offer.open_units %}
+<a href="/desk?track=review#brief" class="btn">Review a submission ↗</a>
+{% else %}<a href="/activity" class="btn">Read submissions ↗</a>{% endif %}
+</section>
+{% endmacro %}

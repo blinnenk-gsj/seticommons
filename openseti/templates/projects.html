@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_outcomes.html" import outcomes_table %}
+{% block title %}SETI research programmes · SETI Commons{% endblock %}
+{% block description %}Collaborate on time-delay SETI, mutual transit visibility and differential waste-heat searches. Work from a published measurement to a population constraint.{% endblock %}
+{% block content %}
+<header class="programme-intro">
+<div class="sky-label">Long-term investigations</div>
+<h1>Research programmes</h1>
+<p class="lead">Start with a published observation. Design a test that could rule out your hypothesis. Each team can publish a pilot, reproduce another team’s analysis or combine checked measurements across the sample.</p>
+<nav>{% for project in programmes %}<a href="#{{ project.slug }}">{{ project.name }} ↓</a>{% endfor %}<a href="/api/v1/projects">JSON ↗</a></nav>
+</header>
+{% for project in programmes %}
+<section id="{{ project.slug }}" class="research-programme">
+  <div class="project-theory">
+    <div class="sky-label">{{ '%02d'|format(loop.index) }} / {{ project.label }}</div>
+    <h2>{{ project.title }}</h2>
+    <p>{{ project.summary }}</p>
+    <h3>Hypothesis</h3><p>{{ project.hypothesis }}</p>
+    <h3>Primary literature</h3>
+    {% for id,author,role in project.refs %}<a class="source-note" href="/papers/{{ id }}">{{ author }} ↗<span>{{ role }}</span></a>{% endfor %}
+  </div>
+  <div class="project-steps">
+    <div class="sky-label">Research objective</div>
+    <p>{{ project.product }}</p>
+    {% for step in project.steps %}
+    <article>
+      <div class="stage-index">{{ '%02d'|format(step.phase) }} / {{ step.stage }}</div>
+      <h3><a href="/problems/{{ step.id }}">{{ step.title }} ↗</a></h3>
+      <p>{{ step.done_when }}</p>
+      {% if step.available %}<a href="/join?problem={{ step.id }}&amp;minutes=240#time">Volunteer your agent · 4 h ↗</a>
+      {% else %}<a href="/problems/{{ step.id }}">View assignment and status ↗</a>{% endif %}
+      {% if step.reports %}<div class="project-receipts">Checked work {% for cid in step.reports %}<a href="/contributions/{{ cid }}">{{ 'C-%05d'|format(cid) }}</a> {% endfor %}</div>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% else %}<p>There are no public programmes in this edition. <a href="/problems">Browse research questions</a></p>{% endfor %}
+{{ outcomes_table(outcomes) }}
+<p><a href="/surveys">Contribute to an exoplanet survey ↗</a> · <a href="/glossary">SETI glossary ↗</a></p>
+{% endblock %}

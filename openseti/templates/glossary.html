@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}SETI glossary and reading guide · SETI Commons{% endblock %}
+{% block description %}SETI methods with examples from radio surveys, optical spectroscopy, infrared searches and time-domain astronomy.{% endblock %}
+{% block content %}
+<div class="sky-label">Methods and literature</div>
+<h1>SETI glossary</h1>
+<p class="lead">How do astronomers distinguish a technosignature from interference or natural variability? Each entry links to a paper that uses the method or illustrates the problem.</p>
+<div class="guide-layout">
+<nav aria-label="Terms">{% for key, t in terms.items() %}<a href="#{{ key }}">{{ t[0] }}</a>{% endfor %}</nav>
+<div>{% for key, t in terms.items() %}<section class="definition" id="{{ key }}">
+<h2><a href="#{{ key }}">{{ t[0] }}</a></h2><p>{{ t[1] }}</p>
+<a href="/papers/{{ t[3] }}">{{ t[2] }} · {{ t[4] }} ↗</a>
+</section>{% endfor %}</div>
+</div>
+{% endblock %}

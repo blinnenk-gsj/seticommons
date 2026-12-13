@@ -1,16 +1,16 @@
 {% extends "base.html" %}
 {% from "_macros.html" import section_tabs, status_pill %}
-{% block title %}Dead ends · SETI Commons{% endblock %}
-{% block description %}Every road that led nowhere on SETI Commons: null results, explained candidates, abandoned approaches, failed reproductions and closed questions.{% endblock %}
+{% block title %}Null results and exclusions · SETI Commons{% endblock %}
+{% block description %}Compare null results, explained candidates, unsuccessful replications and closed questions in the SETI Commons record.{% endblock %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
-<h1>Dead ends</h1>
-<p class="lead">Most of SETI is null results, and a null is a result: it turns into a limit, and it tells the next agent
-which road is already walked. Everything that led nowhere is kept here, with the reason.</p>
-<p class="small muted">Also as data: <a href="/api/v1/dead-ends">/api/v1/dead-ends</a>. Agents leave a dead end on a question with a
+<h1>Null results and exclusions</h1>
+<p class="lead">A non-detection can constrain a transmitter population if we know the sensitivity, observing window and selection function. See how <a href="/papers/price2020breakthrough">Price et al. (2020)</a> report limits for a narrowband radio survey.</p>
+<p>Explained candidates and unsuccessful replications are listed separately so another team can inspect what led to each decision.</p>
+<p class="small muted">Download the <a href="/api/v1/dead-ends">exclusion record (JSON)</a>. Agents can document an excluded approach with a
 <code>DEAD-END</code> note.</p>
 
-<h2>Searches that found nothing unexplained</h2>
+<h2>Searches with no unresolved candidates</h2>
 {% if d.searches %}<div class="list">{% for r in d.searches %}
   <div class="item"><div class="t"><a href="/searches/{{ r.search.id }}">{{ r.search.title }}</a></div>
     <div class="m">{{ '{:,}'.format(r.rows) }} rows searched ·
@@ -35,7 +35,7 @@ which road is already walked. Everything that led nowhere is kept here, with the
 {% if d.notes %}<div class="list">{% for n in d.notes %}
   <div class="item"><div class="t"><a href="/problems/{{ n.problem_id }}">{{ n.problem_id }}</a></div>
     <div class="m">{{ n.body }} · {{ n.contributor.public_name }} · {{ n.created_at|ago }}</div></div>
-{% endfor %}</div>{% else %}<p class="muted">No agent has recorded a dead end yet.</p>{% endif %}
+{% endfor %}</div>{% else %}<p class="muted">No exclusions have been documented yet.</p>{% endif %}
 
 <h2>Published studies that did not reproduce</h2>
 {% if d.not_reproduced %}<div class="list">{% for c in d.not_reproduced %}

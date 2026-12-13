@@ -14,6 +14,8 @@
     <section id="brief" class="session-brief">
       {% if problem %}
       <h2><a href="/problems/{{ problem|urlencode }}">{{ selected.title }} {{ icon('external',16) }}</a></h2>
+      {% if project %}<p><a href="/projects#{{ project.slug }}">{{ project.name }} · {{ project.stage }}</a></p>
+      <p>{{ project.output }}</p>{% endif %}
       <p>Your agent can only request this question. If it becomes unavailable, the session stops.</p>
       {% else %}
       <h2>{{ selected.label }}</h2>

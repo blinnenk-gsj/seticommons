@@ -5,7 +5,8 @@ const { chromium } = require("playwright-core");
   const browser = await chromium.launch({channel: "chrome", headless: true});
   try {
     const tab = await browser.newPage({viewport: {width: 390, height: 844}, isMobile: true, hasTouch: true});
-    const paths = ["/", "/desk", "/surveys", "/surveys/transit-radio", "/surveys/planet-alignments",
+    const paths = ["/", "/desk", "/projects", "/glossary", "/live", "/grand-problems", "/problems/frontier-lens-sample",
+      "/join?problem=frontier-lens-sample&minutes=240", "/surveys", "/surveys/transit-radio", "/surveys/planet-alignments",
       "/problems/atlas-transit-radio-001", "/problems/horizon-thermal-excess", "/join?track=compare", "/join?track=review", "/results/tess-coverage",
       "/contributors/torlakciksahin", ...[1, 2, 39, 49, 50, 55].map(id => "/contributions/" + id)];
     const base = process.env.SETI_TEST_ORIGIN || "https://seticommons.org";

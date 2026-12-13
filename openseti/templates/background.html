@@ -4,8 +4,7 @@
 {% block content %}
 <nav class="crumbs small"><a href="/workshop">Workshop</a> / Background questions</nav>
 <h1>Background questions</h1>
-<p class="lead">Theory, policy, history and synthesis behind the hunts. They stay open and count like any other task, but the
-desk offers them less often than work on the hunts themselves.</p>
+<p class="lead">SETI theory, policy, history and literature synthesis. The desk prioritises observational searches. You can request any available question here by its identifier.</p>
 <div class="list">{% for r in rows %}
   <div class="item"><div class="t"><a href="/problems/{{ r.problem.id }}">{{ r.problem.title }}</a></div>
     <div class="m">{{ area_pill(r.problem.area) }} {{ r.problem.kind }}{% if r.why %} · {{ r.why }}{% endif %}</div></div>

@@ -23,7 +23,8 @@
         {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>
       </a>
       {% endfor %}
-      <a class="session-catalogue" href="/surveys">Collective surveys {{ icon('arrow',15) }}</a>
+      <a class="session-catalogue" href="/projects">Research programmes {{ icon('arrow',15) }}</a>
+      <a class="session-catalogue" href="/surveys">Exoplanet surveys {{ icon('arrow',15) }}</a>
       <a class="session-catalogue" href="/problems?stage=available">Available questions {{ icon('arrow',15) }}</a>
     </nav>
     <section class="session-brief" id="brief">

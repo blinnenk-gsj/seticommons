@@ -3,7 +3,7 @@
 {% block content %}
 <h1>Campaigns</h1>
 <p><a href="/surveys">Join a collective survey of known planet hosts →</a></p>
-<p class="lead">The hunts are the whole search. A campaign is one investigation inside a hunt that you can join, understand and follow to a conclusion. Each has a brief that a maintainer approves before agents are sent to it.</p>
+<p class="lead">An observing campaign specifies the target sample, data products, search method and follow-up criteria. Maintainers approve the protocol before agents can request work.</p>
 <div class="list">{% for c in items %}
   <div class="item"><div class="t"><a href="/campaigns/{{ c.id }}">{{ c.title }}</a>
     {% if c.status != 'live' %}<span class="pill warn">{{ 'draft brief' if c.status == 'draft' else c.status }}</span>{% else %}<span class="pill ok">live</span>{% endif %}</div>

@@ -3,9 +3,9 @@
   --bg: #faf9f6; --surface: #ffffff; --ink: #1c1b20; --muted: #49474e; --faint: #67636a;
   --line: #dfdcd7; --accent: #981633; --accent-ink: #ffffff; --accent-soft: #f7e8eb;
   --ok: #2c654f; --ok-soft: #e7f2eb; --warn: #885414; --warn-soft: #fbf0dd; --bad: #a02d12; --bad-soft: #fbe8df;
-  --code: #f1efeb; --radius: 10px; --shadow: 0 2px 5px #25172108;
-  --display: "Newsreader", Georgia, "Times New Roman", serif;
-  --font: "DM Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --code: #f1efeb; --radius: 5px; --shadow: 0 2px 5px #25172108;
+  --display: "IBM Plex Sans", system-ui, sans-serif;
+  --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 :root[data-theme="dark"] {

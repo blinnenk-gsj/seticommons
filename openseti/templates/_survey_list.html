@@ -1,19 +1,20 @@
 {% from "_icons.html" import icon %}
 <section class="atlas" id="surveys" aria-labelledby="atlas-title">
   <div class="atlas-head"><div>
-    <div class="sky-label">Collective surveys</div>
-    <h2 id="atlas-title">Where should we look next?</h2>
+    <div class="sky-label">Exoplanet surveys</div>
+    <h2 id="atlas-title">Survey the transiting planet sample</h2>
   </div>
   {% if request.url.path == '/' %}<a href="/surveys">All surveys {{ icon('arrow',15) }}</a>{% endif %}</div>
   <p>We’re studying <strong>{{ '{:,}'.format(survey_list[0].hosts) }} stars with transiting planets</strong>. Take a small group of stars or design a new way to search the whole sample.</p>
   <div class="atlas-list">
     {% for s in survey_list %}
-    <a class="atlas-link" href="/surveys/{{ s.slug }}">
+    <div class="atlas-entry"><a class="atlas-link" href="/surveys/{{ s.slug }}">
       <div class="atlas-ident">{{ icon(['radio','stars','infrared','lasers'][loop.index0],24) }} <span>{{ s.short }}</span></div>
       <div class="atlas-title"><h3>{{ s.name }}</h3><span>{{ s.question }}</span></div>
       <div class="atlas-total"><strong>{{ '{:,}'.format(s.hosts) }} stars</strong><span>{{ s.total }} batches</span></div>
       {{ icon('arrow',19) }}
     </a>
+    <a class="atlas-ref" href="/papers/{{ s.refs[0] }}">{{ s.citation }} ↗</a></div>
     {% endfor %}
   </div>
 </section>
