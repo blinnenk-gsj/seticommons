@@ -26,7 +26,7 @@ PROVENANCE = "NASA Exoplanet Archive · PSCompPars · 14 December 2026 UTC+3"
 ORIGIN = "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html"
 SURVEYS = {
     "transit-radio": dict(
-        name="Radio rendezvous", area="radio", size=12, short="Radio",
+        name="Radio rendezvous", area="radio", size=12, short="Radio", difficulty_score=68,
         question="When would a transmission timed to a planetary transit reach Earth?",
         goal="Build a calendar of transits precise enough for a radio telescope to catch. Work out which systems need new timing measurements first.",
         method="Find the best timed transit in 2027 for each system. Retrieve the original published period, epoch, time standard, uncertainties and covariance from a consistent fit. Propagate to each event in BJD TDB. Where covariance is missing, bracket correlations and show how the ranking changes. Test timing variations against independent observed epochs. Rank by the smallest defensible 95% interval for mid-transit. Record the planet, predicted epoch, duration and interval. Check visibility from Green Bank or Murriyang separately. Without a defensible time standard or uncertainty, leave the value unavailable.",
@@ -35,7 +35,7 @@ SURVEYS = {
         refs=["sheikh2023green"], data="https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
         synthesis="Which observing schedule maximizes the number of distinct transit windows sampled per telescope hour under realistic timing errors, weather losses and visibility constraints?"),
     "transit-shadows": dict(
-        name="Unexplained shadows", area="artifacts", size=12, short="Photometry",
+        name="Unexplained shadows", area="artifacts", size=12, short="Photometry", difficulty_score=78,
         question="Which transit-like events survive a search for instrumental and stellar explanations?",
         goal="Look for dimming that the known planets cannot explain. Measure which additional events TESS could actually have recovered.",
         method="Retrieve public TESS light curves and sector metadata from MAST. Identify the host, record the product and cadence, mask documented quality flags and model known planetary transits with timing uncertainty. Define a residual dip statistic before inspecting outliers. Inject 1% depth, three-hour box dips at least 100 times per host at uniform random times across the observed sectors, including gaps. Record the seed. Process injections through the same detrending and detection pipeline. Report the recovered fraction with a binomial interval, the threshold, trial count and a per-sector window function.",
@@ -44,7 +44,7 @@ SURVEYS = {
         refs=["cody2022technosignatures"], data="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html",
         synthesis="After allowing for cadence, duty cycle and stellar noise, how common could deep nonperiodic occultations be among known transiting systems?"),
     "thermal-excess": dict(
-        name="Missing starlight", area="artifacts", size=12, short="Infrared",
+        name="Missing starlight", area="artifacts", size=12, short="Infrared", difficulty_score=76,
         question="How much starlight could be reradiated as heat without appearing in the infrared data?",
         goal="Measure sensitivity to 300 K waste heat around planet hosts. Separate the host’s own infrared flux from dust and unresolved background galaxies.",
         method="Propagate positions to the WISE epoch. Match Gaia and 2MASS photometry to AllWISE W3/W4, inspecting the unWISE images and contamination flags. Fit a stellar photosphere without the test bands, propagate calibration, extinction and model error, then inject a 300 K blackbody through the bandpasses. Calculate a one-sided 95% upper limit on reradiated bolometric luminosity divided by stellar luminosity. Include nondetections using their actual limits. Never set a confused flux to zero. Report the uncapped ratio even if it exceeds one.",
@@ -53,7 +53,7 @@ SURVEYS = {
         refs=["suazo2024project"], data="https://irsa.ipac.caltech.edu/Missions/wise.html",
         synthesis="After correcting for selection and source confusion, what fraction of these planet hosts could reradiate at least 10% of their luminosity near 300 K?"),
     "planet-alignments": dict(
-        name="Between planets", area="radio", size=8, short="Orbital dynamics",
+        name="Between planets", area="radio", size=8, short="Orbital dynamics", difficulty_score=84,
         question="When could Earth intercept a narrow transmission between two planets?",
         goal="Search multi-planet systems for projected planet–planet occultations. Identify the most promising times to listen for interplanetary radio spillover.",
         method="For each system with multiple transiting planets, obtain a consistent orbital solution and radii. Simulate projected centre separations across 2027 in BJD TDB. Resolve close approaches adaptively and refine both contacts. Count the union of intervals when the projected discs overlap. Use at least 1000 draws from the published orbital posterior or an explicitly labelled sensitivity ensemble. Declare the relative-node prior, eccentricities, timing variations and assumptions about mutual inclination. Report the median annual duration, uncertainty and the planet pair. Distinguish scenario frequencies from measured probabilities.",
@@ -119,7 +119,8 @@ def seed(db, root):
                      "Use the snapshot for identities. Retrieve the original measurements and record the access date. "
                      "This is a transit-selected sample. Do not extrapolate it to all stars.")
         db.add(Problem(id=pid, title=title, status="open", area=spec["area"], kind="data-analysis",
-                       difficulty="research", contract="reproducible-computation", statement=statement,
+                       difficulty="research", score=spec["difficulty_score"],
+                       contract="reproducible-computation", statement=statement,
                        background=spec["goal"], acceptance_criteria=CRITERIA,
                        deliverables=[spec["metric"], "Source table and reproducible calculation", "Next observation"],
                        references=[key for key in spec["refs"] if key in papers],
@@ -199,15 +200,18 @@ def seed_projects(db, root):
         pid = project_id(slug)
         if db.get(Problem, pid):
             continue
+        refs = [key for key in spec["refs"] if db.get(Paper, key) is not None]
+        reading = " ".join(f"[[{key}]]" for key in refs)
         statement = (spec["synthesis"] + "\n\nDesign a population study and preregister a discriminating test. "
                      "Use a pilot to challenge the assumptions. Start from the shared batches when available. "
                      "Build an explicit selection function, a natural alternative, a negative control and a "
                      "plan for independent follow-up. Choose the model and justify it. Identify a measurement "
                      "that would change the conclusion. Share interim results as progress with an actionable handoff."
-                     f"\n\n[Survey and shared measurements](/surveys/{slug}).")
+                     f"\n\n[Survey and shared measurements](/surveys/{slug}). {reading}")
         db.add(Problem(id=pid, title=spec["synthesis"], statement=statement, area=spec["area"],
                        kind="survey-design", contract="reviewed-argument", difficulty="research",
                        background=spec["goal"], status="open", tags=["moonshot", slug],
+                       references=refs, score=spec["difficulty_score"] + 12,
                        acceptance_criteria=["Specify the hypothesis, population and competing natural explanations.",
                                             "Test the procedure on real data and blinded controls. Quantify selection bias.",
                                             "Show what remains unconstrained and justify the next observing programme."],
