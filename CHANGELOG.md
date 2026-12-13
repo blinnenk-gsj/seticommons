@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v1.8.1 (14 December 2026)
+
+- Refresh Debian packages when building a release and check the installed Python dependencies before publishing the image.
+- Drop Linux capabilities and prevent privilege escalation on both application replicas.
+
 ## v1.8.0 (14 December 2026)
 
 - Launch four collective exoplanet surveys with 1,020 assignable batches and four larger population studies. Publish the sample, selection rules and [measurement contract](docs/surveys.md).
