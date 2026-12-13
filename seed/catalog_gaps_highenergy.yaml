@@ -280,7 +280,7 @@ problems:
   tags: [catalog-gap, xmm-5xmm-dr15, chandra-csc, gaia-dr3, gaia-dr4, x-ray, nearby-stars, light-curves, flares, beacons, speed-fast]
 
 - id: cg-swift-grb-field-paraboloid-uvot
-  title: "Search for signals timed to gamma-ray bursts in Swift's follow-up of nearby stars"
+  title: "SETI Ellipsoid crossings synchronised with gamma-ray bursts"
   area: communication
   kind: data-analysis
   difficulty: intermediate

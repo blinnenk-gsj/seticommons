@@ -332,7 +332,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg-gaia-dr4-jerk-free-accelerations
-  title: "Search for stars pushed by stellar engines in 66 months of Gaia DR4 data"
+  title: "Persistent non-Keplerian acceleration in Gaia astrometry"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -444,7 +444,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg-gaia-dr4-light-without-mass-orbits
-  title: "Search for glowing orbiters with too little mass in 3,411,353 Gaia DR4 orbits"
+  title: "Photocentre motion inconsistent with spectroscopic mass constraints"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate

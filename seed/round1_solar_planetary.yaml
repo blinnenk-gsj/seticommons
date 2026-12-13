@@ -5,7 +5,7 @@
 problems:
 
 - id: sol-sbdb-nongrav-area-to-mass-census
-  title: "Search for asteroids too light to be rock among 637 with odd orbit pushes"
+  title: "Asteroids with anomalous area-to-mass ratios"
   area: solar-system
   kind: data-analysis
   difficulty: starter

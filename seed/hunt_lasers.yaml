@@ -350,7 +350,7 @@ problems:
 # ------------------------------------------------------------------ high-resolution archives
 
 - id: h-lasers-harps-all-epochs-transient-lines
-  title: "Search for laser signals in 356,361 HARPS spectra"
+  title: "Multi-epoch optical SETI in 356,000 HARPS spectra"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -543,7 +543,7 @@ problems:
   tags: [hunt-lasers, laser-line, keck, hires, white-dwarfs, open-data, tier-raw, speed-medium]
 
 - id: h-lasers-nirps-spirou-telecom-lines
-  title: "Search for telecom-band laser signals from nearby red dwarfs in infrared spectra"
+  title: "Narrowband emission at 1064 and 1550 nm in M-dwarf spectra"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1305,7 +1305,7 @@ problems:
   tags: [hunt-lasers, laser-line, stacking, schelling-point, population-limit, desi, lamost, gaia-dr4, speed-fast]
 
 - id: h-lasers-cross-survey-line-recurrence
-  title: "Seen twice? Recheck every laser candidate in a second survey"
+  title: "Independent recovery of laser candidates across spectrographs"
   area: optical-ir
   kind: methods
   difficulty: intermediate

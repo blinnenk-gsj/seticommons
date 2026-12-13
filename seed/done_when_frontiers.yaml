@@ -1,0 +1,37 @@
+done_when:
+  frontier-lens-sample:
+    line: Release the paired-exposure table and effective observing time in seconds for each channel width. If
+      the intersection is empty, give the limiting cadence and a feasible pair of new observations.
+    score: 74
+  frontier-lens-pilot:
+    line: Publish the recovery probability and false-alarm rate as functions of delay, flux ratio and drift. Separate
+      surrogate performance from on-target exposure.
+    score: 87
+  frontier-lens-inference:
+    line: Report effective source-years and limits or forecasts versus intrinsic power, with a sensitivity analysis
+      for delay and magnification biases.
+    score: 95
+  frontier-transit-zone-sample:
+    line: Publish a table of crossing epochs, membership probabilities and changes relative to the static catalogue,
+      with propagated uncertainties.
+    score: 75
+  frontier-transit-zone-pilot:
+    line: Deliver a reproducible exposure table and EIRP threshold curves with off-axis sensitivity, repeat visits
+      and missing data accounted for.
+    score: 85
+  frontier-transit-zone-inference:
+    line: Release a schedule and uncertainty intervals for the change in expected detectable systems per telescope
+      hour under each explicit prior.
+    score: 93
+  frontier-binary-sample:
+    line: Publish the pilot catalogue, held-out residual distribution and probability of retaining a pair as a
+      function of intercepted luminosity.
+    score: 74
+  frontier-binary-pilot:
+    line: Release component-level flux posteriors and a recovery matrix in temperature, separation, background
+      density and intercepted luminosity.
+    score: 87
+  frontier-binary-inference:
+    line: Publish the likelihood, coverage checks, credible limits and a follow-up observation that best separates
+      dust, confusion and thermal reradiation.
+    score: 96

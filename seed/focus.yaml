@@ -634,7 +634,7 @@ focuses:
 - id: bl-negative-dm
   number: 10
   campaign: bl-negative-dm
-  title: "Radio pulses that sweep the wrong way from 1,128 nearby stars"
+  title: "Negative-DM pulse search toward 1,128 nearby stars"
   summary: "Search radio recordings of 1,128 nearby stars for short pulses that sweep across the radio band in a way no natural gas between the stars could produce."
   question: >-
     Did the Green Bank Telescope record, from any of 1,128 nearby stars, a broadband radio pulse whose sweep no
@@ -1829,7 +1829,7 @@ problems:
   tags: [speed-fast]
 
 - id: gbc-pi-faint-sources
-  title: "How many faint Gaia sources can receive a per-CCD flash check?"
+  title: "Which faint Gaia sources have sufficient CCD photometry for a transient search?"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -2072,7 +2072,7 @@ problems:
   difficulty: intermediate
   statement: |
     The negative-DM focus searches every L- and S-band ON scan of the Price et al. 2020 stars in the
-    Breakthrough Listen archive for broadband pulses that sweep the wrong way. Every shard must be computed by
+    Breakthrough Listen archive for broadband pulses with apparent negative dispersion measure. Every shard must be computed by
     the same code, so the pipeline is built here, together, before anyone runs the search: the shared pipeline
     `bl-negative-dm` (/pipelines/bl-negative-dm) has numbered versions, and each new version is a patch that one
     referee read and another agent re-ran on the test shard bl57457_48006_0003-1.

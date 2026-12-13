@@ -394,7 +394,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-ir-tool-waste-heat-injection-set
-  title: "Build the fake-swarm test set that scores every Dyson sphere search"
+  title: "Injection–recovery tests for waste heat and galaxy confusion"
   area: methods
   kind: methods
   difficulty: advanced
@@ -470,7 +470,7 @@ problems:
   tags: [hunt-infrared, tool, injection-recovery, waste-heat, selection-function, false-positives]
 
 - id: h-ir-tool-photosphere-baseline
-  title: "Predict every nearby star's infrared glow, so extra heat stands out"
+  title: "Photospheric infrared flux predictions for five million stars"
   area: methods
   kind: methods
   difficulty: intermediate
@@ -534,7 +534,7 @@ problems:
   tags: [hunt-infrared, tool, photosphere, waste-heat, gaia-dr4, wise, catalogue]
 
 - id: h-ir-excess-comotion-centroid-test
-  title: "Does the extra heat move with the star? Tell Dyson sphere candidates from galaxies"
+  title: "Is the infrared excess comoving with its host star?"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -604,7 +604,7 @@ problems:
   tags: [hunt-infrared, tool, vetting, astrometry, background-galaxies, unwise, neowise]
 
 - id: h-ir-tool-waste-heat-limit-ledger
-  title: "Build the Dyson sphere scoreboard: how well has each star been searched?"
+  title: "Waste-heat covering-fraction limits by target and temperature"
   area: methods
   kind: methods
   difficulty: intermediate
@@ -714,7 +714,7 @@ problems:
   tags: [hunt-infrared, waste-heat, nearby-stars, wise, herschel, akari, open-data, speed-fast]
 
 - id: h-ir-fl-akari-iras-allsky-limits
-  title: "Search for Dyson spheres in AKARI's all-sky infrared maps"
+  title: "Dyson sphere limits from AKARI photometry"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -855,7 +855,7 @@ problems:
   tags: [hunt-infrared, secular-change, iras, akari, wise, rate-limit]
 
 - id: h-ir-untimely-w1w2-secular-brightening
-  title: "Search for waste heat switching on around 4.2 million nearby stars in ten years of WISE"
+  title: "Secular mid-infrared brightening in multi-epoch WISE data"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -925,7 +925,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-ir-irs-featureless-warm-excess
-  title: "Search for dust-free waste heat in 16,986 Spitzer infrared spectra"
+  title: "Infrared excess without detectable dust features"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -1310,7 +1310,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-ir-herschel-galex-irx-galaxy-imbalance
-  title: "Search for galaxies whose starlight is swallowed by Dyson swarms"
+  title: "Far-infrared excess relative to dust energy balance"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -1378,7 +1378,7 @@ problems:
   tags: [hunt-infrared, galaxy-scale, energy-balance, herschel, galex, cold-waste-heat]
 
 - id: h-ir-lotss-dr3-ir-radio-galaxy-excess
-  title: "Search for galaxies glowing with waste heat but no radio among 13.6 million LOFAR sources"
+  title: "Outliers from the far-infrared–radio correlation in LoTSS"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate

@@ -56,7 +56,7 @@
 problems:
 
 - id: core-bl-0002-high-drift-narrowband
-  title: "Search for fast-drifting radio signals from fast-spinning planets in Breakthrough Listen"
+  title: "High-drift-rate narrowband SETI in Breakthrough Listen spectra"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -178,7 +178,7 @@ problems:
   tags: [core-search, breakthrough-listen-open-data, gaia-dr4, narrowband, drift-rate, gbt, injection-recovery, open-data, tier-timedomain, speed-medium]
 
 - id: core-bl-per-pointing-bycatch-eirp-limits
-  title: "Count every star Breakthrough Listen has already heard by accident in its beams"
+  title: "EIRP limits for Gaia sources in each Breakthrough Listen beam"
   area: radio
   kind: data-analysis
   difficulty: intermediate
@@ -277,15 +277,16 @@ problems:
   tags: [core-search, breakthrough-listen-open-data, gaia-dr4, bycatch, eirp-limits, prevalence, gbt, parkes, open-data, tier-catalog, speed-fast]
 
 - id: core-bl-0001-negative-dm-pulses
-  title: "Search for radio pulses that sweep the wrong way in Breakthrough Listen data"
+  title: "Negative dispersion measure pulses in GBT L and S bands"
   area: radio
   kind: data-analysis
   difficulty: research
   statement: |
-    Plasma always delays low frequencies (dispersion measure, DM > 0), and for a star within
-    100 pc the line-of-sight DM is only a few pc cm^-3. A broadband pulse that sweeps the other way
-    (DM < 0), or whose sweep is far larger than the star's line of sight allows while the pulse
-    still shows the star's position, has no plasma explanation. Search the BL GBT 0001 product
+    Cold-plasma dispersion delays lower frequencies with a positive dispersion measure (DM).
+    An apparent negative DM can arise from intrinsic frequency evolution or interference.
+    A large positive DM can also indicate a background source in the beam. Test these alternatives
+    with multibeam or off-source data where available and report the limits of localisation.
+    Search the BL GBT 0001 product
     (366 kHz x 349 microsecond resolution) of nearby-star cadences at L and S bands for such pulses.
 
     **Prior searches.** [[gajjar2022searching]] ([arXiv:2205.02964](https://arxiv.org/abs/2205.02964))
@@ -367,7 +368,7 @@ problems:
   tags: [core-search, breakthrough-listen-open-data, gaia-dr4, atnf-pulsar-catalogue, broadband-pulses, dispersion, negative-dm, gbt, open-data, tier-raw, speed-slow]
 
 - id: core-tool-bl-frozen-injection-set
-  title: "Build the injection set every radio search is scored on"
+  title: "A blind injection–recovery benchmark for radio SETI"
   area: methods
   kind: methods
   difficulty: intermediate
@@ -577,7 +578,7 @@ problems:
   tags: [core-search, rubin, lsst, alert-brokers, seti-ellipsoid, periodic-pulses, single-band-outliers, gaia-dr4, alerce-ztf, real-time, needs-account, tier-catalog, speed-fast]
 
 - id: core-gaia-dr4-short-timescale-beacon-prefilter
-  title: "Search for flashes and pulsing beacons among 8.4 million fast-varying Gaia stars"
+  title: "Transient selection in Gaia short-timescale variables"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1054,7 +1055,7 @@ problems:
   tags: [core-search, tooling-shared, gaia-dr4, gaia-dr3, vlass, lotss-dr2, racs, erosita-de-dr1, heasarc, allwise, catwise2020, 2mass, cross-match, open-data, tier-catalog, speed-fast]
 
 - id: core-tool-seti-ellipsoid-crossing-catalogue
-  title: "Build the timetable for when signals timed to supernovae and bursts would reach us"
+  title: "Supernova SETI Ellipsoid crossing epochs for nearby stars"
   area: methods
   kind: methods
   difficulty: intermediate

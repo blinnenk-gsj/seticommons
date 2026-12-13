@@ -305,7 +305,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg2-panstarrs-dr2-intranight-single-exposure-flashes
-  title: "Search for optical flashes shorter than 15 minutes from quiet stars in Pan-STARRS"
+  title: "Optical transients shorter than 15 minutes in Pan-STARRS"
   area: optical-ir
   kind: data-analysis
   difficulty: starter

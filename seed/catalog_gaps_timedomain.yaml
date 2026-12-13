@@ -33,7 +33,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg-kepler-tess-transit-sequence-structure
-  title: "Search for messages written in the timing of 295,187 Kepler transits"
+  title: "Structured transit timing variations beyond dynamical models"
   area: communication
   kind: data-analysis
   difficulty: starter
@@ -165,7 +165,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg-koi-toi-transit-shape-census
-  title: "Search for megastructure-shaped transits among all Kepler and TESS planet candidates"
+  title: "Anomalous transit morphology in Kepler and TESS candidates"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -299,7 +299,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg-tess-20s-subminute-flashes
-  title: "Search for sub-minute beacon flashes in 162,085 TESS 20-second light curves"
+  title: "Sub-minute optical transients in 162,085 TESS light curves"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate

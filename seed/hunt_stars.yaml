@@ -351,7 +351,7 @@ problems:
   tags: [hunt-stars, stellar-thrust, gaia-dr4, astrometry, radial-velocity, nearby-stars, open-data, speed-fast]
 
 - id: h-stars-gaia-rv-trend-thrust
-  title: "Search for stars being pushed toward or away from us in 36,784 Gaia velocity trends"
+  title: "Secular radial-velocity trends in Gaia DR4"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -438,7 +438,7 @@ problems:
   tags: [hunt-stars, stellar-thrust, gaia-dr4, radial-velocity, nss, open-data, speed-fast]
 
 - id: h-stars-harps-rvbank-precision-thrust
-  title: "Search for stellar engines in 18 years of HARPS velocities of 5,239 stars"
+  title: "Line-of-sight acceleration limits from long-baseline HARPS data"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -698,7 +698,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-stars-gaia-gspspec-lanthanide-salting
-  title: "Search for stars salted with nuclear waste among 35.8 million Gaia stars"
+  title: "Correlated neutron-capture element anomalies in Gaia spectra"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -791,7 +791,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: h-stars-gaia-alert-grey-fades
-  title: "Search for megastructure shadows among 10,852 Gaia alerts"
+  title: "Achromatic occultation candidates in Gaia photometric alerts"
   area: artifacts
   kind: data-analysis
   difficulty: starter
@@ -870,7 +870,7 @@ problems:
   tags: [hunt-stars, first-light, grey-dips, gaia-dr4, alerts, open-data, speed-fast]
 
 - id: h-stars-gaia-dr4-grey-secular-trends
-  title: "Search for stars slowly dimmed by megastructures in 66 months of Gaia data"
+  title: "Long-term achromatic attenuation in Gaia DR4"
   area: artifacts
   kind: data-analysis
   difficulty: advanced

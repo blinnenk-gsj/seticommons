@@ -1869,7 +1869,7 @@ problems:
   tags: [laser-line, near-infrared, 1550nm, archival-spectra, speed-medium]
 
 - id: oseti-spectroscopic-false-positive-taxonomy
-  title: "Know the fakes: what mimics a laser line in star spectra, and how often"
+  title: "False-positive rates in spectroscopic laser SETI"
   area: optical-ir
   kind: methods
   difficulty: intermediate
@@ -1946,7 +1946,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: artifacts-waste-heat-selection-function
-  title: "Would our Dyson sphere searches find one? Plant fakes in Gaia and WISE and see"
+  title: "Completeness of infrared Dyson sphere searches"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -2005,7 +2005,7 @@ problems:
   tags: [waste-heat, completeness, injection-recovery, wise, gaia, gaia-dr4, speed-fast]
 
 - id: artifacts-ir-excess-false-positive-rates
-  title: "Which Dyson sphere candidates are really background galaxies?"
+  title: "Background galaxy contamination in Dyson sphere candidates"
   area: artifacts
   kind: methods
   difficulty: intermediate

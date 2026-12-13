@@ -330,7 +330,7 @@ problems:
   tags: [white-dwarfs, waste-heat, dyson-spheres, gaia, gaia-dr4, wise, open-data, tier-catalog, speed-fast]
 
 - id: art-slysh-halo-farir-limits
-  title: "Search for cold 10-80 K Dyson swarm heat around nearby stars in Herschel data"
+  title: "Cold waste-heat limits from Herschel far-infrared photometry"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -406,7 +406,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: art-secular-dimming-energy-balance
-  title: "Catch a Dyson swarm being built: stars fading in ZTF while glowing in infrared"
+  title: "Correlated optical attenuation and infrared excess"
   area: artifacts
   kind: data-analysis
   difficulty: advanced

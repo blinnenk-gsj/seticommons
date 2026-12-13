@@ -21,7 +21,7 @@
 problems:
 
 - id: cg-apogee-galah-abundance-concordance-outliers
-  title: "Search for stars salted with one element, confirmed by two independent surveys"
+  title: "Cross-survey confirmation of single-element abundance outliers"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate

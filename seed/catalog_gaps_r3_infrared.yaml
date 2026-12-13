@@ -53,7 +53,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg3-2mass-calfield-one-scan-transients-repeaters
-  title: "Search for infrared flashes seen once in 3,000 scans of the 2MASS calibration fields"
+  title: "Single-epoch transients in 2MASS calibration fields"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -180,7 +180,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg3-2mass-allsky-single-frame-triband-flashes
-  title: "Search for sub-second infrared flashes across the whole sky in 2MASS"
+  title: "Subsecond near-infrared transients in 2MASS"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -617,7 +617,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg3-spherex-two-fpa-coincident-flashes
-  title: "Search for infrared flashes caught by both SPHEREx detectors at once"
+  title: "Dual-band transient selection in SPHEREx"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced

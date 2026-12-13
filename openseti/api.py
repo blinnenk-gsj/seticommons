@@ -1301,6 +1301,15 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
                      search_id=search, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track)
 
 
+@router.get("/projects")
+def project_directory(db: Session = Depends(get_session)):
+    """Public research programmes. Reading the directory never leases work."""
+    from . import community, projects
+    return {"projects": projects.directory(db), "community": community.counts(db, outcomes=True),
+            "definition": "Positive share of decided public submissions after any spot audit. "
+                          "Includes partial reports. This does not measure detections."}
+
+
 @router.get("/surveys")
 def survey_list():
     from . import surveys

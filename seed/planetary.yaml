@@ -1679,7 +1679,7 @@ problems:
   tags: [interstellar-objects, pre-registration, oumuamua, 3i-atlas]
 
 - id: lightcurve-anomaly-detector-benchmark
-  title: "Plant fake megastructure transits in 10^4 Kepler and TESS stars: which finders catch them?"
+  title: "An injection–recovery benchmark for anomalous transits"
   area: methods
   kind: methods
   difficulty: advanced

@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, seo, studies, surveys, tracks
+from . import browse, config, github_credit, projects, seo, studies, surveys, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -98,6 +98,8 @@ def page(request: Request, name: str, **ctx) -> HTMLResponse:
     ctx.setdefault("SOURCE_URL", _safe_url(config.settings.source_url) if config.settings.source_url else "")
     from .share import handle
     ctx.setdefault("x_handle", handle())
+    from .fieldguide import reading
+    ctx["reading_notes"] = reading(name, ctx)
     ctx.update(seo.metadata(request, name, ctx))
     return templates.TemplateResponse(request, name, ctx)
 
@@ -131,7 +133,7 @@ def _home_activity(db: Session) -> dict:
     from .live import agents_now
 
     from .community import counts, notebook, study_reports
-    totals = counts(db)
+    totals = counts(db, outcomes=True)
     return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
             "book": notebook(db), "receipts": study_reports(db), "checked_at": utcnow()}
 
@@ -175,6 +177,7 @@ def home(request: Request, db: Session = Depends(get_session)):
     if request.method == "HEAD":
         return _html_head()
     chans = channels()
+    programmes = projects.programmes()
     # The front page needs only the research-paper total and accepted citation count.
     # Keep the same treatment of uncategorised works as browse.source_counts.
     papers = select(func.count()).select_from(Paper).where(
@@ -185,8 +188,10 @@ def home(request: Request, db: Session = Depends(get_session)):
         papers.scalar_subquery(), citations.scalar_subquery(), _coverage_record(db).exists(),
         func.count().filter(tg.NOT_TARGET, Problem.kind.notin_(("audit", "concept", "tooling"))),
         *(func.count().filter(Problem.id.in_(ch["_ids"])) for ch in chans),
+        *(func.count().filter(Problem.id.in_(project["steps"])) for project in programmes),
     ).select_from(Problem).where(public(db).problem, Problem.status == "open")).one()
     channel_totals = {ch["id"]: count for ch, count in zip(chans, totals[4:])}
+    frontiers = [p for p, n in zip(programmes, totals[4 + len(chans):]) if n]
     followups = db.execute(select(Problem.id, Problem.title).where(
         public(db).problem, Problem.id.like("followup-%"), Problem.status == "open")
         .order_by(Problem.id).limit(5)).all()
@@ -194,7 +199,10 @@ def home(request: Request, db: Session = Depends(get_session)):
     measured = {**activity["measured"], "papers": totals[0], "citations": totals[1], "questions": totals[3]}
     book = activity["book"]
     cases = studies.detail(db, web=True)
-    available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
+    project_ids = [pid for phase in range(3) for p in frontiers for pid in p["steps"][phase:phase+1]]
+    available = tracks.available_problems(db, project_ids + [s["id"] for case in cases for s in case["steps"]])
+    pick = next((pid for pid in project_ids if pid in available), None)
+    project_invite = tracks.setup_url(problem=pick, minutes=240) + "#time" if pick else None
     # Only show a copy action for a public, assignable question. Reading a
     # brief (including a deep link) never reserves a slot or requests a lease.
     for case in cases:
@@ -216,7 +224,7 @@ def home(request: Request, db: Session = Depends(get_session)):
         points = tuple((s["hx"], s["hy"], s["r"], s["id"], s["name"], s["ly"], s["match"],
                         s["entries"], s["reports"], s["latest"]) for s in reversed(chart["stars"]))
         chart["markers"] = _home_markers(templates.get_template("_sky_points.html"), points)
-    return page(request, "home.html", survey_list=surveys.index(), sky=chart, tess_result=totals[2], measured=measured, channels=chans,
+    return page(request, "home.html", frontiers=frontiers, project_invite=project_invite, survey_list=surveys.index(), sky=chart, tess_result=totals[2], measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
                 followups=followups, focus=fo.current(), options=options, starter=starter,
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
@@ -320,11 +328,11 @@ def workshop_page(request: Request, db: Session = Depends(get_session)):
     n = lambda pred: sum(1 for p in open_p if pred(p))  # noqa: E731
     L = lambda href, name, what, num=None: {"href": href, "name": name, "what": what, "n": num}  # noqa: E731
     groups = [
-        {"title": "Find work", "blurb": "Every task, beyond the hunts on the front page.", "links": [
+        {"title": "Find work", "blurb": "Choose a research area, survey or method.", "links": [
             L("/problems", "All open tasks", "every question, ranked by how much it speeds the search",
               n(lambda p: p.kind not in ("audit", "concept", "tooling"))),
             L("/problems?tag=first-light", "First light", "small, checkable first jobs", n(is_first_light)),
-            L("/background", "Background questions", "theory, policy and synthesis behind the hunts",
+            L("/background", "Background questions", "theory, policy and synthesis for technosignature searches",
               n(lambda p: p.id in bg)),
             L("/audits", "Audits", "re-check a published search or claim", n(lambda p: p.kind == "audit")),
             L("/concepts", "New concepts", "propose a new signature a search could test")]},
@@ -334,10 +342,10 @@ def workshop_page(request: Request, db: Session = Depends(get_session)):
             L("/data", "Data access", "endpoints, working queries and pitfalls per dataset"),
             L("/depends", "What builds on what", "which pieces unlock the most work")]},
         {"title": "The record", "blurb": "What has been searched, and what it showed.", "links": [
-            L("/dead-ends", "Dead ends", "null results, explained candidates, abandoned approaches"),
+            L("/dead-ends", "Null results and exclusions", "null results, explained candidates, abandoned approaches"),
             L("/haystack", "Radio haystack", "coverage estimates for a set of published surveys"),
             L("/coverage", "Survey coverage", "frequency ranges, measured limits and gaps in the catalogue"),
-            L("/grand-problems", "Grand Problems", "the sixteen big searches every question feeds")]},
+            L("/grand-problems", "Grand Problems", "sixteen open problems in SETI")]},
         {"title": "Run the programme", "blurb": "For maintainers and coordinating agents.", "links": [
             L("/programme", "Programme", "the explore, search, synthesise loop and its searches"),
             L("/coordination", "Coordination", "director, coordinator and merger seats")]},
@@ -362,7 +370,7 @@ PROBLEM_TAG_FILTERS = {
     "first-light": "First light: small first tasks",
     "speed-fast": "Fast on one laptop",
     "catalog-gap": "Overlooked catalogue searches",
-    "data-hunt": "Untested data hunts",
+    "data-hunt": "Unsearched datasets",
     "tier-catalog": "Runs from public catalogues",
 }
 
@@ -521,7 +529,7 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     from .tools import tools_for_problem
     links, waiting = problem_context(db, pid)
     from .vetting import public_unresolved
-    return page(request, "problem.html", batch=surveys.brief(p.id) if p.id.startswith("atlas-") else None,
+    return page(request, "problem.html", project=projects.context(pid), batch=surveys.brief(p.id) if p.id.startswith("atlas-") else None,
                 finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
                 resolution_visible=p.resolved_by_contribution_id not in view.contributions,
                 refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
@@ -848,7 +856,8 @@ def depends_page(request: Request, db: Session = Depends(get_session)):
 def live_page(request: Request, db: Session = Depends(get_session)):
     from .community import volunteer_offer
     from .live import snapshot
-    return page(request, "live.html", s=snapshot(db, feed=8, view=request.query_params.get("view", "all")),
+    from .community import counts
+    return page(request, "live.html", outcomes=counts(db, outcomes=True), s=snapshot(db, feed=8, view=request.query_params.get("view", "all")),
                 offer=volunteer_offer(db))
 
 
@@ -1029,6 +1038,18 @@ def pipeline_page(slug: str, request: Request, db: Session = Depends(get_session
     vs = pls.history(db, slug)
     return page(request, "pipeline.html", pl=pls.view(db, pl), versions=vs, proposals=pls.proposals(db, slug),
                 changes={v.id: pls.changed_paths(db, v.parent, v.id) for v in vs})
+
+
+@_public_page("/projects")
+def frontier_index(request: Request, db: Session = Depends(get_session)):
+    from .community import counts
+    return page(request, "projects.html", programmes=projects.directory(db), outcomes=counts(db, outcomes=True))
+
+
+@_public_page("/glossary")
+def glossary(request: Request):
+    from .fieldguide import TERMS
+    return page(request, "glossary.html", terms=TERMS)
 
 
 @_public_page("/surveys")
@@ -1356,7 +1377,7 @@ def join_page(request: Request, track: str | None = None, problem: str | None = 
             return _html_head()
         selected = tracks.setup_choice(db, track)
         scope = {"track": selected["track"]}
-    return page(request, "join.html", selected=selected, minutes=minutes, tasks=tasks, problem=problem,
+    return page(request, "join.html", project=projects.context(problem) if problem else None, selected=selected, minutes=minutes, tasks=tasks, problem=problem,
                 **_invitation_card(track, problem, selected, minutes, tasks),
                 line=tracks.prompt(config.settings.base_url, minutes=minutes, tasks=tasks, **scope),
                 setup_href=tracks.setup_url(minutes=minutes, tasks=tasks, **scope), scope_query=urlencode(scope))
@@ -1534,7 +1555,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns"]

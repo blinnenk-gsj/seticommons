@@ -195,7 +195,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: fu-oir-harps-tier5-laser-spikes
-  title: "Re-check the three unexplained laser spikes in HARPS"
+  title: "Follow-up spectroscopy of three HARPS emission-line candidates"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -443,7 +443,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: fu-art-random-transiter-tess-gaia-dr4
-  title: "Re-check the Random Transiter HD 139139: are its strange dips back in TESS?"
+  title: "Recurrence of aperiodic occultations in HD 139139"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate

@@ -295,7 +295,7 @@ problems:
   tags: [hunt-radio, first-light, breakthrough-listen-open-data, chirp, injection-recovery, gbt, open-data, speed-fast]
 
 - id: h-radio-htrus-one-beam-pilot
-  title: "Search one Parkes survey beam on a nearby star for backward-sweeping pulses"
+  title: "Negative-DM searches in multibeam pulsar data"
   area: radio
   kind: data-analysis
   difficulty: starter
@@ -356,7 +356,7 @@ problems:
 # ---------------------------------------------------------------- shared tool
 
 - id: h-radio-tool-new-morphology-injections
-  title: "Add short bursts, data carriers and chirps to the fake-signal test set"
+  title: "Completeness for bursts, modulated carriers and chirps"
   area: radio
   kind: methods
   difficulty: intermediate
@@ -405,7 +405,7 @@ problems:
 # ---------------------------------------------------------------- Breakthrough Listen GBT searches
 
 - id: h-radio-bl-subscan-narrowband-bursts
-  title: "Search for short radio bursts from the 100 nearest Breakthrough Listen stars"
+  title: "Subscan narrowband transients in GBT spectra"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -531,7 +531,7 @@ problems:
   tags: [hunt-radio, breakthrough-listen-open-data, modulated-carrier, signal-width, gbt, injection-recovery, open-data, tier-raw, speed-slow]
 
 - id: h-radio-bl-0001-linear-chirps
-  title: "Search for radio chirps from 1,327 nearby stars in Breakthrough Listen data"
+  title: "Linear radio chirps at high frequency drift rates"
   area: radio
   kind: data-analysis
   difficulty: advanced
@@ -795,7 +795,7 @@ problems:
   tags: [hunt-radio, parkes, htru, negative-dm, chirp, periodicity, broadband-pulses, bycatch, gaia-dr4, open-data, tier-raw, speed-slow]
 
 - id: h-radio-askap-hi-cube-spikes
-  title: "Search for single-frequency radio beacons in ASKAP sky cubes"
+  title: "Spectrally unresolved point sources in ASKAP H I cubes"
   area: radio
   kind: data-analysis
   difficulty: intermediate

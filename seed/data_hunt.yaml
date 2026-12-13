@@ -567,7 +567,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: hunt-gaia-dr4-sso-specular-flashes
-  title: "Search for mirror-flashing spacecraft among 436,551 asteroids seen by Gaia DR4"
+  title: "Specular glint candidates in Gaia asteroid photometry"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate

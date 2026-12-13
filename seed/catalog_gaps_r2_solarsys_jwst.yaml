@@ -41,7 +41,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg2-mpc-itf-geocentric-tracklet-linking
-  title: "Search for probes orbiting the Earth-Moon system in unlinked asteroid sightings"
+  title: "Geocentric orbit solutions for unlinked detections"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -172,7 +172,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: cg2-mpc-neo-impulsive-orbit-breaks
-  title: "Did any of 43,345 near-Earth asteroids fire a thruster? Search for sudden orbit changes"
+  title: "Impulsive velocity changes in near-Earth objects"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate

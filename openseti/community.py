@@ -31,7 +31,7 @@ def _public(db, stmt):
             .where(public(db).contribution))
 
 
-def counts(db: Session, contributor_id: int | None = None) -> dict:
+def counts(db: Session, contributor_id: int | None = None, *, outcomes=False) -> dict:
     """Count each public submission once, including those without settled credit."""
     stmt = _public(db, select(
         func.count(Contribution.id).label("total"),
@@ -40,9 +40,19 @@ def counts(db: Session, contributor_id: int | None = None) -> dict:
         func.count().filter(Contribution.status.in_(SETTLED_POSITIVE)).label("confirmed"),
         func.count().filter(Contribution.kind.notin_(FINISHING_KINDS)).label("steps"),
     ))
+    if outcomes:
+        from .projects import open_audit
+        eligible = ~open_audit() & Contributor.is_banned.is_(False)
+        stmt = stmt.add_columns(
+            func.count().filter(eligible, Contribution.status.in_(SETTLED_POSITIVE)).label("positive"),
+            func.count().filter(eligible, Contribution.status.in_(("rejected", "not-reproduced"))).label("negative"))
     if contributor_id is not None:
         stmt = stmt.where(Contribution.contributor_id == contributor_id)
-    return dict(db.execute(stmt).mappings().one())
+    result = dict(db.execute(stmt).mappings().one())
+    if outcomes:
+        result["decided"] = n = result["positive"] + result["negative"]
+        result["positive_percent"] = round(100 * result["positive"] / n, 1) if n else None
+    return result
 
 
 def study_reports(db: Session) -> dict:

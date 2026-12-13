@@ -533,7 +533,7 @@ problems:
 # ============================================================================================ tools
 
 - id: h-visitors-tool-orbit-fit-harness
-  title: "Build the orbit refitter: does this object feel a push no rock would?"
+  title: "Injection tests for non-gravitational orbit fitting"
   area: solar-system
   kind: methods
   difficulty: advanced
@@ -638,7 +638,7 @@ problems:
   tags: [hunt-visitors, tool, orbit-determination, non-gravitational-acceleration, area-to-mass, injection-recovery, open-data, speed-fast]
 
 - id: h-visitors-tool-vetting-kit
-  title: "Is it ours? Build a kit that checks every odd object against human hardware"
+  title: "Precovery and identification of artificial Earth objects"
   area: solar-system
   kind: methods
   difficulty: intermediate
@@ -719,7 +719,7 @@ problems:
 # ============================================================================================ first light
 
 - id: h-visitors-fl-reproduce-srp-controls
-  title: "Warm-up: measure the sunlight push on 2020 SO, 'Oumuamua and a dark comet"
+  title: "Compare non-gravitational acceleration in 2020 SO and 1I/ʻOumuamua"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -771,7 +771,7 @@ problems:
   tags: [hunt-visitors, first-light, area-to-mass, non-gravitational-acceleration, oumuamua, open-data, speed-fast]
 
 - id: h-visitors-fl-neocp-suspected-artificial
-  title: "Search for probes among new objects that move like spacecraft but match no launch"
+  title: "Orbit attribution for objects flagged as artificial by the MPC"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -883,7 +883,7 @@ problems:
   tags: [hunt-visitors, first-light, gaia-dr4, shapes, light-curves, asteroids, open-data, speed-fast]
 
 - id: h-visitors-fl-tess-asteroid-glints
-  title: "Search for glinting probes in 9,912 TESS asteroid light curves"
+  title: "Specular glint searches in TESS asteroid photometry"
   area: solar-system
   kind: data-analysis
   difficulty: starter
@@ -947,7 +947,7 @@ problems:
 # ============================================================================================ searches
 
 - id: h-visitors-nea-blind-srp-census
-  title: "Search for hollow probes among near-Earth asteroids too light for rock"
+  title: "Area-to-mass constraints on near-Earth asteroids"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1018,7 +1018,7 @@ problems:
   tags: [hunt-visitors, near-earth-objects, area-to-mass, non-gravitational-acceleration, probes, open-data, tier-catalog, speed-medium]
 
 - id: h-visitors-gaia-dr4-astrometric-nongrav
-  title: "Search for probes that feel more than gravity among 436,551 Gaia Solar System objects"
+  title: "Non-gravitational acceleration in Gaia minor-planet astrometry"
   area: solar-system
   kind: data-analysis
   difficulty: advanced
@@ -1100,7 +1100,7 @@ problems:
   tags: [hunt-visitors, gaia-dr4, astrometry, area-to-mass, impulsive-change, main-belt, open-data, tier-catalog, speed-fast]
 
 - id: h-visitors-fink-ssoft-phase-curve-outliers
-  title: "Search for flat or metal-skinned probes among 192,586 ZTF asteroids"
+  title: "Outliers in ZTF asteroid phase curves"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate
@@ -1408,7 +1408,7 @@ problems:
   tags: [hunt-visitors, rubin, near-earth-objects, area-to-mass, live-search, open-data, speed-fast]
 
 - id: h-visitors-alcdef-lightcurve-glints
-  title: "Search for glinting probes in 11 million asteroid light-curve points"
+  title: "Transient glints in 11 million asteroid photometric measurements"
   area: solar-system
   kind: data-analysis
   difficulty: intermediate

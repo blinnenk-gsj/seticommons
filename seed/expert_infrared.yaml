@@ -28,7 +28,7 @@ papers: []
 problems:
 
 - id: x-infrared-euclid-excess-host-galaxy-census
-  title: "Search Euclid's sharp images for the galaxies hiding behind Dyson sphere candidates"
+  title: "Background galaxy alignment in infrared excess samples"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate
@@ -114,7 +114,7 @@ problems:
   tags: [hunt-infrared, false-positives, background-galaxies, euclid, wise, gaia-dr4, vetting, contamination]
 
 - id: x-infrared-hatlas-stacked-cold-waste-heat
-  title: "Search for cold waste heat around 50,000 nearby stars by stacking Herschel-ATLAS maps"
+  title: "Stacked far-infrared excess for 50,000 nearby stars"
   area: artifacts
   kind: data-analysis
   difficulty: intermediate

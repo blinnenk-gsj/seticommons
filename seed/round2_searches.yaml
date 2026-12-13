@@ -360,7 +360,7 @@ problems:
   tags: [laser-line, globular-clusters, integral-field, muse, monochromatic, open-data, round-2, tier-timedomain, phase2-candidate, speed-medium]
 
 - id: r2-oir-gaia-dr4-ccd-subminute-flashes
-  title: "Catch seconds-long optical flashes in Gaia DR4's per-CCD photometry"
+  title: "Second-scale optical pulses in Gaia CCD photometry"
   area: optical-ir
   kind: data-analysis
   difficulty: research
@@ -448,7 +448,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: r2-art-gaia-dr4-grey-dips
-  title: "Search for megastructure shadows: colourless dips in Gaia DR4 light curves"
+  title: "Achromatic dimming in Gaia DR4 photometry"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -533,7 +533,7 @@ problems:
   tags: [megastructures, transits, achromatic-dimming, gaia-dr4, time-domain, open-data, round-2, tier-timedomain, phase2-candidate, speed-medium]
 
 - id: r2-art-desi-galaxy-energy-balance
-  title: "Search for galaxy-wide Dyson swarms in DESI galaxies"
+  title: "Mid-infrared excess beyond galaxy dust emission models"
   area: artifacts
   kind: data-analysis
   difficulty: advanced
@@ -857,7 +857,7 @@ problems:
 # ---------------------------------------------------------------------------
 
 - id: r2-meth-gaia-dr4-technosignature-selection-function
-  title: "Which dips, flashes and beacons can Gaia DR4 catch, and where in the sky?"
+  title: "Sky-dependent selection functions for Gaia DR4"
   area: methods
   kind: methods
   difficulty: advanced

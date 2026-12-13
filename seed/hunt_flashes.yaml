@@ -246,7 +246,7 @@ problems:
 # ============================================================ shared tools
 
 - id: h-flashes-tool-flash-exposure-ledger
-  title: "Build the flash ledger: how long has each nearby star been watched?"
+  title: "Effective exposure and pulse sensitivity by target"
   area: methods
   kind: methods
   difficulty: intermediate
@@ -346,7 +346,7 @@ problems:
   tags: [hunt-flashes, tooling-shared, coverage, ledger, gaia-dr4, open-data, speed-fast]
 
 - id: h-flashes-tool-optical-glint-vetter
-  title: "Build the glint checker: rule out satellites behind every flash candidate"
+  title: "Satellite glint rejection for optical SETI"
   area: methods
   kind: methods
   difficulty: intermediate
@@ -445,7 +445,7 @@ problems:
 # ============================================================ first light
 
 - id: h-flashes-fl-tess-onboard-crm-clipping
-  title: "How much of a short flash does TESS erase on board? Fix every TESS flash search"
+  title: "Impulse response of TESS onboard coaddition"
   area: optical-ir
   kind: data-analysis
   difficulty: starter
@@ -649,7 +649,7 @@ problems:
 # ============================================================ optical and infrared searches
 
 - id: h-flashes-atlas-quad-30s-flashes
-  title: "Search for 30-second flashes from nearby stars in a decade of ATLAS data"
+  title: "Single-exposure optical transients in ATLAS visit sequences"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -749,7 +749,7 @@ problems:
   tags: [hunt-flashes, atlas, single-exposure, optical-flashes, gaia-dr4, glints, time-domain, open-data, speed-medium]
 
 - id: h-flashes-ztf-same-night-single-exposure-flashes
-  title: "Search for optical flashes from 286,000 nearby stars in ZTF"
+  title: "Single-epoch transients toward nearby stars in ZTF"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -833,7 +833,7 @@ problems:
   tags: [hunt-flashes, ztf, single-exposure, high-cadence, optical-flashes, gaia-dr4, time-domain, open-data, speed-medium]
 
 - id: h-flashes-neowise-two-band-single-frame-flashes
-  title: "Search for infrared flashes from nearby stars in 14 years of WISE images"
+  title: "Coincident W1 and W2 transients in WISE exposures"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -917,7 +917,7 @@ problems:
   tags: [hunt-flashes, neowise, wise, near-infrared, single-frame, flashes, gaia-dr4, open-data, speed-medium]
 
 - id: h-flashes-tess-ffi-single-cadence-nearby-stars
-  title: "Which short flashes could TESS have seen around nearby stars?"
+  title: "What transient durations and amplitudes could TESS recover?"
   area: optical-ir
   kind: data-analysis
   difficulty: advanced
@@ -976,7 +976,7 @@ problems:
   tags: [hunt-flashes, tess, ffi, single-exposure, optical-flashes, gaia-dr4, open-data, speed-medium]
 
 - id: h-flashes-tess-2min-periodic-pulse-trains
-  title: "Search for pulsing beacons in 1.76 million TESS light curves"
+  title: "Periodic optical pulses at two-minute TESS cadence"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate
@@ -1049,7 +1049,7 @@ problems:
   tags: [hunt-flashes, tess, periodic-pulses, beacons, bls, optical-flashes, open-data, speed-slow]
 
 - id: h-flashes-kepler-k2-short-cadence-flashes
-  title: "Search for flashes and pulsing beacons in four years of one-minute Kepler data"
+  title: "Optical transients in four years of short-cadence photometry"
   area: optical-ir
   kind: data-analysis
   difficulty: intermediate

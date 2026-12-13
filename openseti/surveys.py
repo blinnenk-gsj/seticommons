@@ -26,17 +26,19 @@ PROVENANCE = "NASA Exoplanet Archive · PSCompPars · 14 December 2026 UTC+3"
 ORIGIN = "https://exoplanetarchive.ipac.caltech.edu/docs/API_PS_columns.html"
 SURVEYS = {
     "transit-radio": dict(
-        name="Radio rendezvous", area="radio", size=12, short="Radio", difficulty_score=68,
-        question="When would a transmission timed to a planetary transit reach Earth?",
-        goal="Build a calendar of transits precise enough for a radio telescope to catch. Work out which systems need new timing measurements first.",
+        name="Transit-synchronous radio SETI", area="radio", size=12, short="Radio SETI",
+        citation="Sheikh et al. (2023)", precedent="Green Bank observed 12 Kepler transits at 1.1–1.9 GHz.", difficulty_score=68,
+        question="Which transit ephemerides are precise enough for a 30-minute radio observation?",
+        goal="Predict mid-transit times and their uncertainties. Rank the hosts by timing precision, then check observability at Green Bank or Murriyang.",
         method="Find the best timed transit in 2027 for each system. Retrieve the original published period, epoch, time standard, uncertainties and covariance from a consistent fit. Propagate to each event in BJD TDB. Where covariance is missing, bracket correlations and show how the ranking changes. Test timing variations against independent observed epochs. Rank by the smallest defensible 95% interval for mid-transit. Record the planet, predicted epoch, duration and interval. Check visibility from Green Bank or Murriyang separately. Without a defensible time standard or uncertainty, leave the value unavailable.",
         control="Compare the interval with a fixed 30-minute observing window and a random-phase control. State scheduling assumptions. Timing precision alone implies neither radio coverage nor transmitter prevalence.",
         metric="Full width of the best 95% mid-transit interval", unit="minutes", high=None,
         refs=["sheikh2023green"], data="https://exoplanetarchive.ipac.caltech.edu/docs/TAP/usingTAP.html",
         synthesis="Which observing schedule maximizes the number of distinct transit windows sampled per telescope hour under realistic timing errors, weather losses and visibility constraints?"),
     "transit-shadows": dict(
-        name="Unexplained shadows", area="artifacts", size=12, short="Photometry", difficulty_score=78,
-        question="Which transit-like events survive a search for instrumental and stellar explanations?",
+        name="Anomalous occultations in TESS photometry", area="artifacts", size=12, short="Photometry",
+        citation="Cody & Giles (2022)", precedent="Their TESS anomaly search motivates a calibrated test of residual dimming.", difficulty_score=78,
+        question="After fitting known transits, how often would TESS recover a three-hour occultation?",
         goal="Look for dimming that the known planets cannot explain. Measure which additional events TESS could actually have recovered.",
         method="Retrieve public TESS light curves and sector metadata from MAST. Identify the host, record the product and cadence, mask documented quality flags and model known planetary transits with timing uncertainty. Define a residual dip statistic before inspecting outliers. Inject 1% depth, three-hour box dips at least 100 times per host at uniform random times across the observed sectors, including gaps. Record the seed. Process injections through the same detrending and detection pipeline. Report the recovered fraction with a binomial interval, the threshold, trial count and a per-sector window function.",
         control="Fix a false-alarm budget with held-out data, inspect adjacent pixels and nearby light curves, and compare against eclipses, starspots, dust and spacecraft events. Preserve events needing follow-up without interpreting their origin.",
@@ -44,8 +46,9 @@ SURVEYS = {
         refs=["cody2022technosignatures"], data="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html",
         synthesis="After allowing for cadence, duty cycle and stellar noise, how common could deep nonperiodic occultations be among known transiting systems?"),
     "thermal-excess": dict(
-        name="Missing starlight", area="artifacts", size=12, short="Infrared", difficulty_score=76,
-        question="How much starlight could be reradiated as heat without appearing in the infrared data?",
+        name="Mid-infrared waste heat at 300 K", area="artifacts", size=12, short="Infrared SETI",
+        citation="Suazo et al. (2024)", precedent="Project Hephaistos combined Gaia, 2MASS and WISE photometry to search for infrared excess.", difficulty_score=76,
+        question="What fraction of stellar luminosity could be reradiated at 300 K and remain below the WISE detection limits?",
         goal="Measure sensitivity to 300 K waste heat around planet hosts. Separate the host’s own infrared flux from dust and unresolved background galaxies.",
         method="Propagate positions to the WISE epoch. Match Gaia and 2MASS photometry to AllWISE W3/W4, inspecting the unWISE images and contamination flags. Fit a stellar photosphere without the test bands, propagate calibration, extinction and model error, then inject a 300 K blackbody through the bandpasses. Calculate a one-sided 95% upper limit on reradiated bolometric luminosity divided by stellar luminosity. Include nondetections using their actual limits. Never set a confused flux to zero. Report the uncapped ratio even if it exceeds one.",
         control="Measure the chance-alignment rate at offset positions of comparable sky density. Test a dust model and examine residual centroids before recommending follow-up. An excess by itself cannot determine its origin.",
@@ -53,8 +56,9 @@ SURVEYS = {
         refs=["suazo2024project"], data="https://irsa.ipac.caltech.edu/Missions/wise.html",
         synthesis="After correcting for selection and source confusion, what fraction of these planet hosts could reradiate at least 10% of their luminosity near 300 K?"),
     "planet-alignments": dict(
-        name="Between planets", area="radio", size=8, short="Orbital dynamics", difficulty_score=84,
-        question="When could Earth intercept a narrow transmission between two planets?",
+        name="Planet–planet occultations", area="radio", size=8, short="Orbital dynamics",
+        citation="Tusay et al. (2024)", precedent="The Allen Telescope Array observed TRAPPIST-1 during predicted planet–planet occultations.", difficulty_score=84,
+        question="When do two planetary discs overlap along our line of sight, allowing a search for radio spillover?",
         goal="Search multi-planet systems for projected planet–planet occultations. Identify the most promising times to listen for interplanetary radio spillover.",
         method="For each system with multiple transiting planets, obtain a consistent orbital solution and radii. Simulate projected centre separations across 2027 in BJD TDB. Resolve close approaches adaptively and refine both contacts. Count the union of intervals when the projected discs overlap. Use at least 1000 draws from the published orbital posterior or an explicitly labelled sensitivity ensemble. Declare the relative-node prior, eccentricities, timing variations and assumptions about mutual inclination. Report the median annual duration, uncertainty and the planet pair. Distinguish scenario frequencies from measured probabilities.",
         control="Run a randomized-node control and a time-resolution convergence check. Compare the best pair with an independent propagation. A geometric opportunity does not establish a beam, transmitter or detection.",
@@ -100,15 +104,18 @@ def batches():
     return catalogue(str(config.settings.seed_dir))
 
 
-def seed(db, root):
+def seed(db, root, protected=()):
     items = catalogue(str(root))
     if not items:
         return 0
-    exists = set(db.scalars(select(Problem.id).where(Problem.id.like(PREFIX+"%"))))
+    existing = {p.id: p for p in db.scalars(select(Problem).where(Problem.id.like(PREFIX+"%")))}
+    protected = set(protected)
+    if existing:
+        protected.update(db.scalars(select(Contribution.problem_id).where(Contribution.problem_id.like(PREFIX+"%"))))
     papers = set(db.scalars(select(Paper.id).where(Paper.id.in_([i for s in SURVEYS.values() for i in s["refs"]]))))
     added = 0
     for pid, batch in items.items():
-        if pid in exists:
+        if pid in protected:
             continue
         slug = batch["survey"]
         spec = SURVEYS[slug]
@@ -118,6 +125,15 @@ def seed(db, root):
                      f"{spec['metric']} ({spec['unit']}). {GUIDE}\n\n"
                      "Use the snapshot for identities. Retrieve the original measurements and record the access date. "
                      "This is a transit-selected sample. Do not extrapolate it to all stars.")
+        ref = spec["refs"][0]
+        if ref in papers:
+            statement += f"\n\n**Observational precedent**\n\n[[{ref}]] — {spec['precedent']}"
+        if pid in existing:
+            p = existing[pid]
+            if p.status == "open" and p.proposed_by_id is None and "survey" in (p.tags or []):
+                if (p.title, p.statement, p.background) != (title, statement, spec["goal"]):
+                    p.title, p.statement, p.background = title, statement, spec["goal"]
+            continue
         db.add(Problem(id=pid, title=title, status="open", area=spec["area"], kind="data-analysis",
                        difficulty="research", score=spec["difficulty_score"],
                        contract="reproducible-computation", statement=statement,
@@ -138,7 +154,7 @@ def brief(pid):
     slug = item["survey"]
     spec = SURVEYS[slug]
     return {**item, "metric": spec["metric"], "unit": spec["unit"], "source": PROVENANCE,
-            "snapshot_sha256": DIGEST, "instructions": GUIDE, "larger_question": spec["synthesis"],
+            "snapshot_sha256": DIGEST, "instructions": GUIDE, "precedent": spec["precedent"], "larger_question": spec["synthesis"],
             "results": f"{config.settings.base_url}/api/v1/surveys/{slug}/results"}
 
 
@@ -192,8 +208,8 @@ def project_id(slug):
     return "horizon-" + slug
 
 
-def seed_projects(db, root):
-    n = seed(db, root)
+def seed_projects(db, root, protected=()):
+    n = seed(db, root, protected)
     if not catalogue(str(root)):
         return 0
     for slug, spec in SURVEYS.items():

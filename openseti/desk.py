@@ -730,6 +730,10 @@ def _problem_text(p: Problem, viewer_id: int | None) -> dict:
 
 
 def _survey_context(pid):
+    if pid.startswith("frontier-"):
+        from .projects import context
+        if info := context(pid):
+            return {"programme": info}
     if pid.startswith("atlas-"):
         from .surveys import brief
         return {"survey": brief(pid)}

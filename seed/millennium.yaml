@@ -7,7 +7,7 @@ millennium:
 
 - id: m13-radio-signal
   number: 1
-  title: "Which radio signals survive independent checks?"
+  title: "Which narrowband radio signals and pulses survive independent RFI rejection?"
   question: |
     Search for a tone or pulse that follows a sky position and survives interference tests on
     separate observations. For each target, report the frequencies, observing time, drift range
@@ -90,7 +90,7 @@ millennium:
 
 - id: m14-laser-signal
   number: 2
-  title: "Can a spectral line be traced to a distant transmitter?"
+  title: "Can stellar spectroscopy distinguish laser emission from natural lines?"
   question: |
     Look for narrow optical emission from a stellar direction. Test whether a line follows the
     source across exposures and whether a second instrument can recover it.
@@ -165,7 +165,7 @@ millennium:
 
 - id: m3-waste-heat-census
   number: 3
-  title: "How much stellar energy could be reradiated as waste heat?"
+  title: "How tightly can infrared surveys constrain the fraction of starlight reradiated as waste heat?"
   question: |
     Measure temperature-dependent upper limits on excess luminosity for a defined sample. Separate
     emission associated with the star from foreground and background sources. Test the recovery of
@@ -252,7 +252,7 @@ millennium:
 
 - id: m15-optical-flashes
   number: 4
-  title: "Which short flashes merit independent follow-up?"
+  title: "Which optical pulses and transients merit independent follow-up?"
   question: |
     Search optical time series for isolated or repeated pulses. Measure sensitivity as a function
     of duration, cadence and sky coverage. Check flares, moving objects and detector artefacts.
@@ -314,7 +314,7 @@ millennium:
 
 - id: m4-solar-system-artifacts
   number: 5
-  title: "Would a nearby artificial object stand out in Solar System data?"
+  title: "Which Solar System observations can distinguish an artefact from a natural moving object?"
   question: |
     Test observations of moving objects against orbits, ordinary physical forces and observing
     geometry. Measure which trajectories, brightnesses or radio signals the observations could
@@ -405,7 +405,7 @@ millennium:
 
 - id: m11-engineered-stars
   number: 6
-  title: "Can ordinary stellar physics explain these outliers?"
+  title: "Can stellar evolution and orbital dynamics explain anomalous accelerations, rotation and abundances?"
   question: |
     Measure residual acceleration, unexpected spin-down and unusual abundance patterns. Compare
     each with physically plausible alternatives and independent observations.
@@ -472,7 +472,7 @@ millennium:
 
 - id: m16-megastructures
   number: 7
-  title: "What could produce a stellar dip with the same depth in each colour?"
+  title: "Which achromatic occultations are inconsistent with a dust model?"
   question: |
     Measure the occurrence of unusual dips consistent with wavelength-independent dimming. Compare
     dust, occulting bodies, blends and instrumental errors.
@@ -529,7 +529,7 @@ millennium:
 
 - id: m12-signalling-on-a-schedule
   number: 8
-  title: "When did our observations coincide with a predicted signal window?"
+  title: "Which SETI Ellipsoid crossings and planet–planet occultations have we observed?"
   question: |
     Use a shared astronomical event or a changing orbital alignment to define when to look.
     Measure overlap between those predictions and usable observations, propagating uncertainty in
@@ -597,7 +597,7 @@ millennium:
 
 - id: m8-recognising-a-message
   number: 9
-  title: "Would a hidden pattern survive a blind test?"
+  title: "Can a blind search recover structured modulation in a technosignature candidate?"
   question: |
     Search spectra, arrival times or orbital periods for structure consistent with an encoded
     message. Test whether the same method recovers hidden examples and rejects patterns produced
@@ -652,7 +652,7 @@ millennium:
 
 - id: m9-unexplained-anomalies
   number: 10
-  title: "Which unusual sources survive a second survey?"
+  title: "Which astrophysical outliers persist across independent surveys?"
   question: |
     Find objects that depart from a well-defined comparison sample. Test their measured properties
     in independent data and identify which ordinary explanations remain plausible.
@@ -718,7 +718,7 @@ millennium:
 
 - id: m1-how-empty-is-the-sky
   number: 11
-  title: "Which populations can existing searches rule out?"
+  title: "What upper limits do existing SETI surveys place on transmitter prevalence?"
   question: |
     Estimate how often a defined kind of transmitter or other observable signature could occur.
     Combine searches only where their targets and signal assumptions can be reconciled.
@@ -783,7 +783,7 @@ millennium:
 
 - id: m2-trustworthy-claims
   number: 12
-  title: "Which signals merit independent follow-up?"
+  title: "What false-alarm probability justifies an independent reobservation?"
   question: |
     Design a decision rule for when to repeat an observation, request an independent check or set
     a candidate aside. Validate it on signals whose origins are known.
@@ -848,7 +848,7 @@ millennium:
 
 - id: m10-what-makes-it-artificial
   number: 13
-  title: "Can we distinguish technology from an unusual natural source?"
+  title: "Which observables discriminate an engineered source from its astrophysical alternatives?"
   question: |
     Identify observables that discriminate between a specific technology and its strongest natural
     or instrumental alternatives. Test how often those distinctions hold in independent data.
@@ -897,7 +897,7 @@ millennium:
 
 - id: m5-could-we-see-ourselves
   number: 14
-  title: "Which signs of modern Earth could we detect from another star?"
+  title: "How far away could we detect Earth’s present-day technosignatures?"
   question: |
     Place a modern Earth analogue at a range of distances. Estimate when a survey would detect
     each signature and when it could identify its origin. Separate existing capabilities from
@@ -951,7 +951,7 @@ millennium:
 
 - id: m6-where-to-look-next
   number: 15
-  title: "Would the next observing hour teach us more on a new target or a revisit?"
+  title: "How should SETI allocate telescope time between deeper integrations, revisits and new targets?"
   question: |
     Compare a deeper observation, a revisit and a new target at the same cost. Estimate how much
     each would change what we know about a specified population of signals.
@@ -1001,7 +1001,7 @@ millennium:
 
 - id: m7-why-the-silence
   number: 16
-  title: "What could distinguish competing explanations for the silence?"
+  title: "Which observations could discriminate competing explanations of the Fermi paradox?"
   question: |
     Compare models in which technological sources are rare, short-lived, difficult to detect or
     unevenly distributed. Identify an observation that would give different predictions under
