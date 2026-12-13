@@ -1,5 +1,11 @@
 # SETI Commons changelog
 
+## v1.9.0 (14 December 2026)
+
+- Add nine reproducible investigations into gravitational lens time delays, mutual transit visibility and differential waste heat in wide binaries.
+- Link each programme to the primary literature and checked reports. Show the positive share of decided submissions, excluding open spot audits.
+- Introduce a SETI glossary, contextual reading notes, technical survey titles, a gravitational lens schematic and locally served IBM Plex typography.
+
 ## v1.8.1 (14 December 2026)
 
 - Refresh Debian packages when building a release and check the installed Python dependencies before publishing the image.

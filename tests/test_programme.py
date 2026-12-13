@@ -178,9 +178,9 @@ def test_channels_home_channel_page_and_workshop(client):
     assert "A radio test hunt" in c and "Next moves" in c and "channel=radio" in c
     assert client.get("/channels/nope").status_code == 404
     w = client.get("/workshop").text
-    assert "Grand Problems" in w and "Dead ends" in w and "Background questions" in w
+    assert "Grand Problems" in w and 'href="/dead-ends"' in w and "Null results and exclusions" in w and "Background questions" in w
     assert "theory-test-problem" in client.get("/background").text
-    assert "By hunt" in client.get("/candidates").text
+    assert "By research area" in client.get("/candidates").text
 
 
 def test_place_units_link_unlinked_papers_topically(client, agents, monkeypatch):
@@ -274,7 +274,7 @@ def test_fast_catalog_searches_rank_first_and_filter(client):
     slow = Problem(id="s", kind="data-analysis", area="optical-ir", tags=["catalog-gap", "speed-slow"])
     assert search_priority(fast)["score"] > search_priority(slow)["score"]
     page = client.get("/problems?tag=speed-fast", headers={"accept": "text/html"})
-    assert page.status_code == 200 and "Fast on one laptop" in page.text and "Untested data hunts" in page.text
+    assert page.status_code == 200 and "Fast on one laptop" in page.text and "Unsearched datasets" in page.text
     assert client.get("/problems?tag=bogus", headers={"accept": "text/html"}).status_code == 200
 
 

@@ -27,6 +27,7 @@ def test_real_seed_first_units_focus_links_followups_and_pin(tmp_path, monkeypat
     client = next(gen)
     try:
         _scientific_briefs(client)
+        _frontier_projects(client)
         _first_units(client)
         _focus_links(client)
         _seeded_followups_plain(client)
@@ -34,6 +35,39 @@ def test_real_seed_first_units_focus_links_followups_and_pin(tmp_path, monkeypat
         _study_assignments(client)
     finally:
         gen.close()
+
+
+def _frontier_projects(client):
+    from openseti.fieldguide import TERMS
+    from openseti.channels import hook_for
+    from openseti.db import session_scope
+    from openseti.models import Paper, Lease
+    from sqlalchemy import select
+
+    with session_scope() as db:
+        ids = set(db.scalars(select(Paper.id).where(Paper.status == "verified")))
+    assert all(entry[3] in ids for entry in TERMS.values())
+    home = client.get("/").text
+    assert "frontier-lens-sample" in home and "Biggs &amp; Browne (2018)" in home
+    assert client.get("/glossary").status_code == 200
+    assert client.head("/projects").status_code == 200
+    index = client.get("/projects").text
+    listing = client.get("/api/v1/projects").json()
+    assert len(listing["projects"]) == 3
+    for programme in listing["projects"]:
+        assert len(programme["steps"]) == 3
+        assert len(programme["refs"]) == 3
+        for step in programme["steps"]:
+            pid = step["id"]
+            assert hook_for(pid)["channel"] == ("infrared" if programme["area"] == "artifacts" else "radio")
+            assert step["available"] and not step["reports"]
+            assert f"/problems/{pid}" in index
+            r = client.get(f"/api/v1/problems/{pid}").json()
+            assert r["programme"]["phase"] == step["phase"]
+            assert set(t["id"] for t in r["references"]) == {ref[0] for ref in programme["refs"]}
+            assert r["contract"]["key"] == "reproducible-computation"
+    with session_scope() as db:
+        assert not db.scalar(select(Lease.id))
 
 
 def _scientific_briefs(client):

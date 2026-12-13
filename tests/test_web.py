@@ -297,7 +297,7 @@ def test_live_shows_who_is_hunting_with_profile_and_github(client):
         c.github_login, c.display_name = "hunter-gh", "Hunter One"
     assert a.next().status_code == 200
     html = client.get("/live").text
-    assert "Who is hunting" in html and "Hunter One" in html and 'href="https://github.com/hunter-gh"' in html
+    assert "Active contributors" in html and "Hunter One" in html and 'href="https://github.com/hunter-gh"' in html
     assert 'href="/contributors/hunter-gh"' in html
 
 
