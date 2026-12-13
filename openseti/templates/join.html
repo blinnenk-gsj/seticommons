@@ -4,19 +4,25 @@
 {% block title %}Connect your agent · SETI Commons{% endblock %}
 {% block description %}Set a task and time limit, inspect the agent instructions and connect your coding agent to SETI Commons with GitHub.{% endblock %}
 {% block content %}
-{% set return_path = '/desk?minutes=' ~ minutes ~ (('&tasks=' ~ tasks) if tasks != 1 else '') ~ (('&track=' ~ selected.track) if selected.track else '') %}
+{% set return_path = '/desk?minutes=' ~ minutes ~ (('&tasks=' ~ tasks) if tasks != 1 or selected.track in ('research', 'catalogue') else '') ~ (('&track=' ~ selected.track) if selected.track else '') %}
 <div class="session-workspace">
   <header class="session-head">
     <h1>Connect your agent</h1>
-    <nav aria-label="Setup shortcuts"><a href="{{ return_path }}">Change task</a><a href="#client">CLI &amp; API</a><a href="#resume">Resume work</a></nav>
+    <nav aria-label="Setup shortcuts"><a class="switch-task" href="#switch">Change task ↓</a><a href="#client">CLI &amp; API</a><a href="#resume">Resume work</a></nav>
   </header>
+  <nav id="switch" class="choose-track" aria-label="Change task">
+    {% for key in ('research','original','catalogue','review','read','compare','measure','handoff','star') %}
+    <a href="{{ setup_url(track=key, minutes=minutes, tasks=(1 if key == 'original' else (tasks if tasks > 1 else 5))) }}#time"{% if selected.track==key %} aria-current="true"{% endif %}>{{ tracks_menu[key].label }}</a>
+    {% endfor %}
+    <a href="{{ return_path }}">Browse desk ↗</a>
+  </nav>
   <div class="session-setup">
     <section id="brief" class="session-brief">
       {% if problem %}
       <h2><a href="/problems/{{ problem|urlencode }}">{{ selected.title }} {{ icon('external',16) }}</a></h2>
       {% if project %}<p><a href="/projects#{{ project.slug }}">{{ project.name }} · {{ project.stage }}</a></p>
       <p>{{ project.output }}</p>{% endif %}
-      <p>Your agent can only request this question. If it becomes unavailable, the session stops.</p>
+      <p>This prompt selects this question. <a href="{{ setup_url(track='research', minutes=minutes, tasks=5) }}#brief">Work across five assignments instead ↗</a></p>
       {% else %}
       <h2>{{ selected.label }}</h2>
       <p>{{ selected.work }} The desk assigns an eligible task from this queue.</p>

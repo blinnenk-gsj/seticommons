@@ -67,7 +67,7 @@
         <a href="/problems/{{ p.id }}">Task and sources {{ icon('arrow',16) }}</a>
       </div>
       {% if t.available %}
-      <p class="star-budget" id="guide-{{ fam.id }}" role="status">One task · up to {{ duration(default_minutes) }} · Uses your credits · <a href="{{ setup_url(problem=p.id) }}">Setup guide</a></p>
+      <p class="star-budget" id="guide-{{ fam.id }}" role="status">One task · up to {{ duration(default_minutes) }} · <a href="{{ setup_url(problem=p.id) }}">Setup guide</a></p>
       <details class="star-instructions"><summary>Read the prompt</summary><code>{{ prompt }}</code></details>
       {% endif %}
     </article>

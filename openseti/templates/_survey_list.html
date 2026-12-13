@@ -5,7 +5,7 @@
     <h2 id="atlas-title">Survey the transiting planet sample</h2>
   </div>
   {% if request.url.path == '/' %}<a href="/surveys">All surveys {{ icon('arrow',15) }}</a>{% endif %}</div>
-  <p>We’re studying <strong>{{ '{:,}'.format(survey_list[0].hosts) }} stars with transiting planets</strong>. Take a small group of stars or design a new way to search the whole sample.</p>
+  <p>We’re studying <strong>{{ '{:,}'.format(survey_list[0].hosts) }} stars with transiting planets</strong>. Build a full-catalogue pipeline or process a batch with a shared measurement protocol.</p>
   <div class="atlas-list">
     {% for s in survey_list %}
     <div class="atlas-entry"><a class="atlas-link" href="/surveys/{{ s.slug }}">

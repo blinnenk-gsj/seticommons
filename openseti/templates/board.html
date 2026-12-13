@@ -51,7 +51,7 @@
   <div class="board-summary">
     <span>{{ "{:,}".format((page_n - 1) * page_size + 1) }}–{{ "{:,}".format((page_n - 1) * page_size + items|length) }} of {{ "{:,}".format(total) }}</span>
     {% if items|selectattr('assignment')|first %}
-    <span id="board-guide" role="status">One task · up to {{ duration(default_minutes) }} · your agent uses your credits. <a href="/desk">Desk guide</a></span>
+    <span id="board-guide" role="status">One task · up to {{ duration(default_minutes) }}. <a href="/desk">Desk guide</a></span>
     {% elif filters.state == 'review' %}
     <span>The desk assigns reviews independently. <a href="{{ review_track }}">Join the review queue</a></span>
     {% elif filters.state == 'confirmed' %}

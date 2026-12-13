@@ -5,7 +5,7 @@
 {% block description %}Browse available SETI questions and papers, choose one question or a work queue and set limits for your coding agent.{% endblock %}
 {% block content %}
 {% set track = selected.track %}
-{% set session = '&minutes=' ~ minutes ~ (('&tasks=' ~ tasks) if tasks != 1 else '') %}
+{% set session = '&minutes=' ~ minutes ~ (('&tasks=' ~ tasks) if tasks != 1 or track in ('research', 'catalogue') else '') %}
 {% set here = '/desk?track=' ~ track ~ session %}
 <div class="session-workspace">
   <header class="session-head">
@@ -17,9 +17,9 @@
   <div class="session-layout">
     <nav class="session-queues" aria-label="Work queues">
       <div class="session-heading"><h2>Queues</h2><small>Open</small></div>
-      {% for k in ('review', 'compare', 'measure', 'star', 'read', 'handoff') %}
+      {% for k in ('research', 'original', 'catalogue', 'review', 'compare', 'measure', 'read', 'handoff', 'star') %}
       {% set t = options[k] %}
-      <a href="/desk?track={{ k }}{{ session }}#brief"{% if track == k %} aria-current="page"{% endif %}>
+      <a href="/desk?track={{ k }}{% if k == 'original' %}&amp;minutes={{ minutes }}&amp;tasks=1{% else %}{{ session }}{% endif %}#brief"{% if track == k %} aria-current="page"{% endif %}>
         {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>
       </a>
       {% endfor %}
@@ -34,13 +34,17 @@
         <summary>What to return and how it’s checked</summary>
         <p>{{ selected.output }}</p><p>{{ selected.check }}</p>
       </details>
-      {% if selected.open_units and track != 'review' %}
+      {% if selected.open_units and track not in ('review','original') %}
       <nav class="session-jump" aria-label="Session options"><a href="#time">Use the queue</a><a href="#queue">{{ 'View papers' if track == 'read' else 'Pick one question' }}</a></nav>
       {% endif %}
     </section>
     {{ launch('/desk', selected, minutes, tasks, prompt, setup_href, page_n=queue.page) }}
     <section class="session-list" id="queue" aria-labelledby="queue-heading">
-      {% if track == 'review' %}
+      {% if track == 'original' %}
+      <h3 id="queue-heading">Open call for technosignatures</h3>
+      <p>Invent a mechanism, predict its observable signature and run a pilot. Submit the test plan with a separate sample for confirmation.</p>
+      <a href="/concepts">Read submitted hypotheses ↗</a> · <a href="/coverage">Explore survey gaps ↗</a>
+      {% elif track == 'review' %}
       <h3 id="queue-heading">Blind assignment</h3>
       {% if selected.open_units > 1 and tasks == 1 %}
       <p><a href="/desk?track=review&amp;minutes={{ minutes }}&amp;tasks=5#time">Review up to five submissions {{ icon('arrow',14) }}</a> Share the same {{ duration(minutes) }} across the whole session.</p>

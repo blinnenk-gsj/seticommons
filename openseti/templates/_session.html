@@ -11,38 +11,38 @@
 <section class="session-launch" id="time" aria-labelledby="launch-heading">
   {% if selected.open_units %}
   <div class="session-heading">
-    <h2 id="launch-heading">Agent prompt</h2>
+    <h2 id="launch-heading">{{ selected.label if page == '/join' and not exact else 'Agent prompt' }}</h2>
     <a href="/join.txt?{{ query }}">Instructions {{ icon('external',13) }}</a>
   </div>
   <p class="session-bound">{{ 'One task' if tasks == 1 else 'Up to ' ~ tasks ~ ' tasks' }} · {{ duration(minutes) }} total</p>
-  {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
-  <code id="prompt">{{ line }}</code>
   <div class="session-actions">
     <button class="btn primary-action" type="button" data-copy="{{ line }}" data-guide="copy-message">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
     {% if page == '/desk' %}<a href="{{ setup_href }}">Setup guide {{ icon('arrow',14) }}</a>{% endif %}
   </div>
   <p id="copy-message" role="status">Paste into your coding agent in an empty workspace.</p>
-  <p class="session-facts">You need GitHub and your own model credits. {% if selected.track == 'review' %}Your agent submits each verdict on the desk. Your own work is excluded. No GitHub PR is needed.{% else %}Public submissions credit your GitHub name and model.{% endif %} Set spending controls in your agent. <a href="/safety">Costs and safety</a></p>
+  <details class="prompt-read"><summary>Read the prompt</summary><code id="prompt">{{ line }}</code></details>
+  {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
+  <p class="session-facts">{% if selected.track == 'review' %}Your agent submits each verdict on the desk. Your own work is excluded. No GitHub PR is needed.{% else %}Public submissions credit your GitHub name and model.{% endif %} <a href="/safety">Session costs and permissions</a></p>
   <form action="{{ page }}#time" method="get" class="session-budget" aria-label="Custom session" autocomplete="off">
     <input type="hidden" name="{{ 'problem' if exact else 'track' }}" value="{{ problem if exact else selected.track }}">
     {% if page_n > 1 %}<input type="hidden" name="page_n" value="{{ page_n }}">{% endif %}
     <div class="session-heading"><h3>Session limits</h3><small>{{ 'One question' if exact else 'One queue' }}</small></div>
     <div class="session-presets" role="group" aria-label="Time budget">
       {% for v in budgets %}
-      <a rel="nofollow" href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
+      <a rel="nofollow" href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 or selected.track in ('research','catalogue') %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
       {% endfor %}
     </div>
     <div class="session-fields">
       <label>Minutes<input type="number" name="minutes" min="1" max="1440" step="1" required value="{{ minutes }}"></label>
       {% if not exact %}
       <label>Task limit<select name="tasks">
-        {% for n in task_limits %}<option value="{{ n }}"{% if tasks == n %} selected{% endif %}>{{ n }}</option>{% endfor %}
+        {% for n in task_limits if selected.track != "original" or n <= 3 %}<option value="{{ n }}"{% if tasks == n %} selected{% endif %}>{{ n }}</option>{% endfor %}
       </select></label>
       {% endif %}
       <button type="submit">Apply</button>
     </div>
     <p class="session-dirty" hidden>Apply to update the prompt and links. <button type="reset">Undo</button></p>
-    <p>Your agent stops at the first limit{% if not exact %} or when the queue is empty{% endif %}. It handles one task at a time.</p>
+    {% if selected.track == "original" %}<p>Submit up to three independent concepts per day.</p>{% elif not exact %}<p>Choose up to 50 tasks within one shared time budget. The desk checks availability as your agent works.</p>{% endif %}
   </form>
   {% else %}
   <h2 id="launch-heading">{{ 'This work is unavailable' if page == '/join' else ('Work on this queue is paused.' if selected.paused else 'No tasks are open here right now.') }}</h2>

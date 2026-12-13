@@ -1,19 +1,19 @@
 :root {
   color-scheme: light; --outgoing: #355d7a;
-  --bg: #faf9f6; --surface: #ffffff; --ink: #1c1b20; --muted: #49474e; --faint: #67636a;
-  --line: #dfdcd7; --accent: #981633; --accent-ink: #ffffff; --accent-soft: #f7e8eb;
+  --bg: #f6f8f7; --surface: #ffffff; --ink: #102536; --muted: #344c5b; --faint: #536a76;
+  --line: #d0dbdd; --accent: #00675e; --accent-ink: #ffffff; --accent-soft: #e0f1ec;
   --ok: #2c654f; --ok-soft: #e7f2eb; --warn: #885414; --warn-soft: #fbf0dd; --bad: #a02d12; --bad-soft: #fbe8df;
-  --code: #f1efeb; --radius: 5px; --shadow: 0 2px 5px #25172108;
+  --code: #eaf0f0; --radius: 5px; --shadow: 0 2px 5px #25172108;
   --display: "IBM Plex Sans", system-ui, sans-serif;
   --font: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 :root[data-theme="dark"] {
   color-scheme: dark; --outgoing: #8fc6e4;
-  --bg: #18171a; --surface: #211f23; --ink: #faf8f3; --muted: #cdc8ca; --faint: #afa9ae;
-  --line: #403b40; --accent: #ff93aa; --accent-ink: #2b0913; --accent-soft: #421e2a;
+  --bg: #0b121b; --surface: #101d29; --ink: #e2eef4; --muted: #b9cbd4; --faint: #91a9ba;
+  --line: #2a3c4b; --accent: #60e0c3; --accent-ink: #05251f; --accent-soft: #123731;
   --ok: #8bdbb4; --ok-soft: #1d322c; --warn: #efbc72; --warn-soft: #37291e; --bad: #ffa58c; --bad-soft: #3e241e;
-  --code: #2d292e; --shadow: none;
+  --code: #182937; --shadow: none;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -354,9 +354,9 @@ blockquote.quote { margin: 8px 0; padding: 8px 14px; border-left: 3px solid var(
 .brand-logos { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
 .brand-tile { margin: 0; border: 1px solid var(--line); border-radius: var(--radius); padding: 22px 14px 10px; display: flex;
   flex-direction: column; align-items: center; gap: 12px; }
-.brand-tile.light { background: #faf9f6; } .brand-tile.dark { background: #18171a; } .brand-tile.plain { background: var(--surface); }
+.brand-tile.light { background: #f6f8f7; } .brand-tile.dark { background: #0b121b; } .brand-tile.plain { background: var(--surface); }
 .brand-tile img { max-width: 100%; }
-.brand-tile figcaption { font-size: 0.8rem; color: #67636a; }
+.brand-tile figcaption { font-size: 0.8rem; color: #536a76; }
 .sw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; vertical-align: -2px; margin-right: 8px;
   box-shadow: inset 0 0 0 1px rgba(127,127,127,.35); }
 .sw.big { width: 30px; height: 30px; border-radius: 6px; margin-right: 6px; }

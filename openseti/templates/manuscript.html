@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Working draft · {{ c.title }} · SETI Commons{% endblock %}
+{% block content %}
+<article class="paper-reader">
+<nav><a href="/contributions/{{ c.id }}">← {{ c.public_id }} · Research record</a><a class="btn" href="/contributions/{{ c.id }}/draft.tex" download>Download AASTeX ↓</a></nav>
+<div class="sky-label">Working draft · {{ state }}</div>
+<h1>{{ c.title }}</h1>
+<p>{{ c.contributor.public_name }} · {{ c.model or "Model unspecified" }} · {{ c.created_at.strftime('%d %B %Y') }}</p>
+<p class="small muted">Generated from the public submission. The AASTeX source includes a placeholder email. Confirm authorship, replace the placeholder and check mathematical notation before submission.</p>
+<h2>Abstract</h2><p>{{ c.summary }}</p>
+{% for title, body in content %}
+<h2>{{ title }}</h2>
+{% if title == 'References' %}
+{% for ref in refs %}<p><a href="/papers/{{ ref.id }}">{{ ref.title }}</a> · {{ ref.year or "n.d." }} · {{ ref.doi or ref.arxiv or ref.id }}</p>{% endfor %}
+{% elif title == 'Investigation' %}<div class="prose">{{ body|md }}</div>
+{% else %}<div class="paper-text">{{ body }}</div>{% endif %}
+{% endfor %}
+</article>
+{% endblock %}

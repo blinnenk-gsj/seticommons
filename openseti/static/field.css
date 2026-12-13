@@ -113,3 +113,50 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
  .desk-line .run-state {border:0;padding-top:8px}
  .desk-line {display:block;padding-bottom:7px}
 }
+
+/* The active sky and the agent session use the same controls in both themes. */
+.open-sky .target-map {align-self:center;padding-top:15px;border-top:1px solid var(--line)}
+.open-sky .sky-field {margin:14px 0 16px}
+.open-sky .sky-field .sky-star {stroke-width:.7}
+.open-sky .map-title>a {font:560 .91rem var(--mono);letter-spacing:-.028em}
+.open-sky .target-readout {margin:12px 0 0}
+.open-sky .sky-actions {gap:10px}
+.sky-actions button.btn,.sky-actions a.switch-task,.choose-track a,.session-head nav .switch-task,.step-copy .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font:600 .95rem var(--font);border-radius:5px}
+.sky-actions button.btn {padding:14px 20px;cursor:pointer;min-height:49px}
+.sky-actions a.switch-task,.session-head nav .switch-task {border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:0 15px;min-height:49px}
+.sky-actions a.switch-task:hover,.choose-track a:hover,.session-head nav .switch-task:hover {border-color:var(--accent);text-decoration:none}
+.choose-track,.research-links,.step-copy {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
+.choose-track {margin:-5px 0 23px;scroll-margin-top:93px}
+.choose-track a {padding:8px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.88rem;min-height:39px}
+.choose-track [aria-current] {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
+.step-copy {gap:15px}
+.step-copy .btn {font-size:.9rem;padding:8px 13px;min-height:38px;color:var(--accent-ink);background:var(--accent);border:0}
+.research-links {gap:12px 32px;margin-top:20px;font-weight:550;font-size:.95rem}
+.prompt-read summary {cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:540}
+.session-launch .session-actions .primary-action {justify-content:center;min-height:50px;width:100%;font-size:1.06rem}
+.session-launch .session-actions {flex-wrap:wrap}
+.programme-intro .sky-actions,.support-hero .sky-actions {display:flex;align-items:center;flex-wrap:wrap;gap:18px}
+.programme-intro nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));column-gap:14px;row-gap:4px;font-size:.91rem}
+.programme-intro nav a {padding:7px 0}
+@media(max-width:680px){
+ .open-sky .map-title {flex-wrap:wrap;gap:8px}
+ .open-sky .sky-actions button.btn,.sky-actions a.switch-task {font-size:.88rem;padding:9px 12px;min-height:45px}
+ .choose-track {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 16px}
+ .choose-track a {font-size:.8rem;padding:7px 4px;text-align:center}
+ .session-head nav .switch-task {min-height:40px}
+ .session-setup .session-launch {order:-1}
+ .session-setup:has(.session-brief a[href^="/problems/"]) .session-brief {order:-2}
+ .session-setup .session-brief {margin-top:5px}
+ .session-head h1 {font-size:1.95rem}
+ .step-copy {gap:10px}
+ .target-readout span {overflow-wrap:anywhere}
+}
+@media(max-width:374px){.open-sky .sky-actions button.btn,.sky-actions a.switch-task {font-size:.8rem;gap:4px;padding:8px}.choose-track a{font-size:.75rem}}
+
+.manuscript-actions,.paper-reader nav {display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:13px 0;font-weight:560;border-block:1px solid var(--line)}
+.paper-reader {max-width:740px;margin:auto;font-size:1.06rem;overflow-wrap:anywhere;line-height:1.72}
+.paper-reader nav {justify-content:space-between;margin-bottom:28px}
+.paper-reader .sky-label {margin:25px 0 12px}
+.paper-reader h1 {font-size:clamp(1.75rem,3.1vw,2.6rem);line-height:1.14}
+.paper-text {white-space:pre-wrap}
+@media print {header.top,footer,.paper-reader nav,.reading-row {display:none!important}.paper-reader {color:black;background:white;line-height:1.4}}
