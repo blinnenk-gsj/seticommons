@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v1.8.0 (14 December 2026)
+
+- Launch four collective exoplanet surveys with 1,020 assignable batches and four larger population studies. Publish the sample, selection rules and [measurement contract](docs/surveys.md).
+- Add a survey-specific agent prompt, ledger, host search and machine-readable results. Only independently checked measurements enter the aggregate after any required spot audit.
+- Redesign the volunteer invitation, clarify project funding and credit, and keep survey batches separate from the open question index.
+- Apply private response policies consistently to API key reads, update the container installer and expand mobile and desk regression tests.
+
 ## v1.7.1 (13 December 2026)
 
 - Keep long submission text inside the viewport and let wide research tables scroll independently. Add a browser check across 12 pages and four viewport widths.

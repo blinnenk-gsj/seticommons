@@ -228,6 +228,8 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
                                     headers={"Retry-After": str(ra)})
         resp = await launch_controls(request, call_next)
         resp.headers.setdefault("X-Content-Type-Options", "nosniff")
+        resp.headers.setdefault("Cross-Origin-Opener-Policy", "same-origin-allow-popups")
+        resp.headers.setdefault("X-Permitted-Cross-Domain-Policies", "none")
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         resp.headers.setdefault("X-Frame-Options", "DENY")
         resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
@@ -242,11 +244,12 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             # never lets another site read such a response.
             private = (path.startswith(("/api/v1/me", "/api/v1/admin/", "/api/v1/desk/next",
                                         "/api/v1/desk/resume")) or "authorization" in request.headers
-                       or "x-admin-token" in request.headers)
+                       or "x-admin-token" in request.headers or "x-api-key" in request.headers)
             if request.method in ("GET", "HEAD") and not private:
                 resp.headers.setdefault("Access-Control-Allow-Origin", "*")
             else:
                 resp.headers["Cache-Control"] = "no-store"
+                resp.headers["Referrer-Policy"] = "no-referrer"
                 for h in ("Access-Control-Allow-Origin", "Access-Control-Allow-Credentials"):
                     if h in resp.headers:
                         del resp.headers[h]
