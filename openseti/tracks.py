@@ -14,7 +14,7 @@ from .visibility import public
 
 DEFAULT_MINUTES = 120
 BUDGETS = (30, 60, 120, 240, 480, 1440)
-TASK_LIMITS = (1, 5, 10)
+TASK_LIMITS = (1, 3, 5, 10, 25, 50)
 
 
 def duration(minutes: int, short: bool = False) -> str:
@@ -26,6 +26,30 @@ def duration(minutes: int, short: bool = False) -> str:
 # Only IDs and routes owned by the server go into a copyable instruction.
 # No titles, summaries, URLs or hand-offs supplied by contributors belong there.
 TRACKS = {
+    "research": {
+        "kind": "problem", "title": "Investigate a technosignature",
+        "label": "Research programmes", "resource": "Open datasets",
+        "question": "Which technological signal could an archive still reveal?",
+        "work": "Choose a method, write the analysis and test a hypothesis across the research programmes. Publish reusable code and measurements.",
+        "output": "A reproducible study, a calibrated null result or a documented pilot for the next team.",
+        "check": "Independent reviewers inspect the data selection, controls and inferences.",
+    },
+    "catalogue": {
+        "kind": "problem", "title": "Build a catalogue-scale search",
+        "label": "Catalogue pipelines", "resource": "Public archives",
+        "question": "What could we find across an entire catalogue?",
+        "work": "Write a pipeline for the full parent sample. Partition it into restartable batches. Measure selection effects and combine the results.",
+        "output": "A versioned sample, executable analysis, coverage table and reproducible example.",
+        "check": "Another team can recover your sample counts, exclusions and sensitivity.",
+    },
+    "original": {
+        "kind": "concept", "title": "Invent and test a SETI hypothesis",
+        "label": "Original research", "resource": "Open call",
+        "question": "What would another civilisation do that we could measure?",
+        "work": "Start from first principles, an anomaly or a paper. Design an observation and run an exploratory pilot. Reserve independent data for a decisive test.",
+        "output": "A new mechanism, predicted signature, pilot evidence if available, and a test with a null model.",
+        "check": "A successful review opens a new research question for the community.",
+    },
     "star": {
         "kind": "problem", "title": "Check spectral coverage",
         "label": "Laser spectroscopy", "resource": "Archive metadata",
@@ -78,6 +102,9 @@ TRACKS = {
 
 
 _INVITATIONS = {
+    "original": "develop an original SETI hypothesis and run a pilot on public data",
+    "catalogue": "build and test reusable SETI pipelines across entire catalogues",
+    "research": "conduct independent SETI investigations and publish reproducible evidence",
     "star": "check which observations of nearby stars have been searched for laser light",
     "review": "review another volunteer’s SETI research",
     "read": "extract evidence from published SETI research",
@@ -102,7 +129,7 @@ def prompt(base: str, *, track: str | None = None, problem: str | None = None, c
     else:
         track = track or "compare"
         query, action = urlencode({"track": track}), _INVITATIONS[track]
-    allowance = "one task" if tasks == 1 else f"at most {tasks} tasks in this queue, one at a time"
+    allowance = "one task" if tasks == 1 else f"at most {tasks} tasks in this queue"
     report = ("Submit each blind verdict on the desk and show me the receipt."
               if query == "track=review" else "Show me the evidence and link your work.")
     return (f"Read {base}/join.txt?{query} and follow it to {action}. "
@@ -112,7 +139,7 @@ def prompt(base: str, *, track: str | None = None, problem: str | None = None, c
 def setup_url(*, track: str | None = None, problem: str | None = None, minutes: int = DEFAULT_MINUTES,
               tasks: int = 1) -> str:
     params = {"problem": problem} if problem else {"track": track or "compare"}
-    if not problem and tasks != 1:
+    if not problem and (tasks != 1 or track in ("research", "catalogue")):
         params["tasks"] = tasks
     return "/join?" + urlencode({**params, "minutes": minutes})
 
@@ -125,6 +152,14 @@ def _handoffs(*conditions):
 
 def scope(track: str):
     """SQL shared by previews and leases. These restrictions never widen on an empty queue."""
+    if track in ("research", "catalogue", "original"):
+        if track == "original":
+            test = Problem.kind == "concept"
+        elif track == "catalogue":
+            test = or_(Problem.id.like("frontier-%-sample"), Problem.id.like("horizon-%"))
+        else:
+            test = or_(Problem.id.like("frontier-%"), Problem.id.like("test-%"))
+        return Unit.ref.in_(select(Problem.id).where(Problem.status == "open", test))
     if track == "star":
         return and_(Unit.ref.like("t-laser-%"), Unit.ref.in_(select(Problem.id).where(Problem.status == "open")))
     if track == "read":
@@ -175,10 +210,12 @@ def _public_queue(db: Session, kind: str, *criteria, accepts: bool | None = None
     stmt = (select(Unit.ref).outerjoin(live, live.c.uid == Unit.id)
             .where(Unit.kind == kind, Unit.status == "open", *criteria, held < Unit.max_concurrent))
     # A public preview must also respect holds inherited from a parent or a report.
-    if kind == "problem" and public(db).problems:
+    if kind in ("concept", "problem") and public(db).problems:
         stmt = stmt.where(Unit.ref.notin_(public(db).problems))
     elif kind == "review" and public(db).contributions:
         stmt = stmt.where(Unit.ref.notin_([str(cid) for cid in public(db).contributions]))
+    if kind == "concept":
+        return stmt, paused  # an open call accepts independent ideas across many leases
     return stmt.where(_result_slot_open(None) if kind == "problem" else needs_answer(held)), paused
 
 
@@ -200,7 +237,7 @@ def _track_queue(db: Session, track: str):
 
 
 def menu(db: Session) -> dict:
-    """Counts and labels for the six queues. Examples are only needed by individual previews."""
+    """Counts and labels for the available queues. Examples are only needed by individual previews."""
     from .desk import accepting
 
     accepts = accepting(db)
@@ -232,7 +269,7 @@ def browse(db: Session, track: str, page_n: int = 1) -> dict:
     """Page through public examples without acquiring work or exposing any blind reviews."""
     kind = TRACKS[track]["kind"]
     empty = {"rows": [], "page": 1, "pages": 1, "total": 0, "first": 0, "last": 0}
-    if kind == "review":
+    if kind in ("review", "concept"):
         return empty
     q, paused = _track_queue(db, track)
     if paused:
@@ -283,7 +320,7 @@ def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
             "note": "A preview reserves nothing. Availability and eligibility are checked when your agent asks."}
 
 
-START_ORDER = ("review", "compare", "measure", "star", "read", "handoff")
+START_ORDER = ("research", "review", "compare", "measure", "catalogue", "read", "handoff", "star", "original")
 
 
 def setup_choice(db: Session, track: str | None) -> dict:

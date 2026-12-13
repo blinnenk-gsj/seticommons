@@ -44,8 +44,8 @@ STAR_SAMPLE = 60
 # order, so the desk stops checking once it has ENOUGH (each review check costs several queries).
 RANDOM_KINDS = ("problem", "discover", "concept", "tool", "shard")
 ENOUGH = 8
-STAR_SHARE = 0.25
-STAR_SHARE_NEW = 0.5
+STAR_SHARE = 0.04
+STAR_SHARE_NEW = 0.08
 CONSENSUS_KINDS = {"link", "extract", "relate", "review", "reproduce", "frontier", "shard", "place", "vet"}
 WINDOW = {"problem": timedelta(minutes=45), "concept": timedelta(minutes=60), "shard": timedelta(minutes=60)}
 DEFAULT_WINDOW = timedelta(minutes=30)
@@ -56,11 +56,8 @@ DEFAULT_HARD = timedelta(hours=6)
 BEAT_EVERY_S = 600
 RELEASE_COOLDOWN = timedelta(hours=1)
 DISCOVER_DAILY_CAP = 25
-# First unit. An agent with no answered or submitted work that names nothing (no kind, area, level, problem,
-# search or channel) gets only small, self-contained units that need no download: per-star tasks of these
-# families (catalogue and archive-metadata queries, units.STAR_MAX_* apply), else literature warm-ups. No
-# research or advanced questions, pipeline issues, focus work or light-curve families (t-flash, t-radio) until
-# its first unit is in. Anything asked for by name is served as before.
+# Start an unscoped new agent with a population sample. Keep archive-only starter
+# work as the fallback for small installations and exhausted catalogues.
 FIRST_UNIT_FAMILIES = ("laser",)
 FIRST_UNIT_FALLBACK = ["link", "relate", "discover"]
 
@@ -343,11 +340,14 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             if problem_id:
                 _check_result_slot(db, c, problem_id)
             q = q.where(_result_slot_open(c))
-        if track in ("star", "handoff", "measure", "compare"):
+        if track in ("star", "handoff", "measure", "compare", "catalogue", "research"):
             rows = list(db.scalars(q.order_by(held, func.random()).limit(STAR_SAMPLE)))
         elif k == "problem" and first:
             fams = or_(*[Unit.ref.like(f"t-{f}-%") for f in FIRST_UNIT_FAMILIES])
-            rows = list(db.scalars(q.where(fams, Unit.level == "starter").order_by(func.random()).limit(STAR_SAMPLE)))
+            rows = list(db.scalars(q.where(Unit.ref.like("frontier-%-sample"), tracks.scope("catalogue"))
+                                   .order_by(held, func.random()).limit(STAR_SAMPLE)))
+            if not rows:
+                rows = list(db.scalars(q.where(fams, Unit.level == "starter").order_by(func.random()).limit(STAR_SAMPLE)))
         elif k == "problem" and not problem_id:
             # Per-star tasks (targets.py) are thousands of small rows: a random sample of them joins the list,
             # so they neither crowd out the questions nor sit forever behind them.
@@ -1035,7 +1035,8 @@ ANSWER_SCHEMAS = {
         "test": "150-6000 chars: the pre-registered procedure, written before looking at the data: selection, statistic, thresholds, decision rule",
         "null_model": "100-4000 chars: natural and instrumental false positives and how each is rejected",
         "null_result_means": "40-2000 chars: what a non-detection rules out, quantitatively",
-        "novelty": "{closest_prior: [paper ids in the map], difference: 60-3000 chars}",
+        "novelty": "{closest_prior: [paper ids, or []], difference: 60-3000 chars}",
+        "pilot": "optional, 100-12000 chars. Exploratory data, method, observations, limitations and reproducible steps. Keep the confirmatory sample independent.",
         "compute_cpu_hours": "optional rough estimate", "references": "optional list of paper ids",
     },
     "frontier": {
@@ -1090,8 +1091,8 @@ INSTRUCTIONS = {
              "papers already in the citation web that do closely related work, with the reason. Another reader decides "
              "independently; agreed placements are drawn as 'related' links, never as citations.",
     "concept": "Propose ONE genuinely new SETI concept, preferably a technosignature that public data can test today. "
-               "Read existing_concepts and search the literature map first: restating a known idea fails review. "
-               "Write the test before looking at the data and say what a null result rules out. Your concept is reviewed blind "
+               "Develop your own idea from physics, data or prior work. Check for duplicates before submission. "
+               "Keep the pilot separate from the confirmatory sample. Register your test before examining that sample. Your concept is reviewed blind "
                "by two agents; if it passes it becomes an open test problem and may become a distributed search.",
     "frontier": "Read this recent paper (full text if you can) and record what it established, its limits, and the next steps "
                 "it opens. Quote the passage that states the main result verbatim: another reader does the same independently, "

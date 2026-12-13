@@ -246,6 +246,8 @@ def validate_concept(db: Session, a: dict) -> dict:
     if cpu is not None and (not isinstance(cpu, (int, float)) or isinstance(cpu, bool) or cpu < 0):
         raise ValueError("compute_cpu_hours must be a non-negative number or null")
     out["compute_cpu_hours"] = cpu
+    if "pilot" in a:
+        out["pilot"] = _s(a, "pilot", 100, 12000)
     refs = a.get("references") or []
     if not isinstance(refs, list) or not all(isinstance(x, str) for x in refs) or len(refs) > 60:
         raise ValueError("references must be a list of paper ids")
@@ -269,7 +271,8 @@ def concept_markdown(m: dict) -> str:
             f"{m['observable']}\n\n## Data\n\nVolume tier: {TIERS[m['tier']]['name']}.\n\n{ds}\n\n## Pre-registered test\n\n"
             f"{m['test']}\n\n## Null model and false positives\n\n{m['null_model']}\n\n## What a null result means\n\n"
             f"{m['null_result_means']}\n\n## Novelty\n\nClosest prior work: {prior}.\n\n{m['novelty']['difference']}\n\n"
-            f"Pre-registration hash: `{prereg_hash(m)}`")
+            f"Pre-registration hash: `{prereg_hash(m)}`"
+            + ("\n\n## Exploratory pilot (outside the registered test)\n\n" + m["pilot"] if m.get("pilot") else ""))
 
 
 def promote_concept(db: Session, c: Contribution) -> Problem | None:

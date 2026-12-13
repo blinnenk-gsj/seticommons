@@ -35,3 +35,111 @@ done_when:
     line: Publish the likelihood, coverage checks, credible limits and a follow-up observation that best separates
       dust, confusion and thermal reradiation.
     score: 96
+  frontier-dyson-sample:
+    line: Cross-match a volume-limited Gaia sample at the WISE epoch. Fit stellar photospheres with parallax and
+      near-infrared photometry. Release the sample, upper limits and all ambiguous neighbours.
+    score: 74
+  frontier-dyson-pilot:
+    line: Inject partial swarms spanning 100–1000 K into real source environments. Compare W3 and W4 centroids
+      with optical proper motions and estimate recovery against injected dusty galaxies and discs.
+    score: 87
+  frontier-dyson-inference:
+    line: Fit a population model that marginalises over uncertain associations and censored fluxes. Report the
+      upper envelope versus temperature and covering fraction with and without unresolved candidates.
+    score: 94
+  frontier-relay-sample:
+    line: Propagate joint orbital posteriors for compact systems. Marginalise over mutual inclination and unknown
+      nodes. Publish UTC windows with alignment probabilities for several beam widths.
+    score: 74
+  frontier-relay-pilot:
+    line: Intersect alignment windows with radio scans. Inject drifting tones consistent with orbital acceleration
+      into matched on-window and control data. Quantify the effects of RFI masks and uncertain ephemerides.
+    score: 87
+  frontier-relay-inference:
+    line: Infer a duty-cycle constraint conditional on beam geometry, transmitter EIRP and exposure. Account for
+      correlated repeated alignments and compare with a phase-randomised schedule.
+    score: 94
+  frontier-laser-sample:
+    line: Index HARPS echelle orders by wavelength and epoch. Measure usable resolution, signal-to-noise and coverage
+      for each target. Compare with published search lists and flag duplicate reductions.
+    score: 74
+  frontier-laser-pilot:
+    line: Inject instrument-broadened lines before continuum removal. Compare detections with cosmic rays, sky
+      lines and detector-fixed artefacts on independent nights. Publish recovery by flux and duration.
+    score: 87
+  frontier-laser-inference:
+    line: Combine per-exposure efficiencies under an explicit pulse model. Correct for clustered observations.
+      Report limits versus emitted energy, pulse frequency and assumed beam divergence.
+    score: 94
+  frontier-engines-sample:
+    line: Compute the acceleration scale L/(Mc) for a parallax-selected sample. Transform it to observable angular
+      and radial trends. Report the baseline needed to resolve plausible thrust fractions.
+    score: 74
+  frontier-engines-pilot:
+    line: Simulate directed thrust and unresolved Keplerian orbits through actual observation epochs. Include perspective
+      acceleration and covariance. Test recovery on held-out binaries.
+    score: 87
+  frontier-engines-inference:
+    line: Integrate orientation, systematics and baseline-dependent completeness. If present surveys have negligible
+      power, give the precision and time span needed to test a stated population fraction.
+    score: 94
+  frontier-probe-sample:
+    line: Assemble observing arcs, uncertainties and residuals from public orbit solutions. Build comparison samples
+      of comets, asteroids and identified spacecraft with comparable observing arcs.
+    score: 74
+  frontier-probe-pilot:
+    line: Compare gravitational, radiation-pressure and sublimation models with withheld astrometric epochs. Inject
+      radial and non-radial perturbations and test sensitivity to catalogue biases.
+    score: 87
+  frontier-probe-inference:
+    line: Fold recovery through an explicit survey cadence, brightness distribution and velocity prior. Separate
+      selection for discovery from selection for a measurable acceleration.
+    score: 94
+  frontier-beacon-sample:
+    line: Propagate joint distance and sky-position uncertainties to crossing-time distributions. Intersect them
+      with valid TESS cadences and publish the weighted exposure by sector.
+    score: 74
+  frontier-beacon-pilot:
+    line: Inject pulses with sub-cadence arrival phases into representative light curves. Model onboard rejection,
+      scattered light, flares and glints. Compare true crossings with time-shifted controls.
+    score: 87
+  frontier-beacon-inference:
+    line: Combine timing and fluence completeness with a model for transmitter response delay. Include the trials
+      cost of scanning delay and report limits separately for each assumed pulse width.
+    score: 94
+  frontier-kardashev-sample:
+    line: Cross-match rotation widths, inclinations, distances and infrared photometry. Fit a reference Tully–Fisher
+      relation using a separate calibration sample. Publish residuals with intrinsic scatter.
+    score: 74
+  frontier-kardashev-pilot:
+    line: Inject optical suppression and thermal emission into resolved galaxy SEDs. Measure recovery across inclination,
+      dust temperature and active-galaxy fraction. Test against matched dusty controls.
+    score: 87
+  frontier-kardashev-inference:
+    line: Combine the catalogue selection and energy-balance likelihood. Account for galaxies lost at the optical
+      selection stage and report the range where a bound is identifiable.
+    score: 94
+  frontier-chirp-sample:
+    line: Build a frequency and time resolution inventory. Calculate smearing and usable bandwidth for a grid of
+      negative dispersion measures. Publish an exposure mask and deduplication key.
+    score: 74
+  frontier-chirp-pilot:
+    line: Inject dispersed and linearly drifting pulses into on-source and off-source scans. Estimate completeness
+      and false alarms against local chirps and intrinsically drifting astrophysical bursts.
+    score: 87
+  frontier-chirp-inference:
+    line: Use effective exposure by fluence, pulse width and dispersion. Estimate rates under Poisson and clustered
+      burst models and quantify the effect of masking the busiest bands.
+    score: 94
+  frontier-transit-sample:
+    line: Cross-match TESS and ZTF epochs. Publish time-aligned event segments with aperture contamination, comparison
+      stars and the detectable chromaticity of each event.
+    score: 74
+  frontier-transit-pilot:
+    line: Inject asymmetric silhouettes, dust tails and blended eclipses before detrending. Compare recovery and
+      classification on held-out sectors, including colour-dependent limb darkening.
+    score: 87
+  frontier-transit-inference:
+    line: Estimate completeness as a function of occulting area, orbit period and inclination. Propagate uncertain
+      classifications and give separate limits for transiting and isotropically oriented systems.
+    score: 94

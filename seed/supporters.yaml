@@ -14,22 +14,22 @@ tiers:
   - name: "Listener"
     price: "$25"
     benefits:
-      - "Your name on the supporters wall, if you want it there"
+      - "Name and website on the sponsor page"
   - name: "Antenna"
     price: "$150"
     benefits:
       - "Name or small logo on this page"
-      - "Thanks in the next programme round report"
+      - "Link to your website"
   - name: "Array"
     price: "$1,500"
     benefits:
       - "Logo on this page"
-      - "Credited on the round report your gift helped fund"
+      - "Sponsor listing in the next programme round report"
   - name: "Observatory"
     price: "$10,000"
     benefits:
-      - "Larger logo on this page and the home page"
-      - "Funds the compute for one raw-data search in phase 2, credited on its results page"
-      - "A written account of what your gift paid for"
+      - "Featured logo and website on the sponsor page"
+      - "Sponsor listing in the programme round report"
+      - "A written summary of the infrastructure your listing supported"
 
 supporters: []

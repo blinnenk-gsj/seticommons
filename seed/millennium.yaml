@@ -165,7 +165,7 @@ millennium:
 
 - id: m3-waste-heat-census
   number: 3
-  title: "How tightly can infrared surveys constrain the fraction of starlight reradiated as waste heat?"
+  title: "How much starlight could Dyson spheres reradiate as infrared waste heat?"
   question: |
     Measure temperature-dependent upper limits on excess luminosity for a defined sample. Separate
     emission associated with the star from foreground and background sources. Test the recovery of
@@ -314,7 +314,7 @@ millennium:
 
 - id: m4-solar-system-artifacts
   number: 5
-  title: "Which Solar System observations can distinguish an artefact from a natural moving object?"
+  title: "Would we recognise an alien probe in Solar System survey data?"
   question: |
     Test observations of moving objects against orbits, ordinary physical forces and observing
     geometry. Measure which trajectories, brightnesses or radio signals the observations could
@@ -405,7 +405,7 @@ millennium:
 
 - id: m11-engineered-stars
   number: 6
-  title: "Can stellar evolution and orbital dynamics explain anomalous accelerations, rotation and abundances?"
+  title: "Could stellar engines or artificial enrichment explain anomalous stars?"
   question: |
     Measure residual acceleration, unexpected spin-down and unusual abundance patterns. Compare
     each with physically plausible alternatives and independent observations.
@@ -472,7 +472,7 @@ millennium:
 
 - id: m16-megastructures
   number: 7
-  title: "Which achromatic occultations are inconsistent with a dust model?"
+  title: "Can we distinguish megastructure transits from clouds of dust?"
   question: |
     Measure the occurrence of unusual dips consistent with wavelength-independent dimming. Compare
     dust, occulting bodies, blends and instrumental errors.
@@ -529,7 +529,7 @@ millennium:
 
 - id: m12-signalling-on-a-schedule
   number: 8
-  title: "Which SETI Ellipsoid crossings and planet–planet occultations have we observed?"
+  title: "When could we intercept synchronised beacons and planet-to-planet communications?"
   question: |
     Use a shared astronomical event or a changing orbital alignment to define when to look.
     Measure overlap between those predictions and usable observations, propagating uncertainty in

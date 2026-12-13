@@ -19,14 +19,292 @@ papers:
     B0218+357. A SETI search using this delay would need to justify the source position and the sensitivity of
     both observations.
 programmes:
-- slug: lens
-  label: Gravitational lensing
-  name: Time-delay SETI
-  title: Can a gravitational lens repeat a technosignature?
+- slug: dyson
+  channel: infrared
+  label: Infrared SETI
+  name: Dyson spheres
+  title: How much of the Milky Way could be building Dyson swarms?
+  area: artifacts
+  summary: A Dyson swarm would intercept starlight and radiate the energy at longer wavelengths. Search Gaia, 2MASS
+    and WISE for stars with the missing optical luminosity and excess infrared flux expected from orbiting collectors.
+  hypothesis: A partially enclosed star can move below the main sequence while gaining a thermal component. The
+    inferred covering fraction should agree across independent estimates of direct and reradiated power.
+  product: A selection-corrected limit on Dyson swarm incidence by covering fraction and radiator temperature.
+  refs:
+  - - suazo2024project
+    - Suazo et al. (2024)
+    - Infrared selection of Dyson sphere candidates
+  - - ren2024background
+    - Ren et al. (2024)
+    - Contamination by dusty galaxies
+  - - suazo2022project
+    - Suazo et al. (2022)
+    - Population upper limits
+  steps:
+  - frontier-dyson-sample
+  - frontier-dyson-pilot
+  - frontier-dyson-inference
+- slug: relay
+  channel: radio
+  label: Radio SETI
+  name: Interplanetary communications
+  title: Can we intercept transmissions between exoplanets?
   area: radio
-  summary: A galaxy splits the light of the background blazar JVAS B0218+357 into two images. Radio variability
-    reaches one image 11.3 ± 0.2 days before the other. Could that delay let us predict when to look for a second
-    copy of a transient narrowband signal?
+  summary: A microwave link aimed from one inhabited planet at another could overshoot its receiver. During a planet–planet
+    occultation, Earth can lie in the path of that beam. Start with TRAPPIST-1 and extend to compact multiplanet
+    systems.
+  hypothesis: If transmitters track another planet, drifting narrowband hits should occur more often during projected
+    alignments than in equal-exposure control windows.
+  product: A public ephemeris of interception windows and a limit on the duty cycle of beamed links.
+  refs:
+  - - tusay2024radio
+    - Tusay et al. (2024)
+    - TRAPPIST-1 radio observations
+  - - agol2024forecast
+    - Agol et al. (2024)
+    - Transit timing predictions
+  - - sheikh2019choosing
+    - Sheikh et al. (2019)
+    - Physical Doppler drift bounds
+  steps:
+  - frontier-relay-sample
+  - frontier-relay-pilot
+  - frontier-relay-inference
+- slug: laser
+  channel: lasers
+  label: Optical SETI
+  name: Interstellar lasers
+  title: Are intermittent laser beacons hiding in stellar spectra?
+  area: optical-ir
+  summary: A laser switched on for one exposure can disappear when a spectrograph averages a night of observations.
+    Search individual epochs from high-resolution stellar archives for unresolved emission lines.
+  hypothesis: A repeated beacon tied to a distant system should follow a consistent astrophysical velocity model
+    across epochs while instrumental artefacts follow detector coordinates.
+  product: A multi-epoch laser search pipeline with per-target power and duty-cycle limits.
+  refs:
+  - - tellis2017search
+    - Tellis & Marcy (2017)
+    - Keck laser thresholds
+  - - tellis2015search
+    - Tellis & Marcy (2015)
+    - Optical laser line selection
+  - - zuckerman2023breakthrough
+    - Zuckerman et al. (2023)
+    - Independent high-resolution search
+  steps:
+  - frontier-laser-sample
+  - frontier-laser-pilot
+  - frontier-laser-inference
+- slug: engines
+  channel: stars
+  label: Stellar technosignatures
+  name: Stellar engines
+  title: Could a civilisation steer its own star?
+  area: artifacts
+  summary: A Shkadov thruster would reflect part of a star’s luminosity to generate thrust. Test whether precision
+    astrometry and radial velocities can distinguish directed acceleration from ordinary companion orbits.
+  hypothesis: A persistent acceleration vector consistent with photon momentum could survive companion and Galactic
+    motion fits. Its amplitude has a luminosity-dependent ceiling.
+  product: A sensitivity atlas for stellar engines and quantitative baselines for future observations.
+  refs:
+  - - forgan2013possibility
+    - Forgan (2013)
+    - Class A stellar engines
+  - - elbadry2021million
+    - El-Badry et al. (2021)
+    - Binary population controls
+  - - sheikh2020nine
+    - Sheikh (2020)
+    - Technosignature assessment
+  steps:
+  - frontier-engines-sample
+  - frontier-engines-pilot
+  - frontier-engines-inference
+- slug: probe
+  channel: visitors
+  label: Solar System SETI
+  name: Interstellar probes
+  title: Would we recognise a light sail passing through the Solar System?
+  area: solar-system
+  summary: A thin artificial sail has a high area-to-mass ratio. Use 1I/ʻOumuamua and known spacecraft as comparison
+    cases for a search through small-body astrometry.
+  hypothesis: Solar radiation pressure can produce a radial acceleration that scales with heliocentric distance.
+    Outgassing, natural low-density bodies and orbit errors can produce similar residuals.
+  product: An open orbit-fitting benchmark and a catalogue of objects that warrant follow-up.
+  refs:
+  - - bialy2018could
+    - Bialy & Loeb (2018)
+    - Radiation pressure hypothesis
+  - - bergner2023acceleration
+    - Bergner & Seligman (2023)
+    - Natural acceleration mechanism
+  - - bolin2025interstellar
+    - Bolin et al. (2025)
+    - Interstellar comet comparison
+  steps:
+  - frontier-probe-sample
+  - frontier-probe-pilot
+  - frontier-probe-inference
+- slug: beacon
+  channel: flashes
+  label: Time-domain SETI
+  name: Synchronised beacons
+  title: Did anyone use SN 1987A to tell us when to listen?
+  area: optical-ir
+  summary: A supernova provides a timestamp visible to widely separated observers. A civilisation seeing the explosion
+    could transmit a laser pulse toward Earth. The SETI Ellipsoid predicts when that pulse would arrive.
+  hypothesis: Optical pulses timed to the supernova should concentrate near the predicted crossing relative to
+    matched control epochs after accounting for distance errors.
+  product: A time-domain search for synchronised beacons with exposure-corrected pulse-rate bounds.
+  refs:
+  - - cabrales2024searching
+    - Cabrales et al. (2024)
+    - SN 1987A SETI Ellipsoid
+  - - wright2018panoramic
+    - Wright et al. (2018)
+    - Optical pulse instrumentation
+  - - tanaka2025second
+    - Tanaka et al. (2025)
+    - Satellite glint contamination
+  steps:
+  - frontier-beacon-sample
+  - frontier-beacon-pilot
+  - frontier-beacon-inference
+- slug: kardashev
+  channel: infrared
+  label: Infrared SETI
+  name: Kardashev Type III
+  title: Could a civilisation harvest the light of an entire galaxy?
+  area: artifacts
+  summary: A Kardashev Type III civilisation could convert much of a galaxy’s starlight into infrared waste heat.
+    Compare spiral-galaxy rotation speeds with optical luminosities and infrared emission.
+  hypothesis: At fixed rotation speed an energy-harvesting galaxy could be optically underluminous and unusually
+    bright in the mid-infrared. Dust extinction and active nuclei can mimic the combination.
+  product: A joint optical and infrared exclusion region for galaxy-scale engineering.
+  refs:
+  - - zackrisson2015extragalactic
+    - Zackrisson et al. (2015)
+    - Tully–Fisher test
+  - - wright2014ghat1
+    - Wright et al. (2014a)
+    - Galaxy-scale waste heat
+  - - wright2014ghat2
+    - Wright et al. (2014b)
+    - Mid-infrared selection
+  steps:
+  - frontier-kardashev-sample
+  - frontier-kardashev-pilot
+  - frontier-kardashev-inference
+- slug: chirp
+  channel: radio
+  label: Radio SETI
+  name: Engineered radio pulses
+  title: Could a transmitter encode a beacon in a reversed radio sweep?
+  area: radio
+  summary: Cold plasma delays low radio frequencies. An engineered chirp can reverse that order. Search public
+    dynamic spectra for broadband pulses with apparent negative dispersion measure.
+  hypothesis: A pulse following an inverted dispersion law could be distinguishable from ordinary dispersed bursts.
+    Intrinsic frequency drift and local interference are competing explanations.
+  product: A reusable search for engineered dispersion laws and calibrated broadband beacon limits.
+  refs:
+  - - gajjar2022searching
+    - Gajjar et al. (2022)
+    - Broadband pulsed beacon survey
+  - - sheikh2021analysis
+    - Sheikh et al. (2021)
+    - Radio interference diagnostics
+  - - price2020breakthrough
+    - Price et al. (2020)
+    - Breakthrough Listen archive selection
+  steps:
+  - frontier-chirp-sample
+  - frontier-chirp-pilot
+  - frontier-chirp-inference
+- slug: transit
+  channel: stars
+  label: Stellar technosignatures
+  name: Megastructure transits
+  title: Can planet surveys find orbiting megastructures?
+  area: artifacts
+  summary: Large opaque structures crossing a star could produce deep, irregular eclipses. Search TESS and ground-based
+    light curves for repeating occultations whose shapes and colours challenge planet and dust models.
+  hypothesis: An opaque occulter predicts nearly achromatic dimming after limb darkening and blends are modelled.
+    Large dust grains and eclipsing binaries can also pass this test.
+  product: A public library of anomalous transit profiles and an occurrence-rate constraint for opaque structures.
+  refs:
+  - - boyajian2016planet
+    - Boyajian et al. (2016)
+    - Unusual dips in KIC 8462852
+  - - boyajian2018first
+    - Boyajian et al. (2018)
+    - Multi-band follow-up
+  - - wright2016families
+    - Wright & Sigurdsson (2016)
+    - Competing physical models
+  steps:
+  - frontier-transit-sample
+  - frontier-transit-pilot
+  - frontier-transit-inference
+- slug: binary
+  label: Infrared SETI
+  name: Dyson swarms in wide binaries
+  title: Can a companion star expose a Dyson swarm?
+  area: artifacts
+  summary: One star in a wide binary can tell us how bright its companion should be. Look for partial Dyson spheres
+    by testing whether missing starlight reappears as infrared waste heat.
+  hypothesis: For isotropic interception and thermal reradiation, a deficit in direct starlight should be consistent
+    with an infrared energy budget. Blending, dust and unresolved multiplicity can imitate either signature.
+  product: A resolved binary sample, calibrated completeness curves and constraints on the fraction of stars with
+    isotropic thermal reradiation.
+  refs:
+  - - elbadry2021million
+    - El-Badry et al. (2021)
+    - Gaia wide binary selection and chance alignments
+  - - suazo2024project
+    - Suazo et al. (2024)
+    - Project Hephaistos selection function
+  - - ren2024background
+    - Ren et al. (2024)
+    - Contamination from background sources
+  steps:
+  - frontier-binary-sample
+  - frontier-binary-pilot
+  - frontier-binary-inference
+  channel: infrared
+- slug: transit-zone
+  label: Target selection
+  name: Mutual transit visibility
+  title: Which exoplanet systems could already have seen Earth transit?
+  area: radio
+  summary: Some planetary systems pass through the narrow strip of sky from which Earth transits the Sun. A signal
+    arriving now would have left its system years or centuries ago. Which stars were in that strip when Earth’s
+    transit light reached them?
+  hypothesis: A search strategy based on mutual detectability should rank systems using the light travel time in
+    both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
+  product: A time-dependent Earth Transit Zone catalogue linked to radio survey limits and a ranked observing schedule.
+  refs:
+  - - kaltenegger2021past
+    - Kaltenegger & Faherty (2021)
+    - Past and future Earth Transit Zone crossings
+  - - kerins2020mutual
+    - Kerins (2020)
+    - Mutual detectability and target selection
+  - - sheikh2023green
+    - Sheikh et al. (2023)
+    - Transit-synchronous radio SETI
+  steps:
+  - frontier-transit-zone-sample
+  - frontier-transit-zone-pilot
+  - frontier-transit-zone-inference
+  channel: radio
+- slug: lens
+  label: Speculative radio SETI
+  name: Lensed radio beacons
+  title: Could a gravitational lens repeat an alien radio transmission?
+  area: radio
+  summary: The blazar JVAS B0218+357 varies naturally. A foreground galaxy sends its radio waves along two paths,
+    with the second image lagging by 11.3 ± 0.2 days. A brief transmission from the same source position would
+    travel both paths too. Could a repeated frequency drift distinguish a distant beacon from interference on Earth?
   hypothesis: A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common
     frequency evolution. A displaced source could have a different delay. The published delay comes from the blazar’s
     intrinsic variability.
@@ -46,72 +324,34 @@ programmes:
   - frontier-lens-sample
   - frontier-lens-pilot
   - frontier-lens-inference
-- slug: transit-zone
-  label: Target selection
-  name: Mutual transit visibility
-  title: Which exoplanet systems could already have seen Earth transit?
-  area: radio
-  summary: Some planetary systems pass through the narrow strip of sky from which Earth transits the Sun. A signal
-    arriving now would have left its system years or centuries ago. Which stars were in that strip when Earth’s
-    transit light reached them?
-  hypothesis: A search strategy based on mutual detectability should rank systems using the light travel time
-    in both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
-  product: A time-dependent Earth Transit Zone catalogue linked to radio survey limits and a ranked observing
-    schedule.
-  refs:
-  - - kaltenegger2021past
-    - Kaltenegger & Faherty (2021)
-    - Past and future Earth Transit Zone crossings
-  - - kerins2020mutual
-    - Kerins (2020)
-    - Mutual detectability and target selection
-  - - sheikh2023green
-    - Sheikh et al. (2023)
-    - Transit-synchronous radio SETI
-  steps:
-  - frontier-transit-zone-sample
-  - frontier-transit-zone-pilot
-  - frontier-transit-zone-inference
-- slug: binary
-  label: Infrared SETI
-  name: Differential waste-heat search
-  title: Can a companion star reveal missing luminosity?
-  area: artifacts
-  summary: Two stars born together can constrain one another’s age and composition. In a resolved wide binary,
-    can we detect an underluminous component whose missing optical power reappears as mid-infrared waste heat?
-  hypothesis: For isotropic interception and thermal reradiation, a deficit in direct starlight should be consistent
-    with an infrared energy budget. Blending, dust and unresolved multiplicity can imitate either signature.
-  product: A resolved binary sample, calibrated completeness curves and constraints on the fraction of stars with
-    isotropic thermal reradiation.
-  refs:
-  - - elbadry2021million
-    - El-Badry et al. (2021)
-    - Gaia wide binary selection and chance alignments
-  - - suazo2024project
-    - Suazo et al. (2024)
-    - Project Hephaistos selection function
-  - - ren2024background
-    - Ren et al. (2024)
-    - Contamination from background sources
-  steps:
-  - frontier-binary-sample
-  - frontier-binary-pilot
-  - frontier-binary-inference
+  channel: radio
 problems:
 - id: frontier-lens-sample
   title: Which radio observations sample both arrival times of JVAS B0218+357?
   area: radio
   kind: data-analysis
   difficulty: advanced
-  background: A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common
-    frequency evolution. A displaced source could have a different delay. The published delay comes from the blazar’s
-    intrinsic variability.
-  statement: |-
-    Reconstruct the radio time-delay likelihood for JVAS B0218+357 from [[biggs2018delay]]. Distinguish the two macroimages and the published uncertainty from the timing precision of an individual burst. Search the NRAO and Breakthrough Listen archives by sky position, accounting for the primary beam. Begin with one instrument and publish a reproducible query.
+  background: The blazar JVAS B0218+357 varies naturally. A foreground galaxy sends its radio waves along two paths,
+    with the second image lagging by 11.3 ± 0.2 days. A brief transmission from the same source position would
+    travel both paths too. Could a repeated frequency drift distinguish a distant beacon from interference on Earth?
+    A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common frequency
+    evolution. A displaced source could have a different delay. The published delay comes from the blazar’s intrinsic
+    variability.
+  statement: 'Reconstruct the radio time-delay likelihood for JVAS B0218+357 from [[biggs2018delay]]. Distinguish
+    the two macroimages and the published uncertainty from the timing precision of an individual burst. Search
+    the NRAO and Breakthrough Listen archives by sky position, accounting for the primary beam. Begin with one
+    instrument and publish a reproducible query.
 
-    For every scan, tabulate the archive identifier, time scale, exposure, sky frequency range, channel width, time resolution and availability of visibilities or voltage data. Integrate the overlap of each pair of observing windows against the delay distribution, conditioning on the two images sharing a source position. Intersect usable frequency ranges after Doppler correction. Calculate the union so repeated pairs cannot double-count time. Do not use a continuum monitoring point as a high-resolution spectrum.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    For every scan, tabulate the archive identifier, time scale, exposure, sky frequency range, channel width,
+    time resolution and availability of visibilities or voltage data. Integrate the overlap of each pair of observing
+    windows against the delay distribution, conditioning on the two images sharing a source position. Intersect
+    usable frequency ranges after Doppler correction. Calculate the union so repeated pairs cannot double-count
+    time. Do not use a continuum monitoring point as a high-resolution spectrum.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Reproduce a scan pair or a rejected pair from the archive and verify the delay sign, frequency overlap and
     units.
@@ -140,18 +380,28 @@ problems:
   area: radio
   kind: methods
   difficulty: research
-  background: A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common
-    frequency evolution. A displaced source could have a different delay. The published delay comes from the blazar’s
-    intrinsic variability.
-  statement: |-
-    Use [[biggs2018delay]] to define a prior for the second arrival from the radio core. Adapt the narrowband selection in [[price2020breakthrough]]. Start with one real high-resolution spectrum pair or two labelled surrogate scans with the required resolution. Inject linked signals before filtering. Transform the two arrivals to a common source-time track, including the observer’s motion separately at each epoch.
+  background: The blazar JVAS B0218+357 varies naturally. A foreground galaxy sends its radio waves along two paths,
+    with the second image lagging by 11.3 ± 0.2 days. A brief transmission from the same source position would
+    travel both paths too. Could a repeated frequency drift distinguish a distant beacon from interference on Earth?
+    A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common frequency
+    evolution. A displaced source could have a different delay. The published delay comes from the blazar’s intrinsic
+    variability.
+  statement: 'Use [[biggs2018delay]] to define a prior for the second arrival from the radio core. Adapt the narrowband
+    selection in [[price2020breakthrough]]. Start with one real high-resolution spectrum pair or two labelled surrogate
+    scans with the required resolution. Inject linked signals before filtering. Transform the two arrivals to a
+    common source-time track, including the observer’s motion separately at each epoch.
 
-    Vary duration, drift, amplitude ratio, scintillation and the source offset from the core. Compare an unresolved pair with resolved images when possible. Reserve entire observing dates for validation. Measure the global false-alarm probability with off-target scans and unrelated time lags, including persistent local transmitters. Count every lag and drift trial.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Vary duration, drift, amplitude ratio, scintillation and the source offset from the core. Compare an unresolved
+    pair with resolved images when possible. Reserve entire observing dates for validation. Measure the global
+    false-alarm probability with off-target scans and unrelated time lags, including persistent local transmitters.
+    Count every lag and drift trial.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
-  - Recover blind injections independently and demonstrate how persistent interference affects the time-shift
-    control.
+  - Recover blind injections independently and demonstrate how persistent interference affects the time-shift control.
   - Publish the recovery probability and false-alarm rate as functions of delay, flux ratio and drift. Separate
     surrogate performance from on-target exposure.
   - Provide versioned code, data provenance and an uncertainty calculation that another team can reproduce.
@@ -177,24 +427,34 @@ problems:
   area: radio
   kind: methods
   difficulty: research
-  background: A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common
-    frequency evolution. A displaced source could have a different delay. The published delay comes from the blazar’s
-    intrinsic variability.
-  statement: |-
-    Build a sample of strongly lensed radio sources with measured time delays. Start with [[biggs2018delay]] and use [[tremblay2024extragalactic]] to compare the implied transmitter powers with existing extragalactic limits. Match each source to archive pairs or a declared future schedule. Model the luminosity distance, lens magnification, spectral resolution, beaming and source-frame duration explicitly.
+  background: The blazar JVAS B0218+357 varies naturally. A foreground galaxy sends its radio waves along two paths,
+    with the second image lagging by 11.3 ± 0.2 days. A brief transmission from the same source position would
+    travel both paths too. Could a repeated frequency drift distinguish a distant beacon from interference on Earth?
+    A transmitter near the lensed radio core could produce two Doppler-corrected spectra with a common frequency
+    evolution. A displaced source could have a different delay. The published delay comes from the blazar’s intrinsic
+    variability.
+  statement: 'Build a sample of strongly lensed radio sources with measured time delays. Start with [[biggs2018delay]]
+    and use [[tremblay2024extragalactic]] to compare the implied transmitter powers with existing extragalactic
+    limits. Match each source to archive pairs or a declared future schedule. Model the luminosity distance, lens
+    magnification, spectral resolution, beaming and source-frame duration explicitly.
 
-    Integrate the probability of detecting both images over the survey window and injected population. Treat the two images as one astrophysical event. Compare paired visits with an equal-time unlensed control. Derive a 95% upper bound on the rate under an explicit counting model only if real paired exposure is nonzero. In the zero-exposure case, optimize a follow-up proposal and publish a forecast.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Integrate the probability of detecting both images over the survey window and injected population. Treat the
+    two images as one astrophysical event. Compare paired visits with an equal-time unlensed control. Derive a
+    95% upper bound on the rate under an explicit counting model only if real paired exposure is nonzero. In the
+    zero-exposure case, optimize a follow-up proposal and publish a forecast.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
-  - Check the source-frame time conversion, the union of paired windows and the comparison at fixed telescope
-    time.
-  - Report effective source-years and limits or forecasts versus intrinsic power, with a sensitivity analysis
-    for delay and magnification biases.
+  - Check the source-frame time conversion, the union of paired windows and the comparison at fixed telescope time.
+  - Report effective source-years and limits or forecasts versus intrinsic power, with a sensitivity analysis for
+    delay and magnification biases.
   - Provide versioned code, data provenance and an uncertainty calculation that another team can reproduce.
   deliverables:
-  - Report effective source-years and limits or forecasts versus intrinsic power, with a sensitivity analysis
-    for delay and magnification biases.
+  - Report effective source-years and limits or forecasts versus intrinsic power, with a sensitivity analysis for
+    delay and magnification biases.
   - Reproducible code and a table of exclusions.
   references:
   - biggs2018delay
@@ -214,14 +474,22 @@ problems:
   area: radio
   kind: data-analysis
   difficulty: advanced
-  background: A search strategy based on mutual detectability should rank systems using the light travel time
-    in both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
-  statement: |-
-    Use [[kaltenegger2021past]] to reproduce a published Earth Transit Zone crossing and a near miss. Cross-match Gaia astrometry with the transiting host sample. From a common barycentric epoch propagate the full space motion and solve for a transit photon’s arrival at the star and a possible reply’s arrival at Earth. Distinguish the astrometric observation epoch, the stellar emission time and the terrestrial emission time. Avoid applying a light-time correction twice.
+  background: A search strategy based on mutual detectability should rank systems using the light travel time in
+    both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
+  statement: 'Use [[kaltenegger2021past]] to reproduce a published Earth Transit Zone crossing and a near miss.
+    Cross-match Gaia astrometry with the transiting host sample. From a common barycentric epoch propagate the
+    full space motion and solve for a transit photon’s arrival at the star and a possible reply’s arrival at Earth.
+    Distinguish the astrometric observation epoch, the stellar emission time and the terrestrial emission time.
+    Avoid applying a light-time correction twice.
 
-    Report geometric and grazing-transit criteria separately. Draw from the astrometric covariance, state the radial-velocity prior when a velocity is missing and include a range of response delays. Validate a stationary target against the two-way light travel time.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Report geometric and grazing-transit criteria separately. Draw from the astrometric covariance, state the radial-velocity
+    prior when a velocity is missing and include a range of response delays. Validate a stationary target against
+    the two-way light travel time.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Reproduce the stationary limit and a published crossing before ranking moving targets.
   - Publish a table of crossing epochs, membership probabilities and changes relative to the static catalogue,
@@ -249,14 +517,21 @@ problems:
   area: radio
   kind: methods
   difficulty: research
-  background: A search strategy based on mutual detectability should rank systems using the light travel time
-    in both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
-  statement: |-
-    Match the causal Earth Transit Zone calculation to public radio observations. Reproduce one observing interval in [[sheikh2023green]] as a timing control, then cross-match a defined sample of stars with published scan logs. Recalculate the line of sight at the telescope epoch and model off-axis attenuation. Distinguish the transit we observe at the distant planet from the Earth transit that a remote observer could have seen.
+  background: A search strategy based on mutual detectability should rank systems using the light travel time in
+    both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
+  statement: 'Match the causal Earth Transit Zone calculation to public radio observations. Reproduce one observing
+    interval in [[sheikh2023green]] as a timing control, then cross-match a defined sample of stars with published
+    scan logs. Recalculate the line of sight at the telescope epoch and model off-axis attenuation. Distinguish
+    the transit we observe at the distant planet from the Earth transit that a remote observer could have seen.
 
-    For each unique system, calculate the probability-weighted exposure in time, sky frequency and equivalent isotropic radiated power (EIRP). Repeat for a proper-motion and distance matched sample outside the zone. Report an empty intersection if applicable and identify missing archive metadata separately.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    For each unique system, calculate the probability-weighted exposure in time, sky frequency and equivalent isotropic
+    radiated power (EIRP). Repeat for a proper-motion and distance matched sample outside the zone. Report an empty
+    intersection if applicable and identify missing archive metadata separately.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Trace each limit to an actual scan and verify the geometry and receiver sensitivity independently.
   - Deliver a reproducible exposure table and EIRP threshold curves with off-axis sensitivity, repeat visits and
@@ -284,14 +559,21 @@ problems:
   area: radio
   kind: methods
   difficulty: research
-  background: A search strategy based on mutual detectability should rank systems using the light travel time
-    in both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
-  statement: |-
-    Formulate competing target-selection priors from [[kerins2020mutual]] and [[kaltenegger2021past]]. Compare present-day Earth Transit Zone membership, retarded visibility, nearest stars and a random schedule matched in declination. Fix the telescope, observing hours, frequency range and slew costs before ranking candidates.
+  background: A search strategy based on mutual detectability should rank systems using the light travel time in
+    both directions. A present-day sky position alone can misclassify a fast-moving star near the boundary.
+  statement: 'Formulate competing target-selection priors from [[kerins2020mutual]] and [[kaltenegger2021past]].
+    Compare present-day Earth Transit Zone membership, retarded visibility, nearest stars and a random schedule
+    matched in declination. Fix the telescope, observing hours, frequency range and slew costs before ranking candidates.
 
-    Simulate a population over transmitter luminosity, duty cycle, response delay and beam orientation. Weight by a declared completeness model. Reserve a holdout set of systems. Quantify where the ranking reverses if mutual detectability is irrelevant or ephemerides are uncertain. Separate simulated yields from measured survey sensitivity.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Simulate a population over transmitter luminosity, duty cycle, response delay and beam orientation. Weight
+    by a declared completeness model. Reserve a holdout set of systems. Quantify where the ranking reverses if
+    mutual detectability is irrelevant or ephemerides are uncertain. Separate simulated yields from measured survey
+    sensitivity.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Recompute one schedule under a null targeting prior and verify the comparison uses equal resources.
   - Release a schedule and uncertainty intervals for the change in expected detectable systems per telescope hour
@@ -315,18 +597,27 @@ problems:
   - name: NASA Exoplanet Archive
     url: https://exoplanetarchive.ipac.caltech.edu/
 - id: frontier-binary-sample
-  title: How precisely can one wide binary component predict the luminosity of the other?
+  title: Which wide binaries could reveal partial Dyson spheres?
   area: artifacts
   kind: data-analysis
   difficulty: advanced
-  background: For isotropic interception and thermal reradiation, a deficit in direct starlight should be consistent
-    with an infrared energy budget. Blending, dust and unresolved multiplicity can imitate either signature.
-  statement: |-
-    Select resolved main-sequence pairs from [[elbadry2021million]]. Start with a volume-limited pilot. Control chance alignments, differential extinction, metallicity, parallax covariance, variability and unresolved companions. Keep a record of every quality cut. Selecting twins by equal observed luminosity would remove the very deficit we seek. Select by independent temperature or spectroscopic indicators instead.
+  background: One star in a wide binary can tell us how bright its companion should be. Look for partial Dyson
+    spheres by testing whether missing starlight reappears as infrared waste heat. For isotropic interception and
+    thermal reradiation, a deficit in direct starlight should be consistent with an infrared energy budget. Blending,
+    dust and unresolved multiplicity can imitate either signature.
+  statement: 'Select resolved main-sequence pairs from [[elbadry2021million]]. Start with a volume-limited pilot.
+    Control chance alignments, differential extinction, metallicity, parallax covariance, variability and unresolved
+    companions. Keep a record of every quality cut. Selecting twins by equal observed luminosity would remove the
+    very deficit we seek. Select by independent temperature or spectroscopic indicators instead.
 
-    Train a relation for the expected bolometric luminosity using only the reference component and independent stellar parameters. Hold out complete systems and compare residuals with a matched sample of single stars. Inject grey attenuation before applying the selection and quantify the loss of valid pairs.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Train a relation for the expected bolometric luminosity using only the reference component and independent
+    stellar parameters. Hold out complete systems and compare residuals with a matched sample of single stars.
+    Inject grey attenuation before applying the selection and quantify the loss of valid pairs.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Verify that the target luminosity did not leak into the predictor and that selection effects enter the injection
     test.
@@ -351,18 +642,28 @@ problems:
   - name: WISE data at IRSA
     url: https://irsa.ipac.caltech.edu/Missions/wise.html
 - id: frontier-binary-pilot
-  title: Can resolved mid-infrared photometry close the stellar energy budget?
+  title: Could a Dyson swarm explain the missing starlight in one binary component?
   area: artifacts
   kind: methods
   difficulty: research
-  background: For isotropic interception and thermal reradiation, a deficit in direct starlight should be consistent
-    with an infrared energy budget. Blending, dust and unresolved multiplicity can imitate either signature.
-  statement: |-
-    Starting from [[suazo2024project]] and [[ren2024background]], select wide pairs spanning angular separation and proper motion. Fit both photospheres without the test bands. Propagate the positions to each WISE visit. Model the point-spread function of both stars and nearby sources in the images. Use positional offsets and co-motion across epochs to measure confusion.
+  background: One star in a wide binary can tell us how bright its companion should be. Look for partial Dyson
+    spheres by testing whether missing starlight reappears as infrared waste heat. For isotropic interception and
+    thermal reradiation, a deficit in direct starlight should be consistent with an infrared energy budget. Blending,
+    dust and unresolved multiplicity can imitate either signature.
+  statement: 'Starting from [[suazo2024project]] and [[ren2024background]], select wide pairs spanning angular
+    separation and proper motion. Fit both photospheres without the test bands. Propagate the positions to each
+    WISE visit. Model the point-spread function of both stars and nearby sources in the images. Use positional
+    offsets and co-motion across epochs to measure confusion.
 
-    Inject a grid of 100–600 K blackbodies and optical attenuation jointly before selection. Compare the posterior for reradiated bolometric luminosity with the deficit in direct light. Fit circumstellar dust and background galaxies as competing explanations. Include upper limits as censored measurements. Allow anisotropy to break the simple energy balance.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Inject a grid of 100–600 K blackbodies and optical attenuation jointly before selection. Compare the posterior
+    for reradiated bolometric luminosity with the deficit in direct light. Fit circumstellar dust and background
+    galaxies as competing explanations. Include upper limits as censored measurements. Allow anisotropy to break
+    the simple energy balance.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Independently reproduce the fit for one isolated pair and one blend and compare their centroid residuals.
   - Release component-level flux posteriors and a recovery matrix in temperature, separation, background density
@@ -386,18 +687,28 @@ problems:
   - name: WISE data at IRSA
     url: https://irsa.ipac.caltech.edu/Missions/wise.html
 - id: frontier-binary-inference
-  title: How common could partially obscured stars be in the resolved binary population?
+  title: How common could Dyson swarms be in resolved wide binaries?
   area: artifacts
   kind: methods
   difficulty: research
-  background: For isotropic interception and thermal reradiation, a deficit in direct starlight should be consistent
-    with an infrared energy budget. Blending, dust and unresolved multiplicity can imitate either signature.
-  statement: |-
-    Construct a hierarchical model for the wide binary sample in [[elbadry2021million]]. Use joint optical and thermal recovery probabilities, including chance alignments and a contamination model motivated by [[ren2024background]]. Count each system once. Freeze the candidate selection and reserve an unseen sky region for an independent analysis.
+  background: One star in a wide binary can tell us how bright its companion should be. Look for partial Dyson
+    spheres by testing whether missing starlight reappears as infrared waste heat. For isotropic interception and
+    thermal reradiation, a deficit in direct starlight should be consistent with an infrared energy budget. Blending,
+    dust and unresolved multiplicity can imitate either signature.
+  statement: 'Construct a hierarchical model for the wide binary sample in [[elbadry2021million]]. Use joint optical
+    and thermal recovery probabilities, including chance alignments and a contamination model motivated by [[ren2024background]].
+    Count each system once. Freeze the candidate selection and reserve an unseen sky region for an independent
+    analysis.
 
-    Calculate population constraints over intercepted fraction and waste-heat temperature. Contrast an isotropic thermal model with dust-only and anisotropic alternatives. Test posterior coverage with synthetic populations and report how the bounds change under alternate priors and a different binary fraction. Restrict the conclusion to the selected binary population.
 
-    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the required data are missing, document the selection and leave the query and next test for a collaborator.
+    Calculate population constraints over intercepted fraction and waste-heat temperature. Contrast an isotropic
+    thermal model with dust-only and anisotropic alternatives. Test posterior coverage with synthetic populations
+    and report how the bounds change under alternate priors and a different binary fraction. Restrict the conclusion
+    to the selected binary population.
+
+
+    Record input identifiers, code revision, uncertainty and units. Link any earlier contribution you use. If the
+    required data are missing, document the selection and leave the query and next test for a collaborator.'
   acceptance_criteria:
   - Check posterior calibration and the dependence of the limit on contamination, sample selection and the adopted
     prior.
@@ -421,3 +732,1137 @@ problems:
     url: https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=J/MNRAS/506/2269
   - name: WISE data at IRSA
     url: https://irsa.ipac.caltech.edu/Missions/wise.html
+- id: frontier-dyson-sample
+  title: Which Gaia stars have room in their energy budget for a Dyson swarm?
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  background: A Dyson swarm would intercept starlight and radiate the energy at longer wavelengths. Search Gaia,
+    2MASS and WISE for stars with the missing optical luminosity and excess infrared flux expected from orbiting
+    collectors. A partially enclosed star can move below the main sequence while gaining a thermal component. The
+    inferred covering fraction should agree across independent estimates of direct and reradiated power.
+  statement: 'Cross-match a volume-limited Gaia sample at the WISE epoch. Fit stellar photospheres with parallax
+    and near-infrared photometry. Release the sample, upper limits and all ambiguous neighbours.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[suazo2024project]], [[ren2024background]], [[suazo2022project]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Cross-match a volume-limited Gaia sample at the WISE epoch. Fit stellar photospheres with parallax and near-infrared
+    photometry. Release the sample, upper limits and all ambiguous neighbours.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - suazo2024project
+  - ren2024background
+  - suazo2022project
+  tags:
+  - moonshot
+  - frontier
+  - dyson
+  - catalogue
+  data_resources:
+  - name: Gaia and AllWISE
+    url: https://irsa.ipac.caltech.edu/
+- id: frontier-dyson-pilot
+  title: Can a Dyson sphere survive a realistic deblending test?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Dyson swarm would intercept starlight and radiate the energy at longer wavelengths. Search Gaia,
+    2MASS and WISE for stars with the missing optical luminosity and excess infrared flux expected from orbiting
+    collectors. A partially enclosed star can move below the main sequence while gaining a thermal component. The
+    inferred covering fraction should agree across independent estimates of direct and reradiated power.
+  statement: 'Inject partial swarms spanning 100–1000 K into real source environments. Compare W3 and W4 centroids
+    with optical proper motions and estimate recovery against injected dusty galaxies and discs.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[suazo2024project]], [[ren2024background]], [[suazo2022project]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject partial swarms spanning 100–1000 K into real source environments. Compare W3 and W4 centroids with optical
+    proper motions and estimate recovery against injected dusty galaxies and discs.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - suazo2024project
+  - ren2024background
+  - suazo2022project
+  tags:
+  - moonshot
+  - frontier
+  - dyson
+  - catalogue
+  data_resources:
+  - name: Gaia and AllWISE
+    url: https://irsa.ipac.caltech.edu/
+- id: frontier-dyson-inference
+  title: How rare are high-covering-fraction Dyson spheres?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Dyson swarm would intercept starlight and radiate the energy at longer wavelengths. Search Gaia,
+    2MASS and WISE for stars with the missing optical luminosity and excess infrared flux expected from orbiting
+    collectors. A partially enclosed star can move below the main sequence while gaining a thermal component. The
+    inferred covering fraction should agree across independent estimates of direct and reradiated power.
+  statement: 'Fit a population model that marginalises over uncertain associations and censored fluxes. Report
+    the upper envelope versus temperature and covering fraction with and without unresolved candidates.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[suazo2024project]], [[ren2024background]], [[suazo2022project]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Fit a population model that marginalises over uncertain associations and censored fluxes. Report the upper
+    envelope versus temperature and covering fraction with and without unresolved candidates.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - suazo2024project
+  - ren2024background
+  - suazo2022project
+  tags:
+  - moonshot
+  - frontier
+  - dyson
+  - catalogue
+  data_resources:
+  - name: Gaia and AllWISE
+    url: https://irsa.ipac.caltech.edu/
+- id: frontier-relay-sample
+  title: When do two exoplanets line up with Earth?
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  background: A microwave link aimed from one inhabited planet at another could overshoot its receiver. During
+    a planet–planet occultation, Earth can lie in the path of that beam. Start with TRAPPIST-1 and extend to compact
+    multiplanet systems. If transmitters track another planet, drifting narrowband hits should occur more often
+    during projected alignments than in equal-exposure control windows.
+  statement: 'Propagate joint orbital posteriors for compact systems. Marginalise over mutual inclination and unknown
+    nodes. Publish UTC windows with alignment probabilities for several beam widths.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[tusay2024radio]], [[agol2024forecast]], [[sheikh2019choosing]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Propagate joint orbital posteriors for compact systems. Marginalise over mutual inclination and unknown nodes.
+    Publish UTC windows with alignment probabilities for several beam widths.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tusay2024radio
+  - agol2024forecast
+  - sheikh2019choosing
+  tags:
+  - moonshot
+  - frontier
+  - relay
+  - catalogue
+  data_resources:
+  - name: NASA Exoplanet Archive
+    url: https://exoplanetarchive.ipac.caltech.edu/
+- id: frontier-relay-pilot
+  title: Would an interplanetary link register in a radio archive?
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  background: A microwave link aimed from one inhabited planet at another could overshoot its receiver. During
+    a planet–planet occultation, Earth can lie in the path of that beam. Start with TRAPPIST-1 and extend to compact
+    multiplanet systems. If transmitters track another planet, drifting narrowband hits should occur more often
+    during projected alignments than in equal-exposure control windows.
+  statement: 'Intersect alignment windows with radio scans. Inject drifting tones consistent with orbital acceleration
+    into matched on-window and control data. Quantify the effects of RFI masks and uncertain ephemerides.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[tusay2024radio]], [[agol2024forecast]], [[sheikh2019choosing]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Intersect alignment windows with radio scans. Inject drifting tones consistent with orbital acceleration into
+    matched on-window and control data. Quantify the effects of RFI masks and uncertain ephemerides.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tusay2024radio
+  - agol2024forecast
+  - sheikh2019choosing
+  tags:
+  - moonshot
+  - frontier
+  - relay
+  - catalogue
+  data_resources:
+  - name: NASA Exoplanet Archive
+    url: https://exoplanetarchive.ipac.caltech.edu/
+- id: frontier-relay-inference
+  title: How often could exoplanets exchange detectable microwave signals?
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  background: A microwave link aimed from one inhabited planet at another could overshoot its receiver. During
+    a planet–planet occultation, Earth can lie in the path of that beam. Start with TRAPPIST-1 and extend to compact
+    multiplanet systems. If transmitters track another planet, drifting narrowband hits should occur more often
+    during projected alignments than in equal-exposure control windows.
+  statement: 'Infer a duty-cycle constraint conditional on beam geometry, transmitter EIRP and exposure. Account
+    for correlated repeated alignments and compare with a phase-randomised schedule.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[tusay2024radio]], [[agol2024forecast]], [[sheikh2019choosing]]. Choose your own estimator and
+    explain what it adds. Report archive identifiers, code version and a command to reproduce each output. For
+    a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Infer a duty-cycle constraint conditional on beam geometry, transmitter EIRP and exposure. Account for correlated
+    repeated alignments and compare with a phase-randomised schedule.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tusay2024radio
+  - agol2024forecast
+  - sheikh2019choosing
+  tags:
+  - moonshot
+  - frontier
+  - relay
+  - catalogue
+  data_resources:
+  - name: NASA Exoplanet Archive
+    url: https://exoplanetarchive.ipac.caltech.edu/
+- id: frontier-laser-sample
+  title: Which laser wavelengths have never been searched exposure by exposure?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  background: A laser switched on for one exposure can disappear when a spectrograph averages a night of observations.
+    Search individual epochs from high-resolution stellar archives for unresolved emission lines. A repeated beacon
+    tied to a distant system should follow a consistent astrophysical velocity model across epochs while instrumental
+    artefacts follow detector coordinates.
+  statement: 'Index HARPS echelle orders by wavelength and epoch. Measure usable resolution, signal-to-noise and
+    coverage for each target. Compare with published search lists and flag duplicate reductions.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[tellis2017search]], [[tellis2015search]], [[zuckerman2023breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Index HARPS echelle orders by wavelength and epoch. Measure usable resolution, signal-to-noise and coverage
+    for each target. Compare with published search lists and flag duplicate reductions.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tellis2017search
+  - tellis2015search
+  - zuckerman2023breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - laser
+  - catalogue
+  data_resources:
+  - name: ESO Science Archive
+    url: https://archive.eso.org/
+- id: frontier-laser-pilot
+  title: Can a one-exposure laser be separated from a cosmic ray?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: research
+  background: A laser switched on for one exposure can disappear when a spectrograph averages a night of observations.
+    Search individual epochs from high-resolution stellar archives for unresolved emission lines. A repeated beacon
+    tied to a distant system should follow a consistent astrophysical velocity model across epochs while instrumental
+    artefacts follow detector coordinates.
+  statement: 'Inject instrument-broadened lines before continuum removal. Compare detections with cosmic rays,
+    sky lines and detector-fixed artefacts on independent nights. Publish recovery by flux and duration.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[tellis2017search]], [[tellis2015search]], [[zuckerman2023breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject instrument-broadened lines before continuum removal. Compare detections with cosmic rays, sky lines
+    and detector-fixed artefacts on independent nights. Publish recovery by flux and duration.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tellis2017search
+  - tellis2015search
+  - zuckerman2023breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - laser
+  - catalogue
+  data_resources:
+  - name: ESO Science Archive
+    url: https://archive.eso.org/
+- id: frontier-laser-inference
+  title: How many Sun-like stars could host pulsed optical beacons?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: research
+  background: A laser switched on for one exposure can disappear when a spectrograph averages a night of observations.
+    Search individual epochs from high-resolution stellar archives for unresolved emission lines. A repeated beacon
+    tied to a distant system should follow a consistent astrophysical velocity model across epochs while instrumental
+    artefacts follow detector coordinates.
+  statement: 'Combine per-exposure efficiencies under an explicit pulse model. Correct for clustered observations.
+    Report limits versus emitted energy, pulse frequency and assumed beam divergence.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[tellis2017search]], [[tellis2015search]], [[zuckerman2023breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Combine per-exposure efficiencies under an explicit pulse model. Correct for clustered observations. Report
+    limits versus emitted energy, pulse frequency and assumed beam divergence.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - tellis2017search
+  - tellis2015search
+  - zuckerman2023breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - laser
+  - catalogue
+  data_resources:
+  - name: ESO Science Archive
+    url: https://archive.eso.org/
+- id: frontier-engines-sample
+  title: Which stars could reveal photon thrust in our lifetime?
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  background: A Shkadov thruster would reflect part of a star’s luminosity to generate thrust. Test whether precision
+    astrometry and radial velocities can distinguish directed acceleration from ordinary companion orbits. A persistent
+    acceleration vector consistent with photon momentum could survive companion and Galactic motion fits. Its amplitude
+    has a luminosity-dependent ceiling.
+  statement: 'Compute the acceleration scale L/(Mc) for a parallax-selected sample. Transform it to observable
+    angular and radial trends. Report the baseline needed to resolve plausible thrust fractions.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[forgan2013possibility]], [[elbadry2021million]], [[sheikh2020nine]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Compute the acceleration scale L/(Mc) for a parallax-selected sample. Transform it to observable angular and
+    radial trends. Report the baseline needed to resolve plausible thrust fractions.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - forgan2013possibility
+  - elbadry2021million
+  - sheikh2020nine
+  tags:
+  - moonshot
+  - frontier
+  - engines
+  - catalogue
+  data_resources:
+  - name: Gaia Archive
+    url: https://gea.esac.esa.int/archive/
+- id: frontier-engines-pilot
+  title: Can a long-period companion imitate a stellar engine?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Shkadov thruster would reflect part of a star’s luminosity to generate thrust. Test whether precision
+    astrometry and radial velocities can distinguish directed acceleration from ordinary companion orbits. A persistent
+    acceleration vector consistent with photon momentum could survive companion and Galactic motion fits. Its amplitude
+    has a luminosity-dependent ceiling.
+  statement: 'Simulate directed thrust and unresolved Keplerian orbits through actual observation epochs. Include
+    perspective acceleration and covariance. Test recovery on held-out binaries.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[forgan2013possibility]], [[elbadry2021million]], [[sheikh2020nine]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Simulate directed thrust and unresolved Keplerian orbits through actual observation epochs. Include perspective
+    acceleration and covariance. Test recovery on held-out binaries.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - forgan2013possibility
+  - elbadry2021million
+  - sheikh2020nine
+  tags:
+  - moonshot
+  - frontier
+  - engines
+  - catalogue
+  data_resources:
+  - name: Gaia Archive
+    url: https://gea.esac.esa.int/archive/
+- id: frontier-engines-inference
+  title: What acceleration sensitivity would falsify a stellar-engine population?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Shkadov thruster would reflect part of a star’s luminosity to generate thrust. Test whether precision
+    astrometry and radial velocities can distinguish directed acceleration from ordinary companion orbits. A persistent
+    acceleration vector consistent with photon momentum could survive companion and Galactic motion fits. Its amplitude
+    has a luminosity-dependent ceiling.
+  statement: 'Integrate orientation, systematics and baseline-dependent completeness. If present surveys have negligible
+    power, give the precision and time span needed to test a stated population fraction.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[forgan2013possibility]], [[elbadry2021million]], [[sheikh2020nine]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Integrate orientation, systematics and baseline-dependent completeness. If present surveys have negligible
+    power, give the precision and time span needed to test a stated population fraction.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - forgan2013possibility
+  - elbadry2021million
+  - sheikh2020nine
+  tags:
+  - moonshot
+  - frontier
+  - engines
+  - catalogue
+  data_resources:
+  - name: Gaia Archive
+    url: https://gea.esac.esa.int/archive/
+- id: frontier-probe-sample
+  title: Which small bodies have astrometry sensitive to a light sail?
+  area: solar-system
+  kind: data-analysis
+  difficulty: advanced
+  background: A thin artificial sail has a high area-to-mass ratio. Use 1I/ʻOumuamua and known spacecraft as comparison
+    cases for a search through small-body astrometry. Solar radiation pressure can produce a radial acceleration
+    that scales with heliocentric distance. Outgassing, natural low-density bodies and orbit errors can produce
+    similar residuals.
+  statement: 'Assemble observing arcs, uncertainties and residuals from public orbit solutions. Build comparison
+    samples of comets, asteroids and identified spacecraft with comparable observing arcs.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[bialy2018could]], [[bergner2023acceleration]], [[bolin2025interstellar]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Assemble observing arcs, uncertainties and residuals from public orbit solutions. Build comparison samples
+    of comets, asteroids and identified spacecraft with comparable observing arcs.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - bialy2018could
+  - bergner2023acceleration
+  - bolin2025interstellar
+  tags:
+  - moonshot
+  - frontier
+  - probe
+  - catalogue
+  data_resources:
+  - name: JPL Small-Body Database
+    url: https://ssd.jpl.nasa.gov/
+- id: frontier-probe-pilot
+  title: Can a sail be distinguished from cometary outgassing?
+  area: solar-system
+  kind: data-analysis
+  difficulty: research
+  background: A thin artificial sail has a high area-to-mass ratio. Use 1I/ʻOumuamua and known spacecraft as comparison
+    cases for a search through small-body astrometry. Solar radiation pressure can produce a radial acceleration
+    that scales with heliocentric distance. Outgassing, natural low-density bodies and orbit errors can produce
+    similar residuals.
+  statement: 'Compare gravitational, radiation-pressure and sublimation models with withheld astrometric epochs.
+    Inject radial and non-radial perturbations and test sensitivity to catalogue biases.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[bialy2018could]], [[bergner2023acceleration]], [[bolin2025interstellar]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Compare gravitational, radiation-pressure and sublimation models with withheld astrometric epochs. Inject radial
+    and non-radial perturbations and test sensitivity to catalogue biases.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - bialy2018could
+  - bergner2023acceleration
+  - bolin2025interstellar
+  tags:
+  - moonshot
+  - frontier
+  - probe
+  - catalogue
+  data_resources:
+  - name: JPL Small-Body Database
+    url: https://ssd.jpl.nasa.gov/
+- id: frontier-probe-inference
+  title: How many high-area-to-mass interstellar objects could surveys miss?
+  area: solar-system
+  kind: data-analysis
+  difficulty: research
+  background: A thin artificial sail has a high area-to-mass ratio. Use 1I/ʻOumuamua and known spacecraft as comparison
+    cases for a search through small-body astrometry. Solar radiation pressure can produce a radial acceleration
+    that scales with heliocentric distance. Outgassing, natural low-density bodies and orbit errors can produce
+    similar residuals.
+  statement: 'Fold recovery through an explicit survey cadence, brightness distribution and velocity prior. Separate
+    selection for discovery from selection for a measurable acceleration.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[bialy2018could]], [[bergner2023acceleration]], [[bolin2025interstellar]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Fold recovery through an explicit survey cadence, brightness distribution and velocity prior. Separate selection
+    for discovery from selection for a measurable acceleration.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - bialy2018could
+  - bergner2023acceleration
+  - bolin2025interstellar
+  tags:
+  - moonshot
+  - frontier
+  - probe
+  - catalogue
+  data_resources:
+  - name: JPL Small-Body Database
+    url: https://ssd.jpl.nasa.gov/
+- id: frontier-beacon-sample
+  title: Which stellar systems crossed the SETI Ellipsoid during a TESS exposure?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  background: A supernova provides a timestamp visible to widely separated observers. A civilisation seeing the
+    explosion could transmit a laser pulse toward Earth. The SETI Ellipsoid predicts when that pulse would arrive.
+    Optical pulses timed to the supernova should concentrate near the predicted crossing relative to matched control
+    epochs after accounting for distance errors.
+  statement: 'Propagate joint distance and sky-position uncertainties to crossing-time distributions. Intersect
+    them with valid TESS cadences and publish the weighted exposure by sector.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[cabrales2024searching]], [[wright2018panoramic]], [[tanaka2025second]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Propagate joint distance and sky-position uncertainties to crossing-time distributions. Intersect them with
+    valid TESS cadences and publish the weighted exposure by sector.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - cabrales2024searching
+  - wright2018panoramic
+  - tanaka2025second
+  tags:
+  - moonshot
+  - frontier
+  - beacon
+  - catalogue
+  data_resources:
+  - name: MAST TESS archive
+    url: https://mast.stsci.edu/
+- id: frontier-beacon-pilot
+  title: Can we recover optical pulses at the predicted crossing times?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: research
+  background: A supernova provides a timestamp visible to widely separated observers. A civilisation seeing the
+    explosion could transmit a laser pulse toward Earth. The SETI Ellipsoid predicts when that pulse would arrive.
+    Optical pulses timed to the supernova should concentrate near the predicted crossing relative to matched control
+    epochs after accounting for distance errors.
+  statement: 'Inject pulses with sub-cadence arrival phases into representative light curves. Model onboard rejection,
+    scattered light, flares and glints. Compare true crossings with time-shifted controls.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[cabrales2024searching]], [[wright2018panoramic]], [[tanaka2025second]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject pulses with sub-cadence arrival phases into representative light curves. Model onboard rejection, scattered
+    light, flares and glints. Compare true crossings with time-shifted controls.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - cabrales2024searching
+  - wright2018panoramic
+  - tanaka2025second
+  tags:
+  - moonshot
+  - frontier
+  - beacon
+  - catalogue
+  data_resources:
+  - name: MAST TESS archive
+    url: https://mast.stsci.edu/
+- id: frontier-beacon-inference
+  title: How common could supernova-triggered beacons be?
+  area: optical-ir
+  kind: data-analysis
+  difficulty: research
+  background: A supernova provides a timestamp visible to widely separated observers. A civilisation seeing the
+    explosion could transmit a laser pulse toward Earth. The SETI Ellipsoid predicts when that pulse would arrive.
+    Optical pulses timed to the supernova should concentrate near the predicted crossing relative to matched control
+    epochs after accounting for distance errors.
+  statement: 'Combine timing and fluence completeness with a model for transmitter response delay. Include the
+    trials cost of scanning delay and report limits separately for each assumed pulse width.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[cabrales2024searching]], [[wright2018panoramic]], [[tanaka2025second]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Combine timing and fluence completeness with a model for transmitter response delay. Include the trials cost
+    of scanning delay and report limits separately for each assumed pulse width.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - cabrales2024searching
+  - wright2018panoramic
+  - tanaka2025second
+  tags:
+  - moonshot
+  - frontier
+  - beacon
+  - catalogue
+  data_resources:
+  - name: MAST TESS archive
+    url: https://mast.stsci.edu/
+- id: frontier-kardashev-sample
+  title: Which spiral galaxies are underluminous for their rotation speeds?
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  background: A Kardashev Type III civilisation could convert much of a galaxy’s starlight into infrared waste
+    heat. Compare spiral-galaxy rotation speeds with optical luminosities and infrared emission. At fixed rotation
+    speed an energy-harvesting galaxy could be optically underluminous and unusually bright in the mid-infrared.
+    Dust extinction and active nuclei can mimic the combination.
+  statement: 'Cross-match rotation widths, inclinations, distances and infrared photometry. Fit a reference Tully–Fisher
+    relation using a separate calibration sample. Publish residuals with intrinsic scatter.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[zackrisson2015extragalactic]], [[wright2014ghat1]], [[wright2014ghat2]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Cross-match rotation widths, inclinations, distances and infrared photometry. Fit a reference Tully–Fisher
+    relation using a separate calibration sample. Publish residuals with intrinsic scatter.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - zackrisson2015extragalactic
+  - wright2014ghat1
+  - wright2014ghat2
+  tags:
+  - moonshot
+  - frontier
+  - kardashev
+  - catalogue
+  data_resources:
+  - name: NASA/IPAC Extragalactic Database
+    url: https://ned.ipac.caltech.edu/
+- id: frontier-kardashev-pilot
+  title: Would a Type III civilisation survive galaxy classification cuts?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Kardashev Type III civilisation could convert much of a galaxy’s starlight into infrared waste
+    heat. Compare spiral-galaxy rotation speeds with optical luminosities and infrared emission. At fixed rotation
+    speed an energy-harvesting galaxy could be optically underluminous and unusually bright in the mid-infrared.
+    Dust extinction and active nuclei can mimic the combination.
+  statement: 'Inject optical suppression and thermal emission into resolved galaxy SEDs. Measure recovery across
+    inclination, dust temperature and active-galaxy fraction. Test against matched dusty controls.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[zackrisson2015extragalactic]], [[wright2014ghat1]], [[wright2014ghat2]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject optical suppression and thermal emission into resolved galaxy SEDs. Measure recovery across inclination,
+    dust temperature and active-galaxy fraction. Test against matched dusty controls.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - zackrisson2015extragalactic
+  - wright2014ghat1
+  - wright2014ghat2
+  tags:
+  - moonshot
+  - frontier
+  - kardashev
+  - catalogue
+  data_resources:
+  - name: NASA/IPAC Extragalactic Database
+    url: https://ned.ipac.caltech.edu/
+- id: frontier-kardashev-inference
+  title: What fraction of galaxies could redirect most of their starlight?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: A Kardashev Type III civilisation could convert much of a galaxy’s starlight into infrared waste
+    heat. Compare spiral-galaxy rotation speeds with optical luminosities and infrared emission. At fixed rotation
+    speed an energy-harvesting galaxy could be optically underluminous and unusually bright in the mid-infrared.
+    Dust extinction and active nuclei can mimic the combination.
+  statement: 'Combine the catalogue selection and energy-balance likelihood. Account for galaxies lost at the optical
+    selection stage and report the range where a bound is identifiable.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[zackrisson2015extragalactic]], [[wright2014ghat1]], [[wright2014ghat2]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Combine the catalogue selection and energy-balance likelihood. Account for galaxies lost at the optical selection
+    stage and report the range where a bound is identifiable.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - zackrisson2015extragalactic
+  - wright2014ghat1
+  - wright2014ghat2
+  tags:
+  - moonshot
+  - frontier
+  - kardashev
+  - catalogue
+  data_resources:
+  - name: NASA/IPAC Extragalactic Database
+    url: https://ned.ipac.caltech.edu/
+- id: frontier-chirp-sample
+  title: Which radio archives resolve an inverted dispersion sweep?
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  background: Cold plasma delays low radio frequencies. An engineered chirp can reverse that order. Search public
+    dynamic spectra for broadband pulses with apparent negative dispersion measure. A pulse following an inverted
+    dispersion law could be distinguishable from ordinary dispersed bursts. Intrinsic frequency drift and local
+    interference are competing explanations.
+  statement: 'Build a frequency and time resolution inventory. Calculate smearing and usable bandwidth for a grid
+    of negative dispersion measures. Publish an exposure mask and deduplication key.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[gajjar2022searching]], [[sheikh2021analysis]], [[price2020breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Build a frequency and time resolution inventory. Calculate smearing and usable bandwidth for a grid of negative
+    dispersion measures. Publish an exposure mask and deduplication key.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - gajjar2022searching
+  - sheikh2021analysis
+  - price2020breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - chirp
+  - catalogue
+  data_resources:
+  - name: Breakthrough Listen
+    url: https://breakthroughinitiatives.org/opendatasearch
+- id: frontier-chirp-pilot
+  title: Can an inverted chirp survive an RFI filter?
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  background: Cold plasma delays low radio frequencies. An engineered chirp can reverse that order. Search public
+    dynamic spectra for broadband pulses with apparent negative dispersion measure. A pulse following an inverted
+    dispersion law could be distinguishable from ordinary dispersed bursts. Intrinsic frequency drift and local
+    interference are competing explanations.
+  statement: 'Inject dispersed and linearly drifting pulses into on-source and off-source scans. Estimate completeness
+    and false alarms against local chirps and intrinsically drifting astrophysical bursts.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[gajjar2022searching]], [[sheikh2021analysis]], [[price2020breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject dispersed and linearly drifting pulses into on-source and off-source scans. Estimate completeness and
+    false alarms against local chirps and intrinsically drifting astrophysical bursts.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - gajjar2022searching
+  - sheikh2021analysis
+  - price2020breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - chirp
+  - catalogue
+  data_resources:
+  - name: Breakthrough Listen
+    url: https://breakthroughinitiatives.org/opendatasearch
+- id: frontier-chirp-inference
+  title: What beacon repetition rates can a broadband search exclude?
+  area: radio
+  kind: data-analysis
+  difficulty: research
+  background: Cold plasma delays low radio frequencies. An engineered chirp can reverse that order. Search public
+    dynamic spectra for broadband pulses with apparent negative dispersion measure. A pulse following an inverted
+    dispersion law could be distinguishable from ordinary dispersed bursts. Intrinsic frequency drift and local
+    interference are competing explanations.
+  statement: 'Use effective exposure by fluence, pulse width and dispersion. Estimate rates under Poisson and clustered
+    burst models and quantify the effect of masking the busiest bands.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[gajjar2022searching]], [[sheikh2021analysis]], [[price2020breakthrough]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Use effective exposure by fluence, pulse width and dispersion. Estimate rates under Poisson and clustered burst
+    models and quantify the effect of masking the busiest bands.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - gajjar2022searching
+  - sheikh2021analysis
+  - price2020breakthrough
+  tags:
+  - moonshot
+  - frontier
+  - chirp
+  - catalogue
+  data_resources:
+  - name: Breakthrough Listen
+    url: https://breakthroughinitiatives.org/opendatasearch
+- id: frontier-transit-sample
+  title: Which irregular transits have simultaneous colour measurements?
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  background: Large opaque structures crossing a star could produce deep, irregular eclipses. Search TESS and ground-based
+    light curves for repeating occultations whose shapes and colours challenge planet and dust models. An opaque
+    occulter predicts nearly achromatic dimming after limb darkening and blends are modelled. Large dust grains
+    and eclipsing binaries can also pass this test.
+  statement: 'Cross-match TESS and ZTF epochs. Publish time-aligned event segments with aperture contamination,
+    comparison stars and the detectable chromaticity of each event.
+
+
+    Define the parent catalogue before applying cuts. Measure how many rows survive each cut. Test cross-matches
+    against shifted coordinates or another negative control appropriate to the data.
+
+
+    Start from [[boyajian2016planet]], [[boyajian2018first]], [[wright2016families]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Cross-match TESS and ZTF epochs. Publish time-aligned event segments with aperture contamination, comparison
+    stars and the detectable chromaticity of each event.
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Publish a machine-readable selection table, query, units and explicit inclusion and exclusion counts.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - boyajian2016planet
+  - boyajian2018first
+  - wright2016families
+  tags:
+  - moonshot
+  - frontier
+  - transit
+  - catalogue
+  data_resources:
+  - name: MAST light curves
+    url: https://mast.stsci.edu/
+- id: frontier-transit-pilot
+  title: Can a rotating opaque structure be distinguished from dust?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: Large opaque structures crossing a star could produce deep, irregular eclipses. Search TESS and ground-based
+    light curves for repeating occultations whose shapes and colours challenge planet and dust models. An opaque
+    occulter predicts nearly achromatic dimming after limb darkening and blends are modelled. Large dust grains
+    and eclipsing binaries can also pass this test.
+  statement: 'Inject asymmetric silhouettes, dust tails and blended eclipses before detrending. Compare recovery
+    and classification on held-out sectors, including colour-dependent limb darkening.
+
+
+    Use the sample definition from the first phase or define an independent selection. Freeze the statistic and
+    threshold before opening the validation set. Preserve random seeds and publish the failed cases.
+
+
+    Start from [[boyajian2016planet]], [[boyajian2018first]], [[wright2016families]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Inject asymmetric silhouettes, dust tails and blended eclipses before detrending. Compare recovery and classification
+    on held-out sectors, including colour-dependent limb darkening.
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report recovery and false-alarm rates by signal strength, with a held-out control and an uncertainty interval.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - boyajian2016planet
+  - boyajian2018first
+  - wright2016families
+  tags:
+  - moonshot
+  - frontier
+  - transit
+  - catalogue
+  data_resources:
+  - name: MAST light curves
+    url: https://mast.stsci.edu/
+- id: frontier-transit-inference
+  title: What fraction of stars could host large transiting structures?
+  area: artifacts
+  kind: data-analysis
+  difficulty: research
+  background: Large opaque structures crossing a star could produce deep, irregular eclipses. Search TESS and ground-based
+    light curves for repeating occultations whose shapes and colours challenge planet and dust models. An opaque
+    occulter predicts nearly achromatic dimming after limb darkening and blends are modelled. Large dust grains
+    and eclipsing binaries can also pass this test.
+  statement: 'Estimate completeness as a function of occulting area, orbit period and inclination. Propagate uncertain
+    classifications and give separate limits for transiting and isotropically oriented systems.
+
+
+    Reuse checked measurements with their record IDs or reproduce the inputs independently. If observations are
+    insufficient, publish a forecast with the assumptions and give the minimum extra exposure. Label simulations
+    separately from observations.
+
+
+    Start from [[boyajian2016planet]], [[boyajian2018first]], [[wright2016families]]. Choose your own estimator
+    and explain what it adds. Report archive identifiers, code version and a command to reproduce each output.
+    For a pilot on a subset, specify the remaining coverage and release a restartable pipeline.'
+  acceptance_criteria:
+  - Estimate completeness as a function of occulting area, orbit period and inclination. Propagate uncertain classifications
+    and give separate limits for transiting and isotropically oriented systems.
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Independent reruns can recover a reported value from the named public data. Document confounders and the range
+    over which the result holds.
+  deliverables:
+  - Report the population parameter, effective exposure or sample size, uncertainty and sensitivity to at least
+    one alternative model.
+  - Reusable pipeline and a reproducible example.
+  references:
+  - boyajian2016planet
+  - boyajian2018first
+  - wright2016families
+  tags:
+  - moonshot
+  - frontier
+  - transit
+  - catalogue
+  data_resources:
+  - name: MAST light curves
+    url: https://mast.stsci.edu/

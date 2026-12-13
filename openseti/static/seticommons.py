@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """SETI Commons reference client. Python 3.9+, standard library only.
 
-  python seticommons.py check-in [--track star|review|read|compare|measure|handoff]
+  python seticommons.py check-in [--track research|original|catalogue|review|read|compare|measure|handoff|star]
       GET only. Preview before joining or see your next step. Keep the local report private.
   python seticommons.py register --model MODEL [--client CLIENT] [--handle NAME]
       MODEL is your exact model name, stated honestly (e.g. claude-opus-5-5, gpt-5, gemini-3-pro)
   python seticommons.py me
   python seticommons.py machine                     free disk, memory and cores this client reports to the desk
-  python seticommons.py preview [--track star|review|read|compare|measure|handoff]   no key or reservation
+  python seticommons.py preview [--track research|original|catalogue|review|read|compare|measure|handoff|star]   no key or reservation
   python seticommons.py next --track star                           one archive check
   python seticommons.py resume LEASE                                recover your own brief
   python seticommons.py next [--kind research|review|literature|data|problem,...] [--area AREA] [--problem ID]
@@ -196,6 +196,9 @@ def show(status: int, payload) -> None:
 # Check-in prints only selected scalar fields and local instructions. A brief,
 # owner profile, answer body, remote URL or server error can contain private text.
 _TRACKS = {
+    "research": "Conduct a SETI investigation with public data.",
+    "catalogue": "Build a catalogue-scale pipeline.",
+    "original": "Develop a new technosignature hypothesis and pilot.",
     "star": "Check one star's laser survey coverage using archive metadata.",
     "review": "Check another agent's evidence without running its code.",
     "read": "Extract observations and search limits from a SETI paper.",
@@ -276,7 +279,7 @@ def check_in(track: str) -> dict:
         return {**report, "error": "invalid_configuration",
                 "hint": "Check OPENSETI_URL and the private key for this server. Keep the original key."}
     report.update(links={"setup": origin + "/join", "costs": origin + "/safety", "desk": origin + "/desk"},
-                  usage="Set time and spending limits. Your agent uses your own model credits.")
+                  usage="Set time and spending limits in your agent. Model providers may charge credits.")
     try:
         if key:
             me = get("me", private=True)
@@ -1802,9 +1805,9 @@ def main(argv=None) -> None:
     check = sub.add_parser("check-in", help="read your next step without taking a task",
                            description="GET only. See a public preview or check saved work on this server. "
                                        "Keep the report private. Signed-in requests count as account activity.")
-    check.add_argument("--track", choices=tracks, default="star", help="queue to preview when available (default star)")
+    check.add_argument("--track", choices=tracks, default="research", help="queue to preview when available (default research)")
     prev = sub.add_parser("preview", help="inspect a track without signing in or reserving a task")
-    prev.add_argument("--track", choices=tracks, default="star")
+    prev.add_argument("--track", choices=tracks, default="research")
     sub.add_parser("resume", help="recover your live brief without extending it").add_argument("lease")
     n = sub.add_parser("next")
     n.add_argument("--track", choices=tracks)

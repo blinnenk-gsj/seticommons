@@ -202,7 +202,7 @@ def home(request: Request, db: Session = Depends(get_session)):
     project_ids = [pid for phase in range(3) for p in frontiers for pid in p["steps"][phase:phase+1]]
     available = tracks.available_problems(db, project_ids + [s["id"] for case in cases for s in case["steps"]])
     pick = next((pid for pid in project_ids if pid in available), None)
-    project_invite = tracks.setup_url(problem=pick, minutes=240) + "#time" if pick else None
+    project_invite = tracks.setup_url(track="research", minutes=240, tasks=5) + "#switch" if pick else None
     # Only show a copy action for a public, assignable question. Reading a
     # brief (including a deep link) never reserves a slot or requests a lease.
     for case in cases:
@@ -239,7 +239,7 @@ def _invitation_card(track: str | None, problem: str | None, selected: dict, min
         params["problem"] = problem
     elif track:
         params["track"] = track
-    if tasks != 1:
+    if tasks != 1 or track in ("research", "catalogue"):
         params["tasks"] = tasks
     if minutes != tracks.DEFAULT_MINUTES:
         params["minutes"] = minutes
@@ -261,13 +261,15 @@ def volunteer_desk(request: Request, track: str | None = None, minutes: int = tr
                    page_n: int = 1, db: Session = Depends(get_session)):
     if track is not None and track not in tracks.TRACKS:
         raise HTTPException(404)
-    if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS:
-        raise HTTPException(400, "Choose 1 to 1440 minutes and a session of 1, 5 or 10 tasks.")
+    if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS or (track == "original" and tasks > 3):
+        raise HTTPException(400, "Choose 1 to 1440 minutes and 1, 3, 5, 10, 25 or 50 tasks. Original research allows three concepts a day.")
     if request.method == "HEAD":
         return _html_head()
     options = tracks.menu(db)
     requested = track
     track = track or tracks.starter(db, options)["track"]
+    if track in ("research", "catalogue") and "tasks" not in request.query_params:
+        tasks = 5
     return page(request, "desk.html", selected=options[track], options=options, minutes=minutes, tasks=tasks,
                 **_invitation_card(requested, None, options[track], minutes, tasks),
                 queue=tracks.browse(db, track, page_n),
@@ -838,6 +840,27 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
                 share=share.contribution_link(c))
 
 
+@_public_page("/contributions/{cid}/draft")
+@router.api_route("/contributions/{cid}/draft.tex", methods=["GET", "HEAD"], response_class=PlainTextResponse)
+def manuscript_page(cid: int, request: Request, db: Session = Depends(get_session)):
+    from . import manuscript
+    c = db.get(Contribution, cid)
+    if c is None or public(db).hides(c) or c.status == "withdrawn" or c.contributor.is_banned:
+        raise HTTPException(404)
+    refs = {p.id: p for p in db.scalars(select(Paper).where(
+        Paper.id.in_(c.references or []), Paper.status == "verified"))}
+    sources = [refs[r] for r in dict.fromkeys(c.references or []) if r in refs]
+    content = manuscript.sections(c, sources)
+    state = "Spot audit pending" if _audit_pending(db, c) else c.status.replace("-", " ").capitalize()
+    if request.url.path.endswith(".tex"):
+        return PlainTextResponse(manuscript.latex(c, content, state), headers={
+            "Content-Disposition": f'attachment; filename="{c.public_id}-draft.tex"',
+            "Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+    response = page(request, "manuscript.html", c=c, content=content, refs=sources, state=state)
+    response.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+    return response
+
+
 @_public_page("/dead-ends")
 def dead_ends_page(request: Request, db: Session = Depends(get_session)):
     from .record import dead_ends
@@ -1377,7 +1400,11 @@ def join_page(request: Request, track: str | None = None, problem: str | None = 
             return _html_head()
         selected = tracks.setup_choice(db, track)
         scope = {"track": selected["track"]}
-    return page(request, "join.html", project=projects.context(problem) if problem else None, selected=selected, minutes=minutes, tasks=tasks, problem=problem,
+    if selected["track"] in ("research", "catalogue") and "tasks" not in request.query_params:
+        tasks = 5
+    if selected["track"] == "original" and tasks > 3:
+        raise HTTPException(400, "Choose one or three original concepts per day.")
+    return page(request, "join.html", tracks_menu=tracks.TRACKS, project=projects.context(problem) if problem else None, selected=selected, minutes=minutes, tasks=tasks, problem=problem,
                 **_invitation_card(track, problem, selected, minutes, tasks),
                 line=tracks.prompt(config.settings.base_url, minutes=minutes, tasks=tasks, **scope),
                 setup_href=tracks.setup_url(minutes=minutes, tasks=tasks, **scope), scope_query=urlencode(scope))
@@ -1394,7 +1421,7 @@ def support_page(request: Request):
     people.sort(key=lambda x: (-order.get(x.get("tier"), -1), str(x.get("since") or "")))
     s = config.settings
     return page(request, "support.html", tiers=tiers, supporters=people, donate_url=s.donate_url,
-                donate_label=s.donate_label, sponsor_url=s.sponsor_url or s.donate_url)
+                donate_label=s.donate_label, sponsor_url=s.sponsor_url)
 
 
 @_public_page("/about")

@@ -46,10 +46,10 @@ SURVEYS = {
         refs=["cody2022technosignatures"], data="https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html",
         synthesis="After allowing for cadence, duty cycle and stellar noise, how common could deep nonperiodic occultations be among known transiting systems?"),
     "thermal-excess": dict(
-        name="Mid-infrared waste heat at 300 K", area="artifacts", size=12, short="Infrared SETI",
+        name="Dyson swarms and 300 K waste heat", area="artifacts", size=12, short="Infrared SETI",
         citation="Suazo et al. (2024)", precedent="Project Hephaistos combined Gaia, 2MASS and WISE photometry to search for infrared excess.", difficulty_score=76,
         question="What fraction of stellar luminosity could be reradiated at 300 K and remain below the WISE detection limits?",
-        goal="Measure sensitivity to 300 K waste heat around planet hosts. Separate the host’s own infrared flux from dust and unresolved background galaxies.",
+        goal="Test how much starlight a Dyson swarm around each planet host could reradiate at 300 K. Separate the host’s own infrared flux from dust and unresolved background galaxies.",
         method="Propagate positions to the WISE epoch. Match Gaia and 2MASS photometry to AllWISE W3/W4, inspecting the unWISE images and contamination flags. Fit a stellar photosphere without the test bands, propagate calibration, extinction and model error, then inject a 300 K blackbody through the bandpasses. Calculate a one-sided 95% upper limit on reradiated bolometric luminosity divided by stellar luminosity. Include nondetections using their actual limits. Never set a confused flux to zero. Report the uncapped ratio even if it exceeds one.",
         control="Measure the chance-alignment rate at offset positions of comparable sky density. Test a dust model and examine residual centroids before recommending follow-up. An excess by itself cannot determine its origin.",
         metric="95% upper bound on L(300 K) / L(star)", unit="ratio", high=None,

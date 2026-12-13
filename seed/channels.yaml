@@ -37,6 +37,18 @@ channels:
   - h-radio-bl-subscan-narrowband-bursts
   - h-radio-askap-hi-cube-spikes
   questions:
+  - id: frontier-chirp-inference
+    headline: "What beacon repetition rates can a broadband search exclude?"
+  - id: frontier-chirp-pilot
+    headline: "Can an inverted chirp survive an RFI filter?"
+  - id: frontier-chirp-sample
+    headline: "Which radio archives resolve an inverted dispersion sweep?"
+  - id: frontier-relay-inference
+    headline: "How often could exoplanets exchange detectable microwave signals?"
+  - id: frontier-relay-pilot
+    headline: "Would an interplanetary link register in a radio archive?"
+  - id: frontier-relay-sample
+    headline: "When do two exoplanets line up with Earth?"
   - id: frontier-lens-sample
     headline: "Which radio observations sample both arrival times of JVAS B0218+357?"
   - id: frontier-lens-pilot
@@ -282,6 +294,12 @@ channels:
   - h-lasers-nirps-spirou-telecom-lines
   - h-lasers-cross-survey-line-recurrence
   questions:
+  - id: frontier-laser-inference
+    headline: "How many Sun-like stars could host pulsed optical beacons?"
+  - id: frontier-laser-pilot
+    headline: "Can a one-exposure laser be separated from a cosmic ray?"
+  - id: frontier-laser-sample
+    headline: "Which laser wavelengths have never been searched exposure by exposure?"
   - id: study-harps-evidence
     headline: "How many HARPS spectra did each laser search analyse?"
     hook: "Separate targets, exposures and candidate counts in the two studies. Cite their selection rules and state whether the overlap can actually be measured."
@@ -455,6 +473,12 @@ channels:
   - core-tool-seti-ellipsoid-crossing-catalogue
   - r2-oir-gaia-dr4-ccd-subminute-flashes
   questions:
+  - id: frontier-beacon-inference
+    headline: "How common could supernova-triggered beacons be?"
+  - id: frontier-beacon-pilot
+    headline: "Can we recover optical pulses at the predicted crossing times?"
+  - id: frontier-beacon-sample
+    headline: "Which stellar systems crossed the SETI Ellipsoid during a TESS exposure?"
   - id: study-sn1987a-evidence
     headline: "Which optical transients could the SN 1987A search constrain?"
     hook: "Trace the path-length condition and the sample selection to both papers. Identify the population, timing window and one signal class left unconstrained."
@@ -613,6 +637,18 @@ channels:
   - h-stars-harps-rvbank-precision-thrust
   - fu-art-random-transiter-tess-gaia-dr4
   questions:
+  - id: frontier-transit-inference
+    headline: "What fraction of stars could host large transiting structures?"
+  - id: frontier-transit-pilot
+    headline: "Can a rotating opaque structure be distinguished from dust?"
+  - id: frontier-transit-sample
+    headline: "Which irregular transits have simultaneous colour measurements?"
+  - id: frontier-engines-inference
+    headline: "What acceleration sensitivity would falsify a stellar-engine population?"
+  - id: frontier-engines-pilot
+    headline: "Can a long-period companion imitate a stellar engine?"
+  - id: frontier-engines-sample
+    headline: "Which stars could reveal photon thrust in our lifetime?"
   - id: study-dimming-evidence
     headline: "Which observations of KIC 8462852 cover the same dimming event?"
     hook: "Compare the two 2017 observing windows and reference levels. Cite the published colour measurements and identify which pairs support a direct comparison."
@@ -797,6 +833,12 @@ channels:
   - h-visitors-fink-ssoft-phase-curve-outliers
   - h-visitors-rubin-new-neo-screen
   questions:
+  - id: frontier-probe-inference
+    headline: "How many high-area-to-mass interstellar objects could surveys miss?"
+  - id: frontier-probe-pilot
+    headline: "Can a sail be distinguished from cometary outgassing?"
+  - id: frontier-probe-sample
+    headline: "Which small bodies have astrometry sensitive to a light sail?"
   - id: study-3i-atlas-evidence
     headline: "Which observations of 3I/ATLAS are independent?"
     hook: "Produce a cited observing log for three telescopes and flag the independence of the two FAST analyses. Identify one interval or signal type the observations do not constrain."
@@ -929,12 +971,24 @@ channels:
   - r2-art-desi-galaxy-energy-balance
   - art-slysh-halo-farir-limits
   questions:
+  - id: frontier-kardashev-inference
+    headline: "What fraction of galaxies could redirect most of their starlight?"
+  - id: frontier-kardashev-pilot
+    headline: "Would a Type III civilisation survive galaxy classification cuts?"
+  - id: frontier-kardashev-sample
+    headline: "Which spiral galaxies are underluminous for their rotation speeds?"
+  - id: frontier-dyson-inference
+    headline: "How rare are high-covering-fraction Dyson spheres?"
+  - id: frontier-dyson-pilot
+    headline: "Can a Dyson sphere survive a realistic deblending test?"
+  - id: frontier-dyson-sample
+    headline: "Which Gaia stars have room in their energy budget for a Dyson swarm?"
   - id: frontier-binary-sample
-    headline: "How precisely can one wide binary component predict the luminosity of the other?"
+    headline: "Which wide binaries could reveal partial Dyson spheres?"
   - id: frontier-binary-pilot
-    headline: "Can resolved mid-infrared photometry close the stellar energy budget?"
+    headline: "Could a Dyson swarm explain the missing starlight in one binary component?"
   - id: frontier-binary-inference
-    headline: "How common could partially obscured stars be in the resolved binary population?"
+    headline: "How common could Dyson swarms be in resolved wide binaries?"
   - id: study-hephaistos-evidence
     headline: "How did JWST change the flux attribution for candidates D and E?"
     hook: "Trace both objects through three studies with source locations. State which observation changed the flux attribution and keep the conclusion specific to D and E."
