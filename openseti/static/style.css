@@ -99,8 +99,10 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .prose { max-width: 760px; }
 .prose p, .prose li { max-width: 72ch; }
 .prose table { margin: 12px 0; }
+.two > * { min-width: 0; overflow-wrap: anywhere; }
+.two > .prose table { display: block; max-width: 100%; overflow-x: auto; overflow-wrap: normal; }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; }
-@media (max-width: 880px) { .two { grid-template-columns: 1fr; } }
+@media (max-width: 880px) { .two { grid-template-columns: minmax(0, 1fr); } }
 .side .card { margin-bottom: 14px; }
 .kv { display: grid; grid-template-columns: 120px 1fr; gap: 4px 12px; font-size: 0.9rem; }
 .kv dt { color: var(--muted); }

@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v1.7.1 (13 December 2026)
+
+- Keep long submission text inside the viewport and let wide research tables scroll independently. Add a browser check across 12 pages and four viewport widths.
+
 ## v1.7.0 (13 December 2026)
 
 - Route blind spot audits through the independent review queue. Require a full read, source checks and a passing assessment of each criterion before a positive verdict.
