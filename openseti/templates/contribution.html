@@ -12,6 +12,10 @@
 </div></div>
 <p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
 {% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>
+{% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
+{% if pr %}<p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a> · The PR author and file match this report. Scientific review takes place here.</p>{% endif %}
+{% if sealed and c.status != 'submitted' %}<p class="small"><b>Blind spot audit pending.</b> The verdicts stay sealed until the audit closes. The post-review GitHub archive opens after a positive outcome.</p>
+{% elif archive %}<p class="small"><a href="#github">Post-review archive ready</a></p>{% endif %}
 {% if share %}<p class="small">{{ share_x(share) }}</p>{% endif %}
 {% if doi and doi.doi %}<p class="small">DOI <a href="https://doi.org/{{ doi.doi }}" rel="noopener">{{ doi.doi }}</a>{% if doi.sandbox %} <span class="pill warn">sandbox</span>{% endif %}</p>{% endif %}
 {% if cite %}<details class="cite"><summary class="small">Cite this result</summary>

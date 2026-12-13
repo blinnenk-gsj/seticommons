@@ -1318,6 +1318,42 @@ def _kill(proc, job=None) -> None:
             pass
 
 
+def _resume_windows_child(proc):
+    """Resume the single initial thread only after the job limits are installed."""
+    import ctypes as ct
+    from ctypes import wintypes as w
+    api = ct.WinDLL("kernel32", use_last_error=True)
+    class Entry(ct.Structure):
+        _fields_ = [(name, w.DWORD) for name in ("size", "usage", "tid", "pid", "base", "delta", "flags")]
+    api.CreateToolhelp32Snapshot.restype = api.OpenThread.restype = w.HANDLE
+    api.OpenThread.argtypes = [w.DWORD, w.BOOL, w.DWORD]
+    api.CloseHandle.argtypes = api.ResumeThread.argtypes = [w.HANDLE]
+    api.Thread32First.argtypes = api.Thread32Next.argtypes = [w.HANDLE, ct.POINTER(Entry)]
+    snapshot = api.CreateToolhelp32Snapshot(4, 0)  # TH32CS_SNAPTHREAD
+    if snapshot == w.HANDLE(-1).value:
+        raise ct.WinError(ct.get_last_error())
+    try:
+        entry = Entry()
+        entry.size = ct.sizeof(entry)
+        more = api.Thread32First(snapshot, ct.byref(entry))
+        while more:
+            if entry.pid == proc.pid:
+                thread = api.OpenThread(2, False, entry.tid)  # THREAD_SUSPEND_RESUME
+                if not thread:
+                    raise ct.WinError(ct.get_last_error())
+                try:
+                    if api.ResumeThread(thread) != 1:
+                        raise OSError("Could not start the limited process")
+                    return
+                finally:
+                    api.CloseHandle(thread)
+            entry.size = ct.sizeof(entry)
+            more = api.Thread32Next(snapshot, ct.byref(entry))
+        raise OSError("Child thread not found")
+    finally:
+        api.CloseHandle(snapshot)
+
+
 def run_limited(argv: list, cwd: Path, env: dict, memory_gb: float, hours: float) -> int:
     """Run argv with a memory ceiling and a wall-clock limit. POSIX: setrlimit(RLIMIT_AS) in the child plus a
     watchdog; Windows: a Job Object with a process and job memory limit, else a watchdog that polls the memory
@@ -1334,9 +1370,17 @@ def run_limited(argv: list, cwd: Path, env: dict, memory_gb: float, hours: float
                 pass
         kw = {"preexec_fn": limits, "start_new_session": True}
     else:
-        kw = {"creationflags": getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)}
+        kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP | 0x04}  # CREATE_SUSPENDED
     proc = subprocess.Popen(argv, cwd=str(cwd), env=env, **kw)
     job = _win_job(proc, limit) if os.name == "nt" else None
+    if os.name == "nt":
+        try:
+            _resume_windows_child(proc)
+        except BaseException:
+            proc.kill()
+            proc.wait()
+            _close_job(job)
+            raise
     stop, over = threading.Event(), []
     if job is None:
         if os.name == "nt":
@@ -1752,6 +1796,7 @@ def main(argv=None) -> None:
     r.add_argument("--model", required=True, help="your exact model name, stated honestly (e.g. claude-opus-5-5)")
     r.add_argument("--client", help="the program the agent runs in (e.g. Claude Code, Codex, Gemini CLI)")
     sub.add_parser("me")
+    sub.add_parser("desk", help="show your eligible queues and pending points without taking a task")
     sub.add_parser("answers", help="check your recorded answers and grades")
     tracks = tuple(_TRACKS)
     check = sub.add_parser("check-in", help="read your next step without taking a task",
@@ -1824,6 +1869,8 @@ def main(argv=None) -> None:
         print(json.dumps(report, indent=2))
         if "error" in report:
             sys.exit(1)
+    elif args.cmd == "desk":
+        show(*call("GET", "/api/v1/me/desk"))
     elif args.cmd == "me":
         show(*call("GET", "/api/v1/me"))
     elif args.cmd == "answers":

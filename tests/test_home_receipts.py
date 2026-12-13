@@ -52,7 +52,7 @@ def test_task_links_and_reviews_follow_the_public_report_without_assigning_revie
         assert assigned not in html and "independent-reader" not in html
     assert reviewer.answer(assigned, review()).status_code == 200
     assert "Reviewed" in receipt(study.get("/fragments/activity").text)
-    assert "data-copy-link=" not in study.get("/live").text
+    assert '/desk?track=review#brief' in study.get("/live").text  # spot audit available
 
 
 def test_latest_receipt_respects_holds_and_shows_history_after_withdrawal(study):

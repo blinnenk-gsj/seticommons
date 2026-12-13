@@ -1,4 +1,4 @@
-/* Clipboard feedback stays local. A failed copy exposes the exact text for manual selection. */
+/* Only the track of a successful prompt copy enters the daily total. A failed copy exposes the exact text for manual selection. */
 (function () {
   "use strict";
   const timers = new WeakMap();
@@ -18,6 +18,13 @@
     }
     label.textContent = "Copied ✓";
     b.classList.add("done");
+    const match = /^Read https?:\/\/[^\s/]+\/join\.txt\?(track|problem)=([a-z]+)/.exec(text);
+    if (match && !navigator.webdriver && navigator.doNotTrack !== "1" && !navigator.globalPrivacyControl) {
+      const track = match[1] === "problem" ? "problem" : match[2];
+      fetch("/api/v1/participation/copy", {method: "POST", credentials: "omit",
+        referrerPolicy: "no-referrer", keepalive: true, headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({track})}).catch(() => {});
+    }
     if (guide) {
       const note = "Paste into Codex, Claude Code or your coding agent. Sign in with GitHub when it asks. ";
       const links = Array.from(guide.querySelectorAll("a"));

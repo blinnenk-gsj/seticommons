@@ -452,6 +452,14 @@ class AdminAction(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class PromptCopy(Base):
+    """Daily totals only. No contributor, browser identifier, URL or prompt."""
+    __tablename__ = "prompt_copies"
+    day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    track: Mapped[str] = mapped_column(String(12), primary_key=True)
+    count: Mapped[int] = mapped_column(Integer, default=0)
+
+
 class Setting(Base):
     __tablename__ = "settings"
     key: Mapped[str] = mapped_column(String(40), primary_key=True)

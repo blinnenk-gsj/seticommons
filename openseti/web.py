@@ -151,6 +151,23 @@ def _home_markers(template, points: tuple) -> Markup:
     return Markup(template.render(points=points))
 
 
+def _coverage_record(db):
+    return select(Contribution).where(
+        Contribution.id == 55, Contribution.problem_id == "study-sn1987a-evidence",
+        Contribution.status.in_(SETTLED_POSITIVE), public(db).contribution,
+        Contribution.body.contains("217159"), Contribution.body.contains("279614617"),
+        Contribution.contributor.has(Contributor.is_banned.is_(False)))
+
+
+@_public_page("/results/tess-coverage")
+def tess_coverage(request: Request, db: Session = Depends(get_session)):
+    report = db.scalar(_coverage_record(db))
+    if not report:
+        raise HTTPException(404)
+    bins = [180] * 8 + [48] + [0] * 22 + [1, 180, 180, 179, 180, 180, 180, 173, 180]
+    return page(request, "tess_coverage.html", report=report, pending=_audit_pending(db, report), bins=bins)
+
+
 @_public_page("/")
 def home(request: Request, db: Session = Depends(get_session)):
     from . import focus as fo, sky, targets as tg
@@ -165,16 +182,16 @@ def home(request: Request, db: Session = Depends(get_session)):
     citations = select(func.count()).select_from(PaperRelation).where(
         PaperRelation.status == "accepted", PaperRelation.type == "cites")
     totals = db.execute(select(
-        papers.scalar_subquery(), citations.scalar_subquery(),
+        papers.scalar_subquery(), citations.scalar_subquery(), _coverage_record(db).exists(),
         func.count().filter(tg.NOT_TARGET, Problem.kind.notin_(("audit", "concept", "tooling"))),
         *(func.count().filter(Problem.id.in_(ch["_ids"])) for ch in chans),
     ).select_from(Problem).where(public(db).problem, Problem.status == "open")).one()
-    channel_totals = {ch["id"]: count for ch, count in zip(chans, totals[3:])}
+    channel_totals = {ch["id"]: count for ch, count in zip(chans, totals[4:])}
     followups = db.execute(select(Problem.id, Problem.title).where(
         public(db).problem, Problem.id.like("followup-%"), Problem.status == "open")
         .order_by(Problem.id).limit(5)).all()
     activity = _home_activity(db)
-    measured = {**activity["measured"], "papers": totals[0], "citations": totals[1], "questions": totals[2]}
+    measured = {**activity["measured"], "papers": totals[0], "citations": totals[1], "questions": totals[3]}
     book = activity["book"]
     cases = studies.detail(db, web=True)
     available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
@@ -199,7 +216,7 @@ def home(request: Request, db: Session = Depends(get_session)):
         points = tuple((s["hx"], s["hy"], s["r"], s["id"], s["name"], s["ly"], s["match"],
                         s["entries"], s["reports"], s["latest"]) for s in reversed(chart["stars"]))
         chart["markers"] = _home_markers(templates.get_template("_sky_points.html"), points)
-    return page(request, "home.html", sky=chart, measured=measured, channels=chans,
+    return page(request, "home.html", sky=chart, tess_result=totals[2], measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
                 followups=followups, focus=fo.current(), options=options, starter=starter,
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
@@ -799,10 +816,11 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
         raise HTTPException(404)
     refs = [db.get(Paper, r) for r in c.references or []]
     from . import share
+    from . import github_sync
     sealed = c.status == "submitted" or _audit_pending(db, c)
     from .vetting import reported_candidates
     return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
-                sealed=sealed,
+                sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
                 proposal=github_credit.submission_json(c) if github_credit.can_submit(c) else None,
                 archive=github_credit.archive(c) if not sealed and c.status in SETTLED_POSITIVE
                 and github_credit.linked(c.contributor) else None,
@@ -865,7 +883,11 @@ def contributor(name: str, request: Request, view: str = "all", page_n: int = 1,
         raise HTTPException(404)
     listing = community.submissions(db, view=view, n=page_n, contributor_id=c.id, path=f"/contributors/{c.public_name}")
     record = community.counts(db, contributor_id=c.id)
-    return page(request, "contributor.html", c=c, record=record, models_used=community.models_used(db, c),
+    from . import github_sync
+    receipts = github_sync.receipts(db)
+    # Only load full submission data for visible reports with an existing receipt.
+    return page(request, "contributor.html", c=c, record=record,
+                prs={x.id: pr for x in listing["contribs"] if str(x.id) in receipts and (pr := github_sync.receipt(receipts, x))}, models_used=community.models_used(db, c),
                 pr_ids={x.id for x in listing["contribs"] if config.settings.source_url and github_credit.can_submit(x)},
                 github_credit=github_credit.linked(c), editable=not c.is_banned and not is_anonymous(c), **listing,
                 **profile_extras(db, c, listing["contribs"], record))
@@ -1043,7 +1065,8 @@ def profile_edit(request: Request, t: str = "", linked: int = 0, db: Session = D
     c = contributor_for_token(db, t)
     if c is None:
         return page(request, "profile_signin.html", expired=bool(t), **_signin_ctx())
-    return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=[], saved=False,
+    from .volunteer import snapshot
+    return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=[], saved=False, work=snapshot(db, c),
                 linked=bool(linked and c.github_login))
 
 
@@ -1058,7 +1081,9 @@ async def profile_save(request: Request, db: Session = Depends(get_session)):
     errors = apply_edit(c, form)
     if not errors:
         db.commit()
-    return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=errors, saved=not errors)
+    from .volunteer import snapshot
+    return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=errors, saved=not errors,
+                work=snapshot(db, c))
 
 
 @router.get("/profile/delete", response_class=HTMLResponse)
@@ -1499,6 +1524,8 @@ def _sitemap_urls(db: Session):
     from . import targets
     b = config.settings.base_url
     urls = [f"{b}{u}" for u in STATIC_PAGES]
+    if db.scalar(select(_coverage_record(db).exists())):
+        urls.append(f"{b}/results/tess-coverage")
     urls += [f"{b}/stars/{sid}" for sid in sorted(targets.stars())]
     urls += [f"{b}/problems/{pid}" for pid in db.scalars(select(Problem.id).where(
         public(db).problem).order_by(Problem.id))]

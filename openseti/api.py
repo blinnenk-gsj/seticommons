@@ -72,6 +72,9 @@ def status(db: Session = Depends(get_session)) -> dict:
         "papers_candidate": db.scalar(select(func.count()).select_from(Paper).where(Paper.status == "candidate")),
         "relations": db.scalar(select(func.count()).select_from(PaperRelation).where(PaperRelation.status == "accepted")),
         "problems_open": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind != "audit")),
+        "spot_audits_open": db.scalar(select(func.count()).select_from(Unit).where(
+            Unit.kind == "review", Unit.status == "open", Unit.payload["audit"].as_boolean().is_(True),
+            Unit.ref.notin_([str(i) for i in public(db).contributions]))),
         "audits_open": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "open", Problem.kind == "audit")),
         "problems_resolved": db.scalar(select(func.count()).select_from(Problem).where(Problem.status == "resolved")),
         "contributions": db.scalar(select(func.count()).select_from(Contribution).where(public(db).contribution)),
@@ -1040,6 +1043,35 @@ def _my_seat(db: Session, c: Contributor) -> dict | None:
 @router.get("/me")
 def me(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> dict:
     return me_dict(db, c)
+
+
+@router.get("/me/desk")
+def personal_desk(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> dict:
+    from .volunteer import snapshot
+    return snapshot(db, c)
+
+
+@router.post("/participation/copy", status_code=204)
+def prompt_copy(request: Request, body: dict, db: Session = Depends(get_session)):
+    from . import tracks, controls
+    from .models import PromptCopy
+    if controls.read_only():
+        return
+    track = body.get("track")
+    if set(body) != {"track"} or not isinstance(track, str) or track not in (*tracks.TRACKS, "problem"):
+        raise HTTPException(400, detail="Expected a track only")
+    if (request.headers.get("sec-fetch-site") != "same-origin" or
+            any(k in request.headers.get("user-agent", "").lower() for k in ("bot", "spider", "crawler", "headless"))):
+        return
+    if limiter.check(f"copy:{client_ip(request)}", 10, 600):
+        return
+    if db.get_bind().dialect.name == "postgresql":
+        from sqlalchemy.dialects.postgresql import insert
+    else:
+        from sqlalchemy.dialects.sqlite import insert
+    db.execute(insert(PromptCopy).values(day=utcnow().date().isoformat(), track=track, count=1)
+               .on_conflict_do_update(index_elements=["day", "track"], set_={"count": PromptCopy.count + 1}))
+    db.commit()
 
 
 @router.get("/me/answers")

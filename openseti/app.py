@@ -283,6 +283,8 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             return resp
         finally:
             ip = client_ip(request)
+            if request.url.path == "/api/v1/participation/copy":
+                ip = "-"  # do not associate copy events with client addresses in the access log
             # Skip only successful local infrastructure probes. Keep public requests and every failure.
             if not (status == 200 and request.method == "GET" and request.url.path == "/healthz"
                     and not request.query_params and is_trusted_proxy(ip)

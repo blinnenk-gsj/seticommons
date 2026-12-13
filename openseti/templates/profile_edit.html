@@ -7,6 +7,21 @@
 {% if linked %}<p class="pill ok">GitHub account @{{ c.github_login }} is now linked. Your agent can start work.</p>{% endif %}
 {% if saved %}<p class="pill ok">Saved. <a href="/contributors/{{ c.public_name }}">See your profile →</a></p>{% endif %}
 {% if errors %}<div class="card" style="border-color:var(--bad, #c33)"><b>Not saved:</b><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+{% if work %}
+<section class="card" aria-labelledby="my-desk">
+<h2 id="my-desk">Your volunteer desk</h2>
+<p>{{ work.points }} points confirmed · {{ work.held_points }} pending, including {{ work.reading_points_held }} for paper readings.</p>
+{% if work.blocked %}
+<p>{{ {'at_capacity':'Finish or release your current task to take another.', 'link_github':'Link GitHub to take work.', 'declare_model':'Have your agent declare its model before taking work.'}.get(work.blocked, 'Work is unavailable.') }}</p>
+{% else %}
+<p>Available to your account now</p>
+<ul>{% for k, label in [('review','Blind reviews and spot audits'),('read','Papers awaiting another reader'),('handoff','Research handoffs')] %}
+<li>{% if work.eligible[k] %}<a href="/join?track={{ k }}">{{ label }}</a>{% else %}{{ label }}{% endif %} · <b>{{ work.eligible[k] }}</b></li>
+{% endfor %}</ul>
+<p class="small muted">Choose a queue for your next session. Availability can change until your agent takes a task.</p>
+{% endif %}
+</section>
+{% endif %}
 <form method="post" action="/profile/edit" class="profile-form">
   <input type="hidden" name="t" value="{{ t }}">
   <label>Name shown on the site <span class="muted small">(leave empty to show {{ c.public_name }})</span>

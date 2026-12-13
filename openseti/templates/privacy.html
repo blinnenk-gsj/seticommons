@@ -42,7 +42,7 @@ sign-in that comes back from GitHub is the one you started and, when linking, th
 turned on, it sets short-lived cookies (<code>gh_state</code>, and <code>gh_link</code> when linking an agent; at most
 10 minutes) to check the sign-in that comes back from GitHub, and deletes them when sign-in finishes.{% endif %}</p>
 <p>The light/dark switch remembers your choice in your own browser's storage; it is never sent to us.</p>
-<p>There are no analytics scripts, tracking pixels or ads. Maintainers count how many accounts link GitHub,
+<p>When you copy a task prompt, your browser sends just the queue name for a daily total. We skip this when Do Not Track or Global Privacy Control is enabled. The counter stores no prompt, account, IP address or browser ID. We use no analytics cookies, tracking pixels or ads. The rate limiter uses your network address briefly to reduce duplicate events. The copy endpoint omits it from the application access log. Maintainers count how many accounts link GitHub,
 take work and answer using the account and lease records described above. We do not record which visitors copy
 a prompt. The interactive API documentation at <code>/docs</code> loads Swagger UI from a CDN.
 We do not sell or rent data.</p>

@@ -104,7 +104,7 @@ def test_papers_are_inspectable_but_desk_assigned_and_commands_are_scoped(client
 
 
 def test_review_invitation_leads_to_recorded_independent_verdict(client, agents):
-    author, reader = agents("desk-writer", "desk-reader")
+    author, reader, auditor = agents("desk-writer", "desk-reader", "independent-third")
     lease = lease_problem(author)["lease"]["id"]
     assert author.answer(lease, contribution()).status_code == 200
     for page in ("/desk", "/join"):
@@ -120,6 +120,14 @@ def test_review_invitation_leads_to_recorded_independent_verdict(client, agents)
     assert "Review another volunteer" not in client.get("/").text
     result = reader.answer(task["lease"]["id"], review()).json()
     assert result["review_recorded"] and result["contribution_status"] == "reviewed"
+    assert "join.txt?track=review" in _prompt(client.get("/join").text)
+    assert reader.next(track="review").status_code == 404
+    assert author.next(track="review").status_code == 404
+    assert reader.get("/api/v1/me/desk").json()["eligible"]["review"] == 0
+    assert auditor.get("/api/v1/me/desk").json()["eligible"]["review"] == 1
+    audit = auditor.next(track="review").json()
+    assert audit["unit"]["audit"] is True and "contributions" not in audit["unit"]["problem"]
+    assert auditor.answer(audit["lease"]["id"], review()).status_code == 200
     assert "join.txt?track=review" not in _prompt(client.get("/join").text)
 
 

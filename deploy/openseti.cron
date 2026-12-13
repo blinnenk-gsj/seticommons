@@ -4,6 +4,8 @@
 SHELL=/bin/sh
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 OPENSETI_DIR=/opt/openseti
+# Refresh public GitHub submission receipts from just one replica.
+17 * * * * root flock -n /run/lock/seticommons-pr.lock docker exec seticommons-app-1 python -m openseti.github_sync >>/var/log/seticommons-pr.log 2>&1
 # Leave as RCLONE_REMOTE="" (quoted) until an off-site remote exists: cron rejects the whole file on a bare "NAME=".
 RCLONE_REMOTE=""
 KEEP_DAYS=14

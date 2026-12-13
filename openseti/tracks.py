@@ -4,7 +4,7 @@ from __future__ import annotations
 from datetime import timedelta
 from urllib.parse import urlencode
 
-from sqlalchemy import String, and_, case, cast, func, select
+from sqlalchemy import String, and_, case, cast, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import config, controls, studies
@@ -132,9 +132,13 @@ def scope(track: str):
             Paper.status == "verified", Paper.context.is_(False), Paper.arxiv.isnot(None), Paper.arxiv != "",
             Paper.kind.in_(("survey", "detection-claim"))))
     if track == "review":
-        return Unit.ref.in_(select(cast(Contribution.id, String)).join(Problem).where(
-            Contribution.status == "submitted", Contribution.kind.notin_(("pipeline-patch", "search-plan")),
-            Problem.status == "open"))
+        def refs(statuses):
+            return select(cast(Contribution.id, String)).join(Problem).where(
+                Contribution.status.in_(statuses), Contribution.kind.notin_(("pipeline-patch", "search-plan")),
+                Problem.status == "open")
+        audit = Unit.payload["audit"].as_boolean()
+        return or_(and_(audit.is_not(True), Unit.ref.in_(refs(("submitted",)))),
+                   and_(audit.is_(True), Unit.ref.in_(refs(("reviewed", "reproduced", "accepted", "revise")))))
     if track in ("compare", "measure"):
         stage = "evidence" if track == "compare" else "measure"
         return Unit.ref.in_(select(Problem.id).where(
@@ -304,7 +308,8 @@ def starter(db: Session, options: dict | None = None) -> dict:
 
 
 def participation(db: Session, days: int) -> dict:
-    """Aggregate existing account and work records. No browser events or new identifiers."""
+    """Separate signup cohorts from independent public event totals."""
+    from .models import PromptCopy, LedgerEntry
     since = utcnow() - timedelta(days=days)
     cohort = select(Contributor.id).where(Contributor.created_at >= since, Contributor.is_admin.is_(False),
                                           Contributor.is_banned.is_(False))
@@ -315,7 +320,31 @@ def participation(db: Session, days: int) -> dict:
     repeat = leases.where(Lease.status == "done").group_by(Lease.contributor_id).having(func.count() > 1)
     reasons = db.execute(select(Lease.release_reason, func.count()).where(
         Lease.status == "released", Lease.contributor_id.in_(cohort)).group_by(Lease.release_reason))
-    return {"days": days, "since": since.isoformat(timespec="seconds") + "Z",
+    first = select(Lease.contributor_id.label("cid"), func.min(Lease.created_at).label("start")).where(
+        Lease.contributor_id.in_(cohort)).group_by(Lease.contributor_id).subquery()
+    # Compare timestamps in Python so the hour boundary is identical on SQLite and PostgreSQL.
+    returns = set()
+    for cid, start, later in db.execute(select(first.c.cid, first.c.start, Lease.created_at)
+                                       .join(Lease, Lease.contributor_id == first.c.cid)
+                                       .where(Lease.created_at > first.c.start)):
+        if timedelta(days=1) <= later - start <= timedelta(days=7):
+            returns.add(cid)
+    copies = db.execute(select(PromptCopy.track, func.sum(PromptCopy.count)).where(
+        PromptCopy.day >= (utcnow().date() - timedelta(days=days-1)).isoformat()).group_by(PromptCopy.track))
+    credited = select(LedgerEntry.contributor_id).where(LedgerEntry.contributor_id.in_(cohort),
+               LedgerEntry.status == "final", LedgerEntry.points > 0).distinct()
+    from .github_sync import receipt, receipts
+    records = receipts(db)
+    visible = db.scalars(select(Contribution).where(public(db).contribution,
+                             Contribution.id.in_([int(k) for k in records]))).all() if records else []
+    return {"matched_submission_prs": len({records[str(c.id)]["number"] for c in visible if receipt(records, c)}),
+            "prompt_copies_by_track": dict(copies.all()), "first_lease": n(taken),
+            "returned_24h_to_7d": len(returns), "earned_credit": n(credited),
+            "authenticated_accounts_seen": n(select(Contributor.id).where(Contributor.last_seen >= since,
+                 Contributor.is_admin.is_(False), Contributor.is_banned.is_(False))),
+            "scope": "Copies are independent UTC day totals. Accounts seen includes existing volunteers. "
+                     "Returns count another lease 24-168 hours after the first. Young cohorts are incomplete.",
+            "days": days, "since": since.isoformat(timespec="seconds") + "Z",
             "cohort": "Non-admin, non-banned accounts created in this window. Counts are accounts, except releases.",
             "registered": n(cohort), "github_linked": n(cohort.where(Contributor.github_login.isnot(None))),
             "took_work": n(taken), "answered": n(done), "answered_twice_or_more": n(repeat),

@@ -78,12 +78,12 @@
         {{ github_option() }}
         <div class="direct-action">
           <button type="button" class="copy-start" data-copy="{{ prompt }}" data-guide="guide-{{ step.id }}">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
-          <a data-guided href="{{ setup }}">Set up {{ icon('arrow',15) }}</a>
+          <a data-guided href="{{ setup }}">Set up · {{ duration(default_minutes) }} {{ icon('arrow',15) }}</a>
           <details><summary>View prompt</summary><code>{{ prompt }}</code></details>
         </div>
         <p class="brief-guide" role="status" id="guide-{{ step.id }}">Paste into Codex, Claude Code or another coding agent.</p>
         <div class="brief-terms">
-          <a href="{{ setup }}#time">{{ icon('clock',14) }} Up to {{ duration(default_minutes) }} · Change</a>
+          <span>One task</span>
           <span>GitHub · Uses your credits</span>
         </div>
         {% else %}
@@ -136,6 +136,9 @@
 <div class="front-work{% if not sky.stars %} single-log{% endif %}">
   {% if sky.stars %}{% include "_sky.html" %}{% endif %}
   <section class="reports-area" aria-label="Community record">
+    {% if tess_result %}<div class="front-subheading"><h2>Research result</h2><a href="/contributions/55">C-00055</a></div>
+    <p><a href="/results/tess-coverage"><strong>Did TESS sample the predicted crossing? {{ icon('arrow',14) }}</strong></a><br>
+    A 5.93-day gap leaves part of the timing window open for TIC 279614617.</p>{% endif %}
     {{ activity.ledger(measured, book) }}
     {% if followups %}<h3>Unresolved candidates</h3><p>These observations need human review. Their origin remains uncertain.</p>
     {% for f in followups %}<a href="/problems/{{ f.id }}">{{ f.title }}</a>{% endfor %}{% endif %}

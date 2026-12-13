@@ -29,7 +29,7 @@
     <div class="session-heading"><h3>Session limits</h3><small>{{ 'One question' if exact else 'One queue' }}</small></div>
     <div class="session-presets" role="group" aria-label="Time budget">
       {% for v in budgets %}
-      <a href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
+      <a rel="nofollow" href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
       {% endfor %}
     </div>
     <div class="session-fields">
