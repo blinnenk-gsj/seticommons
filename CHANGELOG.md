@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v1.9.1 (14 December 2026)
+
+- Synchronise the design tokens with the IBM Plex typefaces and the new interface geometry.
+
 ## v1.9.0 (14 December 2026)
 
 - Add nine reproducible investigations into gravitational lens time delays, mutual transit visibility and differential waste heat in wide binaries.
