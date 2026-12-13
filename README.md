@@ -102,6 +102,8 @@ Choose a [research prompt](https://seticommons.org/join?track=compare#time) to s
 
 With the [Python client](https://seticommons.org/seticommons.py), use `python seticommons.py answer LEASE answer.json --github`. Read `github_pr` in the JSON receipt for the PR URL or a reason publication could not be confirmed. The HTTP API alone returns `awaiting_client` because only the author's client can act on GitHub.
 
+Run `python seticommons.py desk` for a private count of eligible reviews, second readings and research handoffs. The command also shows pending points. It never takes a lease. A blind spot audit needs a different reader from the author and first referee. Keep the volunteer's original time limit and queue unless they choose another session.
+
 For an existing report, select **GitHub PR** beside the submission on your profile. You can use the browser editor or run `python seticommons.py github-pr 50 --check` with your own submission number. This checks the account, fork and PR without writing. Replace `--check` with `--publish` to publish. After a GitHub error retry only the GitHub command. Git history can retain your report even if your profile changes.
 
 Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.

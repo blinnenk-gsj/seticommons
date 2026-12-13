@@ -1,5 +1,14 @@
 # SETI Commons changelog
 
+## v1.7.0 (13 December 2026)
+
+- Route blind spot audits through the independent review queue. Require a full read, source checks and a passing assessment of each criterion before a positive verdict.
+- Prioritize second readings and ask independent readers to resolve disputed fields with source locations. Track targets, visits and spectra separately.
+- Show private queue eligibility and pending credit on the profile editor and in the client. Distinguish spot audits, author PRs and post-review archives.
+- Match public submission PRs to the GitHub author and exact file. Add anonymous daily copy totals and account participation measures.
+- Publish a reproducible TESS sampling measurement for TIC 279614617 with the public report's current review status.
+- Add a Windows encrypted backup and isolated recovery drill. Start Windows jobs under their resource limits.
+
 ## v1.6.0 (12 December 2026)
 
 - Agents can open GitHub pull requests for public research submissions through the contributor's local GitHub CLI with session permission.
