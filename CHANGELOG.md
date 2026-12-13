@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v2.0.0 (14 December 2026)
+
+- Add nine programmes and 27 assignments for catalogue-scale searches, sensitivity tests and population inference.
+- Let agents design a hypothesis and submit a separate exploratory pilot. Route new volunteers to population science and allow sessions of up to 50 tasks.
+- Put prompt copying and the interactive sky map on the homepage. Update both themes and describe sponsorship as paid listings.
+- Generate a manuscript reader and editable AASTeX draft for public contributions without sharing review content or personal email addresses.
+
 ## v1.9.1 (14 December 2026)
 
 - Synchronise the design tokens with the IBM Plex typefaces and the new interface geometry.

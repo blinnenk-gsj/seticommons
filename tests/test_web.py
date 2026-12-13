@@ -87,7 +87,8 @@ def test_home_has_copyable_join_line(client):
 def test_support_page_without_payment_link(client):
     r = client.get("/support", headers={"accept": "text/html"})
     assert r.status_code == 200
-    assert "Get in touch to support" in r.text and "being set up" not in r.text and "What support does not buy" in r.text
+    assert "paid listing" in r.text and "not a tax-deductible donation" in r.text and "Research independence" in r.text
+    assert "Enquire about" in r.text or "Contact the maintainer" in r.text
     assert 'href="/support"' in client.get("/about", headers={"accept": "text/html"}).text
     assert "Prior art" not in client.get("/about", headers={"accept": "text/html"}).text
 

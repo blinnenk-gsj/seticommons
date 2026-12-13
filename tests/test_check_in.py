@@ -102,7 +102,7 @@ def test_no_registration_when_invite_only_or_closed(cli, capsys, registration):
     seen = _mock(cli, registration=registration)
     report = _report(cli, capsys)
     assert report["account"]["registration"] == registration
-    assert report["preview"]["track"] == "star" and "command" not in report
+    assert report["preview"]["track"] == "research" and "command" not in report
     assert seen == ["desk/preview", "status"] and not cli.KEY_FILE.exists()
 
 

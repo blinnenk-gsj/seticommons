@@ -48,18 +48,18 @@ def _frontier_projects(client):
         ids = set(db.scalars(select(Paper.id).where(Paper.status == "verified")))
     assert all(entry[3] in ids for entry in TERMS.values())
     home = client.get("/").text
-    assert "frontier-lens-sample" in home and "Biggs &amp; Browne (2018)" in home
+    assert "Dyson swarms" in home and "Suazo et al. (2024)" in home and "JVAS B0218" not in home
     assert client.get("/glossary").status_code == 200
     assert client.head("/projects").status_code == 200
     index = client.get("/projects").text
     listing = client.get("/api/v1/projects").json()
-    assert len(listing["projects"]) == 3
+    assert len(listing["projects"]) == 12
     for programme in listing["projects"]:
         assert len(programme["steps"]) == 3
         assert len(programme["refs"]) == 3
         for step in programme["steps"]:
             pid = step["id"]
-            assert hook_for(pid)["channel"] == ("infrared" if programme["area"] == "artifacts" else "radio")
+            assert hook_for(pid)["channel"] == programme["channel"]
             assert step["available"] and not step["reports"]
             assert f"/problems/{pid}" in index
             r = client.get(f"/api/v1/problems/{pid}").json()
@@ -204,6 +204,10 @@ def _first_units(client):
         u = j["unit"]
         if u["kind"] == "problem":
             pid = u["problem"]["id"]
+            if pid.startswith("frontier-"):
+                assert pid.endswith("-sample")
+                seen.add("catalogue")
+                continue
             assert star.match(pid), pid
             with session_scope() as db:
                 p = db.get(Problem, pid)
@@ -212,7 +216,7 @@ def _first_units(client):
         else:
             assert u["kind"] in FIRST_UNIT_FALLBACK, u["kind"]
         assert u.get("level") not in ("research", "advanced")
-    assert seen, "no per-star task was offered"
+    assert "catalogue" in seen, "new agents should start with a population sample"
     # asked for by name, a newcomer is served as before
     a = Agent(client, "fresh-named")
     assert a.next(problem="f1-pipeline-audit").status_code == 200
