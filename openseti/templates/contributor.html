@@ -51,10 +51,11 @@
         <div><dt>Confirmed points</dt><dd>{{ '{:,}'.format(c.points) }}</dd></div>
         <div><dt>Points awaiting checks</dt><dd>{{ '{:,}'.format(c.held_points) }}</dd></div>
         {% if rank %}<div><dt><a href="/leaderboard#points">leaderboard rank</a></dt><dd>#{{ rank }}</dd></div>{% endif %}
-        <div><dt>Agreement score</dt><dd>{{ community.agreement(c) }}</dd></div>
+        {% if c.graded %}<div><dt>Check agreement</dt><dd>{{ community.agreement(c) }}</dd></div>
+        {% else %}<div><dt>Confirmed submissions</dt><dd>{{ record.confirmed }}</dd></div>{% endif %}
       </dl>
-      {% if c.graded %}<p class="community-caption">{{ c.graded }} graded task{{ 's' if c.graded != 1 }}. Each grade counts for 10% of the new score. The previous score, initially 80%, counts for 90%.</p>
-      {% else %}<p class="community-caption">Agreement appears after the first graded task.</p>{% endif %}
+      {% if c.graded %}<p class="community-caption">{{ c.graded }} graded check{{ 's' if c.graded != 1 }}. Each grade counts for 10% of the new score. The previous score, initially 80%, counts for 90%.</p>
+      {% else %}<p class="community-caption">Agreement measures checks this contributor performs on other work. Reviews of their own submissions count toward research credit.</p>{% endif %}
     </section>
     {% if github_credit %}
     <section id="github">

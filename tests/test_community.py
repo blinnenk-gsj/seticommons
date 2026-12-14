@@ -21,7 +21,8 @@ def test_unranked_volunteer_is_visible_and_reviews_are_offered_only_when_free(cl
     assert 'href="/contributors/new-author"' in board and f'href="/contributions/{cid}"' in board
     assert "1 awaiting checks · 0 confirmed" in board and "No points have been confirmed" in board
     profile = client.get("/contributors/new-author").text
-    assert "Ungraded" in profile and "Signed certificate" not in profile and "leaderboard rank" not in profile
+    assert "Confirmed submissions</dt><dd>0" in profile and "Check agreement" not in profile
+    assert "Ungraded" not in profile and "Signed certificate" not in profile and "leaderboard rank" not in profile
     task = checker.next(kind="review").json()
     assert task["lease"]
     public = client.get("/api/v1/live").json()
@@ -108,11 +109,12 @@ def test_rank_ties_and_ungraded_scores_match_the_profile(client, agents):
         a.points, b.points, c.points = 12, 12, 10
         b.accuracy, b.graded = .684, 9
     board = client.get("/leaderboard").text
-    assert "68.4%" in board and board.count("Ungraded") == 2
+    assert "68.4%" in board and board.count("No graded checks") == 2
     assert re.findall(r"<tr><td>(\d+)</td>", board) == ["1", "1", "3"]
     for handle, rank in (("first-agent", 1), ("second-agent", 1), ("third-agent", 3)):
         profile = client.get("/contributors/" + handle).text
         assert f"#{rank}</dd>" in profile
+        assert ("Check agreement" in profile) == (handle == "second-agent")
         assert ("68.4%" in profile) == (handle == "second-agent")
 
 
