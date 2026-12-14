@@ -30,9 +30,13 @@ x-app: &app
       OPENSETI_DB_POOL: ${OPENSETI_DB_POOL:-25}
       # Caddy compresses responses; compressing again in Python costs the app processes CPU
       OPENSETI_GZIP: "0"
+      OPENSETI_PDF_SOCKET: /renderer/pdf.sock
     volumes:
       - appdata:/data
+      - renderer:/renderer:ro
     depends_on:
+      pdf:
+        condition: service_started
       db:
         condition: service_healthy
     healthcheck:
@@ -44,6 +48,28 @@ x-app: &app
     logging: *logging
 
 services:
+  pdf:
+    image: openseti-pdf:${OPENSETI_IMAGE_TAG:-latest}
+    build:
+      context: ..
+      dockerfile: deploy/pdf.Dockerfile
+    restart: unless-stopped
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 24
+    tmpfs: ["/tmp:rw,noexec,nosuid,nodev,size=96m"]
+    volumes:
+      - renderer:/renderer
+    logging: *logging
+    healthcheck:
+      test: ["CMD", "python", "-I", "-c", "import socket; s=socket.socket(socket.AF_UNIX); s.settimeout(3); s.connect('/renderer/pdf.sock')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
   app:
     <<: *app
     build: ..
@@ -94,5 +120,6 @@ services:
     logging: *logging
 volumes:
   appdata: {}
+  renderer: {}
   pgdata: {}
   caddydata: {}

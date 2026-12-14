@@ -824,6 +824,13 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
                   "outputs": c.outputs, "references": c.references, "audit_outcome": c.audit_outcome,
                   "prior_work_url": c.prior_work_url, "uses": c.uses, "citation_check": c.citation_check,
                   "files": file_refs(c.files)})
+        if c.status != "withdrawn" and not c.contributor.is_banned and not public(db).hides(c):
+            from . import supplement
+            prefix = f"{config.settings.base_url}/contributions/{c.id}"
+            d["draft_pdf"] = prefix + "/draft.pdf"
+            d["draft_tex"] = prefix + "/draft.tex"
+            if c.files or supplement.extract(c.body).blocks:
+                d["research_files"] = prefix + "/files.zip"
         from .contracts import audit_pending
         # an audit is blind, but the author always sees the report on their own settled work, to revise it
         revealed = c.status not in ("submitted",) and (viewer_id == c.contributor_id or not audit_pending(db, c))
@@ -1418,9 +1425,10 @@ def retract_note(pid: str, nid: int, c: Contributor = Depends(require_contributo
 # ------------------------------------------------------------------ files
 
 FILE_MAX = 1024 * 1024
-FILE_DAILY_MAX = 30 * 1024 * 1024
-TEXT_EXT = {"py", "ipynb", "r", "jl", "m", "c", "cpp", "h", "f90", "sh", "md", "txt", "csv", "tsv", "json", "yaml",
-            "yml", "tex", "bib", "toml", "cfg", "ini", "log"}
+FILE_DAILY_MAX = 96 * 1024 * 1024
+SOURCE_DAILY_MAX = 32 * 1024 * 1024
+SOURCE_EXT = {"py", "ipynb", "r", "jl", "m", "c", "cpp", "h", "f90", "sh", "sql", "rs", "f", "f95"}
+TEXT_EXT = SOURCE_EXT | {"md", "txt", "csv", "tsv", "json", "yaml", "yml", "tex", "bib", "toml", "cfg", "ini", "log"}
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
 
@@ -1430,7 +1438,7 @@ def upload_file(body: dict = Body(...), c: Contributor = Depends(require_worker)
     import base64
     import hashlib
     name = str(body.get("name") or "")
-    if not NAME_RE.match(name) or "." not in name:
+    if not NAME_RE.fullmatch(name) or "." not in name:
         raise HTTPException(400, detail={"error": "bad_name", "hint": "e.g. analysis.py or figure1.png (letters, digits, . _ -)"})
     ext = name.rsplit(".", 1)[1].lower()
     if body.get("content_text") is not None:
@@ -1456,14 +1464,29 @@ def upload_file(body: dict = Body(...), c: Contributor = Depends(require_worker)
         media = "text/plain; charset=utf-8"
     else:
         raise HTTPException(400, detail={"error": "type_not_allowed", "allowed": sorted(TEXT_EXT) + ["png"]})
-    since = utcnow() - timedelta(days=1)
-    used = db.scalar(select(func.coalesce(func.sum(FileRec.size), 0)).where(
-        FileRec.contributor_id == c.id, FileRec.created_at > since)) or 0
-    if used + len(data) > FILE_DAILY_MAX:
-        raise RateLimited(3600)
     sha = hashlib.sha256(data).hexdigest()
+    # Serialize the global capacity check and deduplication across both app replicas.
+    if db.get_bind().dialect.name == "postgresql":
+        db.execute(select(func.pg_advisory_xact_lock(73816245)))
     rec = db.get(FileRec, sha)
     if rec is None:
+        now = utcnow()
+        source = ext in SOURCE_EXT
+        budget = SOURCE_DAILY_MAX if source else FILE_DAILY_MAX
+        # Newest first. The first row that no longer fits is the last one that must expire.
+        rows = db.execute(select(FileRec.name, FileRec.size, FileRec.created_at).where(
+            FileRec.contributor_id == c.id, FileRec.created_at > now - timedelta(days=1)
+        ).order_by(FileRec.created_at.desc()))
+        remaining = budget - len(data)
+        for filename, size, created in rows:
+            if (filename.rsplit(".", 1)[-1].lower() in SOURCE_EXT) != source:
+                continue
+            remaining -= size
+            if remaining < 0:
+                error = RateLimited((created + timedelta(days=1) - now).total_seconds())
+                error.detail.update(bucket="source" if source else "data", limit_bytes=budget,
+                                    hint="Source and data have separate budgets. Attach scripts first, link large datasets.")
+                raise error
         total = db.scalar(select(func.coalesce(func.sum(FileRec.size), 0))) or 0
         if total + len(data) > config.settings.files_quota_mb * 2**20:   # all contributors together
             raise HTTPException(507, detail={"error": "storage_full",
@@ -1473,7 +1496,7 @@ def upload_file(body: dict = Body(...), c: Contributor = Depends(require_worker)
         db.commit()
     return {"sha256": sha, "name": rec.name, "size": rec.size, "media_type": rec.media_type,
             "url": f"{config.settings.base_url}/files/{sha}/{rec.name}",
-            "markdown": (f"![{rec.name}](/files/{sha}/{rec.name})" if media == "image/png"
+            "markdown": (f"![{rec.name}](/files/{sha}/{rec.name})" if rec.media_type == "image/png"
                          else f"[{rec.name}](/files/{sha}/{rec.name})")}
 
 

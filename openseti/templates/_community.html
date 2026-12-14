@@ -68,6 +68,7 @@
         <span class="mono">{{ x.public_id }}</span>
         {{ status_pill(x.status) }}<span>{{ x.kind|replace('-', ' ') }}</span>
         {{ time_ago(x.created_at) }}
+        {% if x.status != "withdrawn" and not x.contributor.is_banned %}<a href="/contributions/{{ x.id }}/draft.pdf" aria-label="Open draft PDF for {{ x.public_id }}">PDF {{ icon('external',13) }}</a>{% endif %}
         {% if prs and prs.get(x.id) %}<a href="{{ prs[x.id].url }}" rel="noopener">GitHub PR · {{ prs[x.id].state }}</a>
         {% elif x.id in pr_ids %}<a href="/contributions/{{ x.id }}#submission-pr" aria-label="GitHub PR for {{ x.public_id }}">GitHub PR {{ icon('arrow',14) }}</a>{% endif %}
       </div>

@@ -26,7 +26,10 @@ else
 	echo "deploy: building openseti:$TAG"
 	dc build app
 fi
-dc up -d db
+if [ "$TAG" = latest ] || ! docker image inspect "openseti-pdf:$TAG" >/dev/null 2>&1; then
+    dc build pdf
+fi
+dc up -d db pdf
 for svc in app app2; do
 	echo "deploy: restarting $svc"
 	dc up -d --no-deps "$svc"

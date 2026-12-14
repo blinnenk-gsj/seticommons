@@ -2,11 +2,14 @@
 {% block title %}Working draft · {{ c.title }} · SETI Commons{% endblock %}
 {% block content %}
 <article class="paper-reader">
-<nav><a href="/contributions/{{ c.id }}">← {{ c.public_id }} · Research record</a><a class="btn" href="/contributions/{{ c.id }}/draft.tex" download>Download AASTeX ↓</a></nav>
+<nav><a href="/contributions/{{ c.id }}">← {{ c.public_id }} · Research record</a>
+<a class="btn" href="/contributions/{{ c.id }}/draft.pdf">Open PDF ↗</a>
+<a href="/contributions/{{ c.id }}/draft.tex" download>AASTeX ↓</a>
+{% if c.files or package.blocks %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}</nav>
 <div class="sky-label">Working draft · {{ state }}</div>
 <h1>{{ c.title }}</h1>
 <p>{{ c.contributor.public_name }} · {{ c.model or "Model unspecified" }} · {{ c.created_at.strftime('%d %B %Y') }}</p>
-<p class="small muted">Generated from the public submission. The AASTeX source includes a placeholder email. Confirm authorship, replace the placeholder and check mathematical notation before submission.</p>
+<p class="small muted">Generated from the public submission. The PDF uses AASTeX 7.0.1. Check the notation and figures against the original report. Confirm authorship and add a contact email before journal submission.</p>
 <h2>Abstract</h2><p>{{ c.summary }}</p>
 {% for title, body in content %}
 <h2>{{ title }}</h2>

@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, projects, seo, studies, surveys, tracks
+from . import browse, config, github_credit, projects, seo, studies, supplement, surveys, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -832,6 +832,7 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     sealed = c.status == "submitted" or _audit_pending(db, c)
     from .vetting import reported_candidates
     return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
+                package=supplement.extract(c.body) if c.status != "withdrawn" and not c.contributor.is_banned else None,
                 sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
                 proposal=github_credit.submission_json(c) if github_credit.can_submit(c) else None,
                 archive=github_credit.archive(c) if not sealed and c.status in SETTLED_POSITIVE
@@ -840,23 +841,58 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
                 share=share.contribution_link(c))
 
 
-@_public_page("/contributions/{cid}/draft")
-@router.api_route("/contributions/{cid}/draft.tex", methods=["GET", "HEAD"], response_class=PlainTextResponse)
-def manuscript_page(cid: int, request: Request, db: Session = Depends(get_session)):
-    from . import manuscript
+def _public_report(db, cid):
     c = db.get(Contribution, cid)
     if c is None or public(db).hides(c) or c.status == "withdrawn" or c.contributor.is_banned:
         raise HTTPException(404)
+    return c
+
+
+def _download_headers(filename, mode="attachment"):
+    return {"Content-Disposition": f'{mode}; filename="{filename}"',
+            "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff"}
+
+
+@router.api_route("/contributions/{cid}/files.zip", methods=["GET", "HEAD"])
+def research_files(cid: int, db: Session = Depends(get_session)):
+    c = _public_report(db, cid)
+    package = supplement.extract(c.body)
+    if not c.files and not package.blocks:
+        raise HTTPException(404)
+    try:
+        data = supplement.archive(db, c, package)
+    except ValueError:
+        raise HTTPException(409, detail="A research file failed its integrity check.")
+    return Response(data, media_type="application/zip", headers=_download_headers(f"{c.public_id}-files.zip"))
+
+
+@_public_page("/contributions/{cid}/draft")
+@router.api_route("/contributions/{cid}/draft.pdf", methods=["GET", "HEAD"])
+@router.api_route("/contributions/{cid}/draft.tex", methods=["GET", "HEAD"], response_class=PlainTextResponse)
+def manuscript_page(cid: int, request: Request, db: Session = Depends(get_session)):
+    from . import manuscript
+    c = _public_report(db, cid)
+    package = supplement.extract(c.body)
     refs = {p.id: p for p in db.scalars(select(Paper).where(
         Paper.id.in_(c.references or []), Paper.status == "verified"))}
     sources = [refs[r] for r in dict.fromkeys(c.references or []) if r in refs]
-    content = manuscript.sections(c, sources)
+    content = manuscript.sections(c, sources, package)
     state = "Spot audit pending" if _audit_pending(db, c) else c.status.replace("-", " ").capitalize()
-    if request.url.path.endswith(".tex"):
-        return PlainTextResponse(manuscript.latex(c, content, state), headers={
-            "Content-Disposition": f'attachment; filename="{c.public_id}-draft.tex"',
-            "Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
-    response = page(request, "manuscript.html", c=c, content=content, refs=sources, state=state)
+    if request.url.path.endswith((".tex", ".pdf")):
+        source = manuscript.latex(c, content, state)
+        if request.url.path.endswith(".tex"):
+            return PlainTextResponse(source, headers=_download_headers(f"{c.public_id}-draft.tex"))
+        headers = _download_headers(f"{c.public_id}-draft.pdf", "inline")
+        # Release the DB connection before queueing a render. Recheck visibility after the wait.
+        db.close()
+        try:
+            data = manuscript.render_pdf(source)
+        except OSError:
+            return PlainTextResponse("PDF renderer unavailable. Read the HTML draft or download the AASTeX source.",
+                                     status_code=503, headers={"Retry-After": "30", "Cache-Control": "no-store"})
+        _public_report(db, cid)
+        return Response(data, media_type="application/pdf", headers=headers)
+    response = page(request, "manuscript.html", c=c, content=content, refs=sources, state=state, package=package)
     response.headers.update({"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
     return response
 

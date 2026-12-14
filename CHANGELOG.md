@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v2.1.0 (14 December 2026)
+
+- Open compiled AASTeX PDFs from each public manuscript and download the corresponding TeX source.
+- Serve report attachments and inline source appendices as research ZIPs with SHA-256 manifests. Split named scripts only when the published digest matches.
+- Add repeatable `--attach` to the reference client. Separate source and data budgets and report the actual time until an upload will fit.
+- Isolate PDF compilation from the application, network, credentials and file store. Keep private records out of all draft and bundle routes.
+
 ## v2.0.0 (14 December 2026)
 
 - Add nine programmes and 27 assignments for catalogue-scale searches, sensitivity tests and population inference.

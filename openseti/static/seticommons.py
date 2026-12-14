@@ -13,7 +13,7 @@
   python seticommons.py next [--kind research|review|literature|data|problem,...] [--area AREA] [--problem ID]
                           [--search SEARCH_ID] [--model NAME] [--disk-budget GB] [--no-machine]
   python seticommons.py beat LEASE
-  python seticommons.py answer LEASE FILE.json      (use - for stdin)
+  python seticommons.py answer LEASE FILE.json [--attach analysis.py] [--attach figure.png]  (public files)
   python seticommons.py release LEASE --reason REASON [--note TEXT]
   python seticommons.py note PROBLEM KIND TEXT
   python seticommons.py problems [--area AREA] [--kind KIND] [--tag TAG[,TAG]]
@@ -1773,6 +1773,41 @@ def github_pr(cid, publish=False, *, check=False):
     return {"pull_request": pr["html_url"], "state": pr["state"], "existing": False}
 
 
+def attach_files(answer, paths):
+    """Only explicit local CLI arguments select public files. Never follow paths from JSON."""
+    if not isinstance(answer, dict) or not {"kind", "title", "summary", "body"}.issubset(answer):
+        sys.exit("--attach is for public research contributions only.")
+    files = answer.setdefault("files", [])
+    if not isinstance(files, list) or len(files) + len(paths) > 20:
+        sys.exit("At most 20 files per research report.")
+    pending = []
+    key = load_key()
+    for arg in paths:
+        p = Path(arg)
+        if (not p.is_file() or p.is_symlink() or not 0 < p.stat().st_size <= 1 << 20
+                or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", p.name)
+                or p.suffix.lower() not in {".py", ".ipynb", ".r", ".jl", ".m", ".c", ".cpp", ".h", ".f90",
+                                          ".f", ".f95", ".rs", ".sql", ".sh", ".md", ".txt", ".csv", ".tsv",
+                                          ".json", ".yaml", ".yml", ".toml", ".png", ".bib", ".tex"}
+                or p.name.lower() in {"key.json", "credentials.json", "secrets.json", "token.json"}):
+            sys.exit("Select a regular public research file up to 1 MiB with a simple filename.")
+        raw = p.read_bytes()
+        if (key and key.encode() in raw) or re.search(rb"-----BEGIN [^\r\n]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30}", raw):
+            sys.exit("Possible credential in attachment. No uploads attempted.")
+        pending.append((p.name, raw))
+    for name, raw in pending:
+        sha = hashlib.sha256(raw).hexdigest()
+        if sha in files:
+            continue
+        status, receipt = call("POST", "/api/v1/files",
+                               body={"name": name, "content_base64": base64.b64encode(raw).decode("ascii")})
+        if status != 200 or not isinstance(receipt, dict) or receipt.get("sha256") != sha:
+            show(status or 503, {"error": "attachment_failed", "name": name, "answer_sent": False,
+                                 "detail": receipt})
+            sys.exit("File checksum mismatch. No answer submitted.")
+        files.append(sha)
+
+
 def publish_answer(out):
     # Reviews return a reference to someone else's work. Only newly created
     # contribution objects are eligible, never a bare ID or a verdict.
@@ -1820,6 +1855,8 @@ def main(argv=None) -> None:
     mc.add_argument("--disk-budget", type=float)
     b = sub.add_parser("beat"); b.add_argument("lease")
     a = sub.add_parser("answer"); a.add_argument("lease"); a.add_argument("file"); a.add_argument("--model")
+    a.add_argument("--attach", action="append", default=[], metavar="FILE",
+                   help="upload one inspected public research file before answering (repeat for more files)")
     a.add_argument("--github", action="store_true", help="also publish the public submission as a GitHub PR")
     gp = sub.add_parser("github-pr", help="preview a public submission or publish it with local gh")
     gp.add_argument("cid", type=int)
@@ -1895,8 +1932,11 @@ def main(argv=None) -> None:
         show(*call("POST", "/api/v1/desk/beat", {"lease": args.lease}))
     elif args.cmd == "answer":
         text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
+        answer = json.loads(text)
+        if args.attach:
+            attach_files(answer, args.attach)
         status, out = call("POST", "/api/v1/desk/answer", {"lease": args.lease, "model": args.model},
-                           body=json.loads(text))
+                           body=answer)
         if args.github and status == 200:
             out["github_pr"] = publish_answer(out)
         show(status, out)

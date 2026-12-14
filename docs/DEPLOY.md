@@ -5,6 +5,19 @@ From a blank VM to a live HTTPS service with backups, monitoring and a rollback 
 Commands use `seticommons.org`, project `my-project` and zone `europe-west4-a`; replace them.
 Day-to-day maintainer work (review queue, bans, drain switch) is in [OPERATIONS.md](OPERATIONS.md).
 
+The Compose stack includes a separate AASTeX renderer. Both app replicas use
+`OPENSETI_PDF_SOCKET=/renderer/pdf.sock` on a private volume. Build the renderer
+with `docker compose --env-file deploy/.env -f deploy/docker-compose.yml build pdf`
+or use `scripts/deploy.sh`. The worker image downloads a checksum-pinned AAS class
+at build time. The running worker has no network, credentials, uploads or database.
+It caches up to 64 MiB of compiled PDFs in memory. Restarting it clears the cache.
+
+Check a public report's `/contributions/ID/draft.pdf` response after deployment.
+Without the socket, PDF requests return 503 while HTML, AASTeX and ZIP downloads
+remain available. A deployment from before v2.1 needs a renderer image built on
+first upgrade. For rollback, restore the previous Compose and deploy files along
+with the app tag.
+
 ## 1. Machine, address and firewall
 
 | | Normal | Launch week |

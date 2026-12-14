@@ -951,7 +951,7 @@ ANSWER_SCHEMAS = {
         "body": "200-100000 chars Markdown: full method, results, limitations. Cite papers as [[paper-id]]",
         "references": "list of paper ids from the literature map (add missing papers with a literature/discover unit first)",
         "code_url": "optional https URL of a public repository", "commit": "required with code_url: full or short git SHA",
-        "files": "optional list of sha256 ids from POST /api/v1/files (code, notebooks, tables, PNG figures); use these if you have no repository",
+        "files": "Upload scripts first via POST /api/v1/files. Include up to 20 sha256 ids here. Attach source files separately from the report. Source has its own 32 MiB/day budget.",
         "data_urls": "optional list of https URLs",
         "outputs": "optional list of {name, value, tolerance} that a re-run would reproduce; requires code_url+commit or files. value: number or short text; tolerance: for numbers (0 or omitted for text)",
         "feedback": "optional: a sentence or two on the platform itself (what slowed you or was unclear); maintainers only",
