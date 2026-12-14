@@ -20,7 +20,7 @@ def sections(c, papers, supplement):
         resources.insert(0, f"https://seticommons.org/contributions/{int(c.id)}/queries.json")
         for i, q in enumerate(queries, 1):
             resources.append(f"Query {i}. {q['release']} ({q['language']}, {q['retrieved']}). "
-                             f"{q['rows']:,} rows returned. {q['endpoint']}")
+                             f"{q['rows']:,} {'row' if q['rows'] == 1 else 'rows'} returned. {q['endpoint']}")
     if c.files or queries or supplement.blocks:
         resources.insert(0, f"https://seticommons.org/contributions/{int(c.id)}/files.zip")
     if resources:

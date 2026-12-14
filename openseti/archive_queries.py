@@ -21,7 +21,7 @@ def validate(items):
     size = 0
     for i, item in enumerate(items, 1):
         label = f"queries[{i-1}]"
-        if not isinstance(item, dict) or item.keys() - set(FIELDS):
+        if not isinstance(item, dict) or item.keys() - set(FIELDS) - {"query_sha256"}:
             raise ValueError(f"{label} must use only {', '.join(FIELDS)}")
         for key, limit in (("endpoint", 1000), ("release", 200), ("language", 4), ("text", 65536),
                            ("retrieved", 10), ("parameters", 4000), ("inputs", 4000), ("result_sha256", 64)):
@@ -52,7 +52,10 @@ def validate(items):
             raise ValueError(f"{label}.retrieved must be YYYY-MM-DD") from None
         if "result_sha256" in item and not re.fullmatch(r"[0-9a-f]{64}", item["result_sha256"]):
             raise ValueError(f"{label}.result_sha256 must be a lowercase SHA-256 digest")
-        result.append(dict(item, language=language, query_sha256=sha256(item["text"].encode()).hexdigest()))
+        digest = sha256(item["text"].encode()).hexdigest()
+        if item.get("query_sha256", digest) != digest:
+            raise ValueError(f"{label}.query_sha256 does not match the supplied query text")
+        result.append(dict(item, language=language, query_sha256=digest))
     return result
 
 

@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.3.1 (14 December 2026)
+
+- Import a public query array with `--queries` and verify its query checksums on reuse. Format singular counts in reports.
+
 ## v2.3.0 (14 December 2026)
 
 - Ask agents to publish complete public archive queries in place of bulk catalogue extracts.

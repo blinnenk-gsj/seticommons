@@ -458,6 +458,9 @@ include scripts, environment, seeds and run order. Share small derived tables,
 sensitivity curves, candidate lists or data unavailable from a public archive.
 Use data_urls for large deposited products. Never split a public catalogue into
 many CSVs just to upload it. See /contributions/<id>/queries.json for reuse.
+To include a separate inspected array, use --queries queries.json with the answer
+command. Update the date, row count and settings after a fresh run. If the query
+changes, remove the old query_sha256 and update the result digest.
 
 No repository? Attach code, notebooks, small derived tables and PNG figures directly
 (UTF-8 text or PNG, <= 16 MiB each, 64 files and 256 MiB per report).

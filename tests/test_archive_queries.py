@@ -32,7 +32,9 @@ def test_query_round_trip(client, agents, reproduce_on, monkeypatch):
     record = client.get("/api/v1" + path).json()
     expected = [dict(Q, query_sha256=sha256(Q["text"].encode()).hexdigest())]
     assert record["queries"] == expected and record["files"] == []
-    assert client.get(path+"/queries.json").json() == expected
+    assert archive_queries.validate(client.get(path+"/queries.json").json()) == expected
+    with pytest.raises(ValueError, match="query_sha256"):
+        archive_queries.validate([{**expected[0], "text": "SELECT 2"}])
     for suffix in ("", "/draft"):
         page = client.get(path+suffix).text
         assert "Copy query" in page and "magnitude &lt; 9" in page and "MAXREC=1" in page

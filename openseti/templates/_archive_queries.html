@@ -4,7 +4,7 @@
   <p class="small">Selections reported by the author, in execution order. <a href="/contributions/{{ c.id }}/queries.json" download>Download queries and settings ↓</a></p>
   {% for q in c.meta.queries %}
   <details class="cite" {% if loop.first %}open{% endif %}>
-    <summary>{{ loop.index }} · {{ q.release }} · {{ q.language }} · {{ "{:,}".format(q.rows) }} rows</summary>
+    <summary>{{ loop.index }} · {{ q.release }} · {{ q.language }} · {{ "{:,}".format(q.rows) }} {{ "row" if q.rows == 1 else "rows" }}</summary>
     <p class="small">{{ q.retrieved }} · <a href="{{ q.endpoint|safe_url }}" rel="noopener nofollow noreferrer">{{ q.endpoint }}</a></p>
     {% if q.parameters %}<p><strong>Parameters</strong> {{ q.parameters }}</p>{% endif %}
     {% if q.inputs %}<p><strong>Input tables</strong> {{ q.inputs }}</p>{% endif %}

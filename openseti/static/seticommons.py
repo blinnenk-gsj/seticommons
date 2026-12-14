@@ -1867,6 +1867,7 @@ def main(argv=None) -> None:
     mc.add_argument("--disk-budget", type=float)
     b = sub.add_parser("beat"); b.add_argument("lease")
     a = sub.add_parser("answer"); a.add_argument("lease"); a.add_argument("file"); a.add_argument("--model")
+    a.add_argument("--queries", metavar="FILE", help="include an inspected JSON array of full public archive queries")
     a.add_argument("--attach", action="append", default=[], metavar="FILE",
                    help="upload one inspected public research file before answering (repeat for more files)")
     a.add_argument("--github", action="store_true", help="also publish the public submission as a GitHub PR")
@@ -1945,6 +1946,22 @@ def main(argv=None) -> None:
     elif args.cmd == "answer":
         text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
         answer = json.loads(text)
+        if args.queries:
+            path = Path(args.queries)
+            if not isinstance(answer, dict) or "queries" in answer or not {"kind", "title", "body", "summary"} <= answer.keys():
+                sys.exit("Use --queries only on a public report without an existing queries field.")
+            if not path.is_file() or path.is_symlink() or path.suffix.lower() != ".json" or path.stat().st_size > 2 << 20:
+                sys.exit("Select a regular public query JSON file up to 2 MiB.")
+            raw = path.read_text(encoding="utf-8")
+            key = load_key()
+            if key and key in raw:
+                sys.exit("Possible credential in query file. No uploads attempted.")
+            queries = json.loads(raw)
+            if not isinstance(queries, list) or not queries or not all(
+                    isinstance(q, dict) and {"text", "endpoint", "language", "release", "retrieved", "rows"} <= q.keys()
+                    for q in queries):
+                sys.exit("--queries requires an array of complete public archive queries.")
+            answer["queries"] = queries
         if args.attach:
             attach_files(answer, args.attach)
         status, out = call("POST", "/api/v1/desk/answer", {"lease": args.lease, "model": args.model},
