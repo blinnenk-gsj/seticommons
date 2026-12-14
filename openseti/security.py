@@ -94,23 +94,45 @@ def client_ip(request: Request) -> str:
     return peer
 
 
+def network_key(ip: str) -> str:
+    """The address as rate limits and independence checks count it. An IPv4 address is one subscriber. An IPv6
+    subscriber is handed a whole /64 (2^64 addresses) and can use a new one for every request, so all of a /64
+    count as one: the key is its network address. Anything that is not an address is returned as it is."""
+    a = _parse_ip(ip or "")
+    if a is None or a.version == 4:
+        return str(a) if a is not None else ip
+    return str(ipaddress.ip_network((int(a) >> 64 << 64, 64)).network_address)
+
+
 class RateLimiter:
-    """Sliding-window limiter kept in process memory (one app process per deployment)."""
+    """Sliding-window limiter kept in process memory; each process enforces its share of every limit."""
+    SWEEP_EVERY = 20000     # checks between sweeps
+    IDLE_S = 3700.0         # the longest window in use is one hour (registrations)
 
     def __init__(self) -> None:
         self._hits: dict[str, deque[float]] = defaultdict(deque)
         self._lock = threading.Lock()
+        self._checks = 0
+
+    def _sweep(self, now: float) -> None:
+        """Forget keys with no hit inside any window, so one entry per address ever seen is not kept for good."""
+        for k in [k for k, q in self._hits.items() if not q or now - q[-1] > self.IDLE_S]:
+            del self._hits[k]
 
     def check(self, key: str, limit: int, window_s: float) -> float:
         """Record a hit. Returns 0 if allowed, else seconds until a slot frees."""
         if limit <= 0:
             return 0.0
         from . import config
-        w = config.settings.workers
-        if w > 1:   # each process sees about 1/w of the traffic
+        w = config.settings.workers * config.settings.copies
+        if w > 1:   # each process (workers in each app copy) sees about 1/w of the traffic
             limit = max(1, -(-limit // w))
         now = time.monotonic()
         with self._lock:
+            self._checks += 1
+            if self._checks >= self.SWEEP_EVERY:
+                self._checks = 0
+                self._sweep(now)
             q = self._hits[key]
             while q and now - q[0] >= window_s:
                 q.popleft()
@@ -225,7 +247,8 @@ def require_worker(
 
 def admin_token_ok(x_admin_token: str | None) -> bool:
     tok = config.settings.admin_token
-    return bool(tok and x_admin_token and hmac.compare_digest(tok, x_admin_token))
+    # bytes: compare_digest refuses text with non-ASCII characters (a 500 for whoever sends such a header)
+    return bool(tok and x_admin_token and hmac.compare_digest(tok.encode("utf-8"), x_admin_token.encode("utf-8")))
 
 
 def require_admin(

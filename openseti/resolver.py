@@ -32,7 +32,8 @@ def _fetch(kind: str, ident: str) -> object:
     try:
         with httpx.Client(timeout=8.0, headers={"User-Agent": _ua()}, follow_redirects=True) as c:
             if kind == "doi":
-                r = c.get(f"https://api.crossref.org/works/{ident}")
+                from urllib.parse import quote
+                r = c.get(f"https://api.crossref.org/works/{quote(ident, safe='/')}")
                 if r.status_code == 404:
                     return None
                 r.raise_for_status()
@@ -43,6 +44,8 @@ def _fetch(kind: str, ident: str) -> object:
                     if parts and parts[0] and parts[0][0]:
                         year = parts[0][0]
                         break
+                if not isinstance(m, dict) or not isinstance(m.get("title") or [], list):
+                    return None   # not a work record
                 return {
                     "title": " ".join(m.get("title") or []),
                     "year": year,

@@ -58,7 +58,8 @@ def test_patch_view_shows_whole_config_and_runs_the_proposed_command(fclient):
     cfg = json.dumps({"note": "x" * 15000, "command": "python other.py --shard {shard}", "output": "out/{shard}.txt"})
     big = "# filler\n" * 8000   # 72000 characters: shown cut, and marked so
     r = submit(a, "radio-test-problem", head(fclient)["id"],
-               {"pipeline.json": upload(a, "pipeline.json", cfg), "big.py": upload(a, "big.py", big)})
+               {"pipeline.json": upload(a, "pipeline.json", cfg), "big.py": upload(a, "big.py", big),
+                "other.py": upload(a, "other.py", "print('rows')\n")})
     assert r.status_code == 200, r.text
     cid = r.json()["contribution"]["id"]
     _, meta, _ = contribution(cid)
@@ -263,3 +264,33 @@ def test_cli_defaults_to_the_sandbox_and_reproduce_patch_runs_the_proposed_versi
     assert seen["run"] == {"command": "python other.py --shard s0", "output": "out/s0.txt", "pipeline_id": "d" * 64,
                            "download": "http://h/v.zip"}
     assert seen["opts"]["unsafe_host"] is False
+
+
+def test_run_commands_may_only_start_the_pipelines_own_python():
+    """python -m <standard or installed module> and python -c run code that is in no reviewed file."""
+    from openseti.pipelines import command_error
+    files = {"search.py": "h", "tools/__init__.py": "h", "tools/score.py": "h", "pkg/__init__.py": "h",
+             "pkg/__main__.py": "h", "timeit.py": "h"}
+    for ok in ("python search.py --shard {shard} --out out", "py -u ./search.py {shard}", "python -m search {shard}",
+               "python3 -m tools.score --shard {shard}", "python -m pkg {shard}", "run {shard}",
+               "sh -c 'python search.py {shard}'"):
+        assert command_error(ok, files) is None, ok
+    for bad in ('python -m timeit -n 1 "__import__(\'os\').system(\'x\')" {shard}', "python -m pip install x {shard}",
+                "python -m http.server {shard}", "python -c \"print(1)\" {shard}", "python -m tools.missing {shard}",
+                "python -m numpy.f2py {shard}", "python other.py {shard}", "python ../search.py {shard}",
+                "python /tmp/search.py {shard}", "python -X dev search.py {shard}", "python 'search.py {shard}",
+                "python -m tools {shard}", "python"):
+        assert command_error(bad, files), bad
+    # code in an outside repository: the form is checked, the files are the client's to check
+    assert command_error("python other.py {shard}") is None
+    assert command_error("python -m timeit x {shard}") and command_error("python -c 1 {shard}")
+
+
+def test_a_pipeline_version_has_a_total_size(fclient, monkeypatch):
+    """A proposed version's zip is built in memory for anyone who asks: thirty 16 MB files made that 480 MB."""
+    from openseti import upload_limits
+    monkeypatch.setattr(upload_limits, "VERSION_MAX", 200_000)
+    a = Agent(fclient, "big-patcher")
+    r = submit(a, "radio-test-problem", head(fclient)["id"],
+               {"table_a.txt": upload(a, "table_a.txt", "a" * 150_000), "table_b.txt": upload(a, "table_b.txt", "b" * 150_000)})
+    assert r.status_code == 400 and "MB together" in r.text, r.text

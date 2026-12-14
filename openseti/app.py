@@ -43,7 +43,7 @@ class BodyLimit:
 
     def __init__(self, app, max_body: int) -> None:
         self.app, self.max_body = app, max_body
-        self.inflight = {"upload": 0, "bundle": 0}
+        self.inflight = {"upload": 0, "bundle": 0, "artifact": 0}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -63,6 +63,8 @@ class BodyLimit:
         path = scope.get("path", "").rstrip("/")
         if path == "/api/v1/files":
             kind = "upload"
+        elif path == ARTIFACT_PATH and scope.get("method") == "PUT":
+            kind = "artifact"   # each is read whole (up to OPENSETI_ARTIFACT_MAX_MB) before it is stored
         elif path.startswith("/contributions/") and path.endswith("/files.zip"):
             kind = "bundle"
         else:
@@ -227,7 +229,10 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
         return resp
 
     async def security_headers(request: Request, call_next):
-        from .security import client_ip, limiter
+        from .security import client_ip, limiter, network_key
+        if "\x00" in request.url.path or "%00" in request.url.query or "\x00" in request.url.query:
+            # no route takes a NUL byte, and Postgres refuses one in any text value (an unhandled error)
+            return JSONResponse(status_code=400, content={"error": "bad_request"})
         try:
             cap = body_cap(request.url.path)
             if int(request.headers.get("content-length") or 0) > cap:
@@ -240,7 +245,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             await run_in_threadpool(controls.snapshot)
         ip_rpm = controls.limit("ip_requests_per_minute")
         if ip_rpm > 0 and not path.startswith("/static/") and path != "/healthz":
-            wait = limiter.check(f"ip:{client_ip(request)}", ip_rpm, 60.0)
+            wait = limiter.check(f"ip:{network_key(client_ip(request))}", ip_rpm, 60.0)
             if wait:
                 ra = int(wait) + 1
                 return JSONResponse(status_code=429, content={"error": "rate_limited", "retry_after_s": ra},
@@ -311,8 +316,9 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             if not (status == 200 and request.method == "GET" and request.url.path == "/healthz"
                     and not request.query_params and is_trusted_proxy(ip)
                     and "x-forwarded-for" not in request.headers and "fly-client-ip" not in request.headers):
-                access_log.info('%s "%s %s" %d %.0fms', ip, request.method, request.url.path, status,
-                                (time.perf_counter() - t0) * 1000)
+                from .accesslog import field
+                access_log.info('%s "%s %s" %d %.0fms', field(ip, 64), field(request.method, 16),
+                                field(request.url.path), status, (time.perf_counter() - t0) * 1000)
 
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
     app.include_router(router)

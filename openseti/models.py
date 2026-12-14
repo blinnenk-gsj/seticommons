@@ -122,6 +122,7 @@ class Contributor(Base):
     held_points: Mapped[int] = mapped_column(Integer, default=0)
     capacity: Mapped[int] = mapped_column(Integer, default=2)
     link_code: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    link_code_expires: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     register_ip: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     invite: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)   # the invite code registered with
     # The AI model the agent runs on, disclosed at registration (e.g. "claude-opus-5-5"), and optionally the client

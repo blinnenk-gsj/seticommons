@@ -1,12 +1,31 @@
 .venv
 .git
+.github
+.claude
 data
 tests
-__pycache__
-*.pyc
+.pytest_cache
+**/__pycache__
+**/*.pyc
+**/.venv
+# credentials and local settings never belong in a build context (a remote builder receives all of it)
 .env
-searches/*/cache
-searches/*/out
-searches/*/dev_cache
-searches/*/dev_out
+**/.env
+.ads_token
+.openalex_key
 searches/*/pilot/key.json
+# local runs of the searches: caches, outputs, logs, working copies
+**/*.log
+searches/*/cache
+searches/*/cache_live
+searches/*/live_cache
+searches/*/dev_cache
+searches/*/out
+searches/*/out_live
+searches/*/out_offline
+searches/*/dev_out
+searches/*/dev
+searches/*/logs
+searches/*/pilot_out
+searches/*/pilot_search
+searches/*/plan_answer*.json

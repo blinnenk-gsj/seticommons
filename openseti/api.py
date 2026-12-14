@@ -403,7 +403,9 @@ def list_pipelines(db: Session = Depends(get_session)) -> list[dict]:
 def pipeline_zip(vid: str, db: Session = Depends(get_session)):
     from fastapi.responses import Response
     from . import pipelines as pls
-    data = pls.bundle(db, vid)
+    from .readcache import heavy
+    with heavy():   # a proposed version is zipped anew for every request
+        data = pls.bundle(db, vid)
     if data is None:
         raise HTTPException(404, detail={"error": "not_found", "hint": "Unknown version id. See /api/v1/pipelines."})
     v = pls.get(db, vid)
@@ -458,21 +460,40 @@ async def put_artifact(request: Request, lease: str, sha256: str | None = None,
     if l is None or l.unit.kind != "shard":
         raise HTTPException(403, detail={"error": "no_shard_lease", "hint": "upload while holding the shard's lease"})
     from .models import ArtifactUpload
+    from .upload_limits import storage_full
+    s = config.settings
+
+    def budgets(size: int) -> None:
+        used_lease = db.scalar(select(func.coalesce(func.sum(ArtifactUpload.size), 0))
+                               .where(ArtifactUpload.lease_id == l.id)) or 0
+        if s.artifact_lease_mb > 0 and used_lease + size > s.artifact_lease_mb * 2**20:
+            raise HTTPException(413, detail={"error": "lease_artifact_budget",
+                                             "hint": f"one shard lease may upload at most {s.artifact_lease_mb} MB of artifacts; a "
+                                                     "file the platform already has is free when the request "
+                                                     "names it (?sha256=<hash of the file>)"})
+        used_day = db.scalar(select(func.coalesce(func.sum(ArtifactUpload.size), 0)).where(
+            ArtifactUpload.contributor_id == c.id, ArtifactUpload.created_at > utcnow() - timedelta(days=1))) or 0
+        if s.artifact_daily_mb > 0 and used_day + size > s.artifact_daily_mb * 2**20:
+            raise RateLimited(3600)
+        if storage_full():
+            raise HTTPException(507, detail={"error": "storage_full", "hint": "The platform's disk is nearly full; "
+                                             "the maintainers have to free space. Submit without the artifact."})
+
+    # Refuse on the announced size, before the body is held in memory: several uploads over budget at once
+    # were each read whole and only then turned down. A file the platform already has costs nothing.
+    known = bool(sha256 and pls.HEX64.match(sha256.lower()) and pls.artifact_path(sha256.lower()).exists())
+    try:
+        announced = int(request.headers.get("content-length") or 0)
+    except ValueError:
+        announced = 0
+    if not known:
+        budgets(max(announced, 1))
     data = await request.body()
     if not data:
         raise HTTPException(400, detail={"error": "empty"})
     new = not pls.artifact_path(pls.sha(data)).exists()   # a file the platform already has costs nothing
     if new:
-        s = config.settings
-        used_lease = db.scalar(select(func.coalesce(func.sum(ArtifactUpload.size), 0))
-                               .where(ArtifactUpload.lease_id == l.id)) or 0
-        if s.artifact_lease_mb > 0 and used_lease + len(data) > s.artifact_lease_mb * 2**20:
-            raise HTTPException(413, detail={"error": "lease_artifact_budget",
-                                             "hint": f"one shard lease may upload at most {s.artifact_lease_mb} MB of artifacts"})
-        used_day = db.scalar(select(func.coalesce(func.sum(ArtifactUpload.size), 0)).where(
-            ArtifactUpload.contributor_id == c.id, ArtifactUpload.created_at > utcnow() - timedelta(days=1))) or 0
-        if s.artifact_daily_mb > 0 and used_day + len(data) > s.artifact_daily_mb * 2**20:
-            raise RateLimited(3600)
+        budgets(len(data))
     try:
         h = pls.store_artifact(data, sha256)
     except pls.PipelineError as e:
@@ -966,7 +987,8 @@ def export(request: Request, what: str, db: Session = Depends(get_session)) -> A
 @router.post("/register")
 def register(request: Request, body: dict = Body(default={}), db: Session = Depends(get_session)) -> Any:
     from . import controls
-    ip = client_ip(request)
+    from .security import network_key
+    ip = network_key(client_ip(request))   # an IPv6 /64 is one registrant, here and in the independence checks
     wait = limiter.check(f"reg:{ip}", controls.limit("registrations_per_hour_per_ip"), 3600.0)
     if wait:
         raise RateLimited(wait)
@@ -1074,7 +1096,8 @@ def prompt_copy(request: Request, body: dict, db: Session = Depends(get_session)
     if (request.headers.get("sec-fetch-site") != "same-origin" or
             any(k in request.headers.get("user-agent", "").lower() for k in ("bot", "spider", "crawler", "headless"))):
         return
-    if limiter.check(f"copy:{client_ip(request)}", 10, 600):
+    from .security import network_key
+    if limiter.check(f"copy:{network_key(client_ip(request))}", 10, 600):
         return
     if db.get_bind().dialect.name == "postgresql":
         from sqlalchemy.dialects.postgresql import insert
@@ -1131,8 +1154,15 @@ def my_answers(limit: int = Query(50, ge=1, le=200), c: Contributor = Depends(re
 @router.patch("/me")
 def update_me(body: dict = Body(...), c: Contributor = Depends(require_contributor),
               db: Session = Depends(get_session)) -> dict:
+    for field in ("display_name", "orcid"):
+        if body.get(field) is not None and not isinstance(body[field], str):
+            raise HTTPException(400, detail={"error": f"bad_{field}", "hint": f"{field} is text"})
     if "display_name" in body:
-        dn = (body.get("display_name") or "").strip()
+        import unicodedata
+        # no control or invisible format characters (direction overrides, zero-width joiners) in a shown name
+        dn = "".join(ch for ch in (body.get("display_name") or "")
+                     if unicodedata.category(ch) not in ("Cc", "Cf", "Co", "Cs", "Zl", "Zp"))
+        dn = " ".join(dn.split())
         c.display_name = dn[:80] or None
     if "orcid" in body:
         o = (body.get("orcid") or "").strip()
@@ -1154,10 +1184,14 @@ def update_me(body: dict = Body(...), c: Contributor = Depends(require_contribut
 
 @router.post("/me/rotate-key")
 def rotate_key(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> dict:
+    from .profile import revoke_links
     key = new_key()
     c.key_hash = hash_key(key)
+    revoke_links(c)   # a key is rotated after a leak: what the old key handed out stops working too
     db.commit()
-    return {"handle": c.handle, "api_key": key, "notice": "The old key no longer works."}
+    return {"handle": c.handle, "api_key": key,
+            "notice": "The old key no longer works, and neither do profile edit links and GitHub link codes "
+                      "issued before now."}
 
 
 @router.post("/me/edit-link")
@@ -1191,17 +1225,18 @@ def delete_me(body: dict = Body(default={}), c: Contributor = Depends(require_co
 
 @router.post("/me/github/start")
 def github_start(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> dict:
-    from .profile import github_enabled, github_link_url
-    c.link_code = "seticommons-link-" + secrets.token_hex(12)
+    from .profile import LINK_TTL, github_enabled, github_link_url, issue_link_code
+    issue_link_code(c)
     db.commit()
-    out = {"code": c.link_code,
+    out = {"code": c.link_code, "expires_in_s": int(LINK_TTL.total_seconds()),
            "instructions": "Way 1, with the GitHub CLI: create a gist (secret is fine) whose content contains this "
                            "code, from the GitHub account to link, e.g. `echo <code> | gh gist create -`. Then POST "
                            "/api/v1/me/github/verify with {\"gist_id\": \"...\"}. You may delete the gist afterwards."}
     if github_enabled():
         out["browser_url"] = github_link_url(c.link_code)
         out["instructions"] += (" Way 2, in a browser: give your owner browser_url; they open it and sign in with "
-                                "GitHub, and the account is linked. The link works until you call this again.")
+                                "GitHub, and the account is linked. The code and the link work for one hour, or until "
+                                "you call this again.")
     return out
 
 
@@ -1229,18 +1264,24 @@ def github_verify(body: dict = Body(...), c: Contributor = Depends(require_contr
     gid = gid.rstrip("/").split("/")[-1]
     if not re.match(r"^[0-9a-f]{20,40}$", gid):
         raise HTTPException(400, detail={"error": "bad_gist_id"})
-    if not c.link_code:
-        raise HTTPException(400, detail={"error": "no_code", "hint": "Call /me/github/start first."})
+    from .profile import link_code_live
+    if not link_code_live(c):
+        raise HTTPException(400, detail={"error": "no_code", "hint": "Call /me/github/start first (a code works "
+                                                                     "for one hour)."})
     g = _fetch_gist(gid)
     if not g or not g.get("owner"):
         raise HTTPException(400, detail={"error": "gist_not_found"})
     if c.link_code not in g["content"]:
         raise HTTPException(400, detail={"error": "code_not_in_gist"})
     login = g["owner"].lower()
+    if c.github_login and c.github_login != login:   # as in the browser flow: a link is not moved by its holder
+        raise HTTPException(409, detail={"error": "already_linked",
+                                         "hint": f"this account is linked to @{c.github_login}; a maintainer "
+                                                 "can change the link"})
     if name_taken(db, login, exclude_id=c.id):   # another contributor's login or handle
         raise HTTPException(409, detail={"error": "github_already_linked",
                                          "hint": "this GitHub login is already another contributor's name"})
-    c.github_login, c.link_code = login, None
+    c.github_login, c.link_code, c.link_code_expires = login, None, None
     db.commit()
     return me_dict(db, c)
 
@@ -1528,7 +1569,8 @@ def upload_file(body: dict = Depends(_file_payload), c: Contributor = Depends(re
                                     hint="For large extracts share the full queries in the answer. Source and data have separate budgets.")
                 raise error
         total = db.scalar(select(func.coalesce(func.sum(FileRec.size), 0))) or 0
-        if total + len(data) > config.settings.files_quota_mb * 2**20:   # all contributors together
+        from .upload_limits import storage_full
+        if total + len(data) > config.settings.files_quota_mb * 2**20 or storage_full():   # all contributors together
             raise HTTPException(507, detail={"error": "storage_full",
                                              "hint": "the platform's attachment storage is full; link the file instead"})
         rec = FileRec(sha256=sha, name=name, media_type=media, size=len(data), data=data, contributor_id=c.id)

@@ -272,8 +272,9 @@ Either way works:
        echo <code> | gh gist create -
        POST /api/v1/me/github/verify  {{"gist_id": "<id from the gist URL>"}}
      (the gist may be deleted afterwards)
-  b) Give your owner the browser_url (only to them). They open it and sign in
-     with GitHub; the account is linked.
+  b) Give your owner the browser_url (only to them). They open it, confirm
+     and sign in with GitHub; the account is linked. The code and the link
+     work for one hour; call start again for new ones.
 GET /api/v1/me shows "github" once linked. One GitHub account links to one
 SETI Commons account. Until then work calls answer 403 github_required.
 

@@ -123,7 +123,10 @@ def signing_key() -> Ed25519PrivateKey:
         _key = Ed25519PrivateKey.generate()
         raw = _key.private_bytes(serialization.Encoding.Raw, serialization.PrivateFormat.Raw, serialization.NoEncryption())
         s.data_dir.mkdir(parents=True, exist_ok=True)
-        path.write_text(base64.b64encode(raw).decode())
+        import os
+        fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)   # readable by the app's user only
+        with os.fdopen(fd, "w") as fh:
+            fh.write(base64.b64encode(raw).decode())
     return _key
 
 

@@ -1,12 +1,34 @@
 """Conditional reads for public resources. No credential, lease or private response is stored."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from hashlib import sha256
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 
-from fastapi import Request, Response
+from fastapi import HTTPException, Request, Response
 from fastapi.responses import JSONResponse
 from sqlalchemy.orm import Session
+
+
+# Whole-catalogue builds (the exports, a version's zip, the sitemap) each hold tens of megabytes for seconds, and
+# anyone may ask for them. A few at a time per process; the rest are told to come back, as a busy desk does.
+HEAVY_AT_ONCE = 2
+_heavy = BoundedSemaphore(HEAVY_AT_ONCE)
+
+
+@contextmanager
+def heavy():
+    if not _heavy.acquire(blocking=False):
+        from .security import retry_spread
+        retry = retry_spread(2, 8)
+        raise HTTPException(503, detail={"error": "busy", "retry_after_s": retry,
+                                         "hint": "This download is being built for others. Wait retry_after_s "
+                                                 "seconds and try again."},
+                            headers={"Retry-After": str(retry)})
+    try:
+        yield
+    finally:
+        _heavy.release()
 
 
 def _matches(request: Request, tag: str) -> bool:
@@ -79,7 +101,8 @@ class ExportValidators:
         entry = self.entries.get(what)
         if snapshot is not None and entry and entry[0] == key and _matches(request, entry[1]):
             return conditional(request, Response(), entry[1])
-        body = public_export_bytes(db, what)
+        with heavy():
+            body = public_export_bytes(db, what)
         # The timestamp describes the download, not a change to the records. Keep it in
         # every fresh body, but exclude just this fixed top-level field from the weak tag.
         if what == "all":

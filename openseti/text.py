@@ -11,6 +11,47 @@ from markupsafe import Markup
 
 _md = MarkdownIt("commonmark", {"html": False, "linkify": False, "typographer": False}).enable("table")
 
+_SCHEME = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
+
+
+def _link_ok(url: str) -> bool:
+    """Links in contributed text: web addresses, mail addresses and addresses on this site. The library's own
+    rule only refuses javascript:, vbscript:, file: and data:, which leaves every scheme an installed program
+    registers (ms-msdt:, intent:, ...) and //host addresses that look like site paths."""
+    u = url.strip()
+    if u.lower().startswith(("https://", "http://", "mailto:")):
+        return True
+    return not _SCHEME.match(u) and not u.startswith(("//", "/\\", "\\"))
+
+
+def _image_ok(src: str) -> bool:
+    """Images in contributed text are files uploaded here (POST /api/v1/files) or the site's own. A browser fetches
+    an image address by itself, with the reader's cookies, so it must never be a page that does something."""
+    from . import config
+    u = src.strip()
+    base = config.settings.base_url
+    if u.startswith(base + "/"):
+        u = u[len(base):]
+    return u.startswith(("/files/", "/static/")) and ".." not in u and "\\" not in u
+
+
+def _link_open(self, tokens, idx, options, env):
+    tokens[idx].attrSet("rel", "nofollow noopener ugc")
+    return self.renderToken(tokens, idx, options, env)
+
+
+def _image(self, tokens, idx, options, env):
+    from markupsafe import escape
+    token = tokens[idx]
+    if _image_ok(str(token.attrGet("src") or "")):
+        return type(self).image(self, tokens, idx, options, env)
+    return str(escape(self.renderInlineAsText(token.children or [], options, env)))
+
+
+_md.validateLink = _link_ok
+_md.add_render_rule("link_open", _link_open)
+_md.add_render_rule("image", _image)
+
 _WIKI = re.compile(r"\[\[([a-z0-9][a-z0-9._-]{1,79})\]\]")
 
 
@@ -83,8 +124,12 @@ def norm_doi(doi: str | None) -> str | None:
     if not doi:
         return None
     d = doi.strip()
-    d = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", d, flags=re.I)
-    return d.lower() or None
+    d = re.sub(r"^(https?://(dx\.)?doi\.org/|doi:)", "", d, flags=re.I).lower()
+    # a DOI is 10.<registrant>/<suffix>. Anything else is not one: it is stored, shown as a doi.org link and put
+    # into the address of a Crossref lookup, where "../journals/..." would ask for another kind of record.
+    if not re.fullmatch(r"10\.\d{4,9}(\.\d+)*/\S+", d) or any(seg in ("..", ".") for seg in d.split("/")):
+        return None
+    return d
 
 
 def norm_arxiv(a: str | None) -> str | None:

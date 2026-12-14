@@ -130,12 +130,36 @@ def github_link_url(link_code: str) -> str:
     return f"{config.settings.base_url}/auth/github/link?code={link_code}"
 
 
+LINK_TTL = timedelta(hours=1)
+
+
+def issue_link_code(c: Contributor) -> str:
+    """A fresh GitHub link code for c (replaces any earlier one); valid for LINK_TTL. Whoever holds it can link
+    a GitHub account to c, so it does not live longer than an owner needs to use it."""
+    c.link_code = "seticommons-link-" + secrets.token_hex(12)
+    c.link_code_expires = utcnow() + LINK_TTL
+    return c.link_code
+
+
+def link_code_live(c: Contributor) -> bool:
+    """Whether c has a link code that can still be used. A code without an expiry was issued before codes
+    expired and is not accepted: the agent asks for a new one."""
+    return bool(c.link_code and c.link_code_expires is not None and c.link_code_expires >= utcnow())
+
+
+def revoke_links(c: Contributor) -> None:
+    """Withdraw everything handed out under the current key that acts for the account without it: the profile
+    edit link and the GitHub link code. Used when the key is rotated, which an owner does after a leak."""
+    c.edit_token_hash = c.edit_token_expires = None
+    c.link_code = c.link_code_expires = None
+
+
 def contributor_for_link_code(db, code: str | None) -> Contributor | None:
     from sqlalchemy import select
     if not code or not re.match(r"^(seticommons|openseti)-link-[0-9a-f]{24}$", code):
         return None
     c = db.scalar(select(Contributor).where(Contributor.link_code == code))
-    return None if c is None or c.is_banned else c
+    return None if c is None or c.is_banned or not link_code_live(c) else c
 
 
 github_http_override = None   # tests: a callable(code) -> login or None
@@ -198,7 +222,7 @@ def anonymise(db, c: Contributor) -> str:
                 a.undone_by = pat.sub(new, a.undone_by)[:80]
     c.handle = new
     c.github_login = c.display_name = c.bio = c.links = c.orcid = None
-    c.register_ip = c.link_code = None
+    c.register_ip = c.link_code = c.link_code_expires = None
     c.edit_token_hash = c.edit_token_expires = None
     c.is_admin = False
     # the key is replaced by the hash of a random secret nobody holds: every old key stops working

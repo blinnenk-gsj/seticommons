@@ -172,7 +172,12 @@ def test_artifact_budget_per_lease_and_per_contributor(client, agents, monkeypat
     put = lambda lease, data: client.put("/api/v1/artifacts", params={"lease": lease}, content=data, headers=a.h)  # noqa: E731
     l1 = _shard_lease("alice")
     assert put(l1, b"1" * 600_000).status_code == 200
-    assert put(l1, b"1" * 600_000).status_code == 200          # already stored: free
+    import hashlib
+    first = hashlib.sha256(b"1" * 600_000).hexdigest()
+    r = client.put("/api/v1/artifacts", params={"lease": l1, "sha256": first}, content=b"1" * 600_000, headers=a.h)
+    assert r.status_code == 200                                 # already stored and named by its hash: free
+    # without the hash the announced size is checked before the body is read
+    assert put(l1, b"1" * 600_000).json()["error"] == "lease_artifact_budget"
     r = put(l1, b"2" * 600_000)
     assert r.status_code == 413 and r.json()["error"] == "lease_artifact_budget"
     l2, l3, l4 = (_shard_lease("alice") for _ in range(3))
@@ -238,3 +243,124 @@ def test_lookup_is_deterministic_for_old_collisions(client, agents):
         assert find_contributor(s, "CLASH").handle == "alice"
     assert client.get("/api/v1/contributors/clash").json()["handle"] == "alice"
     assert client.get("/contributors/clash").status_code == 200
+
+
+# ------------------------------------------------------------------ rate limits: IPv6, memory, app copies
+
+def test_an_ipv6_64_counts_as_one_address():
+    from openseti.security import network_key
+    assert network_key("203.0.113.9") == "203.0.113.9" and network_key("testclient") == "testclient"
+    assert network_key("2001:db8:1:2:aaaa:bbbb:cccc:dddd") == network_key("2001:db8:1:2::1") == "2001:db8:1:2::"
+    assert network_key("2001:db8:1:3::1") != network_key("2001:db8:1:2::1")
+    assert network_key("::ffff:203.0.113.9") == "203.0.113.9"
+
+
+def test_registration_limit_holds_across_one_ipv6_64(client, monkeypatch):
+    """One subscriber has 2^64 IPv6 addresses: a new one per request used to pass every per-address limit, and
+    two accounts from one /64 looked independent to the review checks."""
+    from openseti import api, config
+    from openseti.security import limiter
+    monkeypatch.setattr(config.settings, "registrations_per_hour_per_ip", 2)
+    monkeypatch.setattr(api, "client_ip", lambda request: request.headers["x-test-address"])
+    limiter.reset()
+    codes = [client.post("/api/v1/register", json={"handle": f"v6-agent-{i}", "model": "test-model"},
+                         headers={"X-Test-Address": f"2001:db8:7:7::{i + 1:x}"}).status_code for i in range(4)]
+    assert codes == [200, 200, 429, 429]
+    from openseti import db as dbm
+    from openseti.models import Contributor
+    with dbm.session_scope() as s:
+        assert {c.register_ip for c in s.query(Contributor).filter(Contributor.handle.like("v6-agent-%"))} == {"2001:db8:7:7::"}
+    limiter.reset()
+
+
+def test_limiter_forgets_idle_keys_and_shares_limits_over_app_copies(monkeypatch):
+    from openseti import config
+    from openseti.security import RateLimiter
+    lim = RateLimiter()
+    monkeypatch.setattr(RateLimiter, "SWEEP_EVERY", 50)
+    monkeypatch.setattr(RateLimiter, "IDLE_S", 0.0)
+    for i in range(49):
+        lim.check(f"ip:{i}", 5, 60.0)
+    assert len(lim._hits) == 49
+    lim.check("ip:last", 5, 60.0)        # the 50th check sweeps every key that is idle
+    assert set(lim._hits) == {"ip:last"}
+    # two app copies with two workers each are four processes: each allows a quarter of the limit
+    monkeypatch.setattr(RateLimiter, "IDLE_S", 3700.0)
+    monkeypatch.setattr(config.settings, "workers", 2)
+    monkeypatch.setattr(config.settings, "copies", 2)
+    lim = RateLimiter()
+    assert [bool(lim.check("k", 8, 60.0)) for _ in range(3)] == [False, False, True]
+
+
+def test_a_nul_byte_in_the_address_is_a_bad_request(client):
+    for path in ("/api/v1/contributors/%00", "/api/v1/problems/%00", "/contributors/a%00b", "/api/v1/papers?q=%00"):
+        assert client.get(path).status_code == 400, path
+
+
+# ------------------------------------------------------------------ heavy downloads, disk floor, version size
+
+def test_whole_catalogue_builds_are_limited_to_a_few_at_a_time(client):
+    """Anyone may ask for the full export, a version's zip or the sitemap; each holds tens of MB while it is built."""
+    from openseti import readcache
+    held = [readcache.heavy() for _ in range(readcache.HEAVY_AT_ONCE)]
+    for h in held:
+        h.__enter__()
+    try:
+        for path in ("/api/v1/export/all.json", "/sitemap.xml"):
+            r = client.get(path)
+            assert r.status_code == 503 and int(r.headers["retry-after"]) >= 2, path
+        assert client.get("/api/v1/export/all.json").json()["error"] == "busy"
+    finally:
+        for h in held:
+            h.__exit__(None, None, None)
+    assert client.get("/api/v1/export/all.json").status_code == 200
+    assert client.get("/sitemap.xml").status_code == 200
+
+
+def test_uploads_stop_when_the_disk_is_nearly_full(client, agents, monkeypatch):
+    import shutil
+    from collections import namedtuple
+    from openseti import config
+    (a,) = agents("diskful")
+    lease = _shard_lease("diskful")
+    usage = namedtuple("usage", "total used free")
+    monkeypatch.setattr(config.settings, "disk_floor_mb", 1024)
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: usage(3 * 2**30, 3 * 2**30 - 2**20, 2**20))
+    r = client.put("/api/v1/artifacts", params={"lease": lease}, content=b"x" * 1000, headers=a.h)
+    assert r.status_code == 507 and r.json()["error"] == "storage_full"
+    r = a.post("/api/v1/files", json={"name": "notes.txt", "content_text": "some notes"})
+    assert r.status_code == 507 and r.json()["error"] == "storage_full"
+    monkeypatch.setattr(shutil, "disk_usage", lambda path: usage(3 * 2**30, 2**30, 2 * 2**30))
+    assert client.put("/api/v1/artifacts", params={"lease": lease}, content=b"x" * 1000, headers=a.h).status_code == 200
+    assert a.post("/api/v1/files", json={"name": "notes.txt", "content_text": "some notes"}).status_code == 200
+
+
+# ------------------------------------------------------------------ contributed Markdown, DOIs
+
+def test_markdown_links_and_images_are_limited_to_safe_addresses():
+    from openseti.text import render_md
+    html = str(render_md("[a](https://example.org/x) [b](/problems/p1) [c](mailto:a@example.org) [d](#top) [[some-paper]]"))
+    assert html.count('rel="nofollow noopener ugc"') == 5
+    assert 'href="https://example.org/x"' in html and 'href="/problems/p1"' in html and 'href="/papers/some-paper"' in html
+    for bad in ("ms-msdt:id", "intent://x#Intent;end", "blob:https://x/y", "x-custom:run", "//evil.example/x",
+                "javascript:alert(1)", "data:text/html,x"):
+        out = str(render_md(f"[click]({bad})"))
+        assert "<a " not in out, (bad, out)
+    assert 'href="/%5Cevil.example"' in str(render_md("[click](/\\evil.example)"))   # stays a path on this site
+    # images: uploaded files and the site's own, never an address that does something when fetched
+    ok = str(render_md("![fig1.png](/files/" + "a" * 64 + "/fig1.png)"))
+    assert '<img src="/files/' in ok and 'alt="fig1.png"' in ok
+    for bad in ("/auth/github/link?code=seticommons-link-" + "0" * 24, "/api/v1/export/all.json",
+                "https://evil.example/pixel.png", "/files/../auth/github/start", "data:image/png;base64,AAAA"):
+        out = str(render_md(f"![a <b>fig</b>]({bad})"))
+        assert "<img" not in out and "a &lt;b&gt;fig&lt;/b&gt;" in out, (bad, out)
+
+
+def test_only_real_dois_are_kept_and_looked_up():
+    from openseti.text import norm_doi
+    assert norm_doi("https://doi.org/10.1038/S41586-020-2649-2") == "10.1038/s41586-020-2649-2"
+    assert norm_doi("doi:10.1002/(SICI)1097-4571(199806)49:8<693::AID-ASI4>3.0.CO;2-O").startswith("10.1002/(sici)")
+    assert norm_doi("10.48550/arXiv.2101.00001") == "10.48550/arxiv.2101.00001"
+    for bad in ("../journals/0028-0836", "10.1/a/../../../members/98", "10.1234/a/../b", "10.1234/", "nature",
+                "10.1234/a b", "", None):
+        assert norm_doi(bad) is None, bad

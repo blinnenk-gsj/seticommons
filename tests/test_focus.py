@@ -294,7 +294,7 @@ def test_refreeze_rescore_and_independent_crosscheck(fclient):
     a = Agent(fclient, "builder-a")
     # the run settings live in the pipeline itself: a two-stage pipeline.json
     cfg = ('{"command": "python search.py --shard {shard}", "artifact": "out/{shard}.npz", '
-           '"rescore_command": "python score.py --shard {shard} --stage1 {artifact}"}')
+           '"rescore_command": "python search.py --shard {shard} --stage1 {artifact}"}')
     r = patch(a, "radio-test-problem", head(fclient)["id"], upload(a, "pipeline.json", cfg),
               title="Split into a download stage and a scoring stage", path="pipeline.json")
     assert r.status_code == 200, r.text
@@ -376,7 +376,7 @@ def test_refreeze_rescore_and_independent_crosscheck(fclient):
 
     ag, lz = lease_for(fclient, "s0")
     run = lz["unit"]["run"]
-    assert run["pipeline_id"] == v3 and run["command"] == "python score.py --shard s0 --stage1 s0.stage1"
+    assert run["pipeline_id"] == v3 and run["command"] == "python search.py --shard s0 --stage1 s0.stage1"
     assert run["input_download"].endswith(f"/api/v1/artifacts/{arts['s0']}")
     got = fclient.get(f"/api/v1/artifacts/{arts['s0']}", headers=ag.h)
     assert got.status_code == 200 and got.content == b"stage one of s0"
@@ -444,6 +444,10 @@ def test_client_runs_a_pinned_pipeline_uploads_and_rescores(tmp_path, monkeypatc
     run2 = {**run, "command": "python run.py s1 s1.stage1", "input_download": "http://h/art", "input_file": "s1.stage1"}
     run2.pop("artifact")
     uf.write_text(json.dumps({"lease": {"id": "L-y"}, "unit": {"kind": "shard", "run": run2, "search": {}}}))
+    with pytest.raises(SystemExit, match="for a different command"):   # the approval covered the first command
+        osc.run_shard(str(uf), submit=False)
+    osc.approve_code(pid, "The second stage: reads the stored first-stage file and writes the same CSV.")
+    capsys.readouterr()
     osc.run_shard(str(uf), submit=False)
     out = json.loads(capsys.readouterr().out)
     assert out["digest"] == hashlib.sha256(b"id,16").hexdigest()

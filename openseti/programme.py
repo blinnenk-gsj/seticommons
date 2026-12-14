@@ -498,6 +498,11 @@ def validate_search_spec(db: Session, d: dict, *, check_id: bool = True) -> dict
     elif pipelines.is_pinned(pipe) and not pipelines.runnable(db, str(pipe.get("commit"))):
         errs.append("a pipeline kept on this platform names a merged version id in commit "
                     "(GET /api/v1/pipelines)")
+    else:
+        pv = pipelines.get(db, str(pipe.get("commit"))) if pipelines.is_pinned(pipe) else None
+        bad = pipelines.command_error(str(pipe.get("command")), (pv.files or {}) if pv is not None else None)
+        if bad:
+            errs.append(f"pipeline.command: {bad}")
     if pipe.get("output") is not None and not _OUTPUT.match(str(pipe.get("output"))):
         errs.append("pipeline.output is the relative path of the canonical output file, e.g. out/{shard}.csv")
     if pipe.get("outputs") is not None and not (isinstance(pipe.get("outputs"), str) and len(pipe["outputs"]) <= 300):

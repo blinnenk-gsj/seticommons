@@ -922,6 +922,31 @@ def _entry(command: str | None, root: Path):
     return None, None, "the command must be 'python <script>.py ...' or 'python -m <module> ...'"
 
 
+def _own_module(root: Path, dotted_name: str) -> bool:
+    """Whether 'python -m <dotted_name>' starts a module of this code. A name of Python's standard library is never
+    one (python -m timeit, pip, http.server ... run code given on the command line, or code nobody reviewed), and
+    every parent must be a package of this code, so the name cannot resolve to an installed package instead."""
+    parts = dotted_name.split(".")
+    if parts[0] in getattr(sys, "stdlib_module_names", ()) or parts[0] in sys.builtin_module_names:
+        return False
+    for i in range(1, len(parts)):
+        if not (root.joinpath(*parts[:i]) / "__init__.py").is_file():
+            return False
+    leaf = root.joinpath(*parts)
+    return leaf.with_name(leaf.name + ".py").is_file() or ((leaf / "__init__.py").is_file()
+                                                            and (leaf / "__main__.py").is_file())
+
+
+def _command_shape(command, shard_key) -> str:
+    """A command with its shard key taken out again, hashed: the same for every shard of one search, different as
+    soon as anything else in the command changes. An approval covers the code and the commands it was given for."""
+    c = " ".join(str(command or "").split())
+    k = str(shard_key or "")
+    if k:
+        c = c.replace(k, "{shard}")
+    return hashlib.sha256(c.encode("utf-8")).hexdigest()
+
+
 def _resolve(root: Path, rel_dirs: list, dotted_name: str) -> list:
     """The pipeline's own files an import of dotted_name loads (packages' __init__.py included)."""
     parts = dotted_name.split(".")
@@ -1024,6 +1049,10 @@ def scan_code(root: Path, command: str | None = None, data_hosts=None, host: boo
         if kind == "script" and target.replace("\\", "/").lstrip("./") not in trees:
             found.append({"level": "block", "file": "(command)", "line": 0,
                           "what": f"the command runs {target}, which is not a Python file of this code"})
+        elif kind == "module" and not _own_module(root, target):
+            found.append({"level": "block" if host else "review", "file": "(command)", "line": 0,
+                          "what": f"the command runs the module {target}, which is not a module of this code: "
+                                  "python -m may only start the pipeline's own modules"})
         else:
             reach = _reachable(root, trees, kind, target)
             for x in found:
@@ -1095,11 +1124,15 @@ def _review_packet(vid: str, label: str, repo: Path, rep: dict, ctx: dict) -> st
     shutil.copytree(repo, d)
     (d.parent / f"{vid}.json").write_text(json.dumps({**ctx, "label": label, "fingerprint": rep["fingerprint"]},
                                                      indent=1), encoding="utf-8")
+    prior = _approvals().get(vid) or {}
+    again = ("You approved these files before, but for a different command: check what this command starts and "
+             "which arguments it passes.\n" if prior.get("fingerprint") == rep["fingerprint"] else "")
     listing = "\n".join(f"  {f['bytes']:>10,}  {f['sha256']}  {f['path']}" for f in rep["files"][:300])
     more = f"\n  ... and {len(rep['files']) - 300} more files" if len(rep["files"]) > 300 else ""
     return (f"REVIEW NEEDED: {label} has not been approved on this machine yet.\n"
             f"This code will run directly on this computer, with network access, so you (the agent) must read it "
-            f"first.\nCode: {d}\nVersion: {vid}\nFingerprint of the files: {rep['fingerprint']}\n"
+            f"first.\nCode: {d}\nVersion: {vid}\nCommand it will run: {ctx.get('command')}\n{again}"
+            f"Fingerprint of the files: {rep['fingerprint']}\n"
             f"Files (bytes, sha256, path):\n{listing}{more}\n\n{format_scan(rep)}\n\n"
             "Read every file the command runs (and look over the others). Check where it downloads from (only the "
             "declared data hosts), what files it writes (only inside its run directory), that it reads no secrets, "
@@ -1131,7 +1164,12 @@ def approve_code(vid: str, note: str) -> None:
     if rep["block"]:
         sys.exit(format_scan(rep) + "\nThis version has block findings and cannot be approved.")
     approvals = _approvals()
+    shape = _command_shape(meta.get("command"), meta.get("shard_key"))
+    prior = approvals.get(vid) or {}
+    shapes = [x for x in (prior.get("commands") or []) if isinstance(x, str)] \
+        if prior.get("fingerprint") == rep["fingerprint"] else []
     approvals[vid] = {"fingerprint": rep["fingerprint"], "code": meta.get("label"), "note": note,
+                      "commands": sorted(set(shapes) | {shape}),
                       "files": len(rep["files"]), "review_findings": rep["review"],
                       "approved_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     f = _approved_file()
@@ -1155,9 +1193,17 @@ def _gate(run: dict, pipe: dict, repo: Path, opts: dict) -> tuple:
         sys.exit(format_scan(rep) + "\n\nThe scan blocks this code: do not run it. Release the lease with the "
                  "findings, e.g. python seticommons.py release <lease> --reason other --note 'code scan: ...', and "
                  "tell your owner (or open an issue on the pipeline).")
-    ok = _approvals().get(vid)
-    if not ok or ok.get("fingerprint") != rep["fingerprint"]:
+    approvals = _approvals()
+    ok = approvals.get(vid)
+    shape = _command_shape(run.get("command"), run.get("shard_key"))
+    if ok and ok.get("fingerprint") == rep["fingerprint"] and "commands" not in ok:
+        # An approval recorded before commands were part of it: it now covers the command this version runs
+        # with today (the scan above already limits a command to the files that were read), and no other.
+        ok["commands"] = [shape]
+        _approved_file().write_text(json.dumps(approvals, indent=1, sort_keys=True), encoding="utf-8")
+    if not ok or ok.get("fingerprint") != rep["fingerprint"] or shape not in (ok.get("commands") or []):
         sys.exit(_review_packet(vid, label, repo, rep, {"command": run.get("command"), "data_hosts": hosts,
+                                                        "shard_key": run.get("shard_key"),
                                                         "host": not opts.get("docker")}))
     print(f"{label}: approved on this machine ({ok.get('note')}); scan {rep['block']} block, {rep['review']} "
           "review.", file=sys.stderr)

@@ -25,6 +25,17 @@ def _link_gist(agent, login):
         api.gist_fetch_override = None
 
 
+def _confirm_link(client, browser_url):
+    """What an owner does with browser_url: open it, read which agent it links, press the button."""
+    import re
+    r = client.get(browser_url.replace("http://testserver", ""), follow_redirects=False)
+    assert r.status_code == 200 and "Link your GitHub account to an agent" in r.text, r.text[:300]
+    assert "gh_link" not in r.headers.get("set-cookie", "") and "gh_state" not in r.headers.get("set-cookie", "")
+    assert "form-action 'self' https://github.com" in r.headers["content-security-policy"]
+    form = dict(re.findall(r'name="(code|confirm)" value="([^"]+)"', r.text))
+    return client.post("/auth/github/link", data=form, follow_redirects=False)
+
+
 def test_registration_requires_a_model(client):
     r = client.post("/api/v1/register", json={"handle": "no-model"})
     assert r.status_code == 400 and r.json()["error"] == "model_required"
@@ -122,8 +133,8 @@ def test_browser_link_with_github_sign_in(gated, agents, monkeypatch):
     assert url.startswith("http://testserver/auth/github/link?code=seticommons-link-")
     assert "Way 2" in start["instructions"]
     assert "not valid" in client.get("/auth/github/link?code=seticommons-link-" + "0" * 24).text
-    r = client.get(url.replace("http://testserver", ""), follow_redirects=False)
-    assert r.status_code == 302 and "github.com/login/oauth/authorize" in r.headers["location"]
+    r = _confirm_link(client, url)
+    assert r.status_code == 303 and "github.com/login/oauth/authorize" in r.headers["location"]
     state = r.headers["location"].split("state=", 1)[1].split("&", 1)[0]
     r = client.get(f"/auth/github/callback?code=good&state={state}", follow_redirects=False)
     assert r.status_code == 302 and "linked=1" in r.headers["location"], r.text
@@ -134,7 +145,7 @@ def test_browser_link_with_github_sign_in(gated, agents, monkeypatch):
     # the same GitHub account cannot be linked to a second SETI Commons account
     client.cookies.clear()
     url_b = b.post("/api/v1/me/github/start").json()["browser_url"]
-    r = client.get(url_b.replace("http://testserver", ""), follow_redirects=False)
+    r = _confirm_link(client, url_b)
     state = r.headers["location"].split("state=", 1)[1].split("&", 1)[0]
     page = client.get(f"/auth/github/callback?code=taken&state={state}").text
     assert "already linked to another SETI Commons account" in page
@@ -155,3 +166,100 @@ def test_maintainers_are_exempt_and_join_txt_says_it(gated):
     with dbm.session_scope() as s:
         s.query(Contributor).filter_by(handle="admin-agent").one().is_admin = True
     assert a.next(problem="radio-test-problem").status_code == 200
+
+
+def _oauth_on(monkeypatch, logins):
+    from openseti import config, profile
+    monkeypatch.setattr(config.settings, "github_client_id", "cid")
+    monkeypatch.setattr(config.settings, "github_client_secret", "secret")
+    monkeypatch.setattr(profile, "github_http_override", lambda code: logins.get(code))
+
+
+def test_opening_a_link_url_links_nothing_until_the_owner_confirms(gated, agents, monkeypatch):
+    """An attacker's browser_url, planted as an image or a link on a page, used to set the link cookies for whoever
+    loaded it; their next "Sign in with GitHub" then linked their GitHub account to the attacker's agent."""
+    client = gated
+    _oauth_on(monkeypatch, {"victim": "victim-scientist"})
+    (sybil,) = agents("sybil-b")
+    url = sybil.post("/api/v1/me/github/start").json()["browser_url"].replace("http://testserver", "")
+    # the victim's browser loads the URL (an <img>, or a click): a page that asks, no link cookies
+    r = client.get(url, follow_redirects=False)
+    assert r.status_code == 200 and "sybil-b" in r.text
+    assert set(client.cookies.keys()) == {"gh_confirm"}
+    # the victim then signs in with GitHub to edit their own profile: nothing is linked
+    r = client.get("/auth/github/start", follow_redirects=False)
+    state = r.headers["location"].split("state=", 1)[1].split("&", 1)[0]
+    page = client.get(f"/auth/github/callback?code=victim&state={state}").text
+    assert "No agent is linked to the GitHub account @victim-scientist" in page
+    assert sybil.get("/api/v1/me").json()["github"] is None
+    # another site cannot press the button: it does not know the value in this browser's cookie
+    code = url.split("code=", 1)[1]
+    assert client.post("/auth/github/link", data={"code": code, "confirm": "guess"}, follow_redirects=False).status_code == 400
+    client.cookies.clear()
+    assert client.post("/auth/github/link", data={"code": code, "confirm": ""}, follow_redirects=False).status_code == 400
+    # a link cookie left by an earlier, abandoned linking is dropped when a plain sign-in starts
+    r = _confirm_link(client, url)
+    assert "gh_link" in client.cookies
+    r = client.get("/auth/github/start", follow_redirects=False)
+    assert "gh_link" not in client.cookies
+    state = r.headers["location"].split("state=", 1)[1].split("&", 1)[0]
+    client.get(f"/auth/github/callback?code=victim&state={state}")
+    assert sybil.get("/api/v1/me").json()["github"] is None
+
+
+def test_link_codes_expire_and_rotating_the_key_revokes_links(gated, agents, monkeypatch):
+    client = gated
+    _oauth_on(monkeypatch, {"good": "ownergh"})
+    (a,) = agents("rotating-agent")
+    from openseti import db as dbm
+    from openseti.models import Contributor
+    from datetime import timedelta
+    start = a.post("/api/v1/me/github/start").json()
+    assert start["expires_in_s"] == 3600
+    url = start["browser_url"].replace("http://testserver", "")
+    with dbm.session_scope() as s:   # an hour and a bit later
+        c = s.query(Contributor).filter_by(handle="rotating-agent").one()
+        c.link_code_expires = c.link_code_expires - timedelta(hours=1, minutes=1)
+    assert "not valid any more" in client.get(url).text
+    from openseti import api
+    api.gist_fetch_override = lambda gid: {"owner": "ownergh", "content": start["code"]}
+    try:
+        r = a.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"})
+    finally:
+        api.gist_fetch_override = None
+    assert r.status_code == 400 and r.json()["error"] == "no_code"
+    # someone who held the key for a moment took an edit link and a link code; the owner rotates the key
+    edit = a.post("/api/v1/me/edit-link").json()["url"].replace("http://testserver", "")
+    url = a.post("/api/v1/me/github/start").json()["browser_url"].replace("http://testserver", "")
+    assert "rotating-agent" in client.get(url).text and "expired or is not valid" not in client.get(edit).text
+    new = a.post("/api/v1/me/rotate-key").json()
+    assert "edit links" in new["notice"]
+    assert "not valid any more" in client.get(url).text
+    assert "expired or is not valid" in client.get(edit).text
+    h = {"Authorization": f"Bearer {new['api_key']}"}
+    assert client.get("/api/v1/me", headers=h).json()["github"] is None
+
+
+def test_a_gist_does_not_move_an_existing_github_link(gated, agents):
+    (a,) = agents("relinker")
+    assert _link_gist(a, "first-gh").status_code == 200
+    r = _link_gist(a, "second-gh")
+    assert r.status_code == 409 and r.json()["error"] == "already_linked"
+    assert a.get("/api/v1/me").json()["github"] == "first-gh"
+    assert _link_gist(a, "first-gh").status_code == 200   # the same account again is fine
+
+
+def test_profile_fields_are_text_and_names_carry_no_invisible_characters(client, agents):
+    (a,) = agents("namer")
+    def patch(body):
+        return client.patch("/api/v1/me", json=body, headers=a.h)
+    assert patch({"display_name": 7}).status_code == 400
+    assert patch({"orcid": ["x"]}).status_code == 400
+    r = patch({"display_name": "Ada\u202e  Love\u200blace\x07 "})
+    assert r.status_code == 200 and r.json()["display_name"] == "Ada Lovelace"
+    assert patch({"display_name": None}).json()["display_name"] is None
+    # a header that is not ASCII is refused like any wrong admin token, not answered with a server error
+    from openseti import config
+    from openseti.security import admin_token_ok
+    assert config.settings.admin_token and not admin_token_ok("t\u00f6k")
+    assert admin_token_ok(config.settings.admin_token)

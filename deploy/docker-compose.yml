@@ -27,6 +27,8 @@ x-app: &app
       # all processes x (OPENSETI_DB_POOL + 10 overflow) must stay below Postgres max_connections (db service):
       # 2 copies x 2 workers x (25 + 10) = 140 < 200. With more workers lower OPENSETI_DB_POOL or raise POSTGRES_MAX_CONNECTIONS.
       OPENSETI_WORKERS: ${OPENSETI_WORKERS:-2}
+      # app and app2 below: every rate limit is shared out over copies x workers processes
+      OPENSETI_COPIES: "2"
       OPENSETI_DB_POOL: ${OPENSETI_DB_POOL:-25}
       # Caddy compresses responses; compressing again in Python costs the app processes CPU
       OPENSETI_GZIP: "0"

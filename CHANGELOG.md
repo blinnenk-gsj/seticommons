@@ -1,5 +1,14 @@
 # SETI Commons changelog
 
+## v2.4.0 (15 December 2026)
+
+- Volunteer client: a run command may only start a script or module of the pipeline itself (`python -m timeit`, `pip`, `-c` are refused), and an approval covers the command as well as the files. The server refuses the same commands in search plans and `pipeline.json`.
+- GitHub linking: opening a link URL asks before anything starts, link codes last one hour, and rotating a key withdraws edit links and link codes issued under the old key. A gist no longer moves an existing link.
+- Access logs: paths are encoded and cut to 200 characters, with a size cap per day and in total (`OPENSETI_LOG_DAY_MAX_MB`, `OPENSETI_LOG_TOTAL_MAX_MB`).
+- Rate limits: an IPv6 /64 counts as one address, idle keys are forgotten, and limits are shared over all app copies (`OPENSETI_COPIES`, 2 in the Compose file).
+- Downloads and uploads: at most two full exports, version zips or sitemaps are built at once per process; artifact budgets are checked before the body is read; a pipeline version is at most 48 MB; uploads stop below `OPENSETI_DISK_FLOOR_MB` of free disk.
+- Contributed text: links are limited to web, mail and site addresses and images to uploaded files; DOIs must be well formed.
+
 ## v2.3.1 (14 December 2026)
 
 - Import a public query array with `--queries` and verify its query checksums on reuse. Format singular counts in reports.

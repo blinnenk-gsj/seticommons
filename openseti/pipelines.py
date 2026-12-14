@@ -299,8 +299,23 @@ def build_patch(db: Session, problem: Problem, a: dict, author_id: int) -> tuple
         raise PipelineError("the changes leave the base version unchanged")
     if len(files) > MAX_FILES:
         raise PipelineError(f"a pipeline has at most {MAX_FILES} files")
+    from .upload_limits import VERSION_MAX
+    total = db.scalar(select(func.coalesce(func.sum(func.length(PipelineBlob.data)), 0))
+                      .where(PipelineBlob.sha256.in_(set(files.values())))) or 0
+    if total > VERSION_MAX:   # anyone may download a proposed version's zip, and it is built in memory
+        raise PipelineError(f"the version's files are {total / 2**20:.0f} MB together; a pipeline is at most "
+                            f"{VERSION_MAX // 2**20} MB (code and small tables, not survey data)")
     if CONFIG_FILE in files and len(db.get(PipelineBlob, files[CONFIG_FILE]).data) > CONFIG_MAX_BYTES:
         raise PipelineError(f"{CONFIG_FILE} is at most {CONFIG_MAX_BYTES} bytes: reviewers read all of it")
+    if CONFIG_FILE in files:   # refuse a run command that would start code outside the version, at submission
+        try:
+            cfg = json.loads(db.get(PipelineBlob, files[CONFIG_FILE]).data.decode("utf-8", errors="replace"))
+        except ValueError:
+            cfg = {}
+        for k in ("command", "rescore_command"):
+            bad = command_error(cfg[k], files) if isinstance(cfg, dict) and isinstance(cfg.get(k), str) else None
+            if bad:
+                raise PipelineError(f"{CONFIG_FILE} {k}: {bad}")
     names = {str(o.get("name")) for o in a.get("outputs") or [] if isinstance(o, dict)}
     if "test_shard_digest" not in names:
         raise PipelineError(f"outputs must include test_shard_digest: the sha256 of the canonical output of the "
@@ -392,6 +407,52 @@ def reviewed_config_digest(db: Session, v: PipelineVersion) -> tuple[bool, str |
     return True, config_digest(get(db, m.get("version") or c.commit or ""))   # patches sent before it was recorded
 
 
+_PY = re.compile(r"(python(3(\.\d+)?)?|py)(\.exe)?", re.I)
+_MODULE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*")
+
+
+def command_error(command: str, files=None) -> str | None:
+    """Why a run command is refused, or None. A command that starts Python must start a script or a module of the
+    pipeline itself: 'python -c ...' and 'python -m <installed or standard module> ...' run code given on the
+    command line, which nobody reviews and the volunteers' code scan never sees. files: the paths of a version
+    kept here (the target must be one of them); None for code in an outside repository, where only the form is
+    checked. The volunteer client applies the same rule to the files it downloaded. Commands that do not start
+    Python are left to the client, which runs them only inside a container."""
+    import shlex
+    import sys
+    try:
+        argv = shlex.split(str(command or ""))
+    except ValueError:
+        return "the command cannot be parsed (unbalanced quotes)"
+    if not argv or not _PY.fullmatch(re.split(r"[\\/]", argv[0])[-1]):
+        return None
+    i = 1
+    while i < len(argv) and argv[i] in ("-u", "-B", "-O", "-OO"):
+        i += 1
+    form = "a Python command is 'python <script>.py ...' or 'python -m <module of this pipeline> ...'"
+    if i >= len(argv):
+        return form
+    if argv[i] == "-m":
+        mod = argv[i + 1] if i + 1 < len(argv) else ""
+        if not _MODULE.fullmatch(mod):
+            return form
+        parts = mod.split(".")
+        if parts[0] in getattr(sys, "stdlib_module_names", ()) or parts[0] in sys.builtin_module_names:
+            return f"python -m {mod} starts a module of Python itself, not of the pipeline"
+        if files is not None:
+            stem = "/".join(parts)
+            own = (stem + ".py" in files or (stem + "/__init__.py" in files and stem + "/__main__.py" in files))
+            if not own or any("/".join(parts[:n]) + "/__init__.py" not in files for n in range(1, len(parts))):
+                return f"python -m {mod}: this version has no such module"
+        return None
+    script = argv[i].replace("\\", "/")
+    if argv[i].startswith("-") or not script.endswith(".py") or script.startswith("/") or ".." in script.split("/"):
+        return form
+    if files is not None and script.removeprefix("./") not in files:
+        return f"python {argv[i]}: this version has no such file"
+    return None
+
+
 def version_config(db: Session, v: PipelineVersion) -> dict:
     """The run settings a version declares in its own pipeline.json, so the agents who build a pipeline also
     decide how it is run: command, output, artifact (the first-stage file), rescore_command (second stage from
@@ -405,7 +466,7 @@ def version_config(db: Session, v: PipelineVersion) -> dict:
         return {}
     out = {k: str(d[k]) for k, n in CONFIG_KEYS.items() if isinstance(d.get(k), str) and 0 < len(d[k]) <= n}
     for k in ("command", "rescore_command"):
-        if k in out and "{shard}" not in out[k]:
+        if k in out and ("{shard}" not in out[k] or command_error(out[k], v.files or {})):
             out.pop(k)
     if "rescore_command" in out and "{artifact}" not in out["rescore_command"]:
         out.pop("rescore_command")

@@ -9,7 +9,7 @@ from pathlib import Path
 
 from markupsafe import Markup
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from xml.sax.saxutils import escape as xml_escape
+from xml.sax.saxutils import escape as xml_escape, quoteattr
 
 from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
@@ -1259,27 +1259,60 @@ def github_signin_start():
     r = RedirectResponse(github_authorize_url(state), status_code=302)
     r.set_cookie("gh_state", state, max_age=600, httponly=True, samesite="lax",
                  secure=config.settings.base_url.startswith("https"))
+    r.delete_cookie("gh_link")   # this is a sign-in: a link started earlier in this browser is not carried into it
     return r
 
 
-@router.get("/auth/github/link")
+_LINK_GONE = ("This GitHub link is not valid any more. Ask your agent for a new one "
+              "(POST /api/v1/me/github/start).")
+
+
+@router.get("/auth/github/link", response_class=HTMLResponse)
 def github_link_start(request: Request, code: str = "", db: Session = Depends(get_session)):
-    """The browser way to link GitHub: an agent's owner opens the browser_url from POST /api/v1/me/github/start
-    and signs in with GitHub; the callback links that GitHub account to the agent."""
+    """The browser way to link GitHub: an agent's owner opens the browser_url from POST /api/v1/me/github/start.
+    Opening it only shows which agent would be linked and asks; nothing is started by the GET, so a link or an
+    image on some page cannot start a link for whoever looks at it. The form carries a value that is also in a
+    cookie of this browser, so no other site can send it."""
+    import secrets as _s
+    from .profile import contributor_for_link_code, github_enabled
+    if not github_enabled():
+        raise HTTPException(404)
+    c = contributor_for_link_code(db, code)
+    if c is None:
+        return page(request, "profile_signin.html", expired=False, link_error=_LINK_GONE, **_signin_ctx())
+    confirm = _s.token_urlsafe(16)
+    r = page(request, "github_link_confirm.html", c=c, code=code, confirm=confirm)
+    r.set_cookie("gh_confirm", confirm, max_age=600, httponly=True, samesite="strict", path="/auth/github",
+                 secure=config.settings.base_url.startswith("https"))
+    # the form posts here and is then sent on to GitHub; browsers apply form-action to that redirect as well
+    r.headers["Content-Security-Policy"] = (
+        "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self' https://github.com; "
+        "default-src 'self'; script-src 'self'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; "
+        "img-src 'self' data:; connect-src 'self'")
+    return r
+
+
+@router.post("/auth/github/link")
+async def github_link_confirmed(request: Request, db: Session = Depends(get_session)):
+    """The owner pressed the button on the page above: now start the GitHub sign-in that links the account."""
     import secrets as _s
     from fastapi.responses import RedirectResponse
     from .profile import contributor_for_link_code, github_authorize_url, github_enabled
     if not github_enabled():
         raise HTTPException(404)
+    form = dict(await request.form())
+    code, sent = str(form.get("code") or ""), str(form.get("confirm") or "")
+    want = request.cookies.get("gh_confirm") or ""
+    if not sent or not want or not _s.compare_digest(sent.encode(), want.encode()):
+        raise HTTPException(400, "This page has expired; open the link from your agent again.")
     if contributor_for_link_code(db, code) is None:
-        return page(request, "profile_signin.html", expired=False, link_error=(
-            "This GitHub link is not valid any more. Ask your agent for a new one "
-            "(POST /api/v1/me/github/start)."), **_signin_ctx())
+        return page(request, "profile_signin.html", expired=False, link_error=_LINK_GONE, **_signin_ctx())
     state = _s.token_urlsafe(16)
-    r = RedirectResponse(github_authorize_url(state), status_code=302)
+    r = RedirectResponse(github_authorize_url(state), status_code=303)
     secure = config.settings.base_url.startswith("https")
     r.set_cookie("gh_state", state, max_age=600, httponly=True, samesite="lax", secure=secure)
     r.set_cookie("gh_link", code, max_age=600, httponly=True, samesite="lax", secure=secure)
+    r.delete_cookie("gh_confirm", path="/auth/github")
     return r
 
 
@@ -1314,7 +1347,7 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
             r.delete_cookie("gh_link")
             r.delete_cookie("gh_state")
             return r
-        c.github_login, c.link_code = login, None
+        c.github_login, c.link_code, c.link_code_expires = login, None, None
         t = issue_edit_token(c)
         db.commit()
         r = RedirectResponse(edit_url(t).replace(config.settings.base_url, "") + "&linked=1", status_code=302)
@@ -1690,7 +1723,9 @@ SITEMAP_LIMIT = 50000
 @router.api_route("/sitemap.xml", methods=["GET", "HEAD"])
 @router.api_route("/sitemap-{part:int}.xml", methods=["GET", "HEAD"])
 def sitemap(request: Request, db: Session = Depends(get_session)):
-    urls = _sitemap_urls(db)
+    from .readcache import heavy
+    with heavy():   # every public address, read from the database for each request
+        urls = _sitemap_urls(db)
     part = request.path_params.get("part")
     pages = math.ceil(len(urls) / SITEMAP_LIMIT)
     root, item = "urlset", "url"
@@ -1732,8 +1767,8 @@ def feed(db: Session = Depends(get_session)):
         link = e.link if (e.link or "").startswith("http") else f"{b}{e.link or '/activity'}"
         entries.append(
             f"<entry><id>{xml_escape(b)}/activity#event-{e.id}</id><title>{xml_escape(clean(e.text)[:200])}</title>"
-            f'<link href="{xml_escape(link)}"/><updated>{_atom_time(e.created_at)}</updated>'
-            f'<category term="{xml_escape(e.kind)}"/><summary>{xml_escape(_untrusted_summary(clean(e.text)))}</summary>'
+            f'<link href={quoteattr(link)}/><updated>{_atom_time(e.created_at)}</updated>'
+            f'<category term={quoteattr(e.kind)}/><summary>{xml_escape(_untrusted_summary(clean(e.text)))}</summary>'
             '</entry>\n')
     body = ('<?xml version="1.0" encoding="utf-8"?>\n<feed xmlns="http://www.w3.org/2005/Atom">\n'
             "<title>SETI Commons</title><subtitle>New results, reviews and problems</subtitle>"

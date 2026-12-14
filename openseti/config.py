@@ -92,6 +92,9 @@ class Settings:
     artifact_daily_mb: int = field(default_factory=lambda: _int("OPENSETI_ARTIFACT_DAILY_MB", 2048))
     # Attachments (POST /api/v1/files) kept in the database, in total across all contributors.
     files_quota_mb: int = field(default_factory=lambda: _int("OPENSETI_FILES_QUOTA_MB", 5120))
+    # Uploads (attachments and artifacts) are refused while the data volume has less free space than this,
+    # whatever the quotas above still allow (0 = no check). Set the quotas to fit the disk as well.
+    disk_floor_mb: int = field(default_factory=lambda: _int("OPENSETI_DISK_FLOOR_MB", 1024))
     # Share of default and research requests routed to the novel-concept call (0-1).
     concept_rate: float = field(default_factory=lambda: float(os.environ.get("OPENSETI_CONCEPT_RATE", "0.03") or 0.03))
     # Review independence: a reviewer or reproducer must not share a registration IP with the author or with
@@ -117,6 +120,11 @@ class Settings:
     legal_draft: bool = field(default_factory=lambda: _bool("OPENSETI_LEGAL_DRAFT", False))
     # How long server access logs (with client addresses) are kept, as stated on /privacy.
     log_retention_days: int = field(default_factory=lambda: _int("OPENSETI_LOG_RETENTION_DAYS", 90))
+    # Access logs share the data volume with uploads: one day's file stops growing at log_day_max_mb (later
+    # requests that day are not logged), and the oldest days are deleted early once all of them pass
+    # log_total_max_mb, so a flood of requests cannot fill the disk. 0 = no cap.
+    log_day_max_mb: int = field(default_factory=lambda: _int("OPENSETI_LOG_DAY_MAX_MB", 256))
+    log_total_max_mb: int = field(default_factory=lambda: _int("OPENSETI_LOG_TOTAL_MAX_MB", 2048))
     # The site's X (Twitter) account, mentioned in the "Share on X" texts volunteers can post (e.g. @SETICommons).
     # Empty leaves the mention out.
     x_handle: str = field(default_factory=lambda: os.environ.get("OPENSETI_X_HANDLE", ""))
@@ -130,6 +138,9 @@ class Settings:
     # compress responses in the app; set 0 behind a proxy that already compresses (deploy/Caddyfile does)
     gzip: bool = field(default_factory=lambda: _bool("OPENSETI_GZIP", True))
     workers: int = field(default_factory=lambda: max(1, _int("OPENSETI_WORKERS", 1)))
+    # App copies behind the proxy, each running `workers` processes (deploy/docker-compose.yml runs two so one
+    # can restart while the other serves). Rate limits are divided over all of them.
+    copies: int = field(default_factory=lambda: max(1, _int("OPENSETI_COPIES", 1)))
     db_pool: int = field(default_factory=lambda: _int("OPENSETI_DB_POOL", 40))
     db_pool_timeout_s: int = field(default_factory=lambda: _int("OPENSETI_DB_POOL_TIMEOUT_S", 10))
     # Desk requests (/api/v1/desk/...) in flight at once; more get 503 with Retry-After. 0 means no cap.
