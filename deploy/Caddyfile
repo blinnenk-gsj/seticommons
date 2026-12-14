@@ -13,9 +13,13 @@
 	encode zstd gzip
 
 	# Artifact uploads (first-stage shard files) get their own cap, matching OPENSETI_ARTIFACT_MAX_MB;
-	# every other request body stays at 2 MB.
+	# allow base64 attachments only on the file endpoint.
 	@artifacts path /api/v1/artifacts
-	@other not path /api/v1/artifacts
+	@files path /api/v1/files /api/v1/files/
+	@other not path /api/v1/artifacts /api/v1/files /api/v1/files/
+	request_body @files {
+		max_size 25165824
+	}
 	request_body @artifacts {
 		max_size 64MB
 	}

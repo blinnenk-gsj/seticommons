@@ -11,7 +11,7 @@ from markupsafe import Markup
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from xml.sax.saxutils import escape as xml_escape
 
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
@@ -853,6 +853,20 @@ def _download_headers(filename, mode="attachment"):
             "Cache-Control": "no-store", "X-Robots-Tag": "noindex", "X-Content-Type-Options": "nosniff"}
 
 
+class _ResearchZip(StreamingResponse):
+    def __init__(self, stream, headers):
+        self.stream = stream
+        headers["Content-Length"] = str(stream.seek(0, 2))
+        stream.seek(0)
+        super().__init__(iter(lambda: stream.read(256 * 1024), b""), media_type="application/zip", headers=headers)
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            self.stream.close()
+
+
 @router.api_route("/contributions/{cid}/files.zip", methods=["GET", "HEAD"])
 def research_files(cid: int, db: Session = Depends(get_session)):
     c = _public_report(db, cid)
@@ -863,7 +877,9 @@ def research_files(cid: int, db: Session = Depends(get_session)):
         data = supplement.archive(db, c, package)
     except ValueError:
         raise HTTPException(409, detail="A research file failed its integrity check.")
-    return Response(data, media_type="application/zip", headers=_download_headers(f"{c.public_id}-files.zip"))
+    headers = _download_headers(f"{c.public_id}-files.zip")
+    db.close()  # Do not hold a database connection through a large download.
+    return _ResearchZip(data, headers)
 
 
 @_public_page("/contributions/{cid}/draft")

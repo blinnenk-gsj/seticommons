@@ -1,7 +1,7 @@
 """Derived downloads for public reports. Do not edit the record or execute a submission."""
 from dataclasses import dataclass, field
 from hashlib import sha256
-from io import BytesIO
+from tempfile import SpooledTemporaryFile
 import json
 import re
 import zipfile
@@ -10,6 +10,7 @@ from markdown_it import MarkdownIt
 from sqlalchemy import select
 
 from .models import File
+from .upload_limits import FILE_MAX, MAX_FILES, REPORT_MAX
 
 # Only recover named scripts with explicit markers. Every name is a single safe path component.
 _MARK = re.compile(r"^# =+ FILE: (?:code/)?([A-Za-z0-9][A-Za-z0-9_.-]{0,90}\.py) +"
@@ -69,12 +70,24 @@ def extract(body):
 
 
 def archive(db, c, supplement):
+    # Keep small bundles in memory, then spool to an anonymous temporary file.
+    buffer = SpooledTemporaryFile(max_size=4 << 20)
+    try:
+        _write_archive(buffer, db, c, supplement)
+        buffer.seek(0)
+        return buffer
+    except BaseException:
+        buffer.close()
+        raise
+
+
+def _write_archive(buffer, db, c, supplement):
     files = c.files or []
-    if len(files) > 20:
+    if len(files) > MAX_FILES:
         raise ValueError("oversized file list")
     manifest = {"record": c.public_id, "notice": "Untrusted research files. Inspect before use.",
                 "unsplit": supplement.unmatched, "files": []}
-    buffer = BytesIO()
+    total = 0
     used = set()
 
     def add(path, data, origin):
@@ -90,12 +103,14 @@ def archive(db, c, supplement):
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", name) or name.endswith("."):
                 raise ValueError("invalid filename")
             raw = db.scalar(select(File.data).where(File.sha256 == digest, File.name == name))
-            if not raw or len(raw) > 1 << 20 or sha256(raw).hexdigest() != digest:
+            total += len(raw or b"")
+            if not raw or len(raw) > FILE_MAX or total > REPORT_MAX or sha256(raw).hexdigest() != digest:
                 raise ValueError("file integrity check failed")
             path = "attachments/" + name
             if path.casefold() in used or _RESERVED.match(name):
                 path = f"attachments/duplicate-{i}/file-{name}"
             add(path, raw, "uploaded")
+            del raw
         for i, block in enumerate(supplement.blocks, 1):
             verified = _match(block.encode(), set(supplement.hashes))
             add(f"appendix-{i}.txt", verified or block.encode(),
@@ -103,4 +118,3 @@ def archive(db, c, supplement):
         for path, raw in supplement.recovered.items():
             add(path, raw, "inline file, SHA-256 matched")
         z.writestr(zipfile.ZipInfo("manifest.json"), json.dumps(manifest, indent=2).encode())
-    return buffer.getvalue()

@@ -1424,25 +1424,61 @@ def retract_note(pid: str, nid: int, c: Contributor = Depends(require_contributo
 
 # ------------------------------------------------------------------ files
 
-FILE_MAX = 1024 * 1024
-FILE_DAILY_MAX = 96 * 1024 * 1024
-SOURCE_DAILY_MAX = 32 * 1024 * 1024
+from .upload_limits import FILE_MAX, MAX_FILES, REPORT_MAX, REQUEST_MAX
+
+FILE_DAILY_MAX = 1024 << 20
+SOURCE_DAILY_MAX = 256 << 20
 SOURCE_EXT = {"py", "ipynb", "r", "jl", "m", "c", "cpp", "h", "f90", "sh", "sql", "rs", "f", "f95"}
 TEXT_EXT = SOURCE_EXT | {"md", "txt", "csv", "tsv", "json", "yaml", "yml", "tex", "bib", "toml", "cfg", "ini", "log"}
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
 
-@router.post("/files")
-def upload_file(body: dict = Body(...), c: Contributor = Depends(require_worker),
+@router.get("/files/limits")
+def upload_limits() -> dict:
+    return {"max_bytes": FILE_MAX, "max_request_bytes": REQUEST_MAX, "max_files": MAX_FILES,
+            "max_report_bytes": REPORT_MAX, "source_extensions": sorted(SOURCE_EXT),
+            "source_bytes_24h": SOURCE_DAILY_MAX, "data_bytes_24h": FILE_DAILY_MAX}
+
+
+@router.get("/me/uploads")
+def upload_allowance(c: Contributor = Depends(require_worker), db: Session = Depends(get_session)) -> dict:
+    source, data = SOURCE_DAILY_MAX, FILE_DAILY_MAX
+    for name, size in db.execute(select(FileRec.name, FileRec.size).where(
+            FileRec.contributor_id == c.id, FileRec.created_at > utcnow() - timedelta(days=1))):
+        if name.rsplit(".", 1)[-1].lower() in SOURCE_EXT:
+            source -= size
+        else:
+            data -= size
+    return {**upload_limits(), "source_bytes_left": max(0, source), "data_bytes_left": max(0, data)}
+
+
+async def _file_payload(request: Request, c: Contributor = Depends(require_worker)) -> dict:
+    # Authenticate before parsing an attachment-sized JSON body.
+    try:
+        body = await request.json()
+    except (ValueError, RecursionError):
+        raise HTTPException(400, detail={"error": "bad_json"})
+    if not isinstance(body, dict):
+        raise HTTPException(400, detail={"error": "bad_json"})
+    return body
+
+
+@router.post("/files", openapi_extra={"requestBody": {"required": True, "content": {
+    "application/json": {"schema": {"type": "object", "required": ["name"], "properties": {
+        k: {"type": "string"} for k in ("name", "content_text", "content_base64")}}}}}})
+def upload_file(body: dict = Depends(_file_payload), c: Contributor = Depends(require_worker),
                 db: Session = Depends(get_session)) -> dict:
     import base64
     import hashlib
     name = str(body.get("name") or "")
-    if not NAME_RE.fullmatch(name) or "." not in name:
+    if not NAME_RE.fullmatch(name) or "." not in name or name.endswith("."):
         raise HTTPException(400, detail={"error": "bad_name", "hint": "e.g. analysis.py or figure1.png (letters, digits, . _ -)"})
     ext = name.rsplit(".", 1)[1].lower()
-    if body.get("content_text") is not None:
-        data = str(body["content_text"]).encode("utf-8")
+    if isinstance(body.get("content_text"), str):
+        try:
+            data = body["content_text"].encode("utf-8")
+        except UnicodeError:
+            raise HTTPException(400, detail={"error": "not_utf8_text"})
     elif body.get("content_base64") is not None:
         try:
             data = base64.b64decode(str(body["content_base64"]), validate=True)
@@ -1468,7 +1504,7 @@ def upload_file(body: dict = Body(...), c: Contributor = Depends(require_worker)
     # Serialize the global capacity check and deduplication across both app replicas.
     if db.get_bind().dialect.name == "postgresql":
         db.execute(select(func.pg_advisory_xact_lock(73816245)))
-    rec = db.get(FileRec, sha)
+    rec = db.execute(select(FileRec.name, FileRec.size, FileRec.media_type).where(FileRec.sha256 == sha)).first()
     if rec is None:
         now = utcnow()
         source = ext in SOURCE_EXT

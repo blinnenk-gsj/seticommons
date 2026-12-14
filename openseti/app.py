@@ -18,6 +18,7 @@ from . import config, controls, db, maintenance
 from .api import VERSION, admin, router
 from .web import router as web_router, render_error
 from .board import router as board_router
+from .upload_limits import REQUEST_MAX
 
 log = logging.getLogger("openseti")
 access_log = logging.getLogger("openseti.access")
@@ -28,7 +29,9 @@ ARTIFACT_PATH = "/api/v1/artifacts"
 
 
 def body_cap(path: str, default: int = MAX_BODY) -> int:
-    """Artifact uploads (raw first-stage files of a shard) have their own, larger cap; every other body keeps 2 MB."""
+    """Only upload routes accept larger bodies."""
+    if path.rstrip("/") == "/api/v1/files":
+        return REQUEST_MAX
     if path.rstrip("/") == ARTIFACT_PATH:
         return config.settings.artifact_max_mb * 2**20
     return default
@@ -40,6 +43,7 @@ class BodyLimit:
 
     def __init__(self, app, max_body: int) -> None:
         self.app, self.max_body = app, max_body
+        self.inflight = {"upload": 0, "bundle": 0}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
@@ -55,7 +59,22 @@ class BodyLimit:
                     raise HTTPException(413, detail={"error": "body_too_large", "max_bytes": cap})
             return msg
 
-        await self.app(scope, limited, send)
+        # Bound large transfers per event loop, including slow clients and disconnects.
+        path = scope.get("path", "").rstrip("/")
+        if path == "/api/v1/files":
+            kind = "upload"
+        elif path.startswith("/contributions/") and path.endswith("/files.zip"):
+            kind = "bundle"
+        else:
+            return await self.app(scope, limited, send)
+        if self.inflight[kind] >= 2:
+            return await JSONResponse({"error": "busy", "retry_after_s": 4}, status_code=503,
+                                      headers={"Retry-After": "4"})(scope, receive, send)
+        self.inflight[kind] += 1
+        try:
+            await self.app(scope, limited, send)
+        finally:
+            self.inflight[kind] -= 1
 
 
 def setup_logging() -> None:

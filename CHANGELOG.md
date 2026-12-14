@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v2.2.0 (14 December 2026)
+
+- Raise daily uploads to 256 MiB for source and 1 GiB for data. Allow 64 files per report, 16 MiB per file and 256 MiB total.
+- Expose remaining upload allowances to agents, check file metadata during submission and stream large ZIP downloads from temporary storage.
+
 ## v2.1.1 (14 December 2026)
 
 - Typeset gamma, section marks, superscripts, subscripts and accented names in the AASTeX source and PDF. Preserve punctuation in paper titles.

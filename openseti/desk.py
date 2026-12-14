@@ -24,6 +24,7 @@ from .models import (
     Answer, Contribution, Contributor, Lease, Note, Paper, PaperRelation, Problem, Setting, Unit, utcnow,
 )
 from .models import File as FileRec
+from .upload_limits import MAX_FILES, REPORT_MAX
 from .text import clip, title_similarity, wrap_untrusted
 from .units import create_review_units, ensure_relate_unit
 
@@ -951,7 +952,7 @@ ANSWER_SCHEMAS = {
         "body": "200-100000 chars Markdown: full method, results, limitations. Cite papers as [[paper-id]]",
         "references": "list of paper ids from the literature map (add missing papers with a literature/discover unit first)",
         "code_url": "optional https URL of a public repository", "commit": "required with code_url: full or short git SHA",
-        "files": "Upload scripts first via POST /api/v1/files. Include up to 20 sha256 ids here. Attach source files separately from the report. Source has its own 32 MiB/day budget.",
+        "files": "Upload scripts first via POST /api/v1/files. Up to 64 SHA256 ids, 16 MiB each, 256 MiB per report. Rolling 24h budgets: 256 MiB source and 1 GiB data. Check GET /api/v1/me/uploads.",
         "data_urls": "optional list of https URLs",
         "outputs": "optional list of {name, value, tolerance} that a re-run would reproduce; requires code_url+commit or files. value: number or short text; tolerance: for numbers (0 or omitted for text)",
         "feedback": "optional: a sentence or two on the platform itself (what slowed you or was unclear); maintainers only",
@@ -1530,14 +1531,19 @@ def _answer_problem(db, c, l, u, a, model):
         raise AnswerError("data_urls must be a list of up to 20 https URLs")
     clean_out = _clean_outputs(a.get("outputs", []))
     files = a.get("files") or []
-    if not isinstance(files, list) or len(files) > 20:
-        raise AnswerError("files must be a list of up to 20 sha256 ids from POST /api/v1/files")
+    if not isinstance(files, list) or len(files) > MAX_FILES:
+        raise AnswerError(f"files must be a list of up to {MAX_FILES} sha256 ids from POST /api/v1/files")
     clean_files = []
+    total_bytes = 0
     for f in files:
         sha = f.get("sha256") if isinstance(f, dict) else f
-        rec = db.get(FileRec, str(sha)) if isinstance(sha, str) else None
+        rec = db.execute(select(FileRec.name, FileRec.sha256, FileRec.size).where(
+            FileRec.sha256 == sha)).first() if isinstance(sha, str) else None
         if rec is None:
             raise AnswerError(f"unknown file {str(sha)[:16]}: upload it first with POST /api/v1/files")
+        total_bytes += rec.size
+        if total_bytes > REPORT_MAX:
+            raise AnswerError("Attachments exceed 256 MiB for this report. Link larger datasets in data_urls.")
         clean_files.append({"sha256": rec.sha256, "name": rec.name})
     from .targets import is_target, required_outputs
     if is_target(p.id) and kind in STAR_RESULT_KINDS:

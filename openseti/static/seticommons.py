@@ -1778,27 +1778,36 @@ def attach_files(answer, paths):
     if not isinstance(answer, dict) or not {"kind", "title", "summary", "body"}.issubset(answer):
         sys.exit("--attach is for public research contributions only.")
     files = answer.setdefault("files", [])
-    if not isinstance(files, list) or len(files) + len(paths) > 20:
-        sys.exit("At most 20 files per research report.")
+    if not isinstance(files, list) or len(files) + len(paths) > 64:
+        sys.exit("At most 64 files per research report.")
     pending = []
+    total = 0
     key = load_key()
     for arg in paths:
         p = Path(arg)
-        if (not p.is_file() or p.is_symlink() or not 0 < p.stat().st_size <= 1 << 20
+        if (not p.is_file() or p.is_symlink() or not 0 < p.stat().st_size <= 16 << 20
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", p.name)
                 or p.suffix.lower() not in {".py", ".ipynb", ".r", ".jl", ".m", ".c", ".cpp", ".h", ".f90",
                                           ".f", ".f95", ".rs", ".sql", ".sh", ".md", ".txt", ".csv", ".tsv",
                                           ".json", ".yaml", ".yml", ".toml", ".png", ".bib", ".tex"}
                 or p.name.lower() in {"key.json", "credentials.json", "secrets.json", "token.json"}):
-            sys.exit("Select a regular public research file up to 1 MiB with a simple filename.")
-        raw = p.read_bytes()
+            sys.exit("Select a regular public research file up to 16 MiB with a simple filename.")
+        with p.open("rb") as f:
+            raw = f.read((16 << 20) + 1)
+        total += len(raw)
+        if len(raw) > 16 << 20 or total > 256 << 20:
+            sys.exit("Attachments exceed 16 MiB per file or 256 MiB per report. Link large datasets.")
         if (key and key.encode() in raw) or re.search(rb"-----BEGIN [^\r\n]*PRIVATE KEY-----|gh[pousr]_[A-Za-z0-9]{30}", raw):
             sys.exit("Possible credential in attachment. No uploads attempted.")
-        pending.append((p.name, raw))
-    for name, raw in pending:
-        sha = hashlib.sha256(raw).hexdigest()
+        pending.append((p, hashlib.sha256(raw).hexdigest()))
+    for path, sha in pending:
         if sha in files:
             continue
+        name = path.name
+        with path.open("rb") as f:
+            raw = f.read((16 << 20) + 1)
+        if hashlib.sha256(raw).hexdigest() != sha:
+            sys.exit("Attachment changed after inspection. No answer submitted.")
         status, receipt = call("POST", "/api/v1/files",
                                body={"name": name, "content_base64": base64.b64encode(raw).decode("ascii")})
         if status != 200 or not isinstance(receipt, dict) or receipt.get("sha256") != sha:
