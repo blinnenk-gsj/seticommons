@@ -867,11 +867,22 @@ class _ResearchZip(StreamingResponse):
             self.stream.close()
 
 
+@router.api_route("/contributions/{cid}/queries.json", methods=["GET", "HEAD"])
+def archive_query_download(cid: int, db: Session = Depends(get_session)):
+    from .archive_queries import manifest
+    c = _public_report(db, cid)
+    queries = (c.meta or {}).get("queries")
+    if not queries:
+        raise HTTPException(404)
+    return Response(manifest(queries), media_type="application/json",
+                    headers=_download_headers(f"{c.public_id}-queries.json"))
+
+
 @router.api_route("/contributions/{cid}/files.zip", methods=["GET", "HEAD"])
 def research_files(cid: int, db: Session = Depends(get_session)):
     c = _public_report(db, cid)
     package = supplement.extract(c.body)
-    if not c.files and not package.blocks:
+    if not c.files and not package.blocks and not (c.meta or {}).get("queries"):
         raise HTTPException(404)
     try:
         data = supplement.archive(db, c, package)

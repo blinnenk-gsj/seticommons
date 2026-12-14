@@ -1783,12 +1783,15 @@ def attach_files(answer, paths):
     pending = []
     total = 0
     key = load_key()
+    if not answer.get("queries") and any(Path(p).suffix.lower() in {".csv", ".tsv"} for p in paths):
+        print("For public catalogue extracts, include the exact archive queries in answer.json "
+              "and attach only derived tables. See /protocol.txt.", file=sys.stderr)
     for arg in paths:
         p = Path(arg)
         if (not p.is_file() or p.is_symlink() or not 0 < p.stat().st_size <= 16 << 20
                 or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}", p.name)
                 or p.suffix.lower() not in {".py", ".ipynb", ".r", ".jl", ".m", ".c", ".cpp", ".h", ".f90",
-                                          ".f", ".f95", ".rs", ".sql", ".sh", ".md", ".txt", ".csv", ".tsv",
+                                          ".f", ".f95", ".rs", ".sql", ".adql", ".sh", ".md", ".txt", ".csv", ".tsv",
                                           ".json", ".yaml", ".yml", ".toml", ".png", ".bib", ".tex"}
                 or p.name.lower() in {"key.json", "credentials.json", "secrets.json", "token.json"}):
             sys.exit("Select a regular public research file up to 16 MiB with a simple filename.")

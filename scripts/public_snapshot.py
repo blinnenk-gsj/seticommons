@@ -34,7 +34,7 @@ FIELDS = {
                 "resolved_by resolution",
     "contributions": "id public_id problem kind title summary status status_text contributor model points created_at "
                      "settled_at accepted_at url body code_url commit data_urls outputs references audit_outcome "
-                     "prior_work_url uses revision_of citation_check files reviews_count reviews reviews_note search candidates",
+                     "prior_work_url uses revision_of citation_check files queries reviews_count reviews reviews_note search candidates",
     "notes": "id problem kind by body at",
     "key_claims": "type text",
     "search_parameters": "regime freq_min_ghz freq_max_ghz wavelength_nm wavelength_min_nm wavelength_max_nm n_targets "
@@ -42,6 +42,7 @@ FIELDS = {
     "data_resources": "name version volume_gb url",
     "outputs": "name value tolerance",
     "files": "sha256 name url",
+    "queries": "endpoint release language text retrieved rows parameters inputs result_sha256 query_sha256",
     "citation_check": "checked_at n ok missing unverified",
     "reviews": "kind verdict reviewer model reproduced outputs outputs_match checks comments aligned at",
     "checks": "audit read_fully references_checked criteria_met references_read",

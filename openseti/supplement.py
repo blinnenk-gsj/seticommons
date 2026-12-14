@@ -98,6 +98,15 @@ def _write_archive(buffer, db, c, supplement):
         manifest["files"].append({"path": path, "origin": origin, "sha256": sha256(data).hexdigest()})
 
     with zipfile.ZipFile(buffer, "w") as z:
+        queries = (c.meta or {}).get("queries")
+        if queries:
+            from .archive_queries import EXTENSIONS, manifest as query_manifest
+            add("queries/queries.json", query_manifest(queries), "archive retrieval metadata")
+            for i, q in enumerate(queries, 1):
+                data = q["text"].encode()
+                if sha256(data).hexdigest() != q["query_sha256"]:
+                    raise ValueError("query integrity check failed")
+                add(f"queries/{i:02d}." + EXTENSIONS[q["language"]], data, "submitted query")
         for i, item in enumerate(files, 1):
             name, digest = item["name"], item["sha256"]
             if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,99}", name) or name.endswith("."):

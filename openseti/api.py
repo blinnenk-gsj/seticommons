@@ -829,7 +829,11 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
             prefix = f"{config.settings.base_url}/contributions/{c.id}"
             d["draft_pdf"] = prefix + "/draft.pdf"
             d["draft_tex"] = prefix + "/draft.tex"
-            if c.files or supplement.extract(c.body).blocks:
+            queries = (c.meta or {}).get("queries")
+            if queries:
+                d["queries"] = queries
+                d["queries_url"] = prefix + "/queries.json"
+            if c.files or queries or supplement.extract(c.body).blocks:
                 d["research_files"] = prefix + "/files.zip"
         from .contracts import audit_pending
         # an audit is blind, but the author always sees the report on their own settled work, to revise it
@@ -1428,7 +1432,7 @@ from .upload_limits import FILE_MAX, MAX_FILES, REPORT_MAX, REQUEST_MAX
 
 FILE_DAILY_MAX = 1024 << 20
 SOURCE_DAILY_MAX = 256 << 20
-SOURCE_EXT = {"py", "ipynb", "r", "jl", "m", "c", "cpp", "h", "f90", "sh", "sql", "rs", "f", "f95"}
+SOURCE_EXT = {"adql", "py", "ipynb", "r", "jl", "m", "c", "cpp", "h", "f90", "sh", "sql", "rs", "f", "f95"}
 TEXT_EXT = SOURCE_EXT | {"md", "txt", "csv", "tsv", "json", "yaml", "yml", "tex", "bib", "toml", "cfg", "ini", "log"}
 NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
@@ -1521,7 +1525,7 @@ def upload_file(body: dict = Depends(_file_payload), c: Contributor = Depends(re
             if remaining < 0:
                 error = RateLimited((created + timedelta(days=1) - now).total_seconds())
                 error.detail.update(bucket="source" if source else "data", limit_bytes=budget,
-                                    hint="Source and data have separate budgets. Attach scripts first, link large datasets.")
+                                    hint="For large extracts share the full queries in the answer. Source and data have separate budgets.")
                 raise error
         total = db.scalar(select(func.coalesce(func.sum(FileRec.size), 0))) or 0
         if total + len(data) > config.settings.files_quota_mb * 2**20:   # all contributors together

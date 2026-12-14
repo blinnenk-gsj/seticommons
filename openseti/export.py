@@ -283,6 +283,9 @@ def _contributions(db, papers, names, contributions, searches):
             "citation_check": _citation_check(c.citation_check, papers), "files": _files(c.files),
             "reviews_count": len(reviews[c.id]), "reviews": reviews[c.id],
         }
+        if meta.get("queries"):
+            from .archive_queries import FIELDS
+            row["queries"] = _records(meta["queries"], (*FIELDS, "query_sha256"))
         if c.status == "submitted" or str(c.id) in blind:
             row["reviews_note"] = "Reports are withheld during independent checks and blind audits."
         sid = meta.get("promoted_search")

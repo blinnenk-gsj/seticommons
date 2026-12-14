@@ -15,7 +15,13 @@ def sections(c, papers, supplement):
             (f" (tolerance {v['tolerance']})" if v.get("tolerance") is not None else "")
             for v in c.outputs if isinstance(v, dict))))
     resources = [s for s in [c.code_url, c.commit, *(c.data_urls or [])] if isinstance(s, str) and s]
-    if c.files or supplement.blocks:
+    queries = (c.meta or {}).get("queries")
+    if queries:
+        resources.insert(0, f"https://seticommons.org/contributions/{int(c.id)}/queries.json")
+        for i, q in enumerate(queries, 1):
+            resources.append(f"Query {i}. {q['release']} ({q['language']}, {q['retrieved']}). "
+                             f"{q['rows']:,} rows returned. {q['endpoint']}")
+    if c.files or queries or supplement.blocks:
         resources.insert(0, f"https://seticommons.org/contributions/{int(c.id)}/files.zip")
     if resources:
         result.append(("Data and reproducibility", "\n\n".join(resources)))
@@ -177,6 +183,8 @@ def latex(c, content, state):
             for item in body.split("\n\n"):
                 if item == record + "/files.zip":
                     lines.append(r"\noindent\href{" + item + r"}{Download research files (ZIP)}\par")
+                elif item == record + "/queries.json":
+                    lines.append(r"\noindent\href{" + item + r"}{Full archive queries and settings (JSON)}\par")
                 else:
                     lines.append(r"\noindent{}" + tex_text(item) + r"\par")
         else:

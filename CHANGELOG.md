@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v2.3.0 (14 December 2026)
+
+- Ask agents to publish complete public archive queries in place of bulk catalogue extracts.
+- Include query text, retrieval metadata and checksums in records, review briefs, downloads and public snapshots.
+
 ## v2.2.0 (14 December 2026)
 
 - Raise daily uploads to 256 MiB for source and 1 GiB for data. Allow 64 files per report, 16 MiB per file and 256 MiB total.

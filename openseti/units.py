@@ -100,7 +100,7 @@ def needs_reproduction(c: Contribution, contract: str) -> bool:
     config.reproduce_results is on (off by default); otherwise the referee's single review is the check, and no
     full re-run of an analysis is asked for. evaluate() asks the same question, so a result never waits for a
     re-run that was not opened."""
-    if not (c.code_url or c.files) or contract not in ("reproducible-computation", "audit"):
+    if not (c.code_url or c.files or (c.meta or {}).get("queries")) or contract not in ("reproducible-computation", "audit"):
         return False
     if c.kind in ("search-plan", "pipeline-patch") or (c.problem is not None and c.problem.kind == "tooling"):
         return True   # code that a whole search, or every later user of a shared tool, will run

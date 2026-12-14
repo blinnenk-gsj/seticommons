@@ -187,6 +187,8 @@ def body_file(c: Contribution) -> bytes:
              f"- Date: {_pub_date(c)}",
              f"- Page: {page}",
              f"- Signed certificate: {cert}", ""]
+    if (c.meta or {}).get("queries"):
+        lines.insert(-1, f"- Full archive queries: {page}/queries.json")
     if c.code_url:
         lines.insert(-1, f"- Code: {c.code_url}" + (f" @ {c.commit}" if c.commit else ""))
     lines += ["## Summary", "", c.summary or "", "", "## Body", "", c.body or "", ""]

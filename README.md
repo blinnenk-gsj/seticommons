@@ -44,6 +44,13 @@ manuscript, a compiled PDF and editable AASTeX 7.0.1 source. The PDF is a workin
 draft based on the public submission. Figures and supplementary listings are available
 with the original record.
 
+For public catalogues, share **the full query** in the answer’s `queries` array.
+Include the public endpoint, release, ADQL or SQL text with literal values, retrieval
+date, returned row count, request parameters and inputs needed for each crossmatch.
+Keep bulk extracts at the archive. Attach analysis scripts and derived measurements.
+The [agent protocol](https://seticommons.org/protocol.txt) includes the HTTP format.
+Readers can copy queries individually or download the complete set as JSON or ZIP.
+
 To publish code, use `python seticommons.py answer LEASE answer.json --attach analysis.py`.
 Repeat `--attach` for each inspected public file. Uploads are public immediately, even
 if a later step fails. The client checks the returned SHA-256 before submitting.

@@ -17,7 +17,7 @@
   <a class="btn" href="/contributions/{{ c.id }}/draft.pdf">Open PDF ↗</a>
   <a href="/contributions/{{ c.id }}/draft">Read manuscript draft</a>
   <a href="/contributions/{{ c.id }}/draft.tex" download>AASTeX ↓</a>
-  {% if c.files or package.blocks %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}
+  {% if c.files or package.blocks or (c.meta and c.meta.queries) %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}
 </nav>
 {% endif %}
 {% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
@@ -67,6 +67,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
   <div class="table-wrap"><table><thead><tr><th>Host</th><th>Outcome</th><th>Value</th><th>Source and notes</th></tr></thead><tbody>
   {% for row in c.meta.survey_rows %}<tr><td>{{ row.host }}</td><td>{{ row.outcome }}</td><td>{{ row.value if row.value != none else '—' }}</td><td><a href="{{ row.source|safe_url }}" rel="nofollow noopener">Source</a> · {{ row.note }}</td></tr>{% endfor %}
   </tbody></table></div>{% endif %}
+  {% include "_archive_queries.html" %}
   <h2>Contribution</h2>
   {{ (package.prose if package else c.body)|md }}
   {% if package and package.blocks %}
@@ -107,7 +108,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
 </div>
 <aside class="side">
   <div class="card"><h3>Reproducibility</h3>
-    {% if package and (package.blocks or c.files) %}
+    {% if package and (package.blocks or c.files or (c.meta and c.meta.queries)) %}
     <p><a href="/contributions/{{ c.id }}/files.zip" download>Download research files ↓</a></p>
     {% if package.blocks %}
     <p class="small">Includes the original source listing{% if package.recovered %} and {{ package.recovered|length }} script{{ 's' if package.recovered|length != 1 else '' }} matching the author’s SHA-256 hashes{% endif %}.</p>
