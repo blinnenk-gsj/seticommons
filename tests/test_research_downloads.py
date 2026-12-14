@@ -116,3 +116,10 @@ def test_render_boundary_and_markdown():
                                    r"\input{private} ^^23 [URL](https://example.com)")
     assert r"\input" not in escaped and "^^" not in escaped and "example.com" not in escaped
     assert r"\parbox" in escaped and r"5\%" in escaped
+
+
+def test_scientific_symbols_in_draft():
+    rendered = manuscript.tex_text("§2 γ = 10⁻² μm d₁ ─ Şahin")
+    for part in (r"\S{}2", r"\gamma", r"^{-2}", r"\mu", r"_{1}", r"\c{S}ahin"):
+        assert part in rendered
+    assert "[U+" not in rendered

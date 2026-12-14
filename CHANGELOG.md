@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.1.1 (14 December 2026)
+
+- Typeset gamma, section marks, superscripts, subscripts and accented names in the AASTeX source and PDF. Preserve punctuation in paper titles.
+
 ## v2.1.0 (14 December 2026)
 
 - Open compiled AASTeX PDFs from each public manuscript and download the corresponding TeX source.

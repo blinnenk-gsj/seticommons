@@ -24,7 +24,8 @@ def sections(c, papers, supplement):
             authors = [a for a in (p.authors or []) if isinstance(a, str)]
             author = ", ".join(authors[:3]) + (" et al." if len(authors) > 3 else "")
             ident = "doi:" + p.doi if p.doi else ("arXiv:" + p.arxiv if p.arxiv else p.id)
-            return f"[{p.id}] {author} ({p.year or 'n.d.'}). {p.title}. {ident}"
+            punctuation = "" if p.title.endswith((".", "!", "?")) else "."
+            return f"[{p.id}] {author} ({p.year or 'n.d.'}). {p.title}{punctuation} {ident}"
         result.append(("References", "\n\n".join(citation(p) for p in papers)))
     return result
 
@@ -32,44 +33,52 @@ def sections(c, papers, supplement):
 _ESC = {"\\": r"\textbackslash{}", "{": r"\{", "}": r"\}", "$": r"\$", "&": r"\&",
         "%": r"\%", "#": r"\#", "_": r"\_", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
         "<": r"\textless{}", ">": r"\textgreater{}", chr(96): r"\textasciigrave{}"}
-_SIGNS = str.maketrans({"±": "+/-", "×": " x ", "−": "-", "μ": "micro", "µ": "micro",
-    "→": " -> ", "–": "--", "—": "---", "‘": "'", "’": "'", "“": '"', "”": '"',
-    "≤": "<=", "≥": ">=", "≈": "~", "°": " deg", "∞": "infinity", "σ": "sigma",
-    "Δ": "Delta", "λ": "lambda", "π": "pi", "α": "alpha", "δ": "delta", "ν": "nu", "⊙": " Sun",
-    "ı": "i", "Ł": "L", "ø": "o", "Ø": "O"})
+_SIGNS = str.maketrans({"–": "--", "—": "---", "─": "-", "‘": "'", "’": "'", "“": '"', "”": '"',
+                       "…": "...", "ʻ": "'", "̇": " (dot)"})
+_ESC.update({"§": r"\S{}", "ı": r"{\i}", "Ł": r"\L{}", "ø": r"\o{}", "Ø": r"\O{}", "Å": r"\AA{}",
+             "ᵀ": r"\ensuremath{{}^{\mathrm{T}}}", "ᵇ": r"\ensuremath{{}^{b}}", "ᵢ": r"\ensuremath{{}_{i}}"})
+_LEVELS = re.compile(r"([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+|[₀₁₂₃₄₅₆₇₈₉₊₋]+)")
+_DIGITS = str.maketrans("⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻₀₁₂₃₄₅₆₇₈₉₊₋", "0123456789+-"*2)
 
-
-_MATH = dict(zip("αβδεηθκλμνπρστφχϖΔΠΣΦΩ×±÷·→−√∝≈≠≤≥≫≲≳⊕⋆☉⊙∞°′″",
-                 r"\alpha \beta \delta \epsilon \eta \theta \kappa \lambda \mu \nu \pi \rho \sigma \tau \phi \chi \varpi \Delta \Pi \Sigma \Phi \Omega \times \pm \div \cdot \rightarrow - \surd \propto \approx \ne \leq \geq \gg \lesssim \gtrsim \oplus \star \odot \odot \infty {}^\circ {}^\prime {}^{\prime\prime}".split(), strict=True))
-for symbol in _MATH:
-    _SIGNS.pop(ord(symbol), None)
-_SIGNS.update(str.maketrans({"…": "...", "ᵀ": "^T", "ᵇ": "^b", "ᵢ": "_i", "ʻ": "'", "̇": " (dot)"}))
+_MATH = dict(zip("αβγδεηθκλμνπρστφχϖΔΠΣΦΩ×±÷·→−√∝≈≠≤≥≫≲≳⊕⋆☉⊙∞°′″",
+                 r"\alpha \beta \gamma \delta \epsilon \eta \theta \kappa \lambda \mu \nu \pi \rho \sigma \tau \phi \chi \varpi \Delta \Pi \Sigma \Phi \Omega \times \pm \div \cdot \rightarrow - \surd \propto \approx \ne \leq \geq \gg \lesssim \gtrsim \oplus \star \odot \odot \infty {}^\circ {}^\prime {}^{\prime\prime}".split(), strict=True))
+_MATH["µ"] = r"\mu"
 
 
 def tex_text(value, wrap=28):
     # Escape metacharacters including TeX's ^^ input processing. Keep unknown symbols identifiable.
     value = str(value).translate(_SIGNS)
-    for prefix, digits in (("^", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻"), ("_", "₀₁₂₃₄₅₆₇₈₉₊₋")):
-        mapping = str.maketrans(digits, "0123456789+-")
-        value = re.sub(f"[{digits}]+", lambda m: prefix + m[0].translate(mapping), value)
-
     def char(c):
         if c in _MATH:
             return r"\ensuremath{" + _MATH[c] + "}"
-        if c == "Å":
-            return r"\AA{}"
         if c in _ESC:
             return _ESC[c]
         if 32 <= ord(c) < 127:
             return c
         if c.isspace():
             return " "
-        base = unicodedata.normalize("NFD", c)[0]
+        decomposed = unicodedata.normalize("NFD", c)
+        base = decomposed[0]
+        accent = {"\u0300": chr(96), "\u0301": "'", "\u0302": "^", "\u0303": "~", "\u0308": '"',
+                  "\u0306": "u", "\u030a": "r", "\u030c": "v", "\u0327": "c"}.get(decomposed[1:])
+        if accent and base.isascii() and base.isalpha():
+            return "\\" + accent + "{" + base + "}"
         return base if base.isascii() and base.isalpha() else f"[U+{ord(c):04X}]"
+
+    def typeset(chunk):
+        parts = _LEVELS.split(chunk)
+        for index, part in enumerate(parts):
+            if index % 2:
+                level = "_" if ord(part[0]) >= 0x2080 else "^"
+                parts[index] = r"\ensuremath{{}" + level + "{" + part.translate(_DIGITS) + "}}"
+            else:
+                parts[index] = "".join(map(char, part))
+        return "".join(parts)
+
     def word(w):
         # Long SHA values, identifiers and URLs must also fit narrow table cells.
         chunks = [w] if len(w) <= wrap else [w[i:i+max(3, wrap//2)] for i in range(0, len(w), max(3, wrap//2))]
-        return r"\allowbreak{}".join("".join(map(char, chunk)) for chunk in chunks)
+        return r"\allowbreak{}".join(map(typeset, chunks))
     return "\n\n".join(" ".join(map(word, p.split())) for p in re.split(r"\n\s*\n", value) if p.strip())
 
 
