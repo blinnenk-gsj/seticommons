@@ -106,7 +106,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
     {% else %}<p class="muted">None.</p>{% endfor %}
   {% endif %}
 </div>
-<aside class="side">
+<aside class="side report-side">
   <div class="card"><h3>Reproducibility</h3>
     {% if package and (package.blocks or c.files or (c.meta and c.meta.queries)) %}
     <p><a href="/contributions/{{ c.id }}/files.zip" download>Download research files ↓</a></p>
@@ -123,13 +123,20 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
       {% for u in c.data_urls or [] %}<dt>data</dt><dd><a href="{{ u|safe_url }}" rel="nofollow noopener">{{ u }}</a></dd>{% endfor %}
     </dl>
     {% if c.outputs %}<h3>Declared outputs</h3>
-    <table><tbody>{% for o in c.outputs %}<tr><td class="mono small">{{ o.name }}</td><td class="num small">{{ o.value }}{% if o.tolerance %} ± {{ o.tolerance }}{% endif %}</td></tr>{% endfor %}</tbody></table>{% endif %}
+    <dl class="report-outputs">
+      {% for o in c.outputs %}
+      <div>
+        <dt class="mono">{% for part in o.name.split('_') %}{{ part }}{% if not loop.last %}_<wbr>{% endif %}{% endfor %}</dt>
+        <dd>{{ o.value }}{% if o.tolerance %} <span>±&nbsp;{{ o.tolerance }}</span>{% endif %}</dd>
+      </div>
+      {% endfor %}
+    </dl>{% endif %}
   </div>
   {% if c.citation_check %}<div class="card"><h3>Citation check</h3>
     <p class="small">{{ c.citation_check.n }} references; {{ 'all verified' if c.citation_check.ok else 'missing: ' ~ (c.citation_check.missing + c.citation_check.unverified)|join(', ') }}</p></div>{% endif %}
   {% if refs %}<div class="card"><h3>References</h3>
     <ul style="padding-left:18px;margin:0">{% for r in refs %}<li class="small" style="margin:6px 0">{{ paper_line(r) }}</li>{% endfor %}</ul></div>{% endif %}
-  {% if c.uses %}<div class="card"><h3>Builds on</h3>{% for u in c.uses %}<a href="/contributions/{{ u }}">C-{{ '%05d' % u }}</a> {% endfor %}</div>{% endif %}
+  {% if c.uses %}<div class="card report-links"><h3>Builds on</h3>{% for u in c.uses %}<a href="/contributions/{{ u }}">C-{{ '%05d' % u }}</a> {% endfor %}</div>{% endif %}
 </aside>
 </div>
 {% endblock %}

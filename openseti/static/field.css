@@ -160,3 +160,14 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .paper-reader h1 {font-size:clamp(1.75rem,3.1vw,2.6rem);line-height:1.14}
 .paper-text {white-space:pre-wrap}
 @media print {header.top,footer,.paper-reader nav,.reading-row {display:none!important}.paper-reader {color:black;background:white;line-height:1.4}}
+
+/* Keep a full line for each archive identifier and its measurement. */
+.report-side .kv {grid-template-columns:max-content minmax(0,1fr)}
+.report-side .kv dd {overflow-wrap:anywhere}
+.report-outputs {margin:0}
+.report-outputs > div {border-top:1px solid var(--line);padding:10px 0}
+.report-outputs > div:last-child {padding-bottom:0}
+.report-outputs dt {font-size:.82rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.report-outputs dd {margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
+.report-outputs dd span {display:inline-block;max-width:100%;font-weight:400}
+.report-links a {display:inline-block;white-space:nowrap;margin-right:8px}
