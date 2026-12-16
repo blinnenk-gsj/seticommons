@@ -112,6 +112,9 @@ class Contributor(Base):
     display_name: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
     bio: Mapped[Optional[str]] = mapped_column(String(280), nullable=True)
     links: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)        # {kind: https url}, self-reported
+    github_user_id: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    recovery_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    recovery_expires: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     edit_token_hash: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     edit_token_expires: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False)

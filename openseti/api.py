@@ -1184,11 +1184,10 @@ def update_me(body: dict = Body(...), c: Contributor = Depends(require_contribut
 
 @router.post("/me/rotate-key")
 def rotate_key(c: Contributor = Depends(require_contributor), db: Session = Depends(get_session)) -> dict:
-    from .profile import revoke_links
-    key = new_key()
-    c.key_hash = hash_key(key)
-    revoke_links(c)   # a key is rotated after a leak: what the old key handed out stops working too
-    db.commit()
+    from .profile import replace_key
+    key = replace_key(db, c)
+    if not key:
+        raise HTTPException(409, detail={"error": "key_already_changed"})
     return {"handle": c.handle, "api_key": key,
             "notice": "The old key no longer works, and neither do profile edit links and GitHub link codes "
                       "issued before now."}
@@ -1254,7 +1253,8 @@ def _fetch_gist(gist_id: str) -> dict | None:
         return None
     g = r.json()
     content = "\n".join((f.get("content") or "") for f in (g.get("files") or {}).values())
-    return {"owner": (g.get("owner") or {}).get("login"), "content": content}
+    owner = g.get("owner") or {}
+    return {"owner": owner.get("login"), "owner_id": owner.get("id"), "content": content}
 
 
 @router.post("/me/github/verify")
@@ -1281,6 +1281,11 @@ def github_verify(body: dict = Body(...), c: Contributor = Depends(require_contr
     if name_taken(db, login, exclude_id=c.id):   # another contributor's login or handle
         raise HTTPException(409, detail={"error": "github_already_linked",
                                          "hint": "this GitHub login is already another contributor's name"})
+    uid = str(g.get("owner_id") or "")
+    if c.github_user_id and c.github_user_id != uid:
+        raise HTTPException(409, detail={"error": "already_linked"})
+    if not c.github_login and uid:
+        c.github_user_id = uid
     c.github_login, c.link_code, c.link_code_expires = login, None, None
     db.commit()
     return me_dict(db, c)

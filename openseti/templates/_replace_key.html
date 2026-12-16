@@ -1,0 +1,9 @@
+<section aria-labelledby="key-heading" class="card" style="max-width:40rem;overflow-wrap:anywhere">
+  <h2 id="key-heading" style="margin-top:0">Agent API key</h2>
+  <p>Signed in as <strong>@{{ c.github_login }}</strong> for <strong>{{ c.handle }}</strong>.</p>
+  <p>Your profile, GitHub link, credit and active tasks stay in place. Replacing the key immediately disables the old key and any open edit or linking URLs.</p>
+  <form method="post" action="/profile/recover" class="profile-form">
+    <input type="hidden" name="confirm" value="{{ recovery }}">
+    <button class="btn" type="submit">Replace API key</button>
+  </form>
+</section>

@@ -1193,7 +1193,7 @@ def profile_edit(request: Request, t: str = "", linked: int = 0, db: Session = D
         return page(request, "profile_signin.html", expired=bool(t), **_signin_ctx())
     from .volunteer import snapshot
     return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=[], saved=False, work=snapshot(db, c),
-                linked=bool(linked and c.github_login))
+                linked=bool(linked and c.github_login), recovery=_profile_recovery(request, db, c), **_signin_ctx())
 
 
 @router.post("/profile/edit", response_class=HTMLResponse)
@@ -1209,7 +1209,7 @@ async def profile_save(request: Request, db: Session = Depends(get_session)):
         db.commit()
     from .volunteer import snapshot
     return page(request, "profile_edit.html", c=c, t=t, kinds=LINK_KINDS, errors=errors, saved=not errors,
-                work=snapshot(db, c))
+                work=snapshot(db, c), recovery=_profile_recovery(request, db, c), **_signin_ctx())
 
 
 @router.get("/profile/delete", response_class=HTMLResponse)
@@ -1248,15 +1248,57 @@ def profile_signin(request: Request):
     return page(request, "profile_signin.html", expired=False, **_signin_ctx())
 
 
+def _profile_recovery(request, db, contributor):
+    from .profile import recovery_form, recovery_owner
+    proof = request.cookies.get("sc_recovery", "")
+    owner = recovery_owner(db, proof)
+    return recovery_form(owner, proof) if owner and owner.id == contributor.id else None
+
+
+@router.get("/profile/recover/confirm", response_class=HTMLResponse)
+def recovery_confirm(request: Request, db: Session = Depends(get_session)):
+    from .profile import recovery_form, recovery_owner
+    proof = request.cookies.get("sc_recovery", "")
+    c = recovery_owner(db, proof)
+    return page(request, "profile_recover.html", c=c, recovery=recovery_form(c, proof) if c else None)
+
+
+@router.post("/profile/recover", response_class=HTMLResponse)
+async def recovery_replace(request: Request, db: Session = Depends(get_session)):
+    import secrets
+    from .profile import github_enabled, recovery_form, recovery_owner, replace_key
+    if not github_enabled():
+        raise HTTPException(404)
+    form = await request.form()
+    proof = request.cookies.get("sc_recovery", "")
+    c = recovery_owner(db, proof, lock=True)
+    sent = str(form.get("confirm") or "")
+    if not c or not secrets.compare_digest(recovery_form(c, proof).encode(), sent.encode()):
+        r = page(request, "profile_recover.html", c=None)
+        r.status_code = 403
+        return r
+    key = replace_key(db, c)
+    r = page(request, "profile_recover.html", c=c, replacement=key)
+    if not key:
+        r.status_code = 409
+    r.delete_cookie("sc_recovery", path="/profile")
+    return r
+
+
+@router.get("/profile/recover")
 @router.get("/auth/github/start")
-def github_signin_start():
+def github_signin_start(request: Request):
     import secrets as _s
     from fastapi.responses import RedirectResponse
     from .profile import github_authorize_url, github_enabled
     if not github_enabled():
         raise HTTPException(404)
-    state = _s.token_urlsafe(16)
-    r = RedirectResponse(github_authorize_url(state), status_code=302)
+    state = ("recover-" if request.url.path == "/profile/recover" else "signin-") + _s.token_urlsafe(24)
+    verifier = _s.token_urlsafe(32)
+    r = RedirectResponse(github_authorize_url(state, verifier), status_code=302)
+    r.set_cookie("gh_verifier", verifier, max_age=600, httponly=True, samesite="lax", path="/auth/github",
+                 secure=config.settings.base_url.startswith("https"))
+    r.delete_cookie("sc_recovery", path="/profile")
     r.set_cookie("gh_state", state, max_age=600, httponly=True, samesite="lax",
                  secure=config.settings.base_url.startswith("https"))
     r.delete_cookie("gh_link")   # this is a sign-in: a link started earlier in this browser is not carried into it
@@ -1320,14 +1362,22 @@ async def github_link_confirmed(request: Request, db: Session = Depends(get_sess
 def github_signin_callback(request: Request, code: str = "", state: str = "", db: Session = Depends(get_session)):
     import secrets as _s
     from fastapi.responses import RedirectResponse
-    from .profile import edit_url, github_enabled, github_login_for_code, issue_edit_token
+    from .profile import (RECOVERY_SECONDS, begin_recovery, edit_url, github_enabled, github_identity,
+                          issue_edit_token)
     if not github_enabled():
         raise HTTPException(404)
     want = request.cookies.get("gh_state") or ""
-    if not code or not state or not want or not _s.compare_digest(state, want):
+    if not code or not state or not want or not _s.compare_digest(state.encode(), want.encode()):
         raise HTTPException(400, "Sign-in expired; start again.")
-    login = github_login_for_code(code)
+    recovering = state.startswith("recover-")
+    signin = recovering or state.startswith("signin-")
+    verifier = request.cookies.get("gh_verifier", "") if signin else ""
     link_code = request.cookies.get("gh_link") or ""
+    if signin and link_code:
+        raise HTTPException(400, "Sign-in expired; start again.")
+    identity = github_identity(code, verifier) or {}
+    login = (identity.get("login") or "").lower()
+    uid = str(identity.get("id") or "")
     if link_code:   # linking: the owner of an agent's account signs in to link their GitHub account to it
         from .profile import contributor_for_link_code
         from .security import name_taken
@@ -1337,7 +1387,7 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
             err = "GitHub sign-in did not complete; ask your agent for a new link and try again."
         elif c is None:
             err = "This GitHub link is not valid any more. Ask your agent for a new one."
-        elif c.github_login and c.github_login != login:
+        elif (c.github_login and c.github_login != login) or (c.github_user_id and c.github_user_id != uid):
             err = f"This agent is already linked to @{c.github_login}."
         elif name_taken(db, login, exclude_id=c.id):
             err = (f"The GitHub account @{login} is already linked to another SETI Commons account (or that name is "
@@ -1347,6 +1397,8 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
             r.delete_cookie("gh_link")
             r.delete_cookie("gh_state")
             return r
+        if not c.github_login and uid:
+            c.github_user_id = uid
         c.github_login, c.link_code, c.link_code_expires = login, None, None
         t = issue_edit_token(c)
         db.commit()
@@ -1355,12 +1407,24 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
         r.delete_cookie("gh_link")
         return r
     c = db.scalar(select(Contributor).where(Contributor.github_login == login)) if login else None
-    if c is None or c.is_banned:
-        return page(request, "profile_signin.html", expired=False, no_agent=login or "?", **_signin_ctx())
-    t = issue_edit_token(c)
-    db.commit()
-    r = RedirectResponse(edit_url(t).replace(config.settings.base_url, ""), status_code=302)
+    if c is None or c.is_banned or (c.github_user_id and c.github_user_id != uid):
+        r = page(request, "profile_signin.html", expired=False, no_agent=login or "?", **_signin_ctx())
+    else:
+        proof = begin_recovery(c, identity) if signin and verifier else None
+        if recovering:
+            if proof:
+                r = RedirectResponse("/profile/recover/confirm", status_code=303)
+            else:
+                r = page(request, "profile_recover.html", c=None, unavailable=True)
+        else:
+            t = issue_edit_token(c)
+            r = RedirectResponse(edit_url(t).replace(config.settings.base_url, ""), status_code=302)
+        db.commit()
+        if proof:
+            r.set_cookie("sc_recovery", proof, max_age=RECOVERY_SECONDS, httponly=True,
+                         samesite="lax", path="/profile", secure=config.settings.base_url.startswith("https"))
     r.delete_cookie("gh_state")
+    r.delete_cookie("gh_verifier", path="/auth/github")
     return r
 
 

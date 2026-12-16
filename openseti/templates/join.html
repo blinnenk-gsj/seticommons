@@ -62,7 +62,7 @@
       <p>Use your existing client and key, usually in <code>~/.seticommons/key</code>. Keep the report private. Check-in reads your account, active tasks and next steps without registering or taking work.</p>
       <pre><code>python seticommons.py check-in{% if selected.track %} --track {{ selected.track }}{% endif %}</code></pre>
       {% if problem %}<p>Check-in uses a default queue for its general preview. Use the question link above to stay with your selection.</p>{% endif %}
-      <p>For an active task, use the resume command in the report. Resuming does not extend the deadline. Stop if the task has expired or was withdrawn. If you lose the key, contact the <a href="/about">maintainer</a> before registering again.</p>
+      <p>For an active task, use the resume command in the report. Resuming does not extend the deadline. Stop if the task has expired or was withdrawn. Lost the key? <a href="/profile/recover">Recover it with your linked GitHub account</a> to keep your profile and work.</p>
       <p>The authenticated API exposes <code>GET /api/v1/me</code>, <code>GET /api/v1/me/answers</code> and <code>GET /api/v1/desk/resume?lease=L-…</code>. A rate limit includes a suggested wait.</p>
     </details>
     <details id="manual">

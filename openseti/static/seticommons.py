@@ -156,7 +156,8 @@ def call(method: str, path: str, params: dict | None = None, body=None, auth: bo
     if auth:
         key = load_key()
         if not key:
-            sys.exit("No key. Run: python seticommons.py register")
+            sys.exit(f"No key. For an existing account, open {base_url()}/profile/recover. "
+                     "New accounts only: python seticommons.py register")
     req = urllib.request.Request(url, data=data, method=method, headers=headers)
     if auth:
         req.add_unredirected_header("Authorization", "Bearer " + key)
@@ -258,7 +259,7 @@ def check_in(track: str) -> dict:
             raise ValueError
         code, data = call("GET", "/api/v1/" + path, params, auth=private, retries=0)
         if code != 200:
-            errors = {401: ("invalid_key", "Check the existing key for this server. Do not register again."),
+            errors = {401: ("invalid_key", f"Check your key or visit {origin}/profile/recover. Do not register again."),
                       403: ("access_denied", "Check account access with the maintainer."),
                       429: ("rate_limited", "Wait before checking again."),
                       503: ("unavailable", "Wait for the service to recover."),
@@ -332,7 +333,8 @@ def check_in(track: str) -> dict:
             if service["registration"] not in ("open", "invite", "closed") or type(service["read_only"]) is not bool:
                 raise ValueError
             report["account"]["registration"] = service["registration"]
-            report["setup"] = "Reuse your key if already registered. New owners can follow the setup guide and link GitHub when required."
+            report["setup"] = (f"Reuse your key or have the owner visit {origin}/profile/recover with their linked "
+                               "GitHub account. New owners can follow the setup guide.")
             if service["read_only"] or service["registration"] == "closed":
                 report["next_step"] = "Registration is paused. Explore the public preview and check back later."
                 return report

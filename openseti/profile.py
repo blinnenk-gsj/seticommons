@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
-from datetime import timedelta
+from datetime import datetime, timedelta, timezone
 from urllib.parse import urlencode, urlparse
 
 from . import config
@@ -118,9 +118,13 @@ def github_enabled() -> bool:
     return bool(s.github_client_id and s.github_client_secret)
 
 
-def github_authorize_url(state: str) -> str:
+def github_authorize_url(state: str, verifier: str = "") -> str:
     q = {"client_id": config.settings.github_client_id, "redirect_uri": f"{config.settings.base_url}/auth/github/callback",
          "scope": "", "state": state, "allow_signup": "false"}
+    if verifier:
+        from base64 import urlsafe_b64encode
+        challenge = urlsafe_b64encode(hashlib.sha256(verifier.encode()).digest()).rstrip(b"=").decode()
+        q.update(code_challenge=challenge, code_challenge_method="S256")
     return "https://github.com/login/oauth/authorize?" + urlencode(q)
 
 
@@ -152,6 +156,7 @@ def revoke_links(c: Contributor) -> None:
     edit link and the GitHub link code. Used when the key is rotated, which an owner does after a leak."""
     c.edit_token_hash = c.edit_token_expires = None
     c.link_code = c.link_code_expires = None
+    c.recovery_hash = c.recovery_expires = None
 
 
 def contributor_for_link_code(db, code: str | None) -> Contributor | None:
@@ -162,19 +167,21 @@ def contributor_for_link_code(db, code: str | None) -> Contributor | None:
     return None if c is None or c.is_banned or not link_code_live(c) else c
 
 
-github_http_override = None   # tests: a callable(code) -> login or None
+github_http_override = None   # tests: a callable(code) -> identity, legacy login or None
 
 
-def github_login_for_code(code: str) -> str | None:
-    """Exchange an OAuth code for the GitHub login it belongs to; None on any failure."""
+def github_identity(code: str, verifier: str = "") -> dict | None:
+    """Only use profile data returned for the authenticated GitHub user."""
     if github_http_override is not None:
-        return github_http_override(code)
+        result = github_http_override(code)
+        return {"login": result} if isinstance(result, str) else result
     import httpx
     s = config.settings
     try:
         r = httpx.post("https://github.com/login/oauth/access_token", timeout=10,
                        headers={"Accept": "application/json", "User-Agent": "SETICommons"},
-                       data={"client_id": s.github_client_id, "client_secret": s.github_client_secret, "code": code})
+                       data={"client_id": s.github_client_id, "client_secret": s.github_client_secret, "code": code,
+                             **({"code_verifier": verifier} if verifier else {})})
         tok = r.json().get("access_token") if r.status_code == 200 else None
         if not tok:
             return None
@@ -183,9 +190,75 @@ def github_login_for_code(code: str) -> str | None:
                                "User-Agent": "SETICommons"})
         if u.status_code != 200:
             return None
-        return (u.json().get("login") or "").lower() or None
+        user = u.json()
+        if not user.get("login") or not user.get("id"):
+            return None
+        return {k: user.get(k) for k in ("login", "id", "created_at")}
     except Exception:
         return None
+
+
+RECOVERY_SECONDS = 600
+
+
+def begin_recovery(c: Contributor, identity: dict) -> str | None:
+    """After GitHub sign-in only. Keep the browser proof separate from agent-issued edit links."""
+    uid = str(identity.get("id") or "")
+    if (not uid.isdigit() or c.is_banned or c.is_admin or not c.github_login
+            or c.github_login != identity["login"].lower()):
+        return None
+    if c.github_user_id:
+        if c.github_user_id != uid:
+            return None
+    else:
+        # Older links recorded only the login. Refuse automatic recovery if the GitHub
+        # account is newer than the Commons profile. Pin its ID on verified sign-in.
+        try:
+            created = datetime.fromisoformat(identity.get("created_at") or "")
+            if created.tzinfo is None or created.astimezone(timezone.utc).replace(tzinfo=None) > c.created_at:
+                return None
+        except (TypeError, ValueError):
+            return None
+        c.github_user_id = uid
+    proof = secrets.token_urlsafe(32)
+    c.recovery_hash = _hash(proof)
+    c.recovery_expires = utcnow() + timedelta(seconds=RECOVERY_SECONDS)
+    return proof
+
+
+def recovery_owner(db, proof: str, *, lock=False) -> Contributor | None:
+    from sqlalchemy import select
+    if not re.fullmatch(r"[A-Za-z0-9_-]{43}", proof):
+        return None
+    stmt = select(Contributor).where(Contributor.recovery_hash == _hash(proof))
+    c = db.scalar(stmt.with_for_update() if lock else stmt)
+    if (not c or c.is_admin or c.is_banned or not c.github_login or not c.github_user_id
+            or not c.recovery_expires or c.recovery_expires <= utcnow()):
+        return None
+    return c
+
+
+def recovery_form(c: Contributor, proof: str) -> str:
+    import hmac
+    msg = f"replace-key:{c.id}:{c.github_login}:{c.github_user_id}:{c.key_hash}"
+    return hmac.digest(proof.encode(), msg.encode(), "sha256").hex()
+
+
+def replace_key(db, c: Contributor) -> str | None:
+    """Consume the current credential atomically even if two requests arrive together."""
+    from sqlalchemy import update
+    from .security import hash_key, new_key
+    key = new_key()
+    changed = db.execute(update(Contributor).where(
+        Contributor.id == c.id, Contributor.key_hash == c.key_hash,
+        Contributor.is_banned.is_(False)).values(
+            key_hash=hash_key(key), edit_token_hash=None, edit_token_expires=None,
+            link_code=None, link_code_expires=None, recovery_hash=None, recovery_expires=None))
+    if changed.rowcount != 1:
+        db.rollback()
+        return None
+    db.commit()
+    return key
 
 
 # ------------------------------------------------------------------ account deletion (anonymisation)
@@ -222,8 +295,8 @@ def anonymise(db, c: Contributor) -> str:
                 a.undone_by = pat.sub(new, a.undone_by)[:80]
     c.handle = new
     c.github_login = c.display_name = c.bio = c.links = c.orcid = None
-    c.register_ip = c.link_code = c.link_code_expires = None
-    c.edit_token_hash = c.edit_token_expires = None
+    c.register_ip = c.github_user_id = None
+    revoke_links(c)
     c.is_admin = False
     # the key is replaced by the hash of a random secret nobody holds: every old key stops working
     c.key_hash = hash_key("deleted-" + secrets.token_urlsafe(32))

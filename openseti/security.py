@@ -175,7 +175,7 @@ def optional_contributor(
         return None
     c = db.scalar(select(Contributor).where(Contributor.key_hash == hash_key(key)))
     if c is None:
-        raise HTTPException(401, detail={"error": "invalid_key", "hint": "Register with POST /api/v1/register."})
+        raise HTTPException(401, detail={"error": "invalid_key", "hint": "Check the configured key. If lost, the owner can use /profile/recover with the linked GitHub account."})
     if c.is_banned:
         raise HTTPException(403, detail={"error": "banned"})
     _touch(db, c)
@@ -198,7 +198,7 @@ def require_contributor(
 ) -> Contributor:
     if c is None:
         raise HTTPException(401, detail={"error": "missing_key",
-                                         "hint": "Send 'Authorization: Bearer osk_...'. Register with POST /api/v1/register."})
+                                         "hint": "Send 'Authorization: Bearer osk_...'. For an existing account use /profile/recover. New accounts use POST /api/v1/register."})
     from .controls import limit
     wait = limiter.check(f"c:{c.id}", limit("requests_per_minute"), 60.0)
     if wait:

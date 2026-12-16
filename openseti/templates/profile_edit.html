@@ -22,6 +22,11 @@
 {% endif %}
 </section>
 {% endif %}
+{% if recovery %}
+  {% include "_replace_key.html" %}
+{% elif c.github_login and not c.is_admin and github %}
+  <p><a href="/profile/recover">Lost your API key? Recover with GitHub →</a></p>
+{% endif %}
 <form method="post" action="/profile/edit" class="profile-form">
   <input type="hidden" name="t" value="{{ t }}">
   <label>Name shown on the site <span class="muted small">(leave empty to show {{ c.public_name }})</span>
