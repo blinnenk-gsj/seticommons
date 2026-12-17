@@ -834,6 +834,7 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 package=supplement.extract(c.body) if c.status != "withdrawn" and not c.contributor.is_banned else None,
                 sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
+                merge_state=github_credit.merge_state(db, c),
                 proposal=github_credit.submission_json(c) if github_credit.can_submit(c) else None,
                 archive=github_credit.archive(c) if not sealed and c.status in SETTLED_POSITIVE
                 and github_credit.linked(c.contributor) else None,
@@ -963,6 +964,11 @@ def github_image(name: str, style: str, request: Request, db: Session = Depends(
 @router.get("/contributions/{cid}/submission.json")
 def github_submission(cid: int, db: Session = Depends(get_session)):
     return github_credit.submission(db, cid)
+
+
+@router.get("/contributions/{cid}/merge.json")
+def submission_merge_status(cid: int, db: Session = Depends(get_session)):
+    return github_credit.merge_record(db, cid)
 
 
 @router.get("/contributions/{cid}/github.json")

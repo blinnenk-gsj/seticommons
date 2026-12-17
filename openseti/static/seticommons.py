@@ -1817,7 +1817,9 @@ def github_pr(cid, publish=False, *, check=False):
         "head": branch if repo == project else head, "base": "main",
         "title": f"{ident} | {title}",
         "body": f"[Read {ident} and check its current review status]({url}).\n\n"
-                "This records the original submission. Scientific review and credit stay on SETI Commons."})
+                "This PR records the public summary. Independent review, any required reproduction "
+                "and spot audits take place on SETI Commons before automatic merge. "
+                f"[Check merge eligibility]({url}/merge.json)."})
     return {"pull_request": pr["html_url"], "state": pr["state"], "existing": False}
 
 

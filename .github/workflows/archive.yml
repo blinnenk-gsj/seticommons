@@ -1,7 +1,7 @@
 name: Research archive
 on:
   pull_request:
-    paths: ['research/*.json', 'research/submissions/*.json']
+    paths: ['research/*.json']
 permissions:
   contents: read
 jobs:

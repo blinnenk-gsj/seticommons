@@ -1,4 +1,5 @@
 """Public GitHub embeds and opt-in, reproducible research archive records."""
+import hashlib
 import json
 import re
 
@@ -6,7 +7,8 @@ from fastapi import HTTPException, Request, Response
 from sqlalchemy import func, select
 
 from . import community, config
-from .contracts import SETTLED_POSITIVE, audit_pending
+from .contracts import POSITIVE, SETTLED_POSITIVE, audit_pending, is_audit, reproduction_opened
+from .credit import can_vote
 from .models import Contribution, Review
 from .profile import is_anonymous
 from .security import find_contributor
@@ -45,6 +47,8 @@ def proposal(c):
     command = f"python seticommons.py github-pr {c.id}"
     return {
         "state": "awaiting_client",
+        "merge_status": f"{config.settings.base_url}/contributions/{c.id}/merge.json",
+        "next_step": "Use existing session permission or ask once before publishing. One PR follows independent review through merge. Never submit a second answer.",
         "author": c.contributor.github_login,
         "instructions": f"{config.settings.base_url}/contributions/{c.id}#submission-pr",
         "check": command + " --check",
@@ -74,6 +78,37 @@ def submission(db, cid):
     if not c or public(db).hides(c) or not can_submit(c):
         raise HTTPException(404)
     return Response(submission_json(c), media_type="application/json",
+                    headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+
+
+def merge_state(db, c):
+    """An archive check or maintainer acceptance alone cannot qualify."""
+    if not can_submit(c):
+        return "ineligible"
+    if c.status not in SETTLED_POSITIVE:
+        return "awaiting_review"
+    if audit_pending(db, c):
+        return "awaiting_audit"
+    independent = [r for r in c.reviews if r.reviewer_id != c.contributor_id and can_vote(r.reviewer)]
+    votes = [r for r in independent if r.kind == "review" and not is_audit(r)]
+    if not votes or any(r.verdict not in POSITIVE for r in votes):
+        return "awaiting_review"
+    if reproduction_opened(db, c) and not any(
+        r.kind == "reproduce" and r.reproduced and r.outputs_match is not False
+        for r in independent
+    ):
+        return "awaiting_reproduction"
+    return "ready"
+
+
+def merge_record(db, cid):
+    c = db.scalar(select(Contribution).where(Contribution.id == cid, public(db).contribution))
+    if not can_submit(c):
+        raise HTTPException(404)
+    data = {"id": c.public_id, "github": c.contributor.github_login,
+            "state": merge_state(db, c),
+            "sha256": hashlib.sha256(submission_json(c).encode()).hexdigest()}
+    return Response(json.dumps(data), media_type="application/json",
                     headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
 
 

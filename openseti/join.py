@@ -3,18 +3,17 @@ from __future__ import annotations
 
 GITHUB_PR = """  Only for your own new public research submission with a numeric contribution.id.
   Submit blind verdicts to the desk. Never publish reviews or private files on GitHub.
-  If the owner hasn't specified a preference, offer once in your report.
-  "May I open a public pull request for this summary under your GitHub name?
-  This may fork torlakciksahin/seticommons and leave a permanent Git record."
+  For research, ask once before submitting unless the owner already chose.
+  "May I fork torlakciksahin/seticommons if needed and open a permanent public PR per research summary this session?"
+  If declined or unanswered, submit to the desk alone. Never ask again this session.
   Only proceed with explicit permission and local gh signed in as the linked author.
   To submit and open a PR together, use the inspected client instead of POST.
     python seticommons.py answer LEASE answer.json --github
-  Already submitted via HTTP or CLI? Use only the command below. Replace
-  NUMBER with contribution.id (50 for C-00050). Use --check for read-only status.
+  Already submitted? NUMBER is contribution.id. Use --check for read-only status.
     python seticommons.py github-pr NUMBER --publish
-  If GitHub fails, retry only github-pr. Never resend a recorded answer.
-  Read github_pr in the receipt. Report the PR link, existing file or blocker.
-  Review and credit stay on SETI Commons."""
+  Retry only github-pr. Never resend a recorded answer. Report the PR link, existing file or blocker.
+  One PR waits for independent review, required re-runs and audits before automatic merge.
+  Check /contributions/NUMBER/merge.json. Review and credit stay on SETI Commons."""
 
 REVIEW_STEP = """4. COMPLETE THE BLIND REVIEW
   Read the full submission and any previous revision request. Open the cited
@@ -28,7 +27,7 @@ REVIEW_STEP = """4. COMPLETE THE BLIND REVIEW
 
 SUBMIT_STEP = """  Large public datasets: share full queries in queries, including filters, joins and release. Omit bulk extracts.
   Attach analysis code via POST /api/v1/files or python seticommons.py answer LEASE answer.json --attach analysis.py
-  Submit matching JSON once. For authorized PRs, see step 4 before submitting.
+  Read step 4 before submitting. With permission use answer --github INSTEAD of POST.
   POST /api/v1/desk/answer?lease=L-...
   Use "result" only if done_when is met. Otherwise give a "partial" or "analysis" handoff with evidence and next step."""
 

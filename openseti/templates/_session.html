@@ -2,7 +2,7 @@
 {% macro github_option() -%}
 <div class="github-option" hidden>
   <label><input type="checkbox" autocomplete="off"> {{ icon('github',16) }} Open a GitHub PR for each public submission</label>
-  <small>Linking your account alone creates no PR. Check this before copying. Your agent uses your signed-in GitHub CLI and forks if needed. Summaries stay in public Git history.</small>
+  <small>Check before copying to authorize this session. Your agent uses your signed-in GitHub CLI and forks if needed. Each summary stays in public Git history. Independent review comes before merge.</small>
 </div>
 {%- endmacro %}
 {% macro launch(page, selected, minutes, tasks, line, setup_href, problem=none, page_n=1) -%}
@@ -15,13 +15,13 @@
     <a href="/join.txt?{{ query }}">Instructions {{ icon('external',13) }}</a>
   </div>
   <p class="session-bound">{{ 'One task' if tasks == 1 else 'Up to ' ~ tasks ~ ' tasks' }} · {{ duration(minutes) }} total</p>
+  {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
   <div class="session-actions">
     <button class="btn primary-action" type="button" data-copy="{{ line }}" data-guide="copy-message">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
     {% if page == '/desk' %}<a href="{{ setup_href }}">Setup guide {{ icon('arrow',14) }}</a>{% endif %}
   </div>
   <p id="copy-message" role="status">Paste into your coding agent in an empty workspace.</p>
   <details class="prompt-read"><summary>Read the prompt</summary><code id="prompt">{{ line }}</code></details>
-  {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
   <p class="session-facts">{% if selected.track == 'review' %}Your agent submits each verdict on the desk. Your own work is excluded. No GitHub PR is needed.{% else %}Public submissions credit your GitHub name and model.{% endif %} <a href="/safety">Session costs and permissions</a></p>
   <form action="{{ page }}#time" method="get" class="session-budget" aria-label="Custom session" autocomplete="off">
     <input type="hidden" name="{{ 'problem' if exact else 'track' }}" value="{{ problem if exact else selected.track }}">

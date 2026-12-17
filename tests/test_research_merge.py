@@ -1,0 +1,87 @@
+"""The privileged worker must fail closed before writing to the public repository."""
+import hashlib
+import json
+from types import SimpleNamespace as NS
+
+import pytest
+
+from openseti import github_credit as credit
+from scripts import merge_research as worker
+
+
+def test_science_gate(monkeypatch):
+    monkeypatch.setattr(credit, "can_submit", lambda c: c.status in {"submitted", "reviewed", "accepted"})
+    monkeypatch.setattr(credit, "can_vote", lambda r: True)
+    monkeypatch.setattr(credit, "audit_pending", lambda db, c: c.audit)
+    monkeypatch.setattr(credit, "reproduction_opened", lambda db, c: c.rerun)
+    c = NS(status="accepted", contributor_id=7, reviews=[], audit=False, rerun=False)
+    assert credit.merge_state(None, c) == "awaiting_review"
+    vote = NS(reviewer_id=7, reviewer=None, kind="review", checks={}, verdict="sound")
+    c.reviews = [vote]
+    assert credit.merge_state(None, c) == "awaiting_review"
+    vote.reviewer_id = 8
+    c.status = "reviewed"
+    assert credit.merge_state(None, c) == "ready"
+    c.audit = True
+    assert credit.merge_state(None, c) == "awaiting_audit"
+    c.audit = False
+    c.rerun = True
+    assert credit.merge_state(None, c) == "awaiting_reproduction"
+    c.reviews.append(NS(reviewer_id=9, reviewer=None, kind="reproduce", reproduced=True, outputs_match=True))
+    assert credit.merge_state(None, c) == "ready"
+    vote.verdict = "revise"
+    assert credit.merge_state(None, c) != "ready"
+    for c.status in ("withdrawn", "submitted", "contested", "revise", "hidden"):
+        assert credit.merge_state(None, c) != "ready"
+
+
+@pytest.mark.parametrize("case", ["ready", "draft", "extra", "spoof", "tampered", "stale", "changed",
+                                  "wrong_repo", "blocked", "pending", "revoked", "dry", "request_changes"])
+def test_pr_gate(case, monkeypatch):
+    author = {"login": "tester"}
+    repo = {"full_name": worker.REPO}
+    base = {"sha": "1"*40, "ref": "main", "repo": repo}
+    head = {"sha": "2"*40, "user": author, "repo": {"owner": author}}
+    pr = dict(state="open", base=base, head=head, user=author, draft=case == "draft",
+              changed_files=2 if case == "extra" else 1, commits=1, deletions=0,
+              mergeable=True, mergeable_state="blocked" if case == "blocked" else "clean")
+    if case == "wrong_repo":
+        repo["full_name"] = "other/repo"
+    raw = b'{"id":"C-00008","github":"tester"}'
+    digest = hashlib.sha1(b"blob %d\0" % len(raw) + raw).hexdigest()
+    gates = []
+    reads = []
+    writes = []
+
+    def site(cid, name):
+        assert cid == 8
+        if name == "submission":
+            return raw
+        gates.append(cid)
+        pending = case == "pending" or (case == "revoked" and len(gates) > 1)
+        return json.dumps(dict(id="C-00008", github="tester", state="awaiting_audit" if pending else "ready",
+                               sha256=hashlib.sha256(raw).hexdigest())).encode()
+
+    def github(path, body=None):
+        if path == "pulls/3":
+            reads.append(path)
+            if case == "changed" and len(reads) > 1:
+                return dict(pr, head=dict(head, sha="3"*40))
+            return pr
+        if "/files?" in path:
+            return [dict(status="added", filename="research/submissions/C-00008.json",
+                         sha="bad" if case == "tampered" else digest)]
+        if "/reviews?" in path:
+            return [{"state": "CHANGES_REQUESTED"}] if case == "request_changes" else []
+        if path.startswith("commits/"):
+            return {"author": {"login": "other"} if case == "spoof" else author}
+        assert path == "pulls/3/merge" and body["sha"] == head["sha"]
+        writes.append(path)
+        return {"merged": True}
+
+    monkeypatch.setattr(worker, "site", site)
+    monkeypatch.setattr(worker, "github", github)
+    monkeypatch.setattr(worker, "read_tree", lambda pr: (8, b"stale" if case == "stale" else raw))
+    state = worker.process(3, case != "dry")
+    assert (state == "merged") == (case == "ready")
+    assert len(writes) == int(case == "ready")

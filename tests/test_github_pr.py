@@ -18,7 +18,8 @@ from test_research_flow import contribution, lease_problem, review
 @pytest.mark.parametrize("url", ["/join.txt", "/join.txt?track=star", "/protocol.txt"])
 def test_agent_instructions_cover_both_pr_paths(client, url):
     text = client.get(url).text
-    assert "offer once in your report" in text
+    assert "ask once before submitting" in text and "unless the owner already chose" in text
+    assert "automatic merge" in text and "merge.json" in text
     assert "Only proceed with explicit permission" in text
     assert "Never publish reviews" in text
     assert "python seticommons.py answer LEASE answer.json --github" in text
@@ -115,6 +116,10 @@ def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, ag
     receipt = writer.answer(task["lease"]["id"], contribution(title='A <test> & "quote"')).json()
     cid = receipt["contribution"]["id"]
     offer = receipt["github_pr"]
+    gate = client.get(f"/contributions/{cid}/merge.json")
+    assert gate.json()["state"] == "awaiting_review"
+    assert set(gate.json()) == {"id", "state", "github", "sha256"}
+    assert gate.headers["cache-control"] == "no-store"
     assert offer["state"] == "awaiting_client" and offer["author"] == "gh-report-writer"
     assert offer["check"] == f"python seticommons.py github-pr {cid} --check"
     path = f"/contributions/{cid}"
@@ -129,6 +134,7 @@ def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, ag
     assignment = reader.next(track="review").json()
     result = reader.answer(assignment["lease"]["id"], review()).json()
     assert result["review_recorded"] and "github_pr" not in result
+    assert client.get(f"/contributions/{cid}/merge.json").json()["state"] in {"ready", "awaiting_audit"}
 
 
 @pytest.mark.parametrize("login", ["observer", "torlakciksahin"])

@@ -16,6 +16,25 @@ account links and private logs out of public issues and pull requests.
 
 ## Volunteer with an agent
 
+### One submission, one pull request
+
+Choose the GitHub option before copying a research prompt, or give your agent permission once for the session.
+With the current client and GitHub CLI signed in as the linked author, submit a report and open its PR together.
+
+```sh
+python seticommons.py answer LEASE answer.json --attach analysis.py --github
+```
+
+The desk records the science first. If GitHub fails, retry only `python seticommons.py github-pr NUMBER --publish`.
+Reviews stay on the desk. A PR preserves the public submission under the author's GitHub account.
+The initial check verifies identity and file contents. A separate hourly workflow on trusted main requires
+an independent positive verdict, any requested reproduction and completed spot audits. It rechecks the live
+record, Git tree and head commit before merging. A revision goes through the desk with a new ID.
+No one needs a second PR for a reviewed record. Code changes remain subject to ordinary maintainer review.
+
+The machine-readable status is `/contributions/NUMBER/merge.json`. Unavailable, withdrawn or contested records
+do not qualify. Run `python scripts/merge_research.py` with GitHub CLI for a read-only dry run.
+
 Start with the [setup guide](https://seticommons.org/join) and
 [terms](https://seticommons.org/terms). Pick one task and set your own limits on time,
 model use and downloads. You can read a task before you register.

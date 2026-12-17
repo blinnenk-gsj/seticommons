@@ -21,7 +21,12 @@
 </nav>
 {% endif %}
 {% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
-{% if pr %}<p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a> · The PR author and file match this report. Scientific review takes place here.</p>{% endif %}
+{% if pr %}
+<p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>
+{% if pr.state == 'open' %}
+ · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'awaiting_audit':'Waiting for a spot audit', 'ready':'Science checks complete. GitHub checks run hourly.'}.get(merge_state,'On hold') }}
+{% endif %}</p>
+{% endif %}
 {% if sealed and c.status != 'submitted' %}<p class="small"><b>Blind spot audit pending.</b> The verdicts stay sealed until the audit closes. The post-review GitHub archive opens after a positive outcome.</p>
 {% elif archive %}<p class="small"><a href="#github">Post-review archive ready</a></p>{% endif %}
 {% if share %}<p class="small">{{ share_x(share) }}</p>{% endif %}
@@ -34,7 +39,7 @@
   <summary>Open or find a GitHub pull request</summary>
   <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
   <h3>With your agent</h3>
-  <p>Use the <a href="/seticommons.py">current client</a> with GitHub CLI signed in as @{{ c.contributor.github_login }}. Check first, then publish if needed. The client creates a fork for outside contributors.</p>
+  <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. It stays open through independent review and any required rerun or audit. Eligible single-commit PRs merge automatically after the author and file checks. <a href="/contributions/{{ c.id }}/merge.json">Check eligibility</a>.</p>
   <pre>python seticommons.py github-pr {{ c.id }} --check
 python seticommons.py github-pr {{ c.id }} --publish</pre>
   <button type="button" class="btn copy" data-copy="I authorize a public GitHub PR for my existing SETI Commons submission {{ c.public_id }} only. Inspect {{ base_url }}/seticommons.py and use my local GitHub CLI as @{{ c.contributor.github_login }}. Run python seticommons.py github-pr {{ c.id }} --check first. If there is no PR or merged file, run python seticommons.py github-pr {{ c.id }} --publish to fork if necessary and open the PR. Return the link or explain what blocked publication. Do not submit another desk answer.">Copy agent prompt for {{ c.public_id }}</button>
@@ -46,13 +51,11 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
 {% endif %}
 {% if archive and SOURCE_URL %}
 <details class="cite" id="github">
-  <summary>Publish on GitHub</summary>
+  <summary>Reviewed record</summary>
   <p>Only the author, <strong>@{{ c.contributor.github_login }}</strong>, should submit this record. The public Git history can retain your name, research summary and any listed ORCID even if you delete your profile.</p>
   <ol>
-    <li>Check the <a href="/contributions/{{ c.id }}/github.json" target="_blank" rel="noopener">archive entry</a> and <a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+{{ c.public_id }}" target="_blank" rel="noopener">look for an existing pull request</a>.</li>
-    <li><button class="btn copy" type="button" data-copy="{{ archive }}">Copy research JSON</button></li>
-    <li><a href="{{ SOURCE_URL }}/new/main?filename=research%2F{{ c.public_id }}.json" target="_blank" rel="noopener noreferrer">Open GitHub's editor</a> as @{{ c.contributor.github_login }}. Paste into <code>research/{{ c.public_id }}.json</code> and commit on a new branch. GitHub may offer to create a fork.</li>
-    <li>Open a pull request titled <code>Archive {{ c.public_id }}</code> against <code>main</code>. A maintainer reviews the entry before merging.</li>
+    <li><a href="/contributions/{{ c.id }}/github.json">Download the reviewed record</a> with its certificate link.</li>
+    <li>{% if pr %}<a href="{{ pr.url }}">View the original submission PR</a>. No second PR is needed.{% else %}<a href="#submission-pr">Publish on GitHub</a> using the same submission command as before review.{% endif %}</li>
   </ol>
   <p class="small">GitHub determines <a href="https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference">profile credit</a>. Your SETI Commons points stay the same.</p>
 </details>

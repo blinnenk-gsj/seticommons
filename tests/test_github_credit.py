@@ -41,7 +41,7 @@ def test_credit(client, agents):
     assert data["title"] == "A <signal>" and "private extra" not in json.dumps(data)
     assert f"/contributions/{cid}#github" in client.get("/contributors/sky-reader").text
     html = client.get(path).text
-    assert "Publish on GitHub" in html and f"research%2FC-{cid:05d}.json" in html
+    assert "Publish on GitHub" in html and f"research%2Fsubmissions%2FC-{cid:05d}.json" in html
     with db.session_scope() as s:
         s.add(Unit(kind="review", ref=str(cid), status="open", payload={"audit": True}))
     assert client.get(path + "/github.json").status_code == 404

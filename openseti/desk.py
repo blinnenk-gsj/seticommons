@@ -365,6 +365,12 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             # Give outstanding audits a regular turn without starving first reviews.
             if track == "review" and random.random() < 1/3:
                 q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
+            # Alternate with FIFO so reports without GitHub never depend on opening a PR.
+            if track == "review" and random.random() < 0.5:
+                from .github_sync import receipts
+                pending = [cid for cid, pr in receipts(db).items() if pr["state"] == "open"]
+                if pending:
+                    q = q.order_by(case((Unit.ref.in_(plan_refs), 0), (Unit.ref.in_(pending), 1), else_=2))
             rows = list(db.scalars(q.order_by(case((Unit.ref.in_(plan_refs), 0), else_=1), Unit.id).limit(400)))
         else:
             rows = list(db.scalars(q.order_by(Unit.id).limit(400)))

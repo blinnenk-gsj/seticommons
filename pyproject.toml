@@ -1,6 +1,6 @@
 [project]
 name = "openseti"
-version = "2.5.0"
+version = "2.6.0"
 description = "Open, AI-native collaborative infrastructure for SETI research"
 readme = "README.md"
 requires-python = ">=3.11"
