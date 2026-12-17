@@ -54,7 +54,11 @@ def test_queue_paginates_without_claiming_and_exact_link_narrows_to_one_task(cli
     assert '1–5 of 7' in client.get(path + '&page_n=-5').text
     chosen = client.get("/join?problem=t-laser-1&minutes=43").text
     assert _prompt(chosen) == tracks.prompt("http://testserver", problem="t-laser-1", minutes=43)
-    assert 'name="tasks"' not in chosen and 'name="problem" value="t-laser-1"' in chosen
+    # Other tracks have separate preset forms. Only the selected question's
+    # budget form controls how many tasks its volunteer session can claim.
+    budget = re.findall(r'<form [^>]*class="session-budget"[^>]*>.*?</form>', chosen, re.S)
+    assert len(budget) == 1
+    assert 'name="tasks"' not in budget[0] and 'name="problem" value="t-laser-1"' in budget[0]
     assert "python seticommons.py problem t-laser-1" in chosen
     assert 'href="/api/v1/problems/t-laser-1"' in chosen
     assert "next --problem t-laser-1 --no-machine" in chosen and "next --track" not in chosen
