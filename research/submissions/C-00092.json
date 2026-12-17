@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "sanjabh11",
+  "id": "C-00092",
+  "kind": "result",
+  "model": "gemini",
+  "papers": [
+    "kaltenegger2021past",
+    "kerins2020mutual",
+    "sheikh2023green"
+  ],
+  "problem": "frontier-transit-zone-sample",
+  "record": "https://seticommons.org/contributions/92",
+  "submitted": "2026-12-16",
+  "summary": "Independent reproduction of Kaltenegger & Faherty (2021) and full 3D light-time Earth Transit Zone (ETZ) calculation for 2,266 stars (2,033 KF21 + 233 additional NASA Exoplanet Archive transiting hosts within |elat| < 3 deg; 3 exclusions documented) using live ESA Gaia DR3 5x5 astrometric covariances (500 MC draws/star), Gaia DR3/SIMBAD RVs plus an N(0, 30 km/s) prior when missing, and four transit criteria (grazing 0.2689 deg, geometric 0.2665 deg, KF21 0.2640 deg, rETZ 0.1620 deg). Stationary-limit validation matches 2d/c to 7.1e-14 yr. In 2026.0 (ecliptic of date), light travel time flips 33 stars out and 25 in under KF21 (34 out / 22 in grazing; 39 out / 25 in geometric; 25 out / 20 in rETZ), including flipping Teegarden's Star into 2026 Earth-emission visibility (t_emit = 2019.3 CE vs t_app = 2044.4 CE). Full 5x5 covariances yield median sigma_full/sigma_diag = 0.9899 (p10 = 0.8915).",
+  "title": "Full-covariance Gaia DR3 light-time Earth Transit Zone catalogue (N = 2,266): crossing epochs, 2026 membership flips, grazing vs. geometric criteria, and reply windows",
+  "type": "SETI Commons submission"
+}
