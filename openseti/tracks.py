@@ -30,7 +30,7 @@ TRACKS = {
         "kind": "problem", "title": "Investigate a technosignature",
         "label": "Research programmes", "resource": "Open datasets",
         "question": "Which technological signal could an archive still reveal?",
-        "work": "Choose a method, write the analysis and test a hypothesis across the research programmes. Publish reusable code and measurements.",
+        "work": "Search telescope archives for technosignatures. Rank candidates, test interference and natural explanations, and predict a follow-up observation. Release your query, code and measurements.",
         "output": "A reproducible study, a calibrated null result or a documented pilot for the next team.",
         "check": "Independent reviewers inspect the data selection, controls and inferences.",
     },
@@ -158,7 +158,7 @@ def scope(track: str):
         elif track == "catalogue":
             test = or_(Problem.id.like("frontier-%-sample"), Problem.id.like("horizon-%"))
         else:
-            test = or_(Problem.id.like("frontier-%"), Problem.id.like("test-%"))
+            test = or_(Problem.id.like("frontier-%"), Problem.id.like("test-%"), Problem.id.like("discovery-%"))
         return Unit.ref.in_(select(Problem.id).where(Problem.status == "open", test))
     if track == "star":
         return and_(Unit.ref.like("t-laser-%"), Unit.ref.in_(select(Problem.id).where(Problem.status == "open")))

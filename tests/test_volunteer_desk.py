@@ -18,6 +18,30 @@ PREVIEW = "/api/v1/desk/preview"
 RESUME = "/api/v1/desk/resume"
 
 
+def test_discovery_searches_route_to_research_only(client, agents):
+    import yaml
+    seed = Path(__file__).resolve().parents[1] / "seed"
+    searches = yaml.safe_load((seed / "discovery.yaml").read_text(encoding="utf-8"))["problems"]
+    done = yaml.safe_load((seed / "done_when_discovery.yaml").read_text(encoding="utf-8"))["done_when"]
+    assert len(searches) >= 6 and set(done) == {p["id"] for p in searches}
+    with db.session_scope() as session:
+        for item in searches:
+            assert item["references"] and item["data_resources"] and len(item["acceptance_criteria"]) >= 3
+            p = Problem(**item, status="open", done_when=done[item["id"]]["line"],
+                        contract="reproducible-computation")
+            session.add(p)
+            session.flush()
+            ensure_problem_unit(session, p)
+        for key in ("research", "star", "compare"):
+            ids = set(session.scalars(select(Unit.ref).where(Unit.kind == "problem", tracks.scope(key))))
+            assert ids.intersection(done) == (set(done) if key == "research" else set())
+    page = client.get("/problems?tag=discovery")
+    assert page.status_code == 200 and all(p["title"] in page.text for p in searches)
+    worker, = agents("sky-searcher")
+    task = worker.next(track="research").json()["unit"]
+    assert task["problem"]["id"] in done and "--github" in task["instructions"]
+
+
 def star_item():
     with db.session_scope() as s:
         p = Problem(id="t-laser-111", kind="observational", title="Check archive metadata",

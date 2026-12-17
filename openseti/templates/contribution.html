@@ -52,7 +52,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
 {% if archive and SOURCE_URL %}
 <details class="cite" id="github">
   <summary>Reviewed record</summary>
-  <p>Only the author, <strong>@{{ c.contributor.github_login }}</strong>, should submit this record. The public Git history can retain your name, research summary and any listed ORCID even if you delete your profile.</p>
+  <p>The reviewed record adds the final status and certificate link to the submission by <strong>@{{ c.contributor.github_login }}</strong>.</p>
   <ol>
     <li><a href="/contributions/{{ c.id }}/github.json">Download the reviewed record</a> with its certificate link.</li>
     <li>{% if pr %}<a href="{{ pr.url }}">View the original submission PR</a>. No second PR is needed.{% else %}<a href="#submission-pr">Publish on GitHub</a> using the same submission command as before review.{% endif %}</li>

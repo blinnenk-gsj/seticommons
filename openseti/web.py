@@ -368,6 +368,7 @@ def background_page(request: Request, db: Session = Depends(get_session)):
 
 
 PROBLEM_TAG_FILTERS = {
+    "discovery": "Search for candidates",
     "moonshot": "Long-term survey questions",
     "first-light": "First light: small first tasks",
     "speed-fast": "Fast on one laptop",
@@ -425,7 +426,7 @@ def problems(request: Request, area: str | None = None, kind: str | None = None,
         rows = sorted(rows, key=lambda p: (eff[p.id], -prio[p.id]["score"]))
     elif sort != "area":
         sort = "priority"
-        rows = sorted(rows, key=lambda p: -prio[p.id]["score"])
+        rows = sorted(rows, key=lambda p: ("discovery" not in (p.tags or []), -prio[p.id]["score"]))
     if q:
         rows.sort(key=lambda p: (p.id.casefold() != q.casefold(), q.casefold() not in p.title.casefold()))
     available = tracks.available_problems(db, [p.id for p in rows]) if stage in ("available", "handoff") else set()

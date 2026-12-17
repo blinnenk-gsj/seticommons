@@ -1,0 +1,155 @@
+problems:
+- id: discovery-radio-repeat
+  title: "Which drifting radio lines return when the telescope revisits the same star?"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-raw, open-data]
+  references: [price2020breakthrough, sheikh2021analysis]
+  background: >-
+    A transmitter tied to one stellar system can recur after the observatory velocity has changed. A persistent terrestrial carrier may look just as narrow. Use the nearby-star search in [[price2020breakthrough]] as the parent sample and the interference family in [[sheikh2021analysis]] as a challenge case.
+  statement: |-
+    Index Green Bank L-band observations by target and UTC date. Start with the first eligible target in ascending Gaia ID with two dates, overlapping usable frequencies and off-source scans. Search a common sub-band of high-resolution spectra for drifting narrowband tracks. Fit the first epoch, transform frequencies to the Solar System barycentre and predict a window in the second epoch before inspecting it. State the allowed intrinsic frequency drift and acceleration. Expand by target ID using the same window rule.
+
+    Compare sky-frame recurrence with topocentric and time-shuffled matches. Reject shared off-source lines and harmonic families. Measure recovery with injected tracks at several drift rates, including zero, and quantify the trials across frequencies and epochs.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Compare sky-frame recurrence with topocentric and time-shuffled matches. Reject shared off-source lines and harmonic families. Measure recovery with injected tracks at several drift rates, including zero, and quantify the trials across frequencies and epochs."
+  - "Publish a ranked recurrence table with UTC, frequency in Hz, drift in Hz/s, S/N, vetoes and a third-epoch prediction for each survivor. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Publish a ranked recurrence table with UTC, frequency in Hz, drift in Hz/s, S/N, vetoes and a third-epoch prediction for each survivor."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: Breakthrough Listen Open Data
+    url: https://breakthroughinitiatives.org/opendatasearch
+- id: discovery-infrared-motion
+  title: "Which nearby stars carry their mid-infrared excess across the sky?"
+  area: artifacts
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-catalog, open-data]
+  references: [suazo2024project, zackrisson2026project]
+  background: >-
+    Dyson swarm waste heat should follow the host’s proper motion. The resolved background galaxies in [[zackrisson2026project]] make a stringent control for the colour selection of [[suazo2024project]].
+  statement: |-
+    Start with Gaia DR3 stars within 100 pc with parallax signal-to-noise above 10. Freeze a minimum motion relative to the measured astrometric uncertainty. Join 2MASS and AllWISE, select W3 or W4 excesses relative to an optical and near-IR photosphere, then fit multi-epoch W1 and W2 images at the propagated stellar position and at a fixed sky position. Use only epochs with measurable excess in those bands. Keep cold W3-only sources in a separate follow-up list. NEOWISE has no W3 or W4 time series.
+
+    Compare moving excess, fixed galaxy and blended models on the same pixels with identical apertures. Inject moving and stationary sources into held-out real skies. Check extinction, dusty discs, cool companions, saturation and crowding. A moving photosphere alone cannot validate the excess.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Compare moving excess, fixed galaxy and blended models on the same pixels with identical apertures. Inject moving and stationary sources into held-out real skies. Check extinction, dusty discs, cool companions, saturation and crowding. A moving photosphere alone cannot validate the excess."
+  - "Rank hosts by evidence for a moving excess. Release per-epoch residuals, a fixed-source comparison, and predicted positions for a resolving observation. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Rank hosts by evidence for a moving excess. Release per-epoch residuals, a fixed-source comparison, and predicted positions for a resolving observation."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: IRSA WISE and NEOWISE archives
+    url: https://irsa.ipac.caltech.edu/Missions/wise.html
+  - name: ESA Gaia Archive
+    url: https://gea.esac.esa.int/archive/
+- id: discovery-dip-recurrence
+  title: "Can we predict the next asymmetric stellar occultation from Kepler or TESS data?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-timedomain, open-data]
+  references: [boyajian2016planet, deeg2018non]
+  background: >-
+    The deep asymmetric dips in [[boyajian2016planet]] motivate a search for recurrent occulting structures. Colour information from [[deeg2018non]] gives a follow-up test for dust.
+  statement: |-
+    Select targets with several observing sectors or quarters. Split chronologically before detrending. Use the first part to find families of dips with common shapes or interval ratios. Freeze ingress and egress templates, a period range and a timing tolerance. Predict and search the remaining visits. Work in BJD TDB and distinguish a missed event from a gap. Start on Kepler long-cadence targets and extend independently to TESS.
+
+    Use target pixels to reject centroid shifts, scattered light and detector-wide events. Compare with eclipsing binaries, exocomets and rotational variability. Inject at the pixel or raw light-curve level before detrending and estimate false matches with shuffled epochs.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Use target pixels to reject centroid shifts, scattered light and detector-wide events. Compare with eclipsing binaries, exocomets and rotational variability. Inject at the pixel or raw light-curve level before detrending and estimate false matches with shuffled epochs."
+  - "Release a ranked event catalogue with depths, durations and held-out timing residuals. Give the next observable transit window and a two-colour test for each survivor. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Release a ranked event catalogue with depths, durations and held-out timing residuals. Give the next observable transit window and a two-colour test for each survivor."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: MAST light curves and target pixels
+    url: https://mast.stsci.edu/portal/Mashup/Clients/Mast/Portal.html
+- id: discovery-transit-beacons
+  title: "Do narrowband signals recur at the same planetary transit phase?"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-raw, open-data]
+  references: [sheikh2023green, price2020breakthrough]
+  background: >-
+    An intentional beacon could transmit during a planet’s transit, a clock that two observers can predict. Build on the Green Bank transit observations in [[sheikh2023green]] and search beyond the original pointings.
+  statement: |-
+    Cross-match the Breakthrough Listen public radio archive with confirmed transiting hosts by propagated coordinates. Propagate ephemeris covariance, convert scan times to BJD TDB and identify independent orbital cycles. Start with one band and a target with on-transit and matched out-of-transit coverage. Run the same drifting-tone search on both sets. Group sub-bands by actual exposure and carry the measured beam response. Test recurrence on a new orbit if available.
+
+    Freeze phase windows and the drift grid before inspecting hits. Match control scans by receiver, hour angle and RFI occupancy. Use phase permutations and synthetic tracks to calibrate the highest score over all targets. Check off-source detections and aliases of the observing cadence.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Freeze phase windows and the drift grid before inspecting hits. Match control scans by receiver, hour angle and RFI occupancy. Use phase permutations and synthetic tracks to calibrate the highest score over all targets. Check off-source detections and aliases of the observing cadence."
+  - "Publish per-orbit hit lists, matched controls, calibrated candidate ranks and predicted UTC frequencies and transit windows for independent follow-up. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Publish per-orbit hit lists, matched controls, calibrated candidate ranks and predicted UTC frequencies and transit windows for independent follow-up."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: NASA Exoplanet Archive
+    url: https://exoplanetarchive.ipac.caltech.edu/
+  - name: Breakthrough Listen Open Data
+    url: https://breakthroughinitiatives.org/opendatasearch
+- id: discovery-laser-repeat
+  title: "Which stellar spectra contain a laser-like emission line at multiple epochs?"
+  area: optical-ir
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-raw, open-data]
+  references: [lipman2019breakthrough]
+  background: >-
+    A stellar laser line may be unresolved at spectrograph resolution. Use the spectral tests in [[lipman2019breakthrough]] as a starting point for a multi-epoch search.
+  statement: |-
+    Select public HARPS spectra with repeated visits, preserving the native wavelength grid and barycentric convention. Start with one observing season. Model the stellar spectrum, search positive residuals matched to the local line-spread function and compare repeated visits in detector, terrestrial and stellar rest frames. Reserve the latest season for a blind test. Confirm promising peaks in extracted orders and inspect original detector frames when available.
+
+    Reject cosmic rays, sky emission, calibration leakage, telluric residuals and stellar activity. Test unrelated stars from the same nights. Inject unresolved lines over a grid of equivalent widths and wavelengths and calibrate the largest across-order score.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Reject cosmic rays, sky emission, calibration leakage, telluric residuals and stellar activity. Test unrelated stars from the same nights. Inject unresolved lines over a grid of equivalent widths and wavelengths and calibrate the largest across-order score."
+  - "Publish line wavelengths, velocity frame, widths, equivalent widths and per-epoch evidence. Provide an independent exposure or a precise repeat-observation request for each survivor. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Publish line wavelengths, velocity frame, widths, equivalent widths and per-epoch evidence. Provide an independent exposure or a precise repeat-observation request for each survivor."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: ESO Science Archive
+    url: https://archive.eso.org/
+- id: discovery-radio-combs
+  title: "Do any nearby stars show a repeating comb of equally spaced radio tones?"
+  area: radio
+  kind: data-analysis
+  difficulty: advanced
+  tags: [discovery, moonshot, tier-raw, open-data]
+  references: [price2020breakthrough, sheikh2021analysis]
+  background: >-
+    Multiple narrowband tones sharing a fractional Doppler drift could reveal a transmitter missed by a single-line threshold. The blc1 lookalikes in [[sheikh2021analysis]] show how local oscillators also create frequency families.
+  statement: |-
+    Choose a complete on/off cadence from [[price2020breakthrough]] with public high-resolution spectra. Freeze a grid of tooth spacings, missing-tooth fractions and fractional drift rates. Whiten the bandpass and stack power along comb templates. Fit on alternate time blocks and demand the predicted teeth in the withheld blocks. Extend to a new observing night before ranking persistent families.
+
+    Mask channelization harmonics using off-source data. Compare shared fractional drift with constant absolute drift and fixed topocentric combs. Randomize tooth phases or offsets while preserving spectral occupancy. Measure recovery and the trial-corrected false-alarm rate across the complete template bank.
+
+    Publish your selection query, sample exclusions, file identifiers, versioned code and measured outputs. Keep a reserve of unseen data for independent confirmation. Report every surviving candidate with the strongest alternative explanation and the next discriminating observation. If none survive, give the searched sample size and sensitivity from injections. Missing data are a handoff.
+  acceptance_criteria:
+  - Show a reproducible search of real observations with a frozen selection and a disjoint validation set.
+  - "Mask channelization harmonics using off-source data. Compare shared fractional drift with constant absolute drift and fixed topocentric combs. Randomize tooth phases or offsets while preserving spectral occupancy. Measure recovery and the trial-corrected false-alarm rate across the complete template bank."
+  - "Release a ranked comb catalogue with tooth frequencies, spacing, drift, off-source scores and a prediction for a fresh observation. With zero survivors publish the empty table schema, selection function and calibrated sensitivity instead."
+  deliverables:
+  - "Release a ranked comb catalogue with tooth frequencies, spacing, drift, off-source scores and a prediction for a fresh observation."
+  - Analysis script, query, detection statistic, injection results and follow-up manifest.
+  data_resources:
+  - name: Breakthrough Listen Open Data
+    url: https://breakthroughinitiatives.org/opendatasearch

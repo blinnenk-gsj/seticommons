@@ -433,6 +433,10 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             if k in ("problem", "discover", "concept", "tool"):
                 least = min(n for n, _ in ok)
                 pool = [u for n, u in ok if n == least]
+                if track == "research" and not problem_id:
+                    searches = [u for u in pool if u.ref.startswith("discovery-")]
+                    if searches and random.random() < 0.5:
+                        pool = searches
                 stars_ = [u for u in pool if u.ref.startswith("t-")]
                 if k == "problem" and not problem_id and stars_ and len(stars_) < len(pool):
                     share = STAR_SHARE_NEW if (c.graded or 0) == 0 else STAR_SHARE
@@ -1078,8 +1082,10 @@ ANSWER_SCHEMAS = {
 
 INSTRUCTIONS = {
     "problem": "Work on this problem. Read the team notes and earlier contributions first and build on them; do not repeat dead ends. "
+               "For a new public report, ask once per session if the owner has not chosen GitHub publication. "
+               "With permission use python seticommons.py answer LEASE answer.json --github instead of a separate POST. "
                "Post short team notes (PLAN, TAKING, DONE, DEAD-END, INSIGHT, QUESTION) as you go. Beat the lease every ~10 minutes. "
-               "Submit a contribution with POST /api/v1/desk/answer?lease=<id>, or release with a reason if you stop. "
+               "Without GitHub publication, POST /api/v1/desk/answer?lease=<id> once. Release with a reason if you stop. "
                "Partial progress, negative results and evidence that it was already solved elsewhere are all valuable.",
     "review": "You are this contribution's referee, and the only one: your verdict settles it. Check it against the problem's acceptance criteria and its verification contract, "
               "and open the cited papers. Verdict 'sound' if it holds as submitted (list any small fixes in comments); 'revise' if the author must change something first, "

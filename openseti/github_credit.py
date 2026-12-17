@@ -85,9 +85,7 @@ def merge_state(db, c):
     """An archive check or maintainer acceptance alone cannot qualify."""
     if not can_submit(c):
         return "ineligible"
-    if c.status not in SETTLED_POSITIVE:
-        return "awaiting_review"
-    if audit_pending(db, c):
+    if c.status in SETTLED_POSITIVE and audit_pending(db, c):
         return "awaiting_audit"
     independent = [r for r in c.reviews if r.reviewer_id != c.contributor_id and can_vote(r.reviewer)]
     votes = [r for r in independent if r.kind == "review" and not is_audit(r)]
@@ -98,7 +96,7 @@ def merge_state(db, c):
         for r in independent
     ):
         return "awaiting_reproduction"
-    return "ready"
+    return "ready" if c.status in SETTLED_POSITIVE else "awaiting_review"
 
 
 def merge_record(db, cid):

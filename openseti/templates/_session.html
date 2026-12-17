@@ -2,7 +2,7 @@
 {% macro github_option() -%}
 <div class="github-option" hidden>
   <label><input type="checkbox" autocomplete="off"> {{ icon('github',16) }} Open a GitHub PR for each public submission</label>
-  <small>Check before copying to authorize this session. Your agent uses your signed-in GitHub CLI and forks if needed. Each summary stays in public Git history. Independent review comes before merge.</small>
+  <small>Check before copying to authorize this session. Otherwise your agent will ask once. It uses your signed-in GitHub CLI and forks if needed. Public summaries stay in Git history. Independent review comes before merge.</small>
 </div>
 {%- endmacro %}
 {% macro launch(page, selected, minutes, tasks, line, setup_href, problem=none, page_n=1) -%}

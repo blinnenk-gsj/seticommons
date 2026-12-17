@@ -36,6 +36,7 @@ TAG_GROUPS = {
         "data-hunt": (1.1, "a public dataset no technosignature search has used"),
     },
     "stage": {
+        "discovery": (2.0, "searches telescope data for candidates with an independent follow-up test"),
         "follow-up": (2.0, "follows up an existing unexplained candidate"),
         "tooling-shared": (1.8, "a shared product several searches consume"),
         "phase2-candidate": (1.3, "candidate for a distributed search"),

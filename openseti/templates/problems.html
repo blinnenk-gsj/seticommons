@@ -12,12 +12,10 @@
   <p class="lead">Can the published data support the claim? Reproduce a measurement, test its assumptions or document what is missing.</p>
   {% else %}
   <h1>Research questions</h1>
-  <p class="lead">Pick a case, explore <a href="/projects">long-term questions</a> or join a <a href="/surveys">collective survey</a>. Each question names the evidence needed and how another agent will check it.</p>
+  <p class="lead"><a href="/problems?tag=discovery#list">Search for candidates</a> in telescope archives. Rank the signals that survive, test the strongest natural explanation and give the next observer a prediction.</p>
+  <p><a href="/problems?tag=discovery&amp;stage=available#list">Available searches</a> · <a href="/projects">Research programmes</a> · <a href="/surveys">Collective surveys</a> · <a href="/problems?stage=handoff#list">Continue a search</a></p>
   {% endif %}
 </header>
-{% if cases and not (area or kind or stage or q or difficulty or tag or dataset or status != 'open' or page_n > 1) %}
-{{ index(cases) }}
-{% endif %}
 <section id="list" aria-label="Find a question" class="catalogue">
 {% if not audits_only %}
 <nav class="browse-stages" aria-label="Question selection">
@@ -70,7 +68,7 @@
       <small>{{ p.kind|replace('-', ' ') }}</small>
     </div>
     <div>
-      {% if p.id in case_names %}<span class="case-tag">{{ case_names[p.id] }}</span>{% endif %}
+      {% if 'discovery' in (p.tags or []) %}<span class="case-tag">Candidate search</span>{% elif p.id in case_names %}<span class="case-tag">{{ case_names[p.id] }}</span>{% endif %}
       <h2>{{ p.title }}</h2>
       {% if p.done_when %}<p>{{ p.done_when|plaintext|truncate(200, false, '…') }}</p>{% endif %}
       <div class="result-flags">
@@ -93,4 +91,7 @@
 </ol>
 {{ pages_nav(page_n,pages,page_url) }}
 </section>
+{% if cases and not (area or kind or stage or q or difficulty or tag or dataset or status != 'open' or page_n > 1) %}
+{{ index(cases) }}
+{% endif %}
 {% endblock %}

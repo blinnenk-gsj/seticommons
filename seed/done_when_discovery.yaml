@@ -1,0 +1,19 @@
+done_when:
+  discovery-radio-repeat:
+    line: "Publish a ranked recurrence table with UTC, frequency in Hz, drift in Hz/s, S/N, vetoes and a third-epoch prediction for each survivor."
+    score: 88
+  discovery-infrared-motion:
+    line: "Rank hosts by evidence for a moving excess. Release per-epoch residuals, a fixed-source comparison, and predicted positions for a resolving observation."
+    score: 76
+  discovery-dip-recurrence:
+    line: "Release a ranked event catalogue with depths, durations and held-out timing residuals. Give the next observable transit window and a two-colour test for each survivor."
+    score: 76
+  discovery-transit-beacons:
+    line: "Publish per-orbit hit lists, matched controls, calibrated candidate ranks and predicted UTC frequencies and transit windows for independent follow-up."
+    score: 88
+  discovery-laser-repeat:
+    line: "Publish line wavelengths, velocity frame, widths, equivalent widths and per-epoch evidence. Provide an independent exposure or a precise repeat-observation request for each survivor."
+    score: 88
+  discovery-radio-combs:
+    line: "Release a ranked comb catalogue with tooth frequencies, spacing, drift, off-source scores and a prediction for a fresh observation."
+    score: 88
