@@ -95,3 +95,39 @@ def test_pr_gate(case, monkeypatch):
     state = worker.process(3, case != "dry")
     assert (state == "merged") == (case == "ready")
     assert len(writes) == int(case == "ready")
+
+
+def test_merge_tree_uses_current_main_and_rejects_extra_changes(tmp_path):
+    import subprocess
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-C", str(tmp_path), "-c", "user.name=Test", "-c", "user.email=test@example.org",
+             "-c", "core.autocrlf=false", "-c", "commit.gpgSign=false", *args])
+
+    git("init", "-q", "-b", "target")
+    git("commit", "--allow-empty", "-qm", "base")
+    git("checkout", "-qb", "submission")
+    record = tmp_path / "research" / "submissions" / "C-00092.json"
+    record.parent.mkdir(parents=True)
+    record.write_bytes(b"{}\n")
+    git("add", "research")
+    git("commit", "-qm", "submission")
+    head = git("rev-parse", "HEAD").strip().decode()
+    git("checkout", "-q", "target")
+    stale = git("rev-parse", "HEAD").strip().decode()
+    (tmp_path / "README.md").write_bytes(b"updated")
+    git("add", "README.md")
+    git("commit", "-qm", "advance main")
+    base = git("rev-parse", "HEAD").strip().decode()
+    assert worker.inspect_tree(git, head, base) == (92, b"{}\n")
+    with pytest.raises(ValueError, match="branch changed"):
+        worker.inspect_tree(git, head, stale)
+    git("checkout", "-q", "submission")
+    (tmp_path / "extra").write_bytes(b"other")
+    git("add", "extra")
+    git("commit", "-qm", "extra file")
+    with pytest.raises(ValueError, match="branch changed"):
+        worker.inspect_tree(git, head, base)
+    with pytest.raises(ValueError, match="one new submission"):
+        worker.inspect_tree(git, git("rev-parse", "HEAD").strip().decode(), base)

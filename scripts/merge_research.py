@@ -38,10 +38,15 @@ def site(cid, name):
 
 
 def inspect_tree(git, head, base):
-    parents = git("cat-file", "-p", "FETCH_HEAD").split(b"\n\n", 1)[0].splitlines()
-    if [p[7:].decode() for p in parents if p.startswith(b"parent ")] != [base, head]:
-        raise ValueError("Merge preview is stale")
-    change = git("diff", "--no-renames", "--name-status", "-z", base, "FETCH_HEAD")
+    # GitHub can retain refs/pull/N/merge from an older main. Compute the
+    # prospective tree from the exact two live refs without a checkout.
+    if (git("rev-parse", "refs/heads/target").strip().decode() != base or
+            git("rev-parse", "refs/heads/submission").strip().decode() != head):
+        raise ValueError("The PR or target branch changed")
+    tree = git("merge-tree", "--write-tree", base, head).strip().decode()
+    if not re.fullmatch("[0-9a-f]{40}", tree):
+        raise ValueError("Unexpected merge result")
+    change = git("diff", "--no-renames", "--name-status", "-z", base, tree)
     match = PATH.fullmatch(change)
     if not match:
         raise ValueError("Expected one new submission")
@@ -49,27 +54,28 @@ def inspect_tree(git, head, base):
     path = f"research/submissions/C-{cid:05d}.json"
     if not cid or match[1].decode() != f"{cid:05d}":
         raise ValueError("Noncanonical submission ID")
-    for rev in ("FETCH_HEAD", head):
+    for rev in (tree, head):
         if not git("ls-tree", rev, "--", path).startswith(b"100644 blob "):
             raise ValueError("Expected a regular file")
         if int(git("cat-file", "-s", rev + ":" + path)) > 1048576:
             raise ValueError("Oversized file")
     raw = git("show", head + ":" + path)
-    if git("show", "FETCH_HEAD:" + path) != raw:
+    if git("show", tree + ":" + path) != raw:
         raise ValueError("Merge changes the record")
     return cid, raw
 
 
 def read_tree(pr, main):
-    # Fetch the public merge preview only. No working tree or credential helpers.
+    # Use a temporary bare repository. Fetch history for the merge base, skipping blobs.
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
     with tempfile.TemporaryDirectory() as root:
         def git(*args):
             return subprocess.check_output(["git", "-C", root, *args], env=env, timeout=60)
         git("init", "--bare", "-q")
         git("remote", "add", "origin", f"https://github.com/{REPO}.git")
-        git("fetch", "--quiet", "--depth=2", "--filter=blob:none", "--no-tags", "origin",
-            f"refs/pull/{int(pr['number'])}/merge")
+        git("fetch", "--quiet", "--filter=blob:none", "--no-tags", "origin",
+            "refs/heads/main:refs/heads/target",
+            f"refs/pull/{int(pr['number'])}/head:refs/heads/submission")
         return inspect_tree(git, pr["head"]["sha"], main)
 
 
@@ -115,7 +121,7 @@ def process(number, apply=False, identity_only=False):
     if len(reviews) >= 100 or any(r["state"] == "CHANGES_REQUESTED" for r in reviews):
         return "changes requested"
     # The PR base SHA can still point at the commit from when it was opened.
-    # The merge preview must have the current main tip as its first parent.
+    # Check the current main tip before computing the merge and again before writing.
     main = github("git/ref/heads/main")["object"]["sha"]
     if read_tree(pr, main) != (cid, raw):
         return "mismatch"
