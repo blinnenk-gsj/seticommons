@@ -36,7 +36,7 @@ def test_science_gate(monkeypatch):
 
 
 @pytest.mark.parametrize("case", ["ready", "draft", "extra", "spoof", "tampered", "stale", "changed",
-                                  "wrong_repo", "blocked", "pending", "revoked", "dry", "request_changes"])
+                                  "main_moved", "wrong_repo", "blocked", "pending", "revoked", "dry", "request_changes"])
 def test_pr_gate(case, monkeypatch):
     author = {"login": "tester"}
     repo = {"full_name": worker.REPO}
@@ -68,6 +68,8 @@ def test_pr_gate(case, monkeypatch):
             if case == "changed" and len(reads) > 1:
                 return dict(pr, head=dict(head, sha="3"*40))
             return pr
+        if path == "git/ref/heads/main":
+            return {"object": {"sha": ("5" if case == "main_moved" and len(reads) > 1 else "4") * 40}}
         if "/files?" in path:
             return [dict(status="added", filename="research/submissions/C-00008.json",
                          sha="bad" if case == "tampered" else digest)]
@@ -81,7 +83,12 @@ def test_pr_gate(case, monkeypatch):
 
     monkeypatch.setattr(worker, "site", site)
     monkeypatch.setattr(worker, "github", github)
-    monkeypatch.setattr(worker, "read_tree", lambda pr: (8, b"stale" if case == "stale" else raw))
+
+    def read_tree(pr, main):
+        assert main == "4" * 40 and main != pr["base"]["sha"]
+        return 8, b"stale" if case == "stale" else raw
+
+    monkeypatch.setattr(worker, "read_tree", read_tree)
     state = worker.process(3, case != "dry")
     assert (state == "merged") == (case == "ready")
     assert len(writes) == int(case == "ready")

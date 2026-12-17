@@ -60,16 +60,17 @@ def inspect_tree(git, head, base):
     return cid, raw
 
 
-def read_tree(pr):
+def read_tree(pr, main):
     # Fetch the public merge preview only. No working tree or credential helpers.
     env = {k: v for k, v in os.environ.items() if k not in ("GH_TOKEN", "GITHUB_TOKEN")}
     with tempfile.TemporaryDirectory() as root:
         def git(*args):
             return subprocess.check_output(["git", "-C", root, *args], env=env, timeout=60)
         git("init", "--bare", "-q")
-        git("fetch", "--quiet", "--depth=2", "--no-tags", f"https://github.com/{REPO}.git",
+        git("remote", "add", "origin", f"https://github.com/{REPO}.git")
+        git("fetch", "--quiet", "--depth=2", "--filter=blob:none", "--no-tags", "origin",
             f"refs/pull/{int(pr['number'])}/merge")
-        return inspect_tree(git, pr["head"]["sha"], pr["base"]["sha"])
+        return inspect_tree(git, pr["head"]["sha"], main)
 
 
 def process(number, apply=False, identity_only=False):
@@ -113,12 +114,15 @@ def process(number, apply=False, identity_only=False):
     reviews = github(path + "/reviews?per_page=100")
     if len(reviews) >= 100 or any(r["state"] == "CHANGES_REQUESTED" for r in reviews):
         return "changes requested"
-    if read_tree(pr) != (cid, raw):
+    # The PR base SHA can still point at the commit from when it was opened.
+    # The merge preview must have the current main tip as its first parent.
+    main = github("git/ref/heads/main")["object"]["sha"]
+    if read_tree(pr, main) != (cid, raw):
         return "mismatch"
     if not apply:
         return "ready"
     live = github(path)
-    if (live["base"]["sha"] != pr["base"]["sha"] or live["base"]["ref"] != "main"
+    if (github("git/ref/heads/main")["object"]["sha"] != main or live["base"]["ref"] != "main"
             or live["state"] != "open" or live["draft"] or live["head"]["sha"] != head
             or live.get("mergeable_state") != "clean" or not ready()):
         return "recheck next run"
