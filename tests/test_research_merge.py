@@ -23,8 +23,11 @@ def test_science_gate(monkeypatch):
     c.status = "reviewed"
     assert credit.merge_state(None, c) == "ready"
     c.audit = True
-    assert credit.merge_state(None, c) == "awaiting_audit"
-    c.audit = False
+    assert credit.merge_state(None, c) == "ready"
+    # A second reader cannot substitute for the original independent referee.
+    vote.checks = {"audit": True}
+    assert credit.merge_state(None, c) == "awaiting_review"
+    vote.checks = {}
     c.rerun = True
     assert credit.merge_state(None, c) == "awaiting_reproduction"
     c.reviews.append(NS(reviewer_id=9, reviewer=None, kind="reproduce", reproduced=True, outputs_match=True))

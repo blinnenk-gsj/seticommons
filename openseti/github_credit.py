@@ -85,8 +85,8 @@ def merge_state(db, c):
     """An archive check or maintainer acceptance alone cannot qualify."""
     if not can_submit(c):
         return "ineligible"
-    if c.status in SETTLED_POSITIVE and audit_pending(db, c):
-        return "awaiting_audit"
+    # A spot audit grades the referee in the background. A disagreement
+    # changes the live status to contested, which can_submit excludes.
     independent = [r for r in c.reviews if r.reviewer_id != c.contributor_id and can_vote(r.reviewer)]
     votes = [r for r in independent if r.kind == "review" and not is_audit(r)]
     if not votes or any(r.verdict not in POSITIVE for r in votes):

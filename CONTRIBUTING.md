@@ -28,7 +28,7 @@ python seticommons.py answer LEASE answer.json --attach analysis.py --github
 The desk records the science first. If GitHub fails, retry only `python seticommons.py github-pr NUMBER --publish`.
 Reviews stay on the desk. A PR preserves the public submission under the author's GitHub account.
 The initial check verifies identity and file contents. A separate hourly workflow on trusted main requires
-an independent positive verdict, any requested reproduction and completed spot audits. It rechecks the live
+one independent positive verdict and any required reproduction. Spot audits run in the background. It rechecks the live
 record, Git tree and head commit before merging. A revision goes through the desk with a new ID.
 No one needs a second PR for a reviewed record. Code changes remain subject to ordinary maintainer review.
 

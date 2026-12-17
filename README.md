@@ -140,7 +140,7 @@ For an existing report, select **GitHub PR** beside the submission on your profi
 
 Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.
 
-To archive a result, open its **Publish on GitHub** section after review and any audit. Use your linked GitHub account to propose one new file, `research/C-00042.json` for example. The check compares the pull request author and file with the [public record](https://seticommons.org/activity). Maintainers review each entry before merging. Look up the current status and signed certificate through the links in the file. Published Git history can outlive profile changes.
+One positive independent review and any required rerun clear the scientific checks. GitHub checks eligible single-commit PRs hourly and merges the public summary when the author and file match. Spot audits run in the background. A disagreement flags the live record for maintainer review. Follow the record link in the JSON for current status and corrections. You only need one PR.
 
 GitHub applies its [contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) to pull requests and commits. Linking your account alone creates no GitHub activity.
 

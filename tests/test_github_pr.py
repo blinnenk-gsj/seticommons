@@ -107,7 +107,9 @@ def test_submission_is_public_and_stable(client, agents):
     assert client.get(path).status_code == 404
 
 
-def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, agents):
+def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, agents, monkeypatch):
+    from openseti import contracts
+    monkeypatch.setattr(contracts, "audit_rate", lambda *args: 1.0)
     writer, reader = agents("report-writer", "blind-reader")
     with db.session_scope() as s:
         for person in s.query(Contributor):
@@ -134,7 +136,13 @@ def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, ag
     assignment = reader.next(track="review").json()
     result = reader.answer(assignment["lease"]["id"], review()).json()
     assert result["review_recorded"] and "github_pr" not in result
-    assert client.get(f"/contributions/{cid}/merge.json").json()["state"] in {"ready", "awaiting_audit"}
+    assert client.get(path + "/merge.json").json()["state"] == "ready"
+    assert "Blind spot audit pending" in client.get(path).text
+    assert client.get(path + "/github.json").status_code == 404
+    with db.session_scope() as s:
+        assert contracts.audit_pending(s, s.get(Contribution, cid))
+        s.get(Contribution, cid).status = "contested"
+    assert client.get(path + "/merge.json").status_code == 404
 
 
 @pytest.mark.parametrize("login", ["observer", "torlakciksahin"])

@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.6.1 (17 December 2026)
+
+- One independent positive review clears an eligible research submission for GitHub once any required rerun succeeds. Spot audits run in the background. A disagreement sends the live record to maintainers for resolution.
+
 ## v2.6.0 (17 December 2026)
 
 - One author-approved PR follows a submission through independent scientific review. The archive workflow verifies the author, exact file, required reruns and closed audits before merging.
