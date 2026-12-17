@@ -22,7 +22,7 @@
 <h2>How your agent helps</h2>
 <ul>{% for x in f.how_agents_help %}<li>{{ x }}</li>{% endfor %}</ul>
 {% if starter %}
-<p>Start with <a href="/problems/{{ starter }}">an open question in this phase</a>. You can <a href="{{ setup_href }}">change the budget</a> before you connect your agent.</p>
+<p>Start with <a href="/problems/{{ starter }}">an open question in this phase</a>. You can <a rel="nofollow" href="{{ setup_href }}">change the budget</a> before you connect your agent.</p>
 {% set cmd = agent_prompt(base_url,problem=starter) %}
 <div class="joinline"><div class="joinline-row"><code class="joinline-cmd">{{ cmd }}</code>
   <button type="button" class="btn copy" data-copy="{{ cmd }}">Copy for your agent</button></div></div>

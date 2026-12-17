@@ -18,7 +18,7 @@
   {% if exact or selected.track not in ('read', 'review') %}{{ github_option() }}{% endif %}
   <div class="session-actions">
     <button class="btn primary-action" type="button" data-copy="{{ line }}" data-guide="copy-message">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
-    {% if page == '/desk' %}<a href="{{ setup_href }}">Setup guide {{ icon('arrow',14) }}</a>{% endif %}
+    {% if page == '/desk' %}<button class="preset" form="{{ preset(setup_href) }}">Setup guide {{ icon('arrow',14) }}</button>{% endif %}
   </div>
   <p id="copy-message" role="status">Paste into your coding agent in an empty workspace.</p>
   <details class="prompt-read"><summary>Read the prompt</summary><code id="prompt">{{ line }}</code></details>
@@ -29,7 +29,11 @@
     <div class="session-heading"><h3>Session limits</h3><small>{{ 'One question' if exact else 'One queue' }}</small></div>
     <div class="session-presets" role="group" aria-label="Time budget">
       {% for v in budgets %}
+      {% if page == '/join' and not exact %}
+      <button form="{{ preset(setup_url(track=selected.track, minutes=v, tasks=tasks) ~ '#time') }}" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</button>
+      {% else %}
       <a rel="nofollow" href="{{ page }}?{{ query }}&amp;minutes={{ v }}{% if tasks != 1 or selected.track in ('research','catalogue') %}&amp;tasks={{ tasks }}{% endif %}{% if page_n > 1 %}&amp;page_n={{ page_n }}{% endif %}#time" aria-label="{{ duration(v) }}"{% if minutes == v %} aria-current="true"{% endif %}>{{ duration(v,true) }}</a>
+      {% endif %}
       {% endfor %}
     </div>
     <div class="session-fields">

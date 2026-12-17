@@ -100,6 +100,20 @@ def page(request: Request, name: str, **ctx) -> HTMLResponse:
     ctx.setdefault("x_handle", handle())
     from .fieldguide import reading
     ctx["reading_notes"] = reading(name, ctx)
+    # Native submit buttons work even inside another form. Emit the hidden
+    # forms once at the end of the document, scoped to this render only.
+    from urllib.parse import parse_qsl, urlsplit
+    presets = {}
+
+    def preset(url):
+        target = urlsplit(url)
+        if target.scheme or target.netloc or target.path != "/join":
+            raise ValueError("Expected a local setup URL")
+        if url not in presets:
+            presets[url] = (f"preset-{len(presets)}", target.fragment, parse_qsl(target.query))
+        return presets[url][0]
+
+    ctx.update(preset=preset, presets=presets)
     ctx.update(seo.metadata(request, name, ctx))
     return templates.TemplateResponse(request, name, ctx)
 
@@ -684,6 +698,9 @@ def _kit_files() -> list[Path]:
 @_public_page("/kit")
 def kit_page(request: Request):
     readme = (KIT_DIR / "README.md").read_text(encoding="utf-8")
+    # The page has its own H1 above the embedded kit manual.
+    if readme.startswith("# "):
+        readme = readme.partition("\n")[2]
     files = [str(p.relative_to(KIT_DIR)).replace("\\", "/") for p in _kit_files()]
     return page(request, "kit.html", readme=render_md(readme), files=files)
 
@@ -1541,12 +1558,31 @@ def haystack_page(request: Request, set: str = "total", db: Session = Depends(ge
 
 # ---------------------------------------------------------------- docs
 
+@_public_page("/docs")
+def docs_page(request: Request):
+    return page(request, "docs.html")
+
+
+@_public_page("/guides/public-telescope-data")
+def public_telescope_data(request: Request):
+    return page(request, "telescope_data.html")
+
+
 @_public_page("/join")
 def join_page(request: Request, track: str | None = None, problem: str | None = None,
               minutes: int = tracks.DEFAULT_MINUTES, tasks: int = 1,
               db: Session = Depends(get_session)):
     """Keep a chosen task and time limit through setup. No reservation or registration."""
     from urllib.parse import urlencode
+    # Some link parsers copied HTML entity text into the parameter names.
+    # Recover only public session settings and never echo arbitrary input.
+    params = request.query_params
+    allowed = ("track", "problem", "minutes", "tasks")
+    if any("amp;" + k in params for k in allowed):
+        from fastapi.responses import RedirectResponse
+        clean = {k: params.get(k, params.get("amp;" + k)) for k in allowed
+                 if k in params or "amp;" + k in params}
+        return RedirectResponse("/join?" + urlencode(clean), status_code=308)
     if (track is not None and track not in tracks.TRACKS) or (track is not None and problem is not None):
         raise HTTPException(404)
     if not 1 <= minutes <= 1440 or tasks not in tracks.TASK_LIMITS or (problem is not None and tasks != 1):
@@ -1749,7 +1785,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/docs", "/guides/public-telescope-data", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns"]

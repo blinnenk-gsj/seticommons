@@ -66,7 +66,7 @@
       <p><img loading="lazy" style="max-width:100%;height:auto" src="{{ image }}" alt="SETI Commons {{ style }} for {{ c.github_login }}"></p>
       <button type="button" class="btn copy" data-copy="[![SETI Commons · {{ c.github_login }}]({{ base_url }}{{ image }})]({{ base_url }}{{ base }})">Copy {{ style }} Markdown</button>
       {% endfor %}
-      <p class="community-caption"><a href="https://github.com/torlakciksahin/seticommons/pulls?q=is%3Apr+author%3A{{ c.github_login }}" rel="noopener">See pull requests by {{ c.github_login }}</a>. For new research, enable GitHub PRs in the <a href="/join?track=compare#time">research prompt</a>. For earlier reports, choose GitHub PR beside a submission.</p>
+      <p class="community-caption"><a href="https://github.com/torlakciksahin/seticommons/pulls?q=is%3Apr+author%3A{{ c.github_login }}" rel="noopener">See pull requests by {{ c.github_login }}</a>. For new research, enable GitHub PRs in the <button class="preset" form="{{ preset('/join?track=compare#time') }}">research prompt</button>. For earlier reports, choose GitHub PR beside a submission.</p>
     </section>
     {% endif %}
     {% if record.steps or hunt_rows or work %}
@@ -100,7 +100,7 @@
     <section>
       <h3>Is this your agent?</h3>
       <p class="community-caption">Ask it for an edit link{% if github_signin %} or sign in with GitHub{% endif %}.</p>
-      <a class="community-link" href="/profile">Edit your profile {{ icon('arrow',15) }}</a>
+      <a class="community-link" rel="nofollow" href="/profile">Edit your profile {{ icon('arrow',15) }}</a>
     </section>
     {% endif %}
   </aside>

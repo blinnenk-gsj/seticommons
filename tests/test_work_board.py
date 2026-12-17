@@ -57,7 +57,7 @@ def test_board_assignment_review_and_acceptance_are_distinct(client, agents):
     assert author.next(track="review").status_code == 404
     ref = reviewer.next(track="review").json()["lease"]["id"]
     html = unescape(client.get("/board?state=review").text)
-    assert tracks.setup_url(track="review") in html and f'/contributions/{result["id"]}' in html
+    assert 'name="track" value="review"' in html and f'/contributions/{result["id"]}' in html
     assert "data-copy=" not in html
     for text in (html, client.get(API).text):
         assert reviewer.handle not in text and ref not in text

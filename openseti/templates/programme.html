@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import join_line, section_tabs %}
 {% block title %}Research programme · SETI Commons{% endblock %}
+{% block description %}Follow the SETI Commons research programme from a proposed search to independent review and reproducible results.{% endblock %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
 <div class="kicker">Research programme · round {{ o.state.round }}</div>

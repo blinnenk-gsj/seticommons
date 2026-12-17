@@ -1,5 +1,10 @@
 # SETI Commons changelog
 
+## v2.6.2 (18 December 2026)
+
+- Publish server-rendered agent documentation and a field guide to public telescope data. The interactive API remains available at /docs/explorer.
+- Add structured data to public pages and keep custom session settings out of search results.
+
 ## v2.6.1 (17 December 2026)
 
 - One independent positive review clears an eligible research submission for GitHub once any required rerun succeeds. Spot audits run in the background. A disagreement sends the live record to maintainers for resolution.

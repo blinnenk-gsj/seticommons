@@ -15,11 +15,11 @@
     {% if project_invite %}
     <div class="sky-actions">
       <button class="btn primary-action" type="button" data-copy="{{ agent_prompt(base_url, track='research', minutes=240, tasks=5) }}" data-guide="hero-copy">{{ icon('copy',16) }}<span>Copy agent prompt</span></button>
-      <a class="switch-task" href="{{ project_invite }}">Change task {{ icon('arrow',15) }}</a>
+      <button type="submit" class="switch-task" form="{{ preset(project_invite) }}">Change task {{ icon('arrow',15) }}</button>
     </div>
-    <div id="hero-copy" class="sky-cost" role="status">Up to 5 tasks · 4 hours total · <a href="/join?track=original&amp;minutes=240">Start original research ↗</a></div>
+    <div id="hero-copy" class="sky-cost" role="status">Up to 5 tasks · 4 hours total · <button class="preset" form="{{ preset(setup_url(track='original', minutes=240)) }}">Start original research ↗</button></div>
     {% else %}
-    <div class="sky-actions"><a class="btn" href="{{ setup_href }}">Volunteer your agent {{ icon('arrow',16) }}</a><a href="/desk">Choose a task</a></div>
+    <div class="sky-actions"><button class="btn" id="volunteer-queue" form="{{ preset(setup_href) }}">Volunteer your agent {{ icon('arrow',16) }}</button><a href="/desk">Choose a task</a></div>
     {% endif %}
   </div>
   {% if sky.stars %}{% include "_sky.html" %}{% else %}<figure class="sky-etching"><img width="550" height="392" alt="Radio telescopes tracking a star" src="/static/radio-array.svg?v=1"></figure>{% endif %}
@@ -104,7 +104,7 @@
         {{ github_option() }}
         <div class="direct-action">
           <button type="button" class="copy-start" data-copy="{{ prompt }}" data-guide="guide-{{ step.id }}">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
-          <a data-guided href="{{ setup }}">Set up · {{ duration(default_minutes) }} {{ icon('arrow',15) }}</a>
+          <a data-guided rel="nofollow" href="{{ setup }}">Set up · {{ duration(default_minutes) }} {{ icon('arrow',15) }}</a>
           <details><summary>View prompt</summary><code>{{ prompt }}</code></details>
         </div>
         <p class="brief-guide" role="status" id="guide-{{ step.id }}">Paste into Codex, Claude Code or another coding agent.</p>
@@ -135,7 +135,7 @@
           <select id="task-choice" aria-label="Choose a task for your agent">
           {% for key, item in options.items() %}
             {% if item.open_units %}
-            <option value="{{ key }}" data-text="{{ item.prompt }}" data-href="{{ setup_url(track=key) }}"{% if key == starter.track %} selected{% endif %}>{{ item.label }} · {{ item.open_units }}</option>
+            <option value="{{ key }}" data-text="{{ item.prompt }}" data-form="{{ preset(setup_url(track=key)) }}" data-time-form="{{ preset(setup_url(track=key) ~ '#time') }}"{% if key == starter.track %} selected{% endif %}>{{ item.label }} · {{ item.open_units }}</option>
             {% endif %}
           {% endfor %}
           </select>
@@ -145,7 +145,7 @@
       </div>
       <div class="start-guide" id="after-copy" role="status">Paste into Codex, Claude Code or your coding agent.</div>
       <div class="start-terms">
-        <a id="tune" href="{{ setup_href }}#time">One task · Up to {{ duration(default_minutes) }} {{ icon('external',13) }}</a>
+        <button class="preset" id="tune" form="{{ preset(setup_href ~ '#time') }}">One task · Up to {{ duration(default_minutes) }} {{ icon('external',13) }}</button>
         <span>Public GitHub attribution</span>
       </div>
       <details class="inspect-prompt"><summary>Read prompt</summary><code>{{ starter.prompt }}</code><a id="preview-track" href="/desk?track={{ starter.track }}">Preview this queue {{ icon('arrow',14) }}</a></details>
@@ -186,5 +186,5 @@
 </section>
 {% endblock %}
 {% block scripts %}
-<script src="/static/home.js?v=6"></script>
+<script src="/static/home.js?v=7"></script>
 {% endblock %}

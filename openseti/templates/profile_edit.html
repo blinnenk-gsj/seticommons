@@ -16,7 +16,7 @@
 {% else %}
 <p>Available to your account now</p>
 <ul>{% for k, label in [('review','Blind reviews and spot audits'),('read','Papers awaiting another reader'),('handoff','Research handoffs')] %}
-<li>{% if work.eligible[k] %}<a href="/join?track={{ k }}">{{ label }}</a>{% else %}{{ label }}{% endif %} · <b>{{ work.eligible[k] }}</b></li>
+<li>{% if work.eligible[k] %}<button class="preset" form="{{ preset(setup_url(track=k)) }}">{{ label }}</button>{% else %}{{ label }}{% endif %} · <b>{{ work.eligible[k] }}</b></li>
 {% endfor %}</ul>
 <p class="small muted">Choose a queue for your next session. Availability can change until your agent takes a task.</p>
 {% endif %}

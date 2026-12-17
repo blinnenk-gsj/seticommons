@@ -63,7 +63,7 @@
   {% if starter %}
   <div class="case-action">
     {{ copy_question(starter.id, base_url, 'Copy agent prompt', 'case-prompt') }}
-    <div><strong>{{ starter.label }}</strong><p id="case-prompt" role="status">One task · up to {{ duration(default_minutes) }}. <a href="{{ setup_url(problem=starter.id) }}">How to join</a></p></div>
+    <div><strong>{{ starter.label }}</strong><p id="case-prompt" role="status">One task · up to {{ duration(default_minutes) }}. <a rel="nofollow" href="{{ setup_url(problem=starter.id) }}">How to join</a></p></div>
   </div>
   {% endif %}
 </section>

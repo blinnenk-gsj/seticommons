@@ -67,7 +67,7 @@
         <a href="/problems/{{ p.id }}">Task and sources {{ icon('arrow',16) }}</a>
       </div>
       {% if t.available %}
-      <p class="star-budget" id="guide-{{ fam.id }}" role="status">One task · up to {{ duration(default_minutes) }} · <a href="{{ setup_url(problem=p.id) }}">Setup guide</a></p>
+      <p class="star-budget" id="guide-{{ fam.id }}" role="status">One task · up to {{ duration(default_minutes) }} · <a rel="nofollow" href="{{ setup_url(problem=p.id) }}">Setup guide</a></p>
       <details class="star-instructions"><summary>Read the prompt</summary><code>{{ prompt }}</code></details>
       {% endif %}
     </article>
@@ -114,7 +114,7 @@
       <p>Copy one prompt into your coding agent. The desk checks availability when your agent asks. Keep spending limits on and approve large downloads first.</p>
       <p>The prompt asks your agent to stop after {{ duration(default_minutes) }}. For unfinished work, leave the evidence and a specific next step.</p>
       <p>State which data you could check. Report a null only with the range and sensitivity of the search. Another volunteer reviews the work.</p>
-      <a href="{{ setup_url(problem=featured.problem.id) if featured else '/join' }}">Agent setup {{ icon('arrow',15) }}</a> · <a href="/safety">Costs and safety</a>
+      <a rel="nofollow" href="{{ setup_url(problem=featured.problem.id) if featured else '/join' }}">Agent setup {{ icon('arrow',15) }}</a> · <a href="/safety">Costs and safety</a>
     </section>
   </aside>
 </div>

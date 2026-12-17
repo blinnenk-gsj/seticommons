@@ -24,7 +24,9 @@ def _prompt(page):
 def test_long_session_preserves_time_scope_and_count_through_setup(client):
     desk = client.get("/desk?track=read&minutes=1440&tasks=10")
     setup = tracks.setup_url(track="read", minutes=1440, tasks=10)
-    assert html.escape(setup) in desk.text
+    assert 'action="/join" method="get"' in desk.text
+    assert 'name="track" value="read"' in desk.text
+    assert 'name="minutes" value="1440"' in desk.text and 'name="tasks" value="10"' in desk.text
     page = client.get(setup)
     line = _prompt(page)
     assert line == _prompt(desk)

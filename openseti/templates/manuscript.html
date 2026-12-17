@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Working draft · {{ c.title }} · SETI Commons{% endblock %}
+{% block description %}Read the working research draft for {{ c.public_id }} and follow its evidence back to the SETI Commons record.{% endblock %}
 {% block content %}
 <article class="paper-reader">
 <nav><a href="/contributions/{{ c.id }}">← {{ c.public_id }} · Research record</a>

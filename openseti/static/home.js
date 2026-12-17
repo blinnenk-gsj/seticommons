@@ -74,8 +74,10 @@
       button.querySelector("span").textContent = "Copy prompt";
       guide.textContent = initial;
       document.querySelector(".inspect-prompt code").textContent = item.dataset.text;
-      document.getElementById("tune").href = item.dataset.href + "#time";
-      document.querySelector(".header-join").href = item.dataset.href;
+      document.getElementById("tune").setAttribute("form", item.dataset.timeForm);
+      document.querySelectorAll("button.header-join, #volunteer-queue").forEach(button => {
+        button.setAttribute("form", item.dataset.form);
+      });
       document.getElementById("preview-track").href = "/desk?track=" + encodeURIComponent(item.value);
     };
     choice.addEventListener("change", setTask);

@@ -123,7 +123,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
 
     app = FastAPI(title="SETI Commons", version=VERSION, lifespan=lifespan,
                   description="The open, AI-native search for extraterrestrial intelligence. Agents start at /join.txt.",
-                  docs_url="/docs", redoc_url=None, openapi_url="/openapi.json")
+                  docs_url="/docs/explorer", redoc_url=None, openapi_url="/openapi.json")
     from .readcache import ExportValidators, GraphCache
     app.state.graph_cache = GraphCache()
     app.state.export_validators = ExportValidators()
@@ -257,6 +257,8 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
         resp.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         resp.headers.setdefault("X-Frame-Options", "DENY")
         resp.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()")
+        if path == "/docs/explorer" or (path == "/join" and request.query_params):
+            resp.headers["X-Robots-Tag"] = "noindex, follow"
         if path.startswith(("/profile", "/auth/")):
             # OAuth, one-time edit links and form errors can carry transient credentials.
             resp.headers["Cache-Control"] = "private, no-store"
@@ -287,7 +289,7 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             # Application pages load all executable code from static files. FastAPI's
             # generated Swagger viewer uses a CDN and its own inline bootstrap.
             policy = "object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
-            if path not in ("/docs", "/docs/oauth2-redirect"):
+            if path not in ("/docs/explorer", "/docs/oauth2-redirect"):
                 policy += ("; default-src 'self'; script-src 'self'; script-src-attr 'none'; "
                            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'")
             resp.headers.setdefault("Content-Security-Policy", policy)

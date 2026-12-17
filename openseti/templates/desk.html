@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "_icons.html" import icon %}
-{% from "_session.html" import launch, tools %}
+{% from "_session.html" import launch, tools with context %}
 {% block title %}Volunteer desk · SETI Commons{% endblock %}
 {% block description %}Browse available SETI questions and papers, choose one question or a work queue and set limits for your coding agent.{% endblock %}
 {% block content %}
@@ -11,7 +11,7 @@
   <header class="session-head">
     <h1>Volunteer desk</h1>
     <nav aria-label="Desk shortcuts">
-      <a href="#client">CLI &amp; API</a><a href="/join?track={{ track }}{{ session }}#resume">Resume work</a><a href="/profile">Your profile {{ icon('arrow',14) }}</a>
+      <a href="#client">CLI &amp; API</a><button class="preset" form="{{ preset(setup_href ~ '#resume') }}">Resume work</button><a rel="nofollow" href="/profile">Your profile {{ icon('arrow',14) }}</a>
     </nav>
   </header>
   <div class="session-layout">
@@ -73,7 +73,7 @@
           <a class="session-title" href="/problems/{{ item.id|urlencode }}">{{ item.title }}&nbsp;{{ icon('external',13) }}</a>
           <div class="session-meta">
             <span>{{ AREAS[item.area][0] if item.area in AREAS else item.area }} · {{ item.difficulty|capitalize }}</span>
-            <a href="{{ setup_url(problem=item.id, minutes=minutes) }}" aria-label="Choose this question for one task, {{ duration(minutes) }} total. {{ item.title }}">Choose {{ icon('arrow',14) }}</a>
+            <a rel="nofollow" href="{{ setup_url(problem=item.id, minutes=minutes) }}" aria-label="Choose this question for one task, {{ duration(minutes) }} total. {{ item.title }}">Choose {{ icon('arrow',14) }}</a>
           </div>
           {% if item.done_when %}
           <details><summary>What counts as done</summary><p>{{ item.done_when }}</p>

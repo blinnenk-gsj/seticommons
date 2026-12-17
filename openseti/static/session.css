@@ -61,9 +61,9 @@
 .session-launch .session-facts {color:var(--muted);margin:7px 0 0}
 .session-budget {margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .session-presets {display:flex;gap:5px;margin:12px 0}
-.session-presets a {display:flex;flex:1;justify-content:center;align-items:center;min-height:36px;white-space:nowrap;color:var(--muted);border:1px solid var(--line);border-radius:4px;font-size:.83rem}
-.session-presets a:first-child {flex:1.35}
-.session-presets a:hover,.session-presets a[aria-current] {text-decoration:none;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.session-presets :is(a,button) {display:flex;flex:1;justify-content:center;align-items:center;min-height:36px;white-space:nowrap;color:var(--muted);border:1px solid var(--line);border-radius:4px;font-size:.83rem}
+.session-presets :is(a,button):first-child {flex:1.35}
+.session-presets :is(a,button):hover,.session-presets :is(a,button)[aria-current] {text-decoration:none;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .session-fields {display:flex;gap:9px;align-items:end}
 .session-fields label {font-size:.82rem;color:var(--muted);font-weight:560;flex:1}
 .session-fields input[type=number],.session-fields select,.session-fields button {display:block;width:100%;min-width:0;height:40px;margin-top:5px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:500 1rem var(--font);color:var(--ink)}
@@ -113,7 +113,7 @@
   .session-jump a {padding-block:7px}
   .session-heading h2,.session-heading h3 {font-size:1.03rem}
   .session-steps li {padding-left:24px}
-  .session-presets a {min-height:40px}
+  .session-presets :is(a,button) {min-height:40px}
   .session-command {align-items:baseline}
 }
 @media (max-width:520px) {

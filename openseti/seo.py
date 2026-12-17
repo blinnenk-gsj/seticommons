@@ -18,7 +18,7 @@ _FACETS = {"q", "case", "area", "kind", "era", "context", "sort", "access", "fam
 def metadata(request, template, ctx):
     base = config.settings.base_url
     path = request.url.path
-    noindex = False
+    noindex = (path == "/join" and bool(request.query_params)) or path.startswith(("/profile", "/auth/"))
     n = 1
     params = {}
     if template == "contributor.html":

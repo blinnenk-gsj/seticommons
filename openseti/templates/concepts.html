@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% from "_macros.html" import section_tabs, status_pill %}
 {% block title %}New concepts · SETI Commons{% endblock %}
+{% block description %}Propose a new technosignature search and see how volunteers test its predictions against observations.{% endblock %}
 {% block content %}
 {{ section_tabs('research', request.url.path) }}
 <div class="kicker">Round {{ state.round }} concept call</div>

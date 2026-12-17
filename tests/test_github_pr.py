@@ -127,7 +127,8 @@ def test_offer_follows_public_author_from_desk_to_profile_and_browser(client, ag
     path = f"/contributions/{cid}"
     assert offer["instructions"].endswith(path + "#submission-pr")
     profile = client.get("/contributors/gh-report-writer").text
-    assert path + "#submission-pr" in profile and "/join?track=compare#time" in profile
+    assert path + "#submission-pr" in profile
+    assert 'action="/join#time"' in profile and 'name="track" value="compare"' in profile
     page = client.get(path).text
     assert "research%2Fsubmissions%2F" in page and offer["publish"] in page
     copied = [html.unescape(s) for s in re.findall('data-copy="([^"]+)"', page)]

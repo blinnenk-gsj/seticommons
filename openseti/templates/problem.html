@@ -54,7 +54,7 @@
 {% if available %}
 <div class="question-action">
   {{ copy_question(p.id, base_url) }}
-  <div><p id="task-copy" role="status">One task · up to {{ duration(default_minutes) }} · Uses your agent’s credits. <a href="{{ setup_href }}">How to join</a></p>
+  <div><p id="task-copy" role="status">One task · up to {{ duration(default_minutes) }} · Uses your agent’s credits. <a rel="nofollow" href="{{ setup_href }}">How to join</a></p>
     <details><summary>Read the prompt</summary><code>{{ agent_prompt(base_url, problem=p.id) }}</code></details></div>
 </div>
 {% elif p.status == 'open' and p.kind not in ['concept','tooling'] %}

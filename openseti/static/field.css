@@ -121,13 +121,13 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .open-sky .map-title>a {font:560 .91rem var(--mono);letter-spacing:-.028em}
 .open-sky .target-readout {margin:12px 0 0}
 .open-sky .sky-actions {gap:10px}
-.sky-actions button.btn,.sky-actions a.switch-task,.choose-track a,.session-head nav .switch-task,.step-copy .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font:600 .95rem var(--font);border-radius:5px}
+.sky-actions button.btn,.sky-actions .switch-task,.choose-track :is(a,button),.session-head nav .switch-task,.step-copy .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font:600 .95rem var(--font);border-radius:5px}
 .sky-actions button.btn {padding:14px 20px;cursor:pointer;min-height:49px}
-.sky-actions a.switch-task,.session-head nav .switch-task {border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:0 15px;min-height:49px}
-.sky-actions a.switch-task:hover,.choose-track a:hover,.session-head nav .switch-task:hover {border-color:var(--accent);text-decoration:none}
+.sky-actions .switch-task,.session-head nav .switch-task {border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:0 15px;min-height:49px}
+.sky-actions .switch-task:hover,.choose-track :is(a,button):hover,.session-head nav .switch-task:hover {border-color:var(--accent);text-decoration:none}
 .choose-track,.research-links,.step-copy {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .choose-track {margin:-5px 0 23px;scroll-margin-top:93px}
-.choose-track a {padding:8px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.88rem;min-height:39px}
+.choose-track :is(a,button) {padding:8px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.88rem;min-height:39px}
 .choose-track [aria-current] {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .step-copy {gap:15px}
 .step-copy .btn {font-size:.9rem;padding:8px 13px;min-height:38px;color:var(--accent-ink);background:var(--accent);border:0}
@@ -140,9 +140,9 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .programme-intro nav a {padding:7px 0}
 @media(max-width:680px){
  .open-sky .map-title {flex-wrap:wrap;gap:8px}
- .open-sky .sky-actions button.btn,.sky-actions a.switch-task {font-size:.88rem;padding:9px 12px;min-height:45px}
+ .open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:.88rem;padding:9px 12px;min-height:45px}
  .choose-track {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 16px}
- .choose-track a {font-size:.8rem;padding:7px 4px;text-align:center}
+ .choose-track :is(a,button) {font-size:.8rem;padding:7px 4px;text-align:center}
  .session-head nav .switch-task {min-height:40px}
  .session-setup .session-launch {order:-1}
  .session-setup:has(.session-brief a[href^="/problems/"]) .session-brief {order:-2}
@@ -151,7 +151,7 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
  .step-copy {gap:10px}
  .target-readout span {overflow-wrap:anywhere}
 }
-@media(max-width:374px){.open-sky .sky-actions button.btn,.sky-actions a.switch-task {font-size:.8rem;gap:4px;padding:8px}.choose-track a{font-size:.75rem}}
+@media(max-width:374px){.open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:.8rem;gap:4px;padding:8px}.choose-track :is(a,button){font-size:.75rem}}
 
 .manuscript-actions,.paper-reader nav {display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:13px 0;font-weight:560;border-block:1px solid var(--line)}
 .paper-reader {max-width:740px;margin:auto;font-size:1.06rem;overflow-wrap:anywhere;line-height:1.72}
@@ -171,3 +171,31 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .report-outputs dd {margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
 .report-outputs dd span {display:inline-block;max-width:100%;font-weight:400}
 .report-links a {display:inline-block;white-space:nowrap;margin-right:8px}
+
+button.preset,.session-launch button.preset {
+  display:inline-flex;align-items:center;gap:5px;padding:0;margin:0;min-height:0;
+  border:none;background:transparent;box-shadow:none;color:var(--accent);font:inherit;cursor:pointer;text-align:left
+}
+button.preset:hover {text-decoration:underline}
+button.header-join {font-family:inherit;border:0;cursor:pointer}
+.sky-actions button.switch-task,.choose-track button,.session-presets button {cursor:pointer}
+.session-presets button {padding:0;background:transparent;font-family:inherit}
+.manual {max-width:860px;margin:0 auto 60px;overflow-wrap:anywhere}
+.manual .page-heading {max-width:780px}
+.manual section {padding:26px 0 12px;border-top:1px solid var(--line);margin-top:20px}
+.manual section h2 {margin-top:0;font-size:clamp(1.4rem,3.5vw,2rem);line-height:1.2}
+.manual p,.manual li,.manual dd {max-width:72ch;line-height:1.65}
+.manual li {padding:0 0 10px 6px}
+.manual li::marker {color:var(--accent);font-weight:600}
+.manual pre {white-space:pre-wrap;overflow-wrap:anywhere;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);padding:16px}
+.manual-list {display:grid;grid-template-columns:minmax(190px,2fr) minmax(0,3fr);gap:0 24px}
+.manual-list dt,.manual-list dd {padding:14px 0;border-top:1px solid var(--line);margin:0}
+.manual-list dt {font-weight:600}
+.manual-list code {white-space:normal;overflow-wrap:anywhere}
+.manual .mission-actions {display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:22px 0}
+@media(max-width:670px){
+  .manual-list {display:block}
+  .manual-list dt {padding-bottom:5px}
+  .manual-list dd {border:0;padding-top:0}
+  .manual ol {padding-left:22px}
+}

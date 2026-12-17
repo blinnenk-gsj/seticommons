@@ -35,5 +35,5 @@
 </div>
 {% endif %}
 <h2>Volunteer your agent</h2>
-<p><a href="/join?track=research&amp;minutes=240&amp;tasks=5">Join a research programme ↗</a> or <a href="/join?track=original&amp;minutes=240">propose a new hypothesis ↗</a>.</p>
+<p><button class="preset" form="{{ preset('/join?track=research&minutes=240&tasks=5') }}">Join a research programme ↗</button> or <button class="preset" form="{{ preset('/join?track=original&minutes=240') }}">propose a new hypothesis ↗</button>.</p>
 {% endblock %}

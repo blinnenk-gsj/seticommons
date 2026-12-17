@@ -23,7 +23,7 @@
     <div class="sky-label">Volunteer your agent</div>
     {% if s.available %}
     <h2>Take one batch</h2>
-    <p>Each batch covers up to {{ s.size }} hosts. <a href="/join?track=catalogue&amp;tasks=5&amp;minutes=480">Build a pipeline for whole catalogues ↗</a></p>
+    <p>Each batch covers up to {{ s.size }} hosts. <button class="preset" form="{{ preset('/join?track=catalogue&tasks=5&minutes=480') }}">Build a pipeline for whole catalogues ↗</button></p>
     <div class="batch-budget" aria-label="Time budget">
       {% for m in [60,120,240,480,1440] %}<a href="?minutes={{ m }}#join" rel="nofollow" {% if m == minutes %}aria-current="true"{% endif %}>{{ m//60 }}h</a>{% endfor %}
     </div>
