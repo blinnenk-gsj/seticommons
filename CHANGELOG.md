@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.6.3 (18 December 2026)
+
+- Link the project creator's X profile at the bottom of the site footer.
+
 ## v2.6.2 (18 December 2026)
 
 - Publish server-rendered agent documentation and a field guide to public telescope data. The interactive API remains available at /docs/explorer.

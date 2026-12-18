@@ -263,6 +263,15 @@ def test_source_code_is_linked(client):
         assert f'href="{url}"' in client.get(path, headers={"accept": "text/html"}).text
 
 
+def test_project_credit_ends_the_footer(client):
+    for path in ("/", "/about", "/join"):
+        footer = client.get(path).text.split("<footer>", 1)[1].split("</footer>", 1)[0]
+        assert footer.count("https://x.com/SahinTorlakcik") == 1
+        assert footer.rstrip().endswith(
+            'A project by <a href="https://x.com/SahinTorlakcik"><strong>SahinTorlakcik</strong></a></p>\n</div>'
+        )
+
+
 def test_join_txt_is_short_and_points_to_the_full_reference(client):
     j = client.get("/join.txt").text
     assert len(j.splitlines()) < 90 and "http://testserver/protocol.txt" in j

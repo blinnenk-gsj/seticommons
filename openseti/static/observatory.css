@@ -240,6 +240,9 @@ footer nav {display:flex;flex-direction:column;gap:4px}
 footer nav strong {color:var(--ink);margin-bottom:6px;font-weight:660}
 .foot-name a {font-size:1.16rem;color:var(--ink);font-weight:700;letter-spacing:-.03em}
 .foot-name p {line-height:1.55;margin-top:10px;max-width:26ch}
+.project-credit {grid-column:1/-1;margin:0;text-align:center;font-size:.9rem}
+.project-credit a {color:var(--accent)}
+.project-credit a:hover,.project-credit a:focus-visible {text-decoration:underline}
 .credits {grid-column:1/-1;padding-top:20px;margin-top:6px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;font-size:.82rem}
 @media (max-width:1080px){
   nav.main {gap:4px}
