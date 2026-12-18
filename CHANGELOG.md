@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.6.4 (18 December 2026)
+
+- Show the X logo beside the creator's handle in the footer.
+
 ## v2.6.3 (18 December 2026)
 
 - Link the project creator's X profile at the bottom of the site footer.

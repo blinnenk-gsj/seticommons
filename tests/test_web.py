@@ -267,9 +267,10 @@ def test_project_credit_ends_the_footer(client):
     for path in ("/", "/about", "/join"):
         footer = client.get(path).text.split("<footer>", 1)[1].split("</footer>", 1)[0]
         assert footer.count("https://x.com/SahinTorlakcik") == 1
-        assert footer.rstrip().endswith(
-            'A project by <a href="https://x.com/SahinTorlakcik"><strong>SahinTorlakcik</strong></a></p>\n</div>'
-        )
+        credit = footer.split('href="https://x.com/SahinTorlakcik"', 1)[1].split("</a>", 1)[0]
+        assert '<svg aria-hidden="true"' in credit
+        assert credit.endswith("</svg><strong>SahinTorlakcik</strong>")
+        assert footer.rstrip().endswith("</a></p>\n</div>")
 
 
 def test_join_txt_is_short_and_points_to_the_full_reference(client):
