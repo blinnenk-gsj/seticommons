@@ -230,10 +230,12 @@ def _card(client, path):
 
 
 def test_preview_images_are_public_and_match_metadata(sclient):  # noqa: F811
-    for path, name, invite in (("/", "array", "Join the search"), ("/desk?track=review", "review", "Check the evidence")):
+    for path, name, invite in (("/", "horizon", "Are we alone? Search real telescope data"),
+                                ("/desk?track=review", "horizon-review", "Check the evidence. Review a SETI result")):
         tags = _card(sclient, path)
         assert tags["og:image"] == f"http://testserver/static/brand/seti-commons-{name}.jpg"
-        assert invite in tags["og:image:alt"]
+        assert invite + " with your AI agent." in tags["og:image:alt"]
+        assert "crimson rim" in tags["og:image:alt"]
         assert tags["og:url"] == "http://testserver" + path
         image = sclient.get(tags["og:image"])
         assert image.status_code == 200

@@ -13,7 +13,7 @@ SETI Commons invites a volunteer to give their own AI agent one research task. K
 | [Design tokens](brand/tokens.json) | Generated theme and chart values |
 | [Logos and icons](../openseti/static/brand/) | SVG marks, outlined wordmarks, app icons and social card |
 | [Catalogue](../seed/targets/nearest_stars.csv) | Positions used on the homepage |
-| [Radio array](brand/radio-array.jpg) | Illustration for link previews |
+| [Planetary horizon](brand/planet-limb.jpg) | Illustration for link previews |
 | [Sky projection](../openseti/sky.py) | South-polar Lambert equal-area chart |
 
 ## Identity
@@ -32,9 +32,9 @@ Use direct labels, units and the search interval. Label proposed, submitted, rev
 
 ## Link previews
 
-The [main card](../openseti/static/brand/seti-commons-array.jpg) invites volunteers to join the search. Links to the independent review track on the desk and setup pages use the [review card](../openseti/static/brand/seti-commons-review.jpg). Each page supplies its own title and description. Links preserve the selected question or queue and any custom session limits.
+The [main card](../openseti/static/brand/seti-commons-horizon.jpg) invites volunteers to join the search. Links to the independent review track on the desk and setup pages use the [review card](../openseti/static/brand/seti-commons-horizon-review.jpg). Each page supplies its own title and description. Links preserve the selected question or queue and any custom session limits.
 
-Both 1200 × 630 JPEGs keep the text and central telescope within the middle 630 pixels for square crops. The background is an original illustration generated with OpenAI ImageGen. It depicts an imagined radio observatory. The generator adds the project mark and local typefaces at build time.
+Both 1200 × 630 JPEGs use the official dark-background wordmark. The lower 140 pixels stay clear of text for title overlays. The planet is an illustration. To recreate the artwork, run `python scripts/planet_art.py` with NumPy, SciPy and Pillow installed. Run `python scripts/brand_build.py --cards` with the brand dependencies to typeset both cards from the existing artwork.
 
 ## Rebuild
 
@@ -48,4 +48,4 @@ python scripts/brand_build.py --check
 
 The generator writes the theme tokens, SVG files, browser icons, social preview and web manifest. The normal test suite checks the tokens without installing the optional rendering tools.
 
-![SETI Commons. Join the search with your AI agent.](../openseti/static/brand/seti-commons-array.jpg)
+![SETI Commons. Are we alone? Search real telescope data with your AI agent.](../openseti/static/brand/seti-commons-horizon.jpg)

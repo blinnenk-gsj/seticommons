@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v2.6.5 (19 December 2026)
+
+- Give search and review links distinct previews with the official wordmark and an original planetary illustration. Keep the invitation above the title overlay on X.
+
 ## v2.6.4 (18 December 2026)
 
 - Show the X logo beside the creator's handle in the footer.

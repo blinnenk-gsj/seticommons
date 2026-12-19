@@ -4,7 +4,7 @@ Single sources of truth:
   openseti/static/style.css   colour, type and radius tokens (light and dark)
   openseti/static/network.js  cluster palette of the citation network
   openseti/static/graph.js    subfield (area) colours
-  docs/brand/radio-array.jpg  original radio observatory illustration for link previews
+  docs/brand/planet-limb.jpg  original planetary illustration for link previews
   MARK below                  the logo geometry (a hexagonal network: six nodes around a centre node)
 
 Outputs: SVG logos, PNG icons and the social card go to openseti/static/brand/ (public: favicons and link
@@ -123,7 +123,6 @@ def inline_mark(size: int = 22) -> str:
 
 NAME = "SETI Commons"
 TAGLINE = "Search for signs of technology beyond Earth."
-SLOGAN = "Join the search with your AI agent."
 
 
 @lru_cache(maxsize=5)
@@ -162,29 +161,38 @@ def wordmark_svg(mark: str, ink: str, bg: str | None = None) -> str:
 
 
 def social_svg(*, reviewer: bool = False) -> str:
-    """Set the two invitations over one fixed illustration. Keep type inside a centred square."""
+    """Leave the bottom 140 px clear for the title that X overlays on a shared link."""
     from base64 import b64encode
 
-    art = b64encode((TOKENS.parent / "radio-array.jpg").read_bytes()).decode("ascii")
-    invitation = "Check the evidence with your AI agent." if reviewer else SLOGAN
+    art = b64encode((TOKENS.parent / "planet-limb.jpg").read_bytes()).decode("ascii")
+    wordmark = b64encode((OUT / "wordmark-on-dark.svg").read_bytes()).decode("ascii")
+    title = "Check the evidence. Review a SETI result" if reviewer else "Are we alone? Search real telescope data"
 
-    def line(text: str, size: float, y: int, face: str, tracking: float, colour: str) -> str:
-        d, advance = text_path(text, size, 0, y, tracking=tracking, face=face, bold=False)
-        width = advance - tracking * size   # no letter spacing after the final glyph
-        if width > 590:
-            raise ValueError(f"Text outside the square preview margin: {text}")
-        return f'<path transform="translate({600 - width/2:.2f} 0)" d="{d}" fill="{colour}"/>'
+    def line(text, size, x, y, face="dm-sans", tracking=-.014):
+        path, advance = text_path(text, size, x, y, tracking=tracking, face=face, bold=False)
+        if x + advance > 700 or y > 480:
+            raise ValueError(f"Text outside the preview margin: {text}")
+        colour = "#fffaf6" if face.startswith("newsreader") else "#f2e9e9"
+        return f'<path d="{path}" fill="{colour}"/>'
+
+    if reviewer:
+        copy = (line("Check the", 91, 68, 248, "newsreader", -.03)
+                + line("evidence.", 97, 68, 344, "newsreader-italic", -.03)
+                + line("Review a SETI result", 41, 71, 429)
+                + line("with your AI agent.", 41, 71, 479))
+    else:
+        copy = (line("Are we", 106, 66, 308, "newsreader", -.028)
+                + line("alone?", 111, 402, 308, "newsreader-italic", -.028)
+                + line("Search real telescope data", 43, 71, 399)
+                + line("with your AI agent.", 43, 71, 452))
 
     return (
         '<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
         'width="1200" height="630" viewBox="0 0 1200 630">\n'
-        f'<title>{NAME}. {invitation}</title>\n'
-        f'<image width="1200" height="630" preserveAspectRatio="xMidYMid slice" '
-        f'xlink:href="data:image/jpeg;base64,{art}"/>\n'
-        + mark_group("#fff5e6", 560.4, 46.4, 3.3)
-        + line(NAME, 85, 212, "newsreader", -.018, "#fff9ef")
-        + line(invitation, 30 if reviewer else 34, 274, "dm-sans", -.012, "#f6e9df")
-        + '</svg>\n'
+        f'<title>{NAME}. {title} with your AI agent.</title>\n'
+        f'<image width="1200" height="630" xlink:href="data:image/jpeg;base64,{art}"/>\n'
+        f'<image x="56" y="54" width="365" height="73.46" xlink:href="data:image/svg+xml;base64,{wordmark}"/>\n'
+        f'{copy}</svg>\n'
     )
 
 
@@ -194,12 +202,18 @@ def export_cards(main_svg: str) -> None:
     from PIL import Image
     from resvg_py import svg_to_bytes
 
-    for name, svg in (("array", main_svg), ("review", social_svg(reviewer=True))):
+    for name, svg in (("horizon", main_svg), ("horizon-review", social_svg(reviewer=True))):
         png = svg_to_bytes(svg_string=svg, width=1200, skip_system_fonts=True)
-        if name == "array":
+        if name == "horizon":
             (OUT / "social-card.png").write_bytes(png)
         with Image.open(BytesIO(png)) as image:
             image.convert("RGB").save(OUT / f"seti-commons-{name}.jpg", quality=91, subsampling=0, optimize=True)
+
+
+def build_cards() -> None:
+    svg = social_svg()
+    (OUT / "social-card.svg").write_text(svg, encoding="utf-8", newline="\n")
+    export_cards(svg)
 
 
 def raster(path: Path, svg: str, width: int) -> None:
@@ -226,7 +240,6 @@ def build() -> None:
                          f'{mark_group("#ffffff", 72, 72, 15.3333)}</svg>\n'),
         "wordmark.svg": wordmark_svg(acc_l, L["ink"]["$value"]),
         "wordmark-on-dark.svg": wordmark_svg(acc_d, D["ink"]["$value"]),
-        "social-card.svg": social_svg(),
     }
     for name, svg in files.items():
         (OUT / name).write_text(svg, encoding="utf-8", newline="\n")
@@ -235,7 +248,7 @@ def build() -> None:
         if px <= 48:
             svg = svg.replace(_mark_body("#ffffff"), _mark_body("#ffffff", MARK_SMALL))
         raster(OUT / f"icon-{px}.png", svg, px)
-    export_cards(files["social-card.svg"])
+    build_cards()
     (STATIC / "favicon.svg").write_text(favicon_svg(acc_l, acc_d), encoding="utf-8", newline="\n")
     _update_header_mark()
     manifest = {"name": NAME, "short_name": NAME, "description": TAGLINE, "start_url": "/", "display": "browser",
@@ -264,4 +277,7 @@ def check() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(check() if "--check" in sys.argv else build())
+    if "--cards" in sys.argv:
+        build_cards()
+    else:
+        sys.exit(check() if "--check" in sys.argv else build())
