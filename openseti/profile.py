@@ -274,9 +274,9 @@ def anonymise(db, c: Contributor) -> str:
     """Delete c's account by anonymising it; returns the new handle. Work and records stay; everything that names
     or identifies the owner goes. Stored texts that name the account (feed events, pipeline freeze and seat undo
     notes) are rewritten to the new handle."""
-    from sqlalchemy import select
+    from sqlalchemy import delete, select
     from .controls import contributor_event_filter
-    from .models import Event, Lease, Pipeline, Seat, SeatAction
+    from .models import Event, LeadCheckpoint, Lease, Pipeline, Seat, SeatAction
     from .security import hash_key, name_taken
     names = sorted({n for n in (c.handle, c.github_login) if n}, key=len, reverse=True)
     while True:
@@ -293,6 +293,7 @@ def anonymise(db, c: Contributor) -> str:
         for a in db.scalars(select(SeatAction).where(SeatAction.undone_by.isnot(None))):
             if pat.search(a.undone_by):
                 a.undone_by = pat.sub(new, a.undone_by)[:80]
+    db.execute(delete(LeadCheckpoint).where(LeadCheckpoint.contributor_id == c.id))
     c.handle = new
     c.github_login = c.display_name = c.bio = c.links = c.orcid = None
     c.register_ip = c.github_user_id = None

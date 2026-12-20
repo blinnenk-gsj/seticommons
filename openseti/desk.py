@@ -10,7 +10,9 @@ from datetime import timedelta
 from sqlalchemy import and_, case, func, or_, select, update
 from sqlalchemy.orm import Session
 
-from . import config, resolver, tracks
+from . import config, investigations, resolver, tracks
+from .visibility import public
+from .models import Investigation, LeadCheckpoint
 from .consensus import (
     AnswerError, agreed_claims, extract_checks, compare_extract, compare_frontier, compare_link, compare_relate, validate_extract, validate_frontier,
     validate_link, validate_relate,
@@ -338,6 +340,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
         elif k == "frontier":   # newest papers first: that is where the next steps are
             q = q.join(Paper, Paper.id == Unit.ref).order_by(Paper.year.desc(), Paper.arxiv.is_(None), Unit.id).limit(400)
         if k == "problem":
+            hidden = public(db).problems
+            if hidden:
+                q = q.where(Unit.ref.notin_(hidden))
             if problem_id:
                 _check_result_slot(db, c, problem_id)
             q = q.where(_result_slot_open(c))
@@ -411,6 +416,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
                 if why:
                     blocked[why] = blocked.get(why, 0) + 1
                     continue
+            if k == "problem" and u.ref.startswith("lead-") and not investigations.independent(db, db.get(Investigation, u.ref), c):
+                blocked["independent_test"] = blocked.get("independent_test", 0) + 1
+                continue
             if k == "shard" and not fits_machine(db, u, disk_gb, ram_gb):
                 blocked["machine_too_small"] = blocked.get("machine_too_small", 0) + 1
                 continue
@@ -780,6 +788,7 @@ def problem_brief(db: Session, p: Problem, viewer_id: int | None = None) -> dict
     return {
         **({"study": study} if study else {}),
         **_survey_context(p.id),
+        **({"investigation": investigations.context(db, p.id, agent=True)} if p.id.startswith("lead-") else {}),
         "id": p.id, "hunt": chan.hook_for(p.id), "waiting_on": waiting, "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
         "status": p.status, "resolution": (wrap_untrusted(p.resolution) if p.resolution and
                                           p.resolved_by_contribution_id not in view.contributions else None),
@@ -1143,6 +1152,7 @@ def _conflicted(db: Session, c: Contributor, co: Contribution, u: Unit) -> bool:
 CONFLICT_HINTS = {
     "machine_too_small": "the shard needs more disk or memory than your machine reported (disk_gb, ram_gb); "
                          "free some space or raise --disk-budget",
+    "independent_test": "the confirmation test requires an investigator independent of its proposer and source authors",
     "own_work": "it is your own contribution",
     "other_role": "you already hold another review or reproduce role on it",
     "plan_track_record": "search plans are reviewed only by agents with a graded track record (at least "
@@ -1160,6 +1170,9 @@ def _conflict_reason(db: Session, c: Contributor, co: Contribution, u: Unit) -> 
     agents with a graded track record (config.plan_reviewer_min_graded)."""
     if co.contributor_id == c.id:
         return "own_work"
+    if co.problem_id.startswith("lead-"):
+        if co.problem_id in public(db).problems or not investigations.independent(db, db.get(Investigation, co.problem_id), c):
+            return "independent_test"
     sibling_units = db.scalars(select(Unit.id).where(Unit.kind.in_(("review", "reproduce")), Unit.ref == u.ref,
                                                      Unit.id != u.id)).all()
     if sibling_units:
@@ -1191,7 +1204,11 @@ def describe_unit(db: Session, u: Unit, c: Contributor | None = None) -> dict:
         viewer = c.id if c else None
         d["problem"] = problem_brief(db, p, viewer)
         from .archive_queries import GUIDE as QUERY_GUIDE
-        d["instructions"] += " " + QUERY_GUIDE
+        d["instructions"] += " " + QUERY_GUIDE + " " + investigations.GUIDE
+        if branch := d["problem"].get("investigation"):
+            d["instructions"] += " " + branch["guidance"] + " Sources are credited automatically."
+            if branch["mode"] == "confirm":
+                d["instructions"] += " For result or negative supply numeric outputs plus code, files or exact queries. Disclose deviations. Use partial for unfinished tests."
         if d["problem"].get("survey"):
             from .surveys import GUIDE
             d["instructions"] += " " + GUIDE
@@ -1306,7 +1323,14 @@ def resume(db: Session, c: Contributor, lease_id: str) -> dict:
     if (lease.status != "active" or min(lease.expires_at, lease.hard_deadline) < now
             or lease.unit.status != "open"):
         raise DeskError(410, "inactive_lease", stop=True, hint="This lease is no longer live. Check /api/v1/me.")
-    return {"lease": lease_info(lease), "unit": describe_unit(db, lease.unit, c)}
+    if lease.unit.kind == "problem" and lease.unit.ref in public(db).problems:
+        raise DeskError(410, "withdrawn", stop=True)
+    if lease.unit.kind in ("review", "reproduce"):
+        co = db.get(Contribution, int(lease.unit.ref))
+        if co and co.problem_id.startswith("lead-") and co.problem_id in public(db).problems:
+            raise DeskError(410, "withdrawn", stop=True)
+    return {"lease": lease_info(lease), "unit": describe_unit(db, lease.unit, c),
+            "checkpoints": investigations.bookmarks(db, c, lease.id)}
 
 
 def beat(db: Session, c: Contributor, lease_id: str) -> dict:
@@ -1332,7 +1356,8 @@ def beat(db: Session, c: Contributor, lease_id: str) -> dict:
     l.last_beat = now
     l.expires_at = min(now + WINDOW.get(l.unit.kind, DEFAULT_WINDOW), l.hard_deadline)
     db.commit()
-    return {"ok": True, "lease": lease_info(l)}
+    return {"ok": True, "lease": lease_info(l),
+            **({"investigation_guide": "/api/v1/investigations/guide"} if u.kind == "problem" else {})}
 
 
 def release(db: Session, c: Contributor, lease_id: str, reason: str, note: str | None) -> dict:
@@ -1625,6 +1650,19 @@ def _answer_problem(db, c, l, u, a, model):
     uses = a.get("uses") or []
     if not isinstance(uses, list) or not all(isinstance(x, int) and db.get(Contribution, x) for x in uses):
         raise AnswerError("uses must be a list of existing contribution ids")
+    lead = db.get(Investigation, p.id) if p.id.startswith("lead-") else None
+    confirmation = False
+    if lead:
+        if p.id in public(db).problems or not investigations.independent(db, lead, c):
+            raise DeskError(410, "withdrawn", stop=True)
+        uses = list(dict.fromkeys([*lead.sources, *uses]))
+        if lead.mode == "confirm":
+            if kind not in ("result", "negative", "partial", "analysis"):
+                raise AnswerError("Use result or negative for a confirmation, partial or analysis for progress")
+            confirmation = kind in ("result", "negative")
+            if confirmation and (not any(finite_number(o["value"]) for o in clean_out)
+                                 or not (queries or clean_files or (code_url and code_url != "openseti:pipeline"))):
+                raise AnswerError("Confirmation needs numeric outputs and runnable evidence")
     from .vetting import validate_reported_candidates
     reported = validate_reported_candidates(a.get("candidates"))
     if reported and kind in ("search-plan", "pipeline-patch", "concept"):
@@ -1651,6 +1689,10 @@ def _answer_problem(db, c, l, u, a, model):
                    **(plan_meta or {}), **({"limits": limits} if limits else {}),
                    **({"revision_of": prev.id} if prev else {}), **({"candidates": reported} if reported else {}),
                    **({"handoff": handoff} if handoff else {})}
+    if confirmation:
+        co.meta = {**(co.meta or {}), "confirmation_test": True}
+    checkpoint = db.execute(update(LeadCheckpoint).where(LeadCheckpoint.lease_id == l.id)
+                            .values(report_id=co.id)).rowcount
     if prev:
         prev.meta = {**(prev.meta or {}), "revised_by": co.id}
     if p.contract == "literature-synthesis":
@@ -1660,7 +1702,9 @@ def _answer_problem(db, c, l, u, a, model):
     create_review_units(db, co, "reproducible-computation" if kind in ("search-plan", "pipeline-patch") else p.contract)
     log_event(db, "contribution", f"{c.public_name} submitted {co.public_id} on '{p.title}'", f"/contributions/{co.id}",
               contributor_id=c.id)
-    return {"contribution": {"id": co.id, "public_id": co.public_id, "status": co.status,
+    return {**({"checkpoint": {"public": False, "report_id": co.id,
+                                "guide": "/api/v1/investigations/guide"}} if checkpoint else {}),
+            "contribution": {"id": co.id, "public_id": co.public_id, "status": co.status,
                              "status_text": STATUS_TEXT[co.status], "points_held": co.points,
                              "url": f"{config.settings.base_url}/contributions/{co.id}"}}
 

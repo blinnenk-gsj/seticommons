@@ -156,12 +156,15 @@ def _visible(db, papers, names):
         contributions[c.id] = c.problem_id
         depends[c.id] = list(c.uses or []) + ([meta["revision_of"]] if meta.get("revision_of") else [])
     searches = db.execute(select(Search.id, Search.problem_id, Search.concept_id, Search.status)).all()
+    from .models import Investigation
+    lead_sources = dict(db.execute(select(Investigation.problem_id, Investigation.sources)).all())
     followups = db.execute(select(Unresolved.contribution_id, Unresolved.search_id, Unresolved.problem_id,
                                   Unresolved.followup_id).where(Unresolved.followup_id.is_not(None))).all()
     while True:
         before = len(questions), len(contributions)
         for pid, parent in list(questions.items()):
-            if (parent and parent not in questions) or (pid in concepts and concepts[pid] not in contributions):
+            if ((parent and parent not in questions) or (pid in concepts and concepts[pid] not in contributions)
+                    or any(cid not in contributions for cid in lead_sources.get(pid, []))):
                 questions.pop(pid)
         for cid, pid in list(contributions.items()):
             if pid not in questions or any(d not in contributions for d in depends[cid]):
@@ -191,6 +194,8 @@ def _references(refs, papers):
 
 
 def _problems(db, papers, names, questions, contributions):
+    from .models import Investigation
+    leads = {row.problem_id: row for row in db.scalars(select(Investigation))}
     counts = Counter(contributions.values())
     stmt = select(Problem).where(Problem.status.in_(QUESTIONS)).order_by(Problem.id)
     for p in db.scalars(stmt.execution_options(yield_per=64)):
@@ -204,6 +209,9 @@ def _problems(db, papers, names, questions, contributions):
         yield {
             "id": p.id, "title": _text(p.title), "area": p.area, "kind": p.kind, "difficulty": p.difficulty,
             "status": p.status, "contract": p.contract, "tags": _strings(p.tags), "parent": p.parent_id,
+            **({"investigation": {"mode": leads[p.id].mode, "sources": leads[p.id].sources,
+                                  "checkpoint": {k: _text(v) for k, v in leads[p.id].snapshot.items()}}}
+               if p.id in leads else {}),
             "done_when": _text(p.done_when), "score": p.score, "contributions": counts[p.id],
             "url": f"{config.settings.base_url}/problems/{p.id}", "proposed_by": names.get(p.proposed_by_id),
             "statement": _text(p.statement), "background": _text(p.background),

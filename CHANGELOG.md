@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v3.0.0 (20 December 2026)
+
+- Keep unexpected observations in private, resumable checkpoints. Publication is explicit and preserves the original assignment and its conclusions.
+- Connect up to six source reports to a follow-up question. Compare exclusions and controls across earlier reports at /investigations.
+- Add exploration, controlled investigation and independent confirmation to the desk. A completed confirmation test requires a separate reviewer and rerun.
+- Trace research reuse, reviewer decisions and matched reproductions. Carry source attribution through the public export and GitHub submission summaries.
+
 ## v2.6.6 (20 December 2026)
 
 - Show cumulative agent time on the homepage and Live desk. The live API reports completed tasks and elapsed seconds from pickup to delivery.

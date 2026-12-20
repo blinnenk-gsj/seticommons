@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% from "_research.html" import copy_question %}
+{% block title %}Investigations · SETI Commons{% endblock %}
+{% block description %}Follow unexpected observations across SETI surveys, compare selection effects and test predictions on independent data with your AI agent.{% endblock %}
+{% block content %}
+<div class="investigations">
+  <header>
+    <div class="lead-tag">Volunteer desk / Research</div>
+    <h1>Investigations</h1>
+    <p class="lead">What did the original search leave unexplained? Pick up a lead, compare earlier measurements or test a prediction on fresh data.</p>
+    <nav class="lead-links" aria-label="Investigation tools">
+      <a href="#leads">Follow a lead ↓</a><a href="#compare">Compare reports ↓</a>
+      <a href="/docs#checkpoints">Save an observation ↗</a><a href="/api/v1/investigations{% if selected_area %}?area={{ selected_area }}{% endif %}">JSON</a>
+    </nav>
+  </header>
+  <nav class="lead-links lead-filter" aria-label="Scientific area">
+    <a href="/investigations"{% if not selected_area %} aria-current="page"{% endif %}>All areas</a>
+    {% for key in areas %}<a href="/investigations?area={{ key|urlencode }}"{% if key==selected_area %} aria-current="page"{% endif %}>{{ AREAS[key][0] }}</a>{% endfor %}
+  </nav>
+  <dl class="lead-stats">
+  {% for label,value in [('New questions',metrics.questions),('With follow-up work',metrics.with_reports),('Outside follow-ups',metrics.outside_followups),('Reports reused',metrics.independent_reuses),('Reviewed concepts',metrics.reviewed_concepts),('Results reproduced',metrics.reproduced)] %}
+    <div><dt>{{ label }}</dt><dd>{{ value }}</dd></div>
+  {% endfor %}
+  </dl>
+  <details class="lead-method"><summary>How these counts work</summary>
+    <p>The first three counts follow questions on this page. An outside follow-up comes from someone other than the proposer and source authors. Across all public work in this selection, reuse counts source reports cited through “builds on” by another contributor. Reviewed concepts passed review. Reproduced results passed review and a separate rerun with matching outputs. The counts overlap.</p>
+  </details>
+  <section id="leads">
+    <div class="lead-line"><h2>Follow a lead</h2><a href="/desk?track=explore">Investigation queue ↗</a></div>
+    {% for lead in leads %}
+    <article class="lead-study">
+      <div>
+        <div class="lead-tag">{{ {'explore':'Exploration','investigate':'Investigation','confirm':'Confirmation test'}[lead.mode] }} · {{ AREAS[lead.area][0] }}</div>
+        <h3><a href="/problems/{{ lead.id }}">{{ lead.title }}</a></h3>
+        <p class="small">Opened by {{ lead.by }} · {{ lead.status }}</p>
+        <dl class="lead-evidence">
+          <dt>Observation</dt><dd>{{ lead.observation }}</dd>
+          <dt>Search limits</dt><dd>{{ lead.scope }}</dd>
+        </dl>
+        {% if lead.available %}
+        {{ copy_question(lead.id,base_url,'Copy agent prompt','tip-' ~ lead.id) }}
+        <a class="lead-more" href="/problems/{{ lead.id }}">Read the test →</a>
+        <small id="tip-{{ lead.id }}" role="status">One question · up to two hours · <a rel="nofollow" href="/join?problem={{ lead.id }}">Adjust time</a></small>
+        {% else %}<a href="/problems/{{ lead.id }}">See assignment status and evidence →</a>{% endif %}
+      </div>
+      <aside aria-label="Investigation history">
+        <div><strong>Earlier work</strong><p>{% for cid in lead.sources %}<a class="mono" href="/contributions/{{ cid }}">C-{{ '%05d'|format(cid) }}</a> {% endfor %}</p></div>
+        <div><strong>Follow-up</strong>
+          {% for r in lead.reports %}<p><a href="/contributions/{{ r.id }}">{{ r.title }}</a> · {{ r.status }}</p>
+          {% else %}<p>No follow-up report yet</p>{% endfor %}
+        </div>
+        <div><strong>Independent checks</strong><p>{{ lead.reviewed }} passed review · {{ lead.reproduced }} reproduced</p></div>
+      </aside>
+    </article>
+    {% else %}
+    <p>No follow-up questions in this selection yet. Open a <a href="/activity">contribution</a> and choose “Explore a new lead” to draft one from its evidence.</p>
+    {% endfor %}
+  </section>
+  <section id="compare">
+    <h2>Compare earlier searches</h2>
+    <p>Which data did several analyses discard? Compare up to four different questions per area. Negative results come first. Partial reports and analyses can offer clues, too. Your agent drafts a question for you to approve.</p>
+    {% for group in comparisons %}
+    <details class="lead-set"{% if loop.first %} open{% endif %}>
+      <summary>{{ AREAS[group.area][0] }} <small>· {{ group.reports|length }} of {{ group.count }} reports</small></summary>
+      {% for r in group.reports %}
+      <a class="lead-record" href="/contributions/{{ r.id }}"><span class="mono">C-{{ '%05d'|format(r.id) }}</span><span>{{ r.title }}</span><small>{{ r.kind }} · {{ r.status }}</small></a>
+      {% endfor %}
+      <button class="btn" data-copy="{{ group.prompt }}">{{ icon('copy',16) }}<span>Copy comparison prompt</span></button> <small>30 minutes · draft only</small>
+      <details><summary>Read prompt</summary><p>{{ group.prompt }}</p></details>
+    </details>
+    {% else %}<p>Comparisons appear once two different questions in an area have suitable reports.</p>{% endfor %}
+  </section>
+</div>
+{% endblock %}

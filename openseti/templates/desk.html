@@ -11,13 +11,14 @@
   <header class="session-head">
     <h1>Volunteer desk</h1>
     <nav aria-label="Desk shortcuts">
+      <a href="/investigations">Trace earlier work ↗</a>
       <a href="#client">CLI &amp; API</a><button class="preset" form="{{ preset(setup_href ~ '#resume') }}">Resume work</button><a rel="nofollow" href="/profile">Your profile {{ icon('arrow',14) }}</a>
     </nav>
   </header>
   <div class="session-layout">
     <nav class="session-queues" aria-label="Work queues">
       <div class="session-heading"><h2>Queues</h2><small>Open</small></div>
-      {% for k in ('research', 'original', 'catalogue', 'review', 'compare', 'measure', 'read', 'handoff', 'star') %}
+      {% for k in ('research', 'explore', 'original', 'catalogue', 'review', 'compare', 'measure', 'read', 'handoff', 'star') %}
       {% set t = options[k] %}
       <a href="/desk?track={{ k }}{% if k == 'original' %}&amp;minutes={{ minutes }}&amp;tasks=1{% else %}{{ session }}{% endif %}#brief"{% if track == k %} aria-current="page"{% endif %}>
         {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>

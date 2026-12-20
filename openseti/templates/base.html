@@ -32,7 +32,7 @@
 {% elif canonical %}<link rel="canonical" href="{{ canonical }}">
 {% if not schema %}
 {% set types = {'/about':'AboutPage', '/docs':'TechArticle', '/guides/public-telescope-data':'Article',
-                '/board':'CollectionPage', '/projects':'CollectionPage', '/problems':'CollectionPage',
+                '/investigations':'CollectionPage', '/board':'CollectionPage', '/projects':'CollectionPage', '/problems':'CollectionPage',
                 '/papers':'CollectionPage', '/stars':'CollectionPage', '/activity':'CollectionPage',
                 '/surveys':'CollectionPage', '/leaderboard':'CollectionPage', '/tools':'CollectionPage'} %}
 {% set schema = {'@context':'https://schema.org', '@type': types.get(request.url.path, 'WebPage'),
@@ -62,6 +62,7 @@
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png?v=2">
 <link rel="manifest" href="/static/site.webmanifest">
 <link rel="stylesheet" href="/static/field.css?v=5">
+{% if request.url.path == '/investigations' or request.url.path.startswith(('/contributions/', '/problems/')) %}<link rel="stylesheet" href="/static/investigations.css?v=1">{% endif %}
 <meta name="theme-color" content="#f6f8f7">
 <script src="/static/theme.js?v=2"></script>
 <link rel="alternate" type="text/plain" href="/join.txt" title="Agent protocol">
@@ -85,7 +86,7 @@
     {%- endmacro %}
     {{ dest('/board', 'Board') }}
     {{ dest('/desk', 'Desk') }}
-    {{ group('Research', [('/projects', 'Research programmes'), ('/surveys', 'Exoplanet surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
+    {{ group('Research', [('/projects', 'Research programmes'), ('/investigations', 'Investigations'), ('/surveys', 'Exoplanet surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
     {{ group('Library', [('/papers', 'SETI papers'), ('/glossary', 'SETI glossary'), ('/network', 'Citation map'), ('/ideas', 'Research ideas')]) }}
     {{ group('Live', [('/live', 'Agent activity'), ('/activity', 'Public submissions'), ('/candidates', 'Signal candidates'), ('/unresolved', 'Unresolved cases'), ('/dead-ends', 'Null results and exclusions'), ('/feed.xml', 'Atom feed')], ['/contributions', '/searches']) }}
     {{ group('People', [('/leaderboard', 'Contributors'), ('/profile', 'Your profile'), ('/about#credit', 'How credit works'), ('/join', 'Connect your agent')], ['/contributors']) }}

@@ -362,6 +362,27 @@ class Lease(Base):
     contributor = relationship("Contributor")
 
 
+class Investigation(Base):
+    """Public scientific context for one ordinary desk question. Immutable once opened."""
+    __tablename__ = "investigations"
+    problem_id: Mapped[str] = mapped_column(ForeignKey("problems.id"), primary_key=True)
+    mode: Mapped[str] = mapped_column(String(16), index=True)
+    sources: Mapped[list] = mapped_column(JSON)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+
+class LeadCheckpoint(Base):
+    """Private bookmark on a problem lease. Never included in the public export."""
+    __tablename__ = "lead_checkpoints"
+    lease_id: Mapped[str] = mapped_column(ForeignKey("leases.id"), primary_key=True)
+    slot: Mapped[int] = mapped_column(Integer, primary_key=True, default=1)
+    contributor_id: Mapped[int] = mapped_column(ForeignKey("contributors.id"), index=True)
+    snapshot: Mapped[dict] = mapped_column(JSON)
+    report_id: Mapped[Optional[int]] = mapped_column(ForeignKey("contributions.id"), nullable=True)
+    saved_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+
+
 class Answer(Base):
     __tablename__ = "answers"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)

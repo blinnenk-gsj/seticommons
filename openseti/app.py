@@ -104,6 +104,8 @@ def create_app(seed: bool | None = None, run_maintenance: bool = True) -> FastAP
             from .seed import seed as do_seed
             with db.session_scope() as session:
                 do_seed(session, s.seed_dir)
+                from .investigations import seed_investigations
+                seed_investigations(session)
         from .credit import signing_key
         signing_key()   # created once, then read by every process
         from .security import name_collisions

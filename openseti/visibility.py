@@ -12,7 +12,7 @@ from sqlalchemy import and_, event, or_, select, true, tuple_
 from sqlalchemy.orm import Session
 
 from .models import (
-    EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Candidate, Contribution, Event, Problem, Search, Setting, Unresolved,
+    EVENT_SHOWN, HIDDEN_PROBLEM_STATUSES, Candidate, Contribution, Contributor, Investigation, Event, Problem, Search, Setting, Unresolved,
 )
 
 
@@ -72,8 +72,16 @@ class Publication:
 def _compute(db: Session) -> Publication:
     view = Publication()
     view.problems.update(db.scalars(select(Problem.id).where(Problem.status.in_(HIDDEN_PROBLEM_STATUSES))))
-    view.contributions.update(db.scalars(select(Contribution.id).where(
-        Contribution.status.in_(HIDDEN_PROBLEM_STATUSES))))
+    # Withdrawals remain visible as historical records, but cannot supply
+    # evidence for a new question. Skip the lineage scan on the common path.
+    unavailable = set()
+    for cid, status in db.execute(select(Contribution.id, Contribution.status).where(or_(
+            Contribution.status.in_((*HIDDEN_PROBLEM_STATUSES, "withdrawn")),
+            Contribution.contributor_id.in_(select(Contributor.id).where(Contributor.is_banned.is_(True)))))):
+        if status in HIDDEN_PROBLEM_STATUSES:
+            view.contributions.add(cid)
+        else:
+            unavailable.add(cid)
     if db.scalar(select(Setting.value).where(Setting.key == "candidate_hold")) is True:
         # Reports can include a name and location before an independent vetter creates a follow-up.
         for cid, candidates, verdicts in db.execute(select(
@@ -81,6 +89,12 @@ def _compute(db: Session) -> Publication:
         ).where(Contribution.meta["candidates"].as_string().is_not(None))):
             if any(not (verdicts or {}).get(str(i)) for i in range(len(candidates or []))):
                 view.contributions.add(cid)
+    if not (view.problems or view.contributions or unavailable):
+        return view
+    leads = db.execute(select(Investigation.problem_id, Investigation.sources)).all()
+    for pid, ids in leads:
+        if unavailable.intersection(ids):
+            view.problems.add(pid)
     if not (view.problems or view.contributions):
         return view
 
@@ -94,6 +108,9 @@ def _compute(db: Session) -> Publication:
                                   Unresolved.search_id, Unresolved.idx)).all()
     while True:
         before = len(view.problems), len(view.contributions), len(view.searches)
+        for pid, ids in leads:
+            if view.contributions.intersection(ids):
+                view.problems.add(pid)
         for pid, parent in parents:
             if parent in view.problems:
                 view.problems.add(pid)

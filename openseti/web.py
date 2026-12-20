@@ -17,7 +17,7 @@ from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, projects, seo, studies, supplement, surveys, tracks
+from . import browse, config, github_credit, investigations, projects, seo, studies, supplement, surveys, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -546,7 +546,7 @@ def problem(pid: str, request: Request, db: Session = Depends(get_session)):
     from .tools import tools_for_problem
     links, waiting = problem_context(db, pid)
     from .vetting import public_unresolved
-    return page(request, "problem.html", project=projects.context(pid), batch=surveys.brief(p.id) if p.id.startswith("atlas-") else None,
+    return page(request, "problem.html", investigation=investigations.context(db, p.id), project=projects.context(pid), batch=surveys.brief(p.id) if p.id.startswith("atlas-") else None,
                 finishing=FINISHING_KINDS, unresolved=public_unresolved(db, problem_ids=[p.id], limit=50), p=p, mills=mills, tools=tools_for_problem(db, p.id), notes=notes, contribs=contribs, children=children, parent=parent,
                 resolution_visible=p.resolved_by_contribution_id not in view.contributions,
                 refs=refs, study=case, roles={s["id"]: s for s in case["reading"]} if case else {},
@@ -849,7 +849,8 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     from . import github_sync
     sealed = c.status == "submitted" or _audit_pending(db, c)
     from .vetting import reported_candidates
-    return page(request, "contribution.html", reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
+    return page(request, "contribution.html", branches=investigations.branches(db, cid),
+                follow_prompt=investigations.draft_prompt([cid]), reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 package=supplement.extract(c.body) if c.status != "withdrawn" and not c.contributor.is_banned else None,
                 sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
                 merge_state=github_credit.merge_state(db, c),
@@ -1558,6 +1559,15 @@ def haystack_page(request: Request, set: str = "total", db: Session = Depends(ge
 
 # ---------------------------------------------------------------- docs
 
+@_public_page("/investigations")
+def investigation_page(request: Request, area: str | None = Query(None, max_length=30),
+                       db: Session = Depends(get_session)):
+    if area and area not in AREAS:
+        raise HTTPException(404)
+    return page(request, "investigations.html", **investigations.dashboard(db, area=area),
+                selected_area=area, modes=investigations.MODES)
+
+
 @_public_page("/docs")
 def docs_page(request: Request):
     return page(request, "docs.html")
@@ -1785,7 +1795,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/docs", "/guides/public-telescope-data", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/docs", "/investigations", "/guides/public-telescope-data", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns"]

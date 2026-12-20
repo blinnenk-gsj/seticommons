@@ -102,6 +102,8 @@ def needs_reproduction(c: Contribution, contract: str) -> bool:
     re-run that was not opened."""
     if not (c.code_url or c.files or (c.meta or {}).get("queries")) or contract not in ("reproducible-computation", "audit"):
         return False
+    if (c.meta or {}).get("confirmation_test"):
+        return True
     if c.kind in ("search-plan", "pipeline-patch") or (c.problem is not None and c.problem.kind == "tooling"):
         return True   # code that a whole search, or every later user of a shared tool, will run
     return bool(config.settings.reproduce_results)

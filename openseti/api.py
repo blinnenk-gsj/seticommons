@@ -16,7 +16,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
-from . import browse, config, credit, studies, tracks
+from . import browse, config, credit, investigations, studies, tracks
 from .contracts import SETTLED, SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .desk import (
@@ -1433,6 +1433,42 @@ def my_leases(c: Contributor = Depends(require_contributor), db: Session = Depen
     return [{**lease_info(l), "unit_kind": l.unit.kind, "ref": l.unit.ref} for l in rows]
 
 
+@router.get("/investigations/guide")
+def investigation_guide() -> dict:
+    return investigations.guide()
+
+
+@router.get("/investigations")
+def investigations_index(area: str | None = Query(None, max_length=30), db: Session = Depends(get_session)) -> dict:
+    return investigations.dashboard(db, agent=True, area=area)
+
+
+@router.post("/investigations")
+def publish_investigation(body: dict = Body(...), c: Contributor = Depends(require_worker),
+                          db: Session = Depends(get_session)) -> dict:
+    """Explicitly publish a follow-up. Does not claim, close or extend any assignment."""
+    return investigations.publish(db, c, body)
+
+
+@router.post("/desk/checkpoint")
+def save_checkpoint(lease: str, body: dict = Body(...), slot: int = Query(1, ge=1, le=3), c: Contributor = Depends(require_worker),
+                    db: Session = Depends(get_session)) -> dict:
+    return investigations.save(db, c, lease, body, slot)
+
+
+@router.get("/desk/checkpoints")
+def list_checkpoints(lease: str | None = None, c: Contributor = Depends(require_contributor),
+                     db: Session = Depends(get_session)):
+    return JSONResponse({"checkpoints": investigations.bookmarks(db, c, lease)},
+                        headers={"Cache-Control": "private, no-store"})
+
+
+@router.post("/desk/checkpoint/discard")
+def discard_checkpoint(lease: str, slot: int = Query(1, ge=1, le=3), c: Contributor = Depends(require_worker),
+                       db: Session = Depends(get_session)) -> dict:
+    return investigations.discard(db, c, lease, slot)
+
+
 # ------------------------------------------------------------------ problems: notes, splits, proposals
 
 def _problem_or_404(db: Session, pid: str, admin: bool = False) -> Problem:
@@ -1656,6 +1692,9 @@ def split_problem(pid: str, body: dict = Body(...), c: Contributor = Depends(req
         raise HTTPException(403, detail={"error": "lease_required", "hint": "Lease the problem first: GET /api/v1/desk/next?problem=" + pid})
     from .targets import NOT_TARGET
     children = db.scalars(select(Problem).where(Problem.parent_id == pid, NOT_TARGET, public(db).problem)).all()
+    children = [ch for ch in children if not ch.id.startswith("lead-")]
+    if pid.startswith("lead-"):
+        raise HTTPException(409, detail={"error": "use_investigations_for_followups"})
     if len({ch.proposed_by_id for ch in children}) >= 3 or any(ch.proposed_by_id == c.id for ch in children):
         raise HTTPException(409, detail={"error": "split_limit", "hint": "At most 3 splits per problem and 1 per contributor."})
     subs = body.get("subproblems") or []

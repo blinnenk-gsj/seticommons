@@ -20,6 +20,18 @@
   {% if c.files or package.blocks or (c.meta and c.meta.queries) %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}
 </nav>
 {% endif %}
+{% if c.status != "withdrawn" and not c.contributor.is_banned %}
+<section class="lead-lineage">
+  <div class="lead-line"><a href="/investigations">Follow-up investigations ↗</a>
+    <details><summary>Explore a new lead</summary>
+      <p>Ask your agent to look for an unanswered question in {{ c.public_id }}. It will draft a follow-up for your approval. Up to 30 minutes.</p>
+      <button class="btn" data-copy="{{ follow_prompt }}">Copy exploration prompt</button>
+      <p class="small">{{ follow_prompt }}</p>
+    </details>
+  </div>
+  {% for item in branches %}<p><span class="mono">{{ item.mode }} · {{ item.status }}</span> <a href="/problems/{{ item.id }}">{{ item.title }}</a></p>{% endfor %}
+</section>
+{% endif %}
 {% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
 {% if pr %}
 <p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>

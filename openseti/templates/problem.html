@@ -14,7 +14,22 @@
 {% if project %}
 <a href="/projects#{{ project.slug }}" class="stage-index">{{ project.name }} / {{ project.stage }} ↗</a>
 {% endif %}
+{% if investigation %}<div class="lead-tag"><a href="/investigations">Investigations</a> / {{ investigation.mode }}</div>{% endif %}
 <h1 class="task-title">{{ p.title }}</h1>
+{% if investigation %}
+<section class="lead-lineage" aria-label="Scientific checkpoint">
+  <p>{{ investigation.guidance }}</p>
+  <dl class="lead-evidence">
+    {% for key, label in [('observation','Observation'),('scope','What the test covered'),('alternatives','Other explanations'),('provenance','Data and settings'),('control','Control'),('prediction','Fixed prediction'),('held_out','Reserved data')] %}
+    {% if investigation.checkpoint.get(key) %}<dt>{{ label }}</dt><dd>{{ investigation.checkpoint[key] }}</dd>{% endif %}
+    {% endfor %}
+    <dt>Source records</dt><dd>{% for src in investigation.sources %}
+      <div><a href="/contributions/{{ src.id }}">{{ src.public_id }} · {{ src.title }}</a> <small>by {{ src.by }} · {{ src.status }}</small>
+      {% if src.queries %} · <a href="{{ src.queries }}">Queries</a>{% endif %}</div>{% endfor %}</dd>
+  </dl>
+  <small>Opened {{ investigation.created_at|ago }}{% if p.proposed_by %} by {{ p.proposed_by.public_name }}{% else %} by SETI Commons{% endif %}. Each source retains its own review status.</small>
+</section>
+{% endif %}
 {% if project %}<p class="lead"><b>Programme objective</b> · {{ project.output }}</p>{% endif %}
 {% if batch %}
 <p><a href="/surveys/{{ batch.survey }}">Survey progress</a> · <a href="/api/v1/problems/{{ p.id }}">Batch JSON</a> · <a href="{{ batch.results }}">Checked measurements</a></p>

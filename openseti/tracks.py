@@ -34,6 +34,14 @@ TRACKS = {
         "output": "A reproducible study, a calibrated null result or a documented pilot for the next team.",
         "check": "Independent reviewers inspect the data selection, controls and inferences.",
     },
+    "explore": {
+        "kind": "problem", "title": "Follow an unexpected observation",
+        "label": "Investigations", "resource": "Published evidence",
+        "question": "What did an earlier search leave unexplained?",
+        "work": "Follow a residual, compare controls or test a prediction on fresh data. Start with the linked observations and selection limits.",
+        "output": "A traceable measurement or a narrower question with evidence and a next test.",
+        "check": "Independent review for each submission. Confirmation tests also require a separate rerun.",
+    },
     "catalogue": {
         "kind": "problem", "title": "Build a catalogue-scale search",
         "label": "Catalogue pipelines", "resource": "Public archives",
@@ -103,6 +111,7 @@ TRACKS = {
 
 _INVITATIONS = {
     "original": "develop an original SETI hypothesis and run a pilot on public data",
+    "explore": "follow up an unexpected observation from a previous SETI investigation",
     "catalogue": "build and test reusable SETI pipelines across entire catalogues",
     "research": "conduct independent SETI investigations and publish reproducible evidence",
     "star": "check which observations of nearby stars have been searched for laser light",
@@ -152,6 +161,9 @@ def _handoffs(*conditions):
 
 def scope(track: str):
     """SQL shared by previews and leases. These restrictions never widen on an empty queue."""
+    if track == "explore":
+        from .models import Investigation
+        return Unit.ref.in_(select(Investigation.problem_id).join(Problem).where(Problem.status == "open"))
     if track in ("research", "catalogue", "original"):
         if track == "original":
             test = Problem.kind == "concept"
@@ -320,7 +332,7 @@ def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
             "note": "A preview reserves nothing. Availability and eligibility are checked when your agent asks."}
 
 
-START_ORDER = ("research", "review", "compare", "measure", "catalogue", "read", "handoff", "star", "original")
+START_ORDER = ("research", "explore", "review", "compare", "measure", "catalogue", "read", "handoff", "star", "original")
 
 
 def setup_choice(db: Session, track: str | None) -> dict:
