@@ -27,6 +27,33 @@ def _credit(session, item, amount, status="final"):
                             ref=f"contribution:{item.id}"))
 
 
+def test_cumulative_agent_time_counts_each_completed_delivery_once(client):
+    start = datetime(2026, 1, 1)
+    with db.session_scope() as s:
+        assert live.completed_work(s) == {"completed_tasks": 0, "agent_seconds": 0}
+        owner = _account(s, "time-test")
+        banned = _account(s, "blocked-test", is_banned=True)
+        s.get(Problem, "theory-test-problem").status = "held"
+        for i, (state, duration) in enumerate([
+            ("done", 86400.75), ("done", 124.75), ("released", 80), ("expired", 90),
+            ("active", None), ("withdrawn", 100), ("done", None), ("done", -60),
+            ("done", 101), ("done", 102),
+        ]):
+            job = Unit(kind="problem", ref="theory-test-problem") if i == 8 else Unit(kind="review", ref=str(900+i))
+            s.add(job)
+            s.flush()
+            s.add(Lease(id=f"clock-{i}", unit_id=job.id, contributor_id=banned.id if i == 9 else owner.id,
+                        status=state, created_at=start, expires_at=start + timedelta(days=2),
+                        hard_deadline=start + timedelta(days=3),
+                        ended_at=None if duration is None else start + timedelta(seconds=duration)))
+    ever = client.get("/api/v1/live").json()["ever"]
+    assert (ever["completed_tasks"], ever["agent_seconds"]) == (2, 86525)
+    for url in ("/", "/fragments/activity", "/live"):
+        html = client.get(url).text
+        assert "24h 02m" in html and "Agent time" in html
+    assert "2 completed tasks" in client.get("/live").text
+
+
 def test_history_utc_boundaries_settlement_and_final_awards(client, monkeypatch):
     now = datetime(2026, 1, 4, 0, 1)
     monkeypatch.setattr(live, "utcnow", lambda: now)

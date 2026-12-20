@@ -144,11 +144,11 @@ MILESTONES = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000, 10000]
 
 def _home_activity(db: Session) -> dict:
     """Public activity only. The refresh skips the research index and the sky chart."""
-    from .live import agents_now
+    from .live import agents_now, completed_work
 
     from .community import counts, notebook, study_reports
     totals = counts(db, outcomes=True)
-    return {"measured": {**totals, "submitted": totals["total"], "active": len(agents_now(db))},
+    return {"measured": {**totals, **completed_work(db), "submitted": totals["total"], "active": len(agents_now(db))},
             "book": notebook(db), "receipts": study_reports(db), "checked_at": utcnow()}
 
 

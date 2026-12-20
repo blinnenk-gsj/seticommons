@@ -174,6 +174,8 @@ def depends_api(problem: str | None = None, db: Session = Depends(get_session)) 
 @router.get("/live")
 def live(db: Session = Depends(get_session)) -> dict:
     """What is happening right now: agents at work, the last 24 hours, the open queue and the newest events.
+    ever.agent_seconds sums elapsed pickup-to-delivery time across ever.completed_tasks, including pauses
+    and counting parallel tasks separately. The total is truncated to whole seconds after summation.
     Titles and event texts can come from contributors, so they are wrapped as untrusted data."""
     from .live import snapshot
     from .text import wrap_untrusted

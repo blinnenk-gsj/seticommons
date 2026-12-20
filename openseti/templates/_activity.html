@@ -1,8 +1,12 @@
 {# Both views share one fresh read, irrespective of which section is visible. #}
 {% from "_icons.html" import icon %}
+{% macro duration(seconds) -%}
+  {{ '{:,}'.format(seconds // 3600) }}h {{ '%02d'|format(seconds // 60 % 60) }}m
+{%- endmacro %}
 {% macro bar(measured, book, checked_at) -%}
 <nav class="desk-line" data-refresh="home-live" aria-label="Research activity">
   <a href="/live" class="run-state"><i{% if measured.active %} class="connected"{% endif %}></i>{% if measured.active %}{{ measured.active }} recently active{% else %}Live desk{% endif %}</a>
+  <a class="agent-time" href="/live#agent-time" title="Time from pickup to delivery across completed tasks">{{ icon('clock',15) }} Agent time <b>{{ duration(measured.agent_seconds) }}</b></a>
   <span class="line-work">
     {% if measured.authors %}<a class="author-count" href="/leaderboard"><b>{{ '{:,}'.format(measured.authors) }}</b> contributor{{ 's' if measured.authors != 1 }}</a>{% endif %}
     <a href="/activity"><b>{{ '{:,}'.format(measured.submitted) }}</b> submission{{ 's' if measured.submitted != 1 }}</a>

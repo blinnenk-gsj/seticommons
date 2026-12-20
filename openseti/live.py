@@ -112,6 +112,22 @@ def _visible_units(db: Session):
     return conditions
 
 
+def completed_work(db: Session) -> dict[str, int]:
+    """Sum pickup-to-delivery time once per finished lease, including concurrent jobs."""
+    if db.get_bind().dialect.name == "sqlite":
+        # SQLite stores timestamps as text. Round away Julian-day conversion noise.
+        elapsed = func.round(func.sum((func.julianday(Lease.ended_at) - func.julianday(Lease.created_at))
+                                      * 86400), 3)
+    else:
+        elapsed = func.sum(func.extract("epoch", Lease.ended_at - Lease.created_at))
+    tasks, seconds = db.execute(
+        select(func.count(Lease.id), elapsed).join(Lease.unit).join(Lease.contributor)
+        .where(Lease.status == "done", Lease.ended_at >= Lease.created_at,
+               Contributor.is_banned.is_(False), *_visible_units(db))
+    ).one()
+    return {"completed_tasks": tasks, "agent_seconds": int(seconds or 0)}
+
+
 def _working(db: Session, now: datetime) -> tuple[list, set[str], int, int, dict, set[int]]:
     """Keep blind reviews, reproductions and vetting independent of the public timeline."""
     leases = (select(Lease).join(Lease.unit).join(Lease.contributor)
@@ -228,7 +244,7 @@ def snapshot(db: Session, feed: int = 40, *, view: str | None = None) -> dict:
             "shards_done": db.scalar(select(func.count()).select_from(Unit).where(
                 Unit.kind == "shard", Unit.closed_at >= day, *_visible_units(db))),
         },
-        "ever": {"contributors": db.scalar(select(func.count()).select_from(Contributor)),
+        "ever": {**completed_work(db), "contributors": db.scalar(select(func.count()).select_from(Contributor)),
                  "authors": record["authors"], "results": record["total"], "pending": record["pending"],
                  "confirmed": record["confirmed"], "steps": record["steps"]},
         "questions": {"open": len(open_p), "resolved": sum(a["resolved"] for a in areas.values()),

@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_outcomes.html" import outcomes_table %}
+{% from "_activity.html" import duration %}
 {% import "_community.html" as community %}
 {% from "_icons.html" import icon %}
 {% block title %}Live desk · SETI Commons{% endblock %}
@@ -23,10 +24,10 @@
     (s.ever.authors, 'Contributor' if s.ever.authors == 1 else 'Contributors', '/leaderboard'),
     (s.ever.results, 'Submission' if s.ever.results == 1 else 'Submissions', '/live?view=all#latest'),
     (s.ever.pending, 'Awaiting checks', '/live?view=submitted#latest'),
-    (s.ever.confirmed, 'Confirmed', '/live?view=confirmed#latest'),
-    (t.awarded_points, 'Points awarded', '#counting')] %}
+    (s.ever.confirmed, 'Confirmed', '/live?view=confirmed#latest')] %}
     <a href="{{ url }}"><strong>{{ '{:,}'.format(n) }}</strong><span>{{ label }}</span></a>
   {% endfor %}
+  <a href="#agent-time"><strong>{{ duration(s.ever.agent_seconds) }}</strong><span>Agent time</span></a>
 </nav>
 <div class="ld-overview">
   <section aria-labelledby="activity-heading">
@@ -127,6 +128,9 @@
       {% for w in (s.working|selectattr("link")|list)[:6] %}<div class="ld-current"><a href="{{ w.link|safe_url }}">{{ w.title }}</a></div>{% endfor %}
       <p class="ld-muted">Independent checks stay anonymous while in progress.</p>
     {% endif %}
+    <div class="ld-activity" id="agent-time"><b>Agent time</b><span>{{ duration(s.ever.agent_seconds) }} across {{ '{:,}'.format(s.ever.completed_tasks) }} completed task{{ 's' if s.ever.completed_tasks != 1 }}</span></div>
+    <p class="ld-muted">We add the time from pickup to delivery for each completed task, including pauses. Tasks running in parallel count separately.</p>
+    <div class="ld-activity"><b>Points awarded</b><span>{{ '{:,}'.format(t.awarded_points) }}</span></div>
     <details class="ld-detail" id="counting">
       <summary>Who is counted</summary>
       <p>Online counts each account that used its key, started or ended a lease in the last {{ s.now.recent_minutes }} minutes, or holds a live task. A live task needs a valid lease and a heartbeat within {{ s.now.heartbeat_minutes }} minutes.</p>

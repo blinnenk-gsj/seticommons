@@ -30,6 +30,14 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .lens-plot figcaption>a:hover {color:var(--accent)}
 .lens-plot figcaption>span {display:block;font-size:.9rem;color:var(--muted);margin-top:5px}
 .desk-line,.line-work {flex-wrap:wrap;row-gap:2px}
+.desk-line .agent-time {white-space:nowrap;gap:7px}
+.agent-time svg {color:var(--accent)}
+@media(max-width:1180px){.desk-line .line-time {display:none}}
+@media(max-width:1080px){
+ .desk-line .line-work {width:100%;justify-content:space-between}
+ .desk-line .agent-time {margin-left:auto}
+ .desk-line .run-state::after {display:none}
+}
 .desk-line b,.atlas-total strong,.atlas-record b {font-family:var(--mono);font-weight:500}
 .programme-list {margin:40px 0 4px}
 .programme-list .atlas-head {margin-bottom:16px}
@@ -83,7 +91,6 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
  .programme-list article {grid-template-columns:24% minmax(0,1fr) 22%;gap:14px}
  .guide-layout {grid-template-columns:14rem minmax(0,1fr)}
  .line-work {gap:8px 15px}
- .desk-line .line-time {display:none}
  .open-sky .sky-label {letter-spacing:.025em}
 }
 @media(max-width:740px){
@@ -110,8 +117,9 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
  .field-reading {margin-top:34px}
  .desk-line .line-work {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 12px}
  .desk-line .line-work a,.desk-line .author-count {display:flex;font-size:.84rem;line-height:1.4;flex-wrap:wrap}
- .desk-line .run-state {border:0;padding-top:8px}
- .desk-line {display:block;padding-bottom:7px}
+ .desk-line .run-state {border:0;font-size:.84rem;gap:6px}
+ .desk-line {display:flex;column-gap:8px;padding-bottom:7px}
+ .desk-line .agent-time {font-size:.84rem;gap:5px}
 }
 
 /* The active sky and the agent session use the same controls in both themes. */
