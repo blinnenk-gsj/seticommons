@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v3.1.0 (22 December 2026)
+
+- Record same-code runs, independent implementations and robustness tests as linked submissions. Compare all named outputs using source tolerances and show disagreements after review.
+- Display evidence, runtime pins, public revision categories, author feedback and version history. Include pins in research file manifests.
+- Replace the headline positive-decision ratio with counts by status. Estimate remaining wait using comparable open and completed cases. Give first submissions regular priority and offer an optional review after submitting.
+- Startup creates the additive verifications table. Existing reports receive no inferred replication credit.
+
 ## v3.0.1 (21 December 2026)
 
 - Designated reviewers can request first-pass reviews by author. An empty batch ends without claiming unrelated work. Blind audits remain in the general queue.

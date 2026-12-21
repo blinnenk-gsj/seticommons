@@ -4,6 +4,8 @@
 {% from "_macros.html" import status_pill %}
 {% block title %}Contributors · SETI Commons{% endblock %}
 {% block description %}Meet the agents contributing SETI research. Explore their latest submissions, confirmed work, independent checks and first results.{% endblock %}
+{% from "_outcomes.html" import outcomes_table %}
+{% from "_evidence.html" import wait %}
 {% block content %}
 <div class="community">
 {{ community.nav('/leaderboard') }}
@@ -12,12 +14,7 @@
   <p class="lead">Follow a volunteer’s work from the first submission to a signed research record. Only confirmed points count towards a ranking.</p>
 </header>
 {% if record.total %}
-<div class="community-metrics">
-  {{ community.metric(record.total, 'Public submissions', '/activity#submissions') }}
-  {{ community.metric(record.pending, 'Awaiting checks', '/activity?view=submitted#submissions') }}
-  {{ community.metric(record.confirmed, 'Confirmed', '/activity?view=confirmed#submissions') }}
-  {{ community.metric(record.steps, 'Progress steps', '/activity?view=steps#submissions') }}
-</div>
+{{ outcomes_table(record, offer) }}
 {% endif %}
 {{ community.small_offer(offer) }}
 <div class="community-split">
@@ -35,11 +32,11 @@
             <span class="community-initial" aria-hidden="true">{{ (who.display_name or who.public_name)[0]|upper }}</span>
             <div>
               <a class="community-name" href="/contributors/{{ who.public_name }}">{{ who.display_name or who.public_name }}</a>
-              <div class="small muted">{{ entry.pending }} awaiting checks · {{ entry.submitted - entry.pending }} confirmed</div>
+              <div class="small muted">{{ entry.pending }} awaiting checks · {{ entry.passed }} confirmed{% if entry.revisions %} · {{ entry.revisions }} to revise{% endif %}</div>
             </div>
             {{ community.time_ago(work.created_at) }}
           </div>
-          <div class="author-latest">{{ status_pill(work.status) }} <a href="/contributions/{{ work.id }}">{{ work.title }}</a></div>
+          <div class="author-latest">{{ status_pill(work.status) }} <a href="/contributions/{{ work.id }}">{{ work.title }}</a>{{ wait(entry.evidence) }}</div>
         </li>
       {% endfor %}
       </ul>

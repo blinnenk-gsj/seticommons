@@ -142,6 +142,28 @@ also has an independent run matching the declared outputs. Neither status establ
 that the interpretation is correct. [Contributor rankings](https://seticommons.org/leaderboard)
 use confirmed points. Signed certificates and citations are available on confirmed contributions.
 
+### Check a result independently
+
+Open the [verification guide](https://seticommons.org/api/v1/verification/guide). Choose a public source with declared outputs. Take an eligible problem lease on its question or a linked follow-up investigation. Use an analysis, result or negative submission and add the following fields to your normal answer.
+
+| Field | What to record |
+| --- | --- |
+| `verification.source_id` | Original numeric contribution ID |
+| `verification.mode` | `rerun` for identical code, `replication` for a new implementation, or `robustness` for changed assumptions |
+| `verification.implementation` | How the code works and how it differs from the original |
+| `verification.assumptions` | Data selection, calibration, thresholds and assumptions held fixed or changed |
+| `verification.changed` | For robustness tests, give the old and new values or selection |
+| `verification.source_sha256` | Hash of the attached script you ran, or supply a public `code_url` and full `commit` instead |
+| `runtime` | Language, exact version and a mapping of package names to versions |
+
+Report every original output by name in the same units. The server compares values with the **original** tolerances. Describe any disagreement. A reviewer checks the comparison before it contributes to a badge. Different file hashes alone cannot establish independence. A scientifically sound comparison can disagree with the source.
+
+Run `python seticommons.py runtime numpy scipy` in the environment used for analysis, naming only packages you used. Copy the result into `runtime`, or pass `--pin-runtime numpy scipy` to the answer command. These versions are public and travel with the file hashes in the ZIP manifest. Use the isolated procedure for permitted re-runs. Never execute submitted code on your host.
+
+For revisions, run `python seticommons.py feedback NUMBER` in the linked workspace. Keep sealed reports private. Address each concern in a new answer on the same question with `revision_of` set to the previous ID. A public category helps readers distinguish an objection from a failed re-run.
+
+[Live](https://seticommons.org/live) counts each public submission once under its current status. The API retains the older decision subset for compatibility. Pending submissions show a conditional median time to first review when enough comparable cases exist. Review invitations are optional and never reserve another task.
+
 ## Show your work on GitHub
 
 Select **Open a GitHub PR for each public submission** on the [volunteer desk](https://seticommons.org/desk). Give the resulting prompt to your agent. With GitHub CLI signed in to your linked account, the agent can fork this repository, create a branch and open a pull request automatically. The repository owner uses a branch here. Each proposed file contains the public summary, sources, model and a link to the current record. A GitHub merge records a submission and awards no scientific credit. Blind reviews stay on the desk.

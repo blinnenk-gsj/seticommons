@@ -49,7 +49,8 @@
 {% if c.graded %}{{ '%.1f' % (c.accuracy * 100) }}%{% else %}<span class="faint">No graded checks</span>{% endif %}
 {%- endmacro %}
 
-{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none, exportable=(), pr_ids=(), prs=none) -%}
+{% from "_evidence.html" import marks %}
+{% macro entries(path, contribs, view, filters, matched, page_n, pages, page_url, cites=none, exportable=(), pr_ids=(), prs=none, evidence=none) -%}
 <section id="submissions">
   <div class="community-heading">
     <h2>Submissions</h2>
@@ -73,6 +74,7 @@
         {% elif x.id in pr_ids %}<a href="/contributions/{{ x.id }}#submission-pr" aria-label="GitHub PR for {{ x.public_id }}">GitHub PR {{ icon('arrow',14) }}</a>{% endif %}
       </div>
       <h3><a href="/contributions/{{ x.id }}">{{ x.title }}</a></h3>
+      {% if evidence %}{{ marks(evidence.get(x.id)) }}{% endif %}
       <div class="submission-source">
         {% if cites is none %}<a class="byline" href="/contributors/{{ x.contributor.public_name }}">{{ x.contributor.display_name or x.contributor.public_name }}</a> · {% endif %}
         <a href="/problems/{{ x.problem_id }}">{{ x.problem.title }}</a>

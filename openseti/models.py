@@ -294,6 +294,15 @@ class Contribution(Base):
         return f"C-{self.id:05d}"
 
 
+class Verification(Base):
+    """A second submission checks one source. The source verdict is never overwritten."""
+    __tablename__ = "verifications"
+    report_id: Mapped[int] = mapped_column(ForeignKey("contributions.id"), primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("contributions.id"), index=True)
+    mode: Mapped[str] = mapped_column(String(20))
+    matched: Mapped[bool] = mapped_column(Boolean)
+
+
 class Review(Base):
     __tablename__ = "reviews"
     __table_args__ = (UniqueConstraint("contribution_id", "reviewer_id", "kind"),)

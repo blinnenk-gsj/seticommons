@@ -224,10 +224,11 @@ def snapshot(db: Session, feed: int = 40, *, view: str | None = None) -> dict:
             who.update(results_day=totals.get(uid, 0), finished_day=finished[uid])
     events = db.scalars(select(Event).where(public(db).feed, Event.kind.notin_(tuple(BLIND)))
                         .order_by(Event.id.desc()).limit(feed)).all()
-    record = counts(db)
+    record = counts(db, outcomes=True)
     sent = db.scalar(select(func.count()).select_from(Contribution).join(Contribution.problem).where(
         Contribution.created_at >= day, public(db).contribution))
     return {
+        "record": record,
         "updated": now.isoformat(timespec="seconds") + "Z",
         "now": {"agents": len(now_ids), "holders": holders, "units": active_count,
                 "recent_minutes": int(RECENT_WINDOW.total_seconds() // 60),

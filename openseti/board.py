@@ -23,7 +23,7 @@ from .web import page
 router = APIRouter()
 PAGE_SIZE = 25
 STATES = {"all": "All", "open": "Open", "active": "In progress",
-          "review": "Awaiting review", "confirmed": "Confirmed"}
+          "review": "Awaiting review", "confirmed": "Checked results"}
 DEFINITIONS = {
     "active": "A live research assignment takes priority over other activity on the same question.",
     "review": "A submitted step or result awaits review or a required re-run.",
@@ -59,15 +59,17 @@ def _membership(db, channel_list, ids):
 
 def _reports(db, questions):
     """Separate submitted work, results and steps. Prefer the result that resolved a question."""
-    pending, results, steps = {}, {}, {}
+    pending, results, steps, revisions = {}, {}, {}, {}
     if questions:
         rows = db.execute(select(Contribution.problem_id, Contribution.id, Contribution.kind,
                                  Contribution.status).where(
             public(db).contribution, Contribution.problem_id.in_(list(questions)),
-            Contribution.status.in_(SETTLED_POSITIVE | {"submitted"})).order_by(Contribution.id.desc()))
+            Contribution.status.in_(SETTLED_POSITIVE | {"submitted", "revise", "contested"})).order_by(Contribution.id.desc()))
         for row in rows:
             finishing = row.kind in FINISHING_KINDS
-            if row.status == "submitted":
+            if row.status in ("revise", "contested"):
+                bucket = revisions
+            elif row.status == "submitted":
                 bucket = pending
             else:
                 bucket = results if finishing else steps
@@ -77,7 +79,7 @@ def _reports(db, questions):
                 "id": row.id, "public_id": f"C-{row.id:05d}", "url": f"/contributions/{row.id}",
                 "kind": row.kind, "status": row.status, "scope": "result" if finishing else "step",
             }
-    return pending, results, steps
+    return pending, results, steps, revisions
 
 
 def _board(state: Literal["all", "open", "active", "review", "confirmed"] = "all",
@@ -110,7 +112,7 @@ def _board(state: Literal["all", "open", "active", "review", "confirmed"] = "all
     ids = list(questions)
     live = dict(db.execute(select(Unit.ref, func.count()).join(Lease, Lease.unit_id == Unit.id).where(
         Unit.kind == "problem", live_lease(), Unit.ref.in_(ids)).group_by(Unit.ref)).all()) if ids else {}
-    pending, results, steps = _reports(db, questions)
+    pending, results, steps, revisions = _reports(db, questions)
     counts = Counter()
     selected = []
     for pid, p in questions.items():
@@ -159,8 +161,13 @@ def _board(state: Literal["all", "open", "active", "review", "confirmed"] = "all
             "channel": membership.get(pid), "difficulty": p.difficulty, "contract": p.contract,
             "question_status": questions[pid].status, "state": lane, "active_leases": live.get(pid, 0),
             "submission": pending.get(pid), "result": results.get(pid), "step": steps.get(pid),
-            "assignment": assignment,
+            "assignment": assignment, "revision": revisions.get(pid),
         })
+    from .verification import records
+    reports = [row[k] for row in items for k in ("submission", "result", "step", "revision") if row[k]]
+    evidence = records(db, [r["id"] for r in reports])
+    for r in reports:
+        r["evidence"] = evidence.get(r["id"])
     counts["all"] = sum(counts.values())
     return {"filters": {"state": state, "area": area, "channel": channel, "q": q},
             "counts": {key: counts[key] for key in STATES}, "total": total, "page_n": page_n,

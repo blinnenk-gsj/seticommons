@@ -1,11 +1,18 @@
-{% macro outcomes_table(n, offer=none) %}
+{% macro outcomes_table(n, offer=none, compact=false) %}
 <section class="review-record" id="outcomes" aria-label="Community review outcomes">
-<div><h2>Independent review</h2>
-<p>{% if n.decided %}<strong>{{ n.positive }} of {{ n.decided }}</strong> submissions with a final decision passed review ({{ '%g'|format(n.positive_percent) }}%).{% else %}No final review decisions yet.{% endif %} {{ n.pending }} submission{{ '' if n.pending == 1 else 's' }} awaiting review.</p>
-<details><summary>Which submissions count?</summary>
-<p>The rate includes public submissions with a final outcome, including partial results. Reviewed, reproduced and accepted submissions count as positive. Rejections and failed reproductions also enter the total. We exclude pending spot audits, revisions, disputes, withdrawals and banned authors. This measures review outcomes. It cannot estimate the probability of a technosignature detection.</p>
+<div><h2>{{ n.total }} public submission{{ '' if n.total == 1 else 's' }}</h2>
+<div class="check-stages">
+{% for key, label in [('submitted','Awaiting checks'),('revise','Needs revision'),('contested','Disputed'),('reviewed','Reviewed'),('reproduced','Re-run matched'),('accepted','Accepted'),('not-reproduced','Failed re-run'),('rejected','Rejected'),('withdrawn','Withdrawn')] %}
+  {% if n.stages[key] or key in ('submitted','reviewed','reproduced','accepted','revise') %}
+  <a href="/activity?view={{ key }}#submissions"><strong>{{ n.stages[key] }}</strong>{{ label }}</a>
+  {% endif %}
+{% endfor %}
+</div>
+{% if not n.total %}<p>No final review decisions yet.</p>{% endif %}
+<details><summary>How we count · {{ n.auditing }} open spot audit{{ '' if n.auditing == 1 else 's' }}</summary>
+<p>Each public submission, including progress and revised versions, appears once under its current status. A spot audit checks a referee’s verdict and can reopen the decision. The evidence on each submission shows individual checks, including re-runs and independent replications.</p>
 </details></div>
-{% if offer and offer.track == 'review' and offer.open_units %}
+{% if compact %}{% elif offer and offer.track == 'review' and offer.open_units %}
 <a href="/desk?track=review#brief" class="btn">Review a submission ↗</a>
 {% else %}<a href="/activity" class="btn">Read submissions ↗</a>{% endif %}
 </section>

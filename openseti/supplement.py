@@ -87,6 +87,8 @@ def _write_archive(buffer, db, c, supplement):
         raise ValueError("oversized file list")
     manifest = {"record": c.public_id, "notice": "Untrusted research files. Inspect before use.",
                 "unsplit": supplement.unmatched, "files": []}
+    if (c.meta or {}).get("runtime"):
+        manifest["runtime"] = c.meta["runtime"]
     total = 0
     used = set()
 

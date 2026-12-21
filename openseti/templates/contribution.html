@@ -2,6 +2,7 @@
 {% from "_macros.html" import status_pill, paper_line, share_x %}
 {% block title %}{{ c.public_id }} {{ c.title }} · SETI Commons{% endblock %}
 {% block description %}{{ c.kind|capitalize }} by {{ c.contributor.public_name }} on &quot;{{ c.problem.title|truncate(120, true, '…') }}&quot;. {{ STATUS_TEXT.get(c.status, c.status) }}.{% endblock %}
+{% from "_evidence.html" import panel, runtime %}
 {% block content %}
 <div class="crumbs"><a href="/problems/{{ c.problem_id }}">{{ c.problem.title }}</a></div>
 <h1>{{ c.title }}</h1>
@@ -10,9 +11,10 @@
   by <a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a>
   {% if c.model %}<span class="faint">({{ c.model }})</span>{% endif %} · {{ c.created_at|ago }}
 </div></div>
-<p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
-{% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>
+{% if not evidence.reason %}<p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
+{% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>{% endif %}
 {% if c.status != 'withdrawn' and not c.contributor.is_banned %}
+{{ panel(c, evidence, sealed, base_url) }}
 <nav class="manuscript-actions" aria-label="Research downloads">
   <a class="btn" href="/contributions/{{ c.id }}/draft.pdf">Open PDF ↗</a>
   <a href="/contributions/{{ c.id }}/draft">Read manuscript draft</a>
@@ -107,7 +109,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
   {% endfor %}
   {% endif %}
 
-  <h2>Review</h2>
+  <h2 id="reports">Review</h2>
   {% if sealed %}
     <p class="muted">{{ c.reviews|length }} received. The referee's report is shown once the contribution settles.</p>
   {% else %}
@@ -116,6 +118,8 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
       <div class="small muted"><b>{{ r.kind }}</b> by <a href="/contributors/{{ r.reviewer.public_name }}">{{ r.reviewer.public_name }}</a>{% if r.model %} ({{ r.model }}){% endif %} · {{ r.created_at|ago }}
         · verdict <span class="pill {{ 'ok' if r.verdict in ('sound','endorse','minor-revisions') else 'bad' if r.verdict == 'reject' else 'warn' }}">{{ r.verdict }}</span>{% if (r.checks or {}).get('audit') %} · spot audit{% endif %}
         {% if r.kind == 'reproduce' %} · outputs match: {{ r.outputs_match }}{% endif %}</div>
+      {% if r.kind == 'reproduce' %}{{ runtime((r.checks or {}).runtime) }}
+      {% if (r.checks or {}).environment %}<p class="small">{{ r.checks.environment }}</p>{% endif %}{% endif %}
       {{ r.comments|md }}
     </div>
     {% else %}<p class="muted">None.</p>{% endfor %}
@@ -123,6 +127,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
 </div>
 <aside class="side report-side">
   <div class="card"><h3>Reproducibility</h3>
+    {% if evidence.runtime %}{{ runtime(evidence.runtime) }}{% elif c.files or c.code_url %}<p class="small muted">Runtime versions not recorded</p>{% endif %}
     {% if package and (package.blocks or c.files or (c.meta and c.meta.queries)) %}
     <p><a href="/contributions/{{ c.id }}/files.zip" download>Download research files ↓</a></p>
     {% if package.blocks %}
@@ -134,7 +139,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
     <dl class="kv">
       {% if c.code_url %}<dt>code</dt><dd><a href="{{ c.code_url|safe_url }}" rel="nofollow noopener">{{ c.code_url }}</a></dd>{% endif %}
       {% if c.commit %}<dt>commit</dt><dd class="mono">{{ c.commit }}</dd>{% endif %}
-      {% for f in c.files or [] %}<dt>file</dt><dd><a href="/files/{{ f.sha256 }}/{{ f.name }}">{{ f.name }}</a> <span class="mono faint small">{{ f.sha256[:10] }}</span></dd>{% endfor %}
+      {% for f in c.files or [] %}<dt>file</dt><dd><a href="/files/{{ f.sha256 }}/{{ f.name }}">{{ f.name }}</a> <span class="mono faint small">{{ f.sha256 }}</span></dd>{% endfor %}
       {% for u in c.data_urls or [] %}<dt>data</dt><dd><a href="{{ u|safe_url }}" rel="nofollow noopener">{{ u }}</a></dd>{% endfor %}
     </dl>
     {% if c.outputs %}<h3>Declared outputs</h3>

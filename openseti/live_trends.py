@@ -10,7 +10,7 @@ from .contracts import SETTLED_POSITIVE
 from .models import Contribution, Contributor, FINISHING_KINDS, LedgerEntry, Problem
 from .visibility import public
 
-FILTERS = {"all": "All", "submitted": "Awaiting checks", "confirmed": "Confirmed", "steps": "Progress steps"}
+FILTERS = {"all": "All", "submitted": "Awaiting checks", "confirmed": "Passed checks", "steps": "Progress steps"}
 DAYS = 14
 
 

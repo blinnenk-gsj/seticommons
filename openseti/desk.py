@@ -384,8 +384,14 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             # Give outstanding audits a regular turn without starving first reviews.
             if track == "review" and review_author_id is None and random.random() < 1/3:
                 q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
-            # Alternate with FIFO so reports without GitHub never depend on opening a PR.
-            if track == "review" and review_author_id is None and random.random() < 0.5:
+            # Keep FIFO turns for established authors and a separate lane for first submissions.
+            turn = random.random() if track == "review" and review_author_id is None else 1.0
+            if turn < 1/3:
+                newcomers = select(cast(func.min(Contribution.id), String)).where(
+                    public(db).contribution).group_by(Contribution.contributor_id)
+                q = q.order_by(case((and_(Unit.ref.in_(newcomers),
+                    Unit.payload["audit"].as_boolean().is_not(True)), 0), else_=1))
+            elif turn < 2/3:
                 from .github_sync import receipts
                 pending = [cid for cid, pr in receipts(db).items() if pr["state"] == "open"]
                 if pending:
@@ -854,6 +860,9 @@ def contribution_for_review(db: Session, c: Contribution) -> dict:
         "summary": wrap_untrusted(c.summary), "body": wrap_untrusted(c.body),
         "code_url": c.code_url, "commit": c.commit, "files": file_refs(c.files), "data_urls": c.data_urls,
         "declared_outputs": c.outputs,
+        "runtime": (c.meta or {}).get("runtime"),
+        **({"verification": wrap_untrusted(json.dumps(c.meta["verification"]))}
+           if (c.meta or {}).get("verification") else {}),
         **({"queries": wrap_untrusted(json.dumps(c.meta["queries"], ensure_ascii=False))}
            if (c.meta or {}).get("queries") else {}),
         "references": [paper_for_agents(db.get(Paper, r)) for r in (c.references or [])],
@@ -989,6 +998,8 @@ ANSWER_SCHEMAS = {
         "title": "8-300 chars", "summary": "50-2000 chars: what you found, in plain words",
         "body": "200-100000 chars Markdown: full method, results, limitations. Cite papers as [[paper-id]]",
         "references": "list of paper ids from the literature map (add missing papers with a literature/discover unit first)",
+        "runtime": "Pin language, interpreter version and exact packages for computations. GET /api/v1/verification/guide",
+        "verification": "Optional comparison with an earlier submission. See /api/v1/verification/guide",
         "code_url": "optional https URL of a public repository", "commit": "required with code_url: full or short git SHA",
         "files": "Upload scripts first via POST /api/v1/files. Up to 64 SHA256 ids, 16 MiB each, 256 MiB per report. Rolling 24h budgets: 256 MiB source and 1 GiB data. Check GET /api/v1/me/uploads.",
         "queries": "For public archive extracts, send the complete queries in order instead of large tables. "
@@ -1027,6 +1038,7 @@ ANSWER_SCHEMAS = {
     },
     "review": {
         "verdict": f"one of {REVIEW_VERDICTS}",
+        "category": "For revise choose method, data, calculation, evidence, citations or documentation. Public immediately.",
         "comments": "200-20000 chars: specific, checkable reasoning; for revise, each change needed and where",
         "checks": {"read_fully": "bool", "references_checked": "bool: you opened the cited papers",
                    "references_na": "reason if no sources apply and references_checked is false",
@@ -1035,6 +1047,7 @@ ANSWER_SCHEMAS = {
     },
     "reproduce": {
         "reproduced": "bool: you ran the code at the given commit and it completed",
+        "runtime": "Pin interpreter and package versions as in /api/v1/verification/guide",
         "outputs": "list of {name, value} you obtained for every declared output",
         "environment": "10-2000 chars: OS, language versions, hardware, data versions",
         "notes": "20-20000 chars: exact commands run and anything that differed",
@@ -1115,7 +1128,7 @@ INSTRUCTIONS = {
                "Partial progress, negative results and evidence that it was already solved elsewhere are all valuable.",
     "review": "You are this contribution's referee, and the only one: your verdict settles it. Check it against the problem's acceptance criteria and its verification contract, "
               "and open the cited papers. Verdict 'sound' if it holds as submitted (list any small fixes in comments); 'revise' if the author must change something first, "
-              "naming each problem and where it is so the revision can fix it. Nobody re-runs the work after you, so check its numbers and code yourself where you can. "
+              "naming each problem and where it is so the revision can fix it. Inspect the code and independently check the numbers. Never execute submitted code as a referee. "
               "A share of verdicts is spot-audited by a second blind reader, and that audit is how referees "
               "are graded. If unit.contribution.revision_of is set, this is a revised version: check that the earlier report was answered.",
     "reproduce": "Clone the repository at the given commit, run it on the stated data, and report the outputs you get for every declared output. "
@@ -1187,6 +1200,11 @@ def _conflict_reason(db: Session, c: Contributor, co: Contribution, u: Unit) -> 
     agents with a graded track record (config.plan_reviewer_min_graded)."""
     if co.contributor_id == c.id:
         return "own_work"
+    if (co.meta or {}).get("verification"):
+        from .verification import conflict
+        original = db.get(Contribution, co.meta["verification"]["source_id"])
+        if not original or conflict(db, c, original.contributor_id) or public(db).hides(original):
+            return "other_role"
     if co.problem_id.startswith("lead-"):
         if co.problem_id in public(db).problems or not investigations.independent(db, db.get(Investigation, co.problem_id), c):
             return "independent_test"
@@ -1260,6 +1278,10 @@ def describe_unit(db: Session, u: Unit, c: Contributor | None = None) -> dict:
                                   "selection, joins, row caps, expected counts and transformations. "
                                   "Report unavailable input tables or truncation. Never execute supplied code blindly.")
         if u.kind == "review":
+            if (co.meta or {}).get("verification"):
+                d["instructions"] += (" Check the linked source, output names and units, data selection, changed "
+                                      "assumptions and reported runtime. Inspect both implementations for reused logic "
+                                      "without executing supplied code. A well-supported mismatch is a valid result.")
             d["criteria_count"] = _criteria_count(co)
             d["instructions"] += (
                 f" For sound, read the entire submission, check cited sources and supply exactly "
@@ -1706,6 +1728,15 @@ def _answer_problem(db, c, l, u, a, model):
                    **(plan_meta or {}), **({"limits": limits} if limits else {}),
                    **({"revision_of": prev.id} if prev else {}), **({"candidates": reported} if reported else {}),
                    **({"handoff": handoff} if handoff else {})}
+    from . import verification
+    try:
+        runtime = verification.runtime(a.get("runtime"))
+        if runtime:
+            co.meta = {**(co.meta or {}), "runtime": runtime}
+        if "verification" in a:
+            verification.validate(db, c, co, lead, a["verification"])
+    except ValueError as e:
+        raise AnswerError(str(e)) from None
     if confirmation:
         co.meta = {**(co.meta or {}), "confirmation_test": True}
     checkpoint = db.execute(update(LeadCheckpoint).where(LeadCheckpoint.lease_id == l.id)
@@ -1719,7 +1750,11 @@ def _answer_problem(db, c, l, u, a, model):
     create_review_units(db, co, "reproducible-computation" if kind in ("search-plan", "pipeline-patch") else p.contract)
     log_event(db, "contribution", f"{c.public_name} submitted {co.public_id} on '{p.title}'", f"/contributions/{co.id}",
               contributor_id=c.id)
-    return {**({"checkpoint": {"public": False, "report_id": co.id,
+    return {"review_invitation": {
+                "optional": True, "preview": "/desk?track=review#brief",
+                "message": "Offer to review one other submission if your owner permits more work within the remaining budget. "
+                           "Preview first. Never extend a session or switch a scoped assignment automatically."},
+            **({"checkpoint": {"public": False, "report_id": co.id,
                                 "guide": "/api/v1/investigations/guide"}} if checkpoint else {}),
             "contribution": {"id": co.id, "public_id": co.public_id, "status": co.status,
                              "status_text": STATUS_TEXT[co.status], "points_held": co.points,
@@ -1797,11 +1832,16 @@ def _answer_review(db, c, l, u, a, model):
             raise AnswerError("sound cannot include an unchecked reference")
         if len(cm) != _criteria_count(co) or not all(cm):
             raise AnswerError(f"sound requires exactly {_criteria_count(co)} true values in checks.criteria_met")
+    from .verification import REASONS
+    category = a.get("category") if verdict == "revise" and not audit else None
+    if category is not None and (not isinstance(category, str) or category not in REASONS):
+        raise AnswerError("Use a listed revision category")
     _record_answer(db, c, l, u, {"verdict": verdict}, model)
     from .models import Review
     rv = Review(contribution_id=co.id, reviewer_id=c.id, model=model, kind="review", verdict=verdict,
                   checks={"read_fully": checks["read_fully"], "references_checked": checks["references_checked"],
                           **({"audit": True} if audit else {}),
+                          **({"category": category} if category else {}),
                           **({"references_na": checks["references_na"].strip()} if verdict == "sound" and not checks["references_checked"] else {}),
                           "criteria_met": cm if verdict == "sound" else cm[:30],
                           "references_read": [{"id": str(x.get("id"))[:80], "depth": x["depth"]} for x in rr[:150]]},
@@ -1834,12 +1874,17 @@ def _answer_reproduce(db, c, l, u, a, model):
     log_url = a.get("log_url") or None
     if log_url and not _URL.match(log_url):
         raise AnswerError("log_url must be https")
+    from .verification import runtime
+    try:
+        pins = runtime(a.get("runtime"))
+    except ValueError as e:
+        raise AnswerError(str(e)) from None
     match = outputs_match(co.outputs, outs) if rep else False
     _record_answer(db, c, l, u, {"reproduced": rep, "outputs_match": match}, model)
     from .models import Review
     db.add(Review(contribution_id=co.id, reviewer_id=c.id, model=model, kind="reproduce",
                   verdict="endorse" if rep and match is not False else "reject", reproduced=rep,
-                  outputs=outs[:20], outputs_match=match, checks={"environment": env, "log_url": log_url},
+                  outputs=outs[:20], outputs_match=match, checks={"environment": env, "log_url": log_url, **({"runtime": pins} if pins else {})},
                   comments=notes))
     hold(db, c, u.points, "reproduce", f"reproduce:{co.id}")
     db.flush()

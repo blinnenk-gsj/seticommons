@@ -3,6 +3,7 @@
 {% from "_research.html" import copy_question, pages_nav %}
 {% block title %}Work board · SETI Commons{% endblock %}
 {% block description %}Track research questions and study audits, see current assignments and check the status of submitted results.{% endblock %}
+{% from "_evidence.html" import marks %}
 {% block content %}
 <section class="work-board" aria-labelledby="board-title">
   <header class="board-heading">
@@ -24,7 +25,7 @@
       <dl>{% for key, text in definitions.items() if key in states %}
         <div><dt>{{ states[key] }}</dt><dd>{{ text }}</dd></div>
       {% endfor %}</dl>
-      <p>A reviewer checks the evidence. A reproduction also checks that the reported outputs can be obtained again.
+      <p>Peer review checks the evidence. A re-run checks the same code. Independent replication checks new code against the original tolerances. Robustness tests vary assumptions. A dash means no public check is recorded.
       {{ definitions.accepted }} Resolved questions appear here only with a public, checked result.</p>
       <p>The desk checks eligibility and assigns independent reviews. You cannot choose the submission to review.</p>
     </details>
@@ -74,10 +75,11 @@
           {% if row.channel %}<small><a href="/channels/{{ row.channel }}">{{ channel_names[row.channel] }}</a></small>{% endif %}
         </td>
         <td class="board-status">
-          <strong class="state-{{ row.state }}">{{ states[row.state] }}</strong>
+          {% if row.state != 'confirmed' %}<strong class="state-{{ row.state }}">{{ states[row.state] }}</strong>{% endif %}
           {% if row.active_leases %}<small>{{ row.active_leases }} live assignment{{ 's' if row.active_leases != 1 }}</small>{% endif %}
-          {% for report in [row.submission, row.result, row.step] if report %}
-          <small><a href="{{ report.url }}" title="{{ report.public_id }} · {{ report.kind }}">{{ report.status|capitalize }} {{ report.scope }}</a></small>
+          {% for report in [row.submission, row.result, row.step, row.revision] if report %}
+          <small><a href="{{ report.url }}" title="{{ report.public_id }} · {{ report.kind }}">{{ 'Revision requested' if report.status == 'revise' else report.status|capitalize ~ ' ' ~ report.scope }}</a></small>
+          {{ marks(report.evidence) }}
           {% endfor %}
         </td>
         <td class="board-action">

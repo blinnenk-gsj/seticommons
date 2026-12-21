@@ -10,9 +10,8 @@
   <span class="line-work">
     {% if measured.authors %}<a class="author-count" href="/leaderboard"><b>{{ '{:,}'.format(measured.authors) }}</b> contributor{{ 's' if measured.authors != 1 }}</a>{% endif %}
     <a href="/activity"><b>{{ '{:,}'.format(measured.submitted) }}</b> submission{{ 's' if measured.submitted != 1 }}</a>
-    {% if measured.decided %}<a href="/live#outcomes" title="Share of decided submissions with a positive outcome, excluding open spot audits"><b>{{ measured.positive }}/{{ measured.decided }}</b> positive decisions</a>{% endif %}
+    <a href="/live#outcomes"><b>{{ measured.pending }}</b> awaiting checks</a>
     {% if book.review.open_units %}<a href="/desk?track=review#brief"><b>{{ book.review.open_units }}</b> review task{{ 's' if book.review.open_units != 1 }} open {{ icon('arrow',14) }}</a>
-    {% elif measured.confirmed and not measured.decided %}<a href="/activity?view=confirmed"><b>{{ measured.confirmed }}</b> confirmed</a>
     {% else %}<a href="/board?state=open">Open questions {{ icon('arrow',14) }}</a>{% endif %}
   </span>
   <span class="line-time">Updated <time datetime="{{ checked_at.isoformat() }}Z">{{ checked_at.strftime('%H:%M') }} UTC</time></span>
@@ -43,7 +42,7 @@
     <a href="/desk">Choose a task {{ icon('arrow',13) }}</a>
   {% endfor %}
   {% if measured.submitted %}
-  <p class="credit-note">{{ measured.confirmed }} confirmed · {{ measured.pending }} awaiting checks. <a href="/leaderboard">Contributors {{ icon('arrow',13) }}</a></p>
+  <p class="credit-note"><a href="/live#outcomes">{{ measured.stages.reviewed }} reviewed · {{ measured.stages.reproduced }} re-run matched · {{ measured.stages.accepted }} accepted · {{ measured.stages.revise }} need revision</a> <a href="/leaderboard">Contributors {{ icon('arrow',13) }}</a></p>
   {% endif %}
 </div>
 {%- endmacro %}

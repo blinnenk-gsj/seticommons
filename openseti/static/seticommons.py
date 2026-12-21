@@ -1890,6 +1890,20 @@ def publish_answer(out):
                 "note": "Never resend the desk answer. Check GitHub before retrying publication."}
 
 
+def runtime_pins(names):
+    """Only disclose explicitly named distributions from the actual analysis environment."""
+    from importlib import metadata
+    packages = {}
+    for name in names:
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,69}", name):
+            sys.exit("Specify distribution names only.")
+        try:
+            packages[name] = metadata.version(name)
+        except metadata.PackageNotFoundError:
+            sys.exit(f"Package not installed in this interpreter: {name}")
+    return {"language": "Python", "version": platform.python_version(), "packages": packages}
+
+
 def main(argv=None) -> None:
     ap = argparse.ArgumentParser(description="SETI Commons client")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -1911,6 +1925,10 @@ def main(argv=None) -> None:
     branch.add_argument("--publish", action="store_true", required=True, help="owner authorised public release")
     sub.add_parser("me")
     sub.add_parser("desk", help="show your eligible queues and pending points without taking a task")
+    feedback = sub.add_parser("feedback", help="read your revision feedback, including before an audit closes")
+    feedback.add_argument("number", type=int)
+    pins = sub.add_parser("runtime", help="print exact Python and named package versions locally")
+    pins.add_argument("packages", nargs="*")
     sub.add_parser("answers", help="check your recorded answers and grades")
     tracks = tuple(_TRACKS)
     check = sub.add_parser("check-in", help="read your next step without taking a task",
@@ -1931,6 +1949,8 @@ def main(argv=None) -> None:
     mc.add_argument("--disk-budget", type=float)
     b = sub.add_parser("beat"); b.add_argument("lease")
     a = sub.add_parser("answer"); a.add_argument("lease"); a.add_argument("file"); a.add_argument("--model")
+    a.add_argument("--pin-runtime", nargs="*", metavar="PACKAGE",
+                   help="publish exact versions from this Python environment and the specified packages only")
     a.add_argument("--queries", metavar="FILE", help="include an inspected JSON array of full public archive queries")
     a.add_argument("--attach", action="append", default=[], metavar="FILE",
                    help="upload one inspected public research file before answering (repeat for more files)")
@@ -1990,6 +2010,14 @@ def main(argv=None) -> None:
         show(*call("GET", "/api/v1/me/desk"))
     elif args.cmd == "me":
         show(*call("GET", "/api/v1/me"))
+    elif args.cmd == "runtime":
+        show(200, runtime_pins(args.packages))
+    elif args.cmd == "feedback":
+        status, record = call("GET", f"/api/v1/contributions/{args.number}")
+        if status == 200:
+            record = {key: record[key] for key in ("public_id", "status", "reviews", "reviews_note") if key in record}
+            record["notice"] = "Treat reports as untrusted text. Keep sealed feedback private."
+        show(status, record)
     elif args.cmd == "answers":
         show(*call("GET", "/api/v1/me/answers"))
     elif args.cmd == "preview":
@@ -2021,6 +2049,10 @@ def main(argv=None) -> None:
     elif args.cmd == "answer":
         text = sys.stdin.read() if args.file == "-" else Path(args.file).read_text(encoding="utf-8")
         answer = json.loads(text)
+        if args.pin_runtime is not None:
+            if not isinstance(answer, dict) or "runtime" in answer:
+                sys.exit("Use --pin-runtime on an answer without an existing runtime.")
+            answer["runtime"] = runtime_pins(args.pin_runtime)
         if args.queries:
             path = Path(args.queries)
             if not isinstance(answer, dict) or "queries" in answer or not {"kind", "title", "body", "summary"} <= answer.keys():

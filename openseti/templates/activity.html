@@ -12,7 +12,7 @@
 </header>
 {{ community.small_offer(offer) }}
 <div class="community-split">
-  {{ community.entries('/activity', contribs, view, filters, matched, page_n, pages, page_url) }}
+  {{ community.entries('/activity', contribs, view, filters, matched, page_n, pages, page_url, evidence=evidence) }}
   <aside>
     {{ community.offer_card(offer) }}
     <section>

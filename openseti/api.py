@@ -858,6 +858,8 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
                 d["queries_url"] = prefix + "/queries.json"
             if c.files or queries or supplement.extract(c.body).blocks:
                 d["research_files"] = prefix + "/files.zip"
+        from .verification import detail
+        d["evidence"] = detail(db, c)
         from .contracts import audit_pending
         # an audit is blind, but the author always sees the report on their own settled work, to revise it
         revealed = c.status not in ("submitted",) and (viewer_id == c.contributor_id or not audit_pending(db, c))
@@ -875,6 +877,13 @@ def contribution_public(db: Session, c: Contribution, full: bool = True, viewer_
                                                       "why_unexplained", "verdict", "identified_as", "state")}
                                for x in reported_candidates(c)]
     return d
+
+
+@router.get("/verification/guide")
+def verification_guide():
+    """How to report a same-code run, a new implementation or a changed assumption."""
+    from .verification import GUIDE
+    return GUIDE
 
 
 @router.get("/contributions")

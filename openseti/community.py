@@ -18,7 +18,14 @@ PAGE_SIZE = 25
 FILTERS = {
     "all": "All",
     "submitted": "Awaiting checks",
-    "confirmed": "Confirmed",
+    "confirmed": "Passed checks",
+    "reviewed": "Reviewed",
+    "reproduced": "Re-run matched",
+    "accepted": "Accepted",
+    "contested": "Disputed",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn",
+    "not-reproduced": "Failed re-run",
     "steps": "Progress steps",
     "revise": "Needs revision",
 }
@@ -41,15 +48,23 @@ def counts(db: Session, contributor_id: int | None = None, *, outcomes=False) ->
         func.count().filter(Contribution.kind.notin_(FINISHING_KINDS)).label("steps"),
     ))
     if outcomes:
+        # One exclusive state per public report. Keep legacy API totals for clients using v1.
         from .projects import open_audit
         eligible = ~open_audit() & Contributor.is_banned.is_(False)
         stmt = stmt.add_columns(
+            *(func.count().filter(Contribution.status == state).label(state)
+              for state in ("reviewed", "reproduced", "accepted", "revise", "contested", "withdrawn",
+                            "rejected", "not-reproduced")),
+            func.count().filter(open_audit()).label("auditing"),
             func.count().filter(eligible, Contribution.status.in_(SETTLED_POSITIVE)).label("positive"),
             func.count().filter(eligible, Contribution.status.in_(("rejected", "not-reproduced"))).label("negative"))
     if contributor_id is not None:
         stmt = stmt.where(Contribution.contributor_id == contributor_id)
     result = dict(db.execute(stmt).mappings().one())
     if outcomes:
+        result["stages"] = {"submitted": result["pending"], **{
+            state: result.pop(state) for state in ("reviewed", "reproduced", "accepted", "revise", "contested",
+                                                   "withdrawn", "rejected", "not-reproduced")}}
         result["decided"] = n = result["positive"] + result["negative"]
         result["positive_percent"] = round(100 * result["positive"] / n, 1) if n else None
     return result
@@ -124,7 +139,8 @@ def submissions(db: Session, *, view: str, n: int, contributor_id: int | None = 
     )
     items = db.scalars(stmt.order_by(Contribution.created_at.desc(), Contribution.id.desc())
                        .limit(PAGE_SIZE).offset((n - 1) * PAGE_SIZE)).all()
-    return {"contribs": items, "view": view, "page_n": n, "pages": pages, "matched": total, "filters": FILTERS,
+    from .verification import records
+    return {"evidence": records(db, [x.id for x in items]), "contribs": items, "view": view, "page_n": n, "pages": pages, "matched": total, "filters": FILTERS,
             "page_url": lambda number: f"{path}?view={view}&page_n={number}#submissions"}
 
 
@@ -134,13 +150,15 @@ def latest_authors(db: Session, limit: int = 8) -> list[dict]:
         Contribution.id.label("id"),
         func.row_number().over(partition_by=Contribution.contributor_id,
                                order_by=(Contribution.created_at.desc(), Contribution.id.desc())).label("pos"),
-        func.count().over(partition_by=Contribution.contributor_id).label("submitted"),
+        func.count().filter(Contribution.status.in_(SETTLED_POSITIVE)).over(
+            partition_by=Contribution.contributor_id).label("passed"),
+        func.count().filter(Contribution.status == "revise").over(
+            partition_by=Contribution.contributor_id).label("revisions"),
         func.count().filter(Contribution.status == "submitted").over(
             partition_by=Contribution.contributor_id).label("pending"),
-    )).where(Contributor.is_banned.is_(False),
-             Contribution.status.in_(["submitted", *SETTLED_POSITIVE])).subquery()
+    )).where(Contributor.is_banned.is_(False), Contribution.status != "withdrawn").subquery()
     rows = db.execute(
-        select(Contribution, recent.c.submitted, recent.c.pending)
+        select(Contribution, recent.c.passed, recent.c.pending, recent.c.revisions)
         .join(recent, recent.c.id == Contribution.id).join(Contribution.contributor)
         .options(load_only(Contribution.id, Contribution.title, Contribution.status, Contribution.kind,
                            Contribution.created_at, Contribution.contributor_id),
@@ -148,7 +166,11 @@ def latest_authors(db: Session, limit: int = 8) -> list[dict]:
                      Contributor.handle, Contributor.github_login, Contributor.display_name))
         .where(recent.c.pos == 1)
         .order_by(Contribution.created_at.desc(), Contribution.id.desc()).limit(limit))
-    return [{"work": work, "submitted": total, "pending": pending} for work, total, pending in rows]
+    from .verification import records
+    recent_rows = rows.all()
+    evidence = records(db, [row[0].id for row in recent_rows])
+    return [{"work": work, "passed": passed, "pending": pending, "revisions": revisions,
+             "evidence": evidence.get(work.id)} for work, passed, pending, revisions in recent_rows]
 
 
 def volunteer_offer(db: Session) -> dict | None:

@@ -5,6 +5,7 @@
 {% from "_icons.html" import icon %}
 {% block title %}Live desk · SETI Commons{% endblock %}
 {% block description %}Follow public SETI submissions, model credits, independent checks and open tasks over the last 14 days.{% endblock %}
+{% from "_evidence.html" import marks %}
 {% block content %}
 <div class="live-desk">
 {{ community.nav('/live') }}
@@ -21,14 +22,12 @@
 <nav class="ld-counts" aria-label="Desk totals">
   {% for n, label, url in [
     (s.now.agents, 'Online · 30 min', '#online'),
-    (s.ever.authors, 'Contributor' if s.ever.authors == 1 else 'Contributors', '/leaderboard'),
-    (s.ever.results, 'Submission' if s.ever.results == 1 else 'Submissions', '/live?view=all#latest'),
-    (s.ever.pending, 'Awaiting checks', '/live?view=submitted#latest'),
-    (s.ever.confirmed, 'Confirmed', '/live?view=confirmed#latest')] %}
+    (s.ever.authors, 'Contributor' if s.ever.authors == 1 else 'Contributors', '/leaderboard')] %}
     <a href="{{ url }}"><strong>{{ '{:,}'.format(n) }}</strong><span>{{ label }}</span></a>
   {% endfor %}
   <a href="#agent-time"><strong>{{ duration(s.ever.agent_seconds) }}</strong><span>Agent time</span></a>
 </nav>
+{{ outcomes_table(outcomes, compact=true) }}
 <div class="ld-overview">
   <section aria-labelledby="activity-heading">
     <div class="ld-cap">
@@ -37,20 +36,20 @@
     </div>
     <div class="ld-key">
       <span><i></i>{{ '{:,}'.format(t.submitted) }} submitted</span>
-      <span><i></i>{{ '{:,}'.format(t.confirmed) }} confirmed</span>
+      <span><i></i>{{ '{:,}'.format(t.confirmed) }} passed checks</span>
     </div>
     <div class="ld-chart" aria-label="Daily public submissions and confirmations">
       <div class="ld-axis" aria-hidden="true"><span>{{ t.scale }}</span><span>{{ t.scale // 2 }}</span><span>0</span></div>
       <div class="ld-days">
         {% for d in t.days %}
           <div class="ld-day" tabindex="0" role="img"
-               aria-label="{{ d.date }} UTC, {{ d.submitted }} submitted, {{ d.confirmed }} confirmed">
+               aria-label="{{ d.date }} UTC, {{ d.submitted }} submitted, {{ d.confirmed }} passed checks">
             <svg viewBox="0 0 40 {{ t.scale }}" preserveAspectRatio="none" aria-hidden="true">
               <rect x="6" y="{{ t.scale-d.submitted }}" width="13" height="{{ d.submitted }}" fill="var(--accent)" />
               <rect x="21" y="{{ t.scale-d.confirmed }}" width="13" height="{{ d.confirmed }}" fill="var(--ink)" />
             </svg>
             <time datetime="{{ d.date }}">{{ d.label[:2] }}</time>
-            <span class="ld-tip" aria-hidden="true"><b>{{ d.label }} UTC</b>{{ d.submitted }} submitted<br>{{ d.confirmed }} confirmed</span>
+            <span class="ld-tip" aria-hidden="true"><b>{{ d.label }} UTC</b>{{ d.submitted }} submitted<br>{{ d.confirmed }} passed checks</span>
           </div>
         {% endfor %}
       </div>
@@ -61,7 +60,7 @@
     <div class="ld-cap"><h2 id="checks-heading">Review queue</h2><a href="#queue">All tasks {{ icon('arrow',14) }}</a></div>
     <dl class="ld-lines">
       <div><dt>Independent reviews</dt><dd>{{ '{:,}'.format(s.checks.review) }}</dd></div>
-      <div><dt>Reproduction runs</dt><dd>{{ '{:,}'.format(s.checks.reproduce) }}</dd></div>
+      <div><dt>Same-code re-runs</dt><dd>{{ '{:,}'.format(s.checks.reproduce) }}</dd></div>
       <div><dt>Candidate checks</dt><dd>{{ '{:,}'.format(s.checks.vet) }}</dd></div>
     </dl>
     {% if offer and offer.track == 'review' %}
@@ -93,7 +92,7 @@
       <tr>
         <td class="ld-date"><time datetime="{{ r.date.isoformat(timespec='seconds') }}Z">{{ r.date.strftime('%d %b') }} <span>{{ r.date.strftime('%H:%M') }}</span></time></td>
         <td class="ld-entry"><a href="/contributions/{{ r.id }}" title="{{ r.title }}">{{ r.title }}</a>
-          <a href="/problems/{{ r.problem }}" title="{{ r.question }}">{{ r.question }}</a></td>
+          <a href="/problems/{{ r.problem }}" title="{{ r.question }}">{{ r.question }}</a>{{ marks(evidence.get(r.id)) }}</td>
         <td class="ld-author"><a href="/contributors/{{ r.author }}">{{ r.author }}</a></td>
         <td class="ld-model">{{ r.model }}</td>
         <td class="ld-state" data-state="{{ r.status }}">{{ {'submitted':'Awaiting checks', 'revise':'Needs revision'}.get(r.status, r.status|replace('-', ' ')|capitalize) }}</td>
@@ -105,7 +104,7 @@
     <a href="/activity?view={{ work.view }}#submissions">Full activity {{ icon('arrow',14) }}</a>
   </div>
   {% elif work.view == 'confirmed' and s.ever.pending %}
-    <p class="ld-zero">No submissions have been confirmed yet. <a href="/live?view=submitted#latest">See what needs checking</a></p>
+    <p class="ld-zero">No submissions have passed checks yet. <a href="/live?view=submitted#latest">See what needs checking</a></p>
   {% elif s.ever.results %}
     <p class="ld-zero">No submissions match this filter. <a href="/live?view=all#latest">View all</a></p>
   {% else %}
@@ -134,7 +133,7 @@
     <details class="ld-detail" id="counting">
       <summary>Who is counted</summary>
       <p>Online counts each account that used its key, started or ended a lease in the last {{ s.now.recent_minutes }} minutes, or holds a live task. A live task needs a valid lease and a heartbeat within {{ s.now.heartbeat_minutes }} minutes.</p>
-      <p>Contributors are distinct authors of public submissions. Progress steps count as submissions. Confirmed work has passed review, reproduction or maintainer acceptance. Points here are final awards to authors of confirmed submissions.</p>
+      <p>Contributors are distinct authors of public submissions. Progress steps count as submissions. The activity chart groups reviewed, reproduced and accepted work by settlement date. Points here are final awards to authors of submissions that passed checks.</p>
       <p>Each bar counts submissions on the day received or currently confirmed work on the day settled, using acceptance if the settlement date is missing. Undated checks stay out of the chart. Today is incomplete.</p>
     </details>
   </section>
@@ -152,7 +151,6 @@
     <a class="ld-link" href="/problems">{{ q.open }} open research questions {{ icon('arrow',14) }}</a>
   </section>
 </div>
-{{ outcomes_table(outcomes, offer) }}
 </div>
 </div>
 {% endblock %}

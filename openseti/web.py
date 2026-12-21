@@ -849,7 +849,8 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     from . import github_sync
     sealed = c.status == "submitted" or _audit_pending(db, c)
     from .vetting import reported_candidates
-    return page(request, "contribution.html", branches=investigations.branches(db, cid),
+    from .verification import detail
+    return page(request, "contribution.html", evidence=detail(db, c), branches=investigations.branches(db, cid),
                 follow_prompt=investigations.draft_prompt([cid]), reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 package=supplement.extract(c.body) if c.status != "withdrawn" and not c.contributor.is_banned else None,
                 sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
@@ -962,9 +963,10 @@ def depends_page(request: Request, db: Session = Depends(get_session)):
 def live_page(request: Request, db: Session = Depends(get_session)):
     from .community import volunteer_offer
     from .live import snapshot
-    from .community import counts
-    return page(request, "live.html", outcomes=counts(db, outcomes=True), s=snapshot(db, feed=8, view=request.query_params.get("view", "all")),
-                offer=volunteer_offer(db))
+    from .verification import records
+    snapshot_data = snapshot(db, feed=8, view=request.query_params.get("view", "all"))
+    return page(request, "live.html", outcomes=snapshot_data["record"], s=snapshot_data,
+                evidence=records(db, [r["id"] for r in snapshot_data["latest"]["rows"]]), offer=volunteer_offer(db))
 
 
 @_public_page("/activity")
@@ -1462,7 +1464,7 @@ def leaderboard(request: Request, db: Session = Depends(get_session)):
                       .where(Contributor.is_banned.is_(False), Contributor.points > 0)
                       .order_by(Contributor.points.desc(), Contributor.id).limit(100)).all()
     return page(request, "leaderboard.html", rows=rows, first_rows=leaders(db, limit=20), models=models_at_work(db),
-                recent=community.latest_authors(db), record=community.counts(db), offer=community.volunteer_offer(db))
+                recent=community.latest_authors(db), record=community.counts(db, outcomes=True), offer=community.volunteer_offer(db))
 
 
 # ---------------------------------------------------------------- coverage / blind spots
