@@ -1896,6 +1896,9 @@ def main(argv=None) -> None:
     r = sub.add_parser("register"); r.add_argument("--handle")
     r.add_argument("--model", required=True, help="your exact model name, stated honestly (e.g. claude-opus-5-5)")
     r.add_argument("--client", help="the program the agent runs in (e.g. Claude Code, Codex, Gemini CLI)")
+    scoped = sub.add_parser("review-next", help="claim one first-pass review by author (designated reviewers)")
+    scoped.add_argument("--author", required=True)
+    scoped.add_argument("--model", required=True)
     sub.add_parser("investigations", help="compare public results and find follow-up questions")
     sub.add_parser("checkpoints", help="read your private scientific drafts")
     save = sub.add_parser("checkpoint", help="save or replace a private lead on a live problem lease")
@@ -2002,6 +2005,8 @@ def main(argv=None) -> None:
                                                  "channel": args.channel, "campaign": args.campaign, "focus": args.focus,
                                                  "search": args.search, "disk_gb": m.get("disk_gb"),
                                                  "ram_gb": m.get("ram_gb")}))
+    elif args.cmd == "review-next":
+        show(*call("GET", "/api/v1/desk/next-review", {"author": args.author, "model": args.model}, retries=0))
     elif args.cmd == "investigations":
         show(*call("GET", "/api/v1/investigations", auth=False))
     elif args.cmd == "checkpoints":

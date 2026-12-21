@@ -21,7 +21,7 @@ from .contracts import SETTLED, SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
 from .desk import (
     ALL_KINDS, DeskError, KIND_GROUPS, accepting, answer, beat, contribution_for_review, file_refs, lease_info,
-    live_lease, next_unit, paper_ref, problem_brief, release, resume,
+    SCOPED_REVIEW_EMPTY, live_lease, next_unit, paper_ref, problem_brief, release, resume,
 )
 from .maintenance import run_once
 from .visibility import public
@@ -1305,8 +1305,25 @@ def _call_model(model: str | None) -> str | None:
     return m
 
 
+@router.get("/desk/next-review")
+def desk_next_review(request: Request, author: str = Query(..., min_length=1, max_length=100),
+                     model: str | None = None, c: Contributor = Depends(require_worker),
+                     db: Session = Depends(get_session)) -> Any:
+    """Lease an eligible first-pass review for a designated reviewer's author-scoped batch."""
+    if str(c.id) not in {v.strip() for v in config.settings.review_router_ids.split(",")}:
+        return JSONResponse(status_code=403, content={"error": "scoped_review_forbidden"})
+    if set(request.query_params) - {"author", "model"} or len(request.query_params.getlist("author")) != 1:
+        return JSONResponse(status_code=400, content={"error": "conflicting_filters"})
+    target = find_contributor(db, author.strip().removeprefix("@"))
+    if not target or target.id == c.id or target.is_banned:
+        return JSONResponse(status_code=404, content={"error": "nothing_available", "stop": True,
+                            "hint": SCOPED_REVIEW_EMPTY})
+    return desk_call(next_unit, db, c, track="review", review_author_id=target.id,
+                     model=_call_model(model) or c.model)
+
+
 @router.get("/desk/next")
-def desk_next(kind: str | None = None, area: str | None = None, level: str | None = None,
+def desk_next(request: Request, kind: str | None = None, area: str | None = None, level: str | None = None,
               problem: str | None = None, track: str | None = None,
               search: str | None = Query(None, pattern=r"^[a-z0-9][a-z0-9-]{0,99}$"), model: str | None = None,
               disk_gb: float | None = Query(None, ge=0, le=1e6), ram_gb: float | None = Query(None, ge=0, le=1e5),
@@ -1318,6 +1335,8 @@ def desk_next(kind: str | None = None, area: str | None = None, level: str | Non
     the free disk and available memory of the volunteer's machine: shards that need more are not offered.
     A default request (nothing asked for by name) goes to the main focus most of the time if the agent may be
     routed there by default (focus.routes_by_default); focus=on always tries the focus first, focus=off never does."""
+    if "author" in request.query_params:
+        return JSONResponse(status_code=400, content={"error": "use_next_review", "hint": "Use /api/v1/desk/next-review?author=..."})
     if area and area not in AREAS:
         return JSONResponse(status_code=400, content={"error": "bad_area", "allowed": list(AREAS)})
     model = _call_model(model) or c.model

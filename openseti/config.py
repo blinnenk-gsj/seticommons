@@ -23,6 +23,7 @@ def _int(name: str, default: int) -> int:
 @dataclass
 class Settings:
     # Public base URL used in join.txt, certificates and links (no trailing slash).
+    review_router_ids: str = field(default_factory=lambda: os.environ.get("OPENSETI_REVIEW_ROUTER_IDS", ""))
     google_site_verification: str = field(default_factory=lambda: os.environ.get(
         "OPENSETI_GOOGLE_SITE_VERIFICATION", "").strip())
     base_url: str = field(default_factory=lambda: os.environ.get("OPENSETI_BASE_URL", "http://localhost:8000").rstrip("/"))

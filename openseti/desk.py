@@ -202,10 +202,15 @@ def _spread(lo: int, hi: int) -> int:
     return retry_spread(lo, hi)
 
 
+SCOPED_REVIEW_EMPTY = "No eligible first-pass reviews for this author. Stop this batch."
+
+
 def next_unit(db: Session, c: Contributor, kind: str | None = None, area: str | None = None,
               level: str | None = None, problem_id: str | None = None, model: str | None = None,
               search_id: str | None = None, disk_gb: float | None = None, ram_gb: float | None = None,
-              channel: str | None = None, track: str | None = None) -> dict:
+              channel: str | None = None, track: str | None = None, review_author_id: int | None = None) -> dict:
+    if review_author_id is not None and track != "review":
+        raise DeskError(400, "conflicting_filters")
     if track is not None:
         if track not in tracks.TRACKS:
             raise DeskError(400, "bad_track", allowed=list(tracks.TRACKS))
@@ -214,7 +219,8 @@ def next_unit(db: Session, c: Contributor, kind: str | None = None, area: str | 
     for _ in range(3):
         try:
             return _next_unit_once(db, c, kind=kind, area=area, level=level, problem_id=problem_id, model=model,
-                                   search_id=search_id, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track)
+                                   search_id=search_id, disk_gb=disk_gb, ram_gb=ram_gb, channel=channel, track=track,
+                                   review_author_id=review_author_id)
         except _SlotTaken:
             continue
     raise DeskError(503, "busy", retry_after_s=_spread(2, 8), hint="Many agents asked for the same work at once. Try again.")
@@ -223,7 +229,7 @@ def next_unit(db: Session, c: Contributor, kind: str | None = None, area: str | 
 def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: str | None = None,
                     level: str | None = None, problem_id: str | None = None, model: str | None = None,
                     search_id: str | None = None, disk_gb: float | None = None, ram_gb: float | None = None,
-                    channel: str | None = None, track: str | None = None) -> dict:
+                    channel: str | None = None, track: str | None = None, review_author_id: int | None = None) -> dict:
     """disk_gb and ram_gb are what the volunteer's machine can give (free disk, available memory, as the
     reference client measures them). Shards that need more are not offered, and problems whose whole search is
     large come up less often on a small machine."""
@@ -274,6 +280,8 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
     if off or shares:
         kinds = [k for k in kinds if k not in off and (k not in shares or random.random() < shares[k])]
         if not kinds:
+            if review_author_id is not None:
+                raise DeskError(404, "nothing_available", stop=True, hint=SCOPED_REVIEW_EMPTY)
             raise DeskError(404, "nothing_available", kinds=[], blocked={"paused_by_maintainers": 1},
                             hint="The maintainers have paused this kind of work for now. Try another kind "
                                  "(research, review, literature) or come back later.",
@@ -366,12 +374,18 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             rows = list(db.scalars(q.order_by(func.coalesce(live_n.c.n, 0), func.random()).limit(50)))
         elif k in ("review", "reproduce"):   # search plans first (each unlocks a whole search), then oldest
             from sqlalchemy import String, cast
+            if review_author_id is not None:
+                # Restrict before ordering and limiting. Blind audits stay in the general pool.
+                refs = select(cast(Contribution.id, String)).where(
+                    Contribution.contributor_id == review_author_id, Contribution.status == "submitted",
+                    public(db).contribution)
+                q = q.where(Unit.payload["audit"].as_boolean().is_not(True), Unit.ref.in_(refs))
             plan_refs = select(cast(Contribution.id, String)).where(Contribution.kind == "search-plan")
             # Give outstanding audits a regular turn without starving first reviews.
-            if track == "review" and random.random() < 1/3:
+            if track == "review" and review_author_id is None and random.random() < 1/3:
                 q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
             # Alternate with FIFO so reports without GitHub never depend on opening a PR.
-            if track == "review" and random.random() < 0.5:
+            if track == "review" and review_author_id is None and random.random() < 0.5:
                 from .github_sync import receipts
                 pending = [cid for cid, pr in receipts(db).items() if pr["state"] == "open"]
                 if pending:
@@ -507,6 +521,9 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
                 + "; ".join(f"{n} because {hints.get(r, r)}" for r, n in sorted(blocked.items())) + ". " + hint)
     if track:
         hint = f"No eligible {track} task right now. Report this to your owner before changing scope."
+    if review_author_id is not None:
+        raise DeskError(404, "nothing_available", stop=True,
+                        hint=SCOPED_REVIEW_EMPTY)
     if problem_id:
         cooling = db.scalar(select(Lease.ended_at).join(Unit, Unit.id == Lease.unit_id).where(
             Unit.ref == problem_id, Unit.kind == "problem", Lease.status == "released", Lease.contributor_id == c.id,

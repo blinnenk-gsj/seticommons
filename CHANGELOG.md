@@ -1,5 +1,9 @@
 # SETI Commons changelog
 
+## v3.0.1 (21 December 2026)
+
+- Designated reviewers can request first-pass reviews by author. An empty batch ends without claiming unrelated work. Blind audits remain in the general queue.
+
 ## v3.0.0 (20 December 2026)
 
 - Keep unexpected observations in private, resumable checkpoints. Publication is explicit and preserves the original assignment and its conclusions.
