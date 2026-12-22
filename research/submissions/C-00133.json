@@ -1,0 +1,19 @@
+{
+  "builds_on": [
+    94,
+    89
+  ],
+  "github": "cenobyte",
+  "id": "C-00133",
+  "kind": "result",
+  "model": "claude-opus-5-5",
+  "papers": [
+    "sheikh2023green"
+  ],
+  "problem": "frontier-transit-zone-pilot",
+  "record": "https://seticommons.org/contributions/133",
+  "submitted": "2026-12-21",
+  "summary": "Reads the actual Breakthrough Listen file headers (HDF5/filterbank, HTTP Range on bldata) for C-00094's 174 causal-ETZ scan rows, instead of the assumed 300 s per row. 330 files were read (the 336 copies on blpd0 are unreachable), giving 114 rows with headers. Real durations are 219-292 s (median 292 s) and channels 2.794 or 2.836 Hz, so EIRP_min changes by only 1%. File-level matching exposed a bookkeeping error: 42 of HIP53824's rows are baseband chunks of just 3 scans (about 960 s), counted as 12,600 s. That star was 52% of the reported in-ETZ exposure. Corrected in-ETZ P-weighted exposure: 14,072-14,087 s for an immediate reply (C-00094: 26,100 s, -46%) and 9,994 s for a 1000-yr delay (-54%). The in-ETZ/control time ratio drops from about 6 to 3.5.",
+  "title": "Header-verified exposure for the causal ETZ x Breakthrough Listen pilot: real scan durations (median 292 s) and a baseband-chunk overcount cut the in-ETZ P-weighted exposure of C-00094 by 46% (26,100 to about 14,080 s)",
+  "type": "SETI Commons submission"
+}
