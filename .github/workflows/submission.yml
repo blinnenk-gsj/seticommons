@@ -1,6 +1,6 @@
 name: Submission identity
 on:
-  pull_request_target:
+  pull_request:
     branches: [main]
     paths: ['research/submissions/*.json']
     types: [opened, reopened, synchronize, ready_for_review]

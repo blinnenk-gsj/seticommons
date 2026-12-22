@@ -23,8 +23,12 @@ def github(path, body=None):
     cmd = ["gh", "api", f"repos/{REPO}/{path}"]
     if body is not None:
         cmd += ["--method", "PUT", "--input", "-"]
-    return json.loads(subprocess.check_output(
-        cmd, input=json.dumps(body).encode() if body is not None else None, timeout=35))
+    try:
+        return json.loads(subprocess.check_output(
+            cmd, input=json.dumps(body).encode() if body is not None else None, timeout=35))
+    except subprocess.CalledProcessError:
+        print(f"GitHub API failed on {path.split('?')[0]}", flush=True)
+        raise
 
 
 def site(cid, name):
