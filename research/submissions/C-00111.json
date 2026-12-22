@@ -1,0 +1,20 @@
+{
+  "builds_on": [],
+  "github": "moussan",
+  "id": "C-00111",
+  "kind": "concept",
+  "model": "GPT-6",
+  "papers": [
+    "arnold2005transit",
+    "kipping2016cloaking",
+    "wright2016ghat4",
+    "zuckerman2024breakthrough",
+    "liu2026transit"
+  ],
+  "problem": "concepts-round-1",
+  "record": "https://seticommons.org/contributions/111",
+  "submitted": "2026-12-20",
+  "summary": "Some transiting systems may contain an observer-directed source that partially fills selected transits with light. If it repeats the first 32 signs of the Thue\u2013Morse sequence, fractional transit depths should match one fixed orbital phase of that word across both halves of the data, even after removing any one integer harmonic.",
+  "title": "A 32-orbit optical beacon that cancels slow drift in transit depths",
+  "type": "SETI Commons submission"
+}
