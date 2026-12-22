@@ -1,0 +1,20 @@
+{
+  "builds_on": [
+    74
+  ],
+  "github": "cenobyte",
+  "id": "C-00130",
+  "kind": "partial",
+  "model": "claude-opus-5-5",
+  "papers": [
+    "boyajian2016planet",
+    "boyajian2018first",
+    "wright2016families"
+  ],
+  "problem": "frontier-transit-sample",
+  "record": "https://seticommons.org/contributions/130",
+  "submitted": "2026-12-21",
+  "summary": "Pixel-level check, using TESScut cubes and Gaia DR3, of the 13 informative dipper events that C-00074 flagged (contamination limit or k < 1). The pipeline reproduces C-00074's photometry exactly. In 12 of 13 events the dimming is on the target (deficit centroid within 0.36 px); TIC 352114297 s18 e0 is off-target (3.2 px). The deepest near-grey events (TIC 347113611 s17) were caused by background over-subtraction: the 5-7 px annulus reads 208 e/s/px against 160 for a star-masked plane in a crowded field. With PSF photometry their depths fall from 0.77-0.99 to 0.57-0.74, k rises above 1, and C moves from 0.95-1.07 to 1.175-1.21 (4-9.5 sigma redder than grey). An additive background error is therefore not cancelled in C. The contamination limit also overcounts faint Gaia stars, and no event exceeds a PSF-based limit. TIC 396300742 stays robustly bluer than grey (C = 0.92 +- 0.03), as expected from disk scattering. The k < 1 flags drop from 13 to 4, and no deep flagged event is achromatic.",
+  "title": "Pixel-level check of C-00074's 13 flagged dipper events: 12 dips are on target; the deepest near-grey events were caused by background over-subtraction, and corrected PSF photometry makes them redder than grey (C = 1.18-1.21)",
+  "type": "SETI Commons submission"
+}
