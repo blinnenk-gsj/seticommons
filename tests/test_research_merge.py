@@ -38,7 +38,7 @@ def test_science_gate(monkeypatch):
         assert credit.merge_state(None, c) != "ready"
 
 
-@pytest.mark.parametrize("case", ["ready", "draft", "extra", "spoof", "tampered", "stale", "changed",
+@pytest.mark.parametrize("case", ["ready", "recover", "current", "protected", "draft", "extra", "spoof", "tampered", "stale", "changed",
                                   "main_moved", "wrong_repo", "blocked", "pending", "revoked", "dry", "request_changes"])
 def test_pr_gate(case, monkeypatch):
     author = {"login": "tester"}
@@ -71,6 +71,11 @@ def test_pr_gate(case, monkeypatch):
             if case == "changed" and len(reads) > 1:
                 return dict(pr, head=dict(head, sha="3"*40))
             return pr
+        if path.startswith("compare/"):
+            return dict(ahead_by=2, behind_by=1, files=[dict(filename="README.md" if case == "current"
+                                                              else ".github/workflows/ci.yml")])
+        if path == "branches/main":
+            return {"protected": case == "protected"}
         if path == "git/ref/heads/main":
             return {"object": {"sha": ("5" if case == "main_moved" and len(reads) > 1 else "4") * 40}}
         if "/files?" in path:
@@ -92,9 +97,9 @@ def test_pr_gate(case, monkeypatch):
         return 8, b"stale" if case == "stale" else raw
 
     monkeypatch.setattr(worker, "read_tree", read_tree)
-    state = worker.process(3, case != "dry")
-    assert (state == "merged") == (case == "ready")
-    assert len(writes) == int(case == "ready")
+    state = worker.process(3, case != "dry", recovery=case in {"recover", "current", "protected"})
+    assert (state == "merged") == (case in {"ready", "recover"})
+    assert len(writes) == int(case in {"ready", "recover"})
 
 
 def test_merge_tree_uses_current_main_and_rejects_extra_changes(tmp_path):
@@ -144,6 +149,19 @@ def test_pending_calculation_rechecks_all_gates(monkeypatch):
     monkeypatch.setattr(worker, "process", lambda n, apply: "calculating")
     assert worker.run_one(3, True) == "calculating"
     assert waits[-4:] == [2, 4, 8, 12]
+
+
+def test_recovery_refuses_ci_or_different_login(monkeypatch):
+    import sys
+    monkeypatch.setattr(sys, "argv", ["worker", "--recover-stale", "--apply"])
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    with pytest.raises(SystemExit, match="trusted maintainer"):
+        worker.main()
+    for key in ("GITHUB_ACTIONS", "GITHUB_REPOSITORY", "CI"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr(worker.subprocess, "check_output", lambda *a, **kw: b"other")
+    with pytest.raises(SystemExit, match="repository owner"):
+        worker.main()
 
 
 def test_explicit_targets_are_bounded():

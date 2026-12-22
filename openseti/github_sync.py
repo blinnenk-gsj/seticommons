@@ -61,23 +61,44 @@ def sync(session, client):
     old = session.get(Setting, KEY)
     if old:
         records.update({k: v for k, v in old.value["records"].items() if v["state"] == "merged"})
+    previous = old.value.get("verified_files", {}) if old else {}
+    verified = {}
     checks = 0
     for pr in pulls:
         m = re.fullmatch(r"seti/submission-C-([0-9]{5,18})", pr["head"]["ref"])
         if not m:  # GitHub's browser editor lets the author choose a branch name.
             m = re.search(r"\bC-([0-9]{5,18})\b", pr.get("title", ""))
-        if not m or checks >= 12:
+        if not m or int(m[1]) > 2147483647:
             continue
         cid = int(m[1])
         c = session.scalar(select(Contribution).where(Contribution.id == cid, public(session).contribution))
         if not c or not github_credit.can_submit(c) or pr["user"]["login"].lower() != c.contributor.github_login.lower():
             continue
-        checks += 1
-        files = get(f"pulls/{int(pr['number'])}/files?per_page=2")
+        # Reuse a verified one-file diff only for the same immutable pair of commits.
+        # Always recheck the login, current state and live record. Spend the bounded
+        # anonymous API allowance on changed or previously unseen files.
+        key = str(int(pr["number"]))
+        head, base = pr["head"].get("sha"), pr["base"].get("sha")
+        pair = [head, base] if head and base else None
+        cache = previous.get(key, {})
+        if pair and cache.get("pair") == pair:
+            files = cache["files"]
+        elif checks < 12:
+            checks += 1
+            files = get(f"pulls/{key}/files?per_page=2")
+        else:
+            continue
+        if pair:
+            # Store no user text, patches or file contents. Cache failed comparisons
+            # too, so malformed submissions cannot consume the budget every hour.
+            valid = (isinstance(files, list) and len(files) == 1 and files[0].get("status") == "added"
+                     and re.fullmatch(r"research/submissions/C-[0-9]{5,18}\.json", files[0].get("filename", ""))
+                     and re.fullmatch("[0-9a-f]{40}", files[0].get("sha", "")))
+            verified[key] = {"pair": pair, "files": [{k: files[0][k] for k in ("status", "filename", "sha")}] if valid else []}
         record = match(pr, files, c)
         if record and (str(cid) not in records or record["state"] == "merged"):
             records[str(cid)] = record
-    session.merge(Setting(key=KEY, value={"checked": utcnow().isoformat(), "records": records}))
+    session.merge(Setting(key=KEY, value={"checked": utcnow().isoformat(), "records": records, "verified_files": verified}))
     return len(records)
 
 

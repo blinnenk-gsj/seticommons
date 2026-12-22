@@ -381,6 +381,13 @@ class Investigation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class RevisionLease(Base):
+    """Keep the target fixed across resume, retries and revisions on the same question."""
+    __tablename__ = "revision_leases"
+    lease_id: Mapped[str] = mapped_column(ForeignKey("leases.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("contributions.id"), index=True)
+
+
 class LeadCheckpoint(Base):
     """Private bookmark on a problem lease. Never included in the public export."""
     __tablename__ = "lead_checkpoints"

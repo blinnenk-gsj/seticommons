@@ -590,7 +590,7 @@ def _same_address_units(db: Session, c: Contributor, unit_ids: list[int]) -> set
     return out
 
 
-def _issue(db: Session, c: Contributor, unit: Unit, model: str | None) -> dict:
+def _issue(db: Session, c: Contributor, unit: Unit, model: str | None, *, revision_id=None) -> dict:
     now = utcnow()
     lease = Lease(id="L-" + secrets.token_urlsafe(12), unit_id=unit.id, contributor_id=c.id,
                   model=(model or c.model or None) and (model or c.model)[:80], created_at=now, last_beat=now,
@@ -605,7 +605,7 @@ def _issue(db: Session, c: Contributor, unit: Unit, model: str | None) -> dict:
     own = db.execute(select(Lease.unit_id, Unit.kind).join(Unit, Unit.id == Lease.unit_id)
                      .where(Lease.contributor_id == c.id, live_lease(now))).all()
     shards = sum(k == "shard" for _, k in own)
-    if (len(own) - shards > c.capacity or shards > shard_capacity(c)
+    if ((revision_id is not None and len(own) > 1) or len(own) - shards > c.capacity or shards > shard_capacity(c)
             or sum(uid == unit.id for uid, _ in own) > 1):
         db.rollback()
         raise _SlotTaken()
@@ -617,8 +617,20 @@ def _issue(db: Session, c: Contributor, unit: Unit, model: str | None) -> dict:
     if over:   # a concurrent request filled the unit first: undo and let next_unit pick again
         db.rollback()
         raise _SlotTaken()
+    if revision_id is not None:
+        from . import revisions
+        from .models import RevisionLease
+        try:
+            source = revisions.current(db, c, unit, revision_id)
+        except DeskError:
+            db.rollback()
+            raise
+        db.add(RevisionLease(lease_id=lease.id, source_id=revision_id))
     db.commit()
-    return {"lease": lease_info(lease), "unit": describe_unit(db, unit, c)}
+    description = describe_unit(db, unit, c)
+    if revision_id is not None:
+        revisions.brief(db, c, source, description)
+    return {"lease": lease_info(lease), "unit": description}
 
 
 def lease_info(l: Lease) -> dict:
@@ -1368,7 +1380,13 @@ def resume(db: Session, c: Contributor, lease_id: str) -> dict:
         co = db.get(Contribution, int(lease.unit.ref))
         if co and co.problem_id.startswith("lead-") and co.problem_id in public(db).problems:
             raise DeskError(410, "withdrawn", stop=True)
-    return {"lease": lease_info(lease), "unit": describe_unit(db, lease.unit, c),
+    from .models import RevisionLease
+    description = describe_unit(db, lease.unit, c)
+    if target := db.get(RevisionLease, lease.id):
+        from . import revisions
+        source = revisions.current(db, c, lease.unit, target.source_id)
+        revisions.brief(db, c, source, description)
+    return {"lease": lease_info(lease), "unit": description,
             "checkpoints": investigations.bookmarks(db, c, lease.id)}
 
 
@@ -1467,6 +1485,15 @@ def answer(db: Session, c: Contributor, lease_id: str, payload: dict, model: str
                "tool": _answer_tool,
                "shard": _answer_shard, "vet": _answer_vet}[u.kind]
     try:
+        from .models import RevisionLease
+        if u.kind in ("problem", "concept") and (target := db.get(RevisionLease, l.id)):
+            from . import revisions
+            source = revisions.current(db, c, u, target.source_id)
+            if str(payload.get("revision_of", source.id)) not in (str(source.id), source.public_id):
+                raise AnswerError("This lease is for " + source.public_id)
+            if u.kind == "problem" and payload.get("kind") != source.kind:
+                raise AnswerError(f"Keep the original contribution kind {source.kind}")
+            payload = {**payload, "revision_of": source.id}
         result = handler(db, c, l, u, payload, model)
     except AnswerError as e:
         db.rollback()
@@ -2172,7 +2199,19 @@ def _answer_concept(db, c, l, u, a, model):
         m = validate_concept(db, a)
     except ValueError as e:
         raise AnswerError(str(e))
+    prev = _revision_target(db, c, p, a.get("revision_of"))
+    ancestors = []
+    if prev:
+        m["revision_of"] = prev.id
+        node = prev
+        while node and node.id not in ancestors:
+            if node.kind != "concept" or node.contributor_id != c.id:
+                raise AnswerError("Only your own concepts can be revised here")
+            ancestors.append(node.id)
+            parent = (node.meta or {}).get("revision_of")
+            node = db.get(Contribution, parent) if parent else None
     dup = db.scalar(select(Contribution.id).where(Contribution.kind == "concept",
+                                                  Contribution.id.notin_(ancestors),
                                                   func.lower(Contribution.title) == m["title"].lower()))
     if dup:
         raise DeskError(409, "duplicate_concept", existing=dup)
@@ -2182,6 +2221,8 @@ def _answer_concept(db, c, l, u, a, model):
                       outputs=[], uses=[], files=[], meta=m, points=contribution_points(p.difficulty, "result"))
     db.add(co)
     db.flush()
+    if prev:
+        prev.meta = {**(prev.meta or {}), "revised_by": co.id}
     hold(db, c, co.points, "contribution", f"contribution:{co.id}")
     create_review_units(db, co, p.contract)
     _record_answer(db, c, l, u, {"contribution": co.id}, model)

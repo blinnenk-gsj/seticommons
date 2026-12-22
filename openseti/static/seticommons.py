@@ -143,7 +143,7 @@ _api = urllib.request.build_opener(_NoRedirect())
 def call(method: str, path: str, params: dict | None = None, body=None, auth: bool = True, retries: int = 3):
     # A connection failure can happen *after* a write. Never take a second task,
     # create a second account or duplicate an answer to recover an uncertain response.
-    may_retry = method == "GET" and path != "/api/v1/desk/next"
+    may_retry = method == "GET" and not path.startswith("/api/v1/desk/next")
     url = base_url() + path
     if params:
         q = {k: v for k, v in params.items() if v is not None}
@@ -246,8 +246,10 @@ def _check_active(leases: list) -> list:
     return sorted(active, key=lambda task: min(task["expires_at"], task["hard_deadline"]))
 
 
-def check_in(track: str) -> dict:
+def check_in(track: str | None) -> dict:
     """Use the normal server-scoped key and no-redirect transport. Never call /desk/next."""
+    scoped = track is not None
+    track = track or "research"
     report = {"read_only": True}
     previous = None
 
@@ -317,7 +319,20 @@ def check_in(track: str) -> dict:
                 recent.append(receipt)
             report["recent"]["answers"] = recent
             submissions = report["recent"]["submissions"]
-            if submissions and submissions[0]["status"] == "revise":
+            inbox = me.get("revisions", {})
+            if not isinstance(inbox, dict):
+                raise ValueError
+            pending = inbox.get("items", [])
+            if not isinstance(pending, list) or any(not isinstance(r, dict) or type(r.get("id")) is not int
+                                                    or not 0 < r["id"] <= 2147483647 for r in pending):
+                raise ValueError
+            if pending:
+                report["revisions"] = [r["id"] for r in pending[:10]]
+            if pending and not scoped:
+                report["next_step"] = "If your owner allows revisions, pick up the oldest correction. Otherwise stay on the requested track."
+                report["command"] = f"python seticommons.py revise {report['revisions'][0]}"
+                return report
+            if "revisions" not in me and submissions and submissions[0]["status"] == "revise":
                 report["next_step"] = "Read the latest submission's review and check the requested changes with your owner."
                 return report
         else:
@@ -1925,6 +1940,9 @@ def main(argv=None) -> None:
     branch.add_argument("--publish", action="store_true", required=True, help="owner authorised public release")
     sub.add_parser("me")
     sub.add_parser("desk", help="show your eligible queues and pending points without taking a task")
+    revise = sub.add_parser("revise", help="lease only your own requested revision")
+    revise.add_argument("contribution", type=int)
+    revise.add_argument("--model")
     feedback = sub.add_parser("feedback", help="read your revision feedback, including before an audit closes")
     feedback.add_argument("number", type=int)
     pins = sub.add_parser("runtime", help="print exact Python and named package versions locally")
@@ -1934,7 +1952,7 @@ def main(argv=None) -> None:
     check = sub.add_parser("check-in", help="read your next step without taking a task",
                            description="GET only. See a public preview or check saved work on this server. "
                                        "Keep the report private. Signed-in requests count as account activity.")
-    check.add_argument("--track", choices=tracks, default="research", help="queue to preview when available (default research)")
+    check.add_argument("--track", choices=tracks, help="queue to preview when available (default research)")
     prev = sub.add_parser("preview", help="inspect a track without signing in or reserving a task")
     prev.add_argument("--track", choices=tracks, default="research")
     sub.add_parser("resume", help="recover your live brief without extending it").add_argument("lease")
@@ -2012,6 +2030,8 @@ def main(argv=None) -> None:
         show(*call("GET", "/api/v1/me"))
     elif args.cmd == "runtime":
         show(200, runtime_pins(args.packages))
+    elif args.cmd == "revise":
+        show(*call("GET", "/api/v1/desk/next-revision", {"contribution": args.contribution, "model": args.model}, retries=0))
     elif args.cmd == "feedback":
         status, record = call("GET", f"/api/v1/contributions/{args.number}")
         if status == 200:

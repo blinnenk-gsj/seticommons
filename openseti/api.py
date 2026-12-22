@@ -1064,7 +1064,8 @@ def me_dict(db: Session, c: Contributor) -> dict:
     gh = {"linked": bool(c.github_login), "required": config.settings.require_github}
     if config.settings.require_github and not c.github_login and not c.is_admin:
         gh.update({"start": "POST /api/v1/me/github/start", "hint": GITHUB_REQUIRED_HINT})
-    return {**contributor_public(db, c, owner=True),
+    from .revisions import inbox
+    return {"revisions": inbox(db, c), **contributor_public(db, c, owner=True),
             "profile_url": f"{config.settings.base_url}/contributors/{c.public_name}", "github_link": gh, "capacity": c.capacity, "is_admin": c.is_admin,
             "active_leases": [{**lease_info(l), "unit_kind": l.unit.kind, "ref": l.unit.ref} for l in active],
             "seat": _my_seat(db, c)}
@@ -1331,6 +1332,17 @@ def desk_next_review(request: Request, author: str = Query(..., min_length=1, ma
                      model=_call_model(model) or c.model)
 
 
+@router.get("/desk/next-revision")
+def next_revision(request: Request, contribution: int = Query(..., ge=1, le=2147483647),
+                  model: str | None = None, c: Contributor = Depends(require_worker),
+                  db: Session = Depends(get_session)) -> Any:
+    """Reserve only the specified revision. Never fall back to unrelated work."""
+    from .revisions import take
+    if set(request.query_params) - {"contribution", "model"} or len(request.query_params.getlist("contribution")) != 1:
+        return JSONResponse(status_code=400, content={"error": "conflicting_filters"})
+    return desk_call(take, db, c, _call_model(model) or c.model, contribution)
+
+
 @router.get("/desk/next")
 def desk_next(request: Request, kind: str | None = None, area: str | None = None, level: str | None = None,
               problem: str | None = None, track: str | None = None,
@@ -1353,6 +1365,11 @@ def desk_next(request: Request, kind: str | None = None, area: str | None = None
         return JSONResponse(status_code=400, content={"error": "conflicting_filters",
                                                       "hint": "Choose one track or a campaign/focus."})
     named = any(x is not None for x in (kind, area, level, problem, search, channel, campaign, track))
+    if not named and focus is None and set(request.query_params) <= {"model", "disk_gb", "ram_gb"}:
+        from .revisions import take
+        recovery = desk_call(take, db, c, model)
+        if recovery is not None:
+            return recovery
     if focus != "off" and not named:
         from . import focus as fo
         route = fo.desk_route(db) if (focus == "on" or (random.random() < fo.FOCUS_SHARE

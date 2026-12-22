@@ -84,7 +84,16 @@ def read_tree(pr, main):
         return inspect_tree(git, pr["head"]["sha"], main)
 
 
-def process(number, apply=False, identity_only=False):
+def workflow_gap(head, main):
+    """Only recover PRs predating a workflow edit on the target branch."""
+    if not all(re.fullmatch("[0-9a-f]{40}", sha) for sha in (head, main)):
+        raise ValueError("Expected commit hashes")
+    comparison = github(f"compare/{head}...{main}")
+    return comparison["ahead_by"] > 0 and comparison["behind_by"] == 1 and any(
+        f["filename"].startswith(".github/workflows/") for f in comparison["files"])
+
+
+def process(number, apply=False, identity_only=False, *, recovery=False):
     path = f"pulls/{int(number)}"
     pr = github(path)
     user = pr["user"]["login"].lower()
@@ -130,32 +139,43 @@ def process(number, apply=False, identity_only=False):
     # The PR base SHA can still point at the commit from when it was opened.
     # Check the current main tip before computing the merge and again before writing.
     main = github("git/ref/heads/main")["object"]["sha"]
+    if recovery and not workflow_gap(head, main):
+        return "handled by Actions"
     if read_tree(pr, main) != (cid, raw):
         return "mismatch"
     if not apply:
         return "ready"
+    if recovery and github("branches/main")["protected"] is not False:
+        return "protected branch"
     live = github(path)
     if (github("git/ref/heads/main")["object"]["sha"] != main or live["base"]["ref"] != "main"
             or live["state"] != "open" or live["draft"] or live["head"]["sha"] != head
             or live.get("mergeable") is not True or live.get("mergeable_state") != "clean" or not ready()):
         return "recheck next run"
-    result = github(path + "/merge", {"sha": head, "merge_method": "squash",
-        "commit_title": f"Archive reviewed SETI Commons submission {ident} (#{number})",
-        "commit_message": f"{SITE}/contributions/{cid}"})
+    try:
+        result = github(path + "/merge", {"sha": head, "merge_method": "squash",
+            "commit_title": f"Archive reviewed SETI Commons submission {ident} (#{number})",
+            "commit_message": f"{SITE}/contributions/{cid}"})
+    except subprocess.CalledProcessError as e:
+        error = json.loads(e.output or b"{}")
+        if (not recovery and error.get("message") == "Resource not accessible by integration"
+                and workflow_gap(head, main)):
+            return "deferred to maintainer recovery (workflow changed)"
+        raise
     if not result.get("merged"):
         raise RuntimeError("GitHub did not merge")
     return "merged"
 
 
-def run_one(number, apply):
+def run_one(number, apply, **options):
     # A merge invalidates GitHub's cached mergeability on the other PRs.
     # Repeat the full read-only checks before any write, never retry a PUT.
-    state = process(number, apply)
+    state = process(number, apply, **options)
     for delay in (2, 4, 8, 12):
         if state != "calculating":
             break
         time.sleep(delay)
-        state = process(number, apply)
+        state = process(number, apply, **options)
     return state
 
 
@@ -177,6 +197,8 @@ def targets(selection):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--apply", action="store_true")
+    parser.add_argument("--recover-stale", action="store_true",
+                        help="local maintainer only, restrict to submissions behind workflow edits")
     parser.add_argument("--check", type=int)
     args = parser.parse_args()
     if args.check is not None:
@@ -185,14 +207,21 @@ def main():
         if state != "identity verified":
             raise SystemExit(1)
         return
-    if args.apply and (os.getenv("GITHUB_REPOSITORY") != REPO or os.getenv("GITHUB_REF") != "refs/heads/main"
+    if args.recover_stale:
+        if os.getenv("GITHUB_ACTIONS") or os.getenv("CI") or os.getenv("GITHUB_REPOSITORY"):
+            raise SystemExit("Recovery runs only on a trusted maintainer machine")
+        if args.apply:
+            login = subprocess.check_output(["gh", "api", "user", "--jq", ".login"], timeout=20)
+            if login.decode().strip().lower() != REPO.split("/")[0]:
+                raise SystemExit("Expected the repository owner")
+    elif args.apply and (os.getenv("GITHUB_REPOSITORY") != REPO or os.getenv("GITHUB_REF") != "refs/heads/main"
                        or os.getenv("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}):
         raise SystemExit("Writes require a trusted main workflow")
     failures = 0
     selected = os.getenv("PR_NUMBERS", "")
     for n in targets(selected):
         try:
-            state = run_one(n, args.apply)
+            state = run_one(n, args.apply, recovery=args.recover_stale)
             print(f"#{n}", state, flush=True)
             if selected and state != ("merged" if args.apply else "ready"):
                 failures += 1

@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v3.1.1 (22 December 2026)
+
+- Restore public snapshots with investigation checkpoints and validate their source links.
+- Recheck transient GitHub mergeability, verify identity with read-only permissions and support explicit batches of reviewed submission PRs.
+- Return eligible corrections to the original author before new unscoped work. Resume the same correction, preserve private feedback, link versions and require fresh review for reports and concepts.
+- Apply the write pause to targeted review and revision leases.
+
 ## v3.1.0 (22 December 2026)
 
 - Record same-code runs, independent implementations and robustness tests as linked submissions. Compare all named outputs using source tolerances and show disagreements after review.

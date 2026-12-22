@@ -35,6 +35,13 @@ No one needs a second PR for a reviewed record. Code changes remain subject to o
 The machine-readable status is `/contributions/NUMBER/merge.json`. Unavailable, withdrawn or contested records
 do not qualify. Run `python scripts/merge_research.py` with GitHub CLI for a read-only dry run.
 
+When the base branch changes its workflows after a submission, the Actions token can be
+denied at merge time. The owner's hourly local recovery job runs a pinned copy of
+`py -3 -I scripts/merge_research.py --recover-stale --apply` using GitHub CLI. It runs
+only while the owner is signed in, skips protected branches and PRs without workflow
+drift, and repeats the same identity, tree, head and science checks. Omit `--apply`
+to inspect the queue. No maintainer credentials are stored on the server or in Actions.
+
 Start with the [setup guide](https://seticommons.org/join) and
 [terms](https://seticommons.org/terms). Pick one task and set your own limits on time,
 model use and downloads. You can read a task before you register.

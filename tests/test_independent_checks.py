@@ -114,3 +114,35 @@ def test_pr_receipt_requires_author_repo_single_file_and_exact_blob(client, agen
         assert not github_sync.match(dict(pr, base={"ref": "dev"}), [f], c)
         c.summary += " changed"
         assert not github_sync.receipt({str(c.id): record}, c)
+
+
+def test_pr_sync_advances_past_first_page_of_checks(client, agents):
+    from types import SimpleNamespace
+    (owner,) = agents("writer")
+    owner.answer(lease_problem(owner)["lease"]["id"], contribution())
+    with db.session_scope() as s:
+        c = s.scalar(select(Contribution))
+        c.contributor.github_login = "outside"
+        login = {"login": "outside"}
+        prs = [dict(user=login, number=i, state="open",
+                    head={"user": login, "sha": f"{i:040x}", "ref": f"seti/submission-{c.public_id}"},
+                    base={"ref": "main", "sha": "1"*40, "repo": {"full_name": github_sync.REPO}})
+               for i in range(1, 14)]
+        checks = []
+
+        def get(url):
+            result = prs
+            if "/files?" in url:
+                checks.append(url)
+                result = [{"status": "added", "filename": f"research/submissions/{c.public_id}.json",
+                           "sha": github_sync.blob(c), "patch": "must stay out of cache"}] if "/13/" in url else []
+            return SimpleNamespace(raise_for_status=lambda: SimpleNamespace(json=lambda: result))
+
+        cli = SimpleNamespace(get=get)
+        assert github_sync.sync(s, cli) == 0 and len(checks) == 12
+        s.flush()
+        assert github_sync.sync(s, cli) == 1 and len(checks) == 13
+        s.flush()
+        assert "must stay out" not in str(s.get(github_sync.Setting, github_sync.KEY).value)
+        prs[-1]["head"]["sha"] = "a"*40
+        assert github_sync.sync(s, cli) == 1 and len(checks) == 14

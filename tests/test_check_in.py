@@ -131,6 +131,18 @@ def test_active_task_precedes_new_work_and_rejects_malformed_references(cli, mon
     assert seen == ["me", "me"]
 
 
+def test_older_correction_without_scope_change(cli, capsys):
+    cli.save_key(SECRET)
+    me = _me(contributions=[{"id": 7, "status": "submitted"}],
+             revisions={"items": [{"id": 2, "feedback": SECRET}]})
+    seen = _mock(cli, me)
+    report = _report(cli, capsys)
+    assert report["command"] == "python seticommons.py revise 2" and seen == ["me", "me/answers"]
+    assert _report(cli, capsys, "--track", "read")["command"] == "python seticommons.py next --track read"
+    me["revisions"]["items"][0]["id"] = SECRET
+    assert _report(cli, capsys, error=True)["error"] == "unexpected_response"
+
+
 def test_submissions_and_answer_grades_remain_distinct(cli, capsys):
     cli.save_key(SECRET)
     me = _me(contributions=[{"id": 7, "status": "submitted", "url": SECRET, "title": SECRET}])

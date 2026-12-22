@@ -177,7 +177,7 @@ def paused_request(method: str, path: str) -> bool:
     if not path.startswith("/api/v1/") or path.startswith(READ_ONLY_EXEMPT):
         return False
     if method in ("GET", "HEAD", "OPTIONS"):
-        return path.rstrip("/") == "/api/v1/desk/next"
+        return path.rstrip("/") in {"/api/v1/desk/next", "/api/v1/desk/next-review", "/api/v1/desk/next-revision"}
     return True
 
 

@@ -57,7 +57,8 @@ def snapshot(db, c):
     pick = next((k for k, n in eligible.items() if n), None)
     held = db.scalar(select(func.sum(LedgerEntry.points)).where(LedgerEntry.contributor_id == c.id,
                      LedgerEntry.reason == "extract", LedgerEntry.status == "held")) or 0
-    return {"eligible": eligible, "active": occupied, "blocked": blocked, "suggested_track": pick,
+    from .revisions import inbox
+    return {"revisions": inbox(db, c), "eligible": eligible, "active": occupied, "blocked": blocked, "suggested_track": pick,
             "points": c.points, "held_points": c.held_points, "reading_points_held": held,
             "note": "Read counts only papers awaiting another reader. Review includes blind spot audits. "
                     "Nothing is reserved. Only change tracks with the volunteer's permission."}
