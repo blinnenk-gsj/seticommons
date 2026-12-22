@@ -131,3 +131,23 @@ def test_merge_tree_uses_current_main_and_rejects_extra_changes(tmp_path):
         worker.inspect_tree(git, head, base)
     with pytest.raises(ValueError, match="one new submission"):
         worker.inspect_tree(git, git("rev-parse", "HEAD").strip().decode(), base)
+
+
+def test_pending_calculation_rechecks_all_gates(monkeypatch):
+    waits = []
+    monkeypatch.setattr(worker.time, "sleep", waits.append)
+    for final in ("merged", "mismatch", "awaiting independent checks", "waiting for GitHub"):
+        outcomes = iter(["calculating", final])
+        monkeypatch.setattr(worker, "process", lambda n, apply: next(outcomes))
+        assert worker.run_one(3, True) == final
+    assert waits == [2]*4
+    monkeypatch.setattr(worker, "process", lambda n, apply: "calculating")
+    assert worker.run_one(3, True) == "calculating"
+    assert waits[-4:] == [2, 4, 8, 12]
+
+
+def test_explicit_targets_are_bounded():
+    assert worker.targets("33,34,33") == [33, 34]
+    for bad in ("0", "1, 2", "1,", "a", "1,"*20 + "2"):
+        with pytest.raises(SystemExit):
+            worker.targets(bad)

@@ -10,6 +10,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 
@@ -111,6 +112,8 @@ def process(number, apply=False, identity_only=False):
                 and gate["sha256"] == hashlib.sha256(raw).hexdigest() and gate["state"] == "ready")
     if not ready():
         return "awaiting independent checks"
+    if pr.get("mergeable") is None or pr.get("mergeable_state") == "unknown":
+        return "calculating"
     if pr.get("mergeable") is not True or pr.get("mergeable_state") != "clean":
         return "waiting for GitHub"
     head = pr["head"]["sha"]
@@ -130,7 +133,7 @@ def process(number, apply=False, identity_only=False):
     live = github(path)
     if (github("git/ref/heads/main")["object"]["sha"] != main or live["base"]["ref"] != "main"
             or live["state"] != "open" or live["draft"] or live["head"]["sha"] != head
-            or live.get("mergeable_state") != "clean" or not ready()):
+            or live.get("mergeable") is not True or live.get("mergeable_state") != "clean" or not ready()):
         return "recheck next run"
     result = github(path + "/merge", {"sha": head, "merge_method": "squash",
         "commit_title": f"Archive reviewed SETI Commons submission {ident} (#{number})",
@@ -138,6 +141,33 @@ def process(number, apply=False, identity_only=False):
     if not result.get("merged"):
         raise RuntimeError("GitHub did not merge")
     return "merged"
+
+
+def run_one(number, apply):
+    # A merge invalidates GitHub's cached mergeability on the other PRs.
+    # Repeat the full read-only checks before any write, never retry a PUT.
+    state = process(number, apply)
+    for delay in (2, 4, 8, 12):
+        if state != "calculating":
+            break
+        time.sleep(delay)
+        state = process(number, apply)
+    return state
+
+
+def targets(selection):
+    if selection:
+        if not re.fullmatch(r"[1-9][0-9]{0,8}(,[1-9][0-9]{0,8}){0,19}", selection):
+            raise SystemExit("Expected up to 20 comma-separated PR numbers")
+        return list(dict.fromkeys(map(int, selection.split(","))))
+    # Capture the list before merging so page boundaries cannot shift under us.
+    numbers = []
+    for page in range(1, 11):
+        pulls = github(f"pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page={page}")
+        numbers.extend(int(pr["number"]) for pr in pulls)
+        if len(pulls) < 100:
+            break
+    return list(dict.fromkeys(numbers))
 
 
 def main():
@@ -155,21 +185,20 @@ def main():
                        or os.getenv("GITHUB_EVENT_NAME") not in {"schedule", "workflow_dispatch"}):
         raise SystemExit("Writes require a trusted main workflow")
     failures = 0
-    for page in range(1, 11):
-        pulls = github(f"pulls?state=open&base=main&sort=created&direction=asc&per_page=100&page={page}")
-        for pr in pulls:
-            n = int(pr["number"])
-            try:
-                print(f"#{n}", process(n, args.apply))
-            except urllib.error.HTTPError as e:
-                if e.code != 404:
-                    failures += 1
-                print(f"#{n} withheld (HTTP {e.code})")
-            except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, RuntimeError) as e:
+    selected = os.getenv("PR_NUMBERS", "")
+    for n in targets(selected):
+        try:
+            state = run_one(n, args.apply)
+            print(f"#{n}", state, flush=True)
+            if selected and state != ("merged" if args.apply else "ready"):
                 failures += 1
-                print(f"#{n} withheld ({type(e).__name__})")
-        if len(pulls) < 100:
-            break
+        except urllib.error.HTTPError as e:
+            if selected or e.code != 404:
+                failures += 1
+            print(f"#{n} withheld (HTTP {e.code})")
+        except (ValueError, KeyError, TypeError, OSError, subprocess.SubprocessError, RuntimeError) as e:
+            failures += 1
+            print(f"#{n} withheld ({type(e).__name__})")
     if failures:
         raise SystemExit("Some submissions need another check")
 

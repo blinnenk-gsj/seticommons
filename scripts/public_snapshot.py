@@ -31,7 +31,9 @@ FIELDS = {
     "relations": "source target type note added_by provenance",
     "problems": "id title area kind difficulty status contract tags parent done_when score contributions url "
                 "proposed_by statement background acceptance_criteria deliverables references data_resources target_paper "
-                "resolved_by resolution",
+                "resolved_by resolution investigation",
+    "investigation": "mode sources checkpoint",
+    "checkpoint": "question observation scope next_test alternatives control prediction held_out provenance",
     "contributions": "id public_id problem kind title summary status status_text contributor model points created_at "
                      "settled_at accepted_at url body code_url commit data_urls outputs references audit_outcome "
                      "prior_work_url uses revision_of citation_check files queries reviews_count reviews reviews_note search candidates",
@@ -138,6 +140,20 @@ def validate(source, origin):
         require(r["source"] in papers and r["target"] in papers, "Missing study for relation")
     counts = Counter(c["problem"] for c in source["contributions"])
     for q in source["problems"]:
+        if "investigation" in q:
+            lead = q["investigation"]
+            require(isinstance(lead, dict) and set(lead) == ALLOWED["investigation"], "Invalid investigation")
+            mode, refs, fields = lead["mode"], lead["sources"], lead["checkpoint"]
+            require(mode in ("explore", "investigate", "confirm") and isinstance(refs, list)
+                    and 1 <= len(refs) <= 6 and all(type(n) is int and n in results for n in refs)
+                    and len(set(refs)) == len(refs), "Invalid investigation sources")
+            required = {"question", "observation", "scope", "next_test"}
+            if mode != "explore":
+                required.add("control")
+            if mode == "confirm":
+                required.update(("prediction", "held_out"))
+            require(isinstance(fields, dict) and required <= fields.keys()
+                    and all(isinstance(v, str) and v.strip() for v in fields.values()), "Invalid public checkpoint")
         require(q["status"] in ("proposed", "open", "resolved", "closed")
                 and q["url"] == f"{origin}/problems/{q['id']}" and q["contributions"] == counts[q["id"]]
                 and (not q.get("parent") or q["parent"] in questions)

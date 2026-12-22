@@ -306,3 +306,20 @@ def test_snapshot_workflow_isolated_history_and_push_target(tmp_path, state):
     else:
         assert ("commit-tree new-tree -p old" in calls) == (state == "changed")
         assert calls.splitlines()[-1] == "push origin new-commit:refs/heads/snapshots"
+
+
+def test_snapshot_public_investigation_schema(client, corpus):
+    from copy import deepcopy
+    with db.session_scope() as session:
+        cid = add_result(session, corpus["author"], "Source").id
+    data = exported(client)
+    lead = {"mode": "explore", "sources": [cid],
+            "checkpoint": dict(question="Why?", observation="Residual", scope="One field", next_test="Repeat")}
+    data["problems"][0]["investigation"] = lead
+    snapshot.validate(data, ORIGIN)
+    for change in ({"sources": [9999999]}, {"mode": "confirm"}, {"owner_key": "secret"},
+                   {"checkpoint": {**lead["checkpoint"], "private_notes": "draft"}}):
+        broken = deepcopy(data)
+        broken["problems"][0]["investigation"].update(change)
+        with pytest.raises(snapshot.SnapshotError):
+            snapshot.validate(broken, ORIGIN)

@@ -4,6 +4,10 @@ on:
     - cron: '27 * * * *'
   workflow_dispatch:
     inputs:
+      numbers:
+        description: Optional comma-separated PR numbers (maximum 20)
+        type: string
+        required: false
       apply:
         description: Merge eligible submissions
         type: boolean
@@ -17,7 +21,7 @@ jobs:
   archive:
     if: github.repository == 'torlakciksahin/seticommons' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 25
     permissions:
       contents: write
       pull-requests: write
@@ -28,6 +32,7 @@ jobs:
           sparse-checkout: scripts
       - name: Compare public records and scientific clearance
         env:
+          PR_NUMBERS: ${{ inputs.numbers }}
           GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
         run: |
