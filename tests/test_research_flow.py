@@ -282,13 +282,13 @@ def test_github_link(client, agents):
     from openseti import api
     (a,) = agents("alice")
     code = a.post("/api/v1/me/github/start").json()["code"]
-    api.gist_fetch_override = lambda gid: {"owner": "AliceGH", "content": f"hello {code}"}
+    api.gist_fetch_override = lambda gid: {"owner": "AliceGH", "owner_id": 7, "content": f"hello {code}"}
     try:
         r = a.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"})
         assert r.status_code == 200, r.text
         assert r.json()["github"] == "alicegh"
         assert client.get("/api/v1/contributors/alicegh").status_code == 200
-        api.gist_fetch_override = lambda gid: {"owner": "x", "content": "no code"}
+        api.gist_fetch_override = lambda gid: {"owner": "x", "owner_id": 8, "content": "no code"}
         a.post("/api/v1/me/github/start")
         assert a.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"}).status_code == 400
     finally:

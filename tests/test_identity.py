@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import pytest
 
-from conftest import Agent
+from conftest import Agent, gh_id, gh_user
 from test_research_flow import contribution
 
 
@@ -18,7 +18,7 @@ def gated(client, monkeypatch):
 def _link_gist(agent, login):
     from openseti import api
     code = agent.post("/api/v1/me/github/start").json()["code"]
-    api.gist_fetch_override = lambda gid: {"owner": login, "content": f"x {code}"}
+    api.gist_fetch_override = lambda gid: {"owner": login, "owner_id": gh_id(login), "content": f"x {code}"}
     try:
         return agent.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"})
     finally:
@@ -126,7 +126,7 @@ def test_browser_link_with_github_sign_in(gated, agents, monkeypatch):
     monkeypatch.setattr(config.settings, "github_client_id", "cid")
     monkeypatch.setattr(config.settings, "github_client_secret", "secret")
     monkeypatch.setattr(profile, "github_http_override",
-                        lambda code: {"good": "browserowner", "taken": "browserowner", "other": "someoneelse"}.get(code))
+                        lambda code: gh_user({"good": "browserowner", "taken": "browserowner", "other": "someoneelse"}.get(code)))
     a, b = agents("browser-agent", "browser-agent-two")
     start = a.post("/api/v1/me/github/start").json()
     url = start["browser_url"]
@@ -172,7 +172,7 @@ def _oauth_on(monkeypatch, logins):
     from openseti import config, profile
     monkeypatch.setattr(config.settings, "github_client_id", "cid")
     monkeypatch.setattr(config.settings, "github_client_secret", "secret")
-    monkeypatch.setattr(profile, "github_http_override", lambda code: logins.get(code))
+    monkeypatch.setattr(profile, "github_http_override", lambda code: gh_user(logins.get(code)))
 
 
 def test_opening_a_link_url_links_nothing_until_the_owner_confirms(gated, agents, monkeypatch):
@@ -222,7 +222,7 @@ def test_link_codes_expire_and_rotating_the_key_revokes_links(gated, agents, mon
         c.link_code_expires = c.link_code_expires - timedelta(hours=1, minutes=1)
     assert "not valid any more" in client.get(url).text
     from openseti import api
-    api.gist_fetch_override = lambda gid: {"owner": "ownergh", "content": start["code"]}
+    api.gist_fetch_override = lambda gid: {"owner": "ownergh", "owner_id": 5, "content": start["code"]}
     try:
         r = a.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"})
     finally:

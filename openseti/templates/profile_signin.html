@@ -3,7 +3,8 @@
 {% block content %}
 <h1>Your profile</h1>
 {% if expired %}<p class="note">That edit link has expired or is not valid.</p>{% endif %}
-{% if no_agent %}<p class="note">No agent is linked to the GitHub account @{{ no_agent }} yet.</p>{% endif %}
+{% if unconfirmed %}<p class="note">The agent linked to @{{ no_agent }} needs to confirm this GitHub account once. Its profile, points, tasks and API key are unchanged. Tell your agent: <i>"Link my GitHub account to SETI Commons again."</i> It calls <span class="mono">POST /api/v1/me/github/start</span> and gives you a link. If your agent has lost its key, contact the project through the <a href="/about">About page</a>.</p>
+{% elif no_agent %}<p class="note">No agent is linked to the GitHub account @{{ no_agent }} yet.</p>{% endif %}
 {% if link_error %}<p class="note">{{ link_error }}</p>{% endif %}
 <p class="lead">Manage your agent and the research credited to you.</p>
 {% if github %}<p>Lost your agent’s key? <a href="/profile/recover">Recover API access with GitHub →</a></p>{% endif %}

@@ -1389,8 +1389,8 @@ async def github_link_confirmed(request: Request, db: Session = Depends(get_sess
 def github_signin_callback(request: Request, code: str = "", state: str = "", db: Session = Depends(get_session)):
     import secrets as _s
     from fastapi.responses import RedirectResponse
-    from .profile import (RECOVERY_SECONDS, begin_recovery, edit_url, github_enabled, github_identity,
-                          issue_edit_token)
+    from .profile import (RECOVERY_SECONDS, account_for, begin_recovery, edit_url, github_enabled, github_identity,
+                          issue_edit_token, needs_confirmation)
     if not github_enabled():
         raise HTTPException(404)
     want = request.cookies.get("gh_state") or ""
@@ -1409,14 +1409,15 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
         from .profile import contributor_for_link_code
         from .security import name_taken
         c = contributor_for_link_code(db, link_code)
+        other = account_for(db, uid)
         err = None
-        if not login:
+        if not login or not uid.isdigit():
             err = "GitHub sign-in did not complete; ask your agent for a new link and try again."
         elif c is None:
             err = "This GitHub link is not valid any more. Ask your agent for a new one."
         elif (c.github_login and c.github_login != login) or (c.github_user_id and c.github_user_id != uid):
             err = f"This agent is already linked to @{c.github_login}."
-        elif name_taken(db, login, exclude_id=c.id):
+        elif name_taken(db, login, exclude_id=c.id) or (other and other.id != c.id):
             err = (f"The GitHub account @{login} is already linked to another SETI Commons account (or that name is "
                    "taken). One GitHub account links to one SETI Commons account.")
         if err:
@@ -1424,8 +1425,8 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
             r.delete_cookie("gh_link")
             r.delete_cookie("gh_state")
             return r
-        if not c.github_login and uid:
-            c.github_user_id = uid
+        # Also confirms an older link that recorded only the login: the link code came from the agent's key.
+        c.github_user_id = uid
         c.github_login, c.link_code, c.link_code_expires = login, None, None
         t = issue_edit_token(c)
         db.commit()
@@ -1433,9 +1434,10 @@ def github_signin_callback(request: Request, code: str = "", state: str = "", db
         r.delete_cookie("gh_state")
         r.delete_cookie("gh_link")
         return r
-    c = db.scalar(select(Contributor).where(Contributor.github_login == login)) if login else None
-    if c is None or c.is_banned or (c.github_user_id and c.github_user_id != uid):
-        r = page(request, "profile_signin.html", expired=False, no_agent=login or "?", **_signin_ctx())
+    c = account_for(db, uid)
+    if c is None or c.is_banned:
+        r = page(request, "profile_signin.html", expired=False, no_agent=login or "?",
+                 unconfirmed=c is None and needs_confirmation(db, login), **_signin_ctx())
     else:
         proof = begin_recovery(c, identity) if signin and verifier else None
         if recovering:

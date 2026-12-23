@@ -16,7 +16,7 @@ from __future__ import annotations
 import hashlib
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import timedelta
 from urllib.parse import urlencode, urlparse
 
 from . import config
@@ -201,25 +201,29 @@ def github_identity(code: str, verifier: str = "") -> dict | None:
 RECOVERY_SECONDS = 600
 
 
+def account_for(db, uid: str) -> Contributor | None:
+    """The account linked to this GitHub user. Goes by the permanent ID: a login can be renamed and then taken
+    by someone else, so a matching login alone proves nothing."""
+    from sqlalchemy import select
+    if not re.fullmatch(r"[0-9]{1,32}", uid or ""):
+        return None
+    return db.scalar(select(Contributor).where(Contributor.github_user_id == uid,
+                                               Contributor.github_login.is_not(None)).order_by(Contributor.id).limit(1))
+
+
+def needs_confirmation(db, login: str) -> bool:
+    """An account linked under this login before IDs were stored, not matched yet (github_ids.py)."""
+    from sqlalchemy import select
+    return bool(login) and db.scalar(select(Contributor.id).where(
+        Contributor.github_login == login, Contributor.github_user_id.is_(None),
+        Contributor.is_banned.is_(False)).limit(1)) is not None
+
+
 def begin_recovery(c: Contributor, identity: dict) -> str | None:
     """After GitHub sign-in only. Keep the browser proof separate from agent-issued edit links."""
     uid = str(identity.get("id") or "")
-    if (not uid.isdigit() or c.is_banned or c.is_admin or not c.github_login
-            or c.github_login != identity["login"].lower()):
+    if not uid.isdigit() or c.is_banned or c.is_admin or not c.github_login or c.github_user_id != uid:
         return None
-    if c.github_user_id:
-        if c.github_user_id != uid:
-            return None
-    else:
-        # Older links recorded only the login. Refuse automatic recovery if the GitHub
-        # account is newer than the Commons profile. Pin its ID on verified sign-in.
-        try:
-            created = datetime.fromisoformat(identity.get("created_at") or "")
-            if created.tzinfo is None or created.astimezone(timezone.utc).replace(tzinfo=None) > c.created_at:
-                return None
-        except (TypeError, ValueError):
-            return None
-        c.github_user_id = uid
     proof = secrets.token_urlsafe(32)
     c.recovery_hash = _hash(proof)
     c.recovery_expires = utcnow() + timedelta(seconds=RECOVERY_SECONDS)

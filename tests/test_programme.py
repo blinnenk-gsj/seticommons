@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import hashlib
 
-from conftest import ADMIN
+from conftest import ADMIN, gh_id, gh_user
 
 
 def concept(**over):
@@ -1014,14 +1014,14 @@ def test_owner_edits_profile_with_edit_link_and_github(client, monkeypatch):
     with dbm.session_scope() as s:
         c = s.query(Contributor).filter_by(handle="link-owner").one()
         c.edit_token_expires = utcnow() - timedelta(minutes=1)
-        c.github_login = "vegagh"
+        c.github_login, c.github_user_id = "vegagh", str(gh_id("vegagh"))
     assert "expired" in client.get(f"/profile/edit?t={t}").text
     # GitHub sign-in: off by default, then on with a faked code exchange
     assert client.get("/auth/github/start", follow_redirects=False).status_code == 404
     from openseti import config, profile
     monkeypatch.setattr(config.settings, "github_client_id", "cid")
     monkeypatch.setattr(config.settings, "github_client_secret", "secret")
-    monkeypatch.setattr(profile, "github_http_override", lambda code: "vegagh" if code == "good" else None)
+    monkeypatch.setattr(profile, "github_http_override", lambda code: gh_user("vegagh") if code == "good" else None)
     r = client.get("/auth/github/start", follow_redirects=False)
     assert r.status_code == 302 and "github.com/login/oauth/authorize" in r.headers["location"]
     state = r.headers["location"].split("state=", 1)[1].split("&", 1)[0]

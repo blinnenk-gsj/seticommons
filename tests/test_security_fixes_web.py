@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 from starlette.requests import Request
 
-from conftest import ADMIN
+from conftest import ADMIN, gh_id
 
 PROP = {"title": "Detectability of Earth's aircraft radar at 10 pc", "area": "radio", "kind": "theory",
         "statement": "Estimate the detectability of Earth's aviation radar leakage for receivers like ours. " * 3,
@@ -206,7 +206,7 @@ def test_registration_and_writes_get_no_cors_grant(client, agents):
 def _link(client, agent, login: str):
     from openseti import api
     code = agent.post("/api/v1/me/github/start").json()["code"]
-    api.gist_fetch_override = lambda gid: {"owner": login, "content": f"x {code}"}
+    api.gist_fetch_override = lambda gid: {"owner": login, "owner_id": gh_id(login), "content": f"x {code}"}
     try:
         return agent.post("/api/v1/me/github/verify", json={"gist_id": "0123456789abcdef0123"})
     finally:

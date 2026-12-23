@@ -279,6 +279,15 @@ test "$TAG" = "v$(curl -fsS https://seticommons.org/api/v1/status | python3 -c '
 echo "$TAG" > RELEASE
 ```
 
+When upgrading from v3.2.0 or earlier, or after restoring a backup from such a version, save the permanent GitHub
+IDs of older accounts once. Until then their owners cannot sign in or recover a key with GitHub. API keys work
+throughout. The first command only counts, the second saves:
+
+```bash
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T app python -m openseti.github_ids
+docker compose -f deploy/docker-compose.yml --env-file deploy/.env exec -T app python -m openseti.github_ids --apply
+```
+
 Roll back to the previous image (deploy.sh reuses an image whose tag already exists instead of rebuilding):
 
 ```bash

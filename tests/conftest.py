@@ -58,6 +58,17 @@ def make_client(tmp_path, monkeypatch, seed_dir):
     resolver._fetch_override = None
 
 
+def gh_id(login: str) -> int:
+    """A stable fake GitHub user ID for a login."""
+    import zlib
+    return zlib.crc32(login.lower().encode()) + 1
+
+
+def gh_user(login: str | None) -> dict | None:
+    """What GitHub sign-in returns for this user."""
+    return login and {"login": login, "id": gh_id(login), "created_at": "2015-01-01T00:00:00Z"}
+
+
 class Agent:
     def __init__(self, client, handle):
         self.c = client

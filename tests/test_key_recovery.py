@@ -22,7 +22,7 @@ def linked(client, agents, monkeypatch):
     monkeypatch.setattr(profile, "github_http_override", lambda code: identity if code == "valid" else None)
     with db.session_scope() as s:
         c = s.scalar(select(Contributor).where(Contributor.handle == agent.handle))
-        c.github_login, c.points = "skyobserver", 42  # pre-upgrade account without a stored GitHub ID
+        c.github_login, c.github_user_id, c.points = "skyobserver", "1701", 42
     return agent, identity
 
 
@@ -89,7 +89,7 @@ def test_only_verified_browser_can_confirm(client, linked):
     assert agent.get("/api/v1/me").status_code == 200
 
 
-@pytest.mark.parametrize("case", ["admin", "banned", "no-match", "changed-id", "newer-login", "bad-code"])
+@pytest.mark.parametrize("case", ["admin", "banned", "no-match", "changed-id", "no-stored-id", "bad-code"])
 def test_recovery_fails_closed(client, linked, case):
     agent, identity = linked
     with db.session_scope() as s:
@@ -101,10 +101,10 @@ def test_recovery_fails_closed(client, linked, case):
             c.is_banned = True
         if case == "changed-id":
             c.github_user_id = "42"
+        if case == "no-stored-id":
+            c.github_user_id = None
     if case == "no-match":
-        identity["login"] = "unlinked"
-    if case == "newer-login":
-        identity["created_at"] = "2099-01-01T00:00:00Z"
+        identity["login"], identity["id"] = "unlinked", 9
     page = sign_in(client, code="invalid" if case == "bad-code" else "valid")
     assert "Replace API key" not in page.text and not client.cookies.get("sc_recovery")
     with db.session_scope() as s:

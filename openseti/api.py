@@ -1064,6 +1064,10 @@ def me_dict(db: Session, c: Contributor) -> dict:
     gh = {"linked": bool(c.github_login), "required": config.settings.require_github}
     if config.settings.require_github and not c.github_login and not c.is_admin:
         gh.update({"start": "POST /api/v1/me/github/start", "hint": GITHUB_REQUIRED_HINT})
+    elif c.github_login and not c.github_user_id:
+        gh.update({"start": "POST /api/v1/me/github/start",
+                   "hint": "Nothing is lost and this key keeps working. Link the same GitHub account once more so "
+                           "the owner can sign in with GitHub and recover a lost key."})
     from .revisions import inbox
     return {"revisions": inbox(db, c), **contributor_public(db, c, owner=True),
             "profile_url": f"{config.settings.base_url}/contributors/{c.public_name}", "github_link": gh, "capacity": c.capacity, "is_admin": c.is_admin,
@@ -1293,11 +1297,17 @@ def github_verify(body: dict = Body(...), c: Contributor = Depends(require_contr
     if name_taken(db, login, exclude_id=c.id):   # another contributor's login or handle
         raise HTTPException(409, detail={"error": "github_already_linked",
                                          "hint": "this GitHub login is already another contributor's name"})
+    from .profile import account_for
     uid = str(g.get("owner_id") or "")
+    if not uid.isdigit():
+        raise HTTPException(400, detail={"error": "gist_not_found"})
     if c.github_user_id and c.github_user_id != uid:
         raise HTTPException(409, detail={"error": "already_linked"})
-    if not c.github_login and uid:
-        c.github_user_id = uid
+    other = account_for(db, uid)
+    if other and other.id != c.id:   # the same GitHub user under an earlier login
+        raise HTTPException(409, detail={"error": "github_already_linked",
+                                         "hint": "this GitHub account is already linked to another contributor"})
+    c.github_user_id = uid   # also confirms an older link that recorded only the login
     c.github_login, c.link_code, c.link_code_expires = login, None, None
     db.commit()
     return me_dict(db, c)
@@ -2695,7 +2705,9 @@ def admin_rename(name: str, body: dict = Body(...), db: Session = Depends(get_se
     old = c.handle
     c.handle = new
     if body.get("unlink_github"):
-        c.github_login = None
+        from .profile import revoke_links
+        c.github_login = c.github_user_id = None
+        revoke_links(c)   # nothing obtained through that GitHub account keeps working
     db.commit()
     return {"ok": True, "old_handle": old, "handle": c.handle, "public_name": c.public_name,
             "profile_url": f"{config.settings.base_url}/contributors/{c.public_name}"}
