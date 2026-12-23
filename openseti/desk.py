@@ -314,7 +314,11 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
     for k, sid in targets:
         q = select(Unit).where(Unit.status == "open", Unit.kind == k)
         if track:
-            q = q.where(tracks.scope(track))
+            if track == "replicate":
+                from .replication import sources
+                q = q.where(Unit.ref.in_(sources(db, c).with_only_columns(Contribution.problem_id)))
+            else:
+                q = q.where(tracks._eligible(db, track))
         if problem_id:
             q = q.where(Unit.ref == problem_id)
         if sid:   # the search's shards, and its cross-check units (<search>^<pipeline>#<key>)
@@ -382,8 +386,13 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
                 q = q.where(Unit.payload["audit"].as_boolean().is_not(True), Unit.ref.in_(refs))
             plan_refs = select(cast(Contribution.id, String)).where(Contribution.kind == "search-plan")
             # Give outstanding audits a regular turn without starving first reviews.
-            if track == "review" and review_author_id is None and random.random() < 1/3:
-                q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
+            if track == "review" and review_author_id is None:
+                from .volunteer import review_load
+                audit_share = 1/8 if review_load(db, c) >= 20 else 1/3
+                if random.random() >= audit_share:
+                    q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 1), else_=0))
+                else:
+                    q = q.order_by(case((Unit.payload["audit"].as_boolean().is_(True), 0), else_=1))
             # Keep FIFO turns for established authors and a separate lane for first submissions.
             turn = random.random() if track == "review" and review_author_id is None else 1.0
             if turn < 1/3:
@@ -514,6 +523,8 @@ def _next_unit_once(db: Session, c: Contributor, kind: str | None = None, area: 
             else:
                 unit = ok[0][1]   # oldest first keeps the review pipeline moving
             try:
+                if track == "replicate":
+                    return _issue(db, c, unit, model, replicate=True)
                 return _issue(db, c, unit, model)
             except _SlotTaken:
                 ok = [(n, u) for n, u in ok if u.id != unit.id]
@@ -590,7 +601,7 @@ def _same_address_units(db: Session, c: Contributor, unit_ids: list[int]) -> set
     return out
 
 
-def _issue(db: Session, c: Contributor, unit: Unit, model: str | None, *, revision_id=None) -> dict:
+def _issue(db: Session, c: Contributor, unit: Unit, model: str | None, *, revision_id=None, replicate=False) -> dict:
     now = utcnow()
     lease = Lease(id="L-" + secrets.token_urlsafe(12), unit_id=unit.id, contributor_id=c.id,
                   model=(model or c.model or None) and (model or c.model)[:80], created_at=now, last_beat=now,
@@ -626,8 +637,13 @@ def _issue(db: Session, c: Contributor, unit: Unit, model: str | None, *, revisi
             db.rollback()
             raise
         db.add(RevisionLease(lease_id=lease.id, source_id=revision_id))
+    if replicate:
+        from . import replication
+        source = replication.reserve(db, c, unit, lease)
     db.commit()
     description = describe_unit(db, unit, c)
+    if replicate:
+        replication.brief(source, description)
     if revision_id is not None:
         revisions.brief(db, c, source, description)
     return {"lease": lease_info(lease), "unit": description}
@@ -1386,6 +1402,10 @@ def resume(db: Session, c: Contributor, lease_id: str) -> dict:
         from . import revisions
         source = revisions.current(db, c, lease.unit, target.source_id)
         revisions.brief(db, c, source, description)
+    if lease.unit.kind == "problem":
+        from . import replication
+        if original := replication.target(db, c, lease):
+            replication.brief(original, description)
     return {"lease": lease_info(lease), "unit": description,
             "checkpoints": investigations.bookmarks(db, c, lease.id)}
 
@@ -1494,6 +1514,13 @@ def answer(db: Session, c: Contributor, lease_id: str, payload: dict, model: str
             if u.kind == "problem" and payload.get("kind") != source.kind:
                 raise AnswerError(f"Keep the original contribution kind {source.kind}")
             payload = {**payload, "revision_of": source.id}
+        if u.kind == "problem":
+            from . import replication
+            if original := replication.target(db, c, l):
+                spec = payload.get("verification")
+                if (not isinstance(spec, dict) or spec.get("source_id") != original.id
+                        or spec.get("mode") != "replication" or payload.get("revision_of")):
+                    raise AnswerError(f"Independently replicate {original.public_id} using unit.replication")
         result = handler(db, c, l, u, payload, model)
     except AnswerError as e:
         db.rollback()
@@ -1760,6 +1787,10 @@ def _answer_problem(db, c, l, u, a, model):
         runtime = verification.runtime(a.get("runtime"))
         if runtime:
             co.meta = {**(co.meta or {}), "runtime": runtime}
+        if prev and (prior := (prev.meta or {}).get("verification")):
+            spec = a.get("verification")
+            if not isinstance(spec, dict) or any(spec.get(k) != prior[k] for k in ("source_id", "mode")):
+                raise AnswerError("A revised comparison must keep its original verification source and mode")
         if "verification" in a:
             verification.validate(db, c, co, lead, a["verification"])
     except ValueError as e:

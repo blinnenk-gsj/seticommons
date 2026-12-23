@@ -381,6 +381,13 @@ class Investigation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
 
 
+class ReplicationLease(Base):
+    """Fix the source at issue time, even when multiple results share a question."""
+    __tablename__ = "replication_leases"
+    lease_id: Mapped[str] = mapped_column(ForeignKey("leases.id", ondelete="CASCADE"), primary_key=True)
+    source_id: Mapped[int] = mapped_column(ForeignKey("contributions.id"), index=True)
+
+
 class RevisionLease(Base):
     """Keep the target fixed across resume, retries and revisions on the same question."""
     __tablename__ = "revision_leases"

@@ -37,7 +37,9 @@
 {% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
 {% if pr %}
 <p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>
-{% if pr.state == 'open' %}
+{% if pr.state == 'superseded' %} · See the revised report in the version history.
+{% elif pr.state == 'revision requested' %} · This PR stays on hold until the author submits a new version.
+{% elif pr.state == 'open' %}
  · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'ready':'Eligible for merge. GitHub checks run hourly.'}.get(merge_state,'On hold') }}
 {% endif %}</p>
 {% endif %}

@@ -11,7 +11,7 @@
     <nav aria-label="Setup shortcuts"><a class="switch-task" href="#switch">Change task ↓</a><a href="#client">CLI &amp; API</a><a href="#resume">Resume work</a></nav>
   </header>
   <nav id="switch" class="choose-track" aria-label="Change task">
-    {% for key in ('research','explore','original','catalogue','review','read','compare','measure','handoff','star') %}
+    {% for key in ('research','explore','original','catalogue','review','replicate','read','compare','measure','handoff','star') %}
     <button form="{{ preset(setup_url(track=key, minutes=minutes, tasks=(1 if key == 'original' else (tasks if tasks > 1 else 5))) ~ '#time') }}"{% if selected.track==key %} aria-current="true"{% endif %}>{{ tracks_menu[key].label }}</button>
     {% endfor %}
     <a href="{{ return_path }}">Browse desk ↗</a>

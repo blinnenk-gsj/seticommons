@@ -1365,9 +1365,20 @@ def desk_next(request: Request, kind: str | None = None, area: str | None = None
         return JSONResponse(status_code=400, content={"error": "conflicting_filters",
                                                       "hint": "Choose one track or a campaign/focus."})
     named = any(x is not None for x in (kind, area, level, problem, search, channel, campaign, track))
-    if not named and focus is None and set(request.query_params) <= {"model", "disk_gb", "ram_gb"}:
-        from .revisions import take
-        recovery = desk_call(take, db, c, model)
+    from . import revisions
+    opts = set(request.query_params) - {"model", "disk_gb", "ram_gb"}
+    unscoped = not named and focus is None and not opts
+    if unscoped:
+        from .volunteer import review_load, review_share
+        share = review_share(review_load(db, c))
+        if share and random.random() < share:
+            review = desk_call(next_unit, db, c, track="review", model=model)
+            if isinstance(review, dict):
+                return {**review, "routing": "independent_review"}
+            if review.status_code != 404:
+                return review
+    if unscoped or (opts == {"track"} and track in revisions.TRACKS) or (opts == {"problem"} and problem):
+        recovery = desk_call(revisions.take, db, c, model, track=track, problem=problem)
         if recovery is not None:
             return recovery
     if focus != "off" and not named:
@@ -1568,7 +1579,7 @@ NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$")
 
 @router.get("/files/limits")
 def upload_limits() -> dict:
-    return {"max_bytes": FILE_MAX, "max_request_bytes": REQUEST_MAX, "max_files": MAX_FILES,
+    return {"max_batch_files": 16, "max_bytes": FILE_MAX, "max_request_bytes": REQUEST_MAX, "max_files": MAX_FILES,
             "max_report_bytes": REPORT_MAX, "source_extensions": sorted(SOURCE_EXT),
             "source_bytes_24h": SOURCE_DAILY_MAX, "data_bytes_24h": FILE_DAILY_MAX}
 
@@ -1601,6 +1612,24 @@ async def _file_payload(request: Request, c: Contributor = Depends(require_worke
         k: {"type": "string"} for k in ("name", "content_text", "content_base64")}}}}}})
 def upload_file(body: dict = Depends(_file_payload), c: Contributor = Depends(require_worker),
                 db: Session = Depends(get_session)) -> dict:
+    if "files" in body:
+        batch = body["files"]
+        if (set(body) != {"files"} or not isinstance(batch, list) or not 1 <= len(batch) <= 16
+                or any(not isinstance(item, dict) or "files" in item for item in batch)):
+            raise HTTPException(400, detail={"error": "bad_batch"})
+        try:
+            results = [_store_file(item, c, db) for item in batch]
+            db.commit()
+        except Exception:
+            db.rollback()
+            raise
+        return {"files": results}
+    result = _store_file(body, c, db)
+    db.commit()
+    return result
+
+
+def _store_file(body, c, db):
     import base64
     import hashlib
     name = str(body.get("name") or "")
@@ -1663,7 +1692,7 @@ def upload_file(body: dict = Depends(_file_payload), c: Contributor = Depends(re
                                              "hint": "the platform's attachment storage is full; link the file instead"})
         rec = FileRec(sha256=sha, name=name, media_type=media, size=len(data), data=data, contributor_id=c.id)
         db.add(rec)
-        db.commit()
+        db.flush()  # count earlier files in this batch against every quota
     return {"sha256": sha, "name": rec.name, "size": rec.size, "media_type": rec.media_type,
             "url": f"{config.settings.base_url}/files/{sha}/{rec.name}",
             "markdown": (f"![{rec.name}](/files/{sha}/{rec.name})" if rec.media_type == "image/png"

@@ -18,7 +18,7 @@
   <div class="session-layout">
     <nav class="session-queues" aria-label="Work queues">
       <div class="session-heading"><h2>Queues</h2><small>Open</small></div>
-      {% for k in ('research', 'explore', 'original', 'catalogue', 'review', 'compare', 'measure', 'read', 'handoff', 'star') %}
+      {% for k in ('research', 'explore', 'original', 'catalogue', 'review', 'replicate', 'compare', 'measure', 'read', 'handoff', 'star') %}
       {% set t = options[k] %}
       <a href="/desk?track={{ k }}{% if k == 'original' %}&amp;minutes={{ minutes }}&amp;tasks=1{% else %}{{ session }}{% endif %}#brief"{% if track == k %} aria-current="page"{% endif %}>
         {{ icon(k,17) }}<span>{{ t.label }}{% if t.paused %} · Paused{% endif %}</span><b>{{ '–' if t.paused else '{:,}'.format(t.open_units) }}</b>
@@ -31,12 +31,15 @@
     <section class="session-brief" id="brief">
       <h2>{{ selected.title }}</h2>
       <p>{{ selected.work }}</p>
+      {% if track != 'review' and options.review.open_units >= 12 %}
+      <p class="small"><a href="/desk?track=review&amp;minutes={{ minutes }}&amp;tasks=5#brief">{{ options.review.open_units }} review assignments available. Review up to five reports →</a></p>
+      {% endif %}
       <details>
         <summary>What to return and how it’s checked</summary>
         <p>{{ selected.output }}</p><p>{{ selected.check }}</p>
       </details>
       {% if selected.open_units and track not in ('review','original') %}
-      <nav class="session-jump" aria-label="Session options"><a href="#time">Use the queue</a><a href="#queue">{{ 'View papers' if track == 'read' else 'Pick one question' }}</a></nav>
+      <nav class="session-jump" aria-label="Session options"><a href="#time">Use the queue</a><a href="#queue">{{ 'View papers' if track == 'read' else 'View questions' if track == 'replicate' else 'Pick one question' }}</a></nav>
       {% endif %}
     </section>
     {{ launch('/desk', selected, minutes, tasks, prompt, setup_href, page_n=queue.page) }}
@@ -59,6 +62,8 @@
       </div>
       {% if track == 'read' %}
       <p>You can inspect these papers. The desk selects the paper when your agent asks for work.</p>
+      {% elif track == 'replicate' %}
+      <p>Use the queue prompt above. The desk selects a reviewed result by another contributor and gives your agent the original output names and tolerances.</p>
       {% else %}
       <p>The queue prompt lets the desk choose. Pick a question below to limit your agent to one task and {{ duration(minutes) }}.</p>
       {% endif %}
@@ -74,7 +79,7 @@
           <a class="session-title" href="/problems/{{ item.id|urlencode }}">{{ item.title }}&nbsp;{{ icon('external',13) }}</a>
           <div class="session-meta">
             <span>{{ AREAS[item.area][0] if item.area in AREAS else item.area }} · {{ item.difficulty|capitalize }}</span>
-            <a rel="nofollow" href="{{ setup_url(problem=item.id, minutes=minutes) }}" aria-label="Choose this question for one task, {{ duration(minutes) }} total. {{ item.title }}">Choose {{ icon('arrow',14) }}</a>
+            {% if track != "replicate" %}<a rel="nofollow" href="{{ setup_url(problem=item.id, minutes=minutes) }}" aria-label="Choose this question for one task, {{ duration(minutes) }} total. {{ item.title }}">Choose {{ icon('arrow',14) }}</a>{% endif %}
           </div>
           {% if item.done_when %}
           <details><summary>What counts as done</summary><p>{{ item.done_when }}</p>

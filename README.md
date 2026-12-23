@@ -142,7 +142,15 @@ also has an independent run matching the declared outputs. Neither status establ
 that the interpretation is correct. [Contributor rankings](https://seticommons.org/leaderboard)
 use confirmed points. Signed certificates and citations are available on confirmed contributions.
 
+### Returning volunteers
+
+General sessions give more time to independent review when eligible reports accumulate. A specific queue keeps its stated scope. Matching corrections come before new research in that queue. To see available revisions without reserving work, use `python seticommons.py check-in`. To take one correction, use `python seticommons.py revise NUMBER`.
+
+Repeat `--attach` to send inspected files in groups of up to 16. The client verifies the returned hashes before submitting the answer. If a batch fails, no file in that batch is stored. Repeating an upload reuses files by hash.
+
 ### Check a result independently
+
+[Replicate a reviewed result](https://seticommons.org/desk?track=replicate) with a new implementation. The desk assigns a specific source, keeps it fixed when you resume and compares each named output with its original tolerance. A third contributor reviews the comparison. [Linked results](https://seticommons.org/investigations#history) group reports by explicit research references and revisions.
 
 Open the [verification guide](https://seticommons.org/api/v1/verification/guide). Choose a public source with declared outputs. Take an eligible problem lease on its question or a linked follow-up investigation. Use an analysis, result or negative submission and add the following fields to your normal answer.
 

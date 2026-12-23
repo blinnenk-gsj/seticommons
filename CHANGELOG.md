@@ -1,5 +1,12 @@
 # SETI Commons changelog
 
+## v3.2.0 (23 December 2026)
+
+- Route general sessions toward eligible first reviews as the queue grows. Recover pending revisions in matching research tracks and exact question requests.
+- Add an independent replication queue with a fixed source, original tolerances, versioned code and separate review. Group linked results and revisions on Investigations.
+- Page through GitHub submissions, verify original PRs for returned work and label superseded records without changing merge criteria.
+- Upload up to 16 files atomically. The client checks hashes and retries transient upload failures with backoff.
+
 ## v3.1.1 (22 December 2026)
 
 - Restore public snapshots with investigation checkpoints and validate their source links.

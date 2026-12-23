@@ -21,9 +21,14 @@ def blob(c):
     return hashlib.sha1(b"blob %d\0" % len(raw) + raw, usedforsecurity=False).hexdigest()
 
 
+def traceable(c):
+    # Revisions retain a link to their original PR. They never pass the merge gate.
+    return github_credit.can_submit(c) or (c.status == "revise" and github_credit.linked(c.contributor))
+
+
 def match(pr, files, c):
     """Check the Git blob ID, never trust a branch name, URL, PR title or a PR-supplied diff."""
-    if not github_credit.can_submit(c) or not isinstance(files, list) or len(files) != 1:
+    if not traceable(c) or not isinstance(files, list) or len(files) != 1:
         return None
     base, head = pr.get("base") or {}, pr.get("head") or {}
     login = c.contributor.github_login.lower()
@@ -47,24 +52,41 @@ def receipts(session):
 
 def receipt(records, c):
     r = records.get(str(c.id))
-    if r and github_credit.can_submit(c) and blob(c) == r["blob"]:
-        return {"url": f"https://github.com/{REPO}/pull/{r['number']}", "state": r["state"]}
+    if r and traceable(c) and blob(c) == r["blob"]:
+        state = r["state"]
+        if state == "open" and c.status == "revise":
+            state = "superseded" if (c.meta or {}).get("revised_by") else "revision requested"
+        return {"url": f"https://github.com/{REPO}/pull/{r['number']}", "state": state}
 
 
 def sync(session, client):
     def get(path):
         return client.get(f"https://api.github.com/repos/{REPO}/{path}").raise_for_status().json()
 
-    pulls = get("pulls?state=all&base=main&per_page=100&sort=updated&direction=desc")
-    records = {}
-    # Preserve previously checked merged records outside the latest page.
+    # Recheck recent changes every time. Rotate through older pages rather
+    # than scanning unbounded history or dropping records outside the window.
     old = session.get(Setting, KEY)
-    if old:
-        records.update({k: v for k, v in old.value["records"].items() if v["state"] == "merged"})
-    previous = old.value.get("verified_files", {}) if old else {}
-    verified = {}
+    prior = old.value if old else {}
+    cursor = max(2, prior.get("next_page", 2))
+    pulls = {}
+    for page in (1, *range(cursor, cursor + 9)):
+        rows = get(f"pulls?state=all&base=main&per_page=100&sort=updated&direction=desc&page={page}")
+        for pr in rows:
+            pulls.setdefault(pr["number"], pr)
+        if len(rows) < 100:
+            break
+    partial = page > 1 and (cursor > 2 or len(rows) == 100)
+    next_page = page + 1 if len(rows) == 100 else 2
+    now = utcnow()
+    previous = prior.get("verified_files", {})
+    cutoff = (now - timedelta(hours=26)).isoformat()
+    records = {k: v for k, v in prior.get("records", {}).items()
+               if v["state"] == "merged" or (partial and v["number"] not in pulls
+                                               and v.get("checked", prior.get("checked", "")) >= cutoff)}
+    verified = {k: v for k, v in previous.items() if partial and int(k) not in pulls
+                and v.get("checked", prior.get("checked", "")) >= cutoff}
     checks = 0
-    for pr in pulls:
+    for pr in pulls.values():
         m = re.fullmatch(r"seti/submission-C-([0-9]{5,18})", pr["head"]["ref"])
         if not m:  # GitHub's browser editor lets the author choose a branch name.
             m = re.search(r"\bC-([0-9]{5,18})\b", pr.get("title", ""))
@@ -72,11 +94,13 @@ def sync(session, client):
             continue
         cid = int(m[1])
         c = session.scalar(select(Contribution).where(Contribution.id == cid, public(session).contribution))
-        if not c or not github_credit.can_submit(c) or pr["user"]["login"].lower() != c.contributor.github_login.lower():
+        if not c or not traceable(c) or pr["user"]["login"].lower() != c.contributor.github_login.lower():
             continue
         # Reuse a verified one-file diff only for the same immutable pair of commits.
         # Always recheck the login, current state and live record. Spend the bounded
         # anonymous API allowance on changed or previously unseen files.
+        if str(cid) in records and records[str(cid)]["state"] == "merged":
+            continue
         key = str(int(pr["number"]))
         head, base = pr["head"].get("sha"), pr["base"].get("sha")
         pair = [head, base] if head and base else None
@@ -94,11 +118,13 @@ def sync(session, client):
             valid = (isinstance(files, list) and len(files) == 1 and files[0].get("status") == "added"
                      and re.fullmatch(r"research/submissions/C-[0-9]{5,18}\.json", files[0].get("filename", ""))
                      and re.fullmatch("[0-9a-f]{40}", files[0].get("sha", "")))
-            verified[key] = {"pair": pair, "files": [{k: files[0][k] for k in ("status", "filename", "sha")}] if valid else []}
+            verified[key] = {"pair": pair, "checked": now.isoformat(),
+                             "files": [{k: files[0][k] for k in ("status", "filename", "sha")}] if valid else []}
         record = match(pr, files, c)
         if record and (str(cid) not in records or record["state"] == "merged"):
-            records[str(cid)] = record
-    session.merge(Setting(key=KEY, value={"checked": utcnow().isoformat(), "records": records, "verified_files": verified}))
+            records[str(cid)] = {**record, "checked": now.isoformat()}
+    session.merge(Setting(key=KEY, value={"checked": now.isoformat(), "records": records,
+                                          "verified_files": verified, "next_page": next_page}))
     return len(records)
 
 

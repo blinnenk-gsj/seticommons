@@ -10,6 +10,7 @@
     <h1>Investigations</h1>
     <p class="lead">What did the original search leave unexplained? Pick up a lead, compare earlier measurements or test a prediction on fresh data.</p>
     <nav class="lead-links" aria-label="Investigation tools">
+      <a href="#history">Linked results ↓</a><a href="/desk?track=replicate">Replicate a result ↗</a>
       <a href="#leads">Follow a lead ↓</a><a href="#compare">Compare reports ↓</a>
       <a href="/docs#checkpoints">Save an observation ↗</a><a href="/api/v1/investigations{% if selected_area %}?area={{ selected_area }}{% endif %}">JSON</a>
     </nav>
@@ -26,6 +27,20 @@
   <details class="lead-method"><summary>How these counts work</summary>
     <p>The first three counts follow questions on this page. An outside follow-up comes from someone other than the proposer and source authors. Across all public work in this selection, reuse counts source reports cited through “builds on” by another contributor. Reviewed concepts passed review. Reproduced results passed review and a separate rerun with matching outputs. The counts overlap.</p>
   </details>
+  {% if histories %}
+  <section id="history">
+    <div class="lead-line"><h2>Linked results</h2><a href="/desk?track=replicate">Independent replication ↗</a></div>
+    <p>Follow the evidence from one report to the next. These groups trace explicit references and revisions. Each report keeps its own review status.</p>
+    {% for group in histories %}
+    <details class="lead-set" id="history-{{ group.first }}">
+      <summary>{{ group.reports[0].title }} <small>· {{ group.reports|length }} reports · {{ group.authors }} {{ 'author' if group.authors == 1 else 'authors' }} · {{ group.reviewed }} reviewed</small></summary>
+      {% for r in group.reports %}
+      <a class="lead-record" href="/contributions/{{ r.id }}"><span class="mono">C-{{ '%05d'|format(r.id) }}</span><span>{{ r.title }}{% if r.sources %}<br><small>Builds on {% for i in r.sources %}C-{{ '%05d'|format(i) }}{{ ", " if not loop.last }}{% endfor %}</small>{% endif %}</span><small>{{ r.status }}</small></a>
+      {% endfor %}
+    </details>
+    {% endfor %}
+  </section>
+  {% endif %}
   <section id="leads">
     <div class="lead-line"><h2>Follow a lead</h2><a href="/desk?track=explore">Investigation queue ↗</a></div>
     {% for lead in leads %}

@@ -4,7 +4,7 @@ from sqlalchemy.orm import aliased
 
 from . import config, tracks
 from .credit import can_vote
-from .models import Answer, Contribution, Contributor, Lease, LedgerEntry, Unit, utcnow
+from .models import Answer, Contribution, Contributor, Lease, LedgerEntry, Unit, Verification, utcnow
 
 
 def _independent(stmt, c):
@@ -16,6 +16,14 @@ def _independent(stmt, c):
     answered = select(Answer.unit_id).where(Answer.contributor_id == c.id)
     stmt = stmt.where(Unit.ref.notin_(authors),
                       ~siblings.where(other.id != Unit.id, or_(other.id.in_(seen), other.id.in_(answered))).exists())
+    # A source author cannot referee an independent comparison of that source.
+    conflicts = Contribution.contributor_id == c.id
+    if config.settings.ip_independence and c.register_ip:
+        conflicts = or_(conflicts, Contribution.contributor_id.in_(
+            select(Contributor.id).where(Contributor.register_ip == c.register_ip)))
+    comparisons = select(cast(Verification.report_id, String)).join(
+        Contribution, Contribution.id == Verification.source_id).where(conflicts)
+    stmt = stmt.where(Unit.ref.notin_(comparisons))
     if config.settings.ip_independence and c.register_ip:
         peers = select(Contributor.id).where(Contributor.id != c.id, Contributor.register_ip == c.register_ip)
         votes = select(Answer.unit_id).where(Answer.contributor_id.in_(peers))
@@ -24,6 +32,28 @@ def _independent(stmt, c):
         stmt = stmt.where(Unit.ref.notin_(by_peer), ~siblings.where(
             or_(other.id.in_(votes), other.id.in_(active))).exists())
     return stmt
+
+
+def review_load(db, c):
+    """Count eligible first reads only. Never reserve a slot to estimate demand."""
+    from .desk import RELEASE_COOLDOWN, live_lease
+    if not can_vote(c):
+        return 0
+    stmt, paused = tracks._track_queue(db, "review")
+    if paused:
+        return 0
+    recent = select(Lease.unit_id).where(Lease.contributor_id == c.id, or_(live_lease(),
+        (Lease.status == "released") & (Lease.ended_at > utcnow() - RELEASE_COOLDOWN)))
+    mine = select(Answer.unit_id).where(Answer.contributor_id == c.id)
+    stmt = _independent(stmt, c).where(Unit.payload["audit"].as_boolean().is_not(True),
+        Unit.id.notin_(recent), Unit.id.notin_(mine),
+        or_(Unit.exclude_contributor_id.is_(None), Unit.exclude_contributor_id != c.id))
+    return db.scalar(select(func.count()).select_from(stmt.limit(60).subquery())) or 0
+
+
+def review_share(eligible):
+    # Reserve at least one turn in four for discovery, even at saturation.
+    return min(0.75, eligible / 40) if eligible >= 4 else 0.0
 
 
 def snapshot(db, c):
@@ -37,7 +67,7 @@ def snapshot(db, c):
     recent = select(Lease.unit_id).where(Lease.contributor_id == c.id, Lease.status == "released",
                                        Lease.ended_at > utcnow() - RELEASE_COOLDOWN)
     eligible = {}
-    for track in ("review", "read", "handoff"):
+    for track in ("review", "replicate", "read", "handoff"):
         stmt, paused = tracks._track_queue(db, track)
         if blocked or paused or (track == "review" and not can_vote(c)):
             eligible[track] = 0
@@ -48,6 +78,11 @@ def snapshot(db, c):
             stmt = stmt.where(Unit.id.notin_(mine))
         if track == "review":
             stmt = _independent(stmt, c)
+        elif track == "replicate":
+            from .replication import sources
+            from .desk import _result_slot_open
+            stmt = stmt.where(Unit.ref.in_(sources(db, c).with_only_columns(Contribution.problem_id)),
+                              _result_slot_open(c))
         elif track == "read":
             stmt = stmt.where(select(Answer.id).where(Answer.unit_id == Unit.id).exists())
         else:

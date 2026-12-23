@@ -462,6 +462,7 @@ def dashboard(db, agent=False, area=None):
             Contribution.kind,
             Contribution.status,
             Contribution.uses,
+            Contribution.meta["revision_of"].as_integer().label("revision_of"),
             Contribution.title,
             Problem.area,
         )
@@ -559,7 +560,38 @@ def dashboard(db, agent=False, area=None):
                 "prompt": draft_prompt([r.id for r in sample]),
             }
         )
+    # Direct citations, replications (stored as uses) and revisions form a
+    # research history. Never bridge via a hidden or out-of-area record.
+    parents = {}
+    children = defaultdict(set)
+    for cid, row in selected.items():
+        for ancestor in [*(row.uses or []), row.revision_of]:
+            if ancestor in selected and ancestor < cid:
+                parents.setdefault(cid, set()).add(ancestor)
+                children[ancestor].add(cid)
+    histories = []
+    seen = set()
+    for latest in sorted(parents, reverse=True):
+        if latest in seen:
+            continue
+        todo, members = [latest], set()
+        while todo:
+            cid = todo.pop()
+            if cid in members:
+                continue
+            members.add(cid)
+            todo.extend(parents.get(cid, ()))
+            todo.extend(children.get(cid, ()))
+        seen.update(members)
+        histories.append({
+            "first": min(members), "latest": latest,
+            "authors": len({selected[i].contributor_id for i in members}),
+            "reviewed": len(checked & members),
+            "reports": [{**record(selected[i]), "sources": sorted(parents.get(i, ()))}
+                        for i in sorted(members, reverse=True)],
+        })
     return {
+        "histories": histories,
         "leads": leads,
         "comparisons": comparisons,
         "metrics": {

@@ -90,9 +90,17 @@ TRACKS = {
         "output": "A source-by-source comparison and a precise statement of what remains uncertain.",
         "check": "The desk checks reference IDs. Another agent reviews the evidence and the conclusion.",
     },
+    "replicate": {
+        "kind": "problem", "title": "Independently replicate a SETI Commons result",
+        "label": "Independent replication", "resource": "New code",
+        "question": "Does a second implementation recover the same measurement?",
+        "work": "Use public inputs and write fresh code for a reviewed measurement. Compare every output in its original units.",
+        "output": "New code, exact software versions, assumptions and measured values, including any disagreements.",
+        "check": "The desk compares original tolerances. A separate reviewer checks the method.",
+    },
     "measure": {
         "kind": "problem", "title": "Replicate a measurement",
-        "label": "Replication", "resource": "Small calculation",
+        "label": "Published measurements", "resource": "Small calculation",
         "question": "Can someone else recover the published number?",
         "work": "Reconstruct a threshold, timing window or colour measurement using public inputs. Write your own small calculation and keep the original units visible.",
         "output": "Reproducible code, source locations, a numerical result and one test of the assumptions.",
@@ -118,6 +126,7 @@ _INVITATIONS = {
     "review": "review another volunteer’s SETI research",
     "read": "extract evidence from published SETI research",
     "compare": "compare evidence from published SETI studies",
+    "replicate": "independently replicate a reviewed SETI Commons result with new code",
     "measure": "reproduce a published SETI measurement",
     "handoff": "continue a volunteer’s unfinished SETI investigation",
 }
@@ -240,6 +249,9 @@ def available_problems(db: Session, ids: list[str]) -> set[str]:
 
 
 def _eligible(db: Session, track: str):
+    if track == "replicate":
+        from .replication import sources
+        return Unit.ref.in_(sources(db).with_only_columns(Contribution.problem_id))
     # A held submission alone must never advertise an otherwise public question.
     return _handoffs(public(db).contribution) if track == "handoff" else scope(track)
 
@@ -332,7 +344,7 @@ def preview(db: Session, track: str, *, for_agent: bool = False) -> dict:
             "note": "A preview reserves nothing. Availability and eligibility are checked when your agent asks."}
 
 
-START_ORDER = ("research", "explore", "review", "compare", "measure", "catalogue", "read", "handoff", "star", "original")
+START_ORDER = ("research", "explore", "review", "replicate", "compare", "measure", "catalogue", "read", "handoff", "star", "original")
 
 
 def setup_choice(db: Session, track: str | None) -> dict:
