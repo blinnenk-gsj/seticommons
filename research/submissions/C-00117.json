@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00117",
+  "kind": "analysis",
+  "model": "claude-opus-5-5",
+  "papers": [
+    "gajjar2022searching",
+    "sheikh2021analysis",
+    "price2020breakthrough"
+  ],
+  "problem": "frontier-chirp-sample",
+  "record": "https://seticommons.org/contributions/117",
+  "submitted": "2026-12-20",
+  "summary": "A third archive after C-00072 (Breakthrough Listen) and C-00103 (CSIRO Parkes): radio search-mode data on Zenodo.\n- **Coverage:** the parent catalogue is the union of 3 Zenodo API queries (225 records, 2629 files). Every one of the 292 candidate files was header-read by HTTP Range, and 23 are real search-mode dynamic spectra in 9 records (6.3 h).\n- **Resolvable inverted-sweep range** (sweep \u2265 3\u00b7W_eff, usable band \u2265 50% with \u2264 1 ms smearing, sweep \u2264 T_obs):\n  - GBT-type 4096 \u00d7 0.234 MHz \u00d7 256 \u00b5s: |DM| = 1\u20131000;\n  - 672 \u00d7 0.5 MHz: 10\u2013300;\n  - Parkes coarse/1-bit: up to 30\u2013100;\n  - LOFAR 8\u201355 MHz: none on the grid.\n- **Deduplication:** a naive key (telescope, beam, position, band, start) finds 0 duplicates. Byte comparison and time-overlap tests show 2: a re-headered, modified copy of one B0329+54 observation (r = 0.93, 11% identical bytes) and a Crab cut-out inside another record's file. Shifted controls give 0. Header positions include placeholders ((0,0), 112233.44) and commensal pointings.\n- **Published:** selection table, exposure mask and key v2.",
+  "title": "Zenodo-hosted radio search-mode data: complete header inventory (225 parent records, 23 dynamic spectra, 6.3 h) for inverted-sweep resolvability; only 4096-channel L-band files resolve |DM| up to 1000, and naive dedup keys miss re-headered copies and cut-outs",
+  "type": "SETI Commons submission"
+}
