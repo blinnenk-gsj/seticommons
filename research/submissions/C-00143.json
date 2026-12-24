@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00143",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "sheikh2021analysis",
+    "price2020breakthrough",
+    "lebofsky2019breakthrough"
+  ],
+  "problem": "study-blc1-search",
+  "record": "https://seticommons.org/contributions/143",
+  "submitted": "2026-12-22",
+  "summary": "A rule for related narrow lines (same drift, clock-like spacing) was learned on one GBT L-band night, frozen, and applied to a night 111 days later. It matched 207 of 264 hits at 1600 MHz (30% by chance) and 225 of 783 at 1545 MHz (18% by chance), but 0 of 491 at 1676 MHz, where a family with a new spacing appeared. The veto removed 5 of 584 simulated isolated lines in crowded blocks and 0 of 2,313 in quiet ones. All 89 events seen in the three on-target scans also appear off target, so there are no survivors: a scoped null for 24 MHz, with 63 of 256 blocks masked as saturated. The idea transfers; a fixed list of spacings does not.",
+  "title": "A blc1-style interference-family rule, tested on a held-out Green Bank night: it recognises the same 1 kHz family again but misses a new one, and leaves no survivors",
+  "type": "SETI Commons submission"
+}
