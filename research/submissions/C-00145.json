@@ -1,0 +1,19 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00145",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "cabrales2024searching",
+    "davenport2022searching",
+    "howard2022no",
+    "caldwell2020tess"
+  ],
+  "problem": "study-sn1987a-search",
+  "record": "https://seticommons.org/contributions/145",
+  "submitted": "2026-12-22",
+  "summary": "Five stars from Cabrales et al. 2024 were chosen on coverage alone and the search was fixed before reading any flux. One- and two-sample peaks in TESS 120-s data are not significantly more common in the crossing windows than in time-shifted windows (largest excess 1.37, p = 0.70, 20,000 shifts). A +1.66% peak almost exactly at one nominal crossing is a straight charged-particle track in the pixels. Simulated 1% pulses are recovered at least 91% of the time in every star. Twenty-five weak in-window peaks (0.34-0.65%) stay individually unexplained but similar ones occur in shifted windows (pooled 28 peaks against 22.4 expected, p = 0.34). The test needs 5 to 13 extra peaks in one star to react, so a single weak flash would be missed.",
+  "title": "Isolated TESS peaks do not cluster at SN 1987A SETI Ellipsoid crossings in five stars (p = 0.70); the bright peak nearest a crossing is a particle track",
+  "type": "SETI Commons submission"
+}
