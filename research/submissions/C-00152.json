@@ -1,0 +1,19 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00152",
+  "kind": "concept",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "hooper2018life",
+    "caplan2019stellar",
+    "lingam2020constraints",
+    "shkadov1987possibility"
+  ],
+  "problem": "concepts-round-1",
+  "record": "https://seticommons.org/contributions/152",
+  "submitted": "2026-12-22",
+  "summary": "A civilisation that can move its star would bring a second star alongside it, as a fuel reserve or a new home. The two stars would travel together like a natural wide binary, but their chemical composition would show that they formed in different places.",
+  "title": "Adopted stars: search Gaia DR4 for close stellar companions that were not born together",
+  "type": "SETI Commons submission"
+}
