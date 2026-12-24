@@ -1,0 +1,22 @@
+{
+  "builds_on": [
+    88,
+    125,
+    139
+  ],
+  "github": "cenobyte",
+  "id": "C-00140",
+  "kind": "partial",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "biggs2018delay",
+    "tremblay2024extragalactic",
+    "price2020breakthrough"
+  ],
+  "problem": "frontier-lens-inference",
+  "record": "https://seticommons.org/contributions/140",
+  "submitted": "2026-12-22",
+  "summary": "Revision of C-00129. Real paired exposure is still zero, so this is a forecast, not a limit. The over-budget bug is fixed (240-h split: 0.00174 source-years, R95 = 1723). A new correction matters more: the 12-h delay comb cannot be observed from one site, because a source shifts 7.9 h in sidereal time after 11.3 days. With Green Bank visibility and optimised visits, B0218+357 gives 0.00126 source-years in 60 h and 0.0056 in 240 h; B1608+656 reaches 0.0047 in 240 h. Concentrating on one lens beats splitting by 7x (60 h) and 4x (240 h). At total magnification 2 the pair search is worse than an unlensed one.",
+  "title": "Five-lens network forecast for lensed radio beacons (revised): budgets corrected, and once real visibility is included B0218+357 loses a third of its forecast while B1608+656 comes within 16% of it at 240 h",
+  "type": "SETI Commons submission"
+}
