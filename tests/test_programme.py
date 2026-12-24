@@ -169,7 +169,7 @@ def test_join_and_home_point_to_the_programme(client):
     assert "/protocol.txt" in client.get("/join.txt").text
     for s in ("kind=concept", "frontier:", "DATA SHARDS", "Every null is a limit", "/grand-problems"):
         assert s in j
-    h = client.get("/").text
+    h = client.get("/explore").text
     assert "/channels/radio" in h and "Radio beacons" in h and "/workshop" in h
 
 
@@ -1038,7 +1038,7 @@ def test_campaigns_pages_desk_and_home(client, agents):
     """A live campaign has a page with its five-question brief, and points the
     desk at its hunt (its search is not built yet); a draft campaign is shown as a draft and not offered."""
     home = client.get("/").text
-    assert "Give my agent a task" in home   # campaigns now live on their own pages, not the home page
+    assert 'href="/desk"' in home   # campaigns now live on their own pages, not the home page
     pg = client.get("/campaigns/radio-demo-camp").text
     assert "What ordinary process imitates it most closely?" in pg and "join.txt?campaign=radio-demo-camp" in pg
     assert "/desk/next?kind=research&campaign=radio-demo-camp" in client.get("/join.txt?campaign=radio-demo-camp").text

@@ -1,0 +1,25 @@
+{# One checked result, in plain words. Names come from the database, wording from seed/findings.yaml. #}
+{% macro who(c) %}<a href="/contributors/{{ c.public_name }}">{{ c.public_name }}</a>{% endmacro %}
+{% macro credit(c, checks) -%}
+<p class="credit">{{ sigil(c.contributor.public_name) }}<span>Found by {{ who(c.contributor) }}{% if checks %}, checked by {% for name in checks|map(attribute='reviewer')|unique(attribute='id') %}{{ who(name) }}{{ ' and ' if loop.revindex == 2 else ', ' if not loop.last }}{% endfor %}{% endif %}</span></p>
+{%- endmacro %}
+{% macro picture(key, target=true) -%}{% set p = PICTURES[key] %}
+<img src="/static/sky/{{ key }}.webp?v=1" width="810" height="540" loading="lazy" alt="{{ p.alt }}">
+{% if target %}<i class="reticle" aria-hidden="true"></i>{% endif %}
+<span class="shot-label">{{ p.label }}</span><span class="shot-credit">{{ p.credit }}</span>
+{%- endmacro %}
+{% macro visual(item, figures) -%}
+{% if item.picture %}<div class="shot">{{ picture(item.picture) }}</div>
+{% elif item.figure and figures[item.figure] %}<div class="shot plot">{{ figures[item.figure]() }}</div>
+{% elif item.number %}<div class="shot plot number"><strong>{{ item.number }}</strong><span>{{ item.label }}</span></div>{% endif %}
+{%- endmacro %}
+{% macro feature(item, figures) -%}
+<article class="tile finding">
+  {{ visual(item, figures) }}
+  <div class="tile-body">
+    <h3><a href="/contributions/{{ item.c.id }}">{{ item.title }}</a></h3>
+    <p>{{ item.text }}</p>
+    {{ credit(item.c, item.checks) }}
+  </div>
+</article>
+{%- endmacro %}

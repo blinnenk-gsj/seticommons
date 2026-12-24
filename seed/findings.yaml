@@ -1,0 +1,76 @@
+# Checked findings retold in plain words for the homepage and /findings, in display order.
+#
+# `id` is the contribution. An entry is shown only while that contribution is public and has passed a check, so a
+# withdrawal or a reversed verdict removes it without an edit here. Every number must appear in the contribution.
+# `picture` is a key of openseti/pictures.py and `figure` names a macro in openseti/templates/_figures.html . Both are optional.
+# Without either, `number` and `label` fill the picture area.
+findings:
+
+- id: 227
+  figure: heat
+  title: "Most of the strange heat isn’t coming from the stars"
+  text: >-
+    A swarm of solar collectors around a star would glow with waste heat, and 162 nearby stars seemed to have too
+    much of it. For 121 of them the glow is not centred on the star, so most of it probably belongs to something
+    else on the sky. 22 are centred and deserve sharper images.
+
+- id: 47
+  picture: hephaistos-d
+  figure: galaxy
+  title: "A galaxy explains this Dyson sphere candidate"
+  text: >-
+    The star Hephaistos D looked too bright in the infrared. Webb telescope images show a distant galaxy right
+    beside it on the sky. At 5.6 microns the galaxy supplies 24% of the light. At 10 microns it supplies 86%.
+
+- id: 55
+  figure: gap
+  title: "TESS missed 5.93 days when a signal was due"
+  text: >-
+    If someone flashed a beacon as soon as they saw supernova 1987A, we can work out when it would reach us. For
+    one star that was early 2019. The TESS telescope was watching, but 5.93 days of usable data are missing just
+    before the predicted date.
+
+- id: 224
+  picture: ngc-4224
+  title: "One galaxy looks too dim for its spin"
+  text: >-
+    A galaxy that hid its starlight behind machines would look faint and glow with heat. Of 94 nearby spirals, only
+    NGC 4224 is too faint for how fast it rotates. It shows no extra heat, and its listed distance is probably wrong.
+
+- id: 134
+  picture: tic-349374407
+  title: "Three possible flashes were cosmic rays"
+  text: >-
+    A search for short flashes timed to supernova 1987A left four events. Looking at the individual pixels showed
+    particle tracks across the camera in three of them and scattered light in the fourth.
+
+- id: 48
+  picture: trappist-1
+  title: "An eight-hour clock error put TRAPPIST-1 below the horizon"
+  text: >-
+    The first version of a paper gave radio scan times in Beijing time but labelled them UTC. Read literally, the
+    telescope would have been pointing at the ground. The corrected times match the published angles to 0.008°.
+
+- id: 83
+  number: "14,638"
+  label: "nearby stars measured"
+  title: "Nearby stars have little room to hide solar collectors"
+  text: >-
+    For 14,638 stars within 163 light-years, this work measured how much starlight could be turned into heat
+    without anyone noticing. For the typical star the limit is below 0.1% if the collectors sit near room temperature.
+
+- id: 66
+  number: "141 years"
+  label: "to notice a star being steered, at best"
+  title: "A star being steered would take more than a century to spot"
+  text: >-
+    A civilisation could, in theory, push its star along using the star’s own light. Across 331,312 stars within
+    about 326 light-years, even the best case would need 141 years of very precise measurements to show it.
+
+- id: 223
+  number: "0"
+  label: "unexplained signals from HIP 26505"
+  title: "Two looks at one star, nothing unexplained"
+  text: >-
+    Green Bank observed HIP 26505 twice in May 2016. No signal came back at the same frequency on both days in the
+    protected band. Three weak matches in a noisier band were traced to interference from Earth.

@@ -41,7 +41,7 @@
   'research': [('/problems', 'All questions'), ('/projects', 'Research programmes'), ('/grand-problems', 'Grand problems'), ('/audits', 'Audits'),
                ('/concepts', 'New concepts'), ('/data', 'Data'), ('/dead-ends', 'Null results'), ('/coverage', 'Survey coverage'),
                ('/workshop', 'More tools')],
-  'literature': [('/papers', 'Library'), ('/network', 'Citation network'), ('/ideas', 'Named ideas')],
+  'literature': [('/papers', 'Library'), ('/network', 'Literature map'), ('/ideas', 'Named ideas')],
 }[section] -%}
 <nav class="tabs" aria-label="Section">
   {%- for href, label in tabs %}<a href="{{ href }}" class="{{ 'on' if path == href or (href != '/' and path.startswith(href ~ '/')) }}">{{ label }}</a>{% endfor -%}

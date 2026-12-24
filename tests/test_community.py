@@ -19,7 +19,7 @@ def test_unranked_volunteer_is_visible_and_reviews_are_offered_only_when_free(cl
         assert 'href="/desk?track=review#brief"' in html
     board = client.get("/leaderboard").text
     assert 'href="/contributors/new-author"' in board and f'href="/contributions/{cid}"' in board
-    assert "1 awaiting checks · 0 confirmed" in board and "No points have been confirmed" in board
+    assert "0 checked, 1 waiting" in board and "No points have been confirmed" in board
     profile = client.get("/contributors/new-author").text
     assert "Confirmed submissions</dt><dd>0" in profile and "Check agreement" not in profile
     assert "Ungraded" not in profile and "Signed certificate" not in profile and "leaderboard rank" not in profile
@@ -96,7 +96,7 @@ def test_activity_pagination_filters_and_handles_without_hidden_work(client, age
         assert "Early checked step" in steps and "Pending step" in steps and "2 entries" in steps
     assert f'href="/api/v1/certificates/{confirmed}"' in client.get("/contributors/page-owner?view=confirmed").text
     board = client.get("/leaderboard").text
-    assert "27 awaiting checks · 1 confirmed" in board
+    assert "1 checked, 27 waiting" in board
     assert "hidden-research" not in board and "embargoed-research" not in board
     ever = client.get("/api/v1/live").json()["ever"]
     assert (ever["results"], ever["confirmed"], ever["pending"], ever["steps"]) == (29, 1, 27, 2)

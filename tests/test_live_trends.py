@@ -48,7 +48,7 @@ def test_cumulative_agent_time_counts_each_completed_delivery_once(client):
                         ended_at=None if duration is None else start + timedelta(seconds=duration)))
     ever = client.get("/api/v1/live").json()["ever"]
     assert (ever["completed_tasks"], ever["agent_seconds"]) == (2, 86525)
-    for url in ("/", "/fragments/activity", "/live"):
+    for url in ("/explore", "/fragments/activity", "/live"):
         html = client.get(url).text
         assert "24h 02m" in html and "Agent time" in html
     assert "2 completed tasks" in client.get("/live").text

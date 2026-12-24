@@ -69,7 +69,7 @@ def test_hammer_seam_poles_orientation_and_boundary():
 
 def test_projected_catalogue_and_gets_leave_the_desk_untouched(sclient):
     assert not _leases()
-    page = Front(sclient.get("/"))
+    page = Front(sclient.get("/explore"))
     assert sum("data-sky" in attrs for _, attrs in page.tags) == 1
     buttons = {a.get("aria-label") for tag, a in page.tags if tag == "button"}
     assert {"Previous star", "Next star"} <= buttons
@@ -88,11 +88,11 @@ def test_projected_catalogue_and_gets_leave_the_desk_untouched(sclient):
 
 
 def test_real_receipt_updates_cached_sky_and_fragment_then_disappears(sclient):
-    assert "data-latest" not in Front(sclient.get("/")).dots["111"]
+    assert "data-latest" not in Front(sclient.get("/explore")).dots["111"]
     cid = _answer(sclient)
     before = _leases()
     href = f"/contributions/{cid}"
-    page = Front(sclient.get("/"))
+    page = Front(sclient.get("/explore"))
     assert page.dots["111"]["data-latest"] == str(cid)
     assert page.dots["111"]["data-reports"] == "1"
     assert "data-latest" not in page.dots["222"]
@@ -104,13 +104,13 @@ def test_real_receipt_updates_cached_sky_and_fragment_then_disappears(sclient):
         c = session.get(Contribution, cid)
         c.title = "Estimate <probe-title> & error"
         c.model = "Example <probe-model>"
-    for path in ("/", "/fragments/activity"):
+    for path in ("/explore", "/fragments/activity"):
         screen = Front(sclient.get(path))
         assert "&lt;probe-title&gt;" in screen.html and "&lt;probe-model&gt;" in screen.html
         assert not any(tag.startswith("probe-") for tag, _ in screen.tags)
     with db.session_scope() as session:
         session.get(Contribution, cid).status = "hidden"
-    page = Front(sclient.get("/"))
+    page = Front(sclient.get("/explore"))
     assert "data-latest" not in page.dots["111"] and page.dots["111"]["data-reports"] == "0"
     for part in (page, Front(sclient.get("/fragments/activity"))):
         assert href not in part.links and "probe-title" not in part.html and "probe-model" not in part.html
@@ -130,11 +130,11 @@ def test_latest_reports_are_grouped_by_star_across_families(sclient):
         session.add_all([older, newer])
         session.flush()
         older_id, newer_id = older.id, newer.id
-    dot = Front(sclient.get("/")).dots["111"]
+    dot = Front(sclient.get("/explore")).dots["111"]
     assert dot["data-reports"] == "2" and dot["data-latest"] == str(newer_id)
     with db.session_scope() as session:
         session.get(Contribution, newer_id).status = "withdrawn"
-    dot = Front(sclient.get("/")).dots["111"]
+    dot = Front(sclient.get("/explore")).dots["111"]
     assert dot["data-reports"] == "1" and dot["data-latest"] == str(older_id)
 
 
@@ -143,7 +143,7 @@ def test_sky_name_escapes_text_and_attributes(sclient, monkeypatch):
     monkeypatch.setitem(targets.star("111"), "common_name", name)
     sky.chart.cache_clear()
     try:
-        page = Front(sclient.get("/"))
+        page = Front(sclient.get("/explore"))
         assert page.dots["111"]["data-name"] == name
         assert not any(tag == "probe-name" for tag, _ in page.tags)
     finally:
@@ -172,7 +172,7 @@ def test_radio_identity_is_separate_from_work_and_inherits_holds(sclient, monkey
     with db.session_scope() as session:
         session.add(Problem(id="t-radio-111", parent_id="radio-test-problem", title="Radio check", area="radio",
                             kind="data-analysis", statement="Inspect this target.", contract="reviewed-argument"))
-    page = Front(sclient.get("/"))
+    page = Front(sclient.get("/explore"))
     assert page.dots["111"]["data-match"] == "exact_id" and page.dots["111"]["data-entries"] == "1"
     assert page.dots["111"]["data-reports"] == "0" and "data-latest" not in page.dots["111"]
     layers = {a["data-layer"]: a["aria-pressed"] for tag, a in page.tags if tag == "button" and "data-layer" in a}
@@ -180,6 +180,6 @@ def test_radio_identity_is_separate_from_work_and_inherits_holds(sclient, monkey
     cid = _answer(sclient)
     with db.session_scope() as session:
         session.get(Problem, "radio-test-problem").status = "held"
-    page = Front(sclient.get("/"))
+    page = Front(sclient.get("/explore"))
     assert not page.dots["111"]["data-match"] and "data-latest" not in page.dots["111"]
     assert f"/contributions/{cid}" not in Front(sclient.get("/fragments/activity")).links

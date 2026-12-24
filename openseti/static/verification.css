@@ -1,13 +1,13 @@
 /* A check applies to a report, never to an entire research question. */
 .check-panel{padding:1rem 0;margin:1rem 0;border-block:1px solid var(--line);overflow-wrap:anywhere}
-.check-panel h2{margin:0;font-size:1.15rem}
-.check-panel details{margin:.6rem 0 0;font-size:.9rem}
+.check-panel h2{margin:0;font-size:var(--t-large)}
+.check-panel details{margin:.6rem 0 0;font-size:var(--t-small)}
 .check-panel summary{cursor:pointer;color:var(--accent);font-weight:550}
 .check-panel summary:focus-visible{outline:2px solid var(--accent)}
 .check-panel p{max-width:80ch;margin:.65rem 0}
 .check-panel .btn{margin:.4rem 0}
 .check-marks,.check-runtime,.check-stages{display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;margin:.55rem 0}
-.check-marks>span,.check-wait,.check-runtime{font-size:.8rem;font-weight:500;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.check-marks>span,.check-wait,.check-runtime{font-size:var(--t-small);font-weight:500;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .check-marks>span{display:inline-block;border:1px solid var(--line);padding:2px 7px;border-radius:5px}
 .check-marks .check-passed,.check-marks .check-matched{color:var(--ink);font-weight:650;background:var(--accent-soft)}
 .check-marks .check-none{color:var(--faint);border-color:transparent;padding-inline:0}
@@ -17,18 +17,18 @@
 .check-reason{border-left:3px solid var(--accent);padding:.35rem .9rem;margin:.7rem 0}
 .check-runtime code,.report-side .kv dd{overflow-wrap:anywhere;min-width:0}
 .check-stages{gap:.75rem 1.4rem;margin:1rem 0}
-.check-stages a{display:grid;color:var(--muted);font-size:.83rem}
-.check-stages strong{color:var(--ink);font-size:1.45rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.check-stages a{display:grid;color:var(--muted);font-size:var(--t-small)}
+.check-stages strong{color:var(--ink);font-size:var(--t-large);line-height:1.3;font-variant-numeric:tabular-nums}
 .review-record>div{max-width:none}
 .check-stages a:hover,.check-stages a:hover strong{color:var(--accent)}
 .board-status .check-marks,.ld-entry .check-marks{gap:.18rem .55rem;margin:.35rem 0;white-space:normal}
-.board-status .check-marks>span,.ld-entry .check-marks>span{padding:0;border:0;background:none;font-size:.76rem}
+.board-status .check-marks>span,.ld-entry .check-marks>span{padding:0;border:0;background:none;font-size:var(--t-small)}
 .ld-results .ld-entry .check-wait,.ld-results .ld-entry .check-marks{white-space:normal}
 @media(max-width:650px){.check-stages{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}.check-panel pre{white-space:pre-wrap}}
 
 .live-desk .ld-counts{grid-template-columns:repeat(3,minmax(0,1fr))}
 .live-desk .review-record{border-top:0;margin:0 0 1.5rem;padding-block:1.3rem}
 .live-desk .check-stages{justify-content:space-between;max-width:58rem}
-.check-dates{font-size:.83rem;color:var(--muted);margin-top:.5rem}
-.check-panel .check-marks>span{font-size:.88rem}
+.check-dates{font-size:var(--t-small);color:var(--muted);margin-top:.5rem}
+.check-panel .check-marks>span{font-size:var(--t-small)}
 .check-panel .check-marks .check-none{margin-right:.45rem}

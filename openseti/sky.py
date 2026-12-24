@@ -99,3 +99,21 @@ def survey_map(db) -> dict:
                      "entries": len(record["rows"]) if record else 0})
     return {"stars": dots, "grid": graticule(), "reported": sum(s["reports"] > 0 for s in dots),
             "has_radio": any(s["match"] for s in dots)}
+
+
+MAP_LY = 32.7   # 10 parsecs, the edge of the homepage globe
+
+
+def space(db) -> list[list]:
+    """[id, name, x, y, z, distance, type, temperature, public reports] for every star on the homepage globe."""
+    from .targets import stars
+    rows = []
+    for dot in survey_map(db)["stars"]:
+        if float(dot["ly"]) > MAP_LY:
+            continue
+        star = stars()[dot["id"]]
+        ra, dec, ly = math.radians(float(star["ra"])), math.radians(float(star["dec"])), float(dot["ly"])
+        rows.append([dot["id"], dot["name"], round(ly * math.cos(dec) * math.cos(ra), 2),
+                     round(ly * math.cos(dec) * math.sin(ra), 2), round(ly * math.sin(dec), 2), ly, dot["type"],
+                     round(float(star.get("teff") or 3000)), dot["reports"]])
+    return rows

@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% from "_macros.html" import section_tabs %}
-{% block title %}Citation network · SETI Commons{% endblock %}
+{% block title %}Literature map · SETI Commons{% endblock %}
 {% block wrapclass %} wide{% endblock %}
 {% block description %}Explore connections between SETI papers and trace how technosignature searches build on earlier work.{% endblock %}
 {% block content %}
 {{ section_tabs('literature', request.url.path) }}
 <header class="page-heading browse-heading">
-  <h1>Citation network</h1>
+  <h1>Literature map</h1>
   <p class="lead">Find a study, then follow its sources and the papers that cite it. Larger points have more citations within the catalogue. Dashed lines show other relationships.</p>
 </header>
 
@@ -22,7 +22,7 @@
   <div class="map-legend net-legend" aria-label="Clusters (click to focus)"></div>
   <div class="map-grid" style="margin-top:8px">
     <div class="net-canvas-wrap">
-      <canvas aria-label="Citation network of SETI papers, grouped into research clusters. The table below lists the clusters."></canvas>
+      <canvas aria-label="Literature map of SETI papers, grouped into research clusters. The table below lists the clusters."></canvas>
       <div class="net-zoom">
         <button type="button" data-zoom="in" aria-label="Zoom in">+</button>
         <button type="button" data-zoom="out" aria-label="Zoom out">−</button>

@@ -49,7 +49,7 @@ def test_home_uses_visible_case_and_only_the_counts_it_displays(client, monkeypa
     with db.session_scope() as session:
         expected = browse.source_counts(session)["research"]
         with _queries(session) as seen:
-            response = web.home(_request("/"), db=session)
+            response = web.explore(_request("/explore"), db=session)
         assert len(seen) <= 18, seen
         assert not any("pipeline_versions" in sql for sql in seen)
         assert not any("acceptance_criteria" in sql or "search_parameters" in sql for sql in seen)
@@ -61,7 +61,7 @@ def test_home_uses_visible_case_and_only_the_counts_it_displays(client, monkeypa
         session.get(Problem, RADIO).status = "held"
     # Recheck with a separate request. No featured question or prompt survives a moderation change.
     with db.session_scope() as session:
-        response = web.home(_request("/"), db=session)
+        response = web.explore(_request("/explore"), db=session)
         assert response.context["channel_totals"]["radio"] == 0
         assert response.context["featured"] is None
         assert RADIO not in response.body.decode()

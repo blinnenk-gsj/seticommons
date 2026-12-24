@@ -9,7 +9,7 @@ _DEFAULTS = {
     "papers.html": {"sort": "relevant", "context": "0"},
     "problems.html": {"sort": "priority", "status": "open"},
     "stars.html": {}, "board.html": {"state": "all"},
-    "activity.html": {"view": "all"}, "contributor.html": {"view": "all"},
+    "activity.html": {"view": "all"}, "findings.html": {}, "contributor.html": {"view": "all"},
 }
 _FACETS = {"q", "case", "area", "kind", "era", "context", "sort", "access", "family", "distance",
            "status", "difficulty", "tag", "dataset", "stage", "channel", "view", "state"}

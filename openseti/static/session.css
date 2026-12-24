@@ -7,13 +7,13 @@
 .session-head h1 {margin:0;font-size:clamp(2.1rem,3.1vw,2.65rem)}
 .session-head nav {gap:6px 23px}
 .session-workspace a {font-weight:560}
-.session-head a,.session-heading a,.session-pages,.session-actions a,.session-jump,.session-tools a,.session-meta a {font-size:.88rem}
+.session-head a,.session-heading a,.session-pages,.session-actions a,.session-jump,.session-tools a,.session-meta a {font-size:var(--t-small)}
 .session-head a {color:var(--muted)}
 .session-head a:hover,.session-title:hover,.session-queues a:hover {color:var(--accent)}
-.session-heading h2,.session-heading h3,.session-steps h3,.session-list h3 {font:650 1rem/1.33 var(--font);letter-spacing:-.01em;margin:0}
-.session-heading small,.session-meta,.session-pages span {font-size:.81rem;color:var(--faint);font-variant-numeric:tabular-nums}
-.session-workspace p {margin:8px 0 12px;color:var(--muted);font-size:.935rem;overflow-wrap:anywhere}
-.session-workspace details {font-size:.88rem}
+.session-heading h2,.session-heading h3,.session-steps h3,.session-list h3 {font:650 var(--t-body)/1.33 var(--font);letter-spacing:-.01em;margin:0}
+.session-heading small,.session-meta,.session-pages span {font-size:var(--t-small);color:var(--faint);font-variant-numeric:tabular-nums}
+.session-workspace p {margin:8px 0 12px;color:var(--muted);font-size:var(--t-body);overflow-wrap:anywhere}
+.session-workspace details {font-size:var(--t-small)}
 .session-workspace summary {color:var(--accent);font-weight:570;cursor:pointer}
 .session-workspace summary:hover {text-decoration:underline}
 .session-workspace details p {font-size:inherit}
@@ -24,11 +24,11 @@
 .session-setup {grid-template-columns:minmax(0,1.23fr) minmax(350px,1fr);column-gap:clamp(30px,6vw,82px)}
 .session-queues {grid-column:1;grid-row:1/3}
 .session-queues .session-heading {margin:0 9px 12px}
-.session-queues a:not(.session-catalogue) {display:grid;align-items:center;grid-template-columns:17px 1fr auto;gap:8px;min-height:47px;padding:9px 9px;border-bottom:1px solid var(--line);color:var(--muted);font-size:.89rem;line-height:1.3}
+.session-queues a:not(.session-catalogue) {display:grid;align-items:center;grid-template-columns:17px 1fr auto;gap:8px;min-height:47px;padding:9px 9px;border-bottom:1px solid var(--line);color:var(--muted);font-size:var(--t-small);line-height:1.3}
 .session-queues a:not(.session-catalogue):hover {text-decoration:none;color:var(--accent);background:var(--code)}
 .session-queues a[aria-current]:not(.session-catalogue) {color:var(--accent);background:var(--accent-soft);box-shadow:inset 2px 0 var(--accent);border-color:transparent}
-.session-queues b {text-align:right;font:500 .79rem var(--mono);letter-spacing:-.02em}
-.session-catalogue {display:block;font-size:.85rem;padding:16px 9px}
+.session-queues b {text-align:right;font:500 var(--t-small) var(--mono);letter-spacing:-.02em}
+.session-catalogue {display:block;font-size:var(--t-small);padding:16px 9px}
 .session-brief h2,.session-launch>h2 {font-size:clamp(1.5rem,2.2vw,1.88rem);margin:0 0 10px;overflow-wrap:anywhere}
 .session-brief h2 a {color:var(--ink)}
 .session-brief details {margin-top:10px}
@@ -36,58 +36,58 @@
 .session-layout :is(.session-brief,.session-list) {grid-column:2}
 .session-setup :is(.session-brief,.session-steps) {grid-column:1}
 .session-list,.session-steps {grid-row:2;margin-top:19px;padding-top:17px;border-top:1px solid var(--line)}
-.session-list :is(p,details),.session-steps>p {font-size:.86rem}
+.session-list :is(p,details),.session-steps>p {font-size:var(--t-small)}
 .session-list ol,.session-steps ol {margin:0;padding:0;list-style:none}
 .session-list li {padding:12px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}
 .session-list li:last-child {border-bottom:1px solid var(--line)}
-.session-title {display:block;color:var(--ink);font-size:.97rem;line-height:1.35}
+.session-title {display:block;color:var(--ink);font-size:var(--t-body);line-height:1.35}
 .session-meta {margin-top:4px}
 .session-meta a {padding:3px 0}
-.session-list details {font-size:.81rem}
+.session-list details {font-size:var(--t-small)}
 .session-list summary {color:var(--muted)}
 .session-list details[open] {padding-bottom:6px}
-.session-list details[open] p {font-size:.86rem}
+.session-list details[open] p {font-size:var(--t-small)}
 .session-pages {min-height:45px;border-bottom:1px solid var(--line)}
 .session-pages a {padding-block:10px}
 
 /* The applied prompt and the editor are deliberately separate. */
 .session-launch {grid-row:1/3;grid-column:-2;align-self:stretch;border-left:1px solid var(--line);padding-left:var(--gutter)}
-.session-launch .session-bound {font-size:.9rem;font-weight:570;margin:5px 0 10px}
-.session-launch #prompt {margin:10px 0 13px;padding:12px 14px;font-size:.835rem;line-height:1.56;border-radius:5px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
-.session-actions .btn.primary-action {padding:10px 15px;min-height:43px;font-size:.94rem;border-radius:6px;gap:8px}
+.session-launch .session-bound {font-size:var(--t-small);font-weight:570;margin:5px 0 10px}
+.session-launch #prompt {margin:10px 0 13px;padding:12px 14px;font-size:var(--t-small);line-height:1.56;border-radius:5px;white-space:pre-wrap;word-break:normal;overflow-wrap:anywhere}
+.session-actions .btn.primary-action {padding:10px 15px;min-height:43px;font-size:var(--t-body);border-radius:6px;gap:8px}
 .session-actions .btn.done {background:var(--ok);color:var(--bg)}
 .session-actions .btn:disabled {cursor:default;opacity:.6}
-.session-launch p {font-size:.86rem;margin:9px 0}
+.session-launch p {font-size:var(--t-small);margin:9px 0}
 .session-launch .session-facts {color:var(--muted);margin:7px 0 0}
 .session-budget {margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line)}
 .session-presets {display:flex;gap:5px;margin:12px 0}
-.session-presets :is(a,button) {display:flex;flex:1;justify-content:center;align-items:center;min-height:36px;white-space:nowrap;color:var(--muted);border:1px solid var(--line);border-radius:4px;font-size:.83rem}
+.session-presets :is(a,button) {display:flex;flex:1;justify-content:center;align-items:center;min-height:36px;white-space:nowrap;color:var(--muted);border:1px solid var(--line);border-radius:4px;font-size:var(--t-small)}
 .session-presets :is(a,button):first-child {flex:1.35}
 .session-presets :is(a,button):hover,.session-presets :is(a,button)[aria-current] {text-decoration:none;color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
 .session-fields {display:flex;gap:9px;align-items:end}
-.session-fields label {font-size:.82rem;color:var(--muted);font-weight:560;flex:1}
-.session-fields input[type=number],.session-fields select,.session-fields button {display:block;width:100%;min-width:0;height:40px;margin-top:5px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:500 1rem var(--font);color:var(--ink)}
-.session-fields button {width:auto;padding:6px 16px;cursor:pointer;font-size:.9rem;border-color:var(--muted);font-weight:620}
+.session-fields label {font-size:var(--t-small);color:var(--muted);font-weight:560;flex:1}
+.session-fields input[type=number],.session-fields select,.session-fields button {display:block;width:100%;min-width:0;height:40px;margin-top:5px;padding:6px 10px;border:1px solid var(--line);border-radius:5px;background:var(--surface);font:500 var(--t-body) var(--font);color:var(--ink)}
+.session-fields button {width:auto;padding:6px 16px;cursor:pointer;font-size:var(--t-small);border-color:var(--muted);font-weight:620}
 .session-fields button:hover {color:var(--accent);border-color:var(--accent)}
 .session-budget .session-dirty {color:var(--accent)}
-.session-dirty button,.session-command button {display:inline-flex;gap:6px;align-items:center;color:var(--accent);background:none;padding:0;border:none;font:600 .85rem var(--font);cursor:pointer}
+.session-dirty button,.session-command button {display:inline-flex;gap:6px;align-items:center;color:var(--accent);background:none;padding:0;border:none;font:600 var(--t-small) var(--font);cursor:pointer}
 .session-dirty button:hover,.session-command button:hover {text-decoration:underline}
 
 /* Setup, read-only inspection and owner-only help. */
 .session-steps ol {counter-reset:setup}
-.session-steps li {position:relative;padding:0 0 20px 30px;counter-increment:setup;font-size:.92rem}
-.session-steps li:before {content:counter(setup)".";position:absolute;left:0;top:0;font:600 1rem var(--mono);color:var(--accent)}
+.session-steps li {position:relative;padding:0 0 20px 30px;counter-increment:setup;font-size:var(--t-small)}
+.session-steps li:before {content:counter(setup)".";position:absolute;left:0;top:0;font:600 var(--t-body) var(--mono);color:var(--accent)}
 .session-clients {margin:12px 0}
 .session-clients>div {padding:7px 0;border-block-start:1px solid var(--line)}
 .session-clients dd {margin:0}
 .session-tools,.session-notes {margin-top:26px;border-top:1px solid var(--line)}
 .session-tools {padding-top:21px}
-.session-tools p {font-size:.88rem}
+.session-tools p {font-size:var(--t-small)}
 .session-command {background:var(--code);padding:9px 13px;margin:6px 0;border-radius:4px;min-height:45px}
-.session-command code {font-size:.865rem;padding:0;color:var(--ink)}
+.session-command code {font-size:var(--t-small);padding:0;color:var(--ink)}
 .session-command a:first-child {font-weight:470}
 .session-command button {min-height:29px}
-.session-notes details {border-bottom:1px solid var(--line);padding:13px 0;font-size:.96rem}
+.session-notes details {border-bottom:1px solid var(--line);padding:13px 0;font-size:var(--t-body)}
 .session-notes p {max-width:80ch}
 .session-notes summary {color:var(--ink)}
 .session-notes details[open] summary {color:var(--accent)}
@@ -106,25 +106,25 @@
   .session-layout,.session-setup {display:flex;flex-direction:column;align-items:stretch}
   .session-head {margin-bottom:17px;padding-bottom:12px}
   .session-queues {grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px;margin-bottom:21px}
-  .session-queues a:not(.session-catalogue) {font-size:.84rem;min-height:44px;gap:5px;padding:6px}
-  .session-queues b {font-size:.75rem}
+  .session-queues a:not(.session-catalogue) {font-size:var(--t-small);min-height:44px;gap:5px;padding:6px}
+  .session-queues b {font-size:var(--t-small)}
   .session-launch {padding:17px 0 0;margin-top:16px;border-left:0;border-top:1px solid var(--line)}
   .session-brief .session-jump {display:flex;justify-content:flex-start;margin-top:9px;gap:18px}
   .session-jump a {padding-block:7px}
-  .session-heading h2,.session-heading h3 {font-size:1.03rem}
+  .session-heading h2,.session-heading h3 {font-size:var(--t-body)}
   .session-steps li {padding-left:24px}
   .session-presets :is(a,button) {min-height:40px}
   .session-command {align-items:baseline}
 }
 @media (max-width:520px) {
   .session-head nav {gap:5px 16px}
-  .session-head nav a {font-size:.86rem}
+  .session-head nav a {font-size:var(--t-small)}
   .session-queues a:not(.session-catalogue) {grid-template-columns:1fr auto}
   .session-queues .symbol {display:none}
   .session-actions .btn.primary-action {flex:1 1 auto}
-  .session-launch #prompt {font-size:.82rem}
-  .session-launch p,.session-list p,.session-tools p {font-size:.9rem}
-  .session-command code {font-size:.8rem}
+  .session-launch #prompt {font-size:var(--t-small)}
+  .session-launch p,.session-list p,.session-tools p {font-size:var(--t-small)}
+  .session-command code {font-size:var(--t-small)}
   .session-command>a:first-child {flex:1 1 100%}
   .session-command button {min-height:35px}
   .session-tools .session-command {gap:2px}
@@ -132,5 +132,5 @@
 @media (max-width:360px) {
   .session-presets {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
   .session-head nav {gap:5px 11px}
-  .session-queues a:not(.session-catalogue) {font-size:.79rem}
+  .session-queues a:not(.session-catalogue) {font-size:var(--t-small)}
 }

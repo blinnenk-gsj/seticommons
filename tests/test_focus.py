@@ -254,7 +254,7 @@ def test_focus_page_and_opt_out(fclient):
     page = fclient.get("/focus", headers={"accept": "text/html"}).text
     assert "Demo focus" in page and "One pipeline, built together" in page
     home = fclient.get("/", headers={"accept": "text/html"}).text
-    assert "Current focus" in home and "Demo focus" in home
+    assert "Demo focus" in home and 'href="/focus"' in home
 
 
 _n = [0]

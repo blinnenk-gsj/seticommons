@@ -1,0 +1,78 @@
+{# Small figures for the plain-language findings. Every value is stated in the contribution it illustrates. #}
+
+{% macro heat() -%}{# C-00227: 121 offset, 19 undecided, 22 centred of 162 tested stars #}
+<figure class="fig">
+  <svg viewBox="0 0 360 190" role="img" aria-label="162 stars, one dot each. For 121 the extra heat is off-centre, for 19 it is undecided and for 22 it is centred on the star.">
+    {% for i in range(162) %}{% set kind = 'off' if i < 121 else 'open' if i < 140 else 'on' %}
+    <circle class="dot-{{ kind }}" cx="{{ 10 + (i // 9) * 20 }}" cy="{{ 10 + (i % 9) * 20 }}" r="{{ 6 if kind != 'open' else 5.2 }}"/>{% endfor %}
+  </svg>
+  <figcaption><span><i class="dot-off"></i>121 glow from beside the star</span><span><i class="dot-open"></i>19 undecided</span><span><i class="dot-on"></i>22 centred</span></figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro galaxy() -%}{# C-00047: the galaxy's share of the fitted flux of Hephaistos D #}
+<figure class="fig">
+  <svg viewBox="0 0 360 190" role="img" aria-label="Share of the light near Hephaistos D. At 5.6 microns the star gives 76% and the galaxy 24%. At 10 microns the star gives 14% and the galaxy 86%.">
+    {% for wave, share in [('5.6 microns', 24), ('10 microns', 86)] %}{% set y = 26 + loop.index0 * 88 %}{% set w = 3.6 * share %}
+    <text x="0" y="{{ y - 8 }}">{{ wave }}</text>
+    <rect class="fill-quiet" x="0" y="{{ y }}" width="{{ '%.1f'|format(358 - w) }}" height="44" rx="3"/>
+    <rect class="fill-loud" x="{{ '%.1f'|format(360 - w) }}" y="{{ y }}" width="{{ '%.1f'|format(w) }}" height="44" rx="3"/>
+    <text class="on-loud" x="350" y="{{ y + 28 }}" text-anchor="end">{{ share }}%</text>
+    {% endfor %}
+  </svg>
+  <figcaption><span><i class="fill-quiet"></i>Star</span><span><i class="fill-loud"></i>Galaxy behind it</span></figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro gap() -%}{# C-00055: finite samples per six hours over ten days of Sector 8, as on /results/tess-coverage #}
+{% set bins = [180] * 8 + [48] + [0] * 22 + [1, 180, 180, 179, 180, 180, 180, 173, 180] %}
+<figure class="fig">
+  <svg viewBox="0 0 360 190" role="img" aria-label="Ten days of TESS measurements. Usable data stop for 5.93 days and resume about 14 hours before the predicted date.">
+    {% for n in bins %}{% if n %}<rect class="fill-quiet" x="{{ '%.1f'|format(loop.index0 * 9) }}" y="{{ '%.1f'|format(160 - n * 0.6) }}" width="7" height="{{ '%.1f'|format(n * 0.6) }}" rx="1.5"/>{% endif %}{% endfor %}
+    <path class="rule" d="M0 161H360M74 104v12M74 110H288M288 104v12"/>
+    <text x="181" y="96" text-anchor="middle" class="strong">5.93 days missing</text>
+    <path class="mark" d="M309.6 28V161"/><circle class="fill-loud" cx="309.6" cy="28" r="5"/>
+    <text x="300" y="32" text-anchor="end">Predicted date</text>
+    <text x="0" y="182">12 February 2019</text><text x="360" y="182" text-anchor="end">22 February</text>
+  </svg>
+  <figcaption><span><i class="fill-quiet"></i>Usable measurements every six hours</span></figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro shadows() -%}{# An explanation, not data #}
+<figure class="fig shadows">
+  <svg viewBox="0 0 460 262" role="img" aria-label="Illustration. When a solid object crosses a star, blue, green and red light all drop by the same amount. When fine dust crosses, blue drops most and red least.">
+    {% for name, depths in [('Solid object', (32, 32, 32)), ('Fine dust', (46, 30, 15))] %}
+    <g transform="translate({{ loop.index0 * 240 }} 0)">
+      <text class="strong" x="0" y="16">{{ name }}</text>
+      {% for colour in ('blue', 'green', 'red') %}{% set d = depths[loop.index0] %}{% set y = 44 + loop.index0 * 74 %}
+      <path class="rule faint" d="M0 {{ y + d }}H220"/>
+      <path class="ray {{ colour }}" d="M0 {{ y }}H70C84 {{ y }} 84 {{ y + d }} 98 {{ y + d }}H122C136 {{ y + d }} 136 {{ y }} 150 {{ y }}H220"/>
+      <text x="220" y="{{ y + 20 }}" text-anchor="end">{{ colour|capitalize }}</text>
+      {% endfor %}
+    </g>{% endfor %}
+  </svg>
+  <figcaption>Illustration: a star’s brightness over time, in three colours.</figcaption>
+</figure>
+{%- endmacro %}
+
+{% macro comet() -%}{# 3I/ATLAS seen from ecliptic north, from the JPL orbit (e 6.12, q 1.35 au, i 175°); planets as circles #}
+<svg class="art" viewBox="-5.4 -3.6 10.8 7.2" role="img" aria-label="Path of comet 3I/ATLAS through the inner Solar System, passing between the orbits of Earth and Mars">
+  <g class="orbits"><circle r=".72"/><circle r="1"/><circle r="1.52"/><circle r="5.2"/></g>
+  <circle class="sun" r=".11"/>
+  <path class="path" d="M.06 3.98L-.24 3.28-.5 2.65-.68 2.19-.84 1.77-.96 1.45-1.05 1.18-1.13.95-1.19.74-1.25.55-1.3.36-1.34.17-1.38.02-1.41-.14-1.45-.31-1.48-.5-1.51-.71-1.55-.96-1.59-1.25-1.64-1.62-1.69-2.1-1.76-2.79-1.87-3.87"/>
+  <circle class="mark-dot" cx="-1.34" cy=".17" r=".09"/>
+  <text x="-1.6" y=".3" text-anchor="end">3I/ATLAS</text><text x="1.08" y=".08">Earth</text><text x="1.6" y="-.38">Mars</text><text x="3.5" y="-2.9">Jupiter</text>
+</svg>
+{%- endmacro %}
+
+{% macro laser() -%}{# An explanation, not data #}
+<svg class="art" viewBox="0 0 540 360" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of a stellar spectrum: dark absorption lines across every colour, and one narrow bright line that does not belong to the star">
+  <defs><linearGradient id="spectrum"><stop offset="0" stop-color="#3a2a8c"/><stop offset=".2" stop-color="#2262b8"/><stop offset=".42" stop-color="#1f8f5f"/><stop offset=".62" stop-color="#b9a52c"/><stop offset=".78" stop-color="#c2622a"/><stop offset="1" stop-color="#6d1a20"/></linearGradient></defs>
+  {% for r in range(9) %}<g transform="translate(0 {{ r * 40 + 4 }})">
+    <rect width="540" height="30" fill="url(#spectrum)" opacity="{{ 0.95 - r * 0.045 }}"/>
+    {% for k in range(16) %}<rect x="{{ (k * 137 + r * 89 + k * k * 11) % 536 }}" width="{{ 1 + (k * 7 + r * 3) % 4 }}" height="30" fill="#05090c" opacity="{{ 0.45 + (k * 13 + r) % 5 / 10 }}"/>{% endfor %}
+  </g>{% endfor %}
+  <rect x="334" y="164" width="3" height="30" fill="#fff"/><rect x="326" y="156" width="19" height="46" rx="3" fill="none" stroke="#f7e463" stroke-width="2"/>
+</svg>
+{%- endmacro %}

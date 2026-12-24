@@ -47,11 +47,12 @@ def _frontier_projects(client):
     with session_scope() as db:
         ids = set(db.scalars(select(Paper.id).where(Paper.status == "verified")))
     assert all(entry[3] in ids for entry in TERMS.values())
-    home = client.get("/").text
-    assert "Dyson swarms" in home and "Suazo et al. (2024)" in home and "JVAS B0218" not in home
+    explore = client.get("/explore").text
+    assert 'href="/projects"' in explore and "12 long-term searches" in explore and "JVAS B0218" not in explore
     assert client.get("/glossary").status_code == 200
     assert client.head("/projects").status_code == 200
     index = client.get("/projects").text
+    assert "Dyson swarms" in index
     listing = client.get("/api/v1/projects").json()
     assert len(listing["projects"]) == 12
     for programme in listing["projects"]:
@@ -93,7 +94,11 @@ def _scientific_briefs(client):
     from html import unescape
     with session_scope() as db:
         unclaimed = db.query(Lease).count()
-    landing = client.get("/")
+    home = client.get("/").text
+    for track in ("research", "review"):
+        assert re.search(rf'data-copy="Read \S+/join\.txt\?track={track} and follow it', home), track
+    assert home.count('class="tile-copy"') >= 1
+    landing = client.get("/explore")
     assert landing.status_code == 200
     briefs = dict(re.findall(r'data-task="([^"]+)"(.*?)(?=data-task="|</article>)', landing.text, re.S))
     assert len(briefs) == 18 and landing.text.count("data-case=") == 6

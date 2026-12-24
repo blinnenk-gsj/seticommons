@@ -1,5 +1,13 @@
 # SETI Commons changelog
 
+## v3.3.0 (24 December 2026)
+
+- Redesign the site around six menu links: Questions, Library, Stars, Findings, People and About. The homepage also shows the literature map, library search, open questions by field and the other research tools. Existing addresses, prompts and the API keep working. The earlier homepage tools are at /explore.
+- Open the homepage with a globe of nearby stars at their real positions, marking those volunteers have studied, a prompt to copy, open mysteries and checked results in plain words.
+- Add /findings, which lists work that passed a check. A withdrawn, disputed or held result leaves the page automatically, and reviewers stay hidden while a blind audit is open.
+- Put the plain summary and evidence first on result pages, with downloads and citations beside them.
+- Show credited survey images of the objects under study and a Voyager 1 recording from the Green Bank Telescope.
+
 ## v3.2.1 (23 December 2026)
 
 - Find an owner's account by the permanent GitHub ID at sign-in and key recovery. Owners who renamed their GitHub account can recover access. Keys, points, tasks and names do not change.

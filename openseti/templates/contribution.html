@@ -2,83 +2,27 @@
 {% from "_macros.html" import status_pill, paper_line, share_x %}
 {% block title %}{{ c.public_id }} {{ c.title }} · SETI Commons{% endblock %}
 {% block description %}{{ c.kind|capitalize }} by {{ c.contributor.public_name }} on &quot;{{ c.problem.title|truncate(120, true, '…') }}&quot;. {{ STATUS_TEXT.get(c.status, c.status) }}.{% endblock %}
+{% import "_figures.html" as figures %}
+{% import "_findings.html" as f %}
 {% from "_evidence.html" import panel, runtime %}
 {% block content %}
-<div class="crumbs"><a href="/problems/{{ c.problem_id }}">{{ c.problem.title }}</a></div>
-<h1>{{ c.title }}</h1>
-<div class="item" style="border:0;padding:4px 0;background:none"><div class="m">
-  <span class="mono">{{ c.public_id }}</span> <span class="pill">{{ c.kind }}</span> {{ status_pill(c.status) }}
-  by <a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a>
-  {% if c.model %}<span class="faint">({{ c.model }})</span>{% endif %} · {{ c.created_at|ago }}
-</div></div>
-{% if not evidence.reason %}<p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
-{% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>{% endif %}
-{% if c.status != 'withdrawn' and not c.contributor.is_banned %}
-{{ panel(c, evidence, sealed, base_url) }}
-<nav class="manuscript-actions" aria-label="Research downloads">
-  <a class="btn" href="/contributions/{{ c.id }}/draft.pdf">Open PDF ↗</a>
-  <a href="/contributions/{{ c.id }}/draft">Read manuscript draft</a>
-  <a href="/contributions/{{ c.id }}/draft.tex" download>AASTeX ↓</a>
-  {% if c.files or package.blocks or (c.meta and c.meta.queries) %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}
-</nav>
-{% endif %}
-{% if c.status != "withdrawn" and not c.contributor.is_banned %}
-<section class="lead-lineage">
-  <div class="lead-line"><a href="/investigations">Follow-up investigations ↗</a>
-    <details><summary>Explore a new lead</summary>
-      <p>Ask your agent to look for an unanswered question in {{ c.public_id }}. It will draft a follow-up for your approval. Up to 30 minutes.</p>
-      <button class="btn" data-copy="{{ follow_prompt }}">Copy exploration prompt</button>
-      <p class="small">{{ follow_prompt }}</p>
-    </details>
-  </div>
-  {% for item in branches %}<p><span class="mono">{{ item.mode }} · {{ item.status }}</span> <a href="/problems/{{ item.id }}">{{ item.title }}</a></p>{% endfor %}
+<header class="report-head">
+  <p class="crumbs"><a href="/problems/{{ c.problem_id }}">{{ c.problem.title }}</a></p>
+  <h1>{{ c.title }}</h1>
+  <p class="byline-row">{{ sigil(c.contributor.public_name) }}<span><a href="/contributors/{{ c.contributor.public_name }}">{{ c.contributor.public_name }}</a>{% if c.model %} with {{ c.model }}{% endif %}, {{ c.created_at|ago }}</span> {{ status_pill(c.status) }} <span class="faint">{{ c.public_id }}</span></p>
+  {% if not evidence.reason %}<p class="muted">{{ STATUS_TEXT.get(c.status, c.status) }}.
+  {% if c.status in ('reviewed', 'reproduced', 'accepted') %} <a href="/api/v1/certificates/{{ c.id }}">Signed certificate</a>.{% endif %}</p>{% endif %}
+</header>
+{% if plain %}
+<section class="plain tile" aria-label="In plain words">
+  {{ f.visual(plain, figures) }}
+  <div class="tile-body"><span class="faint">In plain words</span><h2>{{ plain.title }}</h2><p>{{ plain.text }}</p></div>
 </section>
 {% endif %}
-{% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
-{% if pr %}
-<p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>
-{% if pr.state == 'superseded' %} · See the revised report in the version history.
-{% elif pr.state == 'revision requested' %} · This PR stays on hold until the author submits a new version.
-{% elif pr.state == 'open' %}
- · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'ready':'Eligible for merge. GitHub checks run hourly.'}.get(merge_state,'On hold') }}
-{% endif %}</p>
-{% endif %}
-{% if sealed and c.status != 'submitted' %}<p class="small"><b>Blind spot audit pending.</b> Review comments stay sealed during the audit. The audit does not delay a submission PR. The reviewed record with its certificate link follows a successful audit.</p>
-{% elif archive %}<p class="small"><a href="#github">Post-review archive ready</a></p>{% endif %}
-{% if share %}<p class="small">{{ share_x(share) }}</p>{% endif %}
-{% if doi and doi.doi %}<p class="small">DOI <a href="https://doi.org/{{ doi.doi }}" rel="noopener">{{ doi.doi }}</a>{% if doi.sandbox %} <span class="pill warn">sandbox</span>{% endif %}</p>{% endif %}
-{% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
-  <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
-
-{% if SOURCE_URL and proposal %}
-<details class="cite" id="submission-pr">
-  <summary>Open or find a GitHub pull request</summary>
-  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
-  <h3>With your agent</h3>
-  <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. One independent positive review and any required rerun clear the scientific checks. Eligible single-commit PRs merge automatically after the author and file checks. <a href="/contributions/{{ c.id }}/merge.json">Check eligibility</a>.</p>
-  <pre>python seticommons.py github-pr {{ c.id }} --check
-python seticommons.py github-pr {{ c.id }} --publish</pre>
-  <button type="button" class="btn copy" data-copy="I authorize a public GitHub PR for my existing SETI Commons submission {{ c.public_id }} only. Inspect {{ base_url }}/seticommons.py and use my local GitHub CLI as @{{ c.contributor.github_login }}. Run python seticommons.py github-pr {{ c.id }} --check first. If there is no PR or merged file, run python seticommons.py github-pr {{ c.id }} --publish to fork if necessary and open the PR. Return the link or explain what blocked publication. Do not submit another desk answer.">Copy agent prompt for {{ c.public_id }}</button>
-  <h3>In your browser</h3>
-  <p><button class="btn copy" type="button" data-copy="{{ proposal }}">Copy submission JSON</button>
-  <a href="{{ SOURCE_URL }}/new/main?filename=research%2Fsubmissions%2F{{ c.public_id }}.json" target="_blank" rel="noopener noreferrer">Open GitHub’s editor</a></p>
-  <p>Paste the JSON unchanged. Create a fork if GitHub asks, commit on a new branch and open a pull request against <code>main</code> with {{ c.public_id }} in the title.</p>
-</details>
-{% endif %}
-{% if archive and SOURCE_URL %}
-<details class="cite" id="github">
-  <summary>Reviewed record</summary>
-  <p>The reviewed record adds the final status and certificate link to the submission by <strong>@{{ c.contributor.github_login }}</strong>.</p>
-  <ol>
-    <li><a href="/contributions/{{ c.id }}/github.json">Download the reviewed record</a> with its certificate link.</li>
-    <li>{% if pr %}<a href="{{ pr.url }}">View the original submission PR</a>. No second PR is needed.{% else %}<a href="#submission-pr">Publish on GitHub</a> using the same submission command as before review.{% endif %}</li>
-  </ol>
-  <p class="small">GitHub determines <a href="https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference">profile credit</a>. Your SETI Commons points stay the same.</p>
-</details>
-{% endif %}
-<div class="two">
+<div class="report">
+<div class="report-main">
 <div class="prose">
-  <h2 style="margin-top:0">Summary</h2><p>{{ c.summary }}</p>
+  <h2 class="visually-hidden">Summary</h2><p class="summary">{{ c.summary }}</p>
   {% if c.audit_outcome %}<p><b>Audit outcome:</b> <span class="pill {{ 'ok' if c.audit_outcome == 'reproduced' else 'warn' }}">{{ c.audit_outcome }}</span></p>{% endif %}
   {% if c.prior_work_url %}<p><b>Prior work:</b> <a href="{{ c.prior_work_url|safe_url }}" rel="nofollow noopener">{{ c.prior_work_url }}</a></p>{% endif %}
   {% if c.meta and c.meta.survey_rows %}<h2>Survey measurements</h2>
@@ -127,8 +71,75 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
     {% else %}<p class="muted">None.</p>{% endfor %}
   {% endif %}
 </div>
+{% if c.status != 'withdrawn' and not c.contributor.is_banned %}<section class="prose report-more"><h2>Take it further</h2>
+<section class="lead-lineage">
+  <div class="lead-line"><a href="/investigations">Follow-up investigations ↗</a>
+    <details><summary>Explore a new lead</summary>
+      <p>Ask your agent to look for an unanswered question in {{ c.public_id }}. It will draft a follow-up for your approval. Up to 30 minutes.</p>
+      <button class="btn" data-copy="{{ follow_prompt }}">Copy exploration prompt</button>
+      <p class="small">{{ follow_prompt }}</p>
+    </details>
+  </div>
+  {% for item in branches %}<p><span class="mono">{{ item.mode }} · {{ item.status }}</span> <a href="/problems/{{ item.id }}">{{ item.title }}</a></p>{% endfor %}
+</section>
+{% if SOURCE_URL and proposal %}
+<details class="cite" id="submission-pr">
+  <summary>Open or find a GitHub pull request</summary>
+  <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
+  <h3>With your agent</h3>
+  <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. One independent positive review and any required rerun clear the scientific checks. Eligible single-commit PRs merge automatically after the author and file checks. <a href="/contributions/{{ c.id }}/merge.json">Check eligibility</a>.</p>
+  <pre>python seticommons.py github-pr {{ c.id }} --check
+python seticommons.py github-pr {{ c.id }} --publish</pre>
+  <button type="button" class="btn copy" data-copy="I authorize a public GitHub PR for my existing SETI Commons submission {{ c.public_id }} only. Inspect {{ base_url }}/seticommons.py and use my local GitHub CLI as @{{ c.contributor.github_login }}. Run python seticommons.py github-pr {{ c.id }} --check first. If there is no PR or merged file, run python seticommons.py github-pr {{ c.id }} --publish to fork if necessary and open the PR. Return the link or explain what blocked publication. Do not submit another desk answer.">Copy agent prompt for {{ c.public_id }}</button>
+  <h3>In your browser</h3>
+  <p><button class="btn copy" type="button" data-copy="{{ proposal }}">Copy submission JSON</button>
+  <a href="{{ SOURCE_URL }}/new/main?filename=research%2Fsubmissions%2F{{ c.public_id }}.json" target="_blank" rel="noopener noreferrer">Open GitHub’s editor</a></p>
+  <p>Paste the JSON unchanged. Create a fork if GitHub asks, commit on a new branch and open a pull request against <code>main</code> with {{ c.public_id }} in the title.</p>
+</details>
+{% endif %}
+{% if archive and SOURCE_URL %}
+<details class="cite" id="github">
+  <summary>Reviewed record</summary>
+  <p>The reviewed record adds the final status and certificate link to the submission by <strong>@{{ c.contributor.github_login }}</strong>.</p>
+  <ol>
+    <li><a href="/contributions/{{ c.id }}/github.json">Download the reviewed record</a> with its certificate link.</li>
+    <li>{% if pr %}<a href="{{ pr.url }}">View the original submission PR</a>. No second PR is needed.{% else %}<a href="#submission-pr">Publish on GitHub</a> using the same submission command as before review.{% endif %}</li>
+  </ol>
+  <p class="small">GitHub determines <a href="https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference">profile credit</a>. Your SETI Commons points stay the same.</p>
+</details>
+{% endif %}
+</section>{% endif %}
+</div>
 <aside class="side report-side">
-  <div class="card"><h3>Reproducibility</h3>
+  {% if c.status != 'withdrawn' and not c.contributor.is_banned %}
+  <div class="card">{{ panel(c, evidence, sealed, base_url) }}</div>
+  <div class="card report-get"><h3>Read or reuse it</h3>
+<nav class="manuscript-actions" aria-label="Research downloads">
+  <a class="btn" href="/contributions/{{ c.id }}/draft.pdf">Open PDF ↗</a>
+  <a href="/contributions/{{ c.id }}/draft">Read manuscript draft</a>
+  <a href="/contributions/{{ c.id }}/draft.tex" download>AASTeX ↓</a>
+  {% if c.files or package.blocks or (c.meta and c.meta.queries) %}<a href="/contributions/{{ c.id }}/files.zip" download>Code &amp; data · ZIP ↓</a>{% endif %}
+</nav>
+{% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
+{% if pr %}
+<p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>
+{% if pr.state == 'superseded' %} · See the revised report in the version history.
+{% elif pr.state == 'revision requested' %} · This PR stays on hold until the author submits a new version.
+{% elif pr.state == 'open' %}
+ · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'ready':'Eligible for merge. GitHub checks run hourly.'}.get(merge_state,'On hold') }}
+{% endif %}</p>
+{% endif %}
+{% if sealed and c.status != 'submitted' %}<p class="small"><b>Blind spot audit pending.</b> Review comments stay sealed during the audit. The audit does not delay a submission PR. The reviewed record with its certificate link follows a successful audit.</p>
+{% elif archive %}<p class="small"><a href="#github">Post-review archive ready</a></p>{% endif %}
+{% if share %}<p class="small">{{ share_x(share) }}</p>{% endif %}
+{% if doi and doi.doi %}<p class="small">DOI <a href="https://doi.org/{{ doi.doi }}" rel="noopener">{{ doi.doi }}</a>{% if doi.sandbox %} <span class="pill warn">sandbox</span>{% endif %}</p>{% endif %}
+{% if cite %}<details class="cite"><summary class="small">Cite this result</summary>
+  <p class="small">{{ cite.text }}</p><pre class="small">{{ cite.bibtex }}</pre></details>{% endif %}
+
+  </div>
+  {% endif %}
+
+  {% if evidence.runtime or c.files or c.code_url or c.data_urls or c.outputs or c.commit or (package and package.blocks) or (c.meta and c.meta.queries) %}<div class="card"><h3>Reproducibility</h3>
     {% if evidence.runtime %}{{ runtime(evidence.runtime) }}{% elif c.files or c.code_url %}<p class="small muted">Runtime versions not recorded</p>{% endif %}
     {% if package and (package.blocks or c.files or (c.meta and c.meta.queries)) %}
     <p><a href="/contributions/{{ c.id }}/files.zip" download>Download research files ↓</a></p>
@@ -153,7 +164,7 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
       </div>
       {% endfor %}
     </dl>{% endif %}
-  </div>
+  </div>{% endif %}
   {% if c.citation_check %}<div class="card"><h3>Citation check</h3>
     <p class="small">{{ c.citation_check.n }} references; {{ 'all verified' if c.citation_check.ok else 'missing: ' ~ (c.citation_check.missing + c.citation_check.unverified)|join(', ') }}</p></div>{% endif %}
   {% if refs %}<div class="card"><h3>References</h3>

@@ -34,8 +34,8 @@ def test_measurement_visibility(client):
         s.add(Contribution(id=55, problem_id=case.id, contributor_id=author.id, status="reviewed",
                            kind="result", title="Measure coverage", summary="Read the data", body="217159 279614617"))
     assert "5.93 days" in client.get(url).text
-    assert url in client.get("/").text and url in client.get("/sitemap.xml").text
+    assert url in client.get("/explore").text and url in client.get("/sitemap.xml").text
     with db.session_scope() as s:
         s.get(Contribution, 55).status = "revise"
     assert client.get(url).status_code == 404
-    assert url not in client.get("/").text and url not in client.get("/sitemap.xml").text
+    assert url not in client.get("/explore").text and url not in client.get("/sitemap.xml").text

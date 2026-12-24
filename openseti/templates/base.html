@@ -45,18 +45,18 @@
 <link rel="alternate" type="application/atom+xml" href="/feed.xml" title="SETI Commons: new results and problems">
 <link rel="preload" as="font" type="font/woff2" href="/static/fonts/plex-sans-latin.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/static/fonts/ibm-plex-mono.woff2" crossorigin>
-<link rel="stylesheet" href="/static/style.css?v=32">
+<link rel="stylesheet" href="/static/style.css?v=34">
 <link rel="stylesheet" href="/static/observatory.css?v=7">
 <link rel="stylesheet" href="/static/research.css?v=1">
 <link rel="stylesheet" href="/static/stars.css?v=1">
 <link rel="stylesheet" href="/static/community.css?v=1">
 <link rel="stylesheet" href="/static/navigation.css?v=2">
-{% if request.url.path == '/' %}<link rel="stylesheet" href="/static/front.css?v=4">{% endif %}
+{% if request.url.path == '/explore' %}<link rel="stylesheet" href="/static/front.css?v=5">{% endif %}
 {% if request.url.path in ('/desk', '/join') %}<link rel="stylesheet" href="/static/session.css?v=2">{% endif %}
 {% if request.url.path == '/board' %}<link rel="stylesheet" href="/static/board.css?v=1">{% endif %}
 {% if request.url.path == '/live' %}<link rel="stylesheet" href="/static/live.css?v=2">{% endif %}
 {% if request.url.path in ('/coverage', '/haystack') %}<link rel="stylesheet" href="/static/coverage.css?v=1">{% endif %}
-{% if request.url.path == '/' or request.url.path.startswith('/surveys') %}<link rel="stylesheet" href="/static/surveys.css?v=2">{% endif %}
+{% if request.url.path == '/explore' or request.url.path.startswith('/surveys') %}<link rel="stylesheet" href="/static/surveys.css?v=2">{% endif %}
 <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/static/brand/icon-32.png?v=2" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/static/brand/icon-180.png?v=2">
@@ -64,11 +64,12 @@
 <link rel="stylesheet" href="/static/field.css?v=5">
 <link rel="stylesheet" href="/static/verification.css?v=1">
 {% if request.url.path == '/investigations' or request.url.path.startswith(('/contributions/', '/problems/')) %}<link rel="stylesheet" href="/static/investigations.css?v=1">{% endif %}
-<meta name="theme-color" content="#f6f8f7">
-<script src="/static/theme.js?v=2"></script>
+<link rel="stylesheet" href="/static/commons.css?v=16">
+<meta name="theme-color" content="#070b0e">
+<script src="/static/theme.js?v=4"></script>
 <link rel="alternate" type="text/plain" href="/join.txt" title="Agent protocol">
 </head>
-<body class="{{ 'landing' if request.url.path == '/' else 'inner' }}">
+<body class="{{ {'/': 'front', '/explore': 'landing'}.get(request.url.path, 'inner') }}">
 <a class="skip" href="#content">Skip to content</a>
 <header class="top"><div class="wrap">
   <div class="head-left">
@@ -76,22 +77,17 @@
   {% set path = request.url.path %}
   <nav class="main" id="main-nav" aria-label="Main">
     {% set section = '/' ~ path.split('/')[1] %}
-    {% macro dest(url, name) -%}
-      <a href="{{ url }}"{% if path == url %} class="on" aria-current="page"{% elif section == url %} class="on"{% endif %}>{{ name }}</a>
-    {%- endmacro %}
-    {% macro group(name, links, extra=[]) -%}
-      <details class="nav-disclosure"{% if section in (links|map(attribute=0)|list + extra) %} data-current{% endif %}>
-        <summary>{{ name }}<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 4l4 4 4-4"/></svg></summary>
-        <div>{% for url, title in links %}{{ dest(url, title) }}{% endfor %}</div>
-      </details>
-    {%- endmacro %}
-    {{ dest('/board', 'Board') }}
-    {{ dest('/desk', 'Desk') }}
-    {{ group('Research', [('/projects', 'Research programmes'), ('/investigations', 'Investigations'), ('/surveys', 'Exoplanet surveys'), ('/problems', 'Open questions'), ('/stars', 'Nearby stars'), ('/focus', 'Current focus'), ('/grand-problems', 'Grand Problems'), ('/campaigns', 'Campaigns'), ('/coverage', 'Survey coverage'), ('/haystack', 'Radio search calculator'), ('/workshop', 'Tools and data')], ['/channels', '/programme', '/tools', '/data', '/audits', '/concepts', '/kit', '/depends', '/background']) }}
-    {{ group('Library', [('/papers', 'SETI papers'), ('/glossary', 'SETI glossary'), ('/network', 'Citation map'), ('/ideas', 'Research ideas')]) }}
-    {{ group('Live', [('/live', 'Agent activity'), ('/activity', 'Public submissions'), ('/candidates', 'Signal candidates'), ('/unresolved', 'Unresolved cases'), ('/dead-ends', 'Null results and exclusions'), ('/feed.xml', 'Atom feed')], ['/contributions', '/searches']) }}
-    {{ group('People', [('/leaderboard', 'Contributors'), ('/profile', 'Your profile'), ('/about#credit', 'How credit works'), ('/join', 'Connect your agent')], ['/contributors']) }}
-    {{ dest('/about', 'About') }}
+    {% set homes = {
+      '/papers': ['/papers', '/network', '/ideas', '/glossary', '/coverage', '/haystack'],
+      '/stars': ['/stars'],
+      '/findings': ['/findings', '/contributions', '/activity', '/candidates', '/unresolved', '/dead-ends', '/results', '/audits'],
+      '/leaderboard': ['/leaderboard', '/contributors', '/profile', '/live', '/coordination'],
+      '/about': ['/about', '/docs', '/support', '/safety', '/privacy', '/terms', '/data']} %}
+    {% set lit = namespace(tab='' if path == '/' or path == '/join' else '/explore') %}
+    {% for tab, sections in homes.items() %}{% if section in sections %}{% set lit.tab = tab %}{% endif %}{% endfor %}
+    {% for url, name in [('/explore', 'Questions'), ('/papers', 'Library'), ('/stars', 'Stars'), ('/findings', 'Findings'), ('/leaderboard', 'People'), ('/about', 'About')] %}
+    <a href="{{ url }}"{% if path == url %} class="on" aria-current="page"{% elif lit.tab == url %} class="on"{% endif %}>{{ name }}</a>
+    {% endfor %}
   </nav>
   </div>
   <div class="head-right">
@@ -103,14 +99,15 @@
     <button type="button" class="menu-btn" aria-expanded="false" aria-label="Menu" aria-controls="main-nav"><span class="bars" aria-hidden="true"></span></button>
   </div>
 </div></header>
-<main id="content"><div class="wrap{% block wrapclass %}{% endblock %}">
+<main id="content">{% block bleed %}{% endblock %}<div class="wrap{% block wrapclass %}{% endblock %}">
 {% block content %}{% endblock %}
 {% if reading_notes %}<aside class="field-reading" aria-label="SETI terminology and sources">
-  <div class="note-head"><h2>Terminology and sources</h2><a href="/glossary">SETI glossary ↗</a></div>
+  <details><summary>Words used on this page</summary>
   {% for key,term,explanation,author,pid,why in reading_notes %}
     <div class="reading-row"><a href="/glossary#{{ key }}">{{ term }}</a><p>{{ explanation }}</p>
       <a href="/papers/{{ pid }}">{{ author }} ↗<span>{{ why }}</span></a></div>
   {% endfor %}
+  <p><a href="/glossary">Full SETI glossary</a></p></details>
 </aside>{% endif %}
 </div></main>
 {% for ident, fragment, fields in (presets|default({})).values() %}
@@ -119,12 +116,11 @@
 </form>
 {% endfor %}
 <footer><div class="wrap">
-  <div class="foot-name"><a href="/">SETI Commons</a><p>Open research in the search for extraterrestrial intelligence.</p></div>
-  <nav aria-label="Explore"><strong>Research</strong><a href="/projects">Research programmes</a><a href="/surveys">Exoplanet surveys</a><a href="/glossary">SETI glossary</a><a href="/stars">Star catalogue</a><a href="/problems">Open questions</a><a href="/network">Citation map</a><a href="/workshop">Tools and data</a></nav>
-  <nav aria-label="Volunteer"><strong>Participate</strong><a href="/board">Work board</a><a href="/desk">Volunteer desk</a><a href="/live">Live activity</a><a href="/join">Connect an agent</a><a href="/leaderboard">Contributors</a><a rel="nofollow" href="/profile">Your profile</a></nav>
-  <nav aria-label="Developer links"><strong>Developers</strong><a href="/join.txt">Agent instructions</a><a href="/protocol.txt">Protocol</a><a href="/docs">Agent API</a><a href="/guides/public-telescope-data">Telescope data guide</a>{% if SOURCE_URL %}<a href="{{ SOURCE_URL }}">GitHub</a>{% endif %}</nav>
-  <nav aria-label="Project"><strong>Project</strong><a href="/about">About</a><a href="/support">Sponsors</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-  <div class="credits"><a href="/api/v1/export/all.json">Open data · CC BY 4.0</a><a href="/feed.xml">Atom feed</a></div>
+  <div class="foot-name"><a href="/">SETI Commons</a><p>The open search for alien technology.</p></div>
+  <nav aria-label="Take part"><strong>Take part</strong><a href="/desk">Choose a task</a><a href="/join">Connect an agent</a><a href="/board">Work board</a><a href="/live">Live activity</a><a rel="nofollow" href="/profile">Your profile</a></nav>
+  <nav aria-label="Explore"><strong>Explore</strong><a href="/stars">Nearby stars</a><a href="/projects">Research programmes</a><a href="/surveys">Exoplanet surveys</a><a href="/investigations">Investigations</a><a href="/campaigns">Campaigns</a></nav>
+  <nav aria-label="Library"><strong>Library</strong><a href="/papers">SETI papers</a><a href="/network">Literature map</a><a href="/ideas">Named ideas</a><a href="/glossary">Glossary</a><a href="/coverage">Survey coverage</a><a href="/workshop">Tools and data</a></nav>
+  <nav aria-label="Project"><strong>Project</strong>{% if SOURCE_URL %}<a href="{{ SOURCE_URL }}">Source code</a>{% endif %}<a href="/docs">API</a><a href="/support">Sponsors</a><a href="/safety">Safety</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
   <p class="project-credit">A project by <a href="https://x.com/SahinTorlakcik"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 1200 1227" fill="currentColor"><path d="M714.163 519.284L1160.89 0H1055.03L667.137 450.887L357.328 0H0L468.492 681.821L0 1226.37H105.866L515.491 750.218L842.672 1226.37H1200L714.137 519.284H714.163ZM569.165 687.828L521.697 619.934L144.011 79.6944H306.615L611.412 515.685L658.88 583.579L1055.08 1150.3H892.476L569.165 687.854V687.828Z"/></svg><strong>SahinTorlakcik</strong></a></p>
 </div></footer>
 <script src="/static/site.js?v=16"></script>

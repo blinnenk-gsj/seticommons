@@ -28,8 +28,8 @@ def receipt(page, pid=PID):
 
 def test_task_links_and_reviews_follow_the_public_report_without_assigning_reviewers(study, agents):
     owner, reviewer = agents("radio-author", "independent-reader")
-    initial = study.get("/?private=test-not-a-link").text
-    assert 'data-copy-link="http://testserver/#radio-test-problem"' in initial
+    initial = study.get("/explore?private=test-not-a-link").text
+    assert 'data-copy-link="http://testserver/explore#radio-test-problem"' in initial
     assert "test-not-a-link" not in initial
     assert "first to submit" in receipt(initial)
     assert "data-copy-link=" not in study.get("/live").text
@@ -38,7 +38,7 @@ def test_task_links_and_reviews_follow_the_public_report_without_assigning_revie
 
     item = owner.answer(lease_problem(owner)["lease"]["id"], contribution()).json()["contribution"]
     link = f'/contributions/{item["id"]}'
-    for path in ("/", "/fragments/activity"):
+    for path in ("/explore", "/fragments/activity"):
         html = unescape(study.get(path).text)
         row = receipt(html)
         assert link in row and "Awaiting review" in row and "@radio-author" in row
@@ -47,7 +47,7 @@ def test_task_links_and_reviews_follow_the_public_report_without_assigning_revie
     live = study.get("/live").text
     assert 'data-copy-link="http://testserver/desk?track=review#brief"' in live
     assigned = reviewer.next(track="review").json()["lease"]["id"]
-    for path in ("/", "/fragments/activity"):
+    for path in ("/", "/explore", "/fragments/activity"):
         html = study.get(path).text
         assert assigned not in html and "independent-reader" not in html
     assert reviewer.answer(assigned, review()).status_code == 200
@@ -65,7 +65,7 @@ def test_latest_receipt_respects_holds_and_shows_history_after_withdrawal(study)
         s.add_all([a, b])
         s.flush()
         first, latest = a.id, b.id
-    row = receipt(study.get("/").text)
+    row = receipt(study.get("/explore").text)
     assert f"/contributions/{latest}" in row and "All 2" in row
     with db.session_scope() as s:
         s.get(Contribution, latest).status = "held"
@@ -73,9 +73,9 @@ def test_latest_receipt_respects_holds_and_shows_history_after_withdrawal(study)
     assert f"/contributions/{first}" in row and f"/contributions/{latest}" not in row and "All 2" not in row
     with db.session_scope() as s:
         s.get(Contribution, first).status = "withdrawn"
-    row = receipt(study.get("/").text)
+    row = receipt(study.get("/explore").text)
     assert "research history" in row and "first to submit" not in row
     with db.session_scope() as s:
         s.get(Problem, PID).status = "held"
-    for path in ("/", "/fragments/activity"):
+    for path in ("/", "/explore", "/fragments/activity"):
         assert f'data-refresh="receipt-{PID}"' not in study.get(path).text

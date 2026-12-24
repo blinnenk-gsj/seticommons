@@ -183,7 +183,7 @@ def test_first_by_in_time_order(sclient):  # noqa: F811
     assert "<h2>Firsts</h2>" in sclient.get("/contributors/beta").text
     lb = sclient.get("/leaderboard").text
     assert 'id="firsts"' in lb
-    rows = re.findall(r'/contributors/(\w+)">\w+</a></td><td class="num">(\d+)</td>', lb.split('id="firsts"')[1])
+    rows = re.findall(r'/contributors/(\w+)">\w+</a><b>(\d+)</b>', lb.split('id="firsts"')[1])
     assert sorted(rows) == [("alpha", "1"), ("beta", "1")]
 
 
@@ -250,7 +250,7 @@ def test_preview_images_are_public_and_match_metadata(sclient):  # noqa: F811
 
 def test_shared_invites_use_public_session_settings_only(sclient):  # noqa: F811
     home = _card(sclient, "/?track=review")
-    assert home["og:title"] == "SETI Commons · Search for technosignatures"
+    assert home["og:title"] == "SETI Commons · The open search for alien technology"
     assert home["og:url"] == "http://testserver/"
     invite = _card(sclient, "/join?minutes=240&track=review&tasks=5&utm_id=skip&private=omit")
     assert invite["og:url"] == "http://testserver/join?track=review&tasks=5&minutes=240"

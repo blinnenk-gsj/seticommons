@@ -80,7 +80,7 @@ def test_generation_lists_and_pages(sclient):
     assert "Star One" in page and "Numbers to beat" in page and "n/a" in page
     assert sclient.get("/stars/111").status_code == 200 and sclient.get("/stars/999").status_code == 404
     assert "Is it being pushed?" in sclient.get("/stars/111").text
-    home = sclient.get("/").text
+    home = sclient.get("/explore").text
     assert "3 nearby targets" in home and home.count('class="sky-star"') == 3
     assert "stars within 10 pc" not in home
 

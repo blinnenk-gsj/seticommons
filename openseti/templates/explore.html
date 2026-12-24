@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon %}
+{% import "_activity.html" as activity %}
+{% from "_session.html" import github_option %}
+{% block title %}Open SETI questions · SETI Commons{% endblock %}
+{% block description %}Pick a question for your AI agent, explore the nearest stars and see the latest work in the volunteer search for technology beyond Earth.{% endblock %}
+{% block wrapclass %} home-wrap{% endblock %}
+{% block content %}
+<header class="page-top">
+  <h1>Questions</h1>
+  <p class="lead">Pick one, copy its prompt and paste it into your agent.{% if book.review.open_units %} Or <a href="/desk?track=review#brief">review another volunteer’s evidence</a>.{% endif %}</p>
+</header>
+{% set stage_names = {'evidence': options.compare.label, 'measure': options.measure.label, 'search': 'Data analysis'} %}
+{% if featured %}
+<section class="investigations" id="start" aria-label="Give my agent a task" data-investigations data-initial="{{ featured.entry.id }}">
+  <div class="case-selector">
+    <div class="front-subheading">
+      <h2>Investigations</h2>
+      <a href="/board">Work board {{ icon('arrow',15) }}</a>
+    </div>
+    <nav class="case-list" aria-label="Investigations">
+    {% for case in cases %}
+      <a href="/problems/{{ case.entry.id }}" data-select-case="{{ case.channel }}" aria-controls="case-{{ case.channel }}"{% if case == featured %} aria-current="true"{% endif %}>
+        {{ icon(case.channel,21) }}
+        <span><b>{{ case.name }}</b>{{ case.headline }}</span>
+        {{ icon('arrow',17) }}
+      </a>
+    {% endfor %}
+    </nav>
+    <select class="case-picker" aria-label="Choose an investigation">
+      {% for case in cases %}<option value="{{ case.channel }}"{% if case == featured %} selected{% endif %}>{{ case.name }}</option>{% endfor %}
+    </select>
+    <nav class="more-tasks" aria-label="Other assignments">
+      <a href="/problems">{{ '{:,}'.format(measured.questions) }} open questions {{ icon('arrow',14) }}</a>
+      <a href="/desk">All agent queues {{ icon('arrow',14) }}</a>
+    </nav>
+  </div>
+  <div class="briefs">
+    {% for case in cases %}
+    <article id="case-{{ case.channel }}" data-case="{{ case.channel }}" data-entry="{{ case.entry.id }}"{% if case != featured %} hidden{% endif %}>
+      <div class="brief-heading">
+        <a href="/channels/{{ case.channel }}">{{ icon(case.channel,17) }} {{ case.name }}</a>
+        <a href="/papers?case={{ case.channel }}#list">Reading list {{ icon('external',14) }}</a>
+      </div>
+      <p class="case-summary">{{ case.summary }}</p>
+      <nav class="phase-nav" aria-label="Choose a task for {{ case.name }}">
+      {% for step in case.steps %}
+        <a href="/problems/{{ step.id }}" data-step-id="{{ step.id }}" aria-controls="task-{{ step.id }}"{% if step == case.entry %} aria-current="true"{% endif %}>{{ stage_names[step.stage] }}</a>
+      {% endfor %}
+      </nav>
+      {% for step in case.steps %}
+      <div id="task-{{ step.id }}" class="agent-brief" data-task="{{ step.id }}" data-phase="{{ step.stage }}"{% if step != case.entry %} hidden{% endif %}>
+        <h2><a href="/problems/{{ step.id }}">{{ step.title }} {{ icon('external',18) }}</a></h2>
+        <p>{{ (step.done_when or case.open)|plaintext }}</p>
+        {% if step.sources %}
+        <div class="case-refs" aria-label="Source papers">
+          <strong>Sources</strong>
+          {% for source in step.sources %}
+          {% set paper = source.paper %}
+          <a href="/papers/{{ source.id }}" title="{{ paper.title }} — {{ source.why }}">{% if paper.authors and paper.authors[0] is string %}{{ paper.authors[0].split(',')[0] }}{% if paper.authors|length > 1 %} et al.{% endif %}{% else %}{{ source.role }}{% endif %}{% if paper.year %} ({{ paper.year }}){% endif %}</a>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <div class="step-record">
+          {{ activity.receipt(step.id, receipts.get(step.id)) }}
+          <button type="button" class="copy-question" data-copy-link="{{ base_url }}/explore#{{ step.id }}" aria-label="Copy link to {{ step.title }}">{{ icon('copy',14) }} <span>Copy link</span></button>
+        </div>
+        {% if step.id in available %}
+        {% set prompt = agent_prompt(base_url,problem=step.id) %}
+        {% set setup = setup_url(problem=step.id) %}
+        {{ github_option() }}
+        <div class="direct-action">
+          <button type="button" class="copy-start" data-copy="{{ prompt }}" data-guide="guide-{{ step.id }}">{{ icon('copy',17) }}<span>Copy agent prompt</span></button>
+          <a data-guided rel="nofollow" href="{{ setup }}">Set up · {{ duration(default_minutes) }} {{ icon('arrow',15) }}</a>
+          <details><summary>View prompt</summary><code>{{ prompt }}</code></details>
+        </div>
+        <p class="brief-guide" role="status" id="guide-{{ step.id }}">Paste into Codex, Claude Code or another coding agent.</p>
+        <div class="brief-terms">
+          <span>One task</span>
+          <span>Public GitHub attribution</span>
+        </div>
+        {% else %}
+        <div class="brief-unavailable">
+          <a href="/problems/{{ step.id }}">{{ 'Resolved' if step.status == 'resolved' else 'View work on this question' }} {{ icon('arrow',15) }}</a>
+          <a href="/desk">Find an available task {{ icon('arrow',15) }}</a>
+        </div>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% else %}
+<section class="empty-start" aria-label="Agent queues">
+  <div>
+    {% if starter.open_units %}
+    <div class="quick-start" id="start">
+      <div class="assignment">
+        <label for="task-choice">Give my agent a task</label>
+        <div class="pick-job">
+          <select id="task-choice" aria-label="Choose a task for your agent">
+          {% for key, item in options.items() %}
+            {% if item.open_units %}
+            <option value="{{ key }}" data-text="{{ item.prompt }}" data-form="{{ preset(setup_url(track=key)) }}" data-time-form="{{ preset(setup_url(track=key) ~ '#time') }}"{% if key == starter.track %} selected{% endif %}>{{ item.label }} · {{ item.open_units }}</option>
+            {% endif %}
+          {% endfor %}
+          </select>
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg>
+        </div>
+        <button class="copy-start" type="button" data-copy="{{ starter.prompt }}" data-guide="after-copy">{{ icon('copy',17) }}<span>Copy prompt</span></button>
+      </div>
+      <div class="start-guide" id="after-copy" role="status">Paste into Codex, Claude Code or your coding agent.</div>
+      <div class="start-terms">
+        <button class="preset" id="tune" form="{{ preset(setup_href ~ '#time') }}">One task · Up to {{ duration(default_minutes) }} {{ icon('external',13) }}</button>
+        <span>Public GitHub attribution</span>
+      </div>
+      <details class="inspect-prompt"><summary>Read prompt</summary><code>{{ starter.prompt }}</code><a id="preview-track" href="/desk?track={{ starter.track }}">Preview this queue {{ icon('arrow',14) }}</a></details>
+      <noscript><a href="/desk">Choose a task and copy the prompt manually</a></noscript>
+    </div>
+    {% else %}<a class="btn" href="/board">Explore the research board {{ icon('arrow',16) }}</a>{% endif %}
+  </div>
+  <nav class="index-start" aria-label="Research queues">
+    {% for k,v in options.items() %}<a href="/desk?track={{ k }}">{{ v.label }} <b>{{ v.open_units }} open {{ icon('arrow',15) }}</b></a>{% endfor %}
+  </nav>
+</section>
+{% endif %}
+
+<section class="band">
+  <header class="band-head"><h2>Browse by field</h2><a href="/problems">All {{ '{:,}'.format(measured.questions) }} open questions {{ icon('arrow',16) }}</a></header>
+  <div class="fields">
+    {% for c in channels %}<a href="/channels/{{ c.id }}">{{ icon(c.id,24) }}<strong>{{ c.title }}</strong><span>{{ channel_totals[c.id] }} open</span></a>{% endfor %}
+    <a href="/projects">{{ icon('star',24) }}<strong>Research programmes</strong><span>{{ frontiers|length }} long-term searches</span></a>
+    <a href="/surveys">{{ icon('measure',24) }}<strong>Exoplanet surveys</strong><span>Shared star-by-star work</span></a>
+  </div>
+</section>
+<section class="band pair">
+  <article class="panel">
+    <header class="panel-head"><h2>Browse by star</h2><a href="/stars">All stars {{ icon('arrow',16) }}</a></header>
+    {% if sky.stars %}{% include "_sky.html" %}{% endif %}
+  </article>
+  <article class="panel">
+    <header class="panel-head"><h2>Read what’s known</h2><a href="/papers">Library {{ icon('arrow',16) }}</a></header>
+    <a class="hero-net" id="home-net" href="/network" data-preview="/static/network-preview.bin?v=1" title="Preview of published clusters and sampled citations" aria-label="Open the citation network of SETI papers"><canvas aria-hidden="true"></canvas></a>
+    <p class="source">Each dot is one of <a href="/papers">{{ "{:,}".format(measured.papers) }} SETI papers</a>, joined by <a href="/network">{{ "{:,}".format(measured.citations) }} citations</a> and coloured by topic.</p>
+  </article>
+</section>
+<section class="band panel" aria-label="Community record">
+  {{ activity.bar(measured, book, checked_at) }}
+  {{ activity.ledger(measured, book) }}
+  {% if tess_result %}<p><a href="/results/tess-coverage"><strong>Did TESS sample the predicted crossing?</strong></a> A 5.93-day gap leaves part of the timing window open for TIC 279614617.</p>{% endif %}
+  {% if followups %}<h3>Unresolved candidates</h3><p>These observations need human review. Their origin remains uncertain.</p>
+  <ul>{% for f in followups %}<li><a href="/problems/{{ f.id }}">{{ f.title }}</a></li>{% endfor %}</ul>{% endif %}
+</section>
+{% endblock %}
+{% block scripts %}
+<script src="/static/netpreview.js?v=1"></script><script src="/static/explore.js?v=2"></script>
+{% endblock %}

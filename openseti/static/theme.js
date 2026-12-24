@@ -1,8 +1,9 @@
-// Use the paper edition at first visit, then honour an explicit choice.
+// The site is dark, like its subject. A reader who switches to light keeps that choice on this device.
 (function () {
-  var root = document.documentElement, theme = "light";
+  var root = document.documentElement, theme = "dark";
   root.classList.add("js");
-  try { if (localStorage.getItem("seticommons-theme") === "dark") theme = "dark"; } catch (e) {}
+  try { if (localStorage.getItem("seticommons-theme") === "light") theme = "light"; } catch (e) {}
   root.setAttribute("data-theme", theme);
-  if (theme === "dark") document.querySelector('meta[name="theme-color"]').content = "#18171a";
+  var bar = document.querySelector('meta[name="theme-color"]');
+  if (bar) bar.content = theme === "dark" ? "#070b0e" : "#f7f8f7";
 })();

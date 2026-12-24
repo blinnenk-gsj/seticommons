@@ -21,7 +21,7 @@
 {% macro ledger(measured,book) -%}
 <div data-refresh="home-reports" class="work-ledger">
   <div class="front-subheading">
-    <h2>Recent submissions</h2>
+    <h2>Latest work</h2>
     <a href="/activity">All {{ measured.submitted }} {{ icon('arrow',15) }}</a>
   </div>
   {% for e in book.entries %}

@@ -11,13 +11,13 @@ from markupsafe import Markup
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from xml.sax.saxutils import escape as xml_escape, quoteattr
 
-from fastapi.responses import HTMLResponse, PlainTextResponse, Response, StreamingResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse, Response, StreamingResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import String, false, func, or_, select
 from sqlalchemy.orm import Session
 
 from . import channels as chan
-from . import browse, config, github_credit, investigations, projects, seo, studies, supplement, surveys, tracks
+from . import browse, config, findings, github_credit, investigations, pictures, projects, seo, studies, supplement, surveys, tracks
 from .desk import live_lease
 from .contracts import SETTLED_POSITIVE, STATUS_TEXT
 from .db import get_session
@@ -87,7 +87,7 @@ def _sci(v) -> Markup:
 
 
 templates.env.filters["sci"] = _sci
-templates.env.globals.update(agent_prompt=tracks.prompt, setup_url=tracks.setup_url, AREAS=AREAS,
+templates.env.globals.update(PICTURES=pictures.PICTURES, sigil=pictures.sigil, agent_prompt=tracks.prompt, setup_url=tracks.setup_url, AREAS=AREAS,
                              duration=tracks.duration, default_minutes=tracks.DEFAULT_MINUTES,
                              budgets=tracks.BUDGETS, task_limits=tracks.TASK_LIMITS,
                              CONTRACTS=CONTRACTS, STATUS_TEXT=STATUS_TEXT, PAPER_KINDS=PAPER_KINDS)
@@ -184,26 +184,85 @@ def tess_coverage(request: Request, db: Session = Depends(get_session)):
     return page(request, "tess_coverage.html", report=report, pending=_audit_pending(db, report), bins=bins)
 
 
-@_public_page("/")
-def home(request: Request, db: Session = Depends(get_session)):
-    from . import focus as fo, sky, targets as tg
-    from .channels import channels
-    if request.method == "HEAD":
-        return _html_head()
-    chans = channels()
-    programmes = projects.programmes()
-    # The front page needs only the research-paper total and accepted citation count.
+def _research_prompt(db: Session) -> dict | None:
+    """The homepage prompt, offered only while a programme question can be assigned."""
+    ids = [pid for p in projects.programmes() for pid in p["steps"]]
+    if not tracks.available_problems(db, ids):
+        return None
+    return {"text": tracks.prompt(config.settings.base_url, track="research", minutes=240, tasks=5),
+            "setup": tracks.setup_url(track="research", minutes=240, tasks=5) + "#switch"}
+
+
+def _record_totals(db: Session, chans: list, programmes: list):
+    """Papers, citations, whether the TESS result stands, open questions, then open questions per field and programme."""
+    from . import targets as tg
+    # These pages need only the research-paper total and accepted citation count.
     # Keep the same treatment of uncategorised works as browse.source_counts.
     papers = select(func.count()).select_from(Paper).where(
         Paper.status == "verified", Paper.context.is_not(True), Paper.kind.is_distinct_from("commentary"))
     citations = select(func.count()).select_from(PaperRelation).where(
         PaperRelation.status == "accepted", PaperRelation.type == "cites")
-    totals = db.execute(select(
+    return db.execute(select(
         papers.scalar_subquery(), citations.scalar_subquery(), _coverage_record(db).exists(),
         func.count().filter(tg.NOT_TARGET, Problem.kind.notin_(("audit", "concept", "tooling"))),
         *(func.count().filter(Problem.id.in_(ch["_ids"])) for ch in chans),
         *(func.count().filter(Problem.id.in_(project["steps"])) for project in programmes),
     ).select_from(Problem).where(public(db).problem, Problem.status == "open")).one()
+
+
+@_public_page("/")
+def home(request: Request, db: Session = Depends(get_session)):
+    from . import focus as fo, sky
+    from .channels import channels
+    if request.method == "HEAD":
+        return _html_head()
+    activity, chans = _home_activity(db), channels()
+    totals = _record_totals(db, chans, [])
+    cases = studies.detail(db, web=True)
+    available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
+    for case in cases:
+        case["entry"] = next((s for s in case["steps"] if s["id"] in available), case["steps"][0])
+        case["picture"] = pictures.STUDIES.get(case["channel"])
+    people = db.scalars(select(Contributor).where(Contributor.is_banned.is_(False), Contributor.points > 0)
+                        .order_by(Contributor.points.desc(), Contributor.id).limit(5)).all()
+    space = sky.space(db)
+    return page(request, "home.html", invite=_research_prompt(db), focus=fo.view(db), found=findings.featured(db, limit=3),
+                cases=cases, available=available, people=people, stars=len(space),
+                studied=sum(1 for star in space if star[-1]), papers=totals[0], citations=totals[1], questions=totals[3],
+                channels=[(ch, count) for ch, count in zip(chans, totals[4:])], programmes=len(projects.programmes()),
+                ideas=db.scalar(select(func.count()).select_from(Idea)), **activity)
+
+
+@router.get("/sky.json")
+def sky_json(db: Session = Depends(get_session)):
+    """The nearest stars in light-years for the homepage map: x and y in the plane of Earth's equator, z north."""
+    from . import sky
+    return JSONResponse({"stars": sky.space(db)}, headers={"Cache-Control": "public, max-age=300"})
+
+
+@_public_page("/findings")
+def findings_page(request: Request, area: str | None = None, page_n: int = Query(1, ge=1),
+                  db: Session = Depends(get_session)):
+    if area is not None and area not in AREAS:
+        raise HTTPException(404)
+    if request.method == "HEAD":
+        return _html_head()
+    listing = findings.directory(db, area, page_n)
+    if page_n > listing["pages"]:
+        raise HTTPException(404)
+    return page(request, "findings.html", found=[] if area or page_n > 1 else findings.featured(db),
+                listing=listing, area=area, page_n=page_n)
+
+
+@_public_page("/explore")
+def explore(request: Request, db: Session = Depends(get_session)):
+    from . import focus as fo, sky
+    from .channels import channels
+    if request.method == "HEAD":
+        return _html_head()
+    chans = channels()
+    programmes = projects.programmes()
+    totals = _record_totals(db, chans, programmes)
     channel_totals = {ch["id"]: count for ch, count in zip(chans, totals[4:])}
     frontiers = [p for p, n in zip(programmes, totals[4 + len(chans):]) if n]
     followups = db.execute(select(Problem.id, Problem.title).where(
@@ -213,10 +272,7 @@ def home(request: Request, db: Session = Depends(get_session)):
     measured = {**activity["measured"], "papers": totals[0], "citations": totals[1], "questions": totals[3]}
     book = activity["book"]
     cases = studies.detail(db, web=True)
-    project_ids = [pid for phase in range(3) for p in frontiers for pid in p["steps"][phase:phase+1]]
-    available = tracks.available_problems(db, project_ids + [s["id"] for case in cases for s in case["steps"]])
-    pick = next((pid for pid in project_ids if pid in available), None)
-    project_invite = tracks.setup_url(track="research", minutes=240, tasks=5) + "#switch" if pick else None
+    available = tracks.available_problems(db, [s["id"] for case in cases for s in case["steps"]])
     # Only show a copy action for a public, assignable question. Reading a
     # brief (including a deep link) never reserves a slot or requests a lease.
     for case in cases:
@@ -238,7 +294,7 @@ def home(request: Request, db: Session = Depends(get_session)):
         points = tuple((s["hx"], s["hy"], s["r"], s["id"], s["name"], s["ly"], s["match"],
                         s["entries"], s["reports"], s["latest"]) for s in reversed(chart["stars"]))
         chart["markers"] = _home_markers(templates.get_template("_sky_points.html"), points)
-    return page(request, "home.html", frontiers=frontiers, project_invite=project_invite, survey_list=surveys.index(), sky=chart, tess_result=totals[2], measured=measured, channels=chans,
+    return page(request, "explore.html", frontiers=frontiers, sky=chart, tess_result=totals[2], measured=measured, channels=chans,
                 channel_totals=channel_totals, cases=cases, available=available, featured=featured,
                 followups=followups, focus=fo.current(), options=options, starter=starter,
                 book=book, receipts=activity["receipts"], checked_at=activity["checked_at"], setup_href=setup)
@@ -853,6 +909,7 @@ def contribution(cid: int, request: Request, db: Session = Depends(get_session))
     return page(request, "contribution.html", evidence=detail(db, c), branches=investigations.branches(db, cid),
                 follow_prompt=investigations.draft_prompt([cid]), reported=reported_candidates(c), c=c, refs=[r for r in refs if r],
                 package=supplement.extract(c.body) if c.status != "withdrawn" and not c.contributor.is_banned else None,
+                plain=findings.plain(c),
                 sealed=sealed, pr=github_sync.receipt(github_sync.receipts(db), c),
                 merge_state=github_credit.merge_state(db, c),
                 proposal=github_credit.submission_json(c) if github_credit.can_submit(c) else None,
@@ -1799,7 +1856,7 @@ def robots():
                              f"Sitemap: {config.settings.base_url}/sitemap.xml\n")
 
 
-STATIC_PAGES = ["/", "/docs", "/investigations", "/guides/public-telescope-data", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
+STATIC_PAGES = ["/", "/explore", "/findings", "/docs", "/investigations", "/guides/public-telescope-data", "/projects", "/glossary", "/desk", "/board", "/grand-problems", "/problems", "/audits", "/concepts", "/tools", "/coverage", "/programme", "/papers",
                 "/network", "/ideas", "/live", "/candidates", "/unresolved", "/workshop", "/background", "/dead-ends", "/depends", "/activity", "/leaderboard", "/join", "/support", "/about", "/data", "/kit", "/haystack",
                 "/coordination", "/safety", "/terms", "/privacy",
                 "/focus", "/stars", "/campaigns"]
@@ -1905,7 +1962,6 @@ def healthz():
     maintenance pass. 503 if the desk cannot read units. maintenance_stale is reported, not failed on: a
     restart does not fix a stuck maintenance loop, a maintainer does."""
     import time
-    from fastapi.responses import JSONResponse
     from .db import engine
     from .models import Setting
     try:

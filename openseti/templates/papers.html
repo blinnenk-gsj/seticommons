@@ -11,7 +11,7 @@
   <p class="lead">{{ '{:,}'.format(counts.research) }} SETI publications, {{ '{:,}'.format(counts.context) }} background sources and {{ '{:,}'.format(counts.commentary) }} items of news and commentary. The catalogue checks identifiers. Independent readers check the claims.</p>
   <nav class="library-links" aria-label="Explore the literature">
     {% if cases %}<a href="{{ '/papers' if filtered else '' }}#by-question">Read by question ↓</a>{% endif %}
-    <a href="/network">Citation network {{ icon('arrow',15) }}</a>
+    <a href="/network">Literature map {{ icon('arrow',15) }}</a>
   </nav>
 </header>
 <details id="map" class="timeline">

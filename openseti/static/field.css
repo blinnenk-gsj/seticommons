@@ -8,11 +8,11 @@ h3 {font-weight:600}
 h1,h2,h3,summary,.reading-row>* {overflow-wrap:anywhere}
 header.top,.wrap header {box-shadow:none}
 body :is(.btn,.header-join,.card,.session-launch,.session-brief,.batch-join,.copy-start,.agent-brief,.case-list a,.nav-disclosure>div) {border-radius:var(--radius)}
-header.top .brand {font-size:1.2rem;letter-spacing:-.028em;font-weight:650}
+header.top .brand {font-size:var(--t-large);letter-spacing:-.028em;font-weight:650}
 nav.main a,nav.main summary {font-weight:500}
 main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.step-report,.atlas-ref) {font-family:var(--mono);font-weight:500}
-.crumbs {font-size:.8rem}
-.sky-label,.stage-index,.plot-head {display:flex;align-items:center;gap:10px;font:500 .735rem/1.55 var(--mono);letter-spacing:.065em;text-transform:uppercase;color:var(--accent)}
+.crumbs {font-size:var(--t-small)}
+.sky-label,.stage-index,.plot-head {display:flex;align-items:center;gap:10px;font:500 var(--t-small)/1.55 var(--mono);letter-spacing:.065em;text-transform:uppercase;color:var(--accent)}
 .sky-label i {flex-shrink:0}
 .open-sky {grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:5%;padding:clamp(36px,4vw,64px) 0 42px}
 .open-sky h1 {font:590 clamp(2.63rem,4.78vw,4.39rem)/1.06 var(--display);letter-spacing:-.047em;margin:18px 0 21px}
@@ -20,15 +20,15 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .sky-invite p {max-width:52ch;font-size:clamp(1rem,1.18vw,1.105rem);line-height:1.56}
 .sky-actions {margin-top:22px}
 .sky-actions a.btn,.batch-join button.btn {border-radius:4px;font-weight:600}
-.sky-cost {font-size:.835rem;letter-spacing:.001em}
+.sky-cost {font-size:var(--t-small);letter-spacing:.001em}
 .lens-plot {margin:0;min-width:0;border-block:1px solid var(--ink);padding:12px 0 15px;align-self:center}
 .plot-head {justify-content:space-between;gap:10px;letter-spacing:.032em;flex-wrap:wrap}
 .plot-head span:last-child {color:var(--muted)}
 .lens-plot svg {display:block;font-family:var(--mono);width:100%;margin:6px 0}
 .lens-plot figcaption {border-top:1px solid var(--line);padding:14px 0 0}
-.lens-plot figcaption>a {display:block;color:var(--ink);font-weight:590;line-height:1.32;font-size:1.14rem}
+.lens-plot figcaption>a {display:block;color:var(--ink);font-weight:590;line-height:1.32;font-size:var(--t-large)}
 .lens-plot figcaption>a:hover {color:var(--accent)}
-.lens-plot figcaption>span {display:block;font-size:.9rem;color:var(--muted);margin-top:5px}
+.lens-plot figcaption>span {display:block;font-size:var(--t-small);color:var(--muted);margin-top:5px}
 .desk-line,.line-work {flex-wrap:wrap;row-gap:2px}
 .desk-line .agent-time {white-space:nowrap;gap:7px}
 .agent-time svg {color:var(--accent)}
@@ -44,48 +44,48 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .atlas-head h2 {font-size:clamp(1.7rem,2.48vw,2.28rem)}
 .programme-list article {display:grid;grid-template-columns:23% minmax(0,1fr) 20%;gap:18px;align-items:center;padding:20px 2px;border-top:1px solid var(--line)}
 .programme-list article:last-child {border-bottom:1px solid var(--line)}
-.programme-list article>a:first-child {color:var(--muted);display:flex;gap:16px;align-items:center;font-size:.95rem}
-.project-number {color:var(--accent);font-size:.83rem}
+.programme-list article>a:first-child {color:var(--muted);display:flex;gap:16px;align-items:center;font-size:var(--t-body)}
+.project-number {color:var(--accent);font-size:var(--t-small)}
 .programme-list h3 {margin:0;font:550 clamp(1.03rem,1.4vw,1.22rem)/1.36 var(--display);letter-spacing:-.014em}
 .programme-list h3>a {color:var(--ink)}
 .programme-list h3 svg {color:var(--accent);margin-left:4px}
-.programme-list .ref {justify-self:end;font-size:.92rem}
+.programme-list .ref {justify-self:end;font-size:var(--t-small)}
 .atlas-entry {border-bottom:1px solid var(--line);padding-bottom:16px}
 .atlas-entry:hover {background:var(--surface)}
 .atlas-entry .atlas-link {padding-bottom:3px;border:0}
-.atlas-ref {display:inline-block;margin-left:calc(19% + 27px);font-size:.79rem}
-.survey-columns .survey-cite {font-size:.93rem;line-height:1.45}
+.atlas-ref {display:inline-block;margin-left:calc(19% + 27px);font-size:var(--t-small)}
+.survey-columns .survey-cite {font-size:var(--t-body);line-height:1.45}
 .guide-layout,.research-programme {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:clamp(30px,6vw,88px);border-top:1px solid var(--ink);padding:32px 0 46px}
 .programme-intro {margin-bottom:28px}
 .programme-intro h1,.guide-layout h2 {margin:9px 0}
 .programme-intro nav {display:flex;gap:10px 26px;flex-wrap:wrap;font-weight:550}
 .research-programme h2 {margin:12px 0 20px;font-size:clamp(1.65rem,2.45vw,2.32rem)}
-.research-programme h3 {font-size:1.12rem;margin:25px 0 6px}
+.research-programme h3 {font-size:var(--t-large);margin:25px 0 6px}
 .research-programme p {margin:8px 0 15px;line-height:1.55}
-.project-steps>p {font-size:1.16rem;line-height:1.42}
+.project-steps>p {font-size:var(--t-large);line-height:1.42}
 .project-steps article {padding:18px 0;border-top:1px solid var(--line)}
-.project-steps article h3 {font-size:1.23rem;margin:6px 0}
+.project-steps article h3 {font-size:var(--t-large);margin:6px 0}
 .project-steps h3 a,.definition h2 a {color:var(--ink)}
 .project-steps article p,.project-theory p,.reading-row p,.definition p,.review-record p {color:var(--muted)}
 .project-steps article>a {font-weight:570}
-.project-receipts {margin-top:9px;font:500 .81rem var(--mono)}
+.project-receipts {margin-top:9px;font:500 var(--t-small) var(--mono)}
 .source-note {display:block;border-top:1px solid var(--line);padding:10px 0}
-.source-note span,.reading-row span {display:block;color:var(--muted);font-size:.9rem}
+.source-note span,.reading-row span {display:block;color:var(--muted);font-size:var(--t-small)}
 .guide-layout {grid-template-columns:18rem minmax(0,1fr)}
-.guide-layout nav a {display:block;padding:5px 0;font-size:.95rem}
+.guide-layout nav a {display:block;padding:5px 0;font-size:var(--t-body)}
 .definition {padding-bottom:22px;margin-bottom:28px;border-bottom:1px solid var(--line)}
 .definition:target,.research-programme:target .project-theory {border-left:2px solid var(--accent);padding-left:18px}
 .definition p {margin:8px 0}
 .field-reading {margin:52px 0 0;border-top:1px solid var(--ink);text-align:left}
 .note-head,.review-record {display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:22px 0}
-.note-head h2,.review-record h2 {font-size:1.38rem;margin:0}
-.reading-row {display:grid;grid-template-columns:22% minmax(0,1fr) 23%;gap:28px;align-items:start;border-top:1px solid var(--line);padding:14px 0;font-size:.96rem;line-height:1.52}
+.note-head h2,.review-record h2 {font-size:var(--t-large);margin:0}
+.reading-row {display:grid;grid-template-columns:22% minmax(0,1fr) 23%;gap:28px;align-items:start;border-top:1px solid var(--line);padding:14px 0;font-size:var(--t-body);line-height:1.52}
 .reading-row p {margin:0}
 .reading-row>a:first-child {color:var(--ink);font-weight:600}
 .review-record {border-block:1px solid var(--line);margin:32px 0}
 .review-record>div {flex:1 1 460px;max-width:75ch}
-.review-record p {font-size:.96rem;margin:7px 0}
-.review-record details {font-size:.92rem;color:var(--accent)}
+.review-record p {font-size:var(--t-body);margin:7px 0}
+.review-record details {font-size:var(--t-small);color:var(--accent)}
 @media(max-width:970px){
  .open-sky h1 {font-size:4.88vw}
  .programme-list article {grid-template-columns:24% minmax(0,1fr) 22%;gap:14px}
@@ -96,73 +96,73 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 @media(max-width:740px){
  .open-sky {gap:28px;padding:28px 0 24px}
  .open-sky h1 {font-size:clamp(1.9rem,9.96vw,3.75rem);margin:15px 0 17px}
- .open-sky .sky-label {font-size:.695rem;max-width:340px}
+ .open-sky .sky-label {font-size:var(--t-small);max-width:340px}
  .sky-actions {gap:14px 20px}
- .sky-cost {font-size:.8rem}
+ .sky-cost {font-size:var(--t-small)}
  .lens-plot {width:100%;border-bottom:0;padding-bottom:0}
- .plot-head {font-size:.675rem}
+ .plot-head {font-size:var(--t-small)}
  .lens-plot svg {margin:0}
  .lens-plot svg text {font-size:17px}
  .lens-plot svg text[x='370'] {font-size:15px}
- .lens-plot figcaption>a {font-size:1.05rem}
+ .lens-plot figcaption>a {font-size:var(--t-body)}
  .programme-list {margin:28px 0 0}
  .programme-list article {grid-template-columns:minmax(0,1fr);gap:7px;padding:17px 0}
- .programme-list article>a:first-child {gap:10px;font-size:.87rem}
- .programme-list .ref {justify-self:start;font-size:.88rem}
- .programme-list h3 {font-size:1.14rem}
+ .programme-list article>a:first-child {gap:10px;font-size:var(--t-small)}
+ .programme-list .ref {justify-self:start;font-size:var(--t-small)}
+ .programme-list h3 {font-size:var(--t-large)}
  .atlas-ref {margin-left:36px}
  .research-programme,.guide-layout,.reading-row {grid-template-columns:minmax(0,1fr);gap:12px}
  .guide-layout nav {columns:2;column-gap:16px}
  .guide-layout nav a {break-inside:avoid}
  .field-reading {margin-top:34px}
  .desk-line .line-work {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:0 12px}
- .desk-line .line-work a,.desk-line .author-count {display:flex;font-size:.84rem;line-height:1.4;flex-wrap:wrap}
- .desk-line .run-state {border:0;font-size:.84rem;gap:6px}
+ .desk-line .line-work a,.desk-line .author-count {display:flex;font-size:var(--t-small);line-height:1.4;flex-wrap:wrap}
+ .desk-line .run-state {border:0;font-size:var(--t-small);gap:6px}
  .desk-line {display:flex;column-gap:8px;padding-bottom:7px}
- .desk-line .agent-time {font-size:.84rem;gap:5px}
+ .desk-line .agent-time {font-size:var(--t-small);gap:5px}
 }
 
 /* The active sky and the agent session use the same controls in both themes. */
 .open-sky .target-map {align-self:center;padding-top:15px;border-top:1px solid var(--line)}
 .open-sky .sky-field {margin:14px 0 16px}
 .open-sky .sky-field .sky-star {stroke-width:.7}
-.open-sky .map-title>a {font:560 .91rem var(--mono);letter-spacing:-.028em}
+.open-sky .map-title>a {font:560 var(--t-small) var(--mono);letter-spacing:-.028em}
 .open-sky .target-readout {margin:12px 0 0}
 .open-sky .sky-actions {gap:10px}
-.sky-actions button.btn,.sky-actions .switch-task,.choose-track :is(a,button),.session-head nav .switch-task,.step-copy .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font:600 .95rem var(--font);border-radius:5px}
+.sky-actions button.btn,.sky-actions .switch-task,.choose-track :is(a,button),.session-head nav .switch-task,.step-copy .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;font:600 var(--t-body) var(--font);border-radius:5px}
 .sky-actions button.btn {padding:14px 20px;cursor:pointer;min-height:49px}
 .sky-actions .switch-task,.session-head nav .switch-task {border:1px solid var(--line);color:var(--ink);background:var(--surface);padding:0 15px;min-height:49px}
 .sky-actions .switch-task:hover,.choose-track :is(a,button):hover,.session-head nav .switch-task:hover {border-color:var(--accent);text-decoration:none}
 .choose-track,.research-links,.step-copy {display:flex;align-items:center;flex-wrap:wrap;gap:9px}
 .choose-track {margin:-5px 0 23px;scroll-margin-top:93px}
-.choose-track :is(a,button) {padding:8px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:.88rem;min-height:39px}
+.choose-track :is(a,button) {padding:8px 13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font-size:var(--t-small);min-height:39px}
 .choose-track [aria-current] {color:var(--accent-ink);background:var(--accent);border-color:var(--accent)}
 .step-copy {gap:15px}
-.step-copy .btn {font-size:.9rem;padding:8px 13px;min-height:38px;color:var(--accent-ink);background:var(--accent);border:0}
-.research-links {gap:12px 32px;margin-top:20px;font-weight:550;font-size:.95rem}
-.prompt-read summary {cursor:pointer;color:var(--accent);font-size:.9rem;font-weight:540}
-.session-launch .session-actions .primary-action {justify-content:center;min-height:50px;width:100%;font-size:1.06rem}
+.step-copy .btn {font-size:var(--t-small);padding:8px 13px;min-height:38px;color:var(--accent-ink);background:var(--accent);border:0}
+.research-links {gap:12px 32px;margin-top:20px;font-weight:550;font-size:var(--t-body)}
+.prompt-read summary {cursor:pointer;color:var(--accent);font-size:var(--t-small);font-weight:540}
+.session-launch .session-actions .primary-action {justify-content:center;min-height:50px;width:100%;font-size:var(--t-body)}
 .session-launch .session-actions {flex-wrap:wrap}
 .programme-intro .sky-actions,.support-hero .sky-actions {display:flex;align-items:center;flex-wrap:wrap;gap:18px}
-.programme-intro nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));column-gap:14px;row-gap:4px;font-size:.91rem}
+.programme-intro nav {display:grid;grid-template-columns:repeat(auto-fit,minmax(216px,1fr));column-gap:14px;row-gap:4px;font-size:var(--t-small)}
 .programme-intro nav a {padding:7px 0}
 @media(max-width:680px){
  .open-sky .map-title {flex-wrap:wrap;gap:8px}
- .open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:.88rem;padding:9px 12px;min-height:45px}
+ .open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:var(--t-small);padding:9px 12px;min-height:45px}
  .choose-track {display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:0 0 16px}
- .choose-track :is(a,button) {font-size:.8rem;padding:7px 4px;text-align:center}
+ .choose-track :is(a,button) {font-size:var(--t-small);padding:7px 4px;text-align:center}
  .session-head nav .switch-task {min-height:40px}
  .session-setup .session-launch {order:-1}
  .session-setup:has(.session-brief a[href^="/problems/"]) .session-brief {order:-2}
  .session-setup .session-brief {margin-top:5px}
- .session-head h1 {font-size:1.95rem}
+ .session-head h1 {font-size:var(--t-title)}
  .step-copy {gap:10px}
  .target-readout span {overflow-wrap:anywhere}
 }
-@media(max-width:374px){.open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:.8rem;gap:4px;padding:8px}.choose-track :is(a,button){font-size:.75rem}}
+@media(max-width:374px){.open-sky .sky-actions button.btn,.sky-actions .switch-task {font-size:var(--t-small);gap:4px;padding:8px}.choose-track :is(a,button){font-size:var(--t-small)}}
 
 .manuscript-actions,.paper-reader nav {display:flex;align-items:center;flex-wrap:wrap;gap:8px 24px;padding:13px 0;font-weight:560;border-block:1px solid var(--line)}
-.paper-reader {max-width:740px;margin:auto;font-size:1.06rem;overflow-wrap:anywhere;line-height:1.72}
+.paper-reader {max-width:740px;margin:auto;font-size:var(--t-body);overflow-wrap:anywhere;line-height:1.72}
 .paper-reader nav {justify-content:space-between;margin-bottom:28px}
 .paper-reader .sky-label {margin:25px 0 12px}
 .paper-reader h1 {font-size:clamp(1.75rem,3.1vw,2.6rem);line-height:1.14}
@@ -175,7 +175,7 @@ main :is(.crumbs,.eyebrow,.sky-label,.stage-index,.plot-head,.project-number,.st
 .report-outputs {margin:0}
 .report-outputs > div {border-top:1px solid var(--line);padding:10px 0}
 .report-outputs > div:last-child {padding-bottom:0}
-.report-outputs dt {font-size:.82rem;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.report-outputs dt {font-size:var(--t-small);line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
 .report-outputs dd {margin:4px 0 0;font-variant-numeric:tabular-nums;font-weight:600;overflow-wrap:anywhere}
 .report-outputs dd span {display:inline-block;max-width:100%;font-weight:400}
 .report-links a {display:inline-block;white-space:nowrap;margin-right:8px}

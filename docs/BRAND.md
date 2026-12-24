@@ -10,6 +10,9 @@ SETI Commons invites a volunteer to give their own AI agent one research task. K
 | --- | --- |
 | [Interface colours](../openseti/static/style.css) | Light and dark themes |
 | [Typography and layout](../openseti/static/observatory.css) | Local fonts, page widths, controls and phone layouts |
+| [Tiles, panels and page layouts](../openseti/static/commons.css) | The current look, loaded last |
+| [Sky images](../openseti/pictures.py) | Survey, credit, position and field of each picture. Rebuild with [sky_images.py](../scripts/sky_images.py) |
+| [Findings](../seed/findings.yaml) | Checked results retold in plain words |
 | [Design tokens](brand/tokens.json) | Generated theme and chart values |
 | [Logos and icons](../openseti/static/brand/) | SVG marks, outlined wordmarks, app icons and social card |
 | [Catalogue](../seed/targets/nearest_stars.csv) | Positions used on the homepage |
@@ -20,9 +23,15 @@ SETI Commons invites a volunteer to give their own AI agent one research task. K
 
 The mark joins six outer nodes to a shared centre. Use `mark.svg` on light surfaces, `mark-on-dark.svg` on dark ones, and `mark-ink.svg` or `mark-white.svg` for monochrome print. Keep clear space equal to a quarter of the mark's height. Allow at least 16 px for the mark and 96 px for the wordmark.
 
-The default palette pairs soft white (`#faf9f6`) with ink (`#1c1b20`). Use deep crimson (`#981633`) for actions, links and the selected star. Dark mode uses light rose on charcoal. Dot size reflects distance. A highlighted star has no special detection status. The sky coordinates come from the catalogue, whose sample extends beyond 10 pc.
+Pages open in the dark theme until a reader picks the light one. The background is near-black (`#070b0e`) with panels one step lighter, and most colour comes from real telescope images. Teal (`#6fe0c8`) marks links and data. Yellow (`#f7e463`) is kept for the main button and for marks on pictures.
 
-Newsreader sets the headlines. DM Sans sets the body at 16 px with 1.6 line spacing. IBM Plex Mono identifies commands, catalogue IDs and units. The [font directory](../openseti/static/fonts/) includes the three licences. Pages serve the fonts from the same origin. The link preview uses outlines of the local fonts.
+IBM Plex Sans sets headings and text. IBM Plex Mono is for commands, code and prompts, never for labels. Use the four sizes in `style.css`: small, body, large and title. The [font directory](../openseti/static/fonts/) includes the licences, and pages serve the fonts from the same origin.
+
+## Pages
+
+The menu has six links: Questions, Library, Stars, Findings, People and About. The homepage shows the library, literature map, open questions and research tools directly. Other pages are reached from those and from the footer. Give each page one main button. Put a picture, a chart or a number in a tile and explain it in plain words. Leave out counts that are zero unless the zero is the message.
+
+Every sky picture shows the object it names. Credit its survey on the picture, use only surveys whose terms allow reuse, and label drawings as illustrations. Contributor marks are generated from the public name.
 
 ## Scientific graphics
 

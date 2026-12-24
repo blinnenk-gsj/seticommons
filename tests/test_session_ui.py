@@ -115,13 +115,13 @@ def test_review_invitation_leads_to_recorded_independent_verdict(client, agents)
         prompt = _prompt(client.get(page).text)
         assert "join.txt?track=review" in prompt and "Submit each blind verdict" in prompt
         assert "track=read" in _prompt(client.get(page + "?track=read").text)
-    assert "Review another volunteer" in client.get("/").text
+    assert "review another volunteer" in client.get("/explore").text
     instructions = client.get("/join.txt?track=review").text
     assert "GET /api/v1/desk/next?track=review " in instructions and "review_recorded" in instructions
     assert author.next(track="review").status_code == 404
     task = reader.next(track="review").json()
     assert task["unit"]["kind"] == "review"
-    assert "Review another volunteer" not in client.get("/").text
+    assert "review another volunteer" not in client.get("/explore").text
     result = reader.answer(task["lease"]["id"], review()).json()
     assert result["review_recorded"] and result["contribution_status"] == "reviewed"
     assert "join.txt?track=review" in _prompt(client.get("/join").text)

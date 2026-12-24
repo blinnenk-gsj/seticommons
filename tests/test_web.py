@@ -80,8 +80,12 @@ def test_network_api(client):
 
 
 def test_home_has_copyable_join_line(client):
-    r = client.get("/", headers={"accept": "text/html"})
-    assert 'data-copy="Read ' in r.text and "/join.txt?track=" in r.text and "and follow it" in r.text
+    """No programme question is open here, so the homepage links to the desk, which has a prompt to copy.
+    test_launch_content checks the homepage prompt with the real questions."""
+    home = client.get("/", headers={"accept": "text/html"}).text
+    assert "data-ask" not in home and "Choose a task for your agent" in home
+    r = client.get("/desk", headers={"accept": "text/html"})
+    assert "/join.txt?track=" in r.text and "and follow it" in r.text
 
 
 def test_support_page_without_payment_link(client):
@@ -294,7 +298,7 @@ def test_me_has_profile_url_and_feedback_reaches_maintainers(client):
 
 def test_live_regions_refresh_in_place(client):
     assert 'data-refresh="live-page"' in client.get("/live").text
-    assert 'data-refresh="home-live"' in client.get("/").text
+    assert 'data-refresh="home-live"' in client.get("/explore").text
     assert "data-refresh" in client.get("/static/site.js").text
 
 
@@ -335,8 +339,8 @@ def test_profile_lists_every_model_used(client):
 
 
 def test_home_shows_citation_network_preview(client):
-    html = client.get("/").text
-    assert "Follow the citations" in html and 'id="home-net"' in html and "network-preview.bin" in html
+    html = client.get("/explore").text
+    assert 'href="/network"' in html and 'id="home-net"' in html and "network-preview.bin" in html
     assert "/api/v1/graph?" not in html and "/static/network.js" not in html
 
 
