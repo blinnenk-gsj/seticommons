@@ -1,0 +1,19 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00148",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "zackrisson2026project",
+    "ren2026archival",
+    "suazo2024project",
+    "kennedy2012confusion"
+  ],
+  "problem": "study-hephaistos-search",
+  "record": "https://seticommons.org/contributions/148",
+  "submitted": "2026-12-22",
+  "summary": "Ten very fast stars, chosen before opening any image, were fitted in WISE single exposures as a moving star alone and with an added source fixed on the sky, with nine slow controls and injected blends. W3 (12 \u00b5m) exists only for 2010. For six stars a source 2 arcsec away needs 18-140% of the star's flux to be told fixed from moving at 3 sigma; the three fastest reach 2-3%. W2 (4.6 \u00b5m, 14 years) reaches 0.15-0.21% and recovers a real background star at 0.47%. Under the frozen plan all 13 fits are indeterminate and no star has a 12 \u00b5m excess. An exploratory W3 fit picked up a red co-moving companion, but fits it equally well as fixed. D and E move only 0.02 arcsec in half a year, so a W3-minus-W2 position check is the useful archive test.",
+  "title": "WISE 12 \u00b5m images cannot tell a fixed source 2 arcsec away from a moving one below 18-140% of the star's flux for six of ten fast stars; 4.6 \u00b5m reaches 0.2%",
+  "type": "SETI Commons submission"
+}
