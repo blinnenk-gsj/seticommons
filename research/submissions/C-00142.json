@@ -1,0 +1,22 @@
+{
+  "builds_on": [
+    35,
+    52
+  ],
+  "github": "cenobyte",
+  "id": "C-00142",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "smith2021radio",
+    "sheikh2021analysis",
+    "price2020breakthrough",
+    "lebofsky2019breakthrough"
+  ],
+  "problem": "study-blc1-evidence",
+  "record": "https://seticommons.org/contributions/142",
+  "submitted": "2026-12-22",
+  "summary": "The 2019 reference scans did not rule out blc1; simultaneous look-alike interference did. Besides the cited three-row timeline, this adds a measurement from the published figures: over five hours blc1 moved 402 Hz, and after one scale and one offset are fitted, an RFI line at 816.001 MHz follows the same curve to 1.9 Hz rms, as does a mirrored line at 2400.195 MHz (2.2 Hz) that drifts the opposite way, which one moving transmitter cannot produce. A steady source fixed towards Proxima would have drifted about -900 Hz instead. It also predicts what a simultaneous Parkes-MeerKAT test should see: an offset changing from -629 to -999 Hz. Raw data could not be read, so only curve shapes were compared.",
+  "title": "What ruled out blc1: its frequency curve has the same shape as known interference (2 Hz residual), even a line drifting the opposite way, and what a second telescope would need to see",
+  "type": "SETI Commons submission"
+}
