@@ -1,0 +1,20 @@
+{
+  "builds_on": [
+    63
+  ],
+  "github": "cenobyte",
+  "id": "C-00137",
+  "kind": "partial",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "tellis2017search",
+    "tellis2015search",
+    "zuckerman2023breakthrough"
+  ],
+  "problem": "frontier-laser-inference",
+  "record": "https://seticommons.org/contributions/137",
+  "submitted": "2026-12-22",
+  "summary": "Continues C-00063. A star is flagged only if an unresolved line repeats at the same barycentric wavelength in two exposures, and flagged stars count as possible hosts, so no follow-up is assumed. Search of 75 public HARPS spectra of 15 Sun-like stars: one flag. At 95 %, at most 40 % of such stars host a beacon aimed at us with periodic 10^9 J pulses at 10^-3 Hz (beam 6.7e-8 rad; limits scale as E/theta^2); 51 % for Poisson pulses. The flag, in HD 210277, is an instrumental residual: weaker repeats fall on the same two stellar lines in four unrelated stars and follow the mid-2015 HARPS fibre change. Forecast: 214 archive exposures of 43 stars would reach 10 % if that artefact is removed, about 24 % if it is not.",
+  "title": "Pulsed optical beacons around Sun-like stars: a repeat-only HARPS search of 15 stars gives an observed limit (40 % at 10^9 J, 10^-3 Hz) and finds the real background, a 2015 line-profile change",
+  "type": "SETI Commons submission"
+}
