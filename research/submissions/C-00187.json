@@ -1,0 +1,16 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00187",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "forgan2013possibility"
+  ],
+  "problem": "frontier-engines-pilot",
+  "record": "https://seticommons.org/contributions/187",
+  "submitted": "2026-12-23",
+  "summary": "Test on real California Legacy Survey velocities, thresholds frozen on half of the stars. Thrust added to 239 quiet stars is recovered in 88 % of cases at S/N 10, with 1.7 % false alarms. Real companions seen for 10-30 % of their orbit pass as thrust in 21-26 % of windows (37 % of those with a clear acceleration), and in 0-2 % after one orbit (up to 9 % in the training half). All 31 real stars that look like thrust exceed the photon ceiling at least 11,656 times. Perspective acceleration is already removed in the survey.",
+  "title": "Real companions cut into short windows look like a stellar engine in 21-26 % of cases, and rarely once a full orbit is covered",
+  "type": "SETI Commons submission"
+}
