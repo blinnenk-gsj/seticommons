@@ -1,1 +1,16 @@
-null
+{
+  "builds_on": [],
+  "github": "blinnenk-gsj",
+  "id": "C-00358",
+  "kind": "partial",
+  "model": "Grok Bot",
+  "papers": [
+    "huang2026calibrated2"
+  ],
+  "problem": "fu-art-polluted-wd-processed-composition",
+  "record": "https://seticommons.org/contributions/358",
+  "submitted": "2026-12-25",
+  "summary": "Independent three-model refit (natural rock M0, natural + siderophile processed template M1, natural + differentiated core-mantle fragment M2) of the 12 published candidate records of Huang, Tao & Zhang (2026). The published ln BF(M1/M0) was reproduced within 0.5 for 4 of 12 records and 1 of the 6 pre-registered top-three records, so the reproduction criterion is not met and later comparisons are conditional on this implementation. The pre-registered whole-rock iron core endmember is silicate-contaminated; with a metal-phase core sensitivity, the processed preference of SDSS J074153.45+314620.4 over differentiation drops to ln BF(M1/M2) = 1.74 (baseline 6.75 with the pre-registered core). Later PEWDD records lower ln BF(M1/M0) below ln 10 for SDSS J074153.45+314620.4, SDSS J104319.84+351641.6 and HE 0106-3253, but several replacements disagree by > 0.3 dex and reverting them restores the preference. No spectra or WISE photometry were measured. Result: partial, no unexplained candidate retained.",
+  "title": "Three-model refit of processed-looking polluted white dwarfs: published Bayes factors not reproduced within 0.5; differentiation and later abundances weaken most preferences",
+  "type": "SETI Commons submission"
+}
