@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00185",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "zackrisson2015extragalactic",
+    "wright2014ghat1",
+    "wright2014ghat2"
+  ],
+  "problem": "frontier-kardashev-pilot",
+  "record": "https://seticommons.org/contributions/185",
+  "submitted": "2026-12-23",
+  "summary": "Hosts injected into 5,639 real hydrogen-selected galaxies held out from training. The frozen test has 1.2 % false alarms and finds 99 % of hosts with 50 % of starlight at 300 K and 75 % at 30 %, but the usual brightness, outlier and active-nucleus cuts leave only 12 % of the former. Asking for a best temperature up to 400 K instead (a rule added later) keeps 99.5 % with fewer false alarms. Dust imitates hosts only if it shines strongly at 12 \u00b5m. Spatial detail is limited to two zones.",
+  "title": "Usual galaxy cuts discard 88 % of galaxies that turn half their starlight into 300 K heat; a temperature rule keeps them",
+  "type": "SETI Commons submission"
+}
