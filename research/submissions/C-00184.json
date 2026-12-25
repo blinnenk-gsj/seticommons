@@ -1,0 +1,16 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00184",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "forgan2013possibility"
+  ],
+  "problem": "frontier-engines-inference",
+  "record": "https://seticommons.org/contributions/184",
+  "submitted": "2026-12-23",
+  "summary": "Fits of 708 California Legacy Survey stars miss the strongest radiation-driven engine by a factor of about 49,000, so present data set no limit. Simulations with distant planets and stellar companions show that 300 Sun-like stars can exclude a 10 % share in 30 years if a year of data reaches 0.07 mm/s, or in 100 years at 0.5 mm/s. A claimed engine cannot be told from unseen planets before about 500-1,000 years. The Galactic pull must be known to about 1 %.",
+  "title": "Stellar engines: 0.07 mm/s for 30 years could exclude a 10 % share, but confirming one takes 500-1,000 years because planets imitate it",
+  "type": "SETI Commons submission"
+}
