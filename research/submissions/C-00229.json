@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00229",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "suazo2022project",
+    "suazo2024project",
+    "contardo2024datadriven"
+  ],
+  "problem": "artifacts-waste-heat-selection-function",
+  "record": "https://seticommons.org/contributions/229",
+  "submitted": "2026-12-23",
+  "summary": "I injected model swarms into real Gaia DR3 + 2MASS + AllWISE rows (8.7 million Hephaistos-like trials) and ran copies of two published selections. Among stars that pass its flags, the Hephaistos-like search reaches 90 % at 300 K for a covering factor near 0.07 (G dwarfs, 50 and 200 pc; M dwarfs, 50 pc), but peaks at 73 % for M dwarfs at 200 pc. Its flags and catalogue match remove 19-84 % of stars first, so counted over all stars it never reaches 90 %. The Contardo-Hogg-like search peaks at 25 % of flagged G dwarfs at 200 pc and 2 % at 50 pc for 300 K, because the swarm dims the star out of the main-sequence sample; M dwarfs and low latitudes are excluded by design. The copies select 7 of 7 published Hephaistos candidates, and 48 of 53 Contardo-Hogg candidates at the main cut but 15 of 53 at all cuts, because my training set is much smaller. The published 100 pc limit at 90 % coverage is recovered within a factor 1.4 with Bayesian distances; the 10 % coverage value is not (0.41). Image classification and visual inspection are not reproduced, so all values are upper bounds.",
+  "title": "Completeness of two infrared Dyson-sphere searches: quality flags cap Hephaistos, and dimming removes 300 K hosts from the Contardo-Hogg sample",
+  "type": "SETI Commons submission"
+}
