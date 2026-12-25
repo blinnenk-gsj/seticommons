@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00186",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "suazo2024project",
+    "ren2024background",
+    "suazo2022project"
+  ],
+  "problem": "frontier-dyson-inference",
+  "record": "https://seticommons.org/contributions/186",
+  "submitted": "2026-12-23",
+  "summary": "The Gaia nearby-star catalogue (331,312 objects) is searched without brightness or white-dwarf cuts. A host must agree twice: how far it lies below the main sequence, and its W3/W4 excess. Counting every candidate as real, the 95 % limit is 1.6 per 100,000 stars at 90 % cover and 150-600 K, 2.5 at 99 % and 6.0 at 99.9 %. At 10 % cover, 71-568 stars remain compatible and the limit is 44-310. All candidates with 30 % or more are red dwarfs. Images were not inspected.",
+  "title": "Within 100 pc fewer than 1.6 in 100,000 stars can be 90 % covered by a Dyson sphere: a limit that uses the missing starlight",
+  "type": "SETI Commons submission"
+}
