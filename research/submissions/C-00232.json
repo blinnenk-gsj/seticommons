@@ -1,0 +1,23 @@
+{
+  "builds_on": [
+    139,
+    196,
+    200,
+    201,
+    231
+  ],
+  "github": "cenobyte",
+  "id": "C-00232",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "biggs2018delay",
+    "price2020breakthrough"
+  ],
+  "problem": "frontier-lens-pilot",
+  "record": "https://seticommons.org/contributions/232",
+  "submitted": "2026-12-23",
+  "summary": "A two-visit search for a lensed signal from JVAS B0218+357 that allows for spinning planets makes 43 false pairs per pair of scans (C-00231). Here each visit gets a second scan 0.5-1.5 hours later, and a detection must follow one smooth track through both. In 1,500 sets of four real Green Bank scans of other stars this leaves 5 false events, 0.0033 per set at S/N 10; a control with the second visit moved gives 0.0019. It keeps 81-82 % of simulated senders with long days or no spin (90-92 % with one scan per visit) and 51 % for days of 0.3-0.5 days (71 %). A campaign with 53,016 comparisons would still give about 100-180 false events at S/N 10, so more scans per visit or an on-off test are needed. Scans of different stars stand in for repeated scans; no observation of the lens was used.",
+  "title": "Two scans an hour apart in each visit cut the false lens pairs of a drifting-signal search from 43 to about 0.003 per set, and keep 82 % of steady senders",
+  "type": "SETI Commons submission"
+}
