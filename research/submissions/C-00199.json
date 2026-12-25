@@ -1,0 +1,16 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00199",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "cody2022technosignatures"
+  ],
+  "problem": "horizon-transit-shadows",
+  "record": "https://seticommons.org/contributions/199",
+  "submitted": "2026-12-23",
+  "summary": "A search of 3,159 TESS light curves of 1,199 transiting-planet hosts, with frozen code and 4,251 control stars, leaves five stars with dips above 1 %. Four have a known or simple cause; TOI-5238 is probably scattered light but is counted. At most 5.1 % of the systems can have 5 % dips of 6 h once a year, and 0.92 % ten times a year (95 %). Added 5 % dips are found in 92 % of usable time, 1 % dips almost never. Rare dips stay open: the median star has 18 days.",
+  "title": "Deep irregular dips are rare in 1,177 transiting systems seen by TESS: at most 5.1 % can have one 5 % dip a year, but the median star was watched only 18 days",
+  "type": "SETI Commons submission"
+}
