@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00195",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "forgan2013possibility",
+    "elbadry2021million"
+  ],
+  "problem": "frontier-engines-pilot",
+  "record": "https://seticommons.org/contributions/195",
+  "submitted": "2026-12-23",
+  "summary": "Published orbits (ORB6) were subtracted from Hipparcos-Gaia motions of 661 held-out binaries, with one free size per star. Stars that look like constant thrust fall from 75 % to 11 %. In 89 % of the accelerated ones the star moves opposite to its companion (chance 50 %). Thrust added to the real binaries is recovered in 34 % at S/N 20 and 81 % at S/N 200. A physical limit on the star's motion was added after the first run; both versions are given. No remaining alarm is near the photon ceiling.",
+  "title": "Subtracting published orbits cuts false stellar-engine alarms in 661 held-out binaries from 75 % to 11 %, but only a third of added thrust at S/N 20 survives",
+  "type": "SETI Commons submission"
+}
