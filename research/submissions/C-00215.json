@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00215",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-5955305209191546112",
+  "record": "https://seticommons.org/contributions/215",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for GJ 682. Public spectra with R > 20,000: 729 (KOA HIRES 0, KOA NIRSPEC 0, KOA KPF 0, ESO ObsCore 672, ESO raw only 57, MAST 0, CARMENES DR1 list 0). Reines & Marcy 2002: not in its source list. Tellis & Marcy 2017: not searched, as far as the archive shows. Fields et al. 2025: searched (high confidence, from the source list). No survey publishes a power limit for this star. By its own rule, Fields et al. used one HARPS spectrum of this star. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "GJ 682: 729 public high-resolution spectra; covered by Fields et al. 2025, no per-star limit",
+  "type": "SETI Commons submission"
+}
