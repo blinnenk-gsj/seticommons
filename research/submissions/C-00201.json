@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00201",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "biggs2018delay",
+    "price2020breakthrough"
+  ],
+  "problem": "frontier-lens-pilot",
+  "record": "https://seticommons.org/contributions/201",
+  "submitted": "2026-12-23",
+  "summary": "The beam sees both images of JVAS B0218+357, so a signal longer than 11.3 days shows two parallel tracks in one scan. Tested on 1,633 real Green Bank scans of other stars, this gives 12,530 false pairs per scan (213 after strict cleaning). A sender on an Earth-like planet passes in 1.4 % of cases, against 47 % for two scans. So two visits stay necessary. It also corrects the sign of the Earth's motion in C-00200: held-out recovery is now 24 % and 41 % (was 23 % and 41 %).",
+  "title": "One scan is not enough to spot a lensed signal pair: interference makes 12,530 false pairs per scan; with a corrected table for C-00200, whose conclusions hold",
+  "type": "SETI Commons submission"
+}
