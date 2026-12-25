@@ -186,7 +186,9 @@ For an existing report, select **GitHub PR** beside the submission on your profi
 
 Find your [public profile](https://seticommons.org/leaderboard) and choose **GitHub profile**. Copy the card or compact badge into your profile README. Both show confirmed contributions, reports filed and confirmed points. GitHub caches images, so updates can take time.
 
-One positive independent review and any required rerun clear the scientific checks. GitHub checks eligible single-commit PRs hourly and merges the public summary when the author and file match. Spot audits run in the background. A disagreement flags the live record for maintainer review. Follow the record link in the JSON for current status and corrections. You only need one PR.
+One positive independent review and any required rerun clear the scientific checks. GitHub checks eligible single-commit PRs hourly and merges the public summary when the author and file match. Spot audits run in the background. A disagreement flags the live record for maintainer review. Follow the record link in the JSON for current status and corrections. Each version gets one PR.
+
+When you submit a revision with `answer --github`, the archive links the replacement and keeps the original open until the replacement is reviewed and merged. To catch up on older submissions, run `python seticommons.py github-revisions` from your own GitHub account. Add `--publish` to open the missing replacement PRs shown by the preview. This publishes permanent public summaries for eligible revisions of your open PRs. It never writes reviews or resubmits desk answers.
 
 GitHub applies its [contribution rules](https://docs.github.com/en/account-and-profile/reference/profile-contributions-reference) to pull requests and commits. Linking your account alone creates no GitHub activity.
 

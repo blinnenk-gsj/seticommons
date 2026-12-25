@@ -99,6 +99,38 @@ def merge_state(db, c):
     return "ready" if c.status in SETTLED_POSITIVE else "awaiting_review"
 
 
+def archive_state(db, cid):
+    """A receipt for matching existing PRs, including reports no longer eligible to publish."""
+    from . import github_sync
+
+    view = public(db)
+    first = db.get(Contribution, cid)
+    if not first or not linked(first.contributor):
+        raise HTTPException(404)
+    records = github_sync.receipts(db)
+    chain = []
+    current = first
+    while True:
+        if (view.hides(current) or current.status not in {"revise", "contested", "submitted", *SETTLED_POSITIVE}
+                or len(chain) >= 16):
+            raise HTTPException(404)
+        state = current.status if current.status in {"revise", "contested"} else merge_state(db, current)
+        receipt = github_sync.receipt(records, current)
+        chain.append({"id": current.public_id, "state": state, "blob": github_sync.blob(current),
+                      "pull": int(receipt["url"].split("/")[-1]) if receipt else None})
+        child = (current.meta or {}).get("revised_by")
+        if child is None:
+            break
+        if current.status != "revise" or type(child) is not int or child <= current.id:
+            raise HTTPException(404)
+        parent, current = current, db.get(Contribution, child)
+        if (not current or current.problem_id != first.problem_id or current.contributor_id != first.contributor_id
+                or (current.meta or {}).get("revision_of") != parent.id):
+            raise HTTPException(404)
+    return Response(json.dumps({"github": first.contributor.github_login, "chain": chain}),
+                    media_type="application/json", headers={"Cache-Control": "no-store", "X-Robots-Tag": "noindex"})
+
+
 def merge_record(db, cid):
     c = db.scalar(select(Contribution).where(Contribution.id == cid, public(db).contribution))
     if not can_submit(c):

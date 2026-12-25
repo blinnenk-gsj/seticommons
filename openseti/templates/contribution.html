@@ -86,6 +86,7 @@
 <details class="cite" id="submission-pr">
   <summary>Open or find a GitHub pull request</summary>
   <p><a href="{{ SOURCE_URL }}/pulls?q=is%3Apr+author%3A{{ c.contributor.github_login }}+{{ c.public_id }}">Check for an existing PR for {{ c.public_id }}</a>. Only @{{ c.contributor.github_login }} can propose this <a href="/contributions/{{ c.id }}/submission.json">public summary</a>. Git history can keep it permanently. Scientific review and points stay here.</p>
+  {% if evidence.revision_of %}<p>This replaces <a href="/contributions/{{ evidence.revision_of }}">an earlier submission</a>. Publish this version with your own account. The archive links the two PRs and closes the old one after this version merges.</p>{% endif %}
   <h3>With your agent</h3>
   <p>With your permission the <a href="/seticommons.py">client</a> opens one PR using GitHub CLI as @{{ c.contributor.github_login }}. One independent positive review and any required rerun clear the scientific checks. Eligible single-commit PRs merge automatically after the author and file checks. <a href="/contributions/{{ c.id }}/merge.json">Check eligibility</a>.</p>
   <pre>python seticommons.py github-pr {{ c.id }} --check
@@ -123,7 +124,8 @@ python seticommons.py github-pr {{ c.id }} --publish</pre>
 {% if c.id == 55 and c.problem_id == "study-sn1987a-evidence" and c.status in ("reviewed","reproduced","accepted") and "217159" in c.body and "279614617" in c.body %}<p><a href="/results/tess-coverage">See the TESS coverage plot and reproduce the measurement →</a></p>{% endif %}
 {% if pr %}
 <p><a href="{{ pr.url }}" rel="noopener">GitHub submission · {{ pr.state }}</a>
-{% if pr.state == 'superseded' %} · See the revised report in the version history.
+{% if pr.state == 'superseded' and evidence.revised_by %} · <a href="/contributions/{{ evidence.revised_by }}#submission-pr">View the next revision</a>. The original stays open until the replacement merges. Authors can check for missing PRs with <code>python seticommons.py github-revisions</code>.
+{% elif pr.state == 'contested' %} · Archiving is on hold while the result is contested.
 {% elif pr.state == 'revision requested' %} · This PR stays on hold until the author submits a new version.
 {% elif pr.state == 'open' %}
  · {{ {'awaiting_review':'Waiting for independent review', 'awaiting_reproduction':'Waiting for an independent rerun', 'ready':'Eligible for merge. GitHub checks run hourly.'}.get(merge_state,'On hold') }}

@@ -30,14 +30,14 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: scripts
-      - name: Compare public records and scientific clearance
+      - name: Verify identity, follow revisions and archive cleared reports
         env:
           PR_NUMBERS: ${{ inputs.numbers }}
           GH_TOKEN: ${{ github.token }}
           APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
         run: |
           if [ "$APPLY" = true ]; then
-            python -I scripts/merge_research.py --apply
+            python -I scripts/merge_research.py --sync --apply
           else
-            python -I scripts/merge_research.py
+            python -I scripts/merge_research.py --sync
           fi

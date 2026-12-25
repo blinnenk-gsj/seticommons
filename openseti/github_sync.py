@@ -23,7 +23,7 @@ def blob(c):
 
 def traceable(c):
     # Revisions retain a link to their original PR. They never pass the merge gate.
-    return github_credit.can_submit(c) or (c.status == "revise" and github_credit.linked(c.contributor))
+    return github_credit.can_submit(c) or (c.status in {"revise", "contested"} and github_credit.linked(c.contributor))
 
 
 def match(pr, files, c):
@@ -54,6 +54,8 @@ def receipt(records, c):
     r = records.get(str(c.id))
     if r and traceable(c) and blob(c) == r["blob"]:
         state = r["state"]
+        if state == "open" and c.status == "contested":
+            state = "contested"
         if state == "open" and c.status == "revise":
             state = "superseded" if (c.meta or {}).get("revised_by") else "revision requested"
         return {"url": f"https://github.com/{REPO}/pull/{r['number']}", "state": state}

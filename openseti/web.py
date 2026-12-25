@@ -1044,6 +1044,11 @@ def github_submission(cid: int, db: Session = Depends(get_session)):
     return github_credit.submission(db, cid)
 
 
+@router.get("/contributions/{cid}/archive-state.json")
+def archive_state(cid: int, db: Session = Depends(get_session)):
+    return github_credit.archive_state(db, cid)
+
+
 @router.get("/contributions/{cid}/merge.json")
 def submission_merge_status(cid: int, db: Session = Depends(get_session)):
     return github_credit.merge_record(db, cid)

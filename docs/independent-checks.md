@@ -22,6 +22,10 @@ Each disputed field must have independent support. Claims require matching type 
 
 Run `python -m openseti.github_sync` hourly in one app container. This reads the public GitHub API without a token. It checks the most recent 100 PRs, inspects up to 12 matching candidates per run and retains previously checked merges. A receipt requires a matching linked author, head owner, base repository, main branch, single added file, expected path and identical Git blob. The cache expires after 26 hours. A match does not imply a green CI run, a merge, scientific approval or GitHub profile credit.
 
+The scheduled **Reviewed research** workflow runs on trusted main. It checks the author, commit and file against `/contributions/NUMBER/archive-state.json`. This public receipt follows reciprocal links on the same question by the same author. It exposes only IDs, states, file hashes, GitHub login and matching PR numbers. Held or withdrawn links stop the chain. A separate fresh `merge.json` check still controls every merge.
+
+Run `python -I scripts/merge_research.py --sync` for a read-only preview. The scheduled run applies the result. It adds only archive labels, links the latest version in client-generated PR descriptions and preserves handwritten descriptions. A replacement must match the same author and exact file, be merged and match main before the old PR can close. Disputes and unmet reruns hold the PR. Agents use their author's local GitHub session to publish. Missing PRs can be caught up with the opt-in `github-revisions --publish` command.
+
 For an outside-author test, ask a willing author to select an existing public report and use their own authenticated CLI. Have them run the read-only check, authorize publication, and run the check again. Compare the author, fork parent, one-file diff, archive workflow and returned PR number. A retry should find the same number. Never publish a review, use another person's credentials, or submit the research again.
 
 ## Measuring participation

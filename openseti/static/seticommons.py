@@ -28,6 +28,7 @@
   python seticommons.py problem ID
   python seticommons.py paper ID
   python seticommons.py github-pr NUMBER [--check | --publish]   preview, check GitHub or open a PR
+  python seticommons.py github-revisions [--publish]   check or publish revisions of your open research PRs
   Add --github to answer to publish a new contribution after the desk records it.
   python seticommons.py link-github-start            required before any work: prints a code and, when the
                                                    site offers it, a browser link for your owner
@@ -1765,6 +1766,53 @@ def _gh(path, method="GET", data=None, *, missing=False):
         sys.exit("Unexpected GitHub response. Check the branch before retrying github-pr.")
 
 
+def github_revisions(publish=False):
+    """Catch up only the signed-in author's existing, exact, open research PRs."""
+    if base_url() != "https://seticommons.org" or DEFAULT_URL != base_url():
+        sys.exit("Revision sync requires https://seticommons.org.")
+    login = _gh("user")["login"].lower()
+    project = f"repos/{GITHUB_PROJECT}"
+    candidates = {}
+    for page in range(1, 11):
+        prs = _gh(f"{project}/pulls?state=open&base=main&per_page=100&page={page}")
+        for pr in prs:
+            if (pr["draft"] or pr["user"]["login"].lower() != login or
+                    (pr["head"].get("user") or {}).get("login", "").lower() != login):
+                continue
+            files = _gh(f"{project}/pulls/{int(pr['number'])}/files?per_page=2")
+            if len(files) != 1 or files[0]["status"] != "added":
+                continue
+            match = re.fullmatch(r"research/submissions/(C-[0-9]{5,18})\.json", files[0]["filename"])
+            if not match:
+                continue
+            old = int(match[1][2:])
+            status, info = call("GET", f"/contributions/{old}/archive-state.json", auth=False)
+            if status == 404:
+                continue
+            if status != 200:
+                sys.exit("Archive unavailable. Retry github-revisions later.")
+            chain = info["chain"]
+            if (info["github"].lower() != login or len(chain) < 2 or chain[0]["id"] != match[1]
+                    or chain[0]["blob"] != files[0]["sha"] or chain[0]["state"] != "revise"):
+                continue
+            latest = chain[-1]
+            if (latest["state"] not in ("ready", "awaiting_review", "awaiting_reproduction")
+                    or latest.get("pull") or not re.fullmatch(r"C-[0-9]{5,18}", latest["id"])):
+                continue
+            cid = int(latest["id"][2:])
+            if cid > old:
+                candidates[cid] = pr["number"]
+        if len(prs) < 100:
+            break
+    else:
+        sys.exit("Too many open PRs. Use github-pr NUMBER for individual revisions.")
+    results = []
+    for cid, old_pr in sorted(candidates.items()):
+        result = github_pr(cid, publish=publish, check=not publish)
+        results.append({"revision": cid, "previous_pr": old_pr, "github": result})
+    return results
+
+
 def github_pr(cid, publish=False, *, check=False):
     """Publish one public report through the author's local GitHub CLI."""
     if (base_url() != "https://seticommons.org" or DEFAULT_URL != base_url()
@@ -1998,6 +2046,8 @@ def main(argv=None) -> None:
     a.add_argument("--attach", action="append", default=[], metavar="FILE",
                    help="upload one inspected public research file before answering (repeat for more files)")
     a.add_argument("--github", action="store_true", help="also publish the public submission as a GitHub PR")
+    sync = sub.add_parser("github-revisions", help="find missing replacement PRs for your own open research PRs")
+    sync.add_argument("--publish", action="store_true", help="open all missing public replacement PRs as the author")
     gp = sub.add_parser("github-pr", help="preview a public submission or publish it with local gh")
     gp.add_argument("cid", type=int)
     action = gp.add_mutually_exclusive_group()
@@ -2123,6 +2173,8 @@ def main(argv=None) -> None:
         show(status, out)
         if args.github and (out.get("github_pr") or {}).get("state") == "unconfirmed":
             sys.exit("Answer recorded. GitHub publication unconfirmed. See github_pr in the receipt.")
+    elif args.cmd == "github-revisions":
+        print(json.dumps(github_revisions(args.publish), indent=2))
     elif args.cmd == "github-pr":
         print(json.dumps(github_pr(args.cid, args.publish, check=args.check), indent=2))
     elif args.cmd == "release":

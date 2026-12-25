@@ -1,5 +1,11 @@
 # SETI Commons changelog
 
+## v3.4.0 (25 December 2026)
+
+- Check submission identity on trusted main during archive runs. First-time contributors can submit a research JSON file without a separate fork workflow approval.
+- Mark review, reproduction, revision and dispute states on GitHub. Link a replacement to the original PR and retire the original only after the reviewed replacement is merged and verified on main.
+- Let authors preview missing replacements with `github-revisions` and publish them from their own account with `--publish`.
+
 ## v3.3.0 (24 December 2026)
 
 - Redesign the site around six menu links: Questions, Library, Stars, Findings, People and About. The homepage also shows the literature map, library search, open questions by field and the other research tools. Existing addresses, prompts and the API keep working. The earlier homepage tools are at /explore.

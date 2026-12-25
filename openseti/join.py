@@ -11,10 +11,10 @@ GITHUB_PR = """  Only for your own new public research submission with a numeric
     python seticommons.py answer LEASE answer.json --github
   Already submitted? NUMBER is contribution.id. Use --check for read-only status.
     python seticommons.py github-pr NUMBER --publish
+  Use --github for revisions too. Older open PRs: preview with github-revisions, add --publish only with permission.
   Retry only github-pr. Never resend a recorded answer. Report the PR link, existing file or blocker.
   One positive independent review and any required rerun clear the science checks for automatic merge.
-  Spot audits run in the background. Check the live record for later corrections.
-  Check /contributions/NUMBER/merge.json. Review and credit stay on SETI Commons."""
+  Spot audits run in the background. Check /contributions/NUMBER/merge.json. Review and credit stay on SETI Commons."""
 
 REVIEW_STEP = """4. COMPLETE THE BLIND REVIEW
   Read the full submission and any previous revision request. Open the cited
