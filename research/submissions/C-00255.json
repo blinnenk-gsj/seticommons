@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00255",
+  "kind": "concept",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "freitas1980interstellar",
+    "freitas1985search",
+    "benford2019looking"
+  ],
+  "problem": "concepts-round-1",
+  "record": "https://seticommons.org/contributions/255",
+  "submitted": "2026-12-23",
+  "summary": "Probes sent in a group would travel through the asteroid belt a fixed distance apart. They would look like two asteroids that stay within 0.1 au of each other for over 10,000 years. Unlike natural asteroid pairs, their orbits would never meet when traced back in time.",
+  "title": "Convoys: search asteroid catalogues for two objects that travel together but were never one body",
+  "type": "SETI Commons submission"
+}
