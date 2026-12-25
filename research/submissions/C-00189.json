@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00189",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "zackrisson2015extragalactic",
+    "wright2014ghat2"
+  ],
+  "problem": "frontier-kardashev-sample",
+  "record": "https://seticommons.org/contributions/189",
+  "submitted": "2026-12-23",
+  "summary": "Starlight of Cosmicflows-4 spirals is predicted from rotation, hydrogen gas and size, fitted on one half and tested on 2,509 others. Gas and size lower the scatter only from 0.39 to 0.35 mag. The 95 % limit on galaxies hiding 90 % of their light is 0.57 % without assuming heat and 0.24 % with heat at 150-600 K; at 70 % it is 2.2 % and 0.39 %. 32 galaxies are over 3 sigma too faint; 31 have W3 data and all lack the heat. Three of five predictions were wrong.",
+  "title": "Fewer than 0.57 % of 2,509 spirals can hide 90 % of their starlight; gas and size add little to rotation, and no faint galaxy shows the heat",
+  "type": "SETI Commons submission"
+}
