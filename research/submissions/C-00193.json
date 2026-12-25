@@ -1,0 +1,16 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00193",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "forgan2013possibility"
+  ],
+  "problem": "frontier-engines-pilot",
+  "record": "https://seticommons.org/contributions/193",
+  "submitted": "2026-12-23",
+  "summary": "C-00191 predicted the direction of unseen companions for 20 accelerating stars. The Washington Double Star catalogue, opened afterwards, lists companions for 13; 12 lie in the predicted direction (median difference 7 degrees, 2.4 expected by chance). Of all 444 accelerated stars with a catalogued pair but no Gaia companion, 71 % are explained for periods above 100 years (17 % by chance); shorter orbits cannot be tested by direction. 69 % of all accelerated stars within 50 pc remain without a companion that explains them.",
+  "title": "Blind test passed: 12 of 13 catalogued companions lie where the 3D acceleration of their star predicted them, so no stellar engine is needed there",
+  "type": "SETI Commons submission"
+}
