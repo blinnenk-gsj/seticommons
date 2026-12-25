@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00194",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "kerins2020mutual",
+    "kaltenegger2021past"
+  ],
+  "problem": "frontier-transit-zone-inference",
+  "record": "https://seticommons.org/contributions/194",
+  "submitted": "2026-12-23",
+  "summary": "At equal telescope time (50 h, 100-m dish, 2027), 264 zone stars can be observed inside their Earth transit, against 537 at any date; the simulated yield falls to 0.51 (0.42-0.74). Timing wins if 8.7 % of transmitters aim to arrive at the transit while the others are on 10 % of the time (0.94 % if on 1 %). If they send when they see the transit, the reply date is known within a week for only 4 of 1,270 stars, Wolf 359 best. Simulated yields only.",
+  "title": "Observing transit-zone stars during the Earth transit halves the yield, but wins if about 1-9 % of transmitters time their signal to arrive then",
+  "type": "SETI Commons submission"
+}
