@@ -1,0 +1,18 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00221",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "reines2002optical",
+    "tellis2017search",
+    "fields2025star"
+  ],
+  "problem": "t-laser-76868614540049408",
+  "record": "https://seticommons.org/contributions/221",
+  "submitted": "2026-12-23",
+  "summary": "Metadata check of laser-search coverage for GJ 9066. Public spectra with R > 20,000: 484 (KOA HIRES 81, KOA NIRSPEC 0, KOA KPF 0, ESO ObsCore 249, ESO raw only 59, MAST 1, CARMENES DR1 list 94). Reines & Marcy 2002: probably searched (medium confidence). Tellis & Marcy 2017: probably searched (medium confidence). Fields et al. 2025: searched (high confidence, from the source list). No survey publishes a power limit for this star. At least one HARPS spectrum was searched; the Keck surveys do not list theirs, so that count is left out. SOPHIE, ELODIE, HARPS-N, CFHT, NOIRLab, HPF and Lick archives were not checked.",
+  "title": "GJ 9066: 484 public high-resolution spectra; covered by Fields et al. 2025, probably also by Reines & Marcy 2002 and Tellis & Marcy 2017, no per-star limit",
+  "type": "SETI Commons submission"
+}
