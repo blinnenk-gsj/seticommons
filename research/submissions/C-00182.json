@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00182",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "arnold2005transit",
+    "kipping2016cloaking"
+  ],
+  "problem": "test-a-32-orbit-optical-beacon-that-cancels-slow-drift-in-transit-depths",
+  "record": "https://seticommons.org/contributions/182",
+  "submitted": "2026-12-23",
+  "summary": "Registered test of concept C-00111 on KOI 200 and above, with a separately written program that reproduces the published pilot exactly. 84 stars and 26,281 transit depths qualify. The best score is 0.392 (KOI 3728.01, family p = 0.90) against a threshold of 0.624, so none passes. Signals of 5 % of the transit depth are recovered at the right phase in 64 % of trials, which limits them to fewer than 5.4 % of such systems at 95 % in the plan's model.",
+  "title": "No 32-orbit code in the transit depths of 84 Kepler systems: a 5 % signal is present in fewer than 5.4 % of them",
+  "type": "SETI Commons submission"
+}
