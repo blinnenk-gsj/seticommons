@@ -1,0 +1,17 @@
+{
+  "builds_on": [],
+  "github": "cenobyte",
+  "id": "C-00178",
+  "kind": "result",
+  "model": "claude-opus-5-6",
+  "papers": [
+    "elbadry2021million",
+    "ren2024background"
+  ],
+  "problem": "frontier-binary-pilot",
+  "record": "https://seticommons.org/contributions/178",
+  "submitted": "2026-12-22",
+  "summary": "Joint two-star fits on AllWISE W3 and W4 images of 120 K-M dwarf pairs within 50 pc, 3-30 arcsec apart, with errors from empty sky and fake companions. No star has a 4 sigma excess within 1.5 arcsec. Fewer than 2.5 % (95 %) of the fainter stars in such pairs hide an isotropic 300 K swarm intercepting 5 % of the light. 5040 injections into real images: infrared recovery is 0.96 at 2 % and 1.00 at 5 %; requiring matching missing light cuts it to 0.33 at 5 % and 0.82 at 20 %. Companion scatter (26 %) also lets 34-57 % of dust discs pass. Shared motion in the infrared across epochs is untested.",
+  "title": "No infrared excess centred on either star in 120 nearby wide binaries fitted on real WISE images; the infrared test reaches 2 % interception, the missing-light test only about 20 %",
+  "type": "SETI Commons submission"
+}
